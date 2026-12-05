@@ -81,7 +81,7 @@ largest certification probability over `p_f >= alpha` tends to `beta`.
 The rule certifies exactly when the failure count `X ~ Binomial(n, p_f)` is
 at most an integer threshold `k_n`, so the certification probability is the
 binomial distribution function `P(X <= k_n)` [EQ-REL-CERT-002].
-`reliability.certification_probability` evaluates it through the
+`engineering.reliability.certification_probability` evaluates it through the
 regularized incomplete beta function, which stays fast and accurate for
 `n = 1e10`. Two consequences follow.
 
@@ -92,7 +92,7 @@ regularized incomplete beta function, which stays fast and accurate for
   keeps the false-certification probability at most `beta` for every `n`
   (here 0.0346).
 - **The certification probability is not monotone in `n`.** It jumps up when
-  `k_n` increases and decreases in between. `reliability.certification_sample_size`
+  `k_n` increases and decreases in between. `engineering.reliability.certification_sample_size`
   therefore returns the smallest `n` from which the probability stays at or
   above the requested power (`size`), and the first `n` at which it reaches
   that power (`first_size`).
@@ -109,7 +109,7 @@ Conditioned sampling reduces this cost. In an idealized moving-particles run
 with `N` particles the number of moves is `M ~ Poisson(-N ln p_f)` and the
 estimate is `(1 - 1/N)^M`. Certifying when the exact Poisson upper bound of
 `p_f` is at most `alpha` gives a certification probability that is again a
-Poisson tail [EQ-REL-CERT-003]. `reliability.moving_particles_certification_probability`
+Poisson tail [EQ-REL-CERT-003]. `engineering.reliability.moving_particles_certification_probability`
 counts `N` initial draws plus `steps` model calls per move, an expected
 `N (1 - steps ln p_f)` calls. With 10 calls per move, 32 particles certify
 `p_f = 1e-7` against `alpha = 1e-6` with probability 0.955 for about 5,190
@@ -118,7 +118,7 @@ expected calls, more than a thousand times fewer than crude Monte Carlo. At
 602 runs), because the cost grows like `-ln p_f` rather than `1/p_f`.
 
 ```python
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     certification_probability,
     certification_sample_size,
     moving_particles_certification_probability,
@@ -151,17 +151,17 @@ decision variables and `N` independent samples of the uncertain constraint,
 the scenario solution violates a fresh constraint with probability `V` and
 `P(V > eps) <= sum_(i<d) C(N, i) eps^i (1 - eps)^(N - i)` [EQ-REL-SCENARIO-001],
 a binomial tail that is attained by fully-supported problems.
-`reliability.scenario_sample_size` inverts it for `N` (the exact size and the
+`engineering.reliability.scenario_sample_size` inverts it for `N` (the exact size and the
 explicit sufficient size `(2/eps)(d - 1 + ln(1/beta))` of [EQ-REL-SCENARIO-002]),
-and `reliability.scenario_violation_bound` returns the guaranteed `eps` for a
+and `engineering.reliability.scenario_violation_bound` returns the guaranteed `eps` for a
 given `N`. After the solve, the number `k` of support constraints replaces
-`d`: `reliability.scenario_posterior_violation_bound` gives the
+`d`: `engineering.reliability.scenario_posterior_violation_bound` gives the
 wait-and-judge level of [EQ-REL-SCENARIO-003], much smaller when few
 constraints are active. None of this needs convexity to be *computed*, but the
 guarantee needs it; for any other design, however obtained,
-`reliability.certify_design` counts violations in a fresh seeded sample and
-returns the exact Clopper-Pearson upper bound (`reliability.certify_violation_frequency`
-for a count you already have). `reliability.solve_chance_constrained`
+`engineering.reliability.certify_design` counts violations in a fresh seeded sample and
+returns the exact Clopper-Pearson upper bound (`engineering.reliability.certify_violation_frequency`
+for a count you already have). `engineering.reliability.solve_chance_constrained`
 minimises an objective subject to the sampled chance constraint (single or
 joint) and returns the design, the empirical violation used in the
 optimisation, and the out-of-sample certificate. The sampled constraint "at
@@ -169,26 +169,26 @@ most `floor(gamma N)` samples violate" is one order-statistic constraint
 [EQ-REL-SAA-001]; it is non-convex in general, so the result is a local
 solution and only the certificate supports a claim. For a linear constraint
 with normal coefficients the constraint is a second-order cone,
-`reliability.normal_linear_chance_margin` [EQ-REL-CHANCE-NORMAL-001], and
-`reliability.distribution_free_chance_margin` gives the Cantelli and
+`engineering.reliability.normal_linear_chance_margin` [EQ-REL-CHANCE-NORMAL-001], and
+`engineering.reliability.distribution_free_chance_margin` gives the Cantelli and
 Chebyshev versions [EQ-REL-CHANCE-FREE-001].
 
-**Reliability-based design optimisation.** `reliability.rbdo_sora` minimises
+**Reliability-based design optimisation.** `engineering.reliability.rbdo_sora` minimises
 `cost(d)` subject to `beta_j(d) >= beta_target_j` by sequential optimisation
 and reliability assessment: a deterministic optimisation with constraints
 shifted to the most-probable target points, then an inverse FORM analysis
-(`reliability.inverse_form`) at the new design, repeated [EQ-REL-SORA-001].
-`reliability.rbdo_double_loop` runs one FORM analysis per constraint
+(`engineering.reliability.inverse_form`) at the new design, repeated [EQ-REL-SORA-001].
+`engineering.reliability.rbdo_double_loop` runs one FORM analysis per constraint
 evaluation [EQ-REL-RBDO-002] and is the slow reference.
-`reliability.minimize_constrained` is the augmented-Lagrangian solver both
-use [EQ-REL-AUGLAG-001], and `reliability.verify_design_reliability`
+`engineering.reliability.minimize_constrained` is the augmented-Lagrangian solver both
+use [EQ-REL-AUGLAG-001], and `engineering.reliability.verify_design_reliability`
 re-checks the final design with SORM or importance sampling. A design enters a
 limit state through a factory `design -> ModelLimitState`.
 
 ```python
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import (
+from uncertis.stats.distributions import Normal
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.engineering.reliability import (
     ModelLimitState,
     certify_violation_frequency,
     rbdo_sora,
@@ -236,7 +236,7 @@ SORM agrees with FORM exactly.
   problem but hold only when the program is convex with a unique solution;
   `solve_chance_constrained` reports them only for `violation_level=0`.
 - **SORA is first order.** The achieved index is the FORM index; check the
-  final design with `reliability.verify_design_reliability`, which reports
+  final design with `engineering.reliability.verify_design_reliability`, which reports
   the difference between FORM and SORM or importance sampling.
 
 ## Common pitfalls
@@ -256,7 +256,7 @@ SORM agrees with FORM exactly.
   returns `None` (no failure on that ray) or the radius where failure begins.
 
 ```python
-from uncertis.reliability import LimitState, estimate_failure_probability, linear_normal_form
+from uncertis.engineering.reliability import LimitState, estimate_failure_probability, linear_normal_form
 
 capacity = LimitState(lambda x: 3.0 - x[0], "capacity")
 capacity.failed((3.0,))                          # True

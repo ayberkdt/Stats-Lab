@@ -27,7 +27,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from uncertis.uq import NumericalErrorBudget
-from uncertis.validation import (
+from uncertis.uq.validation import (
     CredibilityAssessment,
     CredibilityFactor,
     CredibilityLevel,

@@ -1,11 +1,11 @@
 # Measure-Theoretic Probability on Finite Spaces
 
-`uncertis.probability.FiniteSampleSpace` treats every subset of a finite
+`uncertis.stats.probability.FiniteSampleSpace` treats every subset of a finite
 sample space as an event. That convention hides the object that measure
 theory makes explicit: the sigma-algebra `F`, the collection of events an
 observer can actually decide. Conditioning, sufficiency, filtrations, and
 densities are all statements about sigma-algebras, so the measure bridge
-`uncertis.probability.measure` makes `F` a first-class value while keeping
+`uncertis.stats.probability.measure` makes `F` a first-class value while keeping
 every computation finite and, for rational inputs, exact.
 
 | Concept | Object | Equation |
@@ -42,7 +42,7 @@ three gives four atoms and sixteen events:
 ```python
 from fractions import Fraction
 
-from uncertis.probability import (
+from uncertis.stats.probability import (
     FiniteMeasurableSpace,
     FiniteMeasure,
     check_completeness,

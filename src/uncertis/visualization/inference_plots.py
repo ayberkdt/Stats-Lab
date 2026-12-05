@@ -6,10 +6,9 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from uncertis.statistics import quantile
-
-from ._layout import halo
-from .theme import (
+from uncertis.stats.descriptive import quantile
+from uncertis.visualization._layout import halo
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     BAND_ALPHA,
     CATEGORY_ORDERS,

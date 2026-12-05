@@ -6,13 +6,15 @@ import math
 import random
 import unittest
 
-from uncertis.design.bayesian import linear_gaussian_information_gain
-from uncertis.design.linear_optimal import (
+from uncertis.measurement.design.bayesian.expected_gain import (
+    linear_gaussian_information_gain,
+)
+from uncertis.measurement.design.optimal.linear import (
     exhaustive_linear_design,
     greedy_linear_design,
     linear_design_criteria,
 )
-from uncertis.linalg import inverse_spd, matmul, transpose
+from uncertis.numerics.linalg import inverse_spd, matmul, transpose
 
 
 def _spd(n: int, seed: int) -> tuple[tuple[float, ...], ...]:

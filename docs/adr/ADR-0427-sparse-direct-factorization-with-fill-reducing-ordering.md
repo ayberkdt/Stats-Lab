@@ -5,7 +5,7 @@
 
 ## Context
 
-The sparse matrices of `linalg.sparse` (ADR-0383) have iterative solvers
+The sparse matrices of `numerics.linalg.sparse` (ADR-0383) have iterative solvers
 (CG, MINRES, GMRES) and simple preconditioners, but no direct solver: the only
 sparse direct route named in the specification is an optional SciPy `splu`.
 The saddle-point tools of ADR-0386 factor dense KKT matrices only. A pure
@@ -24,8 +24,8 @@ are not sparse and are not touched.
 
 ## Decision
 
-1. **Module.** `uncertis.linalg.sparse_factorization` (registered
-   experimental in `MODULE_STABILITY`, exported from `uncertis.linalg`).
+1. **Module.** `uncertis.numerics.linalg.sparse_factorization` (registered
+   experimental in `MODULE_STABILITY`, exported from `uncertis.numerics.linalg`).
    Input is a `CSRMatrix` or `CSCMatrix`, square and EXACTLY symmetric
    (`symmetry_report(tolerance=0.0)`); a matrix symmetric only to rounding is
    refused with `ValueError`. Stored explicit zeros are ignored, so the

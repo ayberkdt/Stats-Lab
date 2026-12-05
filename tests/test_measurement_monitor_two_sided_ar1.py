@@ -28,7 +28,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.foundations.random_streams import derive_seed
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     RunLengthStudy,
     cusum_arl_ar1,

@@ -32,8 +32,8 @@ from uncertis.measurement import (
     step_response_sensitivities,
     step_timing_effect,
 )
-from uncertis.measurement.timing_transient import band_limited_correlation
-from uncertis.modeling.inputs import gauss_hermite
+from uncertis.measurement.dynamics.timing_transient import band_limited_correlation
+from uncertis.uq.modeling.inputs import gauss_hermite
 
 FIRST = ("first_order", (2.0, 0.05), 1.5)
 SECOND = ("second_order", (1.5, 40.0, 0.3), 1.2)

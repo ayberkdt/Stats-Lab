@@ -1,18 +1,17 @@
 """Tests for lot risks of polytope regions whose readings share an error.
 
-No roadmap fixture covers this module, so no test name carries an ``FX-``
-identifier and no expected number is a stored value. Every expected number is
-recomputed here by another route: ``uncertis.risk.polytope_lot_risks`` (no
-shared error), ``uncertis.risk.lot_risks_common_error`` (one component, normal
-laws, an adaptive panel rule written elsewhere), a calculation written in this
-file from one-dimensional normal terms with its own Simpson rule (boxes
-rotated by an orthogonal matrix, with the shared error rotated with them and
-with it along an arbitrary direction), a seeded simulation of whole lots (a
-check within four Monte Carlo standard errors, never an expected value) and a
-quadrature of much higher order. The lattice uses the minimum of two copies
-to keep the file short (the reviewer measured 28 s wall on a quiet machine,
-of which 7.7 s is the import), so the lattice errors are those of two copies
-and the windows are built from the reported errors.
+No roadmap fixture covers this module, so no test name carries an ``FX-`` identifier and
+no expected number is a stored value. Every expected number is recomputed here by
+another route: ``uncertis.engineering.risk.polytope_lot_risks`` (no shared error),
+``uncertis.engineering.risk.lot_risks_common_error`` (one component, normal laws, an
+adaptive panel rule written elsewhere), a calculation written in this file from
+one-dimensional normal terms with its own Simpson rule (boxes rotated by an orthogonal
+matrix, with the shared error rotated with them and with it along an arbitrary
+direction), a seeded simulation of whole lots (a check within four Monte Carlo standard
+errors, never an expected value) and a quadrature of much higher order. The lattice uses
+the minimum of two copies to keep the file short (the reviewer measured 28 s wall on a
+quiet machine, of which 7.7 s is the import), so the lattice errors are those of two
+copies and the windows are built from the reported errors.
 
 References:
     [EQ-MEAS-CONF-140], [EQ-MEAS-CONF-141], [EQ-MEAS-CONF-131],
@@ -27,7 +26,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Polyhedron,
     PolytopeLotItem,
     SharedErrorPolytopeLotRisks,

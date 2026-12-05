@@ -22,15 +22,15 @@ import os
 import random
 import unittest
 
-from uncertis.inverse.posterior_sampling import quadrature_reference
-from uncertis.inverse.transport_maps import (
+from uncertis.inverse.sampling.reference_samplers import quadrature_reference
+from uncertis.inverse.sampling.transport_maps import (
     TriangularTransportMap,
     compare_samples_to_reference,
     fit_triangular_map_from_density,
     fit_triangular_map_from_samples,
     svgd_posterior,
 )
-from uncertis.linalg import cholesky, solve_lower
+from uncertis.numerics.linalg import cholesky, solve_lower
 
 
 def banana_log_density(x):
@@ -93,7 +93,7 @@ class MonotoneParametrizationTests(unittest.TestCase):
     def random_map(seed, scale):
         """Return a map with random (possibly adversarial) coefficients."""
         rng = random.Random(seed)
-        from uncertis.inverse.transport_maps import _exponents
+        from uncertis.inverse.sampling.transport_maps import _exponents
 
         coefficients = []
         for k in range(2):

@@ -22,9 +22,9 @@ tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_interval_brownian` (layer 5)**, standard
-   library only, importing `measurement.oot_survival` and
-   `measurement.drift_nonlinear` without changing them:
+1. **A new module `measurement.traceability.oot_interval_brownian` (layer 5)**, standard
+   library only, importing `measurement.traceability.oot_survival` and
+   `measurement.traceability.drift_nonlinear` without changing them:
    - `IntervalOotRecord`, `interval_record_from_checks`: a record is the
      interval `(L, R]` that contains the crossing time (`R = inf` for a record
      that was still in tolerance, `L = R` for an exact time);

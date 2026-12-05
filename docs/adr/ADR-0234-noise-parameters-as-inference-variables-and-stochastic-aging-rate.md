@@ -20,7 +20,7 @@ the references file are named as general references only.
 
 ## Decision
 
-1. **A new module `measurement.instrument_chain_inference` (layer 5)**,
+1. **A new module `measurement.signal.instrument_chain_inference` (layer 5)**,
    standard library only:
    - `level_statistics`, `variance_log_likelihood` and
      `fit_variance_function`: maximum likelihood of `v(x) = a + b x^2` with

@@ -15,7 +15,7 @@ distributions    statistics    probability
 ```
 
 Sibling domain packages must not import one another merely for convenience.
-Shared primitives belong in `foundations`. Higher-level systems will be added
+Shared primitives belong in `core`. Higher-level systems will be added
 as new layers rather than pushed into lower layers.
 
 ## 2. Documentation contract
@@ -40,10 +40,10 @@ removed without a failure. `tools/release_evidence.py` writes the release eviden
 manifest (`--help` lists its options).
 
 Every top-level package carries a stability label (`stable`, `provisional`,
-`experimental`) in `uncertis.foundations.stability` (ADR-0048). A new package
+`experimental`) in `uncertis.core.stability` (ADR-0048). A new package
 starts as `experimental`. Removing or changing a name in a `stable` package
 requires a deprecation period of at least one minor release: wrap the old
-name with `uncertis.foundations.deprecated(since=..., removal=...,
+name with `uncertis.core.deprecated(since=..., removal=...,
 alternative=...)` and record it in the changelog.
 
 ## 3. Equation contract

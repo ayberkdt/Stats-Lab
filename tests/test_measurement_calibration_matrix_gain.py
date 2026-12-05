@@ -3,7 +3,7 @@
 No roadmap fixture covers these packages, so no ``FX-`` identifier is used; each
 oracle is named in the test. Both formulas are derived here and therefore
 checked by independent routes: the scalar calibration of
-``uncertis.measurement.calibration`` for one channel (relative 1e-12), the
+``uncertis.measurement.calibration.calibration`` for one channel (relative 1e-12), the
 normal equations and the stacked linear map solved by a Gaussian elimination
 written in this module, a dense central-difference Jacobian of the inversion,
 exact dense Gaussian conditioning of the joint law of the line, the deviation

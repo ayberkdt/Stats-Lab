@@ -26,7 +26,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     DIFFERENCE_SETS,
     ExperimentProtocol,
     ProtocolFactor,
@@ -298,7 +298,7 @@ class BibdRandomizationTests(unittest.TestCase):
 
     def test_protocol_audit_accepts_bibd_and_graeco_latin_records(self) -> None:
         """protocols.audit_randomization reproduces both new methods."""
-        from uncertis.design.protocols import audit_randomization
+        from uncertis.measurement.design.blocking.protocols import audit_randomization
 
         self.assertTrue(audit_randomization(self.plan.record))
         square = randomized_graeco_latin(5, 7).record

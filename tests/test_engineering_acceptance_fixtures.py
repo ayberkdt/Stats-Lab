@@ -36,10 +36,13 @@ from unittest import mock
 
 import engineering_oracles as oracle
 
-from uncertis import aerospace, design, inverse, linalg, measurement, uq
-from uncertis import statistics as pstat
-from uncertis.linalg import covariance_like
-from uncertis.multivariate import MultivariateNormal
+from uncertis import inverse, measurement, uq
+from uncertis.engineering import aerospace
+from uncertis.measurement import design
+from uncertis.numerics import linalg
+from uncertis.numerics.linalg import covariance_like
+from uncertis.stats import descriptive as pstat
+from uncertis.stats.multivariate import MultivariateNormal
 
 TESTS_DIR = Path(__file__).resolve().parent
 REPOSITORY = TESTS_DIR.parent
@@ -383,7 +386,7 @@ class Af02SharedCalibrationCovarianceTest(ScaledCase):
         After the structured covariance is built, assembling the dense graph
         covariance, the design matrix or ``to_dense`` raises, and every matrix
         handed to the dense Cholesky and SPD-solve helpers used by
-        ``uncertis.linalg.covariance_like`` is recorded: the largest must not
+        ``uncertis.numerics.linalg.covariance_like`` is recorded: the largest must not
         exceed the rank of the shared part (here 1), far below the 4 readings.
         This guards the entry points named here; it is not a proof for code
         that builds a dense matrix by another route.

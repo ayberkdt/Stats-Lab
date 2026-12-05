@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.calibration_structural.bayesian_eiv_line` samples a straight line
+`measurement.calibration.calibration_structural.bayesian_eiv_line` samples a straight line
 with latent reference values for error variances that the caller states. Work
 package 5 of the measurement roadmap asks for the Bayesian errors-in-variables
 line to learn those variances from the data, and for calibrations whose
@@ -17,9 +17,9 @@ absent.
 
 ## Decision
 
-1. **New module `measurement.calibration_eiv_variances` (layer 5)**, standard
-   library only. It imports `measurement.calibration_structural` and
-   `measurement.dark_uncertainty_tests` and edits neither.
+1. **New module `measurement.calibration.calibration_eiv_variances` (layer 5)**, standard
+   library only. It imports `measurement.calibration.calibration_structural` and
+   `measurement.calibration.dark_uncertainty_tests` and edits neither.
 2. **Unknown error variances with replicate readings** [EQ-MEAS-CAL-050],
    [EQ-MEAS-CAL-051]. `EivVariancePrior` adds independent inverse-gamma laws on
    the variance of a single reference reading `vx` and of a single indication

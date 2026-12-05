@@ -5,15 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.modeling import (
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    gauss_hermite,
-    standard_normal_cdf,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     bivariate_normal_cdf,
     compare_reliability_methods,
@@ -31,7 +23,15 @@ from uncertis.reliability import (
     subset_simulation,
     system_failure_probability,
 )
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    gauss_hermite,
+    standard_normal_cdf,
+)
 
 Y = (QuantityOfInterest("y", "response"),)
 
@@ -604,13 +604,15 @@ class ComparisonRobustnessTests(unittest.TestCase):
 
     def test_negative_beta_omits_sorm_rows(self) -> None:
         """With beta < 0 the comparison keeps FORM and MC and skips SORM."""
-        from uncertis.distributions import Normal as _Normal
-        from uncertis.modeling import JointInput as _Joint
-        from uncertis.modeling import ProbabilisticModel as _Model
-        from uncertis.modeling import RandomInput as _Input
-        from uncertis.reliability import ModelLimitState as _State
-        from uncertis.reliability import compare_reliability_methods as _compare
+        from uncertis.engineering.reliability import ModelLimitState as _State
+        from uncertis.engineering.reliability import (
+            compare_reliability_methods as _compare,
+        )
+        from uncertis.stats.distributions import Normal as _Normal
         from uncertis.uq import QuantityOfInterest as _QoI
+        from uncertis.uq.modeling import JointInput as _Joint
+        from uncertis.uq.modeling import ProbabilisticModel as _Model
+        from uncertis.uq.modeling import RandomInput as _Input
 
         model = _Model(
             _Joint.independent(_Input("x", _Normal(0.0, 1.0))),

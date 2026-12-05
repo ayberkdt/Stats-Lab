@@ -16,7 +16,7 @@ construction of universal inference, which needs no reduced filtration.
 
 ## Decision
 
-1. **New module `design.mixed_power_informative` (`uncertis.design`, layer
+1. **New module `measurement.design.power.mixed_informative_dropout` (`uncertis.measurement.design`, layer
    5, standard library only)** [EQ-MEAS-PLAN-080, EQ-MEAS-PLAN-081]:
    - `InformativeDropout`: a monotone selection model in which a unit is lost
      before visit `j` with probability `expit(a + b y_{j-1} + g y_j + c arm)`
@@ -34,7 +34,7 @@ construction of universal inference, which needs no reduced filtration.
      next response is drawn only if the rule needs it, so the random stream
      is consumed as in `simulate_unbalanced_mixed_power` and the result equals
      that of the existing simulation for the same seed in every field.
-2. **New module `design.universal_inference_t`** [EQ-MEAS-PLAN-082,
+2. **New module `measurement.design.universal_inference.normal_mean`** [EQ-MEAS-PLAN-082,
    EQ-MEAS-PLAN-083, EQ-MEAS-PLAN-084]:
    - `universal_t_log_e_process`, `universal_t_e_process`: the running
      likelihood-ratio e-value of universal inference (classical, not read)
@@ -50,10 +50,10 @@ construction of universal inference, which needs no reduced filtration.
    - `simulate_universal_t_study`: seeded type I error, coverage, power,
      crossing times and widths of the universal and the t sequences.
 3. **No change to existing modules.** The module docstring of
-   `design.betting_sequences` (lines 23 to 27) says that the one-sided and
+   `measurement.design.sequential.betting` (lines 23 to 27) says that the one-sided and
    universal-inference t e-processes are not implemented; the running
    universal-inference e-process of a normal mean now exists in the new module
-   (the generic single-split test of `inference.anytime_valid` is unchanged)
+   (the generic single-split test of `stats.inference.testing.anytime_valid` is unchanged)
    and that sentence is left for a later edit.
 
 ## Consequences

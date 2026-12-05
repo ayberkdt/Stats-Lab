@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     chi_square_independence_test,
     contingency_residuals,
     mcnemar_test,

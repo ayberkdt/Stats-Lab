@@ -13,8 +13,8 @@ CDF and numeric moments.
 ## Decision
 
 Keep immutable parameter constraints and support descriptors inside the
-`distributions` layer, where their semantics are currently owned. Expose narrow
-dependency-neutral PMF and log-PMF protocols from `foundations`. Build the
+`stats.distributions` layer, where their semantics are currently owned. Expose narrow
+dependency-neutral PMF and log-PMF protocols from `core`. Build the
 larger discrete-law protocol from PMF, CDF, and finite-moment behaviors.
 
 Treat category labels as unordered and non-numeric unless a caller explicitly

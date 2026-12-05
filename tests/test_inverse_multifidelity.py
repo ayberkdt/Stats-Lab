@@ -15,10 +15,10 @@ import time
 import unittest
 import warnings
 
-from uncertis.inference.delayed_acceptance import delayed_acceptance_metropolis
-from uncertis.inverse.approximation_error import estimate_approximation_error
-from uncertis.inverse.gauss_newton import CallbackForward
-from uncertis.inverse.multifidelity import (
+from uncertis.inverse.forward.elliptic import EllipticDiffusion1D
+from uncertis.inverse.nonlinear.approximation_error import estimate_approximation_error
+from uncertis.inverse.nonlinear.gauss_newton import CallbackForward
+from uncertis.inverse.nonlinear.multifidelity import (
     CostModel,
     active_surrogate_posterior,
     approximation_error_cost,
@@ -35,9 +35,11 @@ from uncertis.inverse.multifidelity import (
     surrogate_mean_forward,
     validate_sensitivities,
 )
-from uncertis.inverse.pde_models import EllipticDiffusion1D
-from uncertis.linalg import matvec, solve_spd, transpose
-from uncertis.surrogates.gaussian_process import fit_gaussian_process
+from uncertis.numerics.linalg import matvec, solve_spd, transpose
+from uncertis.stats.inference.mcmc.delayed_acceptance import (
+    delayed_acceptance_metropolis,
+)
+from uncertis.uq.surrogates.gaussian_process import fit_gaussian_process
 
 SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 

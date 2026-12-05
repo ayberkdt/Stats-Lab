@@ -16,7 +16,7 @@ nothing reported whether a result could be trusted.
 ## Decision
 
 1. **Four new layer-0 modules in `uncertis.numerics`.** They import only
-   `foundations.validation`.
+   `core.validation`.
    - `integration_result.py`: `IntegrationResult` (value, error estimate,
      evaluations, `converged`, rule name, final panels, DE levels) and the
      shared tolerance checks.
@@ -57,10 +57,10 @@ nothing reported whether a result could be trusted.
      evaluation counts as zero, as the existing `tanh_sinh` does beyond its
      safe range.
 5. **No existing call site changed.**
-   - `validation.scoring`, `validation.shift` and `information.wasserstein`
+   - `uq.validation.scoring`, `uq.validation.shift` and `stats.information.wasserstein`
      already use `tanh_sinh` on `(0, 1)` with complements.
-   - The Simpson users (`propagation.forward`, `information` quantile
-     quadrature, `inference.hierarchical`) expose `intervals`/`z_max` or
+   - The Simpson users (`uq.propagation.forward`, `stats.information` quantile
+     quadrature, `stats.inference.mcmc.hierarchical`) expose `intervals`/`z_max` or
      grid parameters in public signatures, so swapping the rule would change
      their documented behaviour. A clear, test-neutral improvement was not
      available.

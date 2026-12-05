@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     DiscreteIllPosedProblem,
     backward_heat_problem,
@@ -26,8 +26,8 @@ from uncertis.inverse import (
     tikhonov,
     truncated_svd,
 )
-from uncertis.inverse.regularization import _curvature, _Curve
-from uncertis.linalg import (
+from uncertis.inverse.linear.regularization import _curvature, _Curve
+from uncertis.numerics.linalg import (
     matmul,
     matvec,
     pseudo_inverse,

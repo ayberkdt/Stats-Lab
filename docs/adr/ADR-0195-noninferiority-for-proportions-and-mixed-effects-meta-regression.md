@@ -7,7 +7,7 @@
 
 Work package 13 of the measurement roadmap asks that a noninferiority claim
 and an effect pooled over studies carry the rule that produced them.
-`measurement.msa_ext` already tests a difference of means against a margin
+`measurement.quality_control.unbalanced_studies` already tests a difference of means against a margin
 (EQ-MEAS-INT-007) and pools study effects without moderators
 (EQ-MEAS-INT-008), but a binary outcome had no noninferiority test, and a
 set of studies with moderators had no model. The roadmap gives no formula for
@@ -21,7 +21,7 @@ and 9, metafor paper pages 17 to 20).
 
 ## Decision
 
-1. **New module `measurement.noninferiority_ext` (layer 5)**, standard
+1. **New module `measurement.comparison.noninferiority` (layer 5)**, standard
    library only:
    - `restricted_proportions`: the maximum-likelihood proportions under
      `p_1 - p_2 = s_0`, from the cubic of the note with the closed forms of

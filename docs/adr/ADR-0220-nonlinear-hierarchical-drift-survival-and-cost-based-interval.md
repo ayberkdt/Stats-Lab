@@ -6,8 +6,8 @@
 ## Context
 
 Work package 15 of the measurement roadmap plans recalibration from an
-inspection history. `measurement.traceability_ext.fit_linear_drift` and
-`measurement.drift_models` cover a straight drift with interval-censored
+inspection history. `measurement.traceability.multi_parent_chains.fit_linear_drift` and
+`measurement.traceability.drift_models` cover a straight drift with interval-censored
 entries. The roadmap names further model options (Brownian or linear drift,
 survival, hierarchical models), asks that the censoring be modelled, and asks
 to compare plans against the costs of calibration and out-of-tolerance use. It
@@ -16,8 +16,8 @@ read) gives no cost rule.
 
 ## Decision
 
-1. **New module `measurement.drift_nonlinear` (layer 5)**, standard library
-   only, importing `distributions`, `foundations` and `linalg`.
+1. **New module `measurement.traceability.drift_nonlinear` (layer 5)**, standard library
+   only, importing `stats.distributions`, `core` and `numerics.linalg`.
    - `fit_exponential_drift` fits `a + b (1 - exp(-k t))` by Gauss-Newton from
      the best fixed-rate straight fit on 61 log-spaced values of `k t_max`,
      with step halving, `s^2 (J' J)^-1` as covariance, and delta-method
@@ -31,7 +31,7 @@ read) gives no cost rule.
      line from the weights `(G + S_i)^-1`, shrunk lines and their error
      covariances, and predictive standard deviations for a fitted and for a
      new instrument [EQ-MEAS-TRC-021]. REML is not implemented.
-2. **New module `measurement.oot_survival` (layer 5)**, standard library
+2. **New module `measurement.traceability.oot_survival` (layer 5)**, standard library
    only.
    - `fit_weibull_oot` is the maximum-likelihood Weibull fit of the time to
      out-of-tolerance with right-censored records, through the profile score

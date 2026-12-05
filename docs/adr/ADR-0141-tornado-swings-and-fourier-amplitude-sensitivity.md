@@ -15,7 +15,7 @@ variance-based indices: its cost is `d R N` runs for the extended method and
 
 ## Decision
 
-1. **Tornado data, `sensitivity.tornado`.** `tornado_analysis(model, quantity,
+1. **Tornado data, `uq.sensitivity.tornado`.** `tornado_analysis(model, quantity,
    low=0.1, high=0.9, baseline="median", values=None)` moves each input alone
    to its low and high marginal quantile around a baseline (median, mean, or
    a point) and records, per input, both outputs, the swing, its sign and the
@@ -42,7 +42,7 @@ variance-based indices: its cost is `d R N` runs for the extended method and
    (`bracketed=False`) when the baseline is outside the end values, as a mean
    beyond the high quantile of a skewed law can be. Shares are `nan`, not
    zero, when every swing is zero.
-4. **Extended FAST, `sensitivity.fast`.** Search curve
+4. **Extended FAST, `uq.sensitivity.fast`.** Search curve
    `u_k = 1/2 + arcsin(sin(omega_k s + phi_k)) / pi` mapped to each marginal
    through its quantile function ([EQ-SENS-FAST-001]); per input one curve
    with `omega_max = (N - 1) // (2 M)` for that input and a low-frequency set

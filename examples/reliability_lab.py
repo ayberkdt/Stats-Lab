@@ -60,7 +60,7 @@ import random
 from pathlib import Path
 from statistics import NormalDist
 
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     LimitState,
     estimate_directional_failure_probability,
     estimate_failure_probability,

@@ -5,14 +5,14 @@
 
 ## Context
 
-`uncertis.risk` had risk measures, fault and event trees, and a generic
+`uncertis.engineering.risk` had risk measures, fault and event trees, and a generic
 `RiskMatrix`. It had no register, no FMECA, and no societal-risk curves.
-`uncertis.reliability` covered structural reliability, but not estimation
+`uncertis.engineering.reliability` covered structural reliability, but not estimation
 from test and field data or allocation of targets to subsystems.
 
 ## Decision
 
-1. **`risk.fmeca`.** `FailureMode` and `Fmeca` compute the MIL-STD-1629A
+1. **`engineering.risk.safety.fmeca`.** `FailureMode` and `Fmeca` compute the MIL-STD-1629A
    numbers `C_m = beta alpha lambda_p t` and `C_r` per severity class. The
    criticality matrix uses bin edges that the user supplies. The 1629A
    qualitative probability levels and `beta` guidance are **not encoded**:
@@ -21,26 +21,26 @@ from test and field data or allocation of targets to subsystems.
    test enumerates all 1000 triples and confirms that only 120 distinct
    values occur. The AIAG-VDA Action Priority tables are described in the
    documentation only and not encoded.
-2. **`risk.register`.** `Risk`, `DiscreteImpact`, `RiskRegister`, and
+2. **`engineering.risk.safety.register`.** `Risk`, `DiscreteImpact`, `RiskRegister`, and
    `ExposureDistribution`. The independent-risk mean and variance are exact.
    The exact total uses convolution with `Fraction` support keys and a
    support cap. Monte Carlo draws the impacts by inverse transform, using
    common random numbers between the mitigated and unmitigated runs (each
    risk always consumes two uniforms). Ranking keys, ROI, and the ROI-ordered
    waterfall are included.
-3. **`risk.hazard_matrix`.** `mil_std_882e_risk_matrix()` encodes MIL-STD-882E
+3. **`engineering.risk.safety.hazard_matrix`.** `mil_std_882e_risk_matrix()` encodes MIL-STD-882E
    Table III (risk levels per RAC). The encoded cells are: High = 1A,
    1B, 1C, 2A, 2B; Serious = 1D, 2C, 3A, 3B; Medium = 1E, 2D, 2E, 3C, 3D,
    3E, 4A, 4B; Low = 4C, 4D, 4E; Eliminated = F. A tailored table can be
    passed instead. The numeric definitions in Tables I and II are not
    encoded. The table should still be compared with the standard before
    the API is promoted.
-4. **`risk.fn_curve`.** `F(N) = sum_{N_i >= N} f_i` from scenarios or event
+4. **`engineering.risk.fn_curve`.** `F(N) = sum_{N_i >= N} f_i` from scenarios or event
    trees, and a criterion line `C (N_0/N)^a`. The check at step ends is
    exact for non-increasing criteria.
-5. **`reliability.data`** (layer 5).
+5. **`engineering.reliability.data`** (layer 5).
    - Beta posteriors (Jeffreys, uniform, user prior) with Clopper-Pearson
-     intervals, reusing `inference.confidence`.
+     intervals, reusing `stats.inference.testing.confidence`.
    - Gamma posteriors (Jeffreys `Gamma(r + 1/2, T)` or a conjugate user
      prior), and chi-square bounds for time- and failure-terminated tests,
      one- or two-sided.
@@ -49,7 +49,7 @@ from test and field data or allocation of targets to subsystems.
    - The Crow-AMSAA MLE for both terminations, with the unbiased shape and
      the exact conditional chi-square interval.
    - Every posterior offers `.random_input(name)` for epistemic studies.
-6. **`reliability.allocation`.**
+6. **`engineering.reliability.allocation`.**
    - Equal, ARINC, AGREE (exact and approximate forms, reporting the
      achieved reliability), and feasibility of objectives.
    - `MettasCost`, with value, derivative, and log-derivative.

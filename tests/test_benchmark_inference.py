@@ -20,7 +20,7 @@ import os
 import random
 import unittest
 
-from uncertis.inverse.benchmark_inference import (
+from uncertis.inverse.benchmarks.inference_comparison import (
     PREDECLARED_SEEDS,
     ExpansionData,
     ModelSpec,
@@ -35,8 +35,8 @@ from uncertis.inverse.benchmark_inference import (
     prior_width_sensitivity,
     synthetic_expansion_data,
 )
-from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
-from uncertis.linalg import DenseCovariance, ScaledIdentityCovariance
+from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
+from uncertis.numerics.linalg import DenseCovariance, ScaledIdentityCovariance
 
 C_KM_S = 299792.458
 

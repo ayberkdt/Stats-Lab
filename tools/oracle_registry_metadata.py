@@ -285,7 +285,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         "af_01",
-        ["linalg", "multivariate"],
+        ["numerics.linalg", "stats.multivariate"],
         "ADR-0342",
         [
             DEFAULT_RELATIVE,
@@ -313,7 +313,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         "af_02",
-        ["uq", "linalg"],
+        ["uq", "numerics.linalg"],
         "ADR-0342",
         [
             DEFAULT_RELATIVE,
@@ -331,7 +331,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
         "without a calibration reading",
         [_exact(), _decimal()],
         "af_03",
-        ["design", "uq"],
+        ["measurement.design", "uq"],
         "ADR-0342",
         [
             DEFAULT_RELATIVE,
@@ -384,7 +384,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         "af_05",
-        ["inverse", "multivariate", "uq", "linalg"],
+        ["inverse", "stats.multivariate", "uq", "numerics.linalg"],
         "ADR-0342",
         [
             DEFAULT_RELATIVE,
@@ -410,7 +410,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         "af_06",
-        ["statistics"],
+        ["stats.descriptive"],
         "ADR-0342",
         [
             {
@@ -474,7 +474,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
         "calibration, with an exact utility tie",
         [_exact(), _decimal()],
         "af_10",
-        ["design"],
+        ["measurement.design"],
         "ADR-0342",
         [
             DEFAULT_RELATIVE,
@@ -500,7 +500,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         "af_11",
-        ["aerospace"],
+        ["engineering.aerospace"],
         "ADR-0342",
         [
             _acceptance(
@@ -522,7 +522,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
         "One-sided exact binomial bound after zero observed events",
         [_exact()],
         None,
-        ["inference"],
+        ["stats.inference"],
         "ADR-0346",
         [
             {
@@ -547,7 +547,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         None,
-        ["monte_carlo"],
+        ["uq.monte_carlo"],
         "ADR-0346",
         [
             {
@@ -572,7 +572,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
             ),
         ],
         "af_14",
-        ["design"],
+        ["measurement.design"],
         "ADR-0342",
         [
             DEFAULT_RELATIVE,
@@ -596,7 +596,7 @@ ACCEPTANCE_ENTRIES: list[dict[str, Any]] = [
         "without a shared input offset",
         [_exact()],
         "af_15",
-        ["linalg", "measurement"],
+        ["numerics.linalg", "measurement"],
         "ADR-0342",
         [DEFAULT_RELATIVE],
     ),
@@ -702,7 +702,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "MINIMUM_LRE",
             }
         ],
-        ["distributions"],
+        ["stats.distributions"],
         "ADR-0349",
         "python tools/oracles/generate_distribution_tail_oracles.py",
         "classical closed forms, not read from a source (producer docstring)",
@@ -749,7 +749,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "3e-13 if a == -6.82e-149 else 3e-14",
             }
         ],
-        ["design", "distributions", "measurement"],
+        ["measurement.design", "stats.distributions", "measurement"],
         "ADR-0357",
         "python tools/oracles/generate_quantized_tail_oracles.py",
         "classical closed forms, not read from a source (producer docstring)",
@@ -802,7 +802,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "self.assertLess(far[0], 1e-15)",
             }
         ],
-        ["design", "distributions"],
+        ["measurement.design", "stats.distributions"],
         "ADR-0375",
         "python tools/oracles/generate_dithered_tail_oracles.py",
         "classical closed forms, not read from a source (producer docstring)",
@@ -846,7 +846,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "20.0 * 3 * UNIT_ROUNDOFF * condition",
             }
         ],
-        ["multivariate", "linalg"],
+        ["stats.multivariate", "numerics.linalg"],
         "ADR-0358",
         "python tools/oracles/generate_batch_gaussian_oracles.py",
         "classical Gaussian log density, not read from a source (producer docstring)",
@@ -888,7 +888,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": 'case["tolerance"]["relative"]',
             }
         ],
-        ["statistics", "inference", "distributions"],
+        ["stats.descriptive", "stats.inference", "stats.distributions"],
         NOT_RECORDED,
         "Rscript tools/r_oracles/parity.R",
         "not recorded (R documentation reading is not shown by the code)",
@@ -955,7 +955,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "interval_verdict(",
             }
         ],
-        ["methodlab", "inference", "monte_carlo"],
+        ["methodlab", "stats.inference", "uq.monte_carlo"],
         "ADR-0351",
         "validation files: python benchmarks/stochastic_calibration.py "
         "--partition validation; development summary: python "
@@ -1019,7 +1019,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "_wilson_upper(hits, m) < 0.95",
             }
         ],
-        ["design", "inference"],
+        ["measurement.design", "stats.inference"],
         "ADR-0360",
         "python benchmarks/sequential_stopping.py --partition validation",
         NOT_RECORDED,
@@ -1083,7 +1083,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "if upper < 0.95 else",
             }
         ],
-        ["linalg"],
+        ["numerics.linalg"],
         "ADR-0363",
         "python benchmarks/trace_logdet.py --partition validation",
         NOT_RECORDED,
@@ -1156,7 +1156,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "if upper < 0.9545 else",
             }
         ],
-        ["inference", "monte_carlo"],
+        ["stats.inference", "uq.monte_carlo"],
         "ADR-0368",
         "python benchmarks/mcmc_mlmc_calibration.py --partition validation; "
         "development summary: python benchmarks/mcmc_mlmc_calibration.py "
@@ -1236,7 +1236,7 @@ DATA_ENTRIES: list[dict[str, Any]] = [
                 "token": "if upper < 0.9545 else",
             }
         ],
-        ["reliability", "monte_carlo"],
+        ["engineering.reliability", "uq.monte_carlo"],
         "ADR-0380",
         "python benchmarks/adaptive_importance_calibration.py --partition "
         "validation --workers 8; development summary: python "

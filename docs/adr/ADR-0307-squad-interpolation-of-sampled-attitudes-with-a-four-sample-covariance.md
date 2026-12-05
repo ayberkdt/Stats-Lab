@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.attitude_interpolation` interpolates sampled unit quaternions by
+`measurement.frames.attitude_interpolation` interpolates sampled unit quaternions by
 the spherical linear rule and propagates the sample errors to first order
 (ADR-0286). The angular velocity of that curve jumps at every interior
 sample, which is a poor model of a moving body observed at a few instants.
@@ -14,9 +14,9 @@ quaternion splines as not started.
 
 ## Decision
 
-1. **New module `measurement.attitude_squad` (layer 5)**, standard library
+1. **New module `measurement.frames.attitude_squad` (layer 5)**, standard library
    only, reusing `slerp`, `rotation_vector_of`, `SampledAttitude` and the left
-   Jacobians of `measurement.attitude_interpolation`:
+   Jacobians of `measurement.frames.attitude_interpolation`:
    - `squad` and `squad_control_point` (pure values) and
      `squad_control_points` for a record [EQ-MEAS-TIME-090];
    - `squad_attitude` returning a `SquadAttitude` with the quaternion, the

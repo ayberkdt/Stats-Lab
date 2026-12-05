@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.dynamic_calibration` holds the Tikhonov deconvolution of a known
+`measurement.dynamics.dynamic_calibration` holds the Tikhonov deconvolution of a known
 linear sensor with its sampling covariance, resolution matrix and bias, and
 the discrepancy principle and generalized cross-validation. Work package 10
 of the measurement roadmap still lacked a deconvolution built directly from
@@ -15,9 +15,9 @@ any treatment of an uncertain operator.
 
 ## Decision
 
-1. **New module `measurement.deconvolution_regularized` (layer 5)**, standard
-   library only, importing `measurement.dynamic_calibration` and
-   `measurement.signal` without changing them:
+1. **New module `measurement.dynamics.deconvolution_regularized` (layer 5)**, standard
+   library only, importing `measurement.dynamics.dynamic_calibration` and
+   `measurement.signal.signal` without changing them:
    - `regularized_deconvolution`: the causal convolution matrix of an impulse
      response, the existing Tikhonov routine, and for a known true signal the
      bias `(R - I) x` and `E ||x_hat - x||^2 = trace(G S G') + ||(R - I) x||^2`

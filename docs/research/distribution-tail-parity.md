@@ -133,7 +133,7 @@ LRE about 3.5; the last was run directly and is not in the data).
 | Poisson | 12 / 3 | `Poisson(1000.0).log_cdf(0)` returns `-inf`, while `log_pmf(0)` returns `-1000.0` | `-1000` |
 
 Cause category for all of them: **defect**. The mixins in
-`distributions/_base.py` (`ContinuousDistribution.log_cdf`/`log_sf`, lines 292
+`stats/distributions/_base.py` (`ContinuousDistribution.log_cdf`/`log_sf`, lines 292
 to 330, and the discrete pair, lines 498 to 527) take the logarithm of the
 already-computed `cdf` or `sf` (through `safe_log`), or `log1p` of the
 complement, so the result is minus infinity once the probability underflows

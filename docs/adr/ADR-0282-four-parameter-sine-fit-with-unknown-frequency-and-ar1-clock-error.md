@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.timing_calibration` fits sines of known frequencies by linear
+`measurement.dynamics.timing_calibration` fits sines of known frequencies by linear
 least squares and carries a white or common timing error through the fit.
 Two cases were open: a record whose frequency is not known exactly (the
 four-parameter fit, with its covariance and the price of not knowing the
@@ -22,8 +22,8 @@ and checked in the tests by independent routes.
 
 ## Decision
 
-1. **A new module `measurement.sine_fit_frequency`** (layer 5, standard
-   library only) that imports `measurement.timing_calibration` and the
+1. **A new module `measurement.dynamics.sine_fit_frequency`** (layer 5, standard
+   library only) that imports `measurement.dynamics.timing_calibration` and the
    foundations without changing any existing module.
    - `fit_sine_unknown_frequency`, `FourParameterFit`,
      `sine_fit_frequency_jacobian`: the fit of `c + p sin(w t) + q cos(w t)`

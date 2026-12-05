@@ -5,7 +5,7 @@ comes from a formula recomputed in the tests: the GLS variance of the arm
 contrast against the dense inverse of the full covariance matrix, the exact
 z-test power for complete unbalanced designs, the exact power of the
 cluster-mean t test for balanced designs
-(:func:`uncertis.design.cluster_treatment_power`), and the exact mean and
+(:func:`uncertis.measurement.design.cluster_treatment_power`), and the exact mean and
 variance of the retained sample size under a dropout independent of the
 data. Monte Carlo is used only as an independent check within a few Monte
 Carlo standard errors with fixed seeds: a rerun with a second seed stream
@@ -20,15 +20,15 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     MarDropout,
     cluster_treatment_power,
     simulate_unbalanced_mixed_power,
     unbalanced_contrast_variance,
     unbalanced_known_variance_power,
 )
-from uncertis.inference import fit_linear_mixed_model, random_effect
-from uncertis.linalg import inverse_spd
+from uncertis.numerics.linalg import inverse_spd
+from uncertis.stats.inference import fit_linear_mixed_model, random_effect
 
 REL = 1e-12
 CONTROL = (2, 3, 5, 4, 3, 2, 5)

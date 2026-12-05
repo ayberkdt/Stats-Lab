@@ -17,15 +17,15 @@ Solgi and Imparato 2013), kernel control functionals (Oates, Girolami and
 Chopin 2017), and the kernel Stein discrepancy as a sample-quality diagnostic
 (Liu, Lee and Jordan 2016; Gorham and Mackey 2017).
 
-Constraints: standard library only; `monte_carlo` is layer 3 and may use
-`linalg`, `foundations`, and `inference`; samples come from independent draws
+Constraints: standard library only; `uq.monte_carlo` is layer 3 and may use
+`numerics.linalg`, `core`, and `stats.inference`; samples come from independent draws
 or Markov chains; every estimator reports its cost.
 
 ## Decision
 
-1. **One new module, `monte_carlo.stein`.** It imports `linalg` (Cholesky,
-   Householder QR), `foundations.validation`, and
-   `inference.ConfidenceInterval` and `inference.monte_carlo_standard_error`.
+1. **One new module, `uq.monte_carlo.stein`.** It imports `numerics.linalg` (Cholesky,
+   Householder QR), `core.validation`, and
+   `stats.inference.ConfidenceInterval` and `stats.inference.monte_carlo_standard_error`.
    No new dependency direction is introduced.
 2. **The caller supplies points, the integrand, and the score.** Each callable
    is evaluated once per point, and `integrand_evaluations` and
@@ -36,7 +36,7 @@ or Markov chains; every estimator reports its cost.
    `d + d(d+1)/2` controls). Coefficients come from least squares with an
    unpenalized intercept through `householder_qr`; `ridge > 0` appends
    `sqrt(ridge) I` rows. A rank-deficient unpenalized design raises instead
-   of being regularized silently, in line with the `linalg` contract.
+   of being regularized silently, in line with the `numerics.linalg` contract.
 4. **Two ZV-CV estimators.** `"same-sample"` keeps the plug-in labelling of
    ADR-0010 and uses `n - p - 1` residual degrees of freedom.
    `"split-sample"` cross-fits over contiguous folds, which makes each
@@ -44,7 +44,7 @@ or Markov chains; every estimator reports its cost.
    folds nearly independent.
 5. **Standard errors.** `"iid"` uses `sqrt(s^2/n)`; `"mcmc"` uses the
    effective-sample-size standard error of the contribution series
-   (`inference.monte_carlo_standard_error`), scaled by the
+   (`stats.inference.monte_carlo_standard_error`), scaled by the
    degrees-of-freedom ratio.
 6. **Control functionals use a radial base kernel**, Gaussian or IMQ, with the
    closed-form Stein kernel
@@ -55,7 +55,7 @@ or Markov chains; every estimator reports its cost.
    kernel-quadrature weights estimator (the simplified estimator of the
    source), which reports `sqrt(w' K0 w)` instead of a standard error.
 7. **Numerical stability.** `A = K0 + lambda mean(diag K0) I` with
-   `lambda = 1e-8` by default, raised by powers of ten until `linalg.cholesky`
+   `lambda = 1e-8` by default, raised by powers of ten until `numerics.linalg.cholesky`
    succeeds, up to `1e-2`; the applied value is part of the result. The
    source's condition-number rule would need an `O(n^3)` estimate per fit and
    is not used.
@@ -72,7 +72,7 @@ or Markov chains; every estimator reports its cost.
 
 ## Consequences
 
-- Eleven public names join `monte_carlo`: four result types
+- Eleven public names join `uq.monte_carlo`: four result types
   (`ZeroVarianceResult`, `ControlFunctionalResult`,
   `ControlFunctionalWeightsResult`, `KernelSteinDiscrepancy`) and seven
   functions (`estimate_zero_variance`, `estimate_control_functional`,
@@ -95,8 +95,8 @@ or Markov chains; every estimator reports its cost.
 
 - Solving the normal equations `H'H theta = H'f`: squares the condition
   number, while the existing QR helper avoids it.
-- Hidden jitter inside `linalg.cholesky`: contradicts the explicit-failure
-  contract of `linalg`; the shift lives in `monte_carlo.stein` and is
+- Hidden jitter inside `numerics.linalg.cholesky`: contradicts the explicit-failure
+  contract of `numerics.linalg`; the shift lives in `uq.monte_carlo.stein` and is
   reported.
 - Higher-degree polynomial bases: the number of controls grows like `d^q`
   and the least-squares fit needs at least that many points; control

@@ -20,7 +20,6 @@ import random
 import statistics
 import unittest
 
-from uncertis.linalg import solve_spd
 from uncertis.measurement import (
     FirstOrderSensor,
     arma_mean_fit,
@@ -38,6 +37,7 @@ from uncertis.measurement import (
     window_constants,
     zoh_first_order,
 )
+from uncertis.numerics.linalg import solve_spd
 
 # FX-10-TN1900-E20: readings in degC minus 50, one per minute.
 E20_READINGS = [

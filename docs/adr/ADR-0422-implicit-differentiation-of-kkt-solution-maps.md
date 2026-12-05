@@ -13,14 +13,14 @@ an equation `F(u, theta) = 0` and a primal point, certify it by a Newton
 correction and refuse a singular `F_u`. They do not know about multipliers,
 inequality constraints or active sets, and they have no finite-difference
 re-solve study or bilevel wrapper. The symmetric indefinite factorization with
-inertia (`linalg.kkt`, ADR-0384) and the KKT residual conventions
-(`optimization.qp`, ADR-0386) already exist and are reused: `linalg.kkt` is
-imported, nothing in it or in `optimization` is edited, and `numerics` does not
-import `optimization` (same architecture layer).
+inertia (`numerics.linalg.kkt`, ADR-0384) and the KKT residual conventions
+(`numerics.optimize.convex.equality_qp`, ADR-0386) already exist and are reused: `numerics.linalg.kkt` is
+imported, nothing in it or in `numerics.optimize` is edited, and `numerics` does not
+import `numerics.optimize` (same architecture layer).
 
 ## Decision
 
-New module `uncertis.numerics.solution_derivatives` (experimental, exported
+New module `uncertis.numerics.implicit.kkt` (experimental, exported
 from `uncertis.numerics`). It does not bind to an optimizer: the caller
 supplies a record `KKTPoint(x, theta, equality_multipliers,
 inequality_multipliers)` and a `ParametricKKTProblem` of dense callables
@@ -67,7 +67,7 @@ inertia is `(r, r, 0)`, and by the additivity of the inertia over a Schur
 complement `In(K) = In(Z'HZ) + (r, r, 0)`. Hence `In(K) = (n, r, 0)` exactly
 when the reduced Hessian `Z'HZ` is positive definite, the strong second-order
 sufficient condition on the active set. The module reports the inertia of
-`linalg.symmetric_indefinite_factorization`, the flag
+`numerics.linalg.symmetric_indefinite_factorization`, the flag
 `second_order_sufficient`, and by default (`require_second_order=True`)
 refuses a point that is not a strict local minimizer as `unsupported`; with
 `False` the stationary map is differentiated and the flag says `False`.
@@ -238,7 +238,7 @@ b19a6e28).
   led to the tests `test_active_constraint_depending_on_theta` and
   `test_inactive_multipliers_reach_the_callbacks_as_exact_zeros`; both now
   fail. The mutant that removes the module's own symmetry test is not
-  detected because the factorization of `linalg.kkt` refuses the same matrix
+  detected because the factorization of `numerics.linalg.kkt` refuses the same matrix
   first (two layers of one check). The wrong-transpose case is also a test
   with `mock.patch`.
 - `ruff check`, `ruff format --check` on the new files and `mypy --strict`

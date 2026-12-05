@@ -13,7 +13,7 @@ Published reference values used here:
 
 No NumPy is used. Independent oracles: the closed Fourier series of
 ``-Delta u = 1`` on the unit square, a test-side dense assembly with 2 x 2 Gauss
-quadrature solved by ``uncertis.linalg.solve_spd`` and ``conjugate_gradient``.
+quadrature solved by ``uncertis.numerics.linalg.solve_spd`` and ``conjugate_gradient``.
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ import os
 import random
 import unittest
 
-from uncertis.inverse import benchmark_aristoff_bangerth as ab
-from uncertis.inverse.gauss_newton import check_derivatives
-from uncertis.linalg import CallbackOperator, conjugate_gradient, solve_spd
+from uncertis.inverse.benchmarks import aristoff_bangerth as ab
+from uncertis.inverse.nonlinear.gauss_newton import check_derivatives
+from uncertis.numerics.linalg import CallbackOperator, conjugate_gradient, solve_spd
 
 # fmt: off
 # Reference test vector N=2: theta_k = k + 1 (k = 0..63); published z, 13 values
@@ -177,7 +177,7 @@ def _dense_reference_solution(
     The local stiffness matrix is computed by 2 x 2 Gauss quadrature of
     ``grad phi_i . grad phi_j`` on a square cell, not from the closed form used
     in the module; the system is solved by ``solve_spd`` or CG from
-    ``uncertis.linalg`` and observed with bilinear interpolation.
+    ``uncertis.numerics.linalg`` and observed with bilinear interpolation.
     """
     mesh = 8 * refine
     h = 1.0 / mesh

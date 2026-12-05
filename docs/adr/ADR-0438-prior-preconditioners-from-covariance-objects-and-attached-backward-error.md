@@ -8,23 +8,23 @@
 The Hessian of a linear-Gaussian or Gauss-Newton inverse problem is
 `H = J' R^-1 J + C^-1` (`GaussNewtonOperator`, ADR-0424). Its conjugate-gradient
 solves were run unpreconditioned; the covariance objects of
-`linalg.covariance_operators` and `linalg.covariance_like` were used only for
+`numerics.linalg.covariance_operators` and `numerics.linalg.covariance_like` were used only for
 whitening and solves, not as preconditioners. Prior-whitened
 formulations already exist in `inverse`: `inverse/qoi_covariance.py` runs CG on
 `I + K'K` in prior-whitened coordinates (EQ-INV-LG-003, `K = W A P`),
 `inverse/function_space_matrix_free.py` builds a "prior-preconditioned Hessian"
 operator (EQ-INV-LIS-014), and `inverse/goal_posterior.py` describes both. They
-are tied to those modules' own operators; `linalg` cannot import `inverse`
-(layer rule), and no `linalg` function turned a covariance object into a
+are tied to those modules' own operators; `numerics.linalg` cannot import `inverse`
+(layer rule), and no `numerics.linalg` function turned a covariance object into a
 preconditioner for an arbitrary SPD Hessian, nor reported the original-system
-residual of a split solve. `linalg.normwise_backward_error` exists
+residual of a split solve. `numerics.linalg.normwise_backward_error` exists
 (`BackwardErrorEstimate`), but the Krylov solvers do not report it, and their
 result classes are frozen, so a field cannot be added without editing them.
 
 ## Decision
 
-1. **Module.** `uncertis.linalg.covariance_preconditioner` (experimental,
-   exported from `uncertis.linalg`). It reads the covariance classes and the
+1. **Module.** `uncertis.numerics.linalg.covariance_preconditioner` (experimental,
+   exported from `uncertis.numerics.linalg`). It reads the covariance classes and the
    Krylov functions and edits neither.
 2. **Identity** (EQ-LINALG-COVPRE-001; the whitened posterior precision of
    EQ-INV-LG-003 and EQ-INV-LIS-014, here for an arbitrary factor `L`). For `C = L L'` (any

@@ -13,7 +13,7 @@ comes from a formula or a route recomputed in this file:
 - the exact mean and variance of the retained size against the probability
   mass function of the retained count built from those probabilities;
 - the equality with the missing-at-random simulation of
-  :func:`uncertis.design.simulate_unbalanced_mixed_power` for the same seed
+  :func:`uncertis.measurement.design.simulate_unbalanced_mixed_power` for the same seed
   when the dependence on the current outcome is zero (exact equality);
 - a rerun with a second seed stream and a generator and analysis written
   separately in this file, for the power and the bias of the arm contrast.
@@ -29,7 +29,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     InformativeDropout,
     InformativeDropoutRun,
     MarDropout,
@@ -38,8 +38,8 @@ from uncertis.design import (
     simulate_informative_dropout_power,
     simulate_unbalanced_mixed_power,
 )
-from uncertis.linalg import inverse_spd
-from uncertis.modeling import gauss_hermite
+from uncertis.numerics.linalg import inverse_spd
+from uncertis.uq.modeling import gauss_hermite
 
 REL = 1e-12
 CONTROL = (2, 3, 5, 4, 3, 2, 5)

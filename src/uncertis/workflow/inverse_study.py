@@ -79,9 +79,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.inference import effective_sample_size
-from uncertis.inference.transitional_mcmc import transitional_mcmc
+from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse import (
     ChainResult,
     DifferentiableForward,
@@ -108,7 +106,7 @@ from uncertis.inverse import (
     spectral_diagnostics,
     tempered_smc_posterior,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CountingOperator,
     IdentityOperator,
     LinearOperator,
@@ -118,6 +116,8 @@ from uncertis.linalg import (
     materialize,
     singular_value_decomposition,
 )
+from uncertis.stats.inference import effective_sample_size
+from uncertis.stats.inference.mcmc.transitional import transitional_mcmc
 
 __all__ = [
     "REFERENCE_KINDS",
@@ -612,7 +612,7 @@ class InverseStudy:
             :class:`~uncertis.inverse.DifferentiableForward` (which also needs
             ``data``, ``noise`` and ``prior_factor``).
         seed: Root seed (non-negative integer) or
-            :class:`~uncertis.foundations.random_streams.RandomStream`. The
+            :class:`~uncertis.core.random_streams.RandomStream`. The
             ``k``-th run of a stage uses ``root.child(stage, k)``, so a result
             depends only on the root seed and the run index of its stage.
         label: Title of the report.

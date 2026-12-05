@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.heteroscedastic_information` gives the exact Fisher information of a
+`measurement.design.heteroscedastic_information` gives the exact Fisher information of a
 Gaussian measurement model whose standard deviation depends on the
 parameters, for independent readings. Two cases of research direction R-A
 remained open: a digital instrument that reports only the bin of a uniform
@@ -20,10 +20,10 @@ not read for this change.
 
 ## Decision
 
-1. **New module `design.quantized_information` (layer 5)**, standard library
-   only, using `design.heteroscedastic_information` for the model class. It
+1. **New module `measurement.design.quantized_information` (layer 5)**, standard library
+   only, using `measurement.design.heteroscedastic_information` for the model class. It
    changes no existing module; the public names are exported from
-   `uncertis.design`:
+   `uncertis.measurement.design`:
    - `Quantizer`, `bin_probabilities`, `BinLaw` and
      `quantized_point_information`: the bin law of a midtread quantizer
      without dither [EQ-MEAS-DES-130], with a non-subtractive uniform dither
@@ -38,7 +38,7 @@ not read for this change.
      `best_quantized_design` and `best_dither_width`: the score, seeded
      records by the mechanism, the exhaustive D or A multiset of design
      points and the brute-force dither width [EQ-MEAS-DES-134].
-2. **New module `design.ar1_information` (layer 5)**, standard library only:
+2. **New module `measurement.design.ar1_information` (layer 5)**, standard library only:
    - `ar1_covariance`, `ar1_precision` and `ar1_information`: the
      information through the exact tridiagonal inverse, without a matrix
      inversion [EQ-MEAS-DES-135];

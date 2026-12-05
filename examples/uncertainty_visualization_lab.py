@@ -74,11 +74,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from uncertis.foundations import RandomStream
-from uncertis.inference import wilson_score_interval
-from uncertis.monte_carlo import estimate_mean
-from uncertis.processes import GeometricBrownianMotion
-from uncertis.propagation import OutputDistribution
+from uncertis.core import RandomStream
+from uncertis.stats.inference import wilson_score_interval
+from uncertis.stats.processes import GeometricBrownianMotion
+from uncertis.uq.monte_carlo import estimate_mean
+from uncertis.uq.propagation import OutputDistribution
 from uncertis.visualization import save_figure
 from uncertis.visualization.theme import share_limits
 from uncertis.visualization.uncertainty import (

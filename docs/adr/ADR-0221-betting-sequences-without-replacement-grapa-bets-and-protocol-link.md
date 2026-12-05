@@ -5,20 +5,20 @@
 
 ## Context
 
-`design.betting_sequences` (ADR-0192) implements the betting and
+`measurement.design.sequential.betting` (ADR-0192) implements the betting and
 empirical-Bernstein confidence sequences of Waudby-Smith and Ramdas for
 independent draws and leaves out sampling without replacement (their
 Section 5), the GRAPA family of bets (Appendix B) and the two sequential
 plans the roadmap asks to see in the protocol: a one-sided plan with a
-futility rule (`design.sequential_wald`, ADR-0207) and a betting sequence,
+futility rule (`measurement.design.sequential.wald`, ADR-0207) and a betting sequence,
 both recorded in the experiment protocol fingerprint. An audit of a finite
 lot is the motivating case: the population is fixed, only the order is
 random, and the sequence must be valid at every sample size.
 
 ## Decision
 
-1. **New module `design.betting_wor` (layer 5)**, standard library only,
-   importing `design.betting_sequences` and not editing it:
+1. **New module `measurement.design.sequential.betting_without_replacement` (layer 5)**, standard library only,
+   importing `measurement.design.sequential.betting` and not editing it:
    - `wor_conditional_mean`, `wor_log_capital`, `wor_log_capital_from_bets`
      and `wor_confidence_sequence`: the capital process
      `K_t(m) = prod (1 + lambda_i (X_i - m_i))` with
@@ -30,7 +30,7 @@ random, and the sequence must be valid at every sample size.
    - `wor_hedged_log_capital` and `wor_hedged_confidence_sequence`:
      Theorem 4 and Remark 4 with the plug-in bets of page 21
      [EQ-MEAS-PLAN-052].
-2. **New module `design.betting_protocol` (layer 5)**: `BettingPlan`,
+2. **New module `measurement.design.sequential.betting_protocol` (layer 5)**: `BettingPlan`,
    `betting_plan`, `attach_betting_plan`, `betting_plan_of` and
    `run_betting_plan` write the inputs, the efficacy and conditional-power
    futility boundaries of a `FutilityPlan` and the seed of the random order
@@ -92,7 +92,7 @@ arithmetic and one seeded simulation):
   sample mean; bets are predictable and use `m_t`.
 - Large population: with `N = 10^8` the hedged log capital is within 1e-5 of
   `hedged_capital_log_process`; the bets equal those of
-  `design.betting_sequences`; a seeded simulation of 300 random orders of a
+  `measurement.design.sequential.betting`; a seeded simulation of 300 random orders of a
   population of 30 gives 299 covers at alpha 0.1 (bound 0.9 minus three
   MCSE).
 - Protocol: equal text and fingerprint on rebuild, ten changes of a setting

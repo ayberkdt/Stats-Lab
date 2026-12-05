@@ -8,8 +8,16 @@ import unittest
 import warnings
 from collections.abc import Callable, Mapping
 
-from uncertis.distributions import Normal
-from uncertis.modeling import (
+from uncertis.engineering.reliability import (
+    AKSS_GP_REGULARIZATION,
+    AKSSResult,
+    GaussianProcessPopulationPosterior,
+    ModelLimitState,
+    ak_ss,
+)
+from uncertis.stats.distributions import Normal
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     JointInput,
     ProbabilisticModel,
@@ -17,20 +25,12 @@ from uncertis.modeling import (
     four_branch_model,
     standard_normal_cdf,
 )
-from uncertis.reliability import (
-    AKSS_GP_REGULARIZATION,
-    AKSSResult,
-    GaussianProcessPopulationPosterior,
-    ModelLimitState,
-    ak_ss,
-)
-from uncertis.surrogates import (
+from uncertis.uq.surrogates import (
     GaussianProcessFactory,
     GaussianProcessRegression,
     GaussianProcessRegularization,
     fit_gaussian_process,
 )
-from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 

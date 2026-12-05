@@ -5,19 +5,17 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.design import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.engineering.risk import fit_pot
+from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
+from uncertis.measurement.design import (
     BayesianDesignProblem,
     expected_information_gain,
     greedy_design,
 )
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.information import ksg_mutual_information
-from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.propagation import propagate
-from uncertis.risk import fit_pot
-from uncertis.statistics import quantile
+from uncertis.stats.descriptive import quantile
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.stats.information import ksg_mutual_information
 from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
@@ -25,6 +23,8 @@ from uncertis.uq import (
     UQWorkflowRecord,
     WorkflowStep,
 )
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import propagate
 from uncertis.workflow import UQStudy
 
 NOISE = (NoiseModel("y", standard_deviation=0.05),)
@@ -316,11 +316,11 @@ if __name__ == "__main__":
 
 def _four_branch_study(seed: int) -> UQStudy:
     """Return a study of the four-branch series system (beta = 3 per branch)."""
-    from uncertis.distributions import Normal as _Normal
-    from uncertis.modeling import JointInput as _Joint
-    from uncertis.modeling import ProbabilisticModel as _Model
-    from uncertis.modeling import RandomInput as _Input
+    from uncertis.stats.distributions import Normal as _Normal
     from uncertis.uq import QuantityOfInterest as _QoI
+    from uncertis.uq.modeling import JointInput as _Joint
+    from uncertis.uq.modeling import ProbabilisticModel as _Model
+    from uncertis.uq.modeling import RandomInput as _Input
 
     root2 = 2.0**0.5
 

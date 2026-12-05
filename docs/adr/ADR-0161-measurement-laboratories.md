@@ -17,9 +17,9 @@ of closed-form kernels that reproduce the baselines.
 
 ## Decision
 
-1. **New module `measurement.laboratories` (layer 5)**, standard library
+1. **New module `measurement.data.laboratories` (layer 5)**, standard library
    only. No existing laboratory package fits: `methodlab` (layer 7) is a
-   method-development harness, `measurement.interlaboratory` concerns
+   method-development harness, `measurement.quality_control.interlaboratory` concerns
    comparisons between laboratories, and the aerospace thermal and attitude
    models sit above layer 5, so the baselines live beside the measurement
    code they check. The module contains:
@@ -37,7 +37,7 @@ of closed-form kernels that reproduce the baselines.
    - `pixel_covariance` and `pixel_mean_uncertainty` (area mean with common,
      exponentially correlated and independent errors) [EQ-MEAS-LAB-004];
    - `weibull_strength_summary` (maximum-likelihood Weibull fit from the
-     existing `inference.fit_weibull_mle`, observed-information covariance,
+     existing `stats.inference.fit_weibull_mle`, observed-information covariance,
      profile-likelihood and Wald intervals for the scale, delta-method and
      parametric-bootstrap uncertainty of the mean strength) [EQ-MEAS-LAB-005].
      The summary names both measurands, characteristic strength and mean
@@ -137,7 +137,7 @@ above do not change.
      into a refusal), a fit that did not converge, a failed held-out check,
      an inconclusive decision.
    - The validation rule. Runs planned as held-out take the role
-     `validation` and are never used by `calibrate`; asking for them is
+     `uq.validation` and are never used by `calibrate`; asking for them is
      refused until `reclassify` moves them (validation to calibration only,
      with a reason). Reclassification keeps the raw records and the old
      events, drops the fit, inferences, validation and conformity from the
@@ -151,7 +151,7 @@ above do not change.
      actual cost, charged model evaluations, failed attempts, refusals and
      child seeds come from the record (`CampaignLedger`). A plan or a
      charge above the declared budget is refused and recorded.
-   - Persistence: `to_json` writes sorted keys, `uncertis.campaign/1` as the
+   - Persistence: `to_json` writes sorted keys, `probstat.campaign/1` as the
      schema version, the SHA-256 of the configuration, of the evidence
      (plans, raw data, reclassifications, amendments) and of the chain head.
      `from_json` replays the events and refuses on a configuration, chain,
@@ -247,14 +247,14 @@ remain open as stated under Consequences):
   first-order lag [EQ-MEAS-LAB-101]; conductances by generalized least squares
   with the covariance of a source graph (white noise, channel offsets, a
   session-wide reference, a run-wide heater error); library calls are
-  `inverse.thermal_correlation` (backward Euler transient and energy residual),
-  `measurement.instruments.FirstOrderSensor`, `measurement.consistency.gls_fusion`,
-  `uq.SourceGraph` and `measurement.laboratories` (FX-16-LAB25-BASELINES). The
+  `inverse.identification.thermal_network` (backward Euler transient and energy residual),
+  `measurement.signal.instruments.FirstOrderSensor`, `measurement.estimation.consistency.gls_fusion`,
+  `uq.SourceGraph` and `measurement.data.laboratories` (FX-16-LAB25-BASELINES). The
   bias of a fit that omits the sensor lag has a first-order formula
   [EQ-MEAS-LAB-102].
 - `examples/imu_attitude_measurement_lab.py` (laboratory 3): a quantized gyro
-  record characterized with `measurement.spectral.allan_deviation_interval`,
-  `identify_noise_lag1` and `aerospace.attitude_estimation.fit_allan_noise`
+  record characterized with `measurement.signal.spectral.allan_deviation_interval`,
+  `identify_noise_lag1` and `engineering.aerospace.attitude_estimation.fit_allan_noise`
   after validation on the SP 1065 suites; the angle drift of the gyro
   [EQ-MEAS-LAB-103], the quantization-equivalent angle random walk
   [EQ-MEAS-LAB-104], the cancellation of a common scale error in tilt
@@ -308,11 +308,11 @@ work package 16) is added as a standalone script,
   [EQ-MEAS-LAB-109];
 - the mirror symmetry of a symmetric chain [EQ-MEAS-LAB-110].
 
-Library calls: `measurement.laboratories.TwoDofChain` (baseline of
-FX-16-LAB-BASELINES), `measurement.spectral.cross_spectrum` and
-`measurement.signal.welch_psd` (spectra, normalization of FX-10-PSD-WHITE),
-`measurement.msa.one_way_components` (variance components of the run effect),
-`optimization.least_squares` (modal fit) and `inverse.modal_updating`
+Library calls: `measurement.data.laboratories.TwoDofChain` (baseline of
+FX-16-LAB-BASELINES), `measurement.signal.spectral.cross_spectrum` and
+`measurement.signal.signal.welch_psd` (spectra, normalization of FX-10-PSD-WHITE),
+`measurement.quality_control.msa.one_way_components` (variance components of the run effect),
+`numerics.optimize.least_squares` (modal fit) and `inverse.identification.modal`
 (`ModalStructure`, `ModalData`, `ModalUpdatingProblem`, `modal_laplace`,
 `simulate_modal_data`) for the updating. The lab reads five mountings of a
 two-mass chain, separates the within-record error from the mounting effect,
@@ -386,13 +386,13 @@ of work package 16) is added as a standalone script,
 - the processing operator `P` of filling and resampling and the covariance
   `P Sigma P^T` [EQ-MEAS-LAB-115].
 
-No library module is added. The laboratory reuses `measurement.laboratories`
+No library module is added. The laboratory reuses `measurement.data.laboratories`
 (`pixel_covariance`, `pixel_mean_uncertainty`, the baseline of
-FX-16-LAB25-BASELINES), `measurement.quality.interpolate_with_covariance`
+FX-16-LAB25-BASELINES), `measurement.data.quality.interpolate_with_covariance`
 (the weights and the validation of every fill and resample, and the
 fixture FX-09-INTERP-COV), `uq.propagate_gum` (autodiff Jacobian with the full
 covariance) and `uq.propagate_samples` (Monte Carlo of correlated draws from a
-Cholesky factor, `linalg.cholesky`). The scene is a declared temperature
+Cholesky factor, `numerics.linalg.cholesky`). The scene is a declared temperature
 field on a 4 x 5 grid at 900 and 830 cm^-1; no satellite observation is used
 or invented and no dataset is read (the FIDUCEO option of the roadmap is not
 taken). The lab propagates the grid to the area mean of

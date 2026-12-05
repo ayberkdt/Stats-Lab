@@ -5,11 +5,11 @@
 
 ## Context
 
-`measurement.msa_destructive_operators` and `measurement.msa_destructive_intervals`
+`measurement.quality_control.msa_destructive_operators` and `measurement.quality_control.msa_destructive_intervals`
 treat operators crossed with batches in a destructive study only when every
-operator reads the same number of parts of every batch. `measurement.msa_unbalanced_nested`
+operator reads the same number of parts of every batch. `measurement.quality_control.msa_unbalanced_nested`
 fits unbalanced two-stage and three-stage nested layouts by restricted maximum
-likelihood, and `measurement.msa_intervals` and `measurement.msa_nested_destructive`
+likelihood, and `measurement.quality_control.msa_intervals` and `measurement.quality_control.msa_nested_destructive`
 have the balanced three-stage ANOVA with Satterthwaite intervals. Two cases were
 left open: a destructive operator layout with unequal numbers of parts per
 operator and batch (and cells not run, which includes batches read by one
@@ -25,9 +25,9 @@ independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.msa_operator_layouts` (layer 5)**, standard
-   library only, using `uncertis.linalg`, `uncertis.distributions`, and the
-   interval functions of `measurement.msa_nested_destructive`. It changes no
+1. **A new module `measurement.quality_control.msa_operator_layouts` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg`, `uncertis.stats.distributions`, and the
+   interval functions of `measurement.quality_control.msa_nested_destructive`. It changes no
    existing module. Public names, exported from `uncertis.measurement`:
    - `unbalanced_operator_restricted_loglik`, `unbalanced_operator_score_information`,
      `fit_unbalanced_operator_reml` and `UnbalancedOperatorRemlFit`: the

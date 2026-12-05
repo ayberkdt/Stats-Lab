@@ -21,7 +21,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     alpha_spending_boundaries,
     anova_power,
     cluster_treatment_power,
@@ -30,7 +30,7 @@ from uncertis.design import (
     obrien_fleming_spending,
     sequential_crossing_probability,
 )
-from uncertis.design.sequential_ext import (
+from uncertis.measurement.design.sequential.futility import (
     anova_power_with_dropout,
     cluster_power_with_dropout,
     confidence_sequence_horizon_miscoverage,
@@ -41,8 +41,8 @@ from uncertis.design.sequential_ext import (
     simulate_confidence_sequence_coverage,
     tune_prior_count,
 )
-from uncertis.distributions import FisherF, StudentT
-from uncertis.inference import noncentral_t_cdf
+from uncertis.stats.distributions import FisherF, StudentT
+from uncertis.stats.inference import noncentral_t_cdf
 
 N01 = NormalDist()
 LOOKS = [0.2, 0.4, 0.6, 0.8, 1.0]

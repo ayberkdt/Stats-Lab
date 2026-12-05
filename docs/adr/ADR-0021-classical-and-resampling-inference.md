@@ -8,7 +8,7 @@
 
 ## Context
 
-`uncertis.inference` had point estimators, KS/AD statistics, Wilson and
+`uncertis.stats.inference` had point estimators, KS/AD statistics, Wilson and
 z intervals, Bayesian updating, and MCMC, but no frequentist tests,
 resampling intervals, or power analysis. The estimated-sigma branch of
 `normal_mean_confidence_interval` was openly labelled a large-sample
@@ -17,7 +17,7 @@ distribution has to come from the existing special functions.
 
 ## Decision
 
-1. Everything lives in `uncertis.inference` (layer 2). New modules:
+1. Everything lives in `uncertis.stats.inference` (layer 2). New modules:
    - `sampling_distributions`: t, chi-square, F, and noncentral-t tails;
    - `hypothesis_tests`: t tests, TOST, chi-square, Fisher, binomial, ANOVA;
    - `rank_tests`: Mann-Whitney, Wilcoxon;
@@ -26,8 +26,8 @@ distribution has to come from the existing special functions.
    - `multiple_testing`;
    - private `_hypothesis`: alternatives, p-value tails, cached t critical
      values.
-   They import only `foundations`, `statistics`, `optimization`,
-   `distributions._special`, and sibling inference modules. That is the
+   They import only `core`, `stats.descriptive`, `numerics.optimize`,
+   `stats.distributions._special`, and sibling inference modules. That is the
    existing pattern in `bayesian.py`, and the graph stays acyclic.
 2. Upper tails are evaluated directly. They come from `Q(a, x)` and `I_x(a, b)`,
    never as `1 - CDF`, so tiny p-values keep relative accuracy.
@@ -96,4 +96,4 @@ tests with equal group sizes.
   choice to the user.
 - **A separate `testing` package.** Tests, intervals, and estimators share
   validation and reference distributions. The architecture already assigns
-  "tests" to `inference`.
+  "tests" to `stats.inference`.

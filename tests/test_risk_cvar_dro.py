@@ -2,14 +2,14 @@
 
 Fixtures MI-49 (conditional value-at-risk with a fractional tail), MI-56
 (total-variation ambiguity) and MI-57 (Kullback-Leibler ambiguity) of the
-mathematical-infrastructure fixture list. Every expected value comes from an
-independent route written in this file: exact ``fractions.Fraction``
-arithmetic, exhaustive enumeration of the probability simplex on a rational
-grid, a high-precision ``decimal`` bisection that solves for the worst
-probabilities directly (without the dual), a golden-section search on the dual,
-or a finite difference. The conditional value-at-risk of
-``uncertis.risk.measures`` is the object the new forms must agree with, so it is
-used as the reference for agreement only, next to the exact Fraction route.
+mathematical-infrastructure fixture list. Every expected value comes from an independent
+route written in this file: exact ``fractions.Fraction`` arithmetic, exhaustive
+enumeration of the probability simplex on a rational grid, a high-precision ``decimal``
+bisection that solves for the worst probabilities directly (without the dual), a
+golden-section search on the dual, or a finite difference. The conditional value-at-risk
+of ``uncertis.engineering.risk.measures.loss_measures`` is the object the new forms must
+agree with, so it is used as the reference for agreement only, next to the exact
+Fraction route.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import unittest
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     TV_CONVENTIONS,
     VARIANCE_CONVENTIONS,
     ZERO_WEIGHT_POLICIES,

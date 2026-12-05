@@ -6,7 +6,7 @@ import math
 import random
 import unittest
 
-from uncertis.monte_carlo import (
+from uncertis.uq.monte_carlo import (
     allocate_stratified_budget,
     compare_efficiency,
     estimate_antithetic_uniform,

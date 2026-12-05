@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.dynamic_calibration` calibrates a second-order sensor from a step
-response or from gain and phase, `measurement.timing_calibration` and
-`measurement.sine_fit_frequency` fit sines, and `measurement.armax` fits
+`measurement.dynamics.dynamic_calibration` calibrates a second-order sensor from a step
+response or from gain and phase, `measurement.dynamics.timing_calibration` and
+`measurement.dynamics.sine_fit_frequency` fit sines, and `measurement.dynamics.armax` fits
 output-error models of given orders. Two cases were open. When a device is
 calibrated against a reference sensor recorded at the same time, the
 reference is itself a measurement: its record carries noise correlated with
@@ -15,7 +15,7 @@ the device's, and its calibration certificate gives a gain and a phase with a
 covariance. The ratio of the two fitted amplitudes then needs the covariance
 of its magnitude and phase and the bias of the magnitude that a ratio of noisy
 amplitudes has. And the orders of an output-error model were left to the
-caller, although `measurement.model_order` selects them for ARX and ARMAX.
+caller, although `measurement.dynamics.model_order` selects them for ARX and ARMAX.
 
 No source was read for this change. The criteria AIC, AICc (Hurvich and Tsai)
 and BIC and the likelihood-ratio limit behind their selection rates are
@@ -29,8 +29,8 @@ routes.
 ## Decision
 
 1. **A new module `measurement.reference_response`** (layer 5, standard
-   library only) that imports `measurement.timing_calibration` and
-   `measurement.dynamic_calibration` helpers without changing them.
+   library only) that imports `measurement.dynamics.timing_calibration` and
+   `measurement.dynamics.dynamic_calibration` helpers without changing them.
    - `reference_response`, `ReferenceResponse`: the response `H = G z_y /
      z_r` of a device against a reference with response `G = g e^(i gamma)`
      from complex amplitudes `z = p + i q` and a `4 x 4` covariance of the
@@ -46,8 +46,8 @@ routes.
      against a reference amplitude known exactly, by complex division and the
      delta method, which is the limit of the first for a reference of zero
      uncertainty [EQ-MEAS-SIG-132].
-2. **A new module `measurement.output_error_order`** (layer 5) that fits every
-   `(nb, nf)` of a grid by `measurement.armax.output_error_fit` on a common
+2. **A new module `measurement.dynamics.output_error_order`** (layer 5) that fits every
+   `(nb, nf)` of a grid by `measurement.dynamics.armax.output_error_fit` on a common
    sample.
    - `output_error_criteria`, `OutputErrorCriteria`: AIC, AICc and BIC from
      a sum of squares, with a floor for noise-free records [EQ-MEAS-SIG-133];
@@ -70,7 +70,7 @@ routes.
 5. **No change to existing modules.** The names are exported from
    `uncertis.measurement`; the criteria carry the prefix `output_error_` so
    that they do not collide with `InformationCriteria` of
-   `measurement.calibration_models`.
+   `measurement.calibration.calibration_models`.
 
 ## Consequences
 

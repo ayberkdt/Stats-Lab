@@ -8,21 +8,21 @@
 Work package 03 of the measurement roadmap asks for time-dependent and field
 results to be treated as vectors with a covariance, with pointwise and
 simultaneous bands, and for the Bayesian reading of Type A evaluations
-(`uq.gum_bayes`) to be carried through a measurement model. Work package 11
+(`uq.bayesian.type_a`) to be carried through a measurement model. Work package 11
 asks for the profile likelihood as the identifiability tool for nonlinear
 ridges, for a robust mixture only under a declared error model, and for
 simulation-based calibration of a Bayesian inference. The existing code
-propagates a vector output (`uq.gum.propagate_gum`), samples joint inputs
-(`uq.gum_monte_carlo`), computes a grid profile
+propagates a vector output (`uq.gum.propagation.propagate_gum`), samples joint inputs
+(`uq.gum.monte_carlo`), computes a grid profile
 (`inverse.profile_likelihood`) and fuses by least squares
-(`measurement.consistency`), but none of these returned the covariance of a
+(`measurement.estimation.consistency`), but none of these returned the covariance of a
 curve with a simultaneous band, the law of a linear output of posterior
 inputs, a classified profile with a Wald comparison, a robust estimate or a
 rank test of a posterior.
 
 ## Decision
 
-1. **New module `uq.gum_functional` (layer 2), standard library only.**
+1. **New module `uq.gum.functional` (layer 2), standard library only.**
    - `propagate_functional_gum` evaluates `y(t; x)` on a grid and returns the
      estimate, the full covariance `J S J^T`, the standard uncertainties and
      the Jacobian (a singular input covariance is accepted)
@@ -38,8 +38,8 @@ rank test of a posterior.
      independent curves; `compare_functional` reports first order against
      Monte Carlo [EQ-MEAS-GUM-024]. The band and coverage types are named
      `CurveBand` and `CurveBandCoverage` to stay distinct from the regression
-     bands of `measurement.interpretation`.
-2. **New module `uq.gum_bayes_output` (layer 2).** `JointNormalInverseGamma`
+     bands of `measurement.data.interpretation`.
+2. **New module `uq.bayesian.output` (layer 2).** `JointNormalInverseGamma`
    and `common_variance_inputs` describe inputs that share one variance
    parameter; `linear_output_posterior` returns the predictive Student-t law
    of `Y = c'X` [EQ-MEAS-GUM-025]. For independent inputs with their own
@@ -48,7 +48,7 @@ rank test of a posterior.
    `summarize_draws` give seeded draws with Monte Carlo standard errors
    [EQ-MEAS-GUM-026]. A Student-t likelihood for non-normal Type A readings
    by quadrature is not defined by the roadmap and is not implemented.
-3. **New module `measurement.inference_ext` (layer 5).**
+3. **New module `measurement.inference.profile_likelihood_sbc` (layer 5).**
    - `profile_adapter` wraps `inverse.profile_likelihood`, returns the
      likelihood-ratio interval, a Wald interval from a numerical Hessian, a
      flatness measure and a classification `identified`,

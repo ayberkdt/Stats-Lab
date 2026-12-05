@@ -16,8 +16,7 @@ import random
 import statistics
 import unittest
 
-from uncertis.distributions import StudentT
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.methodlab import (
     MEASURES,
     DataGeneratingMechanism,
@@ -64,6 +63,7 @@ from uncertis.methodlab import (
     thinned_estimator,
     truncation_design,
 )
+from uncertis.stats.distributions import StudentT
 
 SIGMA = 0.5
 

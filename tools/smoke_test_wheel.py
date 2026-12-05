@@ -119,11 +119,11 @@ def check_example() -> list[str]:
         [EQ-REL-FORM-001], [REF-MELCHERS-BECK-2018, Chapters 2 and 3].
 
     """
-    from uncertis.distributions import Normal
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-    from uncertis.propagation import propagate
-    from uncertis.reliability import ModelLimitState, form_hlrf
+    from uncertis.engineering.reliability import ModelLimitState, form_hlrf
+    from uncertis.stats.distributions import Normal
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq.propagation import propagate
 
     inputs = JointInput.independent(
         RandomInput("strength", Normal(5.0, 0.5)),

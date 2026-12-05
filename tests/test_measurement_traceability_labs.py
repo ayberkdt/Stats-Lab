@@ -860,7 +860,7 @@ class WeibullStrengthTests(StoredValueMixin):
 
     def test_profile_interval_equals_likelihood_ratio_boundary(self) -> None:
         """Both profile endpoints sit where twice the log-likelihood drop is 3.8415."""
-        from uncertis.measurement import laboratories as lab
+        from uncertis.measurement.data import laboratories as lab
 
         s = weibull_strength_summary(self.data)
         peak = lab._weibull_loglik(self.data, s.shape, s.scale)

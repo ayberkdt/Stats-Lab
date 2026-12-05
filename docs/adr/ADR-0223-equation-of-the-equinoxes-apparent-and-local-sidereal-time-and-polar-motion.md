@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.earth_time` (ADR-0210) carries the Earth rotation angle and
+`measurement.frames.earth_time` (ADR-0210) carries the Earth rotation angle and
 Greenwich mean sidereal time (eqs. 2.10 to 2.12 of USNO Circular 179) and
 stated that the equation of the equinoxes, apparent and local sidereal time
 and the polar-motion correction of the longitude were not implemented. Row 02
@@ -17,8 +17,8 @@ mean obliquity, which the circular gives in chapter 5 (eqs. 5.12, 5.15, 5.16,
 
 ## Decision
 
-1. **New module `measurement.sidereal_time` (layer 5)**, standard library
-   only, built on `measurement.earth_time`, which is not edited:
+1. **New module `measurement.frames.sidereal_time` (layer 5)**, standard library
+   only, built on `measurement.frames.earth_time`, which is not edited:
    - `lunisolar_arguments`, `LunisolarArguments` and `mean_obliquity_arcsec`
      (eqs. 5.19 and 5.12) [EQ-MEAS-TIME-030];
    - `nutation_in_longitude_arcsec` with `NUTATION_LONGITUDE_TERMS_1_TO_30`,

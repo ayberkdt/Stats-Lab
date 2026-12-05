@@ -18,11 +18,11 @@ noise.
 ## Decision
 
 1. **Exact results and simulations live in different packages.**
-   - `probability.limit_theorems` (layer 1) holds only closed forms and
-     proven inequalities. It imports `foundations` and the private
-     `distributions._special` incomplete-gamma functions. The same private
-     import is already used by `inference.sampling_distributions`.
-   - `monte_carlo.limit_simulation` (layer 3) holds the RandomStream-driven
+   - `stats.probability.limit_theorems` (layer 1) holds only closed forms and
+     proven inequalities. It imports `core` and the private
+     `stats.distributions._special` incomplete-gamma functions. The same private
+     import is already used by `stats.inference.testing.sampling_distributions`.
+   - `uq.monte_carlo.limit_simulation` (layer 3) holds the RandomStream-driven
      demonstrations. Each of its docstrings points to the exact counterpart.
 2. **Exact laws only where they are closed-form.**
    - The summand families are Bernoulli (binomial sum), exponential (gamma
@@ -53,7 +53,7 @@ noise.
    - For unbounded summands, `compare_tail_bounds` reports `None` rather
      than a bound whose hypothesis fails.
 7. **Estimator harness.**
-   - `inference.evaluate_estimator` simulates data set `r` from
+   - `stats.inference.evaluate_estimator` simulates data set `r` from
      `seed.child("replication", r)`. The estimator, a reference estimator,
      and an interval procedure therefore share data (a paired design), and
      results are independent of evaluation order.
@@ -64,9 +64,9 @@ noise.
      - coverage: binomial.
    - The standard errors were checked against the spread over 60 runs (all
      ratios within 0.99 to 1.11).
-8. **Cramer-Rao reuses `information.geometry`.**
-   - `inference` and `information` are both layer 2. `information` does not
-     import `inference`, so the new import keeps the graph acyclic. It
+8. **Cramer-Rao reuses `stats.information.geometry`.**
+   - `stats.inference` and `stats.information` are both layer 2. `stats.information` does not
+     import `stats.inference`, so the new import keeps the graph acyclic. It
      avoids re-deriving Fisher information.
    - The bound takes a gradient, so one function covers transformed
      estimands (`sigma^2` from the `(mu, sigma)` information) and biased
@@ -89,8 +89,8 @@ noise.
 
 ## Consequences
 
-- There are 47 new public names: 24 in `probability`, 6 in `monte_carlo`,
-  and 17 in `inference`. The API reference is regenerated, and no package
+- There are 47 new public names: 24 in `stats.probability`, 6 in `uq.monte_carlo`,
+  and 17 in `stats.inference`. The API reference is regenerated, and no package
   or layer is added.
 - The equation registry gains EQ-LIM-001..010 and EQ-EST-001..010.
 - Five references are added: Shevtsova 2011, Hoeffding 1963,

@@ -69,7 +69,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import uncertis  # noqa: E402
-from uncertis.foundations import RandomStream  # noqa: E402
+from uncertis.core import RandomStream  # noqa: E402
 from uncertis.inverse import (  # noqa: E402
     EllipticDiffusion1D,
     ForwardMapFunctional,
@@ -81,7 +81,7 @@ from uncertis.inverse import (  # noqa: E402
     goal_posterior_covariance,
     taylor_test,
 )
-from uncertis.linalg import (  # noqa: E402
+from uncertis.numerics.linalg import (  # noqa: E402
     CallbackOperator,
     DiagonalCovariance,
     FirstDifferenceOperator,
@@ -92,7 +92,7 @@ from uncertis.linalg import (  # noqa: E402
     cholesky_solve,
     symmetric_eigen,
 )
-from uncertis.optimization import minimize_lbfgs  # noqa: E402
+from uncertis.numerics.optimize import minimize_lbfgs  # noqa: E402
 
 # ruff: noqa: E501
 SCHEMA_VERSION = 1
@@ -1155,7 +1155,7 @@ def map_dense(
     Each step forms ``J`` (``m`` adjoint products), the dense Hessian
     ``J'J / sigma^2 + P`` and solves with a dense Cholesky factor; a
     backtracking Armijo search on the objective follows. Only
-    :func:`uncertis.linalg.cholesky` and ``cholesky_solve`` are reused.
+    :func:`uncertis.numerics.linalg.cholesky` and ``cholesky_solve`` are reused.
 
     References:
         [EQ-INV-GOAL-001], [REF-NOCEDAL-WRIGHT-2006].
@@ -2358,7 +2358,7 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
             "finite_differences": "not used for any result",
         },
         "backend": {
-            "linalg_backend": repr(uncertis.linalg.get_backend()),
+            "linalg_backend": repr(uncertis.numerics.linalg.get_backend()),
             "python": platform.python_version(),
             "platform": platform.platform(),
             "uncertis": uncertis.__version__,

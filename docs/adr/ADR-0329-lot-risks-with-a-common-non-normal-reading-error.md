@@ -5,9 +5,9 @@
 
 ## Context
 
-`risk.conformity_lot_nonnormal` gives the consumer's and producer's risks of a
+`engineering.risk.lot.nonnormal` gives the consumer's and producer's risks of a
 lot of `k` items whose reading errors are independent with a Student-t,
-rectangular, normal or scale-mixture law, and `risk.conformity_lot` gives them
+rectangular, normal or scale-mixture law, and `engineering.risk.lot.correlated` gives them
 for normal laws with any correlation between the errors. What was missing is
 the case between the two: readings whose errors are correlated because they
 share a component (the calibration error of the instrument that read the whole
@@ -23,12 +23,12 @@ normal variable.
 
 ## Decision
 
-1. **New module `risk.conformity_lot_common_error` (layer 6)**, standard
-   library only, using the panel rule of `risk.conformity_lot_nonnormal`
+1. **New module `engineering.risk.lot.common_error` (layer 6)**, standard
+   library only, using the panel rule of `engineering.risk.lot.nonnormal`
    (`_panels`, the composite Gauss-Legendre panels that end at chosen points)
-   and the error laws of `risk.conformity_nonnormal`. It changes no existing
+   and the error laws of `engineering.risk.conformity.nonnormal`. It changes no existing
    module; `lot_risks_common_error` and `CommonErrorLotRisks` are exported from
-   `uncertis.risk`.
+   `uncertis.engineering.risk`.
 2. **Model.** `q_i = mu + s (sqrt(rho) c + sqrt(1 - rho) z_i)` and
    `y_i = q_i + u + w_i`, with `u` of one stated `MeasurementErrorLaw` shared by
    all readings and the `w_i` independent of each other, of `u` and of the true
@@ -95,7 +95,7 @@ normal variable.
   covered; other structures, errors that depend on the true value and a common
   error with a non-zero mean (which is a shift of the acceptance limits) are
   not.
-- `risk.lot_global_risks` for the equivalent exchangeable normal lot differed
+- `engineering.risk.lot_global_risks` for the equivalent exchangeable normal lot differed
   from this rule by 9.1e-5 in the consumer's risk at `k = 3`, `rho = 0.5`,
   `s_u = 0.15`, `s_w = 0.2` in a comparison made at development time (its
   default consumer's risk 0.00027802 against 0.00036881 here, a 25 % relative

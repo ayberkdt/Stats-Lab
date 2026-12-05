@@ -16,9 +16,9 @@ live in any existing package without an upward import.
 
 ## Decision
 
-1. Add `uncertis.risk` at architecture layer 6. It may import layers 0-5
+1. Add `uncertis.engineering.risk` at architecture layer 6. It may import layers 0-5
    (foundations, linalg, optimization, statistics, modeling, monte_carlo,
-   propagation) and never `filtering`, `surrogates`, or `workflow`.
+   propagation) and never `inverse.filtering`, `uq.surrogates`, or `workflow`.
    `visualization` moves to layer 9 so future layers 6-8 fit beneath it.
 2. Losses are oriented so larger is worse. Every sample measure accepts
    optional non-negative weights normalized internally.
@@ -27,7 +27,7 @@ live in any existing package without an upward import.
    `1e-10` tolerance. CVaR uses the Rockafellar-Uryasev formula
    `VaR + E[(L - VaR)^+]/(1 - alpha)`, which is exact for atoms and ties.
    Levels must lie strictly inside `(0, 1)`.
-4. `assess_risk` always propagates through `uncertis.propagation.propagate`,
+4. `assess_risk` always propagates through `uncertis.uq.propagation.propagate`,
    so designs, seeds, and evaluation counts follow the shared model contract.
    Loss functions are explicit objects (`step`, `linear`, `piecewise_linear`,
    `custom`) and must return finite values.
@@ -42,7 +42,7 @@ live in any existing package without an upward import.
    per heading. Dependence between headings is the caller's responsibility;
    fault-tree linking with shared events is out of scope.
 7. Fragility fitting maximizes the binomial likelihood over log-parameters
-   with `optimization.minimize_bfgs`, and refuses data for which no finite MLE
+   with `numerics.optimize.minimize_bfgs`, and refuses data for which no finite MLE
    exists (single outcome type, one distinct intensity, complete separation).
    Hazard convolution uses geometric-midpoint decrements plus an optional tail
    term and is checked against the power-law closed form.
@@ -69,7 +69,7 @@ when few losses lie in the tail.
   is not coherent for discrete laws.
 - Rare-event approximation as the default top-event probability: it can
   exceed one and silently overstates risk for non-rare events.
-- Putting risk measures in `statistics` or fault trees in `reliability`:
+- Putting risk measures in `stats.descriptive` or fault trees in `engineering.reliability`:
   both would require upward imports of propagation or modeling.
 - Using a risk matrix to rank or select mitigations: matrix categories can
   contradict quantitative risk orderings.

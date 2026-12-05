@@ -205,10 +205,10 @@ class MathReferenceTests(unittest.TestCase):
         """
         generator = self.generator
         code = (
-            "`distributions.LogNormal.cdf(x)` and `LogNormal.sf`, `.quantile`, "
+            "`stats.distributions.LogNormal.cdf(x)` and `LogNormal.sf`, `.quantile`, "
             "`examples.sensitivity_lab.ishigami`, `tests/test_timeseries.py`, "
-            '`n`, `method="pwm"`, `Unknown.member`, `distributions.Nope`, '
-            "`distributions._continuous.expit`"
+            '`n`, `method="pwm"`, `Unknown.member`, `stats.distributions.Nope`, '
+            "`stats.distributions._continuous.expit`"
         )
         record = generator.Record(
             "EQ-TEST-001",
@@ -221,14 +221,14 @@ class MathReferenceTests(unittest.TestCase):
         self.assertEqual(
             paths,
             [
-                "distributions.LogNormal.cdf",
-                "distributions.LogNormal.sf",
-                "distributions.LogNormal.quantile",
+                "stats.distributions.LogNormal.cdf",
+                "stats.distributions.LogNormal.sf",
+                "stats.distributions.LogNormal.quantile",
                 "examples/sensitivity_lab.py::ishigami",
                 "tests/test_timeseries.py",
                 "Unknown.member",
-                "distributions.Nope",
-                "distributions._continuous.expit",
+                "stats.distributions.Nope",
+                "stats.distributions._continuous.expit",
             ],
         )
         problems = [target.problem for target in targets]
@@ -237,7 +237,9 @@ class MathReferenceTests(unittest.TestCase):
         self.assertTrue(problems[6])
         self.assertEqual(problems[7], "")
         self.assertTrue(targets[7].private)
-        self.assertEqual(targets[0].module, "uncertis.distributions.lognormal")
+        self.assertEqual(
+            targets[0].module, "uncertis.stats.distributions.positive.lognormal"
+        )
 
 
 if __name__ == "__main__":

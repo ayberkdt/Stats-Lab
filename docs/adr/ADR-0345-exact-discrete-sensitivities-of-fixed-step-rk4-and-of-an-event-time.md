@@ -23,18 +23,18 @@ derivative and the refusal rules are derived here.
 
 ## Decision
 
-1. **New module `numerics.ode_event_sensitivity`**, standard library only,
-   layer 0 (it imports `numerics.autodiff` and the interpolation helpers of
-   `numerics.ode`). Public names, exported from `uncertis.numerics`:
+1. **New module `numerics.ode.event_sensitivity`**, standard library only,
+   layer 0 (it imports `numerics.autodiff.forward` and the interpolation helpers of
+   `numerics.ode.fixed_step`). Public names, exported from `uncertis.numerics`:
    `rk4_state_sensitivity`, `FixedTimeSensitivity`, `rk4_event_sensitivity`,
    `EventSensitivity`, `NonTransversalEventError`, `UnresolvedEventError`. The module docstring states
-   that it is experimental inside a stable package, as `numerics.autodiff`
+   that it is experimental inside a stable package, as `numerics.autodiff.forward`
    does (ADR-0065); `PACKAGE_STABILITY` has package entries only, and
    `tests/test_stability.py` requires its keys to equal the set of packages, so
    no module entry is added there.
 2. **Exact tangent of the discrete step** [EQ-NUM-ODE-004]. The state is
    advanced by the same floating-point expressions as `_advance` in
-   `numerics.ode`, so it is bitwise the state of `integrate_fixed_step`. With
+   `numerics.ode.fixed_step`, so it is bitwise the state of `integrate_fixed_step`. With
    stage states `y_1 = x_n`, `y_2 = x_n + (h/2) k_1`, `y_3 = x_n + (h/2) k_2`,
    `y_4 = x_n + h k_3` and slopes `k_i = f(t_i, y_i, theta)`, differentiating
    each stage by the chain rule gives the stage derivatives
@@ -47,7 +47,7 @@ derivative and the refusal rules are derived here.
    through arithmetic operators and `admath`).
 3. **Event derivative** [EQ-NUM-ODE-005]. The first step with `g_(n+1) <= 0`
    holds the event. The time `t*` is the Illinois root of `g` on the cubic
-   Hermite interpolant `x_h` of the state (`numerics.ode._hermite` and
+   Hermite interpolant `x_h` of the state (`numerics.ode.fixed_step._hermite` and
    `_illinois`, imported, not copied). The sensitivity `S` is interpolated on
    the same step by the cubic Hermite interpolant with the slopes
    `S' = f_x S + f_theta`; this is exactly `d x_h/d theta` at fixed `t`.

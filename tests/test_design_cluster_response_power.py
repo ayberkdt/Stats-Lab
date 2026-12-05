@@ -25,7 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ClusterResponsePowerRun,
     ClusterSummaryMoments,
     cluster_summary_distribution,
@@ -35,11 +35,11 @@ from uncertis.design import (
     gaussian_limit_power,
     simulate_cluster_response_power,
 )
-from uncertis.design.mixed_power_cluster_response import (
+from uncertis.measurement.design.power.mixed_cluster_response import (
     _draw_binomial,
     _draw_poisson,
 )
-from uncertis.inference import t_test_power
+from uncertis.stats.inference import t_test_power
 
 
 def expit(z: float) -> float:

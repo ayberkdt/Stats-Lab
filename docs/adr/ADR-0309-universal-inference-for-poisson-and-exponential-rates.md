@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.universal_inference_t` and `design.universal_inference_one_sided`
+`measurement.design.universal_inference.normal_mean` and `measurement.design.universal_inference.one_sided`
 give the running likelihood-ratio e-process of universal inference for a
 normal mean with unknown variance and for a Bernoulli rate, with simple and
 one-sided nulls. Counts of events over given exposures and waiting times
@@ -20,10 +20,10 @@ here and checked by independent routes in the tests.
 
 ## Decision
 
-1. **New module `design.universal_inference_rates` (layer 5)**, standard
+1. **New module `measurement.design.universal_inference.rates` (layer 5)**, standard
    library only, reusing `UniversalProcess` and its stopping rule from
-   `design.universal_inference_one_sided`; it changes no existing module and
-   its public names are exported from `uncertis.design`:
+   `measurement.design.universal_inference.one_sided`; it changes no existing module and
+   its public names are exported from `uncertis.measurement.design`:
    - `poisson_log_numerator`, `poisson_log_e_process`, `poisson_e_process`,
      `exponential_log_numerator`, `exponential_log_e_process` and
      `exponential_e_process` [EQ-MEAS-PLAN-110]: one kernel `lambda^k

@@ -69,7 +69,7 @@ variance on the real line the normal law, and `E[log X]` with `E[X]` on
 `[0, inf)` the gamma law.
 
 ```python
-from uncertis.distributions import maximum_entropy
+from uncertis.stats.distributions import maximum_entropy
 
 maximum_entropy(0.0, mean=2.0).multipliers  # (0.5,), the exponential rate
 normal = maximum_entropy(mean=1.0, variance=4.0)
@@ -135,7 +135,7 @@ except ValueError as error:
   raises instead of returning a law with mass at infinity.
 - **`excess_kurtosis` is excess.** The course writes the standardized fourth
   moment (10); pass `excess_kurtosis=7.0`, consistent with the `kurtosis`
-  property of every distribution in `uncertis.distributions`.
+  property of every distribution in `uncertis.stats.distributions`.
 
 ## Kernel density estimates with selected bandwidths
 
@@ -158,8 +158,8 @@ Leaving `x_i` out is essential: the in-sample log-likelihood contains
 `h -> 0`, while the leave-one-out version falls.
 
 ```python
-from uncertis.distributions import Mixture, Normal
-from uncertis.statistics import (
+from uncertis.stats.distributions import Mixture, Normal
+from uncertis.stats.descriptive import (
     gaussian_kde,
     gaussian_kde_multivariate,
     kde_bandwidth,
@@ -276,8 +276,8 @@ statistics get small but conservative p-values.
 ```python
 import random
 
-from uncertis.distributions import Uniform
-from uncertis.inference import (
+from uncertis.stats.distributions import Uniform
+from uncertis.stats.inference import (
     NORMAL_FAMILY,
     anderson_darling_asymptotic_cdf,
     anderson_darling_cdf,
@@ -416,7 +416,7 @@ a Gumbel shape. Information criteria still prefer the Weibull by
 
 ### Joint inputs from data
 
-`modeling.fit_joint_input(columns)` fits each named column, either with a
+`uq.modeling.fit_joint_input(columns)` fits each named column, either with a
 user-specified family or by `select_distribution`, and estimates a Gaussian
 copula from ranks. The `"spearman"` option maps Spearman correlations by
 `rho = 2 sin(pi r_s / 6)` (`[EQ-MOD-COPULA-FIT-001]`). The
@@ -427,7 +427,7 @@ depend on the marginal fits. A pairwise matrix that is not positive definite
 is repaired by eigenvalue clipping, and the repair is flagged. With 800
 draws of a three-input Weibull/LogNormal/Gumbel law and latent correlations
 `(0.6, -0.3, 0.2)`, both estimators recover every entry within `0.06`.
-`inference.fit_multivariate_normal_mle` gives the multivariate normal MLE
+`stats.inference.fit_multivariate_normal_mle` gives the multivariate normal MLE
 (divisor `n`).
 
 Limitations: AIC/BIC for the non-regular Uniform are descriptive only. The
@@ -488,8 +488,8 @@ moment estimate of the Gumbel scale has a standard error a third larger
 than the MLE:
 
 ```python
-from uncertis.distributions import Gumbel
-from uncertis.inference import (
+from uncertis.stats.distributions import Gumbel
+from uncertis.stats.inference import (
     GUMBEL_FAMILY,
     LOGNORMAL_FAMILY,
     NORMAL_FAMILY,
@@ -523,8 +523,8 @@ simulation reproduces both risks within their Monte Carlo errors:
 ```python
 import math
 
-from uncertis.distributions import Uniform
-from uncertis.inference import evaluate_estimator, uniform_maximum_risks
+from uncertis.stats.distributions import Uniform
+from uncertis.stats.inference import evaluate_estimator, uniform_maximum_risks
 
 risks = {risk.label: risk.mse for risk in uniform_maximum_risks(1.0, 10)}
 risks["2 mean"]       # 0.03333, theta^2/(3n)
@@ -578,7 +578,7 @@ In the tails the simulated band is asymmetric and the symmetric delta band
 can reach below zero, where it is clipped.
 
 ```python
-from uncertis.inference import parameter_uncertainty_band
+from uncertis.stats.inference import parameter_uncertainty_band
 
 band = parameter_uncertainty_band(
     gumbel_mle, (14.0, 18.0, 22.0, 28.0), draws=2000, seed=11,
@@ -647,7 +647,7 @@ results could be anticipated from how the values were formed.
 
 Synthetic data show that a method works when its assumptions hold; historical
 data show what happens when nobody arranged them to hold.
-`uncertis.statistics.datasets` bundles five small public-domain records,
+`uncertis.stats.descriptive.datasets` bundles five small public-domain records,
 each frozen with its units, the original page or table, a secondary source
 against which the values were checked, and a licence statement (ADR-0080):
 
@@ -660,13 +660,13 @@ against which the values were checked, and a licence statement (ADR-0080):
 | `student-sleep` | additional hours of sleep under two drugs, 10 patients | [REF-STUDENT-1908], page 20, from [REF-CUSHNY-PEEBLES-1905] |
 
 `examples/real_data_fitting_lab.py` fits all five. The count models come
-from `inference.count_models`: `fit_poisson_counts` (the sample mean,
+from `stats.inference.estimation.count_distributions`: `fit_poisson_counts` (the sample mean,
 [EQ-INF-COUNT-001]), `fit_negative_binomial_counts` (real size `r`, variance
 `mu + mu^2/r`, [EQ-INF-COUNT-002]), `poisson_mean_interval` (Garwood,
 [EQ-INF-COUNT-003]), and `count_goodness_of_fit`, which pools cells to at
 least five expected units and calibrates Pearson's statistic by refitting
 every bootstrap replicate. `visualization.fit_plots` adds a hanging
-rootogram ([EQ-VIZ-ROOT-001]) and a Q-Q plot; `statistics.trimmed_mean`
+rootogram ([EQ-VIZ-ROOT-001]) and a Q-Q plot; `stats.descriptive.trimmed_mean`
 ([EQ-STAT-TRIM-001]) joins the median and the MAD for the robust comparison.
 
 ### What the sources state, and what the lab reproduces
@@ -813,8 +813,8 @@ than hiding it.
 ```python
 import statistics
 
-from uncertis.distributions import LogNormal
-from uncertis.inference import fit_normal_mle
+from uncertis.stats.distributions import LogNormal
+from uncertis.stats.inference import fit_normal_mle
 
 LogNormal(0.0, 0.25).mean                        # 1.0317, that is exp(0.25^2 / 2)
 fit_normal_mle([1.0, 2.0, 3.0, 4.0]).sigma ** 2  # 1.25, divisor n
@@ -848,7 +848,7 @@ In early design some inputs have no data at all: a specific impulse, an
 efficiency, a drag coefficient, a surface absorptance. The input law then
 comes from engineers' judgement, stated as a most likely value and a range
 ("most likely 0.28, I would be surprised below 0.26 or above 0.30"). The
-tools of `uncertis.inference` turn such statements into a law, show the
+tools of `uncertis.stats.inference` turn such statements into a law, show the
 expert what the law implies, and combine several experts. They summarise
 statements; they do not estimate anything from data, so a fitted law has no
 sampling error, only a misfit to what was said.
@@ -894,7 +894,7 @@ well they predicted seed variables whose values are known.
 `cooke_classical_model` takes each expert's quantile rows on the seed items
 and the realizations; the result exposes each expert's `calibration` (the
 p-value of the likelihood-ratio statistic of the realizations falling in the
-inter-quantile bins against the chi-square law) and `information` (relative
+inter-quantile bins against the chi-square law) and `stats.information` (relative
 to a uniform or log-uniform background on the intrinsic range extended by an
 overshoot), the weights `calibration * information` above a calibration
 cut-off, and the global-weights decision maker. With no `cutoff` the cut-off
@@ -902,8 +902,8 @@ is optimised by the decision maker's own calibration times information.
 `cooke_decision_maker_law` returns the pooled law of one item as a `Mixture`.
 
 ```python
-from uncertis.distributions import Normal
-from uncertis.inference import (
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import (
     cooke_classical_model,
     fit_from_quantiles,
     logarithmic_opinion_pool,

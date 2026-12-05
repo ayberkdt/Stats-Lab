@@ -1,4 +1,4 @@
-"""Tests for fixed-step ODE integration to an event (``uncertis.numerics.ode``).
+"""Tests for fixed-step ODE integration to an event (``numerics.ode.fixed_step``).
 
 The convergence checks compare the located event time with closed forms:
 exponential decay ``y' = -y`` reaching ``1/2`` at ``ln 2``, the logistic

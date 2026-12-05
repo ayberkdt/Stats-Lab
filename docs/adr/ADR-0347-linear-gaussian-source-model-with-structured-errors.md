@@ -23,7 +23,7 @@ allocation search through the model's own covariance are derived here.
 
 ## Decision
 
-1. **New module `uq.linear_source_model`**, standard library only, layer 2.
+1. **New module `uq.sources.linear_model`**, standard library only, layer 2.
    Public names exported from `uncertis.uq`: `LinearSourceModel`,
    `SourceData`, `LinearSourcePosterior`, `MapEstimate`, `GoalInformation`,
    `SourceAllocation`, `SourceAllocationSearch`, `search_source_allocation`,
@@ -71,23 +71,23 @@ allocation search through the model's own covariance are derived here.
    factory (`shared_offset_model` for the shared-offset problem), scores it by
    the expected information gain, reports ties and rejected allocations and
    refuses an infeasible budget. It has the ordering and tie rule of
-   `design.search_calibration_allocation`, which it is tested against
+   `measurement.design.search_calibration_allocation`, which it is tested against
    (after the fix of item 7); the two agree wherever both accept the input.
    The refusal of item 4 is conservative for this problem: with equal small
    independent variances on every reading the structured result is exact far
    below the 1e-8 ratio, but `shared_offset_model` and
    `search_source_allocation` still refuse noise or calibration standard
    uncertainties of 1e-4 or less of the offset uncertainty, which the closed
-   form of `design.search_calibration_allocation` answers.
+   form of `measurement.design.search_calibration_allocation` answers.
 6. **Change to existing code (no change of output).**
-   `uq.source_covariance.source_graph_covariance` accumulates the
+   `uq.sources.covariance.source_graph_covariance` accumulates the
    sensitivities in one pass over the observations instead of building the
    dense design matrix; the diagonal, factor and weights are equal to the
    previous ones (compared exactly against the previous algorithm on a graph
    with six scopes, a zero-variance source and a zero sensitivity).
    `SourceGraphCovariance.independent_variances` is a new read-only property
    returning `D`. No signature or default changed.
-7. **Fixed defect in `design.search_calibration_allocation`** (output changes
+7. **Fixed defect in `measurement.design.search_calibration_allocation`** (output changes
    for budgets just below a multiple of a cost): its ranges were
    `floor(budget / cost)` while its feasibility test allows a relative slack
    of 1e-12, so with budget 0.3 and costs 0.1 the allocation `(3, 0)`
@@ -101,7 +101,7 @@ allocation search through the model's own covariance are derived here.
    function and in `search_source_allocation`.
 8. **Stability.** The module sits in `uq`, labelled provisional by package;
    it is experimental and its docstring says so. Registering
-   `uq.linear_source_model` as experimental is left to the package-level
+   `uq.sources.linear_model` as experimental is left to the package-level
    mechanism that another change adds.
 
 ## Derivations
@@ -176,7 +176,7 @@ output.
   comparator skipped). New in the second commit: tiny independent variances
   (`d0 = 1e-16, 1e-14, 1e-10` refused; `d0 = 1e-6` accepted, posterior mean
   and gain within 1e-8 of Fraction values), budget boundary (the two tests of
-  `AllocationBoundaryTests` fail on the previous `design` code and pass now),
+  `AllocationBoundaryTests` fail on the previous `measurement.design` code and pass now),
   a posterior-mean case at ratio 1.5e-8 (error below 1e-13, 1e-9 without
   the refinement), the `(43, 0)` boundary of both searches, agreement of the
   two searches over 200 seeded non-multiple budgets, the
@@ -204,7 +204,7 @@ output.
 - AF-03 / AF-10: effective variances 1/2, 11/24, 7/12, 17/16 for
   `(4,0), (3,1), (2,2), (1,3)`; best `(3, 1)` with gain
   `0.5 ln(35/11)` = 0.578726 to 1e-13; 10 scored and 10 rejected; scores,
-  best, ties and rejected counts equal `design.search_calibration_allocation`
+  best, ties and rejected counts equal `measurement.design.search_calibration_allocation`
   at 1e-12 for five budget/cost/tolerance cases.
 - Scale: `n = 2000`, three shared sources (rank 6), model, posterior and MAP:
   tracemalloc peak 1.84 MB against 32 MB for an `n x n` list of pointers

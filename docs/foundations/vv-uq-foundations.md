@@ -220,9 +220,9 @@ stated as such.
 
 ## Prediction with separate uncertainty components
 
-`predict_with_uncertainty_components` (in `uncertis.validation`, layer 5,
+`predict_with_uncertainty_components` (in `uncertis.uq.validation`, layer 5,
 because the model-form part needs the validation domain and validation
-comparisons that layer-4 `propagation` may not import) reports three
+comparisons that layer-4 `uq.propagation` may not import) reports three
 components separately [REF-ROY-OBERKAMPF-2011]:
 
 | Component | Input | Treatment |
@@ -257,13 +257,13 @@ records (stage, label, stream seed, evaluations) as evidence.
 
 | Step | Question | Direction | Library calls | `UQStudy` stage |
 |---|---|---|---|---|
-| QoI definition | Which output supports the decision? | evidence | `uq.QuantityOfInterest`, `uq.evaluate_model`, `modeling.ProbabilisticModel` | — |
-| Input characterization | What is uncertain, of what nature, with what law? | evidence | `uq.UncertaintySource`, `modeling.RandomInput`, `modeling.JointInput` | — |
-| Verification | Are the equations solved correctly; how large is `u_num`? | evidence | `uq.refinement_study`, `uq.verify_solution`, `uq.grid_convergence_index`, `uq.least_squares_convergence`, `validation.VerificationEvidence` | — |
-| Validation | Do predictions agree with independent data in the domain? | evidence | `validation.assess_validation`, `validation.assess_predictions`, `validation.estimate_discrepancy` | `validate` |
-| Propagation | What output uncertainty does the input law induce? | forward | `propagation.propagate` | `propagate`, `sensitivity`, `screening`, `reliability`, `form`, `risk`, `emulate` |
+| QoI definition | Which output supports the decision? | evidence | `uq.QuantityOfInterest`, `uq.evaluate_model`, `uq.modeling.ProbabilisticModel` | — |
+| Input characterization | What is uncertain, of what nature, with what law? | evidence | `uq.UncertaintySource`, `uq.modeling.RandomInput`, `uq.modeling.JointInput` | — |
+| Verification | Are the equations solved correctly; how large is `u_num`? | evidence | `uq.refinement_study`, `uq.verify_solution`, `uq.grid_convergence_index`, `uq.least_squares_convergence`, `uq.validation.VerificationEvidence` | — |
+| Validation | Do predictions agree with independent data in the domain? | evidence | `uq.validation.assess_validation`, `uq.validation.assess_predictions`, `uq.validation.estimate_discrepancy` | `validate` |
+| Propagation | What output uncertainty does the input law induce? | forward | `uq.propagation.propagate` | `propagate`, `uq.sensitivity`, `screening`, `engineering.reliability`, `form`, `engineering.risk`, `emulate` |
 | Calibration | What do observed outputs say about the inputs? | inverse | `inverse.CalibrationProblem`, `inverse.calibrate_linear_gaussian` | `calibrate` |
-| Prediction | What is claimed at the intended use? | forward | `inverse.predict`, `validation.predict_with_uncertainty_components`, `validation.PredictionStatement` | `predict` |
+| Prediction | What is claimed at the intended use? | forward | `inverse.predict`, `uq.validation.predict_with_uncertainty_components`, `uq.validation.PredictionStatement` | `predict` |
 
 The same map is available in code as `uncertis.uq.WORKFLOW_GUIDE`; a test
 imports every listed call.
@@ -332,7 +332,7 @@ solutions is only exercised in the tests. The model-form component is an
 additive Gaussian discrepancy with a declared extrapolation rule, not a
 Gaussian-process discrepancy. Probability-box propagation through a
 `ProbabilisticModel` is the sampled double loop
-`propagation.nested_propagation`; its outer points are a
+`uq.propagation.nested_propagation`; its outer points are a
 Latin hypercube plus the interval corners, so its envelope can be narrower
 than the exact one.
 Other outcomes are individually tracked in the
@@ -446,7 +446,7 @@ the GUM interval at the number of significant digits wanted in `u(y)`:
 ```python
 import math
 
-from uncertis.distributions import Uniform
+from uncertis.stats.distributions import Uniform
 from uncertis.uq import (
     budget_from_model,
     compare_with_law_of_propagation,

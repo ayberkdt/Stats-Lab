@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.posterior_sensitivity` gives the first-order derivative of the
+`measurement.inference.posterior_sensitivity` gives the first-order derivative of the
 posterior mean and covariance along a perturbation direction (power scaling of
 the prior or the likelihood, epsilon contamination) from weighted draws, and
 said that the sensitivity of quantiles was not provided. A posterior quantile
@@ -14,7 +14,7 @@ function, so its derivative needs the posterior density at the quantile.
 
 ## Decision
 
-1. **New module `measurement.posterior_quantile_sensitivity` (layer 5)**,
+1. **New module `measurement.inference.posterior_quantile_sensitivity` (layer 5)**,
    standard library only, for a scalar parameter represented by at least 20
    weighted draws:
    - `weighted_quantile`: the smallest draw whose cumulative normalized weight
@@ -67,7 +67,7 @@ function, so its derivative needs the posterior density at the quantile.
 ## Consequences
 
 - The sentence "Not provided: sensitivity of quantiles" in
-  `measurement.posterior_sensitivity` is now out of date; the module is not
+  `measurement.inference.posterior_sensitivity` is now out of date; the module is not
   edited here.
 - The kernel bias of the density at the quantile is not part of the
   standard error. For a normal posterior the second-order formula is

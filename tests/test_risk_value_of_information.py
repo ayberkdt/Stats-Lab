@@ -19,8 +19,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import Beta
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     beta_binomial_optimal_sample_size,
     beta_binomial_pmf,
     beta_binomial_value_of_information,
@@ -31,6 +30,7 @@ from uncertis.risk import (
     normal_value_of_information,
     optimal_sample_size,
 )
+from uncertis.stats.distributions import Beta
 
 
 def half_unit(text: str) -> float:

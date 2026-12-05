@@ -35,7 +35,7 @@ from datetime import date
 from decimal import Decimal, getcontext
 from fractions import Fraction
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     BULLETIN_A_PREDICTION,
     EARTH_ROTATION_RATE,

@@ -464,7 +464,7 @@ def check_mutants(
 DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="saga_mean_update_sign",
-        path="uncertis/optimization/variance_reduced.py",
+        path="uncertis/numerics/optimize/stochastic/variance_reduced.py",
         old="mean = [a + d / n for a, d in zip(mean, delta, strict=True)]",
         new="mean = [a - d / n for a, d in zip(mean, delta, strict=True)]",
         tests=("test_variance_reduced",),
@@ -473,7 +473,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="saga_table_update_sign",
-        path="uncertis/optimization/variance_reduced.py",
+        path="uncertis/numerics/optimize/stochastic/variance_reduced.py",
         old="table[index] = g_new\n            epochs_done += 1",
         new="table[index] = [-v for v in g_new]\n            epochs_done += 1",
         tests=("test_variance_reduced",),
@@ -482,7 +482,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="saga_difference_reversed",
-        path="uncertis/optimization/variance_reduced.py",
+        path="uncertis/numerics/optimize/stochastic/variance_reduced.py",
         old="delta = [a - b for a, b in zip(g_new, old, strict=True)]",
         new="delta = [b - a for a, b in zip(g_new, old, strict=True)]",
         tests=("test_variance_reduced",),
@@ -491,7 +491,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="svrg_correction_sign",
-        path="uncertis/optimization/variance_reduced.py",
+        path="uncertis/numerics/optimize/stochastic/variance_reduced.py",
         old="step_size * (a - b + c)",
         new="step_size * (a + b + c)",
         tests=("test_variance_reduced",),
@@ -500,7 +500,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="evaluation_cache_set_key_keeps_entries",
-        path="uncertis/numerics/evaluation_cache.py",
+        path="uncertis/numerics/autodiff/cache.py",
         old="self._key = key\n        self._entries.clear()",
         new="self._key = key",
         tests=("test_evaluation_cache",),
@@ -509,7 +509,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="orbit_cache_key_ignores_steps",
-        path="uncertis/inverse/benchmark_orbit.py",
+        path="uncertis/inverse/benchmarks/orbit.py",
         old="            self.steps_per_interval,\n        )\n        if self._cache",
         new="        )\n        if self._cache",
         tests=("test_benchmark_orbit.LinearizationCacheTest",),
@@ -518,7 +518,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="status_unknown_maps_to_converged",
-        path="uncertis/foundations/solver_status.py",
+        path="uncertis/core/solver_status.py",
         old="return table.get(name, UNSUPPORTED)",
         new="return table.get(name, CONVERGED)",
         tests=("test_solver_status.MappingTests",),
@@ -527,7 +527,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="lbfgs_two_loop_coefficient_sign",
-        path="uncertis/optimization/lbfgs.py",
+        path="uncertis/numerics/optimize/unconstrained/lbfgs.py",
         old="coefficient = alpha - beta",
         new="coefficient = beta - alpha",
         tests=("test_lbfgs_box.TwoLoopTests",),

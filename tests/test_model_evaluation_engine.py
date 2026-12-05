@@ -15,14 +15,7 @@ import unittest
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from types import MappingProxyType
 
-from uncertis.distributions import Normal, Uniform
-from uncertis.modeling import (
-    EvaluationBatch,
-    EvaluationCounter,
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-)
+from uncertis.stats.distributions import Normal, Uniform
 from uncertis.uq import (
     ConvergenceType,
     EvaluationBudgetExceeded,
@@ -37,6 +30,13 @@ from uncertis.uq import (
     UncertaintySourceKind,
     WorkflowStep,
     evaluate_model,
+)
+from uncertis.uq.modeling import (
+    EvaluationBatch,
+    EvaluationCounter,
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
 )
 
 Y = (QuantityOfInterest("y", "response"),)

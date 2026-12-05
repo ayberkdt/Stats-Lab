@@ -6,20 +6,20 @@
 ## Context
 
 Work package 07 of the measurement roadmap covers classical designs of
-experiments. Three items were still open. `design.mixtures` fits Scheffe
-polynomials on the simplex and `design.blocks_ext` lists the extreme vertices
+experiments. Three items were still open. `measurement.design.factorial.mixtures` fits Scheffe
+polynomials on the simplex and `measurement.design.blocking.incomplete_blocks` lists the extreme vertices
 of a region with lower and upper bounds, but a design on such a region could
 not be fitted in pseudo-components, and the vertex construction had no
-independent check. `design.blocks_ext` and `design.crossover` build
+independent check. `measurement.design.blocking.incomplete_blocks` and `measurement.design.blocking.crossover` build
 Graeco-Latin squares for primes and the prime powers 4, 8 and 9 only, so no
-square of a composite order such as 12 existed. `design.crossover` and
-`design.split_plot_kr` estimate crossover effects with fixed subject effects
+square of a composite order such as 12 existed. `measurement.design.blocking.crossover` and
+`measurement.design.blocking.kenward_roger` estimate crossover effects with fixed subject effects
 only, although the subjects of a trial are usually a random sample.
 
 ## Decision
 
-1. **New module `design.bounded_mixture_crossover`**, standard library only,
-   importing `inference.mixed_models` through `uncertis.inference` and the
+1. **New module `measurement.design.blocking.mixture_crossover`**, standard library only,
+   importing `stats.inference.regression.mixed_models` through `uncertis.stats.inference` and the
    existing design modules without editing them:
    - `to_pseudo_components`, `from_pseudo_components`: the lower
      pseudo-components `x'_i = (x_i - L_i) / (1 - L)` and their inverse
@@ -36,14 +36,14 @@ only, although the subjects of a trial are usually a random sample.
      overall centroid) checked to support the model [EQ-MEAS-DOE-062];
    - `graeco_latin_square`, `graeco_latin_direct_product`,
      `prime_power_factors`, `count_graeco_latin_pairs`: a Graeco-Latin square
-     of any order whose prime-power factors are all built by `design.mols`
+     of any order whose prime-power factors are all built by `measurement.design.mols`
      and at least 3 (12 = 3 x 4, 15, 20, 21, 24, 28, 35), by the direct
      product of orthogonal pairs, with every symbol pair counted
      [EQ-MEAS-DOE-063];
    - `analyze_crossover_random_subjects`, `compare_with_fixed_subject_ls`,
      `subject_mean_spread`: the crossover model with a random subject
      intercept fitted by the REML (or ML) mixed model, its comparison with
-     the exact fixed-subject least squares of `design.split_plot_kr`, and the
+     the exact fixed-subject least squares of `measurement.design.blocking.kenward_roger`, and the
      exact check of the condition under which the two agree
      [EQ-MEAS-DOE-064].
 2. **Refusals instead of guesses.** Orders that are 2 modulo 4 (6, 10, 14,
@@ -88,7 +88,7 @@ only, although the subjects of a trial are usually a random sample.
 - The coefficient map does not carry standard errors, and the carryover model
   has no first-period carryover, no interaction and no second-order terms in
   the mixed-model fit (the exact fixed-subject analysis of
-  `design.split_plot_kr` has second order).
+  `measurement.design.blocking.kenward_roger` has second order).
 - Split-plot optimal design, non-regular aberration, partially balanced block
   designs, inter-block information beyond balanced incomplete blocks,
   Graeco-Latin squares of orders 10 and 14, DOE plots and NIST parity examples
@@ -127,7 +127,7 @@ identifier and the oracles are named in the module docstring of the test):
 - Graeco-Latin squares (EQ-MEAS-DOE-063): order 12 has 144 distinct symbol
   pairs, each once, with Latin rows and columns (counted with
   `collections.Counter`); the cells equal `4 a + b` with the order-3 and
-  order-4 pairs of `design.mols`; orders 15, 20, 21, 24, 28 and 35 give 225,
+  order-4 pairs of `measurement.design.mols`; orders 15, 20, 21, 24, 28 and 35 give 225,
   400, 441, 576, 784 and 1225 distinct pairs; exchanging two Greek symbols of
   the order-12 square leaves 142 distinct pairs; orders 2, 6, 10, 14, 18 are
   refused with the reason (the message for 6 adds the nonexistence result,

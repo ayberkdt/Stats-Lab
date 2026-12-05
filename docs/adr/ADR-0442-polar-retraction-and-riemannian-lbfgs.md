@@ -1,11 +1,11 @@
 # ADR-0442: The polar retraction on the Stiefel manifold and a Riemannian L-BFGS with transported memory
 
-- Status: Accepted (one new experimental module; additions to `optimization.manifolds`; no existing function changes)
+- Status: Accepted (one new experimental module; additions to `numerics.optimize.manifold.embedded`; no existing function changes)
 - Date: 2026-12-05
 
 ## Context
 
-The Stiefel manifold of `optimization.manifolds` has the QR retraction only
+The Stiefel manifold of `numerics.optimize.manifold.embedded` has the QR retraction only
 (ADR-0420). Document 09 lists the polar retraction as optional and asks for a
 quasi-Newton method with a stated vector transport as a follow-up of the
 steepest descent, conjugate gradient and trust-region methods (ADR-0420,
@@ -43,7 +43,7 @@ transport, not parallel transport.
    difference to the closed-form factor is `2e-16` at `b = 1e2`, `4e-13` at
    `1e4`, `3e-12` at `1e5` and `1e-11` at `3e6` (the orthogonality residual is
    below `1e-12` in all four).
-2. **Riemannian L-BFGS** (EQ-OPT-RIEM-012), `optimization.riemannian_lbfgs`.
+2. **Riemannian L-BFGS** (EQ-OPT-RIEM-012), `numerics.optimize.riemannian_lbfgs`.
    `riemannian_lbfgs(manifold, objective, gradient, x0, ...)` returns
    `RiemannianLBFGSResult`, a subclass of `RiemannianResult` (same fields,
    `algorithm == "lbfgs"`, `resets` the number of memory clearings) with the
@@ -52,7 +52,7 @@ transport, not parallel transport.
    `final_pairs`. Status values `converged`, `max_iterations`,
    `budget_exhausted` (optional `max_evaluations`, tested between iterations),
    `stagnation`, `nonfinite`. The direction is `-H g` by the two-loop recursion
-   with `gamma = <s,y>/<y,y>` of the newest stored pair (after a skipped pair this is a transported older pair), by the existing `optimization.lbfgs.two_loop_direction` (EQ-OPT-LBFGS-001), which uses the ambient dot product: this is the metric of every manifold of `optimization.manifolds`, and the run is refused (`ValueError`) if `manifold.inner` differs from the dot product at the start (a private metric-generic copy of the recursion, present in the first version, was removed); the
+   with `gamma = <s,y>/<y,y>` of the newest stored pair (after a skipped pair this is a transported older pair), by the existing `numerics.optimize.unconstrained.lbfgs.two_loop_direction` (EQ-OPT-LBFGS-001), which uses the ambient dot product: this is the metric of every manifold of `numerics.optimize.manifold.embedded`, and the run is refused (`ValueError`) if `manifold.inner` differs from the dot product at the start (a private metric-generic copy of the recursion, present in the first version, was removed); the
    step is an Armijo backtracking along the retraction (the helper of
    `riemannian.py`, read-only reuse), first trial `t = 1` for a quasi-Newton
    direction and a metric length `initial_step` for steepest descent.
@@ -93,11 +93,11 @@ transport, not parallel transport.
    Euclidean two-loop recursion is cited as classical, not read
    ([REF-NOCEDAL-WRIGHT-2006, Section 7.2]), and is checked here against the
    explicit BFGS matrix in exact arithmetic.
-6. **Registration.** `optimization.riemannian_lbfgs` is registered
+6. **Registration.** `numerics.optimize.riemannian_lbfgs` is registered
    experimental; `PolarStiefel`, `RiemannianLBFGSResult`, `VectorTransportCheck`,
    `check_vector_transport` and `riemannian_lbfgs` are exported from
-   `uncertis.optimization` (no name collision in any other package `__init__`);
-   `optimization.manifolds` keeps its stability label.
+   `uncertis.numerics.optimize` (no name collision in any other package `__init__`);
+   `numerics.optimize.manifold.embedded` keeps its stability label.
 
 ## Consequences
 

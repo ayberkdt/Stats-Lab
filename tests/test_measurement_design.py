@@ -18,7 +18,7 @@ import math
 import random
 import unittest
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ApproximateDesign,
     MeasurementAwareDesignProblem,
     c_optimal_design,

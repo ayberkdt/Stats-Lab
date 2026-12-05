@@ -27,8 +27,7 @@ import math
 import random
 import unittest
 
-from uncertis.foundations.random_streams import derive_seed
-from uncertis.linalg import cholesky, cholesky_solve, log_det_spd
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     ar1_log_likelihood,
     ar1_observed_information,
@@ -44,6 +43,7 @@ from uncertis.measurement import (
     known_limit_table,
     known_parameter_cusum_limit,
 )
+from uncertis.numerics.linalg import cholesky, cholesky_solve, log_det_spd
 
 LOG_2PI = math.log(2.0 * math.pi)
 

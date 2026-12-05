@@ -5,7 +5,7 @@ correlation; a hand-computed Welch-Satterthwaite example with the Student-t
 quantile pinned from R 4.6.2; the exact lognormal law of a product/quotient
 model; the Irwin-Hall law of a sum of rectangular inputs (the additive model
 of JCGM 101:2008 Section 9.2.3); the multivariate delta method of
-``uncertis.multivariate``. Monte Carlo results are judged on their own
+``uncertis.stats.multivariate``. Monte Carlo results are judged on their own
 standard errors, never on pinned digits. The tests never call R.
 
 References:
@@ -28,14 +28,20 @@ from collections.abc import Sequence
 from dataclasses import replace
 from statistics import NormalDist
 
-from uncertis.distributions import Exponential, LogNormal, Normal, Triangular, Uniform
-from uncertis.foundations import (
+from uncertis.core import (
     AskTellSession,
     RandomStream,
     batch_from_pointwise,
     run_procedure,
 )
-from uncertis.multivariate import delta_method
+from uncertis.stats.distributions import (
+    Exponential,
+    LogNormal,
+    Normal,
+    Triangular,
+    Uniform,
+)
+from uncertis.stats.multivariate import delta_method
 from uncertis.uq import (
     AdaptiveMonteCarloResult,
     BudgetEntry,
@@ -52,7 +58,7 @@ from uncertis.uq import (
     numerical_tolerance,
     sample_coverage_intervals,
 )
-from uncertis.uq.budget import (
+from uncertis.uq.gum.budget import (
     ADEQUACY_OTHER_INTERVAL,
     ADEQUACY_PROXY,
     ADEQUACY_STABILIZATION,

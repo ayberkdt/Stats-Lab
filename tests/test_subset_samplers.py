@@ -7,15 +7,7 @@ import statistics
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.distributions import Normal
-from uncertis.modeling import (
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    four_branch_model,
-    standard_normal_cdf,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     AVAILABLE_METHODS,
     METHODS,
     SUBSET_SAMPLERS,
@@ -24,8 +16,16 @@ from uncertis.reliability import (
     compare_reliability_methods,
     subset_simulation,
 )
-from uncertis.reliability.simulation import _level_cov
+from uncertis.engineering.reliability.simulation import _level_cov
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    four_branch_model,
+    standard_normal_cdf,
+)
 
 Y = (QuantityOfInterest("y", "response"),)
 

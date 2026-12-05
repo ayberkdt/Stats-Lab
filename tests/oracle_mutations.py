@@ -32,13 +32,16 @@ from dataclasses import dataclass
 from typing import Any
 from unittest import mock
 
-import uncertis.linalg.backend as backend_module
-import uncertis.linalg.covariance_like as covariance_like_module
-import uncertis.linalg.covariance_operators as covariance_operators_module
-from uncertis.linalg import dense as dense_module
-from uncertis.measurement import reliability
-from uncertis.numerics import derivative_products, implicit_derivatives
-from uncertis.uq import gum, measurement_sources, source_covariance
+import uncertis.numerics.linalg.backend as backend_module
+import uncertis.numerics.linalg.covariance_like as covariance_like_module
+import uncertis.numerics.linalg.covariance_operators as covariance_operators_module
+from uncertis.measurement.comparison import reliability
+from uncertis.numerics.autodiff import products as derivative_products
+from uncertis.numerics.implicit import tangent_adjoint as implicit_derivatives
+from uncertis.numerics.linalg import dense as dense_module
+from uncertis.uq.gum import propagation as gum
+from uncertis.uq.sources import covariance as source_covariance
+from uncertis.uq.sources import graph as measurement_sources
 
 
 def _bindings(original: object) -> list[tuple[Any, str]]:

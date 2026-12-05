@@ -24,10 +24,10 @@ exact quaternion product and seeded simulations).
 
 ## Decision
 
-1. **A new module `measurement.attitude_interpolation` (layer 5)**, standard
-   library only, importing `measurement.rotations`,
-   `measurement.attitude_trajectory`, `measurement.rotation_uncertainty` and
-   `measurement.time_frames` without changing them:
+1. **A new module `measurement.frames.attitude_interpolation` (layer 5)**, standard
+   library only, importing `measurement.frames.rotations`,
+   `measurement.frames.attitude_trajectory`, `measurement.frames.rotation_uncertainty` and
+   `measurement.frames.time_frames` without changing them:
    - `SampledAttitude`: unit quaternions at strictly increasing times with a
      joint covariance of the small-angle errors of all samples, in the target
      or the source frame, so that errors of different samples may be
@@ -52,7 +52,7 @@ exact quaternion product and seeded simulations).
    composed rotation vector are written as polynomials of total degree three in
    the Gaussian errors; the mean keeps the terms of degree two and the
    covariance those up to degree four, with the Gaussian fourth moments. The
-   order is counted as in `measurement.rotation_uncertainty`: the neglected
+   order is counted as in `measurement.frames.rotation_uncertainty`: the neglected
    terms are of degree six.
 4. **The angle errors of the polynomial attitude are Euler-angle errors.**
    `rotate_at_time_second_order` expands in the errors of the Z-Y-X angles, not

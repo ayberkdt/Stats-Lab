@@ -14,7 +14,7 @@ multiple-precision/reference backends" names two gaps.
    *set* of problems, so a reader cannot see which method is reliably cheap
    across a category, how far behind the others are, or how robust a ranking
    is to one problem.
-2. The float special-function kernels (`distributions._special`, the normal
+2. The float special-function kernels (`stats.distributions._special`, the normal
    distribution, `math.lgamma`) are tested against tolerances and a few
    closed forms. There is no independent high-precision reference and no
    statement of their accuracy in units in the last place (ULPs), so a
@@ -27,7 +27,7 @@ optional and must not break headless runs.
 
 ## Decision
 
-1. **Profiles live in `numerics.profiles` (layer 0).** Performance ratios
+1. **Profiles live in `numerics.benchmark.profiles` (layer 0).** Performance ratios
    `r_(p,s) = t_(p,s) / min_s t_(p,s)` and profiles
    `rho_s(tau) = |{p : r_(p,s) <= tau}| / n_p` follow Dolan and Moré
    (2002, Section 2) [EQ-NUM-PROFILE-001, EQ-NUM-PROFILE-002]; data profiles
@@ -36,8 +36,8 @@ optional and must not break headless runs.
    and Wild (2009) [EQ-NUM-PROFILE-004]. They are pure functions of a cost
    table with no model, estimator, or validation semantics, so they belong
    with the other deterministic numerical diagnostics rather than in
-   `validation` (layer 5), whose subject is model-versus-data evidence;
-   placing them in layer 0 also lets `optimization`, `monte_carlo`, or any
+   `uq.validation` (layer 5), whose subject is model-versus-data evidence;
+   placing them in layer 0 also lets `numerics.optimize`, `uq.monte_carlo`, or any
    higher package compare its own solvers without an upward import.
    Public names: `performance_ratios`, `performance_profile`,
    `PerformanceProfile` (`value`, `wins`, `solved_fraction`, `tau_at`,
@@ -83,7 +83,7 @@ optional and must not break headless runs.
    scheme; without the flag, or without Matplotlib, nothing is drawn, so
    headless and dependency-free runs are unchanged. The committed report is
    generated without figures.
-6. **Reference backend in `numerics.reference` (layer 0).** Functions return
+6. **Reference backend in `numerics.benchmark.reference` (layer 0).** Functions return
    a `decimal.Decimal` rounded to `digits` significant digits (default: the
    active decimal context's precision) and evaluate at `digits + 10` guard
    digits:

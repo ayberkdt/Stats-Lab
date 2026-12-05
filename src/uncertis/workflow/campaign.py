@@ -62,21 +62,12 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, NoReturn, cast
 
-from uncertis.design import (
-    MeasurementAwareDesignProblem,
-    goal_oriented_variance,
-    linear_gaussian_information_gain,
-    randomized_run_order,
-    shared_bias_sample_size,
-    shared_offset_information_gain,
-    standard_run_order,
+from uncertis.core import resolve_stream
+from uncertis.engineering.risk import (
+    decide_conformity,
+    effective_noise_variance,
+    normal_value_of_information,
 )
-from uncertis.foundations import resolve_stream
-from uncertis.inference import (
-    NormalInverseGamma,
-    condition_linear_normal_inverse_gamma,
-)
-from uncertis.linalg import inverse_spd
 from uncertis.measurement import (
     CsvFormat,
     DatasetManifest,
@@ -91,22 +82,31 @@ from uncertis.measurement import (
     read_indications_csv,
     york_line,
 )
-from uncertis.risk import (
-    decide_conformity,
-    effective_noise_variance,
-    normal_value_of_information,
+from uncertis.measurement.design import (
+    MeasurementAwareDesignProblem,
+    goal_oriented_variance,
+    linear_gaussian_information_gain,
+    randomized_run_order,
+    shared_bias_sample_size,
+    shared_offset_information_gain,
+    standard_run_order,
+)
+from uncertis.numerics.linalg import inverse_spd
+from uncertis.stats.inference import (
+    NormalInverseGamma,
+    condition_linear_normal_inverse_gamma,
 )
 from uncertis.uq import SourceGraph, json_safe
-
-from .campaign_data import (
+from uncertis.workflow.campaign_data import (
     ManifestIngestError,
     check_dataset_record,
     indication_text,
     prepare_manifest_batch,
 )
-from .measurement_report import round_to_uncertainty
+from uncertis.workflow.measurement_report import round_to_uncertainty
 
-SCHEMA_VERSION = "uncertis.campaign/1"
+# a file-format identifier, kept from before the rename (ADR-0451)
+SCHEMA_VERSION = "probstat.campaign/1"
 """Schema identifier written to every saved record."""
 
 _GENESIS = "0" * 64

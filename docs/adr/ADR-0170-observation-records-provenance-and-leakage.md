@@ -15,12 +15,12 @@ untrusted files, vector-valued multiple-imputation pooling, a run-level
 leakage check, and the false-alarm rate of the monitors under dependent data.
 Until now the CUSUM and EWMA average run lengths assumed independent
 observations, `read_indications_csv` read any file in full, and the lineage
-of `measurement.quality` covered processing steps but not runs, results or
+of `measurement.data.quality` covered processing steps but not runs, results or
 parent digests.
 
 ## Decision
 
-1. **`foundations.evidence_records` (layer 0)**: immutable `ObservationBatch`
+1. **`core.evidence_records` (layer 0)**: immutable `ObservationBatch`
    (identifiers, values with `None` for missing, units, source identifiers,
    censoring mask, dense covariance, provenance identifiers),
    `DesignCandidate` (proposed factors apart from executed settings,
@@ -33,16 +33,16 @@ parent digests.
    and `from_json`, which refuses an unknown kind or schema version
    [EQ-MEAS-OBS-005]. `ObservationBatch.restrict` subsets every aligned field
    and takes `Sigma[I, I]` [EQ-MEAS-OBS-004]. The records sit in
-   `foundations` because they have no numerical dependency; `inverse` (4) and
-   `design` (5) can import them without a cycle.
-2. **`foundations.seed_lineage` (layer 0)**: `SeedLineage` derives the seed of
+   `core` because they have no numerical dependency; `inverse` (4) and
+   `measurement.design` (5) can import them without a cycle.
+2. **`core.seed_lineage` (layer 0)**: `SeedLineage` derives the seed of
    a named task as `derive_seed(root, stage, name)` (SplitMix64, no use of the
    salted `hash`), refuses repeated names in one claim and records
    `(stage/name, seed)` pairs; `run_named_tasks` runs tasks serially or in a
    thread pool and returns results in the order of the names
    [EQ-MEAS-OBS-006]. It builds on `derive_seed` instead of adding a second
    mixing rule.
-3. **`measurement.provenance` (layer 5)**: `ExperimentRun` (planned and actual
+3. **`measurement.data.provenance` (layer 5)**: `ExperimentRun` (planned and actual
    conditions kept apart, record identifiers, data digest, seed),
    `ProvenanceNode` (`data`, `transformation` or `result`) and
    `ProvenanceGraph`, acyclic by construction. The digest of a node hashes
@@ -51,21 +51,21 @@ parent digests.
    `from_json` refuses cycles, unknown parents, a stored digest that does not
    match, and unknown schema versions [EQ-MEAS-QC-015]. It complements
    `quality.Lineage`, which keeps its own format and digest.
-4. **`measurement.run_leakage`**: `check_run_leakage` reports runs and
+4. **`measurement.data.run_leakage`**: `check_run_leakage` reports runs and
    records present in both a calibration and a validation set, and records
    without a run identifier [EQ-MEAS-QC-016].
-5. **`measurement.imputation_vector.rubin_pool_vector`**: Rubin's rules for a
+5. **`measurement.inference.imputation_vector.rubin_pool_vector`**: Rubin's rules for a
    vector estimand with `W`, `B`, `T`, componentwise missing information and
    the average relative increase in variance [EQ-MEAS-QC-017]. The
    multivariate reference distribution and degrees of freedom of Li,
    Raghunathan and Rubin are not implemented: the roadmap does not give them.
-6. **`measurement.records.read_indications_csv`** takes an optional
+6. **`measurement.data.records.read_indications_csv`** takes an optional
    `limits: ResourceLimits | None`; the default is `ResourceLimits()`. The
    size of a file is measured before it is read, and bytes, rows (header
    included), columns and field length raise `ResourceLimitError` at the
    first violation [EQ-MEAS-QC-008]. This changes the default behaviour for
    files above 16 MB or 200 000 rows; pass larger limits explicitly for those.
-7. **`measurement.monitor_dependence.false_alarm_study`**: seeded simulation
+7. **`measurement.quality_control.monitor_dependence.false_alarm_study`**: seeded simulation
    of in-control stationary AR(1) data through a `CusumMonitor` or
    `EwmaMonitor` with the signal probability and restricted mean run length,
    each with its Monte Carlo standard error, and the ratio to an independent
@@ -76,7 +76,7 @@ parent digests.
 - Equal records have equal digests whatever the insertion order of their
   mappings; a digest says nothing about whether the content is correct.
 - Not started: a likelihood adapter that gives the same value in `inverse` and
-  `design` on a linear-Gaussian fixture, a versioned canonical record for a
+  `measurement.design` on a linear-Gaussian fixture, a versioned canonical record for a
   single `MeasurementSource` (`uq.SourceGraph` already has a canonical
   description and digest of its own), a registry for transformation identifiers, serial-versus-process
   seed checks beyond threads, optional HDF5, NetCDF and Parquet adapters,

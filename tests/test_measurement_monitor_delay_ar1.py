@@ -1,12 +1,11 @@
 """Tests for run length and detection delay of charts under AR(1) readings.
 
-No fixture of ``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``
-covers these charts, so the oracles carry ``ORACLE-`` names and are
-independent routes: the Brook-Evans chain of :mod:`uncertis.measurement.monitors`
-extrapolated in the cell count, closed forms of the Shewhart chart, a Simpson
-solution of the one-dimensional integral equation, and seeded simulation of
-the library monitors. Monte Carlo is a check within its standard error, never
-an expected value.
+No fixture of ``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md`` covers these
+charts, so the oracles carry ``ORACLE-`` names and are independent routes: the
+Brook-Evans chain of :mod:`uncertis.measurement.quality_control.monitors` extrapolated
+in the cell count, closed forms of the Shewhart chart, a Simpson solution of the
+one-dimensional integral equation, and seeded simulation of the library monitors. Monte
+Carlo is a check within its standard error, never an expected value.
 
 References:
     [REF-BROOK-EVANS-1972], [REF-PAGE-1954], [REF-ROBERTS-1959].
@@ -21,8 +20,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from uncertis.foundations.random_streams import derive_seed
-from uncertis.linalg import lu_solve
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     CusumMonitor,
     EwmaMonitor,
@@ -36,6 +34,7 @@ from uncertis.measurement import (
     ewma_residual_delay,
     false_alarm_study,
 )
+from uncertis.numerics.linalg import lu_solve
 
 NORMAL = NormalDist()
 GRID = {"n_states": 12, "n_z": 10, "quad": 48, "z_span": 6.0}

@@ -52,7 +52,6 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest import mock
 
-from uncertis.inference import chi_square_sf
 from uncertis.measurement import (
     IntervalOotRecord,
     bootstrap_p_value,
@@ -62,7 +61,8 @@ from uncertis.measurement import (
     frailty_law_level_study,
     simulate_frailty_groups,
 )
-from uncertis.measurement import oot_frailty_law_bootstrap as module
+from uncertis.measurement.traceability import oot_frailty_law_bootstrap as module
+from uncertis.stats.inference import chi_square_sf
 
 R = IntervalOotRecord
 CHECKS = [1.0, 2.0, 3.0, 4.0]

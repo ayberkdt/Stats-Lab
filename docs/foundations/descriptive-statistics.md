@@ -75,7 +75,7 @@ and `b2 = (g2 + 3)(1 - 1/n)^2 - 3` (MINITAB, BMDP, and e1071's default). Of
 the three kurtosis measures only `G2` is unbiased for normal data.
 
 ```python
-from uncertis.statistics import excess_kurtosis, quantile, skewness
+from uncertis.stats.descriptive import excess_kurtosis, quantile, skewness
 
 x = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0]
 tuple(quantile(x, 0.25, method=k) for k in range(1, 10))
@@ -115,7 +115,7 @@ References: [REF-NIST-EDA], [REF-WASSERMAN-2004, Chapter 7].
 
 ## Streaming (one-pass) summaries
 
-`uncertis.statistics.streaming` summarizes data that arrive one value at a
+`uncertis.stats.descriptive.streaming` summarizes data that arrive one value at a
 time, or that are too long to store, in constant memory.
 
 | Accumulator | Keeps | Mergeable | Equation |
@@ -147,7 +147,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 from functools import reduce
 
-from uncertis.statistics import RunningMoments, skewness, variance
+from uncertis.stats.descriptive import RunningMoments, skewness, variance
 
 generator = random.Random(7)
 values = [1e9 + generator.expovariate(1.0) for _ in range(2000)]
@@ -241,7 +241,7 @@ is reproducible from a seed or `RandomStream`.
 
 `ExceedanceCounter(threshold)` counts strict exceedances `x > t` (or Boolean
 events) and reports the Wilson interval with the same formula as
-`inference.wilson_score_interval`. `monte_carlo.estimate_probability` now
+`stats.inference.wilson_score_interval`. `uq.monte_carlo.estimate_probability` now
 counts its indicators in one pass.
 
 `run_until(sampler, target_relative_error=..., max_samples=...)` draws into a
@@ -250,7 +250,7 @@ counts its indicators in one pass.
 0.9918, standard error 0.0099, and relative error 0.00999; theory predicts
 about `1 / 0.01^2 = 10 000` draws. Data-dependent stopping makes the reported
 error slightly optimistic, and a mean near zero makes a relative target
-unreachable. `monte_carlo.estimate_mean_streaming` wraps the same rule and
+unreachable. `uq.monte_carlo.estimate_mean_streaming` wraps the same rule and
 returns a `MonteCarloEstimate` whose work count is the number of draws.
 
 References: [REF-WELFORD-1962], [REF-WEST-1979],
@@ -345,7 +345,7 @@ Pearson and Spearman correlations vanish for many dependent pairs.
 import math
 import random
 
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     catoni_mean,
     chatterjee_correlation,
     distance_correlation,
@@ -388,7 +388,7 @@ References: [REF-LUGOSI-MENDELSON-2019], [REF-CATONI-2012],
 
 - **`ddof` defaults to 0.** `variance`, `standard_deviation`, `covariance`,
   `z_scores`, and `RunningMoments.variance()` divide by `n`; the
-  standard-library `statistics.variance` divides by `n - 1`. Pass `ddof=1`
+  standard-library `stats.descriptive.variance` divides by `n - 1`. Pass `ddof=1`
   for the unbiased sample variance. `RunningMoments.standard_error()`
   already uses `ddof=1`.
 - **The robust scale is rescaled.** `median_absolute_deviation` multiplies
@@ -421,7 +421,7 @@ References: [REF-LUGOSI-MENDELSON-2019], [REF-CATONI-2012],
 ```python
 import statistics as standard_library
 
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     P2Quantile,
     RunningMoments,
     median_absolute_deviation,

@@ -18,7 +18,7 @@ Carlo. The two practical obstacles are these:
 
 ## Decision
 
-1. **`uncertis.processes.ctmc`** (layer 2) provides
+1. **`uncertis.stats.processes.ctmc`** (layer 2) provides
    `ContinuousTimeMarkovChain(states, rates)`. The rates are given either as
    a `{(from, to): rate}` mapping or as a generator matrix. Labels can be any
    hashable values. The diagonal is always recomputed as minus the row sum.
@@ -66,7 +66,7 @@ Carlo. The two practical obstacles are these:
      the exit rate.
    - `embedded_chain()` returns the existing `MarkovChain`.
    - `simulate()` is a seeded cross-check only.
-6. **`uncertis.systems.markov`** (new package `uncertis.systems`, layer 6,
+6. **`uncertis.engineering.systems.markov`** (new package `uncertis.engineering.systems`, layer 6,
    stability label *experimental*) provides
    `MarkovReliabilityModel(chain, up_states, initial)`.
    - Time measures: point availability and unavailability, `R(t)` from the
@@ -87,7 +87,7 @@ Carlo. The two practical obstacles are these:
        repair, `active` units);
      - `load_sharing_pair`;
      - `from_states`.
-7. **`uncertis.systems.phased_markov`** provides:
+7. **`uncertis.engineering.systems.phased_markov`** provides:
    - `MissionPhase` and `MarkovPhasedMission`: one CTMC per phase; the law
      on the success states is carried into the next phase by label or by a
      sub-stochastic `entry_mapping`; with `continuous=True` failure states
@@ -105,11 +105,11 @@ Carlo. The two practical obstacles are these:
    - Standby failures are revealed at once.
    - No unit fails while the system is down.
    - With repair, a completed repair returns the system to `"j-1 failed"`.
-9. **Module layout.** The Markov models live in `uncertis.systems.markov`
-   and `uncertis.systems.phased_markov`, beside the BDD engine of ADR-0060
+9. **Module layout.** The Markov models live in `uncertis.engineering.systems.markov`
+   and `uncertis.engineering.systems.phased_markov`, beside the BDD engine of ADR-0060
    (bdd, structure, importance, components, ccf, system, phased), and are
-   exported from `uncertis.systems`. The package is registered as
-   `"uncertis.systems": 6` (LAYER), in the GROUPS entry ("Reliability and
+   exported from `uncertis.engineering.systems`. The package is registered as
+   `"uncertis.engineering.systems": 6` (LAYER), in the GROUPS entry ("Reliability and
    risk"), and as `PACKAGE_STABILITY["systems"] = "experimental"`. The
    equation ids use the `EQ-SYS-MKV-*` and `EQ-SYS-MKPM-*` prefixes, distinct
    from the ids of the BDD engine.

@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.blocks_ext` builds and analyses balanced incomplete block designs
+`measurement.design.blocking.incomplete_blocks` builds and analyses balanced incomplete block designs
 only. Work package 07 of the measurement roadmap left two items open: designs
 that are balanced in two classes of treatment pairs instead of one (partially
 balanced incomplete blocks), and the recovery of inter-block information for
@@ -20,8 +20,8 @@ with its own elimination, exact rational arithmetic and a seeded simulation).
 
 ## Decision
 
-1. **A new module `design.partially_balanced_blocks` (layer 5)**, standard
-   library only, that imports `design.blocks_ext` (a private primality test)
+1. **A new module `measurement.design.blocking.partially_balanced_blocks` (layer 5)**, standard
+   library only, that imports `measurement.design.blocking.incomplete_blocks` (a private primality test)
    without changing it:
    - `check_group_divisible`, `GroupDivisibleDesign`, `ibd_concurrence_matrix`
      and `ibd_information_matrix`: the counting check of a group divisible
@@ -96,7 +96,7 @@ recomputed in the tests):
   treatment dummies to `8.9e-16`, `1.0e-15` and `3.3e-16` on the cyclic design
   (`v = 6, b = 12`), the transversal design (`v = 15, b = 25`) and an
   unbalanced layout (`v = 5`, ten blocks of sizes 2 to 4); for the balanced
-  design the effects equal `design.analyze_bibd` to `1.9e-16` and the error
+  design the effects equal `measurement.design.analyze_bibd` to `1.9e-16` and the error
   mean square, treatment sum of squares, p value and the standard error of a
   difference to `1e-12` (asserted). Disconnected treatments, shape errors and
   no error degrees of freedom are refused.

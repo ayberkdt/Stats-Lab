@@ -1,6 +1,6 @@
 # Hypothesis Testing, Confidence Intervals, and the Bootstrap
 
-`uncertis.inference` provides classical tests, exact and resampling-based
+`uncertis.stats.inference` provides classical tests, exact and resampling-based
 confidence procedures, power analysis, and multiple-testing control. Every
 procedure returns a frozen result that names its method, so a reader can see
 which assumptions were used. All numbers below come from the library and are
@@ -111,7 +111,7 @@ alternative was tested, together with Cohen's `d` (pooled for two samples,
   error.
 
 ```python
-from uncertis.inference import fisher_exact_rxc_test
+from uncertis.stats.inference import fisher_exact_rxc_test
 
 # Cylinders (4, 6, 8) by transmission (automatic, manual) in R's mtcars.
 cylinders_by_transmission = [[3, 8], [4, 3], [12, 2]]
@@ -252,7 +252,7 @@ A non-significant difference test is never a substitute for TOST.
 
 ## 10. Several groups, blocks, variances, normality, and post hoc tests
 
-These tests live in `uncertis.inference` next to the two-sample tests; their
+These tests live in `uncertis.stats.inference` next to the two-sample tests; their
 oracles (SciPy cross-checks made offline, brute-force enumeration, and
 closed forms) are in `tests/test_classical_tests.py` (ADR-0101).
 
@@ -303,7 +303,7 @@ closed forms) are in `tests/test_classical_tests.py` (ADR-0101).
   and adjusts its p-values with `adjust_p_values` (Holm by default).
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     bartlett_test, brown_forsythe_test, cochran_q_test, dunn_test,
     fligner_killeen_test, friedman_test, kruskal_wallis_test, levene_test,
     one_way_anova, sign_test, studentized_range_quantile, tukey_hsd_test,
@@ -353,7 +353,7 @@ direction: two outliers in otherwise similar samples make it reject while
 Brown-Forsythe does not.
 
 ```python
-from uncertis.inference import bartlett_test, brown_forsythe_test
+from uncertis.stats.inference import bartlett_test, brown_forsythe_test
 
 heavy = (0.1, -0.3, 0.2, 5.0, -0.1, 0.0, 0.3, -4.2)
 light = (0.4, -0.2, 0.1, -0.5, 0.2, 0.3, -0.1, 0.0)
@@ -424,8 +424,8 @@ centred near 2 and its variance is 46% of the classical one.
 
 ```python
 import math
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.core import RandomStream
+from uncertis.stats.inference import (
     adjust_p_values, betting_confidence_sequence, betting_mean_test,
     calibrate_p_value, e_benjamini_hochberg, e_to_p_value, merge_e_values,
     prediction_powered_mean, split_likelihood_ratio_test,
@@ -654,7 +654,7 @@ under `skipped` in the JSON file.
 
 ```python
 import statistics
-from uncertis.inference import (
+from uncertis.stats.inference import (
     adjust_p_values, bootstrap, normal_mean_confidence_interval, paired_t_test,
     student_t_mean_confidence_interval, two_sample_t_test,
     wilcoxon_signed_rank_test,

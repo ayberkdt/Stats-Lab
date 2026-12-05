@@ -11,12 +11,12 @@ The repository had no saddle-point machinery. A search of `src/`, `tests/` and
 outside the roadmap. The nearest code is
 `inverse.equality_constrained_least_squares` (a null-space solve of a
 least-squares objective with a `ConstrainedSolution` record; its KKT matrix
-appears only in a test oracle), `linalg.minres` (indefinite systems, no
-preconditioner argument), `linalg.block_jacobi_preconditioner` (for CG) and
-`design.schur_complement_information` (a Schur complement of a Fisher matrix,
-not reusable for KKT). The dense solves of `linalg/dense.py` (`cholesky`,
+appears only in a test oracle), `numerics.linalg.minres` (indefinite systems, no
+preconditioner argument), `numerics.linalg.block_jacobi_preconditioner` (for CG) and
+`measurement.design.schur_complement_information` (a Schur complement of a Fisher matrix,
+not reusable for KKT). The dense solves of `numerics/linalg/dense.py` (`cholesky`,
 `cholesky_solve`, `solve_spd`, `lu_solve`) are reused; the operators of
-`linalg/operators.py` (`OperatorBase`, `DenseOperator`, `ComposedOperator`,
+`numerics/linalg/operators.py` (`OperatorBase`, `DenseOperator`, `ComposedOperator`,
 `TransposedOperator`, `CountingOperator`, `materialize`, `adjoint_test`) and the
 Householder QR are reused; `minres` is called as it is.
 
@@ -35,7 +35,7 @@ Two new modules; fixtures are named `MI-18`, `MI-20`, `MI-21` and `MI-22` (the
 roadmap's M18, M20, M21 and M22; `M01` to `M23` already name measurement
 benchmark rows).
 
-`uncertis.linalg.kkt` (experimental):
+`uncertis.numerics.linalg.kkt` (experimental):
 
 1. `symmetric_indefinite_factorization(matrix)` returns
    `SymmetricIndefiniteFactorization` with `P (S A S) P' = L D L'`, unit lower
@@ -83,7 +83,7 @@ benchmark rows).
    UNSCALED one of `K z = rhs`; `converged` needs both the MINRES stop and an
    unscaled relative residual within `residual_tolerance`.
 
-`uncertis.optimization.qp` (experimental): `solve_equality_qp(H, q, A, b)`
+`uncertis.numerics.optimize.convex.equality_qp` (experimental): `solve_equality_qp(H, q, A, b)`
 with the routes `"kkt"` (the indefinite factorization, inertia reported),
 `"schur"` (Cholesky of `H`, `S` from solves, `S lambda = -b - A H^-1 q`) and
 `"nullspace"` (`x = x_p + Z w`, reduced system by the indefinite solver, so an
@@ -213,7 +213,7 @@ Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py tests/test_kkt_equality_qp.py -q -p no:cacheprovider`:
   130 passed, 7760 subtests passed (364 s).
-- `ruff check` and `ruff format --check` on `linalg/kkt.py`, `optimization/qp.py`
+- `ruff check` and `ruff format --check` on `numerics/linalg/kkt.py`, `numerics/optimize/convex/equality_qp.py`
   and the test file: clean; `mypy --strict` on the two modules: no issues.
 - Factorization: for 420 random symmetric matrices of sizes 1 to 7 (small
   dyadic entries, half of them sparse, so zero and 2x2 pivots occur) `L D L'`
@@ -261,5 +261,5 @@ Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"
   disabled 4; Schur operator without the solve with `H` 7.
 - `docs/api-reference.md`, `docs/api-signatures.json` regenerated; the equation
   registry gained EQ-LINALG-KKT-001 to 005 and EQ-OPT-QP-001; the math reference
-  pages `index`, `linalg` and `optimization` were regenerated (the other pages
+  pages `index`, `numerics.linalg` and `numerics.optimize` were regenerated (the other pages
   differ only in line endings and were left alone).

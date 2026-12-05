@@ -22,8 +22,7 @@ import math
 import random
 import unittest
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.inference.sbc import simulation_based_calibration
+from uncertis.core.random_streams import RandomStream
 from uncertis.measurement import (
     assemble_block_covariance,
     cholesky_t_fusion,
@@ -44,7 +43,8 @@ from uncertis.measurement import (
     thinning_rule,
     unscented_rts_smoother,
 )
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.optimize import minimize_nelder_mead
+from uncertis.stats.inference.bayesian.sbc import simulation_based_calibration
 
 REL = 1e-12
 
@@ -831,7 +831,7 @@ class CorrelatedGlsTests(unittest.TestCase):
         standard errors of ``(A' Sigma^-1 A)^-1``, while the covariance claimed
         by a fit that ignores the cross-sensor correlation is not.
         """
-        from uncertis.linalg import cholesky
+        from uncertis.numerics.linalg import cholesky
 
         sigma = common_mode_covariance(R_BLOCKS, TAU3, RHO3)
         designs = [
@@ -923,7 +923,7 @@ def t_data(seed: int, truth: float, dof: float, blocks: int, scale: float):  # n
         [EQ-MEAS-FUS-045]. Simulation of the model.
 
     """
-    from uncertis.linalg import cholesky
+    from uncertis.numerics.linalg import cholesky
 
     lower = cholesky(CORR_BLOCK)
     gen = random.Random(seed)

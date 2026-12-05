@@ -69,8 +69,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from uncertis.distributions import LogNormal
-from uncertis.inference import (
+from uncertis.stats.distributions import LogNormal
+from uncertis.stats.inference import (
     LOGNORMAL_FAMILY,
     anderson_darling_test,
     bootstrap_goodness_of_fit,

@@ -36,7 +36,7 @@ Definitions:
 
 Assumptions:
     - The eight inputs are independent with the published laws of the
-      benchmark (``uncertis.modeling.flood_model``); Taylor factors use the
+      benchmark (``uncertis.uq.modeling.flood_model``); Taylor factors use the
       nominal point and standard deviations of the course instead.
     - Regression indices are variance shares only when ``R^2`` is close to
       one; HSIC values depend on the kernel bandwidth (the sample standard
@@ -118,13 +118,14 @@ from pathlib import Path
 from statistics import fmean, variance
 from typing import Any
 
-from uncertis.modeling import (
+from uncertis.stats.descriptive import quantile
+from uncertis.uq.modeling import (
     FLOOD_INPUT_NAMES,
     FLOOD_NOMINAL,
     FLOOD_NOMINAL_STANDARD_DEVIATIONS,
     flood_model,
 )
-from uncertis.sensitivity import (
+from uncertis.uq.sensitivity import (
     SOBOL_ESTIMATORS,
     hsic_indices,
     morris_screening,
@@ -132,7 +133,6 @@ from uncertis.sensitivity import (
     sobol_analysis_all,
     taylor_importance_factors,
 )
-from uncertis.statistics import quantile
 from uncertis.visualization import (
     plot_cobweb,
     plot_input_scatter,

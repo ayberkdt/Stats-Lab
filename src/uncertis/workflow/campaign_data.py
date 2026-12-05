@@ -57,7 +57,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations.evidence_records import canonical_json
+from uncertis.core.evidence_records import canonical_json
 from uncertis.measurement import (
     DATASET_LABELS,
     CsvFormat,
@@ -77,7 +77,7 @@ from uncertis.measurement import (
     text_format_from_dict,
     verify_split_plan,
 )
-from uncertis.measurement.records import REQUIRED_COLUMNS
+from uncertis.measurement.data.records import REQUIRED_COLUMNS
 
 __all__ = [
     "CAMPAIGN_DATA_REPORT_SCHEMA",
@@ -91,7 +91,8 @@ __all__ = [
 TextFormat = CsvFormat | JsonlFormat
 """The text formats a manifest-checked campaign file may have."""
 
-CAMPAIGN_DATA_REPORT_SCHEMA = "uncertis.campaign_data_report/1"
+# a file-format identifier, kept from before the rename (ADR-0451)
+CAMPAIGN_DATA_REPORT_SCHEMA = "probstat.campaign_data_report/1"
 """Schema identifier written to every campaign data report."""
 
 REPORT_STATEMENT = (

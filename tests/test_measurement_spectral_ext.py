@@ -19,8 +19,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare
-from uncertis.linalg import symmetric_eigen
 from uncertis.measurement import (
     allan_edf,
     deviation_edf,
@@ -30,6 +28,8 @@ from uncertis.measurement import (
     slepian_tapers,
     stability_estimate,
 )
+from uncertis.numerics.linalg import symmetric_eigen
+from uncertis.stats.distributions import ChiSquare
 
 NBS = (892.0, 809.0, 823.0, 798.0, 671.0, 644.0, 883.0, 903.0, 677.0)
 

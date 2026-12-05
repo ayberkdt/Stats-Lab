@@ -1,17 +1,17 @@
 """Tests for lot risks when the measurement error is not normal.
 
-The stored values come from the fixture ``FX-14-GLOBAL-RISK`` of the
-measurement roadmap (``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``:
-process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
-acceptance [8.5, 11.5]) and are compared within half a unit of the last stored
-digit. The lot risks for a Student-t or rectangular error have no stored value:
-each is checked against a formula recomputed here by another route (the
-single-item risks of ``uncertis.risk.global_risks_nonnormal`` and their powers,
-the normal-error lot and pair risks of ``uncertis.risk.lot_global_risks`` and
-``uncertis.risk.pair_global_risks``, a closed form for a rectangular error
-(a normal density against a piecewise linear function), the limit of large
-degrees of freedom and a seeded simulation within four standard errors), never
-used as an expected value.
+The stored values come from the fixture ``FX-14-GLOBAL-RISK`` of the measurement roadmap
+(``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``: process N(10, 1),
+tolerance [8, 12], measurement standard uncertainty 0.25, acceptance [8.5, 11.5]) and
+are compared within half a unit of the last stored digit. The lot risks for a Student-t
+or rectangular error have no stored value: each is checked against a formula recomputed
+here by another route (the single-item risks of
+``uncertis.engineering.risk.global_risks_nonnormal`` and their powers, the normal-error
+lot and pair risks of ``uncertis.engineering.risk.lot_global_risks`` and
+``uncertis.engineering.risk.pair_global_risks``, a closed form for a rectangular error
+(a normal density against a piecewise linear function), the limit of large degrees of
+freedom and a seeded simulation within four standard errors), never used as an expected
+value.
 
 References:
     [EQ-MEAS-CONF-072], [EQ-MEAS-CONF-073], [REF-JCGM-106-2012].
@@ -25,8 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.numerics import integrate
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     LotModel,
     NonNormalLotRisks,
     PairModel,
@@ -38,7 +37,8 @@ from uncertis.risk import (
     student_t_error,
     uniform_error,
 )
-from uncertis.risk.conformity import _legendre_rule
+from uncertis.engineering.risk.conformity.scalar import _legendre_rule
+from uncertis.numerics import integrate
 
 _STANDARD = NormalDist()
 LIMITS = {"lower": 8.0, "upper": 12.0, "accept_lower": 8.5, "accept_upper": 11.5}

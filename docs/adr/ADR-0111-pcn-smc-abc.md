@@ -26,9 +26,9 @@ posterior sampler.
 
 ## Decision
 
-1. **Three modules in `uncertis.inference` (layer 2):** `pcn`, `smc`, and
-   `abc`. They depend only on `foundations`, `linalg`, `statistics`, and
-   `inference.mcmc`, so the layer graph is unchanged.
+1. **Three modules in `uncertis.stats.inference` (layer 2):** `pcn`, `smc`, and
+   `abc`. They depend only on `core`, `numerics.linalg`, `stats.descriptive`, and
+   `stats.inference.mcmc.core`, so the layer graph is unchanged.
 2. **`preconditioned_crank_nicolson` returns an `MCMCResult`.** The target is
    `L(u) N(u; 0, I)` and the user passes the log-likelihood only
    ([EQ-MCMC-PCN-001]). `beta` is adapted during warm-up only, by a

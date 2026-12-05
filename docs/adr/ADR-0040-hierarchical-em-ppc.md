@@ -17,14 +17,14 @@ predictive check that works with sampler output.
 
 ## Decision
 
-1. **Four new layer-2 modules** in `uncertis.inference`:
+1. **Four new layer-2 modules** in `uncertis.stats.inference`:
    - `em`;
    - `mixtures`;
    - `hierarchical`;
    - `predictive_checks`.
 
-   They import only from `foundations`, `linalg`, `optimization` and
-   `distributions` (all layers 0 and 1), and from sibling `inference`
+   They import only from `core`, `numerics.linalg`, `numerics.optimize` and
+   `stats.distributions` (all layers 0 and 1), and from sibling `stats.inference`
    modules: `fitting.information_criteria`, `hamiltonian`, `mcmc` and
    `goodness_of_fit`. The layer graph is unchanged and acyclic.
 2. **Generic EM driver.** `e_step(theta) -> (statistics, objective)` and

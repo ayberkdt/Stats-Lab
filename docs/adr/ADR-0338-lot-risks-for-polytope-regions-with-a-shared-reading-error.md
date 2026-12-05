@@ -5,25 +5,25 @@
 
 ## Context
 
-`risk.conformity_polytope_lot` gives the consumer's and producer's risks of a
+`engineering.risk.regions.polytope_lot` gives the consumer's and producer's risks of a
 lot of items with polytope tolerance and acceptance regions as products over
 independent items, and states that a shared calibration error across items is
-not supported. `risk.conformity_lot_common_error` handles a shared error for
+not supported. `engineering.risk.lot.common_error` handles a shared error for
 scalar items by conditioning. A lot of items with polytope regions read with
 one instrument whose error is common to every reading was not covered.
 
 No source was read for this change. The single-item probabilities are those of
-`risk.conformity_polyhedron` and are called unchanged. The conditioning on the
+`engineering.risk.regions.polyhedron` and are called unchanged. The conditioning on the
 shared error, the tensor Gauss-Hermite evaluation in the whitened error, the
 averaging of the lattice errors and the comparison of two orders are derived
 here. The pivoted Cholesky factorisation is classical and was not read.
 
 ## Decision
 
-1. **New module `risk.conformity_polytope_lot_shared`**, standard library
+1. **New module `engineering.risk.regions.polytope_lot_shared`**, standard library
    only, reusing `polytope_lot_risks`, `polyhedron_global_risks`, `Polyhedron`
    and `PolytopeLotItem`; it changes no existing module. Public names,
-   exported from `uncertis.risk`: `polytope_lot_risks_shared_error` and
+   exported from `uncertis.engineering.risk`: `polytope_lot_risks_shared_error` and
    `SharedErrorPolytopeLotRisks` [EQ-MEAS-CONF-140].
 2. **Conditioning.** Every reading is `y_i = q_i + e_i + u` with one `u ~ N(0,
    Su)` of the dimension `k` of the items (so all groups must have one
@@ -37,7 +37,7 @@ here. The pivoted Cholesky factorisation is classical and was not read.
    is accepted as positive semidefinite when the remaining Schur complement is
    below that threshold; a matrix near it is decided by the threshold, so no
    test sits near it. The expectation over `u = F z` is a tensor product of the
-   probabilists' Gauss-Hermite rule of `modeling.gauss_hermite` with `order`
+   probabilists' Gauss-Hermite rule of `uq.modeling.gauss_hermite` with `order`
    nodes per direction, each node calling `polyhedron_global_risks` for each
    group with the moved acceptance polytope [EQ-MEAS-CONF-141]. The integrands
    are smooth and not polynomial, so the rule is not exact and no bound is
@@ -67,7 +67,7 @@ here. The pivoted Cholesky factorisation is classical and was not read.
 - A shared error with a different law, a correlation of the true values between
   items (an exchangeable correlation with polytope regions) and non-convex
   regions are not provided.
-- The sentence in `risk.conformity_polytope_lot` that a shared calibration
+- The sentence in `engineering.risk.regions.polytope_lot` that a shared calibration
   error is not supported still holds for that module; it now has a pointer
   to this one in the guide.
 

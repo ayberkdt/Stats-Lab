@@ -57,7 +57,7 @@ import math
 import random
 from pathlib import Path
 
-from uncertis.sensitivity import central_difference_gradient, estimate_sobol_indices
+from uncertis.uq.sensitivity import central_difference_gradient, estimate_sobol_indices
 from uncertis.visualization import save_figure
 from uncertis.visualization.uq import plot_sobol_indices
 

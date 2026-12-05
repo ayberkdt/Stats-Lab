@@ -19,7 +19,7 @@ import functools
 import math
 from typing import Any
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.methodlab import (
     Draw,
     control_variate_estimator,

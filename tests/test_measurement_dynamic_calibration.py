@@ -23,7 +23,6 @@ import random
 import unittest
 from pathlib import Path
 
-from uncertis.linalg import solve_spd
 from uncertis.measurement import (
     SecondOrderSensor,
     calibrate_second_order_frequency,
@@ -36,6 +35,7 @@ from uncertis.measurement import (
     iir_filter_covariance,
     tikhonov_deconvolution,
 )
+from uncertis.numerics.linalg import solve_spd
 
 FIXTURES = (
     Path(__file__).parents[1]

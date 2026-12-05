@@ -5,9 +5,9 @@
 
 ## Context
 
-`design.measurement_research` gives the infinite-horizon modal information of
+`measurement.design.metrology.joint_calibration` gives the infinite-horizon modal information of
 a lagged sensor in the time and the frequency domain, and
-`filtering.state_space_information` gives the exact information of
+`inverse.filtering.state_space_information` gives the exact information of
 state-space parameters for a record of any length. Neither covers the
 coefficients of a discrete transfer function (an ARX or an output-error model
 with known orders) identified from one record of finite length when the noise
@@ -25,10 +25,10 @@ are named as general references only.
 
 ## Decision
 
-1. **A new module `design.frequency_information` (layer 5)**, standard
-   library only, using `uncertis.linalg` and `design.covariance_design`. It
+1. **A new module `measurement.design.information.frequency` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg` and `measurement.design.information.covariance`. It
    changes no existing module. The new public names are exported from
-   `uncertis.design`:
+   `uncertis.measurement.design`:
    - `ArmaNoise`: a stationary Gaussian ARMA noise law with autocovariance
      and spectrum [EQ-MEAS-DES-070];
    - `InputSpectrum`, `arma_input` and `multisine_input`: the second-order
@@ -36,7 +36,7 @@ are named as general references only.
      power or a random-phase multisine, with the integral against the
      spectral measure and a sampler [EQ-MEAS-DES-070];
    - `TransferFunctionModel` (`"arx"` or `"oe"`, orders `na`, `nb`, `nk`):
-     - `information`: the exact finite-horizon information
+     - `stats.information`: the exact finite-horizon information
        [EQ-MEAS-DES-071];
      - `asymptotic_information`: the frequency-domain information per sample
        [EQ-MEAS-DES-072];
@@ -91,7 +91,7 @@ named in the test module.
 
 - Dense joint Gaussian information of the stacked `(u, y)` (explicit shift
   matrices, column-wise LU inverse, product rule, passed to
-  `design.gaussian_fisher_information`): largest relative difference 4.8e-15
+  `measurement.design.gaussian_fisher_information`): largest relative difference 4.8e-15
   (ARX, ARMA(1,1) noise, AR(1) input, `T = 7`), 5.2e-15 (ARX, AR(1) noise,
   three-line multisine, `T = 6`), 2.5e-15 (output error, ARMA(1,1) noise,
   white input, `T = 7`) and 1.1e-15 (output error, AR(1) noise, four-line

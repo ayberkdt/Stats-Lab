@@ -5,11 +5,11 @@
 
 ## Context
 
-`measurement.inference_vector` gives the power-scaling sensitivity of a scalar
+`measurement.inference.sbc_vector` gives the power-scaling sensitivity of a scalar
 posterior for a normal prior: a closed form for a normal model and importance
 estimates from draws. It does not cover a vector parameter, a power on the
 likelihood, a non-normal prior or likelihood, or an epsilon contamination.
-`measurement.bias_drift` fuses a fast sensor with a slow reference when the
+`measurement.estimation.bias_drift` fuses a fast sensor with a slow reference when the
 sensor's bias is a random walk; a bias that reverts to a level or that trends
 linearly was not available.
 
@@ -20,7 +20,7 @@ checked against the continuous-time covariance and 50-digit arithmetic.
 
 ## Decision
 
-1. **A new module `measurement.posterior_sensitivity` (layer 5)**, standard
+1. **A new module `measurement.inference.posterior_sensitivity` (layer 5)**, standard
    library only. It changes no existing module. The public names are exported
    from `uncertis.measurement`:
    - `perturbation_sensitivity`, `power_scaling_sensitivity`,
@@ -39,8 +39,8 @@ checked against the continuous-time covariance and 50-digit arithmetic.
    the direction at the points; no model is built in. The baseline points
    must be draws (or quadrature nodes with weights) of the posterior, and the
    standard errors assume independent draws.
-3. **A new module `measurement.bias_dynamics` (layer 5)**, using
-   `measurement.bias_drift` and `measurement.fusion_ext`:
+3. **A new module `measurement.estimation.bias_dynamics` (layer 5)**, using
+   `measurement.estimation.bias_drift` and `measurement.estimation.multirate_fusion`:
    - `MeanRevertingBiasModel`: an Ornstein-Uhlenbeck bias around a level with
      the exact discretization `phi = exp(-dt / tau)`,
      `Var w = (q_b tau / 2)(1 - phi^2)`, fused by the augmented-state filter

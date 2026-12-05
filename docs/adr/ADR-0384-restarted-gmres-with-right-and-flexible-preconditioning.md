@@ -5,7 +5,7 @@
 
 ## Context
 
-The Krylov solvers of `uncertis.linalg` cover symmetric positive-definite systems
+The Krylov solvers of `uncertis.numerics.linalg` cover symmetric positive-definite systems
 (`conjugate_gradient`, with an optional preconditioner), symmetric indefinite systems
 (`minres`) and least squares (`cgls`, `lsqr`, `lsmr`). A general square nonsymmetric
 system had no solver other than the dense LU. A search of `src`, `tests` and `docs/adr` at
@@ -24,9 +24,9 @@ bibliography key is added.
 
 ## Decision
 
-`uncertis.linalg.gmres(operator, data, *, initial, tolerance=1e-8, atol=0.0, restart,
+`uncertis.numerics.linalg.gmres(operator, data, *, initial, tolerance=1e-8, atol=0.0, restart,
 max_iterations, preconditioner, flexible=False, reorthogonalize=False,
-stagnation_tolerance=1e-12, callback)` in the new module `linalg/gmres.py`, returning the
+stagnation_tolerance=1e-12, callback)` in the new module `numerics/linalg/gmres.py`, returning the
 frozen dataclass `GMRESResult`, a subclass of the existing `KrylovResult` (all new fields
 have defaults, so positional construction of `KrylovResult` is untouched). The module
 imports the private vector helpers of `krylov` (as `minres` does), wraps the operator and
@@ -169,4 +169,4 @@ Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py tests/test_linalg_gmres.py -q -p no:cacheprovider`:
   130 passed, 1 skipped (the slow tier), 7753 subtests passed. `ruff check` and `ruff
-  format --check` on the new files and `mypy --strict` on `linalg/gmres.py`: clean.
+  format --check` on the new files and `mypy --strict` on `numerics/linalg/gmres.py`: clean.

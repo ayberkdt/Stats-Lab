@@ -6,13 +6,8 @@ import math
 import statistics
 import unittest
 
-from uncertis.distributions import Exponential, Normal
-from uncertis.modeling import (
-    ProbabilisticModel,
-    RandomFieldInput,
-    karhunen_loeve_inputs,
-)
-from uncertis.processes import (
+from uncertis.stats.distributions import Exponential, Normal
+from uncertis.stats.processes import (
     BrownianMotion,
     CompoundPoissonProcess,
     CovarianceKernel,
@@ -35,8 +30,13 @@ from uncertis.processes import (
     strong_convergence_study,
     weak_convergence_study,
 )
-from uncertis.propagation import propagate
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    ProbabilisticModel,
+    RandomFieldInput,
+    karhunen_loeve_inputs,
+)
+from uncertis.uq.propagation import propagate
 
 
 def _gamblers_ruin(p: float, target: int) -> MarkovChain:

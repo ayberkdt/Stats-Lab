@@ -24,8 +24,8 @@ from uncertis.numerics import (
     nlp_solution_map,
     resolve_check,
 )
-from uncertis.numerics.nlp_solution_adapter import _Evaluator, _scaled_kkt
-from uncertis.optimization import (
+from uncertis.numerics.implicit.nlp_adapter import _Evaluator, _scaled_kkt
+from uncertis.numerics.optimize import (
     ConstraintBlock,
     NonlinearProblem,
     minimize_interior_point,

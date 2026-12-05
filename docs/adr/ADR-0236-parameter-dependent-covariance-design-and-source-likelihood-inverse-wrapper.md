@@ -9,7 +9,7 @@
 source graph, with a covariance that is fixed. Two parts of work package 01
 stayed open. First, the design functions had the Fisher information of a
 Gaussian model with a parameter-dependent covariance only as a function of
-derivative arrays at one point (`design.gaussian_fisher_information`,
+derivative arrays at one point (`measurement.design.gaussian_fisher_information`,
 EQ-MEAS-DES-002), with no object that holds the mean and covariance as
 functions of the parameters, no score, and no way to compare candidate
 designs by the D and A criteria. Second, `workflow.InverseStudy` could be fed
@@ -22,7 +22,7 @@ and checked by an independent route in the tests.
 
 ## Decision
 
-1. **A new module `design.covariance_design` (layer 5)**, standard library
+1. **A new module `measurement.design.information.covariance` (layer 5)**, standard library
    only:
    - `ParameterGaussianModel` holds `mu(theta)` and `R(theta)` as functions,
      with exact derivatives when given and central differences otherwise; it
@@ -50,7 +50,7 @@ and checked by an independent route in the tests.
    prior, the seed, the MAP and its own digest, which `from_dict` verifies
    [EQ-MEAS-SRC-023].
 3. **The graph is passed next to the likelihood**, because the likelihood does
-   not expose it (and `uq.source_likelihood` is not edited); the wrapper
+   not expose it (and `uq.sources.likelihood` is not edited); the wrapper
    refuses a pair whose covariances differ. The identifiers of the mean model
    and of the data transformation are text the caller states, and the digests
    do not cover the callables.

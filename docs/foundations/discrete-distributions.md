@@ -51,7 +51,7 @@ instead of a sum of `O(n)` masses. Both are more stable than blindly forming
 factorials and powers.
 
 ```python
-from uncertis.distributions import Binomial
+from uncertis.stats.distributions import Binomial
 
 defects = Binomial(n=20, p=0.03)
 print(defects.pmf(0))
@@ -69,7 +69,7 @@ deliberately does not expose a CDF, mean, or variance. Assigning `red=0` and
 `blue=1` would create a user-specific encoding, not a property of colors.
 
 ```python
-from uncertis.distributions import Categorical
+from uncertis.stats.distributions import Categorical
 
 weather = Categorical({"sun": 0.60, "cloud": 0.25, "rain": 0.15})
 print(weather.probability_of(("cloud", "rain")))
@@ -94,7 +94,7 @@ Knuth's exact product algorithm for small rates and Hörmann's transformed-
 rejection method for larger rates.
 
 ```python
-from uncertis.distributions import Poisson
+from uncertis.stats.distributions import Poisson
 
 arrivals = Poisson(lam=4.0)
 print(arrivals.cdf(2))
@@ -123,7 +123,7 @@ mathematics they represent.
   `0.0` and `log_pmf` returns `-inf` there, also for a `Categorical` label
   that was never declared, so a misspelled label passes silently.
 - **`Categorical` has no CDF, mean, or variance.** Map the labels to
-  numbers explicitly, for example with a `probability.FiniteRandomVariable`,
+  numbers explicitly, for example with a `stats.probability.FiniteRandomVariable`,
   when a numeric summary is meant.
 - **Equal mean and variance is a Poisson assumption.** `Poisson(lam)` has
   `mean == variance == lam`; check observed counts for over- or

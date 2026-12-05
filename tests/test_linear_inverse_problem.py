@@ -15,7 +15,7 @@ import random
 import unittest
 
 from uncertis.inverse import tikhonov
-from uncertis.inverse.linear_problem import (
+from uncertis.inverse.linear.problem import (
     LinearInverseProblem,
     bounded_least_squares,
     equality_constrained_least_squares,
@@ -25,7 +25,7 @@ from uncertis.inverse.linear_problem import (
     solve_regularized,
     total_least_squares,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CountingOperator,
     DenseCovariance,
     DenseOperator,

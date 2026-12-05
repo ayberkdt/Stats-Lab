@@ -5,7 +5,7 @@
 
 ## Context
 
-`uncertis.inference.power` covered z and t tests for means. Work package 08
+`uncertis.stats.inference.testing.power` covered z and t tests for means. Work package 08
 of the measurement roadmap asks for planning before the data: exact power
 for linear models, precision targets with shared errors, clustered data,
 equivalence, sequential looks, and sample-size formulas whose
@@ -14,8 +14,8 @@ approximations are checked against exact power. It also asks that observed
 
 ## Decision
 
-1. **New module `design.planning` (layer 5)**, reusing the distributions
-   and `inference.t_test_power`:
+1. **New module `measurement.design.power.sample_size` (layer 5)**, reusing the distributions
+   and `stats.inference.t_test_power`:
    - `anova_power` with the noncentral F survival function as a Poisson
      mixture of incomplete beta functions [EQ-MEAS-PLAN-001];
    - `shared_bias_sample_size`, which reports an infeasible target instead
@@ -68,7 +68,7 @@ Date: 2026-12-02
 
 ### Decision
 
-- `design.spending_cost.alpha_spending_boundaries` solves two-sided
+- `measurement.design.power.spending_cost.alpha_spending_boundaries` solves two-sided
   boundaries so that every look spends its share of an alpha-spending
   function (O'Brien-Fleming-type `2 - 2 Phi(z / sqrt(t))`, Pocock-type
   `alpha ln(1 + (e - 1) t)`, or a user callable) for arbitrary information
@@ -87,7 +87,7 @@ Date: 2026-12-02
   closed-form `m*` and minimum cost, an exhaustive integer search, and a
   frontier that marks targets at or below a shared-bias floor as infeasible
   (EQ-MEAS-PLAN-011).
-- `design.planning_report` records assumptions (value, unit, rationale),
+- `measurement.design.power.report` records assumptions (value, unit, rationale),
   results with method, MCSE, replications and failures, derived warnings and
   the stop reason, and renders deterministic JSON and Markdown. It states
   that every quantity is prospective.

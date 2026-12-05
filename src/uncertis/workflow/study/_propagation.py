@@ -11,17 +11,16 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Literal
 
-from uncertis.foundations.validation import (
+from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
-from uncertis.inference import student_t_quantile
-from uncertis.linalg import Vector
-from uncertis.propagation import PropagationStudy, propagate
-
-from ._base import _stage, _StudyBase
-from ._context import _Accumulators
-from ._records import TargetedPropagation
+from uncertis.numerics.linalg import Vector
+from uncertis.stats.inference import student_t_quantile
+from uncertis.uq.propagation import PropagationStudy, propagate
+from uncertis.workflow.study._base import _stage, _StudyBase
+from uncertis.workflow.study._context import _Accumulators
+from uncertis.workflow.study._records import TargetedPropagation
 
 
 class _PropagationStages(_StudyBase):
@@ -163,9 +162,9 @@ class _PropagationStages(_StudyBase):
 
         **Pilot.** Batches of ``batch`` joint input draws (batch ``k`` on the
         child stream ``stream.child("batch", k)``) are evaluated and pushed
-        into a :class:`~uncertis.statistics.RunningMoments`, one
-        :class:`~uncertis.statistics.P2Quantile` per level, and, with a
-        threshold, an :class:`~uncertis.statistics.ExceedanceCounter`. After
+        into a :class:`~uncertis.stats.descriptive.RunningMoments`, one
+        :class:`~uncertis.stats.descriptive.P2Quantile` per level, and, with a
+        threshold, an :class:`~uncertis.stats.descriptive.ExceedanceCounter`. After
         every batch the relative standard error of the controlled estimate is
         checked: ``s / (sqrt(n) |mean|)`` for the mean, or
         ``sqrt((1 - p) / (n p))`` for the event probability. The pilot stops
@@ -183,12 +182,13 @@ class _PropagationStages(_StudyBase):
         most ``2 * max_samples`` in total). ``final="reuse"`` reports the
         pilot itself (the behaviour before version 0.16) and is biased.
 
-        The event matches :meth:`~uncertis.propagation.OutputDistribution.exceedance`:
-        ``failure="above"`` counts ``Y > t``; ``"below"`` counts the
-        complement ``Y <= t``. Mean intervals are Student-t, probability
-        intervals Wilson, both at ``confidence``. No output is stored. Under
-        a ``"skip"``/``"record"`` failure policy failed runs are dropped and
-        reported; ``n`` then counts successful runs of the pilot.
+        The event matches
+        :meth:`~uncertis.uq.propagation.OutputDistribution.exceedance`:
+        ``failure="above"`` counts ``Y > t``; ``"below"`` counts the complement
+        ``Y <= t``. Mean intervals are Student-t, probability intervals Wilson, both at
+        ``confidence``. No output is stored. Under a ``"skip"``/``"record"`` failure
+        policy failed runs are dropped and reported; ``n`` then counts successful runs
+        of the pilot.
 
         Args:
             quantity: QoI name.

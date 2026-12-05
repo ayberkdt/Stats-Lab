@@ -22,7 +22,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from uncertis.foundations import (
+from uncertis.core import (
     CapabilityDeclaring,
     CovarianceLike,
     CovarianceOperator,
@@ -38,7 +38,8 @@ from uncertis.foundations import (
     observation_capabilities,
 )
 from uncertis.inverse import GaussianLaw, PoissonLaw
-from uncertis.linalg import (
+from uncertis.measurement import GaussianQuantizedChain, Quantizer
+from uncertis.numerics.linalg import (
     BlockDiagonalCovariance,
     CovarianceFactorView,
     DenseCovariance,
@@ -50,7 +51,6 @@ from uncertis.linalg import (
     log_det_spd,
     solve_spd,
 )
-from uncertis.measurement import GaussianQuantizedChain, Quantizer
 from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
@@ -561,8 +561,8 @@ class LayerTests(unittest.TestCase):
     """The protocol module stays at the lowest layer."""
 
     def test_protocol_module_imports_only_the_standard_library(self) -> None:
-        """``foundations.observation_protocols`` has no ``uncertis`` import."""
-        path = ROOT / "src" / "uncertis" / "foundations" / "observation_protocols.py"
+        """``core.observation_protocols`` has no ``uncertis`` import."""
+        path = ROOT / "src" / "uncertis" / "core" / "observation_protocols.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         modules: list[str] = []
         for node in ast.walk(tree):
@@ -576,9 +576,9 @@ class LayerTests(unittest.TestCase):
         )
 
     def test_protocols_are_exported_from_foundations(self) -> None:
-        """Every protocol and helper is in ``uncertis.foundations.__all__``."""
-        import uncertis.foundations as foundations
-        import uncertis.foundations.observation_protocols as module
+        """Every protocol and helper is in ``uncertis.core.__all__``."""
+        import uncertis.core as foundations
+        import uncertis.core.observation_protocols as module
 
         for name in module.__all__:
             self.assertIn(name, foundations.__all__)
@@ -636,10 +636,12 @@ class FeatureMatrixTests(unittest.TestCase):
         """A name that does not import is an error, not a silent omission."""
         tool = _load_tool()
         modules, objects = tool.resolve_targets(  # type: ignore[attr-defined]
-            "`measurement.instruments` and `uq.SourceGraph` and `docs.guide`"
+            "`measurement.signal.instruments` and `uq.SourceGraph` and `docs.guide`"
         )
-        self.assertIn("measurement.instruments", modules)
-        self.assertIn("GaussianQuantizedChain", modules["measurement.instruments"])
+        self.assertIn("measurement.signal.instruments", modules)
+        self.assertIn(
+            "GaussianQuantizedChain", modules["measurement.signal.instruments"]
+        )
         self.assertEqual(objects, ("uq.SourceGraph",))
         with self.assertRaises(ValueError):
             tool.resolve_targets("`uq.no_such_name`")  # type: ignore[attr-defined]

@@ -95,7 +95,6 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-from uncertis.distributions import LogNormal, Normal
 from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
@@ -106,8 +105,9 @@ from uncertis.inverse import (
     LogLinearNoise,
     NoiseModel,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 # Seed of the Part 1 MCMC chains; the data and Parts 2-3 use the fixed seeds
 # written at each call.

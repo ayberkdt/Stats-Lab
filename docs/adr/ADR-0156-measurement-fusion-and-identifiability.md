@@ -9,7 +9,7 @@ Work package 11 of the measurement roadmap asks for estimates from several
 sensors or calibrations to be combined without claiming more than the data
 support, and for the confounding of a sensor offset with a physical intercept
 to be detected before an inverse problem is solved. The Kalman filters of
-`filtering` and the observation laws of `inverse` exist, but `filtering` is
+`inverse.filtering` and the observation laws of `inverse` exist, but `inverse.filtering` is
 layer 6 and `measurement` is layer 5, so the Kalman baseline cannot be
 imported from it. The roadmap asks that no independent filtering or sampling
 engine is built; this change adds only the small kernels that the fixtures
@@ -17,8 +17,8 @@ exercise and the checks that sit in front of the existing engines.
 
 ## Decision
 
-1. **New module `measurement.fusion` (layer 5)**, standard library and
-   `uncertis.linalg` only:
+1. **New module `measurement.estimation.fusion` (layer 5)**, standard library and
+   `uncertis.numerics.linalg` only:
    - `fuse_independent` and `FusionResult`: information-form fusion
      `P = (sum P_i^-1)^-1` [EQ-MEAS-FUS-001]; the result states that it
      assumes independent errors;
@@ -46,7 +46,7 @@ exercise and the checks that sit in front of the existing engines.
    The default threshold is `max(m, n) 2^-52` relative to the largest
    singular value, and a caller whose Jacobian carries finite-difference
    error must pass a threshold justified by that error.
-4. **No import from `filtering`.** The scalar steady state is re-derived in
+4. **No import from `inverse.filtering`.** The scalar steady state is re-derived in
    the measurement module; [EQ-FILT-KF-005] is the general matrix form.
 
 ## Consequences
@@ -104,8 +104,8 @@ information matrix.
 
 ### Decision
 
-1. **New module `measurement.consistency` (layer 5)**, standard library,
-   `uncertis.linalg`, `uncertis.inference` (chi-square tail) and
+1. **New module `measurement.estimation.consistency` (layer 5)**, standard library,
+   `uncertis.numerics.linalg`, `uncertis.stats.inference` (chi-square tail) and
    `uncertis.uq` (source graphs) only; `fusion.py` is not changed.
    - `gls_fusion` and `gls_fusion_from_source_graph`: BLUE of one or several
      quantities with a full covariance, given as a dense matrix or any
@@ -127,9 +127,9 @@ information matrix.
    - `linear_kalman_filter`, `nis_statistics`, `nees_statistics`,
      `nis_test`, `nees_test`, `normalized_statistics_test`,
      `chi_square_quantile`: a local time-invariant filter in Joseph form
-     (`filtering` is layer 6 and is not imported), the statistics, and the
+     (`inverse.filtering` is layer 6 and is not imported), the statistics, and the
      two-sided chi-square bounds of their average [EQ-MEAS-FUS-009]. The
-     quantile is found by bisection on `inference.chi_square_sf`. The bounds
+     quantile is found by bisection on `stats.inference.chi_square_sf`. The bounds
      assume independent statistics; the lag-1 autocorrelation and an AR(1)
      effective sample size are reported, and an effective sample size can be
      passed, but it is never applied silently.

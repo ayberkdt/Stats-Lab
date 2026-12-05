@@ -5,11 +5,11 @@
 
 ## Context
 
-`design.nonregular_aberration` computes the J-characteristics, the generalized
+`measurement.design.factorial.word_length_pattern` computes the J-characteristics, the generalized
 word-length pattern and the generalized resolution of two-level designs. A
 design with three-level or four-level factors, or a mixture of levels, had no
 such pattern, and no routine constructed a nonregular two-level design of
-small aberration: the regular fractions have `design.factorial.minimum_aberration`,
+small aberration: the regular fractions have `measurement.design.factorial.two_level.minimum_aberration`,
 and the Plackett-Burman design of `FX-07-PB12` was available only as one fixed
 matrix.
 
@@ -20,9 +20,9 @@ and checked by an independent route in the tests.
 
 ## Decision
 
-1. **New module `design.mixed_aberration` (layer 5)**, standard library only.
+1. **New module `measurement.design.factorial.mixed_aberration` (layer 5)**, standard library only.
    It changes no existing module; the public names are exported from
-   `uncertis.design`:
+   `uncertis.measurement.design`:
    - `orthonormal_contrasts`, `mixed_word_length_pattern` and
      `MixedWordLength`: the pattern `A_s = n^-2 sum_S sum_a J_{S,a}^2` from
      orthonormal contrasts (orthogonal polynomials by default, user contrasts
@@ -66,7 +66,7 @@ and checked by an independent route in the tests.
 - A level that never occurs in a column is a level only when `levels` is
   given; otherwise the number of levels is the largest code plus one.
 - The 16-run Sylvester columns give only regular fractions, so for order 16
-  the search reproduces `design.factorial.minimum_aberration` and does not
+  the search reproduces `measurement.design.factorial.two_level.minimum_aberration` and does not
   find a nonregular design. Nonregular minimum-aberration designs come from
   orders 12, 20, 24, 28 and 36 with the matrices built here.
 - The swap search matched the exhaustive minimum in all 15 small cases
@@ -88,7 +88,7 @@ the other oracles without a roadmap fixture):
   repeated rows): largest gap 3.6e-15. Exact fractions against the contrast
   form: 2.7e-15. Random level permutations: fractions equal. Random orthogonal
   rotations of the contrasts of every factor: 8.9e-16.
-- Two levels equal `design.nonregular_aberration` (fractions) for six columns
+- Two levels equal `measurement.design.factorial.word_length_pattern` (fractions) for six columns
   of `FX-07-PB12` and for a random 8-run, 5-column design.
 - Regular fractions against the words of the defining subgroup found by
   scanning `GF(p)^k`: `3^(4-2)` A = (0, 0, 8, 0); `3^(5-2)` A_3 = 2, A_4 = 6;
@@ -101,7 +101,7 @@ the other oracles without a roadmap fixture):
   equals a direct enumeration of column products (minimum, optimal count and
   the whole table); `k = 5`: minimum (0, 0, 10/9, 5/9, 0) in 396 of 462
   subsets, the other 66 with A_5 = 4/9. Sixteen runs, `k = 4, 5`, equal the
-  enumeration; `k = 5 .. 8` equal `design.factorial.minimum_aberration(k,
+  enumeration; `k = 5 .. 8` equal `measurement.design.factorial.two_level.minimum_aberration(k,
   k - 4)` (for `k = 8`, (0, 0, 0, 14, 0, 0, 0, 1)). Projections of the
   12-run five-column result onto three and four columns have A = (0, 0, 1/9)
   and (0, 0, 4/9, 1/9); every four-column projection of the 16-run

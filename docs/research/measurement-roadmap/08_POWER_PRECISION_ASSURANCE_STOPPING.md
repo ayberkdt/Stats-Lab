@@ -4,9 +4,9 @@
 
 Choose independent units, replicates and measurement effort before collecting outcomes. The input is one of: a minimum physically relevant effect, a precision goal, or a decision target.
 
-The existing `inference/power.py` covers z and t mean tests. Extend it, or add reusable planning under `design`. Reuse:
+The existing `stats/inference/testing/power.py` covers z and t mean tests. Extend it, or add reusable planning under `measurement.design`. Reuse:
 
-- `inference/anytime_valid.py` and the tolerance intervals;
+- `stats/inference/testing/anytime_valid.py` and the tolerance intervals;
 - MethodLab simulation studies (ADEMP, R26);
 - mixed models and Bayesian inference.
 

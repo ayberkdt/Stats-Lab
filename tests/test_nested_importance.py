@@ -33,7 +33,8 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.design import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.measurement.design import (
     NonlinearExperimentModel,
     exponential_decay_model,
     importance_evidence,
@@ -44,8 +45,7 @@ from uncertis.design import (
     nested_monte_carlo_eig,
     prior_proposal,
 )
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.modeling.inputs import gauss_hermite as _gauss_hermite
+from uncertis.uq.modeling.inputs import gauss_hermite as _gauss_hermite
 
 gauss_hermite = functools.lru_cache(maxsize=None)(_gauss_hermite)
 

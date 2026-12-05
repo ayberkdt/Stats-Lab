@@ -6,11 +6,11 @@ Stored values come from fixtures of the measurement roadmap
 unit of the last stored digit. The probability of an ellipsoid and the value
 of a retest have no stored value beyond those: each is checked against a
 formula recomputed here by a different route (the two-dimensional ellipse
-integral of ``uncertis.risk.region_probability``, closed forms of the
+integral of ``uncertis.engineering.risk.region_probability``, closed forms of the
 chi-square law, a Poisson mixture for a shifted sphere, a one-dimensional
 integral over the first coordinate with a section ellipsoid of one dimension
 less, the bivariate-normal closed form of
-``uncertis.risk.two_sided_retest_gain``, nested numerical integration and
+``uncertis.engineering.risk.two_sided_retest_gain``, nested numerical integration and
 seeded simulation within four standard errors), never used as an expected
 value.
 
@@ -27,8 +27,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.distributions import ChiSquare
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Ellipse,
     Ellipsoid,
     RetestProblem,
@@ -42,7 +41,8 @@ from uncertis.risk import (
     two_sided_retest_gain,
     two_sided_retest_value,
 )
-from uncertis.risk.conformity import _legendre_rule
+from uncertis.engineering.risk.conformity.scalar import _legendre_rule
+from uncertis.stats.distributions import ChiSquare
 
 _STANDARD = NormalDist()
 _PHI = _STANDARD.cdf
@@ -268,7 +268,7 @@ def section_probability(
     other components are normal given ``x_1`` with mean
     ``m_w + S_w1 (x_1 - m_1) / S_11`` and covariance
     ``S_ww - S_w1 S_1w / S_11``. Dimension two uses the ellipse integral of
-    ``uncertis.risk.region_probability``, higher dimensions the series.
+    ``uncertis.engineering.risk.region_probability``, higher dimensions the series.
 
     Args:
         ell: The ellipsoid.
@@ -377,7 +377,7 @@ def chi_square_closed(k: int, x: float) -> float:
 
     References:
         Classical closed forms of the chi-square law, not read; checked
-        against ``uncertis.distributions.ChiSquare`` in this file.
+        against ``uncertis.stats.distributions.ChiSquare`` in this file.
 
     """
     h = 0.5 * x

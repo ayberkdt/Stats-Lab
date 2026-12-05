@@ -56,9 +56,9 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import Gamma, Normal, Uniform
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.core import RandomStream
+from uncertis.stats.distributions import Gamma, Normal, Uniform
+from uncertis.stats.inference import (
     BETA_FAMILY,
     EXPONENTIAL_FAMILY,
     GAMMA_FAMILY,
@@ -75,9 +75,9 @@ from uncertis.inference import (
     MomentFitResult,
     evaluate_estimator,
     fit_distribution_moments,
-    moment_fitting,
     uniform_maximum_risks,
 )
+from uncertis.stats.inference.estimation import moments as moment_fitting
 
 FAMILIES: dict[str, DistributionFamily] = {
     "norm": NORMAL_FAMILY,

@@ -23,7 +23,7 @@ import math
 import unittest
 from statistics import NormalDist
 
-from uncertis.cost import (
+from uncertis.engineering.cost import (
     Activity,
     ActivityNetwork,
     Precedence,
@@ -36,10 +36,10 @@ from uncertis.cost import (
     pert_three_point,
     simulate_schedule,
 )
-from uncertis.distributions import Exponential, Normal, Uniform
-from uncertis.inference import clopper_pearson_interval
-from uncertis.propagation import order_statistic_interval
-from uncertis.risk import DiscreteImpact, Risk
+from uncertis.engineering.risk import DiscreteImpact, Risk
+from uncertis.stats.distributions import Exponential, Normal, Uniform
+from uncertis.stats.inference import clopper_pearson_interval
+from uncertis.uq.propagation import order_statistic_interval
 
 N = 8000
 Z = 4.5

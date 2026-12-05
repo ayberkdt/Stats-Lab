@@ -8,15 +8,7 @@ import unittest
 import warnings
 from collections.abc import Callable, Mapping
 
-from uncertis.distributions import Normal
-from uncertis.modeling import (
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    gauss_hermite,
-    standard_normal_cdf,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     AKMCSResult,
     ModelLimitState,
     ak_mcs,
@@ -29,7 +21,15 @@ from uncertis.reliability import (
     mixture_importance_sampling,
     multi_point_form,
 )
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    gauss_hermite,
+    standard_normal_cdf,
+)
 
 Y = (QuantityOfInterest("y", "response"),)
 SQRT2 = math.sqrt(2.0)
@@ -346,7 +346,7 @@ class AKMCSTests(unittest.TestCase):
 
     def test_unconverged_estimate_uses_the_returned_surrogate(self) -> None:
         """After max_added, P_f equals the returned GP's population fraction."""
-        from uncertis.foundations.random_streams import resolve_stream
+        from uncertis.core.random_streams import resolve_stream
 
         state = make_state(four_branch, 2)
         result = ak_mcs(state, 5000, max_added=4, refit_growth=1.2, seed=3)
@@ -374,7 +374,7 @@ class AKMCSTests(unittest.TestCase):
         failing) although the returned surrogate itself predicts about 0.001
         (exact ``8.2e-4``).
         """
-        from uncertis.foundations.random_streams import resolve_stream
+        from uncertis.core.random_streams import resolve_stream
 
         state = make_state(lambda u: 3.0 + 0.25 * u[0] ** 2 - u[1], 2)
         # Unregularized fit: the near-singular hyperparameters this test needs
@@ -432,7 +432,7 @@ class CrossEntropyStallTests(unittest.TestCase):
 
     def test_four_branch_default_size_is_flagged(self) -> None:
         """Four-branch at the default N: unconverged, mean near 0, flagged."""
-        from uncertis.reliability import cross_entropy_importance_sampling
+        from uncertis.engineering.reliability import cross_entropy_importance_sampling
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)

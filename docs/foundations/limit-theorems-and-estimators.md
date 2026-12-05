@@ -2,16 +2,16 @@
 
 This guide covers three modules:
 
-- `uncertis.probability.limit_theorems` gives **exact or proven** answers:
+- `uncertis.stats.probability.limit_theorems` gives **exact or proven** answers:
   - closed-form laws of the sample mean;
   - Kolmogorov distances to `Phi` against the Berry-Esseen bound;
   - the one-term Edgeworth expansion;
   - Chebyshev, Hoeffding, and Bernstein tail bounds against exact tails;
   - delta-method variances against exact variances.
-- `uncertis.monte_carlo.limit_simulation` gives **simulated illustrations**
+- `uncertis.uq.monte_carlo.limit_simulation` gives **simulated illustrations**
   of the weak law, the strong law, and the CLT. Every number it returns
   carries Monte Carlo error.
-- `uncertis.inference.estimator_properties` covers estimators:
+- `uncertis.stats.inference.estimation.estimator_properties` covers estimators:
   - a Monte Carlo harness for bias, variance, MSE, relative efficiency, and
     coverage, each with its standard error;
   - Cramer-Rao bounds and exact worked examples.
@@ -150,7 +150,7 @@ The first-order approximation is `Var g(Xbar_n) ~ g'(mu)^2 sigma^2/n`
 
 ## 6. Simulation demonstrations (kept separate)
 
-These helpers live in `uncertis.monte_carlo.limit_simulation`. Each takes a
+These helpers live in `uncertis.uq.monte_carlo.limit_simulation`. Each takes a
 one-summand sampler `sampler(rng)` and a seed, and uses one child stream per
 replication ([EQ-LIM-009]). All rows below use Exponential(1) summands and
 `eps = 0.2`.
@@ -212,7 +212,7 @@ the 95% z interval over the 60 runs was 0.949.
 
 `cramer_rao_bound(information, n, gradient)` evaluates
 `g' I^-1 g / n` from the per-observation Fisher information of
-`uncertis.information` ([EQ-EST-004]). With `g = grad tau`, it bounds an
+`uncertis.stats.information` ([EQ-EST-004]). With `g = grad tau`, it bounds an
 unbiased estimator of `tau`. With `g = grad E[T]`, it bounds a biased one.
 `mle_efficiency` gives the exact finite-sample results ([EQ-EST-010]):
 
@@ -298,7 +298,7 @@ vanish, the bound goes to zero and the estimator is consistent.
 - Hoeffding and Bernstein are given in their bounded-support forms only.
 - `check_sufficiency` can refute sufficiency but cannot prove it.
 - Completeness is not checked for continuous families. For finite families
-  over a finite sample space `probability.check_completeness` decides it
+  over a finite sample space `stats.probability.check_completeness` decides it
   exactly; see [measure-theoretic probability](measure-theoretic-probability.md),
   Section 8.
 - `mle_efficiency` covers five family/estimand pairs with exact moments.
@@ -322,7 +322,7 @@ vanish, the bound goes to zero and the estimator is consistent.
   exact variance is positive, so the ratio is infinite.
 
 ```python
-from uncertis.probability import (
+from uncertis.stats.probability import (
     bernoulli_summand,
     berry_esseen_bound,
     compare_tail_bounds,

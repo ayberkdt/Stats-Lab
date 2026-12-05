@@ -1,4 +1,4 @@
-"""Tests for distribution-free conformal prediction in ``uncertis.conformal``.
+"""Tests for distribution-free conformal prediction in ``uncertis.stats.conformal``.
 
 The finite-sample index ``k = ceil((1 - alpha)(n + 1))`` is checked exactly,
 including cases where binary floating point would round the wrong way. The
@@ -15,7 +15,8 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.conformal import (
+from uncertis.core import RandomStream
+from uncertis.stats.conformal import (
     PredictionInterval,
     conformal_quantile,
     conformal_rank,
@@ -27,11 +28,10 @@ from uncertis.conformal import (
     split_conformal_coverage,
     split_conformal_regression,
 )
-from uncertis.distributions import Normal
-from uncertis.foundations import RandomStream
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.surrogates import fit_gaussian_process_to_model, fit_polynomial_chaos
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.surrogates import fit_gaussian_process_to_model, fit_polynomial_chaos
 
 
 def _noise_scale(x: float) -> float:

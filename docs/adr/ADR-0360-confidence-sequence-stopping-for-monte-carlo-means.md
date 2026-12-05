@@ -5,13 +5,13 @@
 
 ## Context
 
-`statistics.run_until` stops a Monte Carlo run when a relative standard error
+`stats.descriptive.run_until` stops a Monte Carlo run when a relative standard error
 is small enough and says in its docstring that the confidence of a normal
 interval is then "slightly below nominal". How far below, and whether a rule
 with a valid guarantee costs much more, had not been measured. The library
 already has the guaranteed alternative: predictable plug-in confidence
 sequences for the mean of observations in `[0, 1]`
-(`design.betting_sequences`, EQ-MEAS-PLAN-030 and EQ-MEAS-PLAN-031), which
+(`measurement.design.sequential.betting`, EQ-MEAS-PLAN-030 and EQ-MEAS-PLAN-031), which
 cover the mean at every sample size at once. What was missing was a helper
 that uses one as a stopping rule for a Monte Carlo run, and a measurement of
 the coverage of the naive alternative.
@@ -25,8 +25,8 @@ existing implementation; the stopping argument below is derived here
 
 ## Decision
 
-1. **`design.sequential_bounded_mean`** and `design.SequentialStoppingResult`
-   (new module `design/sequential_stopping.py`, in the experimental `design`
+1. **`measurement.design.sequential_bounded_mean`** and `measurement.design.SequentialStoppingResult`
+   (new module `measurement/design/sequential/stopping.py`, in the experimental `measurement.design`
    package). The caller passes a zero-argument sampler, the declared bounds
    `(a, b)`, a goal half-width (absolute, or a fraction of the absolute
    sample mean with `relative=True`), `max_samples`, `batch_size` (default
@@ -192,5 +192,5 @@ Commands run in the worktree on Python 3.12.1 (Windows) unless stated.
   tests/test_api_reference.py -q -p no:cacheprovider`: 16 passed (99 s).
 - `python -m ruff check` and `python -m ruff format --check` on the new
   module, the script and the test: clean;
-  `MYPYPATH=src python -m mypy --strict src/uncertis/design/sequential_stopping.py
+  `MYPYPATH=src python -m mypy --strict src/uncertis/measurement/design/sequential/stopping.py
   benchmarks/sequential_stopping.py`: no issues.

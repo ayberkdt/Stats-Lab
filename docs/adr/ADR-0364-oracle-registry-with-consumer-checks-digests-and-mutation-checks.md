@@ -122,7 +122,7 @@ No equation is added.
    `qoi_covariance.json`).
 9. **Mutation checks.** `tests/oracle_mutations.py` installs three defects of
    the specification list in memory with `unittest.mock`, never in the source:
-   the log-determinant omitted (`linalg.log_det_spd` and every `log_det` method
+   the log-determinant omitted (`numerics.linalg.log_det_spd` and every `log_det` method
    of the backend and covariance classes return 0.0), the sign of an adjoint
    flipped (the adjoint of `linear_implicit_adjoint` and
    `residual_implicit_adjoint`, and separately the product of `value_and_vjp`),

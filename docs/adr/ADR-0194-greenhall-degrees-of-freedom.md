@@ -20,7 +20,7 @@ letters and fractions. Only these two sources were read: Greenhall (1991,
 
 ## Decision
 
-1. **New module `measurement.greenhall_edf` (layer 5)**, standard library
+1. **New module `measurement.signal.greenhall_edf` (layer 5)**, standard library
    only, without edits to `measurement.allan_edf`:
    - `greenhall_sw`, `greenhall_sx`, `greenhall_sz`: Eqs. (7) to (9)
      [EQ-MEAS-SIG-040];

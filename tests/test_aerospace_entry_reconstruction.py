@@ -1,14 +1,14 @@
-"""Tests for ``uncertis.aerospace.entry_reconstruction``.
+"""Tests for ``uncertis.engineering.aerospace.entry_reconstruction``.
 
 Verification order: the synthetic truth against the independent integrator of
-``uncertis.aerospace.entry`` and against the exact ``rho / beta`` degeneracy of
-the equations of motion, then the noise-free recovery of the density
-correction (batch method to discretization error, filter to a looser bound),
-then agreement between the two methods and between EKF and UKF, then the
-identifiability study (accelerometer only, with radar, with a tight ballistic
-prior, with a density anchor), then failure cases (a data gap, altitudes above
-the flight, missing data, invalid input) and finally the coverage of the
-reconstructed bands over predeclared seeds. All numbers are synthetic.
+``uncertis.engineering.aerospace.entry`` and against the exact ``rho / beta`` degeneracy
+of the equations of motion, then the noise-free recovery of the density correction
+(batch method to discretization error, filter to a looser bound), then agreement between
+the two methods and between EKF and UKF, then the identifiability study (accelerometer
+only, with radar, with a tight ballistic prior, with a density anchor), then failure
+cases (a data gap, altitudes above the flight, missing data, invalid input) and finally
+the coverage of the reconstructed bands over predeclared seeds. All numbers are
+synthetic.
 
 Tolerances are justified next to each assertion. The 40-seed coverage study
 runs only with ``UNCERTIS_SLOW=1``; a 3-seed version always runs.
@@ -24,8 +24,12 @@ import time
 import unittest
 from typing import Literal
 
-from uncertis.aerospace.entry import EntryVehicle, ExponentialAtmosphere, simulate_entry
-from uncertis.aerospace.entry_reconstruction import (
+from uncertis.engineering.aerospace.entry import (
+    EntryVehicle,
+    ExponentialAtmosphere,
+    simulate_entry,
+)
+from uncertis.engineering.aerospace.entry_reconstruction import (
     BatchReconstruction,
     EntryMeasurements,
     EntryReconstructionSetup,

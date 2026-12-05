@@ -30,11 +30,11 @@ the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_frailty_quadrature` (layer 5)**, standard
-   library only, that imports `measurement.oot_frailty_imperfect`,
-   `measurement.oot_covariates_modes`,
-   `measurement.oot_frailty_inverse_gaussian` (its multistart of the Newton
-   iteration with a ridge) and `measurement.oot_interval_brownian` without
+1. **A new module `measurement.traceability.oot_frailty_quadrature` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_frailty_imperfect`,
+   `measurement.traceability.oot_covariates_modes`,
+   `measurement.traceability.oot_frailty_inverse_gaussian` (its multistart of the Newton
+   iteration with a ridge) and `measurement.traceability.oot_interval_brownian` without
    changing them:
    - `gamma_frailty_rule` and `GammaFrailtyRule`: the Gauss rule of a gamma
      frailty of mean one, from the eigenvalues of the Jacobi matrix shifted by

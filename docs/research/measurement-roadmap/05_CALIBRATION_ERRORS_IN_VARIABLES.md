@@ -12,7 +12,7 @@ Read these sources:
 - the measurement-error monographs (R58, R59);
 - Osborne's calibration review (R63) and Scheffé's statistical theory of calibration for many future measurements (R61).
 
-Reuse the `inference` regression, nonlinear least squares, inverse likelihoods, MCMC, covariance and profile methods. Do not create a second MCMC engine.
+Reuse the `stats.inference` regression, nonlinear least squares, inverse likelihoods, MCMC, covariance and profile methods. Do not create a second MCMC engine.
 
 ## A. Calibration data and model
 

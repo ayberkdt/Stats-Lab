@@ -5,12 +5,12 @@
 
 ## Context
 
-`inference.monte_carlo_standard_error` attaches a standard error to a
+`stats.inference.monte_carlo_standard_error` attaches a standard error to a
 posterior mean from the effective sample size of the chains
-(EQ-MCMC-MCSE-001), `inference.split_rhat` and `effective_sample_size` report
-convergence, `inference.simulation_based_calibration` tests the rank
+(EQ-MCMC-MCSE-001), `stats.inference.split_rhat` and `effective_sample_size` report
+convergence, `stats.inference.simulation_based_calibration` tests the rank
 uniformity of a posterior sampler (EQ-SBC-RANK-001), and
-`monte_carlo.multilevel_monte_carlo` reports a sampling standard error and an
+`uq.monte_carlo.multilevel_monte_carlo` reports a sampling standard error and an
 extrapolated bias for a telescoping estimate (EQ-MC-MLMC-001, EQ-MC-MLMC-003).
 Unit tests check each formula. Nothing measured whether `mean +/- 2 SE` from
 these routines covers the truth as often as it claims, whether the standard
@@ -60,7 +60,7 @@ the registry already; no equation is added.
    - SBC, units 18 to 22: the conjugate normal model (`theta ~ N(0, 1)`, five
      observations of unit noise), `N = 300` data sets, `L = 99` draws, 20
      bins, 20 runs per configuration. Dependence is handled as the
-     docstring of `inference/sbc.py` states (thin the chain; the advice is
+     docstring of `stats/inference/bayesian/sbc.py` states (thin the chain; the advice is
      from Talts et al., which was not read here): the library Metropolis chain is thinned by 10 (`sbc-rwm-thin10`),
      the share `ESS / L` of the thinned draws is recorded, and the unthinned
      chain (`sbc-rwm-thin1`) is run as a report-only configuration. Controls:

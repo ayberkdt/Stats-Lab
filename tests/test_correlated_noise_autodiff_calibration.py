@@ -6,7 +6,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import LogNormal, Normal, Poisson, Uniform
 from uncertis.inverse import (
     CALIBRATION_GRADIENTS,
     ERROR_CORRELATION_KERNELS,
@@ -17,7 +16,8 @@ from uncertis.inverse import (
     error_correlation_kernel,
     predict,
 )
-from uncertis.linalg import (
+from uncertis.numerics import AutodiffUnsupportedError, admath
+from uncertis.numerics.linalg import (
     cholesky,
     inverse_spd,
     log_det_spd,
@@ -26,9 +26,14 @@ from uncertis.linalg import (
     symmetric_eigen,
     transpose,
 )
-from uncertis.modeling import ClaytonCopula, JointInput, ProbabilisticModel, RandomInput
-from uncertis.numerics import AutodiffUnsupportedError, admath
+from uncertis.stats.distributions import LogNormal, Normal, Poisson, Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    ClaytonCopula,
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+)
 
 DECAY_TIMES = tuple(0.5 * i for i in range(21))
 LINE_POINTS = tuple(0.25 * i for i in range(13))
@@ -530,7 +535,7 @@ class LinearCorrelatedPosteriorTests(unittest.TestCase):
         fit = problem.fit_least_squares()
         lower = cholesky(shape)
         residuals = problem.residuals(fit.estimate)
-        from uncertis.linalg import solve_lower
+        from uncertis.numerics.linalg import solve_lower
 
         whitened = solve_lower(lower, residuals)
         n = len(ys)

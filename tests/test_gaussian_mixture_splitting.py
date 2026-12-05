@@ -4,8 +4,8 @@ Oracles: exact moments of the standard normal (mean 0, variance 1), a
 brute-force Simpson integral of the squared density difference, perturbation
 of the optimised weights (the optimum must not be improved), the exact mean
 and covariance of a quadratic map from Gaussian moment identities, the single
-unscented transform of ``uncertis.filtering.unscented_transform``, and the
-batch-evaluation contract of ``uncertis.foundations.batch`` (three drivers,
+unscented transform of ``uncertis.inverse.filtering.unscented_transform``, and the
+batch-evaluation contract of ``uncertis.core.batch`` (three drivers,
 one result). Nothing here pins a digit of a stochastic result.
 
 References:
@@ -22,7 +22,8 @@ import math
 import unittest
 from types import SimpleNamespace
 
-from uncertis.filtering import (
+from uncertis.core.batch import AskTellSession, run_procedure
+from uncertis.inverse.filtering import (
     GaussianMixtureState,
     nonlinearity_index,
     propagate_gaussian_mixture,
@@ -31,9 +32,8 @@ from uncertis.filtering import (
     univariate_splitting,
     unscented_transform,
 )
-from uncertis.filtering.gaussian_mixture import _solve_splitting, _spacing
-from uncertis.foundations.batch import AskTellSession, run_procedure
-from uncertis.multivariate import MultivariateNormal
+from uncertis.inverse.filtering.gaussian_mixture import _solve_splitting, _spacing
+from uncertis.stats.multivariate import MultivariateNormal
 
 MEAN = (1.0, 0.8)
 COVARIANCE = ((2.0, 0.5), (0.5, 1.0))
@@ -293,7 +293,7 @@ class UnivariateSplittingTests(unittest.TestCase):
             [REF-HUBER-ETAL-2008]. Checks [EQ-FILT-GMSPLIT-001].
 
         """
-        from uncertis.filtering.gaussian_mixture import _assemble
+        from uncertis.inverse.filtering.gaussian_mixture import _assemble
 
         for count in (3, 5, 7):
             base = univariate_splitting(count)

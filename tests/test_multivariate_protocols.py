@@ -1,4 +1,4 @@
-"""Tests for the structural multivariate protocols in ``uncertis.foundations``.
+"""Tests for the structural multivariate protocols in ``uncertis.core``.
 
 Every vector-valued family conforms by structure (no shared base class). A
 protocol-generic Monte Carlo check then uses only the protocol members: the
@@ -12,15 +12,15 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.foundations import (
+from uncertis.core import (
     HasDimension,
     MultivariateLogDensity,
     MultivariateLogMass,
     MultivariateMoments,
     MultivariateSampler,
 )
-from uncertis.multivariate import (
+from uncertis.stats.distributions import Normal
+from uncertis.stats.multivariate import (
     Dirichlet,
     DirichletMultinomial,
     Multinomial,

@@ -5,7 +5,7 @@
 
 ## Context
 
-`reliability.ak_mcs` was written around one surrogate and one rule: a
+`engineering.reliability.ak_mcs` was written around one surrogate and one rule: a
 constant-mean Gaussian process, updated over the Monte Carlo population by
 exact rank-one Cholesky steps (ADR-0049), and the learning function
 `U = |mu| / sigma` with the stop `min U >= 2`. The incremental update and the
@@ -22,16 +22,16 @@ threshold.
 
 1. **Gaussian predictive law as the only contract.** Active learning reads a
    predictive mean and variance per candidate and treats
-   `G(x) ~ N(mu, sigma^2)`. `surrogates.ProbabilisticSurrogate` is the
+   `G(x) ~ N(mu, sigma^2)`. `uq.surrogates.ProbabilisticSurrogate` is the
    structural protocol (`predict` and `predict_with_variance(x) -> (mean,
    variance)`); `GaussianProcessRegression` satisfies it unchanged.
-2. **Refit hook.** `surrogates.SurrogateFactory` is a callable
+2. **Refit hook.** `uq.surrogates.SurrogateFactory` is a callable
    `(points, values, previous) -> ProbabilisticSurrogate`, called on the
    initial design and after every added point, with the surrogate it replaces
    so it can warm-start or keep hyperparameters. `GaussianProcessFactory`
    implements it with a warm-started likelihood fit per call. Both live in
-   `surrogates`, which still imports nothing from `reliability` (ADR-0041).
-3. **Population posterior protocol.** `reliability.PopulationPosterior`
+   `uq.surrogates`, which still imports nothing from `engineering.reliability` (ADR-0041).
+3. **Population posterior protocol.** `engineering.reliability.PopulationPosterior`
    exposes `population`, `means`, `variances`, `training_points` and the
    updates `add_training`, `add_population`, and `replace_population`.
    `GaussianProcessPopulationPosterior` is the former private incremental
@@ -40,7 +40,7 @@ threshold.
    factor. `SurrogatePopulationPosterior` serves any factory by refitting and
    re-predicting the whole population.
 4. **Learning functions and stopping rules as plain functions.**
-   `reliability.learning` holds `learning_value(name, mean, std)`,
+   `engineering.reliability.learning` holds `learning_value(name, mean, std)`,
    `select_learning_point`, `stopping_satisfied` with the published defaults
    (`min U >= 2`, `max EFF <= 0.001`, `max H <= 0.5`), and
    `probability_bounds` / `bounds_satisfied` for the bound rule
@@ -54,8 +54,8 @@ threshold.
    configurations, including the four-branch numbers in
    `docs/foundations/adaptive-reliability.md`).
 6. **Initial design.** `ak_mcs` adds `design="lhs-maximin"` (the sampling
-   module's Morris-Mitchell maximin LHS, called from `reliability`; the
-   shared `propagation.make_design` is unchanged) and `extra_points` in
+   module's Morris-Mitchell maximin LHS, called from `engineering.reliability`; the
+   shared `uq.propagation.make_design` is unchanged) and `extra_points` in
    standard space, for example design points from `find_design_points`.
 
 ## Consequences

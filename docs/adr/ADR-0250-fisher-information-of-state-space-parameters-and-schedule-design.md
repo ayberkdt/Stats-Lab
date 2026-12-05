@@ -5,10 +5,10 @@
 
 ## Context
 
-`design.measurement_research` gives the stacked Fisher information of a
+`measurement.design.metrology.joint_calibration` gives the stacked Fisher information of a
 linear-Gaussian state-space model whose unknowns enter the mean only (the
 initial state and a shared offset); the transition, the process covariance and
-the noise covariance are known there. `design.covariance_design` gives the
+the noise covariance are known there. `measurement.design.information.covariance` gives the
 Gaussian information with a covariance that depends on the parameters, but it
 needs the stacked covariance of all readings and its derivatives, which grow
 with the square of the record length. The information of parameters that sit in
@@ -22,11 +22,11 @@ references only.
 
 ## Decision
 
-1. **A new module `filtering.state_space_information` (layer 6)**, standard
-   library only. It sits in `filtering` because it uses the Kalman filter, and
-   it imports the information criteria of `design` (layer 5), which the layer
+1. **A new module `inverse.filtering.state_space_information` (layer 6)**, standard
+   library only. It sits in `inverse.filtering` because it uses the Kalman filter, and
+   it imports the information criteria of `measurement.design` (layer 5), which the layer
    rule allows. It changes no existing module. The new public names are
-   exported from `uncertis.filtering`:
+   exported from `uncertis.inverse.filtering`:
    - `StateSpaceParameterModel`: `F(theta)`, `Q(theta)` and `R(theta)` as
      functions, with exact derivatives when given and central differences
      otherwise, a known `H`, `m_0` and `P_0`;
@@ -74,7 +74,7 @@ fixture covers this package, so no `FX-` identifier is used; the oracles are
 named in the test module.
 
 - Dense stacked information, built from matrix powers and the product rule
-  and passed to `design.gaussian_fisher_information`: relative difference
+  and passed to `measurement.design.gaussian_fisher_information`: relative difference
   3.9e-16 (scalar model, `theta = (0.8, 0.5, 0.3)`, five readings), 1.9e-16
   (readings at steps 2, 3, 6 of 6), 4.3e-16 (two states, two readings per
   step, four parameters) and 1.4e-16 (readings at steps 1 and 3 of 4); the

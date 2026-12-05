@@ -8,14 +8,14 @@
 Fixture MI-41 asks for the posterior variance of a linear goal `q = c'm` of a
 Gaussian inverse problem from the Gauss-Newton Hessian
 `H = J' Gamma^-1 J + C0^-1`, without a dense Jacobian, without a dense `n x n`
-Hessian and without inverting a covariance. A search of `src/uncertis/linalg`
+Hessian and without inverting a covariance. A search of `src/uncertis/numerics/linalg`
 and `src/uncertis/inverse` found these pieces, which were reused and not
 rewritten:
 
-- `linalg.LinearOperator`, `OperatorBase`, `CountingOperator` (operator
-  protocol and product counts), `linalg.conjugate_gradient` and
-  `linalg.minres`, `linalg.lanczos_eigenpairs`;
-- the covariance factors of `linalg.covariance_operators` (`DiagonalCovariance`,
+- `numerics.linalg.LinearOperator`, `OperatorBase`, `CountingOperator` (operator
+  protocol and product counts), `numerics.linalg.conjugate_gradient` and
+  `numerics.linalg.minres`, `numerics.linalg.lanczos_eigenpairs`;
+- the covariance factors of `numerics.linalg.covariance_operators` (`DiagonalCovariance`,
   `DenseCovariance`, `BlockDiagonalCovariance`, `ScaledIdentityCovariance`) with
   their `solve`, `apply` and `factor_operator`;
 - `inverse.low_rank_posterior` (Lanczos eigenpairs of the prior-preconditioned
@@ -23,7 +23,7 @@ rewritten:
   `inverse.qoi_low_rank_covariance` (low-rank goal covariance and its
   truncation bound, [EQ-INV-LG-011]).
 
-`inverse.qoi_covariance.qoi_posterior_covariance` already computes the exact
+`inverse.gaussian.qoi_covariance.qoi_posterior_covariance` already computes the exact
 goal covariance, in prior-whitened coordinates (CG on `I + K'K`, whose
 eigenvalues are at least one). It recomputes the true residual and states an
 entry bound of `10 tol sqrt(C0_ii C0_jj)`, valid for every prior factor, and it
@@ -34,7 +34,7 @@ module was added for the single-goal case. A goal matrix `C H^-1 C'` is not
 implemented here and is deferred to `qoi_posterior_covariance`.
 
 The covariances are used through `solve`/`apply` (duck typing) and not through
-`foundations.observation_protocols.CovarianceLike`, because its `to_dense`
+`core.observation_protocols.CovarianceLike`, because its `to_dense`
 would invite densification; the library covariance classes satisfy both.
 
 `inverse/gauss_newton.py` is not touched and not used. It is a nonlinear
@@ -211,7 +211,7 @@ Commands run at the repository root (base b19a6e28) with `PYTHONPATH="src;tests"
   variances 3, 6 and 1e-3 then exceed the exact `1/variance`).
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   the new test file and the edited `__init__.py` and `stability.py`: clean;
-  `python -m mypy --strict src/uncertis/inverse/goal_posterior.py`: no issues.
+  `python -m mypy --strict src/uncertis/inverse/gaussian/goal_oriented.py`: no issues.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py -q`: 83 passed (7811 subtests).

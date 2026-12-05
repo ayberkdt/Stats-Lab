@@ -36,7 +36,7 @@ from uncertis.measurement import (
     ninth_degree_rule,
     solve_ninth_degree_rule,
 )
-from uncertis.uq.gum_bayes_correlated import gauss_hermite_rule
+from uncertis.uq.bayesian.correlated import gauss_hermite_rule
 
 REL = 1e-12
 

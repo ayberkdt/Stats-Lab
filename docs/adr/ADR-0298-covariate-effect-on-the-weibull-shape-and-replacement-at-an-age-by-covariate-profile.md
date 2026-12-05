@@ -22,9 +22,9 @@ routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_shape_replacement` (layer 5)**, standard
-   library only, that imports `measurement.oot_covariates_modes`,
-   `measurement.oot_interval_brownian` and `measurement.oot_noisy_replacement`
+1. **A new module `measurement.traceability.oot_shape_replacement` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_covariates_modes`,
+   `measurement.traceability.oot_interval_brownian` and `measurement.traceability.oot_noisy_replacement`
    without changing them:
    - `shape_covariate_weibull_loglikelihood`,
      `shape_covariate_weibull_scores`, `fit_shape_covariate_weibull`,

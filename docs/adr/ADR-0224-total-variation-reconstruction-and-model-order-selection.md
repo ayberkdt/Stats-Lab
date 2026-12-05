@@ -8,9 +8,9 @@
 Work package 10 of the measurement roadmap lists total-variation
 reconstruction among the deconvolution methods of the dynamic-metrology slice,
 beside the Tikhonov, Wiener and uncertain-operator routines of
-`measurement.dynamic_calibration` and `measurement.deconvolution_regularized`
+`measurement.dynamics.dynamic_calibration` and `measurement.dynamics.deconvolution_regularized`
 (ADR-0173, ADR-0206). The package `inverse` already has a general
-total-variation solver (`inverse.sparse`), but the measurement slice had no
+total-variation solver (`inverse.linear.proximal`), but the measurement slice had no
 estimate of a sampled signal that reports its own optimality certificate, is
 checked against an exact solution, and states how it differs from the Tikhonov
 path. The slice also fits ARX (ADR-0187) and ARMAX (ADR-0201) models without
@@ -39,7 +39,7 @@ any rule to choose their orders.
      `l1` penalty); both tend to the least-squares solution as the weight
      tends to zero, and only the total-variation estimate has exactly flat
      steps. The limit is tested, the difference is stated.
-2. **`measurement.model_order`** (EQ-MEAS-SIG-073, -074): `select_arx_order`
+2. **`measurement.dynamics.model_order`** (EQ-MEAS-SIG-073, -074): `select_arx_order`
    and `select_armax_order` fit every order of a box with the existing
    `arx_fit` and `armax_fit` on one common set of residuals and score them by
    the classical criteria `AIC = n ln(RSS/n) + 2p`, `BIC = n ln(RSS/n) + p ln
@@ -98,7 +98,7 @@ recomputation, not fixtures):
   with a regularization of `1e-10` to `7.8e-16`; at `lambda = 0.2` (Tikhonov
   `0.5`) the total-variation estimate has 9 exactly flat steps of 13 and the
   Tikhonov estimate 0.
-- Agreement with `inverse.sparse.total_variation_regularized_least_squares`
+- Agreement with `inverse.linear.proximal.total_variation_regularized_least_squares`
   (method `admm`, tolerance `1e-9`, 24 samples): estimate within `7.6e-9`,
   objective higher by `1.05e-8`.
 - Criteria: the formulas at `1e-12` for `RSS = 12.5`, `n = 100`, `p = 4`; for

@@ -332,7 +332,7 @@ class ReplicateTests(unittest.TestCase):
 
     def test_library_records_match_the_library_results(self) -> None:
         """A cross-entropy replicate carries the fields of the library result."""
-        from uncertis.reliability import (
+        from uncertis.engineering.reliability import (
             cross_entropy_importance_sampling,
             improved_cross_entropy,
         )

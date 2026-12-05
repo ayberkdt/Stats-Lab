@@ -18,7 +18,7 @@ from uncertis.uq import (
     run_computational_experiment,
     verify_solution,
 )
-from uncertis.validation import CredibilityRecord, VerificationEvidence
+from uncertis.uq.validation import CredibilityRecord, VerificationEvidence
 
 
 def manufactured(order: float, coefficient: float = 0.5, exact: float = 1.0):

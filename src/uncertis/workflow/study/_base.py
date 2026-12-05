@@ -22,21 +22,20 @@ from concurrent.futures import Executor
 from contextlib import contextmanager
 from typing import Any, Concatenate, Literal, ParamSpec, Protocol, Self, TypeVar
 
-from uncertis.foundations.random_streams import RandomStream
+from uncertis.core.random_streams import RandomStream
 from uncertis.inverse import CalibrationPosterior, CalibrationProblem
-from uncertis.modeling import JointInput, ProbabilisticModel
-from uncertis.propagation import PropagationStudy, propagate
-from uncertis.sensitivity import MultiQuantitySobolResult
 from uncertis.uq import (
     EvaluationBudgetExceeded,
     EvaluationCache,
     FrozenMapping,
     SolutionVerification,
 )
-
-from ..chaining import input_law_hash
-from ._context import _setting_value, _StageContext
-from ._records import DiscrepancyAnalysis, StageRecord
+from uncertis.uq.modeling import JointInput, ProbabilisticModel
+from uncertis.uq.propagation import PropagationStudy, propagate
+from uncertis.uq.sensitivity import MultiQuantitySobolResult
+from uncertis.workflow.chaining import input_law_hash
+from uncertis.workflow.study._context import _setting_value, _StageContext
+from uncertis.workflow.study._records import DiscrepancyAnalysis, StageRecord
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")

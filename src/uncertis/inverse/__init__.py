@@ -2,7 +2,7 @@
 
 ``calibration`` holds the linear-Gaussian intercept-slope calibration with its
 identifiability diagnostic. ``nonlinear`` declares a calibration problem on a
-:class:`~uncertis.modeling.ProbabilisticModel` whose joint input law is the
+:class:`~uncertis.uq.modeling.ProbabilisticModel` whose joint input law is the
 prior, with least squares, Fisher identifiability, the Laplace approximation,
 and MCMC. ``discrepancy`` adds a Gaussian-process model discrepancy
 (Kennedy-O'Hagan) and heteroscedastic noise, and ``prediction`` pushes
@@ -147,7 +147,7 @@ References:
 
 """
 
-from .adaptive_adjoint import (
+from uncertis.inverse.adjoint.adaptive import (
     BOGACKI_SHAMPINE_32,
     DORMAND_PRINCE_54,
     GRADIENT_MEANING,
@@ -167,15 +167,71 @@ from .adaptive_adjoint import (
     order_condition_residuals,
     verified_order,
 )
-from .approximation_error import (
-    ApproximationErrorModel,
-    estimate_approximation_error,
+from uncertis.inverse.adjoint.ode import (
+    HeatCoefficientModel,
+    ODEForwardModel,
+    ODESystem,
+    ODEWorkCounts,
+    OscillatorBenchmark,
+    SimulatorAdapter,
+    SimulatorDiagnostics,
+    SimulatorFailure,
+    SimulatorFailureError,
+    TimeSteppingCounts,
+    damped_oscillator_benchmark,
+    damped_oscillator_system,
+    exponential_decay_system,
+    heat_coefficient_benchmark,
 )
-from .benchmark_aristoff_bangerth import (
+from uncertis.inverse.adjoint.reduced import (
+    DirectionalDerivative,
+    ForwardMapFunctional,
+    ReducedFunctional,
+    ReducedFunctionalCounts,
+    ReducedGradient,
+    ResidualModel,
+    Rk4ReducedFunctional,
+    SingularStateError,
+    StateObjective,
+    StateSolveError,
+    StateSolveResult,
+    TaylorTestResult,
+    affine_residual_model,
+    misfit_objective,
+    taylor_test,
+)
+from uncertis.inverse.benchmarks.aristoff_bangerth import (
     AristoffBangerthForward,
     BenchmarkChain,
 )
-from .benchmark_catalog import (
+from uncertis.inverse.benchmarks.catalog import (
+    INVERSE_BENCHMARK_CATALOG,
+    BenchmarkCase,
+    InverseBenchmark,
+    correlated_gaussian_benchmark,
+    deconvolution_benchmark,
+    diagonal_spectrum_benchmark,
+    sparse_sensing_benchmark,
+)
+from uncertis.inverse.benchmarks.cosmology import (
+    BaoDegeneracyReport,
+    BaoDistanceModel,
+    CalibrationNoise,
+    CorrelatedExpansionBenchmark,
+    ExpansionHistoryModel,
+    GreedyDesign,
+    IntervalCalibration,
+    JointExpansionModel,
+    WhitenedSpectrum,
+    bao_degeneracy_report,
+    correlated_calibration_benchmark,
+    greedy_redshift_design,
+    interval_calibration,
+    linear_gaussian_eig,
+    synthetic_expansion_history_benchmark,
+    whitened_spectrum,
+)
+from uncertis.inverse.benchmarks.count_functional import (
     CATALOG_BENCHMARK_CASES,
     COVERAGE_SEEDS_FULL,
     COVERAGE_SEEDS_QUICK,
@@ -202,39 +258,7 @@ from .benchmark_catalog import (
     poisson_scalar_reference,
     zero_count_upper_limit,
 )
-from .benchmark_cosmology import (
-    BaoDegeneracyReport,
-    BaoDistanceModel,
-    CalibrationNoise,
-    CorrelatedExpansionBenchmark,
-    ExpansionHistoryModel,
-    GreedyDesign,
-    IntervalCalibration,
-    JointExpansionModel,
-    WhitenedSpectrum,
-    bao_degeneracy_report,
-    correlated_calibration_benchmark,
-    greedy_redshift_design,
-    interval_calibration,
-    linear_gaussian_eig,
-    synthetic_expansion_history_benchmark,
-    whitened_spectrum,
-)
-from .benchmark_extended import (
-    EXTENDED_BENCHMARK_CATALOG,
-    GaussianBlur2DOperator,
-    NonlinearBenchmark,
-    RayTransformOperator,
-    elliptic_benchmark,
-    exponential_decay_benchmark,
-    heat_initial_condition_benchmark,
-    image_deblur_benchmark,
-    masked_tomography_benchmark,
-    parallel_beam_rays,
-    ray_pixel_intersections,
-    squared_map_benchmark,
-)
-from .benchmark_gravity import (
+from uncertis.inverse.benchmarks.gravity import (
     GRAVITY_BENCHMARK_CATALOG,
     GravityBenchmark,
     GravitySpectrum,
@@ -250,7 +274,7 @@ from .benchmark_gravity import (
     sensitivity_depth_exponent,
     single_layer_fit,
 )
-from .benchmark_gravity_sphere import (
+from uncertis.inverse.benchmarks.gravity_sphere import (
     DegreeResolution,
     GravityDesign,
     GravityPosterior,
@@ -271,7 +295,21 @@ from .benchmark_gravity_sphere import (
     resolved_degree,
     sphere_design,
 )
-from .benchmark_inference import (
+from uncertis.inverse.benchmarks.imaging_pde import (
+    EXTENDED_BENCHMARK_CATALOG,
+    GaussianBlur2DOperator,
+    NonlinearBenchmark,
+    RayTransformOperator,
+    elliptic_benchmark,
+    exponential_decay_benchmark,
+    heat_initial_condition_benchmark,
+    image_deblur_benchmark,
+    masked_tomography_benchmark,
+    parallel_beam_rays,
+    ray_pixel_intersections,
+    squared_map_benchmark,
+)
+from uncertis.inverse.benchmarks.inference_comparison import (
     EvidenceRow,
     ExpansionData,
     ExpansionInferenceProblem,
@@ -292,7 +330,7 @@ from .benchmark_inference import (
     prior_width_sensitivity,
     synthetic_expansion_data,
 )
-from .benchmark_orbit import (
+from uncertis.inverse.benchmarks.orbit import (
     BiasIdentifiability,
     CorrelationCalibration,
     TwoBodyRangeModel,
@@ -301,36 +339,20 @@ from .benchmark_orbit import (
     range_noise_covariance,
     station_bias_identifiability,
 )
-from .benchmark_problems import (
-    INVERSE_BENCHMARK_CATALOG,
-    BenchmarkCase,
-    InverseBenchmark,
-    correlated_gaussian_benchmark,
-    deconvolution_benchmark,
-    diagonal_spectrum_benchmark,
-    sparse_sensing_benchmark,
+from uncertis.inverse.ensemble.consensus import (
+    ConsensusSamplingResult,
+    consensus_based_sampling,
 )
-from .calibration import (
-    IdentifiabilityDiagnostic,
-    LinearCalibrationResult,
-    PredictionTarget,
-    calibrate_linear_gaussian,
-    diagnose_linear_identifiability,
+from uncertis.inverse.ensemble.kalman import (
+    EnsembleInversionResult,
+    ensemble_kalman_inversion,
+    ensemble_smoother_mda,
 )
-from .consensus_sampling import ConsensusSamplingResult, consensus_based_sampling
-from .discrepancy import (
-    DISCREPANCY_KERNELS,
-    DiscrepancyCalibration,
-    DiscrepancyFit,
-    DiscrepancyIdentifiability,
-    DiscrepancyPosterior,
-    DiscrepancyPrediction,
-    DiscrepancyProcess,
-    KnownNoise,
-    LogLinearNoise,
-    discrepancy_kernel,
+from uncertis.inverse.ensemble.langevin import (
+    InteractingLangevinResult,
+    interacting_langevin_sampler,
 )
-from .ensemble_extended import (
+from uncertis.inverse.ensemble.localization import (
     ETPFResult,
     InflatedEnsemble,
     InflationReport,
@@ -343,21 +365,90 @@ from .ensemble_extended import (
     localized_ensemble_kalman_update,
     square_map_reference,
 )
-from .ensemble_inversion import (
-    EnsembleInversionResult,
-    ensemble_kalman_inversion,
-    ensemble_smoother_mda,
+from uncertis.inverse.ensemble.regularized_eki import (
+    EnsembleKalmanUpdate,
+    TikhonovEnsembleResult,
+    ensemble_kalman_update,
+    tikhonov_ensemble_kalman_inversion,
 )
-from .error_correlation import (
-    ERROR_CORRELATION_KERNELS,
-    ErrorCorrelation,
-    error_correlation_kernel,
+from uncertis.inverse.ensemble.unscented import (
+    UnscentedInversionResult,
+    unscented_kalman_inversion,
 )
-from .flexible_hybrid import (
-    FlexibleHybridResult,
-    flexible_hybrid_lsqr,
+from uncertis.inverse.forward.elliptic import (
+    AdjointGradient,
+    EllipticDiffusion1D,
+    FluxBalance,
+    PDESolveCounts,
+    TridiagonalFactorization,
+    adjoint_gradient,
+    solve_tridiagonal,
+    solve_tridiagonal_transpose,
 )
-from .function_space import (
+from uncertis.inverse.forward.elliptic_2d import (
+    EllipticDiffusion2D,
+    ExplicitStability,
+    FineGridData,
+    FluxBalance2D,
+    HeatExplicitEuler1D,
+    LinearSolveRecord,
+    LinearSolverError,
+    UnstableTimeStepError,
+    explicit_amplification_factors,
+    explicit_heat_inverse_problem,
+    explicit_mode_growth,
+    explicit_stability,
+    explicit_stability_limit,
+    synthetic_fine_grid_data,
+)
+from uncertis.inverse.forward.heat import (
+    HeatEquation1D,
+    HeatSolveCounts,
+    HeatSource1D,
+    heat_amplification,
+    heat_semigroup_singular_values,
+)
+from uncertis.inverse.forward.laws import (
+    BinomialLaw,
+    CensoredGaussianLaw,
+    GaussianLaw,
+    LikelihoodIteration,
+    MaximumLikelihoodResult,
+    MissingMask,
+    ObservationLaw,
+    PoissonLaw,
+    StudentTLaw,
+    maximum_likelihood_linear,
+)
+from uncertis.inverse.forward.non_gaussian_laws import (
+    GaussianMixtureOutlierLaw,
+    HeteroscedasticGaussianLaw,
+    HuberLaw,
+    IntervalCensoredGaussianLaw,
+    MarginalScaleGaussianLaw,
+    MultivariateStudentTLaw,
+    NegativeBinomialLaw,
+    ProfiledScaleGaussianLaw,
+    StateDependentCovarianceLaw,
+    huber_sandwich_covariance,
+)
+from uncertis.inverse.forward.observation import (
+    ForwardResponse,
+    GaussianObservationModel,
+    ParameterVector,
+)
+from uncertis.inverse.function_space.matrix_free import (
+    KernelProbe,
+    MatrixFreeLIS,
+    MatrixFreeResolution,
+    ResolutionProbe,
+    SolveRecord,
+    jvp_vjp_operator,
+    matrix_free_lis,
+    probe_resolution,
+    subspace_angles,
+)
+from uncertis.inverse.function_space.representation import (
     CredibleBands,
     HatBasis,
     PiecewiseConstantBasis,
@@ -365,7 +456,7 @@ from .function_space import (
     SpectralGaussianPrior,
     credible_bands,
 )
-from .function_space_extended import (
+from uncertis.inverse.function_space.subspaces import (
     AveragingKernel,
     BoundaryEffect,
     CosineBasis,
@@ -387,36 +478,36 @@ from .function_space_extended import (
     resolution_kernel_surface,
     resolution_operator,
 )
-from .function_space_matrix_free import (
-    KernelProbe,
-    MatrixFreeLIS,
-    MatrixFreeResolution,
-    ResolutionProbe,
-    SolveRecord,
-    jvp_vjp_operator,
-    matrix_free_lis,
-    probe_resolution,
-    subspace_angles,
-)
-from .gauss_newton import (
-    CallbackForward,
-    DerivativeCheck,
-    DifferentiableForward,
-    GaussNewtonIteration,
-    GaussNewtonResult,
-    IRGNMIteration,
-    IRGNMResult,
-    ModelCounts,
-    check_derivatives,
-    gauss_newton_krylov,
-    iteratively_regularized_gauss_newton,
-)
-from .goal_posterior import (
+from uncertis.inverse.gaussian.goal_oriented import (
     GaussNewtonOperator,
     GoalPosteriorResult,
     goal_posterior_covariance,
 )
-from .heat_conduction_inverse import (
+from uncertis.inverse.gaussian.laplace import (
+    ImportanceCorrection,
+    LowRankLaplacePosterior,
+    PosteriorCovarianceAction,
+    SpectralInformationGain,
+    laplace_importance_correction,
+    low_rank_laplace_posterior,
+    posterior_covariance_action,
+)
+from uncertis.inverse.gaussian.linear import (
+    GaussianLinearPosterior,
+    LowRankGaussianPosterior,
+    PredictiveDistribution,
+    PriorWhitenedInformation,
+    linear_gaussian_posterior,
+    low_rank_posterior,
+    prior_whitened_information,
+)
+from uncertis.inverse.gaussian.qoi_covariance import (
+    QoICovariance,
+    QoILowRankCovariance,
+    qoi_low_rank_covariance,
+    qoi_posterior_covariance,
+)
+from uncertis.inverse.identification.heat_flux import (
     BeckEstimate,
     EnergyBalance,
     EqualNoiseResolution,
@@ -445,14 +536,7 @@ from .heat_conduction_inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from .heat_models import (
-    HeatEquation1D,
-    HeatSolveCounts,
-    HeatSource1D,
-    heat_amplification,
-    heat_semigroup_singular_values,
-)
-from .inertia_identification import (
+from uncertis.inverse.identification.inertia import (
     ExcitationAssessment,
     InertiaData,
     InertiaLaplace,
@@ -472,78 +556,14 @@ from .inertia_identification import (
     simulate_inertia_data,
     theta_from_inertia,
 )
-from .interacting_langevin import (
-    InteractingLangevinResult,
-    interacting_langevin_sampler,
+from uncertis.inverse.identification.linear_calibration import (
+    IdentifiabilityDiagnostic,
+    LinearCalibrationResult,
+    PredictionTarget,
+    calibrate_linear_gaussian,
+    diagnose_linear_identifiability,
 )
-from .iterative import (
-    IterativeRegularizationResult,
-    expected_noise_norm,
-    hybrid_lsqr,
-    krylov_regularization,
-    landweber,
-)
-from .laplace_nonlinear import (
-    ChainResult,
-    EvaluationCounts,
-    LaplaceApproximation,
-    MapEstimate,
-    MarginalVariances,
-    NonlinearBayesProblem,
-    RMLResult,
-    RTOResult,
-    compute_map,
-    dili_chain,
-    gpcn_chain,
-    laplace_approximation,
-    pcn_chain,
-    randomize_then_optimize,
-    randomized_maximum_likelihood,
-    sample_moments,
-)
-from .laplace_posterior import (
-    ImportanceCorrection,
-    LowRankLaplacePosterior,
-    PosteriorCovarianceAction,
-    SpectralInformationGain,
-    laplace_importance_correction,
-    low_rank_laplace_posterior,
-    posterior_covariance_action,
-)
-from .linear_gaussian import (
-    GaussianLinearPosterior,
-    LowRankGaussianPosterior,
-    PredictiveDistribution,
-    PriorWhitenedInformation,
-    linear_gaussian_posterior,
-    low_rank_posterior,
-    prior_whitened_information,
-)
-from .linear_problem import (
-    ConstrainedSolution,
-    LinearEstimatorAnalysis,
-    LinearInverseProblem,
-    LinearInverseSolution,
-    RegularizedFactorization,
-    TotalLeastSquaresSolution,
-    bounded_least_squares,
-    equality_constrained_least_squares,
-    linear_estimator_analysis,
-    nonnegative_least_squares,
-    regularized_factorization,
-    solve_regularized,
-    total_least_squares,
-)
-from .local_approximation_mcmc import (
-    LocalApproximationChainResult,
-    LocalDelayedAcceptanceResult,
-    LocalFit,
-    RefinementEvent,
-    local_approximation_delayed_acceptance,
-    local_approximation_metropolis,
-    local_weighted_fit,
-)
-from .modal_updating import (
+from uncertis.inverse.identification.modal import (
     DamageClassSelection,
     ModalData,
     ModalLaplace,
@@ -558,7 +578,208 @@ from .modal_updating import (
     modal_tmcmc,
     simulate_modal_data,
 )
-from .multifidelity import (
+from uncertis.inverse.identification.profile import (
+    EstimabilityResult,
+    ProfileInterval,
+    ProfileLikelihoodResult,
+    ProfilePoint,
+    delta_method_variance,
+    efficient_information,
+    functional_estimability,
+    profile_interval,
+    profile_likelihood,
+)
+from uncertis.inverse.identification.profile_2d import (
+    BootstrapCalibrationResult,
+    ODESensitivityResult,
+    Profile2DPoint,
+    Profile2DResult,
+    ProfileRegion2D,
+    bootstrap_lr_calibration,
+    ode_sensitivity,
+    profile_likelihood_2d,
+    profile_region_2d,
+)
+from uncertis.inverse.identification.thermal_network import (
+    PredictiveBand,
+    SensorResponse,
+    SteadyState,
+    SteadyTest,
+    ThermalCorrelationProblem,
+    ThermalLaplace,
+    ThermalLink,
+    ThermalModel,
+    ThermalNetwork,
+    ThermalParameter,
+    ThermalPosterior,
+    ThermalSolveError,
+    TransientResponse,
+    TransientTest,
+    check_thermal_jacobian,
+    demo_calibration_tests,
+    demo_flight_case,
+    demo_spacecraft_model,
+    demo_transient_test,
+    identifiability_report,
+    predict_flight,
+    profile_log_parameter,
+    simulate_thermal_data,
+    simulate_transient,
+    solve_steady_state,
+    thermal_laplace,
+    thermal_tmcmc,
+)
+from uncertis.inverse.linear.flexible_hybrid import (
+    FlexibleHybridResult,
+    flexible_hybrid_lsqr,
+)
+from uncertis.inverse.linear.ill_posed import (
+    DiscreteIllPosedProblem,
+    backward_heat_problem,
+    second_derivative_problem,
+)
+from uncertis.inverse.linear.iterative import (
+    IterativeRegularizationResult,
+    expected_noise_norm,
+    hybrid_lsqr,
+    krylov_regularization,
+    landweber,
+)
+from uncertis.inverse.linear.parameter_selection import (
+    CrossValidationPath,
+    RegularizationPath,
+    RegularizationSelection,
+    SelectionStudy,
+    SelectionStudyRow,
+    SelectionStudySummary,
+    grouped_cross_validation,
+    logarithmic_grid,
+    regularization_path,
+    select_regularization,
+    selection_rule_study,
+)
+from uncertis.inverse.linear.problem import (
+    ConstrainedSolution,
+    LinearEstimatorAnalysis,
+    LinearInverseProblem,
+    LinearInverseSolution,
+    RegularizedFactorization,
+    TotalLeastSquaresSolution,
+    bounded_least_squares,
+    equality_constrained_least_squares,
+    linear_estimator_analysis,
+    nonnegative_least_squares,
+    regularized_factorization,
+    solve_regularized,
+    total_least_squares,
+)
+from uncertis.inverse.linear.proximal import (
+    L1Result,
+    TotalVariationResult,
+    frobenius_norm_bound,
+    l1_regularized_least_squares,
+    lasso_zero_threshold,
+    total_variation_regularized_least_squares,
+    total_variation_value,
+)
+from uncertis.inverse.linear.regularization import (
+    NonlinearTikhonovResult,
+    PicardCoefficients,
+    RegularizationParameterChoice,
+    TikhonovSolution,
+    TruncatedSVDSolution,
+    discrepancy_principle,
+    generalized_cross_validation,
+    l_curve,
+    nonlinear_tikhonov,
+    picard_coefficients,
+    tikhonov,
+    truncated_svd,
+)
+from uncertis.inverse.linear.sparse_penalties import (
+    HuberTVResult,
+    IRLSResult,
+    NonconvexResult,
+    TGV2DResult,
+    TGVResult,
+    huber_total_variation_least_squares,
+    huber_total_variation_value,
+    irls_regularized_least_squares,
+    mcp_penalty,
+    nonconvex_sparse_least_squares,
+    prox_mcp,
+    prox_scad,
+    scad_penalty,
+    tgv2_least_squares_1d,
+    tgv2_least_squares_2d,
+)
+from uncertis.inverse.linear.spectral import (
+    GeneralizedSVD,
+    SpectralDiagnostics,
+    generalized_svd,
+    gsvd_tikhonov,
+    spectral_diagnostics,
+)
+from uncertis.inverse.nonlinear.approximation_error import (
+    ApproximationErrorModel,
+    estimate_approximation_error,
+)
+from uncertis.inverse.nonlinear.calibration import (
+    CALIBRATION_GRADIENTS,
+    CalibrationPosterior,
+    CalibrationProblem,
+    Experiment,
+    FisherIdentifiability,
+    LeastSquaresCalibration,
+    NoiseModel,
+    fisher_identifiability,
+)
+from uncertis.inverse.nonlinear.constrained import (
+    BoundedGaussNewtonIteration,
+    BoundedGaussNewtonResult,
+    ReducedSystem,
+    RobustGaussNewtonIteration,
+    RobustGaussNewtonResult,
+    VariableProjectionIteration,
+    VariableProjectionResult,
+    bounded_gauss_newton,
+    robust_gauss_newton,
+    robust_loss,
+    robust_weight,
+    variable_projection,
+    variable_projection_reduced_system,
+)
+from uncertis.inverse.nonlinear.discrepancy import (
+    DISCREPANCY_KERNELS,
+    DiscrepancyCalibration,
+    DiscrepancyFit,
+    DiscrepancyIdentifiability,
+    DiscrepancyPosterior,
+    DiscrepancyPrediction,
+    DiscrepancyProcess,
+    KnownNoise,
+    LogLinearNoise,
+    discrepancy_kernel,
+)
+from uncertis.inverse.nonlinear.error_correlation import (
+    ERROR_CORRELATION_KERNELS,
+    ErrorCorrelation,
+    error_correlation_kernel,
+)
+from uncertis.inverse.nonlinear.gauss_newton import (
+    CallbackForward,
+    DerivativeCheck,
+    DifferentiableForward,
+    GaussNewtonIteration,
+    GaussNewtonResult,
+    IRGNMIteration,
+    IRGNMResult,
+    ModelCounts,
+    check_derivatives,
+    gauss_newton_krylov,
+    iteratively_regularized_gauss_newton,
+)
+from uncertis.inverse.nonlinear.multifidelity import (
     ActiveSurrogateResult,
     ApproximationErrorCostReport,
     CostModel,
@@ -587,117 +808,44 @@ from .multifidelity import (
     surrogate_mean_forward,
     validate_sensitivities,
 )
-from .newton_trust_region import (
+from uncertis.inverse.nonlinear.prediction import (
+    PosteriorPrediction,
+    PredictedQuantity,
+    predict,
+)
+from uncertis.inverse.nonlinear.trust_region import (
     NewtonTrustRegionCounts,
     NewtonTrustRegionResult,
     newton_trust_region_inversion,
 )
-from .nonlinear import (
-    CALIBRATION_GRADIENTS,
-    CalibrationPosterior,
-    CalibrationProblem,
-    Experiment,
-    FisherIdentifiability,
-    LeastSquaresCalibration,
-    NoiseModel,
-    fisher_identifiability,
+from uncertis.inverse.sampling.laplace import (
+    ChainResult,
+    EvaluationCounts,
+    LaplaceApproximation,
+    MapEstimate,
+    MarginalVariances,
+    NonlinearBayesProblem,
+    RMLResult,
+    RTOResult,
+    compute_map,
+    dili_chain,
+    gpcn_chain,
+    laplace_approximation,
+    pcn_chain,
+    randomize_then_optimize,
+    randomized_maximum_likelihood,
+    sample_moments,
 )
-from .nonlinear_extended import (
-    BoundedGaussNewtonIteration,
-    BoundedGaussNewtonResult,
-    ReducedSystem,
-    RobustGaussNewtonIteration,
-    RobustGaussNewtonResult,
-    VariableProjectionIteration,
-    VariableProjectionResult,
-    bounded_gauss_newton,
-    robust_gauss_newton,
-    robust_loss,
-    robust_weight,
-    variable_projection,
-    variable_projection_reduced_system,
+from uncertis.inverse.sampling.local_approximation import (
+    LocalApproximationChainResult,
+    LocalDelayedAcceptanceResult,
+    LocalFit,
+    RefinementEvent,
+    local_approximation_delayed_acceptance,
+    local_approximation_metropolis,
+    local_weighted_fit,
 )
-from .observation import ForwardResponse, GaussianObservationModel, ParameterVector
-from .observation_laws import (
-    BinomialLaw,
-    CensoredGaussianLaw,
-    GaussianLaw,
-    LikelihoodIteration,
-    MaximumLikelihoodResult,
-    MissingMask,
-    ObservationLaw,
-    PoissonLaw,
-    StudentTLaw,
-    maximum_likelihood_linear,
-)
-from .observation_laws_extended import (
-    GaussianMixtureOutlierLaw,
-    HeteroscedasticGaussianLaw,
-    HuberLaw,
-    IntervalCensoredGaussianLaw,
-    MarginalScaleGaussianLaw,
-    MultivariateStudentTLaw,
-    NegativeBinomialLaw,
-    ProfiledScaleGaussianLaw,
-    StateDependentCovarianceLaw,
-    huber_sandwich_covariance,
-)
-from .ode_models import (
-    HeatCoefficientModel,
-    ODEForwardModel,
-    ODESystem,
-    ODEWorkCounts,
-    OscillatorBenchmark,
-    SimulatorAdapter,
-    SimulatorDiagnostics,
-    SimulatorFailure,
-    SimulatorFailureError,
-    TimeSteppingCounts,
-    damped_oscillator_benchmark,
-    damped_oscillator_system,
-    exponential_decay_system,
-    heat_coefficient_benchmark,
-)
-from .parameter_selection import (
-    CrossValidationPath,
-    RegularizationPath,
-    RegularizationSelection,
-    SelectionStudy,
-    SelectionStudyRow,
-    SelectionStudySummary,
-    grouped_cross_validation,
-    logarithmic_grid,
-    regularization_path,
-    select_regularization,
-    selection_rule_study,
-)
-from .pde_models import (
-    AdjointGradient,
-    EllipticDiffusion1D,
-    FluxBalance,
-    PDESolveCounts,
-    TridiagonalFactorization,
-    adjoint_gradient,
-    solve_tridiagonal,
-    solve_tridiagonal_transpose,
-)
-from .pde_models_2d import (
-    EllipticDiffusion2D,
-    ExplicitStability,
-    FineGridData,
-    FluxBalance2D,
-    HeatExplicitEuler1D,
-    LinearSolveRecord,
-    LinearSolverError,
-    UnstableTimeStepError,
-    explicit_amplification_factors,
-    explicit_heat_inverse_problem,
-    explicit_mode_growth,
-    explicit_stability,
-    explicit_stability_limit,
-    synthetic_fine_grid_data,
-)
-from .posterior_sampling import (
+from uncertis.inverse.sampling.reference_samplers import (
     DimensionStudy,
     DimensionStudyRow,
     QuadratureReference,
@@ -716,83 +864,7 @@ from .posterior_sampling import (
     tempered_smc_from_target,
     tempered_smc_posterior,
 )
-from .posterior_targets import (
-    SBC_CAVEAT,
-    LinearGaussianSBCResult,
-    TargetCounts,
-    WhitenedGaussianPriorTarget,
-    physical_posterior,
-    sample_hmc,
-    sample_pcn,
-    simulation_based_calibration_linear_gaussian,
-)
-from .prediction import PosteriorPrediction, PredictedQuantity, predict
-from .profile_extended import (
-    BootstrapCalibrationResult,
-    ODESensitivityResult,
-    Profile2DPoint,
-    Profile2DResult,
-    ProfileRegion2D,
-    bootstrap_lr_calibration,
-    ode_sensitivity,
-    profile_likelihood_2d,
-    profile_region_2d,
-)
-from .profile_likelihood import (
-    EstimabilityResult,
-    ProfileInterval,
-    ProfileLikelihoodResult,
-    ProfilePoint,
-    delta_method_variance,
-    efficient_information,
-    functional_estimability,
-    profile_interval,
-    profile_likelihood,
-)
-from .qoi_covariance import (
-    QoICovariance,
-    QoILowRankCovariance,
-    qoi_low_rank_covariance,
-    qoi_posterior_covariance,
-)
-from .reduced_functional import (
-    DirectionalDerivative,
-    ForwardMapFunctional,
-    ReducedFunctional,
-    ReducedFunctionalCounts,
-    ReducedGradient,
-    ResidualModel,
-    Rk4ReducedFunctional,
-    SingularStateError,
-    StateObjective,
-    StateSolveError,
-    StateSolveResult,
-    TaylorTestResult,
-    affine_residual_model,
-    misfit_objective,
-    taylor_test,
-)
-from .regularization import (
-    NonlinearTikhonovResult,
-    PicardCoefficients,
-    RegularizationParameterChoice,
-    TikhonovSolution,
-    TruncatedSVDSolution,
-    discrepancy_principle,
-    generalized_cross_validation,
-    l_curve,
-    nonlinear_tikhonov,
-    picard_coefficients,
-    tikhonov,
-    truncated_svd,
-)
-from .regularized_ensemble import (
-    EnsembleKalmanUpdate,
-    TikhonovEnsembleResult,
-    ensemble_kalman_update,
-    tikhonov_ensemble_kalman_inversion,
-)
-from .sbi_workflow import (
+from uncertis.inverse.sampling.sbi import (
     PREDECLARED_SEEDS,
     ABCOutcome,
     BimodalComparison,
@@ -847,74 +919,17 @@ from .sbi_workflow import (
     train_npe,
     train_nre,
 )
-from .sparse import (
-    L1Result,
-    TotalVariationResult,
-    frobenius_norm_bound,
-    l1_regularized_least_squares,
-    lasso_zero_threshold,
-    total_variation_regularized_least_squares,
-    total_variation_value,
+from uncertis.inverse.sampling.targets import (
+    SBC_CAVEAT,
+    LinearGaussianSBCResult,
+    TargetCounts,
+    WhitenedGaussianPriorTarget,
+    physical_posterior,
+    sample_hmc,
+    sample_pcn,
+    simulation_based_calibration_linear_gaussian,
 )
-from .sparse_extended import (
-    HuberTVResult,
-    IRLSResult,
-    NonconvexResult,
-    TGV2DResult,
-    TGVResult,
-    huber_total_variation_least_squares,
-    huber_total_variation_value,
-    irls_regularized_least_squares,
-    mcp_penalty,
-    nonconvex_sparse_least_squares,
-    prox_mcp,
-    prox_scad,
-    scad_penalty,
-    tgv2_least_squares_1d,
-    tgv2_least_squares_2d,
-)
-from .spectral import (
-    GeneralizedSVD,
-    SpectralDiagnostics,
-    generalized_svd,
-    gsvd_tikhonov,
-    spectral_diagnostics,
-)
-from .test_problems import (
-    DiscreteIllPosedProblem,
-    backward_heat_problem,
-    second_derivative_problem,
-)
-from .thermal_correlation import (
-    PredictiveBand,
-    SensorResponse,
-    SteadyState,
-    SteadyTest,
-    ThermalCorrelationProblem,
-    ThermalLaplace,
-    ThermalLink,
-    ThermalModel,
-    ThermalNetwork,
-    ThermalParameter,
-    ThermalPosterior,
-    ThermalSolveError,
-    TransientResponse,
-    TransientTest,
-    check_thermal_jacobian,
-    demo_calibration_tests,
-    demo_flight_case,
-    demo_spacecraft_model,
-    demo_transient_test,
-    identifiability_report,
-    predict_flight,
-    profile_log_parameter,
-    simulate_thermal_data,
-    simulate_transient,
-    solve_steady_state,
-    thermal_laplace,
-    thermal_tmcmc,
-)
-from .transport_maps import (
+from uncertis.inverse.sampling.transport_maps import (
     DensityTransportFit,
     SampleTransportFit,
     SVGDPosteriorResult,
@@ -924,7 +939,6 @@ from .transport_maps import (
     fit_triangular_map_from_samples,
     svgd_posterior,
 )
-from .unscented_inversion import UnscentedInversionResult, unscented_kalman_inversion
 
 __all__ = [
     "inertia_from_theta",

@@ -16,7 +16,7 @@ from unittest import mock
 
 import parallel_executor_tasks as tasks
 
-from uncertis.foundations import (
+from uncertis.core import (
     THREAD_CAP_VARIABLES,
     BlockAttempt,
     BlockExecutionError,

@@ -38,14 +38,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TypeVar
 
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.foundations.validation import (
+from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
-from uncertis.linalg import Matrix, Vector, lu_solve, solve_spd
-
-from .estimators import Draw, Estimator
+from uncertis.methodlab.estimators import Draw, Estimator
+from uncertis.numerics.linalg import Matrix, Vector, lu_solve, solve_spd
 
 T = TypeVar("T")
 LevelSampler = Callable[[int, RandomStream], Draw]

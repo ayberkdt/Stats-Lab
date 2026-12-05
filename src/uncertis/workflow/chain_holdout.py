@@ -45,11 +45,13 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from uncertis.inference.sampling_distributions import chi_square_sf
-from uncertis.linalg import Matrix, Vector, as_vector, cholesky, cholesky_solve
-
-from .chain_inverse import ChainBuilder
-from .likelihood_adapter import LikelihoodAdapter, NoiseInferenceProblem
+from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, cholesky_solve
+from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf
+from uncertis.workflow.chain_inverse import ChainBuilder
+from uncertis.workflow.likelihood_adapter import (
+    LikelihoodAdapter,
+    NoiseInferenceProblem,
+)
 
 __all__ = [
     "ChainHoldout",

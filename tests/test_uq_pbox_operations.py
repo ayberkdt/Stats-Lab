@@ -33,8 +33,8 @@ import unittest
 from bisect import bisect_right
 from collections.abc import Callable, Iterator, Sequence
 
-from uncertis.distributions import Normal, Triangular, Uniform
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
+from uncertis.stats.distributions import Normal, Triangular, Uniform
 from uncertis.uq import (
     PBox,
     dependency_bounds,

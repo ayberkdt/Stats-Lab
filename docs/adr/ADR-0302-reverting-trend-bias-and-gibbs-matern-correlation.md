@@ -5,10 +5,10 @@
 
 ## Context
 
-`measurement.bias_dynamics` has a bias that reverts to a constant level
+`measurement.estimation.bias_dynamics` has a bias that reverts to a constant level
 (`MeanRevertingBiasModel`) and a bias that drifts along a line with a random
 slope (`TrendingBiasModel`); a bias that is both was listed as not started. The
-Gibbs construction of `measurement.nonstationary_correlation` covers the
+Gibbs construction of `measurement.inference.nonstationary_correlation` covers the
 squared-exponential correlation only, and a Gibbs kernel for the Matern family
 was listed as not started.
 
@@ -20,8 +20,8 @@ that is not positive definite) and the tests check it independently.
 
 ## Decision
 
-1. **New module `measurement.reverting_trend_bias` (layer 5)**, standard library
-   only, using `measurement.bias_dynamics` and `measurement.fusion_ext`. It
+1. **New module `measurement.estimation.reverting_trend_bias` (layer 5)**, standard library
+   only, using `measurement.estimation.bias_dynamics` and `measurement.estimation.multirate_fusion`. It
    changes no existing module except the exports of `uncertis.measurement`.
    - `RevertingTrendBiasModel`: the bias `b(t) = mu + c (t - t0) + d(t)` with
      `d` an Ornstein-Uhlenbeck deviation (diffusion rate `q_b`, reversion time
@@ -43,7 +43,7 @@ that is not positive definite) and the tests check it independently.
    covariance. `fuse` therefore subtracts the known line and fuses the
    two-state model, and reports a rate of zero variance. A variance of 1e-12
    gives the same fusion to 3.5e-10 in the log-likelihood.
-3. **New module `measurement.gibbs_matern` (layer 5)**:
+3. **New module `measurement.inference.gibbs_matern` (layer 5)**:
    `gibbs_matern_correlation` and `gibbs_matern_covariance` for smoothness 1/2,
    3/2 and 5/2 [EQ-MEAS-FUS-112]. The correlation is the Matern profile of the
    length-scaled distance `r^2 = sum_d 2 (x_id - x_kd)^2 / (l_d(x_i)^2 +
@@ -61,7 +61,7 @@ that is not positive definite) and the tests check it independently.
   seeded records covers the bias at the last time in 0.7133 of 150 records
   against the nominal 0.95.
 - Unknown noise variances, several sensors, estimation of `tau` with a rate
-  (the maximum-likelihood fit in `measurement.bias_reversion_estimate` has no
+  (the maximum-likelihood fit in `measurement.estimation.bias_reversion_estimate` has no
   trend), a length scale that is itself random, other smoothness values and a
   fitted length function are not covered.
 - The Gibbs-Matern matrices are positive definite in the cases tried, and the
@@ -94,7 +94,7 @@ so no `FX-` identifier; 19 tests, about 17 s including the import):
   the 95 % interval covers the simulated rate in 0.9533 and the bias at the
   last time in 0.9800 (standard error about 0.018), and the model without the
   rate covers the bias in 0.7133.
-- Gibbs-Matern with a constant length equals `processes.CovarianceKernel`
+- Gibbs-Matern with a constant length equals `stats.processes.CovarianceKernel`
   (three smoothness values, one to three dimensions, three lengths) to 2.8e-16
   and `exponential_correlation` for 1/2 to 1e-12; a pair with lengths 0.35 and
   0.80 at distance 0.9 has 0.1995022, 0.2419100 and 0.2567991, equal to the

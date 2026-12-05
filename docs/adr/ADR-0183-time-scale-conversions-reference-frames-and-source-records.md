@@ -5,7 +5,7 @@
 
 ## Context
 
-`foundations.timescales.TimeStamp` carries a scale and an epoch and refuses to
+`core.timescales.TimeStamp` carries a scale and an epoch and refuses to
 subtract stamps of different scales or epochs, but every conversion request
 fails, even those that are exact by definition (EQ-MEAS-TIME-001). The
 compatibility rule of work package 02 asks for the same discipline for
@@ -16,8 +16,8 @@ batches.
 
 ## Decision
 
-1. **New module `measurement.time_frames` (layer 5)**, standard library
-   only, extending `foundations.timescales` without duplicating it:
+1. **New module `measurement.frames.time_frames` (layer 5)**, standard library
+   only, extending `core.timescales` without duplicating it:
    - `convert_scale` converts between TAI, GPS and TT by fixed offsets
      [EQ-MEAS-TIME-002]; the offsets are the documented parameters of
      `ScaleOffsets` (defaults `GPS - TAI = -19 s`, `TT - TAI = 32.184 s`).
@@ -29,7 +29,7 @@ batches.
      validity, inside an inserted second, or for a relative experiment clock,
      the call raises `ValueError` [EQ-MEAS-TIME-003].
    - `elapsed_converted` subtracts after converting both stamps to a named
-     scale; `foundations.timescales.elapsed_seconds` keeps refusing mixed
+     scale; `core.timescales.elapsed_seconds` keeps refusing mixed
      scales.
    - `FramedVector` (values, frame label, unit, optional covariance),
      `add_framed` and `subtract_framed` refuse a different frame, unit or
@@ -37,9 +37,9 @@ batches.
      `R R^T = I` and `det R = 1` within a stated tolerance, refuses a vector
      of another frame, and maps the covariance to `R S R^T`
      [EQ-MEAS-TIME-004].
-2. **Source record.** `uq.measurement_sources.MeasurementSource` gains
+2. **Source record.** `uq.sources.graph.MeasurementSource` gains
    `canonical_json`, `digest` and `from_json`, reusing
-   `foundations.canonical_json`, `sha256_digest` and `RECORD_SCHEMA_VERSION`;
+   `core.canonical_json`, `sha256_digest` and `RECORD_SCHEMA_VERSION`;
    `from_json` refuses another kind, an unknown schema version, an unknown or
    a missing field [EQ-MEAS-SRC-002].
 3. **Epoch semantics.** The epoch label names the same calendar reading on

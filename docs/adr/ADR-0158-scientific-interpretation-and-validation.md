@@ -16,14 +16,14 @@ a closed form or a certified value to check against.
 
 ## Decision
 
-1. **New module `measurement.interpretation` (layer 5)**, standard library
-   plus `distributions`, `foundations` and `linalg` (layers 0 and 1), so it
+1. **New module `measurement.data.interpretation` (layer 5)**, standard library
+   plus `stats.distributions`, `core` and `numerics.linalg` (layers 0 and 1), so it
    sits with the other measurement analyses and adds no new dependency
    direction:
    - `reliability_ratio`, `attenuated_slope`, `simex_extrapolate`,
      `simex_sensitivity`, `simex_slope` [EQ-MEAS-INT-001];
    - `equivalence_from_summary` [EQ-MEAS-INT-002], a summary-statistic
-     counterpart of `inference.hypothesis_tests.tost_equivalence_test`, which
+     counterpart of `stats.inference.testing.parametric.tost_equivalence_test`, which
      needs samples;
    - `pointwise_constant`, `simultaneous_constant`, `joint_coverage`
      [EQ-MEAS-INT-003];

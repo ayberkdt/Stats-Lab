@@ -5,10 +5,10 @@
 
 ## Context
 
-`risk.conformity_lot` gives the consumer's and producer's risks of a lot of
+`engineering.risk.lot.correlated` gives the consumer's and producer's risks of a lot of
 items whose tolerance and acceptance regions are boxes, with an exchangeable
 correlation between the true values and between the reading errors.
-`risk.conformity_ellipsoid_global` gives the global risks and the guard band of
+`engineering.risk.regions.ellipsoid_global` gives the global risks and the guard band of
 one item with an elliptical or ellipsoidal tolerance and acceptance region in
 `k` components, including the probability that a normal vector lies in an
 ellipsoid (a non-negative chi-square mixture) and the joint probability by a
@@ -17,16 +17,16 @@ polar cubature. A lot of items with such regions was not covered, and
 
 No source was read for this change. The chi-square mixture for the probability
 of an ellipsoid is classical and was not re-derived; it is the one already in
-`risk.conformity_ellipsoid` ([REF-RUBEN-1962] is the existing reference of that
+`engineering.risk.regions.ellipsoid` ([REF-RUBEN-1962] is the existing reference of that
 module). The products over independent items, the bound on their series error,
 the monotonicity of the lot consumer's risk in the scale of the acceptance
 regions and its use for a guard band are derived here.
 
 ## Decision
 
-1. **New module `risk.conformity_ellipsoid_lot` (layer 6)**, standard library
+1. **New module `engineering.risk.regions.ellipsoid_lot` (layer 6)**, standard library
    only, reusing `ellipsoid_global_risks` and `scale_ellipsoid`; it changes no
-   existing module. Public names, exported from `uncertis.risk`:
+   existing module. Public names, exported from `uncertis.engineering.risk`:
    - `LotEllipsoidItem` (a group of `count` identical items with tolerance and
      acceptance ellipsoids, prior mean, process covariance and reading error
      covariance, the components of an item possibly correlated),

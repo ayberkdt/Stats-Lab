@@ -7,16 +7,17 @@ import random
 import statistics
 import unittest
 
-from uncertis.distributions import Normal, Poisson, Uniform
-from uncertis.linalg import matmul, symmetric_eigen
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.modeling.benchmarks import (
+from uncertis.numerics import AutodiffUnsupportedError, admath
+from uncertis.numerics.linalg import matmul, symmetric_eigen
+from uncertis.stats.distributions import Normal, Poisson, Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.modeling.benchmarks import (
     ISHIGAMI_FIRST_ORDER,
     ishigami,
     ishigami_model,
 )
-from uncertis.numerics import AutodiffUnsupportedError, admath
-from uncertis.sensitivity import (
+from uncertis.uq.sensitivity import (
     active_subspace,
     active_subspace_from_gradients,
     borgonovo_delta,
@@ -29,8 +30,7 @@ from uncertis.sensitivity import (
     pawn_indices,
     rank_sobol_indices,
 )
-from uncertis.sensitivity.active_subspace import _subspace_distance
-from uncertis.uq import QuantityOfInterest
+from uncertis.uq.sensitivity.active_subspace import _subspace_distance
 
 
 def _ishigami_sample(

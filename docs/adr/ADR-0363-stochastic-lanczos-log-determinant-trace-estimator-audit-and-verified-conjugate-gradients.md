@@ -1,16 +1,16 @@
 # ADR-0363: Stochastic Lanczos log-determinant, an audit of the trace estimator and verified conjugate gradients
 
-- Status: Accepted (the new module `linalg.stochastic_quadrature` is experimental; two optional keyword arguments and one stop reason were added to the stable `linalg.conjugate_gradient`, defaults unchanged)
+- Status: Accepted (the new module `numerics.linalg.stochastic_quadrature` is experimental; two optional keyword arguments and one stop reason were added to the stable `numerics.linalg.conjugate_gradient`, defaults unchanged)
 - Date: 2026-12-04
 
 ## Context
 
-`linalg.krylov` already has the parts of a matrix-free spectral toolbox:
+`numerics.linalg.krylov` already has the parts of a matrix-free spectral toolbox:
 `hutchinson_trace` (Rademacher probes, standard error, EQ-LINALG-KRY-003),
 `lanczos_eigenpairs` (the three-term recurrence, EQ-LINALG-KRY-002) and
-`conjugate_gradient` (EQ-LINALG-KRY-004). `design.operator_a_criterion` uses
+`conjugate_gradient` (EQ-LINALG-KRY-004). `measurement.design.operator_a_criterion` uses
 Hutchinson with an inner conjugate-gradient solve, and
-`design.operator_d_criterion` estimates `log det(I + H)` from a truncated
+`measurement.design.operator_d_criterion` estimates `log det(I + H)` from a truncated
 Lanczos or randomized spectrum. A search of `src/` for stochastic Lanczos
 quadrature, `logdet` and `slq` found no estimator of `log det(M)` that uses
 probes and the quadrature weights of the Lanczos tridiagonal. The other
@@ -32,9 +32,9 @@ no paper cited and no named method implemented.
 
 ## Decision
 
-1. **`linalg.stochastic_lanczos_logdet`** and `linalg.LogDetEstimate`, in
-   the new module `linalg/stochastic_quadrature.py`, registered as
-   experimental in `MODULE_STABILITY` and re-exported from `uncertis.linalg`
+1. **`numerics.linalg.stochastic_lanczos_logdet`** and `numerics.linalg.LogDetEstimate`, in
+   the new module `numerics/linalg/stochastic_quadrature.py`, registered as
+   experimental in `MODULE_STABILITY` and re-exported from `uncertis.numerics.linalg`
    (EQ-LINALG-KRY-010). For each of `s` Rademacher probes
    `z` (probe `k` drawn from the stream child `("slq", k)`), `m` Lanczos
    steps from `z / sqrt(n)` give a tridiagonal `T_m`; the per-probe value is
@@ -101,8 +101,8 @@ no paper cited and no named method implemented.
    the hash). The protocol, the development run (5 percent of the replicates,
    timing only, nothing stored) and the stored results are in one commit, so
    git cannot show their order; the order is the author's statement.
-8. **Stability.** `uncertis.linalg` is stable. Registering
-   `linalg.krylov` as experimental would demote 13 existing stable names
+8. **Stability.** `uncertis.numerics.linalg` is stable. Registering
+   `numerics.linalg.krylov` as experimental would demote 13 existing stable names
    (`krylov.py` has no `__all__`, so the label follows the defining module),
    so the new estimator lives in its own module, registered in
    `MODULE_STABILITY`. `docs/api-signatures.json` and `docs/api-reference.md`

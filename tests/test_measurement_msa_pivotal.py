@@ -31,7 +31,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare, FisherF
 from uncertis.measurement import (
     PivotalInterval,
     crossed_gauge_study,
@@ -40,6 +39,7 @@ from uncertis.measurement import (
     mls_interval,
     pivotal_combination_interval,
 )
+from uncertis.stats.distributions import ChiSquare, FisherF
 
 # FX-06-GRR-BALANCED: parts x operators x replicates = 5 x 3 x 2
 FX_06_GRR_BALANCED = [

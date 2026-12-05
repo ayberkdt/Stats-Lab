@@ -30,7 +30,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.foundations.random_streams import derive_seed
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     EstimatedEwmaChart,
     EstimatedEwmaStudy,

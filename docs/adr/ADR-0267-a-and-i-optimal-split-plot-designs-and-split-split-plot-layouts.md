@@ -5,9 +5,9 @@
 
 ## Context
 
-`design.split_plot_optimal` (ADR-0253) searches D-optimal split-plot designs
-for a known whole-plot variance ratio, and `design.split_plot` and
-`design.split_plot_kr` analyse split-plot layouts with two error strata. Two
+`measurement.design.split_plot.d_optimal` (ADR-0253) searches D-optimal split-plot designs
+for a known whole-plot variance ratio, and `measurement.design.split_plot.layout` and
+`measurement.design.blocking.kenward_roger` analyse split-plot layouts with two error strata. Two
 gaps were recorded: no criterion other than D (the trace of the inverse
 information and the average prediction variance over the design region are
 the usual alternatives), and no layout with three error strata (whole plot,
@@ -22,8 +22,8 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
 
 ## Decision
 
-1. **A new module `design.split_plot_criteria` (layer 5)**, standard library
-   only, exported from `uncertis.design`. The existing modules are not
+1. **A new module `measurement.design.split_plot.ai_criteria` (layer 5)**, standard library
+   only, exported from `uncertis.measurement.design`. The existing modules are not
    changed.
 2. **A and I criteria** of a split-plot design for a known ratio:
    `split_plot_a_criterion` is `tr M^-1` and `split_plot_i_criterion` is the

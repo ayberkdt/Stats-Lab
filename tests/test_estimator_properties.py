@@ -8,7 +8,7 @@ import unittest
 from collections.abc import Sequence
 from functools import partial
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     EstimatorRisk,
     check_sufficiency,
     consistency_profile,
@@ -22,7 +22,7 @@ from uncertis.inference import (
     poisson_zero_rao_blackwell,
     uniform_maximum_risks,
 )
-from uncertis.information import normal_fisher_information
+from uncertis.stats.information import normal_fisher_information
 
 
 def normal_sample(n: int, rng: random.Random) -> list[float]:

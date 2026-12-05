@@ -15,10 +15,10 @@ that the model is "valid".
 
 ## Decision
 
-1. `uncertis.validation` (layer 5) owns validation records, metrics, the
-   assessment, and the credibility record. It imports `modeling`,
-   `propagation`, `inference`, `uq`, `statistics`, `distributions`, and
-   `linalg` downward only. It never imports reliability, sensitivity,
+1. `uncertis.uq.validation` (layer 5) owns validation records, metrics, the
+   assessment, and the credibility record. It imports `uq.modeling`,
+   `uq.propagation`, `stats.inference`, `uq`, `stats.descriptive`, `stats.distributions`, and
+   `numerics.linalg` downward only. It never imports reliability, sensitivity,
    surrogates, risk, or workflow.
 2. `ValidationExperiment` stores measured QoI values with named conditions,
    the standard uncertainty of one measurement, and a mandatory provenance

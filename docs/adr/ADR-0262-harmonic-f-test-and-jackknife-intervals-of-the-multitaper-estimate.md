@@ -5,8 +5,8 @@
 
 ## Context
 
-`measurement.spectral_ext` gives Slepian tapers and the multitaper density,
-and `measurement.spectral_adaptive` the adaptive weighting. Two classical
+`measurement.signal.multitaper` gives Slepian tapers and the multitaper density,
+and `measurement.signal.spectral_adaptive` the adaptive weighting. Two classical
 tools on the same eigencoefficients were missing: a test for a sinusoid in
 coloured noise, with the estimated amplitude and phase, and a confidence
 interval of the spectrum that needs no spectral model.
@@ -21,9 +21,9 @@ tests.
 
 ## Decision
 
-1. **A new module `measurement.multitaper_line_jackknife` (layer 5)**, standard
-   library only, that imports `measurement.spectral_ext` and
-   `measurement.signal` without changing them:
+1. **A new module `measurement.signal.multitaper_line_jackknife` (layer 5)**, standard
+   library only, that imports `measurement.signal.multitaper` and
+   `measurement.signal.signal` without changing them:
    - `harmonic_f_test`, `HarmonicFTest`, `harmonic_f_pvalue`,
      `harmonic_f_critical`: the complex regression of the eigencoefficients
      `y_k(f)` on the taper sums `U_k` through the origin, `F = (K - 1)

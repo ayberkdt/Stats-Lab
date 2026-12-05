@@ -23,7 +23,6 @@ import math
 import random
 import unittest
 
-from uncertis.linalg import inverse_spd, matmul, solve_spd, transpose
 from uncertis.measurement import (
     ArxFit,
     arx_denominator_stable,
@@ -36,6 +35,7 @@ from uncertis.measurement import (
     theo1_from_frequency,
     theo1_tau,
 )
+from uncertis.numerics.linalg import inverse_spd, matmul, solve_spd, transpose
 
 REL = 1e-12
 

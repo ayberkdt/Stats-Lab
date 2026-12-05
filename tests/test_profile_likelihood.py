@@ -5,8 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import ChiSquare
-from uncertis.inverse.profile_likelihood import (
+from uncertis.inverse.identification.profile import (
     ProfileLikelihoodResult,
     delta_method_variance,
     efficient_information,
@@ -14,7 +13,8 @@ from uncertis.inverse.profile_likelihood import (
     profile_interval,
     profile_likelihood,
 )
-from uncertis.linalg import inverse_spd, matmul, solve_spd, transpose
+from uncertis.numerics.linalg import inverse_spd, matmul, solve_spd, transpose
+from uncertis.stats.distributions import ChiSquare
 
 X = (
     (1.0, 0.0, 0.5),

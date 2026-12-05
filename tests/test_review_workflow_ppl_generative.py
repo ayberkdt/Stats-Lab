@@ -1,11 +1,11 @@
 """Regression tests of the workflow, generative, and figure defect review (ADR-0094).
 
-Oracles: direct recomputation with :func:`uncertis.sensitivity.sobol_analysis`
+Oracles: direct recomputation with :func:`uncertis.uq.sensitivity.sobol_analysis`
 on the documented stage stream (identical numbers, counted model runs);
 the type-7 quantile identity ``quantile(-y, p) = -quantile(y, 1 - p)``;
-50-digit decimal evaluations (:mod:`uncertis.numerics.reference`) of the
+50-digit decimal evaluations (:mod:`uncertis.numerics.benchmark.reference`) of the
 planar and radial log-determinants; exact constant data for ActNorm; and
-the limits stored in a :class:`uncertis.risk.ReturnLevel`.
+the limits stored in a :class:`uncertis.engineering.risk.ReturnLevel`.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ import unittest
 import warnings
 from decimal import Decimal, localcontext
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.generative import ActNorm, NormalizingFlow, PlanarFlow, RadialFlow
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.numerics import reference_exp, reference_log
-from uncertis.sensitivity import sobol_analysis
-from uncertis.statistics import quantile
+from uncertis.stats.descriptive import quantile
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.stats.generative import ActNorm, NormalizingFlow, PlanarFlow, RadialFlow
 from uncertis.uq import EvaluationBudgetExceeded, QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import sobol_analysis
 from uncertis.workflow import UQStudy
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
@@ -313,7 +313,7 @@ class ReturnLevelTitleTests(unittest.TestCase):
 
     def title_of(self, lower: float, upper: float, method: str) -> tuple[str, str]:
         """Return the title and subtitle for one shape of interval limits."""
-        from uncertis.risk import ReturnLevel
+        from uncertis.engineering.risk import ReturnLevel
         from uncertis.visualization.extremes_plots import plot_return_levels
 
         levels = [

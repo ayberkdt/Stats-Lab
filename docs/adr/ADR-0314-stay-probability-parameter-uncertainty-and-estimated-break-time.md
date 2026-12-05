@@ -22,9 +22,9 @@ are derived here and checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_stay_uncertainty_break` (layer 5)**, standard
-   library only, that imports `measurement.oot_noisy_replacement`,
-   `measurement.oot_age_detection_piecewise` and `measurement.drift_nonlinear`
+1. **A new module `measurement.traceability.oot_stay_uncertainty_break` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_noisy_replacement`,
+   `measurement.traceability.oot_age_detection_piecewise` and `measurement.traceability.drift_nonlinear`
    without changing them:
    - `stay_probability_uncertainty` and `StayProbabilityUncertainty`: the plug-in
      filtered stay probability, its first-order standard error from the

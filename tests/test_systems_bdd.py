@@ -1,4 +1,4 @@
-"""Tests for the reduced ordered BDD engine of ``uncertis.systems``.
+"""Tests for the reduced ordered BDD engine of ``uncertis.engineering.systems``.
 
 Every quantity is checked against an independent oracle: brute-force
 enumeration of all ``2^n`` variable assignments of a formula evaluated by
@@ -13,7 +13,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.systems import BDD
+from uncertis.engineering.systems import BDD
 
 NAMES = ("a", "b", "c", "d", "e")
 

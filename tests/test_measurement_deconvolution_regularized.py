@@ -20,7 +20,6 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.linalg import cholesky, inverse_spd, matmul, matvec, solve_spd, transpose
 from uncertis.measurement import (
     circulant_matrix,
     convolution_matrix,
@@ -28,6 +27,14 @@ from uncertis.measurement import (
     tikhonov_deconvolution,
     uncertain_operator_deconvolution,
     wiener_deconvolution,
+)
+from uncertis.numerics.linalg import (
+    cholesky,
+    inverse_spd,
+    matmul,
+    matvec,
+    solve_spd,
+    transpose,
 )
 
 

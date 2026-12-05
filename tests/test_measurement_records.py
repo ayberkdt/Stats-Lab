@@ -3,7 +3,7 @@
 No fixture of ``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``
 covers these records, so every expected value is recomputed in the test from
 its definition (principal submatrix, hand-derived Rubin moments, the SplitMix64
-seed rule of :func:`uncertis.foundations.derive_seed`, the Brook-Evans average
+seed rule of :func:`uncertis.core.derive_seed`, the Brook-Evans average
 run length). Monte Carlo runs are independent checks within their standard
 error with a fixed seed, never expected values.
 
@@ -21,7 +21,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from uncertis.foundations import (
+from uncertis.core import (
     DesignCandidate,
     ObservationBatch,
     ResultEvidence,
@@ -31,7 +31,6 @@ from uncertis.foundations import (
     run_named_tasks,
     sha256_digest,
 )
-from uncertis.linalg import LowRankPlusDiagonalCovariance
 from uncertis.measurement import (
     CusumMonitor,
     EwmaMonitor,
@@ -49,6 +48,7 @@ from uncertis.measurement import (
     rubin_pool,
     rubin_pool_vector,
 )
+from uncertis.numerics.linalg import LowRankPlusDiagonalCovariance
 
 COVARIANCE = (
     (5.0, 4.0, 1.0),

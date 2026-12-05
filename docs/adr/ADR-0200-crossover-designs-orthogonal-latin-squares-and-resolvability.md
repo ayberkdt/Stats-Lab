@@ -7,13 +7,13 @@
 
 Work package 07 of the measurement roadmap lists crossover designs,
 Graeco-Latin squares of further orders and resolvable block designs as open.
-`design.blocks_ext` builds Graeco-Latin squares only for odd primes and for
+`measurement.design.blocking.incomplete_blocks` builds Graeco-Latin squares only for odd primes and for
 order 4 (ADR-0177) and has no test for resolvability.
 
 ## Decision
 
-1. **New module `design.crossover` (layer 5)**, standard library only, with
-   `design.blocks_ext` imported and not edited:
+1. **New module `measurement.design.blocking.crossover` (layer 5)**, standard library only, with
+   `measurement.design.blocking.incomplete_blocks` imported and not edited:
    - `williams_design`, `carryover_balance`, `CrossoverDesign`,
      `CarryoverBalance`: the cyclic construction for `t` treatments in `t`
      periods, one square for even `t`, two (the second reversed) for odd `t`,
@@ -41,7 +41,7 @@ order 4 (ADR-0177) and has no test for resolvability.
 ## Consequences
 
 - Graeco-Latin squares exist in the library for orders 3, 4, 5, 7, 8 and 9
-  (`design.blocks_ext.orthogonal_latin_squares` is unchanged and still stops
+  (`measurement.design.blocking.incomplete_blocks.orthogonal_latin_squares` is unchanged and still stops
   at primes and 4).
 - Not started: crossover designs balanced for second-order carryover, designs
   with fewer periods than treatments (extra-period and Balaam designs),

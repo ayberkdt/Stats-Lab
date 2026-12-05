@@ -5,8 +5,8 @@
 
 ## Context
 
-`measurement.functional_band` gives a simultaneous band for the mean of one
-group of curves on a common grid (ADR-0256) and `measurement.functional_two_sample`
+`measurement.inference.functional_band` gives a simultaneous band for the mean of one
+group of curves on a common grid (ADR-0256) and `measurement.inference.functional_two_sample`
 a band for the difference of two groups (ADR-0283). Both list functional
 principal components and covariates as not implemented. Curves from an
 instrument or a sensor are usually summarized by a few principal components,
@@ -23,8 +23,8 @@ known-rank curves, a known cosine process, simulation within MCSE).
 
 ## Decision
 
-1. **A new module `measurement.functional_regression` (layer 5)**, standard
-   library only. It uses `uncertis.linalg.symmetric_eigen` (layer 0) and
+1. **A new module `measurement.inference.functional_regression` (layer 5)**, standard
+   library only. It uses `uncertis.numerics.linalg.symmetric_eigen` (layer 0) and
    imports nothing from the other functional modules.
    - `functional_pca(curves, grid=, n_components=, tolerance=)` returns the
      eigenvalues, eigenfunctions with unit norm in the trapezoid-weighted

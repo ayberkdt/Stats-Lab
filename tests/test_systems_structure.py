@@ -17,8 +17,14 @@ import time
 import unittest
 from fractions import Fraction
 
-from uncertis.risk import BasicEvent, FaultTree, and_gate, k_of_n_gate, or_gate
-from uncertis.systems import (
+from uncertis.engineering.risk import (
+    BasicEvent,
+    FaultTree,
+    and_gate,
+    k_of_n_gate,
+    or_gate,
+)
+from uncertis.engineering.systems import (
     Component,
     KOutOfN,
     Parallel,
@@ -266,7 +272,7 @@ class ReliabilityTests(unittest.TestCase):
 
 
 class FaultTreeTests(unittest.TestCase):
-    """Comparison with the static fault tree of ``uncertis.risk``."""
+    """Comparison with the static fault tree of ``uncertis.engineering.risk``."""
 
     def trees(self):
         """Return fault trees with repeated (shared) events."""

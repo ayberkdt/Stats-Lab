@@ -31,7 +31,7 @@ import unittest
 from datetime import date, timedelta
 from fractions import Fraction
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     DayInterval,
     date_from_ordinal_date,

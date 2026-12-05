@@ -10,9 +10,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import Beta, Gamma
-from uncertis.modeling import RandomInput
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     MettasCost,
     agree_allocation,
     arinc_allocation,
@@ -27,6 +25,8 @@ from uncertis.reliability import (
     feasibility_of_objectives,
     success_run_sample_size,
 )
+from uncertis.stats.distributions import Beta, Gamma
+from uncertis.uq.modeling import RandomInput
 
 TIMES = (33.0, 76, 145, 347, 555, 811, 1212, 1499, 1830, 2245, 2799, 3156, 3770, 4401)
 

@@ -40,13 +40,13 @@ from uncertis.measurement import (
     interval_weibull_loglikelihood,
     weibull_interval,
 )
-from uncertis.measurement.oot_interval_brownian import (
+from uncertis.measurement.traceability.oot_interval_brownian import (
     _group,
     _loglik_grad,
     _stay_eigen,
     _stay_images,
 )
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.optimize import minimize_nelder_mead
 
 N01 = NormalDist()
 CHECKS = [0.5 * k for k in range(1, 7)]

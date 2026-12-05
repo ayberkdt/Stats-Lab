@@ -11,11 +11,10 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from uncertis.foundations.validation import coerce_finite_sample, require_finite_real
-from uncertis.statistics import quantile
-
-from ._layout import halo, keep_inside_axes
-from .theme import (
+from uncertis.core.validation import coerce_finite_sample, require_finite_real
+from uncertis.stats.descriptive import quantile
+from uncertis.visualization._layout import halo, keep_inside_axes
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     BAND_ALPHA,
     ENTITY_STYLES,
@@ -534,7 +533,7 @@ def plot_design_comparison(
 
     Args:
         summary: ``design -> (mean of means, std of means)`` as returned by
-            :func:`uncertis.propagation.compare_designs`.
+            :func:`uncertis.uq.propagation.compare_designs`.
         size: Points per replicate, used in the subtitle.
         ax: Optional axes.
 

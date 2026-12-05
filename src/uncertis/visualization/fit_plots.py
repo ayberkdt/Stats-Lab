@@ -6,10 +6,9 @@ import math
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from uncertis.foundations import coerce_finite_sample
-from uncertis.inference import qq_points
-
-from .theme import (
+from uncertis.core import coerce_finite_sample
+from uncertis.stats.inference import qq_points
+from uncertis.visualization.theme import (
     FITTED,
     active_palette,
     axis_labels,

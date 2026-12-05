@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.inference_ext` (ADR-0172) provides simulation-based calibration
+`measurement.inference.profile_likelihood_sbc` (ADR-0172) provides simulation-based calibration
 for a scalar parameter: the rank of a prior draw among posterior draws, a
 chi-square test of the binned ranks and two standardized moments. Work package
 11 of the measurement roadmap still lacked the check for a vector parameter,
@@ -14,10 +14,10 @@ way to say how strongly a posterior depends on its prior.
 
 ## Decision
 
-1. **`measurement.inference_ext.sbc_from_ranks`** is the rank summary of the
+1. **`measurement.inference.profile_likelihood_sbc.sbc_from_ranks`** is the rank summary of the
    scalar function, extracted unchanged so that every rank sequence is tested
    the same way [EQ-MEAS-FUS-017].
-2. **New module `measurement.inference_vector` (layer 5)**, standard library
+2. **New module `measurement.inference.sbc_vector` (layer 5)**, standard library
    only:
    - `vector_sbc` ranks every component and, optionally, a scalar test
      quantity `q(theta, data)` (for example the joint log density) among the

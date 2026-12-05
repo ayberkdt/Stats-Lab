@@ -17,7 +17,7 @@ import pickle
 import random
 import unittest
 
-from uncertis.aerospace.ascent import (
+from uncertis.engineering.aerospace.ascent import (
     DragModel,
     GuidanceSpec,
     StageSpec,
@@ -25,7 +25,7 @@ from uncertis.aerospace.ascent import (
     atmosphere,
     simulate_ascent,
 )
-from uncertis.aerospace.wind_loads import (
+from uncertis.engineering.aerospace.wind_loads import (
     SYNTHETIC_DEMONSTRATION_WIND,
     SyntheticWindField,
     relative_flow,
@@ -36,9 +36,9 @@ from uncertis.aerospace.wind_loads import (
     wind_loads_model,
     wind_reliability_study,
 )
-from uncertis.distributions import Normal
-from uncertis.reliability import form_hlrf
-from uncertis.sensitivity import sobol_analysis
+from uncertis.engineering.reliability import form_hlrf
+from uncertis.stats.distributions import Normal
+from uncertis.uq.sensitivity import sobol_analysis
 
 _DRAG = DragModel.tabulated(
     [(0.0, 0.3), (0.8, 0.3), (1.2, 0.5), (2.0, 0.4), (5.0, 0.25), (50.0, 0.2)]

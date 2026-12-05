@@ -10,7 +10,7 @@ Case B2 is a structural design problem on a manufactured bar: the interior-point
 solver (ADR-0421), the convex QP solver (ADR-0420), the sparse assembly of the
 bar stiffness (ADR-0383) and its sparse Cholesky factor (ADR-0427), the
 Rockafellar-Uryasev CVaR form (ADR-0391) and the independent random streams of
-`foundations` are used together on a problem whose solution is known in closed
+`core` are used together on a problem whose solution is known in closed
 form. The study lives in `benchmarks/case_b2_elastic_bar.py` and imports only
 the public API; it is not a library API. The sequential quadratic programming
 route (ADR-0428) is not merged at the time of writing and is left as a note.
@@ -129,7 +129,7 @@ Scenario `s`: `E_i^s = E_i m_is`, `m_is = exp(sigma_i z_is - sigma_i^2 / 2)`,
   objective is linear, so the problem is convex and a KKT point is a global
   minimizer of the sample problem; the value at the optimum is `CVaR_alpha` of
   the scenario compliances of the returned design, which the study compares with
-  `risk.cvar_representation`.
+  `engineering.risk.cvar_representation`.
 
 Training scenarios of replicate `r` come from `RandomStream(root).child("train",
 r)`, the test sample from `child("test")`; the test sample is never used to

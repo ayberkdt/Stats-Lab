@@ -5,7 +5,7 @@
 
 ## Context
 
-`foundations.SeedLineage` and `run_named_tasks` give one seed per named task
+`core.SeedLineage` and `run_named_tasks` give one seed per named task
 and run the tasks on threads. A long study of `N` samples needs a finer unit:
 a seed per fixed block of samples, independent of the number of workers, an
 executor that can use processes for pure-Python work, and a way to stop and
@@ -20,11 +20,11 @@ the hashing, not proved.
 
 ## Decision
 
-1. **New module `foundations.parallel_executor`**, standard library only,
-   layer 0, exported from `uncertis.foundations`: `run_blocks`, `BlockRun`,
+1. **New module `core.parallel_executor`**, standard library only,
+   layer 0, exported from `uncertis.core`: `run_blocks`, `BlockRun`,
    `block_ranges`, `block_seed`, `block_stream`, `merge_tree`,
    `BlockExecutionError`, `CheckpointError`, `BLOCK_RNG_RULE`,
-   `CHECKPOINT_SCHEMA_VERSION`. The package label of `foundations` is stable;
+   `CHECKPOINT_SCHEMA_VERSION`. The package label of `core` is stable;
    these names are experimental by their docstring and ADR. The module is not
    listed separately in the stability table (to be registered at integration).
 2. **Indexed stream rule.** Block `i` uses

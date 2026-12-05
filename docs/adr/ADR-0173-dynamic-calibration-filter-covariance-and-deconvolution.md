@@ -6,8 +6,8 @@
 ## Context
 
 Work package 10 of the measurement roadmap has the second-order sensor
-(`measurement.spectral`), the exact first-order discretization
-(`measurement.signal`) and the uncertainty of a mean of an autocorrelated
+(`measurement.signal.spectral`), the exact first-order discretization
+(`measurement.signal.signal`) and the uncertainty of a mean of an autocorrelated
 record, but three items were not started: the propagation of a full input
 covariance through a digital filter (with uncertain coefficients), the
 calibration of a second-order sensor from a dynamic record, and the
@@ -24,7 +24,7 @@ independent forms.
 
 ## Decision
 
-1. **New module `measurement.dynamic_calibration` (layer 5)**, standard
+1. **New module `measurement.dynamics.dynamic_calibration` (layer 5)**, standard
    library only:
    - `fir_filter_covariance` and `iir_filter_covariance`: the output of a
      causal filter with zero boundary and its exact covariance
@@ -46,7 +46,7 @@ independent forms.
      weights gain and phase by their own standard deviations
      [EQ-MEAS-SIG-023];
    - `tikhonov_deconvolution`: the estimate by the stacked QR of
-     `inverse.regularization.tikhonov` in whitened units, the parameter by the
+     `inverse.linear.regularization.tikhonov` in whitened units, the parameter by the
      discrepancy principle (`tau sqrt(m)`) or generalized cross-validation of
      the same package, and three separately reported quantities: the sampling
      covariance `G S G'`, the resolution matrix `R = G H` with `bias_at`

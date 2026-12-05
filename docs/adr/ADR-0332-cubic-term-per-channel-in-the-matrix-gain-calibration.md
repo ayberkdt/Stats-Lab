@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.calibration_matrix_gain` fits `y = G x + b` to reference
+`measurement.calibration.calibration_matrix_gain` fits `y = G x + b` to reference
 standards and inverts a new reading with a first-order covariance.
-`measurement.calibration_gain_extended` added a quadratic term per channel
+`measurement.calibration.calibration_gain_quadratic` added a quadratic term per channel
 (ADR-0280), fitted by least squares on an augmented design and inverted by
 Newton iteration; its record names cubic or higher terms as not covered. An
 instrument whose response bends twice, or whose quadratic correction is not
@@ -23,9 +23,9 @@ of the design and the scan rules are choices made here, not results.
 
 ## Decision
 
-1. **New module `measurement.calibration_gain_cubic` (layer 5)**, standard
-   library only, using `measurement.calibration_gain_extended`,
-   `measurement.calibration_matrix_gain` and `uncertis.linalg`. It changes no
+1. **New module `measurement.calibration.calibration_gain_cubic` (layer 5)**, standard
+   library only, using `measurement.calibration.calibration_gain_quadratic`,
+   `measurement.calibration.calibration_matrix_gain` and `uncertis.numerics.linalg`. It changes no
    existing module; the public names are exported from `uncertis.measurement`.
 2. **Model.** `y = G x + Q(x) + C(x) + b + e` with `Q_j` a sum over a stated
    list of index pairs and `C_j(x) = sum_s d_js x_a x_b x_c` over a stated list

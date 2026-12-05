@@ -1,7 +1,9 @@
 """Deprecated alias of :mod:`uncertis`, the library's name before 0.28.
 
-``import probstat.x.y`` returns the module ``uncertis.x.y`` itself, so both
-names refer to one module object and ``isinstance`` checks agree. Importing
+``import probstat.x.y`` returns the module that ``x.y`` became in
+``uncertis`` (ADR-0452 moved most modules into domain subpackages; the table
+is ``uncertis._moved.MOVED``), so both names refer to one module object and
+``isinstance`` checks agree. Importing
 this package warns once with :class:`DeprecationWarning`. The alias will be
 removed in 0.30; import from :mod:`uncertis` instead.
 """
@@ -15,6 +17,7 @@ import warnings
 from types import ModuleType
 
 import uncertis
+from uncertis._moved import MOVED
 
 __version__ = uncertis.__version__
 
@@ -30,8 +33,17 @@ warnings.warn(
 
 
 def _target(fullname: str) -> str:
-    """Return the ``uncertis`` module name that an old name refers to."""
-    return _NEW + fullname[len(_OLD) :]
+    """Return the ``uncertis`` module name that an old name refers to.
+
+    The longest leading part of the old dotted path found in ``MOVED`` is
+    replaced by its new path; the rest is kept.
+    """
+    parts = fullname[len(_OLD) + 1 :].split(".")
+    for k in range(len(parts), 0, -1):
+        new = MOVED.get(".".join(parts[:k]))
+        if new is not None:
+            return ".".join([_NEW, new, *parts[k:]])
+    return ".".join([_NEW, *parts])
 
 
 class _AliasLoader(importlib.abc.Loader):

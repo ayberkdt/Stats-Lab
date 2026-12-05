@@ -24,10 +24,10 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from uncertis.design import search_calibration_allocation
 from uncertis.inverse import linear_gaussian_posterior
-from uncertis.linalg import DenseCovariance, LowRankPlusDiagonalCovariance
-from uncertis.multivariate import MultivariateNormal
+from uncertis.measurement.design import search_calibration_allocation
+from uncertis.numerics.linalg import DenseCovariance, LowRankPlusDiagonalCovariance
+from uncertis.stats.multivariate import MultivariateNormal
 from uncertis.uq import (
     LinearSourceModel,
     MeasurementSource,

@@ -45,7 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
 
-from .campaign import (
+from uncertis.workflow.campaign import (
     CampaignBudget,
     CampaignBudgetError,
     CampaignInputError,

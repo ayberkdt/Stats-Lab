@@ -9,21 +9,21 @@ The mathematical-infrastructure specification (document 06) asks for a
 transparent reference solver for constrained nonlinear programs with one sign
 convention, evaluation budgets, scaled and unscaled KKT diagnostics, and a
 failure vocabulary in which an unknown or failed state never reads as success.
-The library had an equality-constrained QP (`optimization.qp`, ADR-0386) with
+The library had an equality-constrained QP (`numerics.optimize.convex.equality_qp`, ADR-0386) with
 `L = f + lambda'(A x - b)` and bound-constrained quasi-Newton methods, but no
 problem model with inequality constraints and no solver for them.
 
-Existing building blocks that are reused: `linalg.symmetric_indefinite_factorization`
-and `linalg.assemble_kkt_matrix` (inertia of the reduced system, ADR-0386),
+Existing building blocks that are reused: `numerics.linalg.symmetric_indefinite_factorization`
+and `numerics.linalg.assemble_kkt_matrix` (inertia of the reduced system, ADR-0386),
 `numerics.ConstraintScaling` (the multiplier map `lambda = T lambda_hat`,
-ADR-0393), `linalg.symmetric_eigen` and `solve_spd`, and the result conventions
-of `optimization.results` (`NLPResult` extends `OptimizationResult` as
+ADR-0393), `numerics.linalg.symmetric_eigen` and `solve_spd`, and the result conventions
+of `numerics.optimize.results` (`NLPResult` extends `OptimizationResult` as
 `LBFGSResult` does). Sequential quadratic programming is not part of this
 record (it needs the inequality QP of the next package).
 
 ## Decision
 
-1. **Problem model** (`uncertis.optimization.nlp`, EQ-OPT-NLP-001):
+1. **Problem model** (`uncertis.numerics.optimize.constrained.nlp`, EQ-OPT-NLP-001):
    `NonlinearProblem` (objective, gradient, optional exact Hessian, at most
    one equality block and one inequality block, bounds, variable and objective
    scales, a budget on the total number of callback evaluations),
@@ -41,7 +41,7 @@ record (it needs the inequality QP of the next package).
    compares the callbacks with central differences and reports the Hessian
    asymmetry. A missing Hessian callback is refused (status `unsupported`),
    never replaced by an approximation.
-2. **Solver** (`uncertis.optimization.interior_point.minimize_interior_point`,
+2. **Solver** (`uncertis.numerics.optimize.constrained.interior_point.minimize_interior_point`,
    EQ-OPT-NLP-002, EQ-OPT-NLP-003): primal-dual barrier Newton steps on the
    slack form `g + s = 0`; the eliminated symmetric system is factored by the
    symmetric indefinite factorization and must have inertia `(n, m, 0)`; if it
@@ -94,8 +94,8 @@ record (it needs the inequality QP of the next package).
    iterations that needed a shift and the largest shifts, and
    `derivative_claim == "none"`: convergence is not a statement that the
    solution map is differentiable.
-6. **Registration.** `optimization.nlp` and `optimization.interior_point` are
-   registered experimental; the names are exported from `uncertis.optimization`.
+6. **Registration.** `numerics.optimize.constrained.nlp` and `numerics.optimize.constrained.interior_point` are
+   registered experimental; the names are exported from `uncertis.numerics.optimize`.
 
 Expected values of the fixtures (derived here; the tests check each in exact
 `Fraction` arithmetic or recompute the residual from the returned values):

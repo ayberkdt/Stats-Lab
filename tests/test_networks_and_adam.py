@@ -11,14 +11,14 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.foundations.random_streams import RandomStream
+from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import (
     MLP,
     admath,
     gradient,
     reverse_value_and_gradient,
 )
-from uncertis.optimization import adam_minimize
+from uncertis.numerics.optimize import adam_minimize
 
 
 class MultilayerPerceptronTests(unittest.TestCase):

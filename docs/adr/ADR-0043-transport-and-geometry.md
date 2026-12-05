@@ -6,7 +6,7 @@
 ## Context
 
 Roadmap Phase 6 lists "Information geometry and optimal transport".
-`uncertis.information` (layer 2, ADR-0036) already had entropies, KL, JS, and
+`uncertis.stats.information` (layer 2, ADR-0036) already had entropies, KL, JS, and
 mutual information. It also had closed-form differential entropies, Gaussian
 KL, and nearest-neighbour estimators. It had no transport plans, Wasserstein
 distances, Fisher information, or non-KL divergences.
@@ -20,7 +20,7 @@ enforced by `tests/test_architecture.py`.
 
 ## Decision
 
-1. **Four new modules inside `uncertis.information`, no new package.**
+1. **Four new modules inside `uncertis.stats.information`, no new package.**
    - `transport` holds discrete OT.
    - `wasserstein` holds closed forms and barycenters.
    - `geometry` holds Fisher information and Fisher-Rao distances.
@@ -28,8 +28,8 @@ enforced by `tests/test_architecture.py`.
    - A shared private helper, `_quantile_quadrature`, does quadrature in
      the normal variable.
 
-   The modules import only layers 0-1: `linalg`, `numerics`, `foundations`,
-   `distributions`, and `optimization`. This is the same boundary as
+   The modules import only layers 0-1: `numerics.linalg`, `numerics`, `core`,
+   `stats.distributions`, and `numerics.optimize`. This is the same boundary as
    ADR-0036, so the layer map, `GROUPS`, and the architecture test are
    unchanged. A separate `transport` package was rejected because
    Wasserstein distances, f-divergences, and the Fisher metric are compared
@@ -77,11 +77,11 @@ enforced by `tests/test_architecture.py`.
    `isf` is used for upper-tail nodes. `numerics` has only fixed-step
    Simpson and trapezoid rules, so no adaptive quadrature was added.
 
-6. **Matrix square roots by `linalg.symmetric_eigen`.**
+6. **Matrix square roots by `numerics.linalg.symmetric_eigen`.**
    - Eigenvalues above `-1e-10 * scale` are clipped, so the Bures distance
      accepts PSD covariances.
    - Negative powers require PD.
-   - No `sqrtm` was added to the public `linalg` API. The helper is
+   - No `sqrtm` was added to the public `numerics.linalg` API. The helper is
      private to `wasserstein`.
 
 7. **Fisher information as functions.**
@@ -90,7 +90,7 @@ enforced by `tests/test_architecture.py`.
      `(mu, sigma)`.
    - `fisher_information(law)` dispatches by type, as
      `differential_entropy` does (ADR-0036 decision 8).
-   - `numerical_fisher_information` uses `optimization.central_gradient` and
+   - `numerical_fisher_information` uses `numerics.optimize.central_gradient` and
      `central_hessian` in `theta`. It works with any family callable that
      returns an object with `log_pdf` or `log_pmf`.
 
@@ -113,7 +113,7 @@ enforced by `tests/test_architecture.py`.
 
 ## Consequences
 
-- 48 new public names in `uncertis.information`. The API reference was
+- 48 new public names in `uncertis.stats.information`. The API reference was
   regenerated.
 - `tests/test_transport_and_geometry.py` has 26 tests and runs in about 3 s
   under `unittest`. Exact OT matches brute force; certificates hold;

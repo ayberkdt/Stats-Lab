@@ -22,7 +22,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     CrossoverDesign,
     analyze_crossover,
     carryover_balance,
@@ -36,9 +36,9 @@ from uncertis.design import (
     resolvability,
     williams_design,
 )
-from uncertis.design import affine_plane_from_mols as plane_from_mols
-from uncertis.design.protocols import is_latin_square
-from uncertis.linalg import inverse_spd
+from uncertis.measurement.design import affine_plane_from_mols as plane_from_mols
+from uncertis.measurement.design.blocking.protocols import is_latin_square
+from uncertis.numerics.linalg import inverse_spd
 
 
 def _pair_counts(

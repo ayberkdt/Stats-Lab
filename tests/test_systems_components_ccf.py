@@ -14,9 +14,7 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import LogNormal, Weibull
-from uncertis.numerics import integrate
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     AlphaFactorGroup,
     BetaFactorGroup,
     ComponentModel,
@@ -36,6 +34,8 @@ from uncertis.systems import (
     parallel,
     series,
 )
+from uncertis.numerics import integrate
+from uncertis.stats.distributions import LogNormal, Weibull
 
 
 class ComponentModelTests(unittest.TestCase):

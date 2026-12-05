@@ -18,12 +18,12 @@ interval for a Poisson mean.
 ## Decision
 
 1. **Location of the data.** The records live in
-   `uncertis.statistics.datasets`, not in a new top-level package. A data set
-   is a finite sample with units and provenance; `statistics` (layer 1)
+   `uncertis.stats.descriptive.datasets`, not in a new top-level package. A data set
+   is a finite sample with units and provenance; `stats.descriptive` (layer 1)
    already owns finite samples, the module imports only
-   `uncertis.foundations`, and any layer from 1 upward can therefore use it.
+   `uncertis.core`, and any layer from 1 upward can therefore use it.
    A separate `datasets` package would add a layer entry and a stability label
-   for five frozen records. `inference` (layer 2) was rejected because the
+   for five frozen records. `stats.inference` (layer 2) was rejected because the
    records are independent of any estimator. No package was created, so
    `tests/test_architecture.py` is unchanged.
 2. **Record format.** `DataColumn(name, unit, values)` and `DataSet(key,
@@ -52,7 +52,7 @@ interval for a Poisson mean.
    Lieblein-Zelen paper are works of the United States Government
    (17 U.S.C. 105). In every case the values are counts or measurements,
    which are facts and are not protected by copyright.
-5. **Count models** (`inference/count_models.py`): `fit_poisson_counts`
+5. **Count models** (`stats/inference/estimation/count_distributions.py`): `fit_poisson_counts`
    ([EQ-INF-COUNT-001]); `fit_negative_binomial_counts` with real size,
    profile score root by Brent's method, and an explicit Poisson boundary
    (`size = inf`, `at_boundary=True`) when the divisor-`n` variance does not
@@ -61,7 +61,7 @@ interval for a Poisson mean.
    [REF-GARWOOD-1936]); `count_goodness_of_fit`, Pearson's statistic on cells
    pooled to at least five expected units with a parametric bootstrap that
    refits every replicate ([EQ-INF-CHI2-GOF-001], [EQ-INF-GOF-PB-001]).
-6. **Robust location and diagnostics:** `statistics.trimmed_mean`
+6. **Robust location and diagnostics:** `stats.descriptive.trimmed_mean`
    ([EQ-STAT-TRIM-001]); `visualization.fit_plots.plot_rootogram` and
    `hanging_rootogram_bars` ([EQ-VIZ-ROOT-001], [REF-KLEIBER-ZEILEIS-2016])
    and `visualization.fit_plots.plot_qq` ([EQ-INF-GOF-QQ-001]).
@@ -76,11 +76,11 @@ interval for a Poisson mean.
 
 ## Consequences
 
-- New public names: `statistics.DataColumn`, `DataSet`, `DATASETS`,
+- New public names: `stats.descriptive.DataColumn`, `DataSet`, `DATASETS`,
   `dataset_by_key`, `BORTKIEWICZ_HORSE_KICKS`,
   `RUTHERFORD_GEIGER_SCINTILLATIONS`, `NEWCOMB_PASSAGE_TIMES`,
   `LIEBLEIN_ZELEN_BALL_BEARINGS`, `STUDENT_SLEEP`, `trimmed_mean`;
-  `inference.CountFit`, `CountGoodnessOfFit`, `fit_poisson_counts`,
+  `stats.inference.CountFit`, `CountGoodnessOfFit`, `fit_poisson_counts`,
   `fit_negative_binomial_counts`, `poisson_mean_interval`,
   `count_goodness_of_fit`. The module `visualization.fit_plots` follows the
   other plot modules and is not re-exported from `uncertis.visualization`.

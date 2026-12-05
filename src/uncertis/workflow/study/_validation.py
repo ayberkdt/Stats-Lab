@@ -12,7 +12,7 @@ import math
 from collections.abc import Sequence
 from typing import Literal
 
-from uncertis.foundations.validation import require_finite_real
+from uncertis.core.validation import require_finite_real
 from uncertis.uq import (
     DEFAULT_SAFETY_FACTOR,
     GridConvergenceResult,
@@ -22,7 +22,7 @@ from uncertis.uq import (
     SolutionVerification,
     verify_solution,
 )
-from uncertis.validation import (
+from uncertis.uq.validation import (
     ValidationAssessment,
     ValidationExperiment,
     assess_validation,
@@ -30,9 +30,8 @@ from uncertis.validation import (
     ensemble_pit,
     pit_coverage,
 )
-
-from ._base import _stage, _StudyBase
-from ._context import _sized
+from uncertis.workflow.study._base import _stage, _StudyBase
+from uncertis.workflow.study._context import _sized
 
 
 class _ValidationStages(_StudyBase):
@@ -67,7 +66,7 @@ class _ValidationStages(_StudyBase):
         into the ASME V&V 20 validation uncertainty
         ``u_val = sqrt(u_num^2 + u_input^2 + u_D^2)``. :meth:`predict` does not
         add it; pass the returned statement explicitly as ``numerical=`` to
-        ``uncertis.validation.predict_with_uncertainty_components`` instead.
+        ``uncertis.uq.validation.predict_with_uncertainty_components`` instead.
         No forward-model evaluations are charged.
 
         Args:

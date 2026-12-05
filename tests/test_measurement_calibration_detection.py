@@ -16,13 +16,13 @@ import unittest
 from pathlib import Path
 from statistics import NormalDist
 
+from uncertis.engineering.risk import conformance_probability, global_conformity_risks
 from uncertis.measurement import (
     fieller_set,
     normal_detection_limits,
     poisson_critical_count,
     polynomial_calibration,
 )
-from uncertis.risk import conformance_probability, global_conformity_risks
 from uncertis.workflow import round_to_uncertainty
 
 STRD = (

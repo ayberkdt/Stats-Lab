@@ -27,7 +27,7 @@ Two sources were read for this record, both as text:
 
 ## Decision
 
-1. **New module `measurement.dcc_io` (layer 5)**, standard library only:
+1. **New module `measurement.traceability.dcc_io` (layer 5)**, standard library only:
    - `read_dcc` and `read_dcc_file` read `dcc:measurementResults`: every
      `dcc:quantity` with an `si:real` under `dcc:results` and
      `dcc:influenceConditions` becomes a `DccQuantity` (name or reference
@@ -43,7 +43,7 @@ Two sources were read for this record, both as text:
    - `write_dcc` emits the same subset with `repr` numbers, so a write and
      read round trip is exact. The output has no administrative data and is
      explicitly not a complete certificate.
-2. **New module `measurement.calibration_intervals` (layer 5)**, standard
+2. **New module `measurement.traceability.calibration_intervals` (layer 5)**, standard
    library only, implementing the methods of section 3 of the guide that
    state a rule, and nothing else:
    - Method 1, staircase: extend the interval when the as-found error is

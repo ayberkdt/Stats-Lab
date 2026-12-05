@@ -345,7 +345,7 @@ def _square_oracle(fixtures: dict[str, dict[str, Any]]) -> tuple[float, float]:
 
 def _m01_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run ``monte_carlo_vector`` on ``y = x^2``, ``x ~ N(1, 0.5)``."""
-    from uncertis.distributions import Normal
+    from uncertis.stats.distributions import Normal
     from uncertis.uq import monte_carlo_vector
 
     mean, sd = _square_oracle(load_fixtures())
@@ -554,14 +554,14 @@ def _m10_nested(reuse: bool) -> Callable[[int, dict[str, int]], Outcome]:
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Estimate the EIG of one Gaussian reading (prior variance 4, noise 1)."""
-        from uncertis.design import (
+        from uncertis.inverse import NoiseModel
+        from uncertis.measurement.design import (
             BayesianDesignProblem,
             nested_monte_carlo_information_gain,
         )
-        from uncertis.distributions import Normal
-        from uncertis.inverse import NoiseModel
-        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.stats.distributions import Normal
         from uncertis.uq import QuantityOfInterest
+        from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
         oracle = load_fixtures()["FX-12-EIG-SCALAR"]["outputs"]["EIG_nats"]
         prior = JointInput.independent(RandomInput("t", Normal(0.0, 2.0)))
@@ -600,8 +600,8 @@ def _m10_nested(reuse: bool) -> Callable[[int, dict[str, int]], Outcome]:
 
 def _m10_closed_form(seed: int, sizes: dict[str, int]) -> Outcome:
     """Evaluate the closed-form EIG and the EVPI, EVSI of FX-14-EVPI-EVSI."""
-    from uncertis.design import shared_offset_information_gain
-    from uncertis.risk import normal_value_of_information
+    from uncertis.engineering.risk import normal_value_of_information
+    from uncertis.measurement.design import shared_offset_information_gain
 
     fixtures = load_fixtures()
     eig = fixtures["FX-12-EIG-SCALAR"]["outputs"]["EIG_nats"]
@@ -896,7 +896,7 @@ def _m03_mass_second_order(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m03_mass_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run the Monte Carlo of the mass model against the exact u of the fixture."""
-    from uncertis.distributions import Normal, Uniform
+    from uncertis.stats.distributions import Normal, Uniform
     from uncertis.uq import monte_carlo_vector
 
     oracle = load_fixtures()["FX-03-JCGM101-MASS"]["outputs"]["u_exact_mg"]
@@ -993,7 +993,7 @@ def _m05_gauge(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m07_power(seed: int, sizes: dict[str, int]) -> Outcome:
     """Evaluate ANOVA power and TOST power against the stored values."""
-    from uncertis.design import anova_power, tost_power
+    from uncertis.measurement.design import anova_power, tost_power
 
     fixtures = load_fixtures()
     anova = fixtures["FX-08-ANOVA-POWER"]["outputs"]
@@ -1022,7 +1022,7 @@ def _m07_group_sequential(seed: int, sizes: dict[str, int]) -> Outcome:
     rule; full mode adds the Pocock constant and the five O'Brien-Fleming
     boundaries.
     """
-    from uncertis.design import (
+    from uncertis.measurement.design import (
         group_sequential_boundaries,
         sequential_crossing_probability,
     )
@@ -1246,7 +1246,10 @@ def _m11_shared_reference(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m12_jcgm106(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the conformance probabilities and global risks of JCGM 106."""
-    from uncertis.risk import conformance_probability, global_conformity_risks
+    from uncertis.engineering.risk import (
+        conformance_probability,
+        global_conformity_risks,
+    )
 
     out = load_fixtures()["FX-14-JCGM106"]["outputs"]
     risks = global_conformity_risks(
@@ -1472,7 +1475,7 @@ def _m19_kappa(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m20_ordinal_flip(seed: int, sizes: dict[str, int]) -> Outcome:
     """Show the mean order flipping under an admissible ordinal relabelling."""
-    from uncertis.foundations import meaningfulness
+    from uncertis.core import meaningfulness
     from uncertis.measurement import independence_count
 
     fixture = load_fixtures()["FX-02-ORDINAL-FLIP"]
@@ -1523,7 +1526,7 @@ def _m20_ordinal_flip(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m20_unit_covariance(seed: int, sizes: dict[str, int]) -> Outcome:
     """Convert a covariance between units and check the offset-unit rule."""
-    from uncertis.foundations import convert_covariance, convert_value
+    from uncertis.core import convert_covariance, convert_value
 
     fixture = load_fixtures()["FX-02-UNIT-COV"]
     out = fixture["outputs"]
@@ -1736,7 +1739,7 @@ def _m22_equivalence(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m23_calibration_value(seed: int, sizes: dict[str, int]) -> Outcome:
     """Rank ten repeats against two repeats plus one calibration by net value."""
-    from uncertis.risk import (
+    from uncertis.engineering.risk import (
         effective_noise_variance,
         normal_prior_value_of_information,
     )
@@ -1894,7 +1897,7 @@ _EDDY_TERMS = {
 
 def _m06_eddy(seed: int, sizes: dict[str, int]) -> Outcome:
     """Fit the NIST eddy-current 2^3 factorial: coefficients, effects, SDs."""
-    from uncertis.design import full_factorial, two_level_effects
+    from uncertis.measurement.design import full_factorial, two_level_effects
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     out = fixture["outputs"]
@@ -1917,7 +1920,7 @@ def _m06_eddy(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_eddy_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read the regression coefficient as the high-minus-low effect (a trap)."""
-    from uncertis.design import full_factorial, two_level_effects
+    from uncertis.measurement.design import full_factorial, two_level_effects
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     effects = fixture["outputs"]["effects_high_minus_low"]
@@ -1940,7 +1943,7 @@ def _m06_eddy_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_fraction(seed: int, sizes: dict[str, int]) -> Outcome:
     """Build the 2^(4-1) design with D = ABC and check relation and aliases."""
-    from uncertis.design import fractional_factorial, two_level_effects
+    from uncertis.measurement.design import fractional_factorial, two_level_effects
 
     out = load_fixtures()["FX-07-FRAC-2-4-1"]["outputs"]
     design = fractional_factorial(3, {"D": "ABC"})
@@ -1976,7 +1979,7 @@ def _m06_fraction(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_fraction_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read a main effect from a resolution III half fraction (a trap)."""
-    from uncertis.design import fractional_factorial, two_level_effects
+    from uncertis.measurement.design import fractional_factorial, two_level_effects
 
     design = fractional_factorial(2, {"C": "AB"})
     response = [2.0 * row[0] * row[1] for row in design.rows]
@@ -1993,7 +1996,7 @@ def _m06_fraction_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_plackett_burman(seed: int, sizes: dict[str, int]) -> Outcome:
     """Check the 12-run Plackett-Burman design: orthogonality and aliasing."""
-    from uncertis.design import plackett_burman_12
+    from uncertis.measurement.design import plackett_burman_12
 
     out = load_fixtures()["FX-07-PB12"]["outputs"]
     rows = plackett_burman_12()
@@ -2021,7 +2024,7 @@ def _m06_plackett_burman(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_plackett_burman_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Treat the main-effect columns as orthogonal to interactions (a trap)."""
-    from uncertis.design import plackett_burman_12
+    from uncertis.measurement.design import plackett_burman_12
 
     cols = _columns(plackett_burman_12())
     ab = [a * b for a, b in zip(cols[0], cols[1], strict=True)]
@@ -2040,7 +2043,10 @@ def _m06_definitive_screening(seed: int, sizes: dict[str, int]) -> Outcome:
     """Build the six-factor definitive screening design and check orthogonality."""
     import itertools
 
-    from uncertis.design import definitive_screening, paley_conference_matrix
+    from uncertis.measurement.design import (
+        definitive_screening,
+        paley_conference_matrix,
+    )
 
     out = load_fixtures()["FX-07-DSD-6"]["outputs"]
     c = paley_conference_matrix(6)
@@ -2095,7 +2101,7 @@ def _m06_definitive_screening_negative(seed: int, sizes: dict[str, int]) -> Outc
     """Treat the quadratic effects of the screening design as orthogonal."""
     import itertools
 
-    from uncertis.design import definitive_screening
+    from uncertis.measurement.design import definitive_screening
 
     rows = definitive_screening(6)
     quad = [[v * v for v in col] for col in _columns(rows)]
@@ -2123,7 +2129,7 @@ def _rotatability_gap(design: Sequence[Sequence[float]]) -> float:
 
 def _m06_response_surface(seed: int, sizes: dict[str, int]) -> Outcome:
     """Count the points of central composite and Box-Behnken designs (k = 3)."""
-    from uncertis.design import box_behnken, central_composite
+    from uncertis.measurement.design import box_behnken, central_composite
 
     out = load_fixtures()["FX-07-CCD-BBD"]["outputs"]
     ccd = central_composite(3, center_points=0)
@@ -2159,7 +2165,7 @@ def _m06_response_surface(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_response_surface_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Call the face-centred composite design rotatable (a trap)."""
-    from uncertis.design import central_composite
+    from uncertis.measurement.design import central_composite
 
     face = central_composite(3, alpha="face", center_points=2)
     return Outcome(
@@ -2174,7 +2180,7 @@ def _m06_response_surface_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_lenth(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute Lenth's pseudo standard error, margins and the active effects."""
-    from uncertis.design import lenth_test
+    from uncertis.measurement.design import lenth_test
 
     fixture = load_fixtures()["FX-07-LENTH"]
     out = fixture["outputs"]
@@ -2201,7 +2207,7 @@ def _m06_lenth(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_lenth_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run Lenth's test without effect sparsity: 8 of 15 contrasts active."""
-    from uncertis.design import lenth_test
+    from uncertis.measurement.design import lenth_test
 
     rng = random.Random(3)
     contrasts = [5.0 + rng.gauss(0, 0.3) for _ in range(8)] + [
@@ -2257,7 +2263,7 @@ def _pure_error(
 
 def _main_effects_rss(rows: Sequence[Sequence[float]], y: Sequence[float]) -> float:
     """Return the residual sum of squares of the main-effects model of a 2^3 design."""
-    from uncertis.design import two_level_effects
+    from uncertis.measurement.design import two_level_effects
 
     fit = two_level_effects(rows, y, "ABC", ["A", "B", "C"])
     return math.fsum(
@@ -2280,7 +2286,7 @@ def _m06_pure_error_replicated(seed: int, sizes: dict[str, int]) -> Outcome:
     dropped handbook coefficients on 4 degrees of freedom (derived here:
     orthogonal columns).
     """
-    from uncertis.design import full_factorial, two_level_effects
+    from uncertis.measurement.design import full_factorial, two_level_effects
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     stored = fixture["outputs"]["coefficients"]
@@ -2326,7 +2332,7 @@ def _m06_pure_error_replicated(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_pure_error_unreplicated_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read the residual of an unreplicated 2^3 main-effects model as pure error."""
-    from uncertis.design import full_factorial
+    from uncertis.measurement.design import full_factorial
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     base = fixture["inputs"]["y_ohm"]
@@ -2367,7 +2373,7 @@ def _m06_pure_error_ccd_centre(seed: int, sizes: dict[str, int]) -> Outcome:
     centre runs; the pure error comes from the centre runs alone, with
     ``sum e^2 - (sum e)^2 / 4`` on 3 degrees of freedom (derived here).
     """
-    from uncertis.design import central_composite
+    from uncertis.measurement.design import central_composite
 
     out = load_fixtures()["FX-07-CCD-BBD"]["outputs"]
     centre = len(_CCD_CENTRE_OFFSETS)
@@ -2429,7 +2435,7 @@ def _m06_pure_error_simulation(seed: int, sizes: dict[str, int]) -> Outcome:
     ``SSPE / sigma^2`` is below the 0.95 quantile of chi-square(3) with
     probability 0.95.
     """
-    from uncertis.design import central_composite
+    from uncertis.measurement.design import central_composite
 
     rows = central_composite(3, "rotatable", center_points=4)
     groups = [g for g in _replicate_groups(rows) if len(g) > 1]
@@ -2767,7 +2773,7 @@ def _m16_sp1065_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m16_imu_gyro(seed: int, sizes: dict[str, int]) -> Outcome:
     """Characterize a simulated gyro by Allan analysis, then test a held-out filter."""
-    from uncertis.foundations import RandomStream
+    from uncertis.core import RandomStream
 
     lab = _lab("imu_attitude_measurement_lab")
 
@@ -2910,7 +2916,7 @@ def _m16_thermal_independent_negative(seed: int, sizes: dict[str, int]) -> Outco
 
 def _thermal_study(seed: int, sizes: dict[str, int]) -> Any:
     """Return the replicate study of the thermal laboratory for one seed."""
-    from uncertis.foundations import RandomStream
+    from uncertis.core import RandomStream
 
     lab = _lab("thermal_correlation_measurement_lab")
 
@@ -3066,7 +3072,7 @@ def _m16_modal_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _modal_study(seed: int) -> tuple[Any, Any, Any, Any, Any]:
     """Acquire records, update both models and measure the held-out condition."""
-    from uncertis.foundations import RandomStream
+    from uncertis.core import RandomStream
 
     lab = _lab("structural_modal_measurement_lab")
 
@@ -3481,7 +3487,7 @@ CASES: tuple[Case, ...] = (
         "M20",
         "unit-covariance",
         "FX-02-UNIT-COV",
-        "foundations.convert_covariance",
+        "core.convert_covariance",
         False,
         _m20_unit_covariance,
     ),
@@ -3577,7 +3583,7 @@ CASES: tuple[Case, ...] = (
         "M06",
         "plackett-burman-12",
         "FX-07-PB12",
-        "design.plackett_burman_12",
+        "measurement.design.plackett_burman_12",
         False,
         _m06_plackett_burman,
     ),
@@ -3625,7 +3631,7 @@ CASES: tuple[Case, ...] = (
         "M06",
         "lenth-active-effects",
         "FX-07-LENTH",
-        "design.lenth_test",
+        "measurement.design.lenth_test",
         False,
         _m06_lenth,
     ),

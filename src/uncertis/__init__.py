@@ -1,7 +1,7 @@
 """Citation-first probability and statistics foundations.
 
 The root package exposes metadata only. Import from domain packages such as
-``uncertis.probability`` or ``uncertis.statistics`` so dependency ownership
+``uncertis.stats.probability`` or ``uncertis.stats.descriptive`` so dependency ownership
 remains visible.
 """
 

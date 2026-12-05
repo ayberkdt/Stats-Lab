@@ -142,14 +142,14 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.foundations import RandomStream
-from uncertis.linalg import Matrix, Vector, cholesky
+from uncertis.core import RandomStream
 from uncertis.measurement import (
     interpolate_with_covariance,
     pixel_covariance,
     pixel_mean_uncertainty,
 )
 from uncertis.numerics import admath
+from uncertis.numerics.linalg import Matrix, Vector, cholesky
 from uncertis.uq import propagate_gum, propagate_samples
 from uncertis.visualization import save_figure, theme
 

@@ -16,10 +16,10 @@ import random
 import unittest
 import warnings
 
-from uncertis.linalg import solve_spd
-from uncertis.modeling import gauss_hermite
 from uncertis.numerics import integrate
-from uncertis.surrogates import (
+from uncertis.numerics.linalg import solve_spd
+from uncertis.uq.modeling import gauss_hermite
+from uncertis.uq.surrogates import (
     BayesianQuadratureResult,
     GaussianMeasure,
     GaussianProcessConditioningWarning,

@@ -5,9 +5,9 @@
 
 ## Context
 
-`uq.gum_bayes_correlated` (ADR-0259) propagates a Gaussian joint posterior by
+`uq.bayesian.correlated` (ADR-0259) propagates a Gaussian joint posterior by
 a tensor Gauss-Hermite rule whose cost is `n^m`, so it stops at three inputs.
-`uq.sparse_grid_posteriors` (ADR-0279) reduces the cost for four or more
+`uq.sparse_grid.posteriors` (ADR-0279) reduces the cost for four or more
 inputs, but only for independent normal and uniform posteriors. A joint
 posterior of four to eight correlated inputs (a calibration with several
 coefficients, a shared reference) had no quadrature route, and the posteriors
@@ -21,9 +21,9 @@ gamma polynomials are classical and were not read.
 
 ## Decision
 
-1. **New module `uq.sparse_grid_extended` (layer 2)**, standard library only,
-   built on `uq.gum_bayes_correlated`, `uq.sparse_grid_posteriors` and
-   `uncertis.linalg` without changing them, and exported from `uncertis.uq`:
+1. **New module `uq.sparse_grid.correlated` (layer 2)**, standard library only,
+   built on `uq.bayesian.correlated`, `uq.sparse_grid.posteriors` and
+   `uncertis.numerics.linalg` without changing them, and exported from `uncertis.uq`:
    - `correlated_sparse_grid_rule` and `propagate_correlated_sparse_grid`: the
      rule of `d` standard normal inputs mapped by `x = m + A z` with
      `A A' = S`, `A` the lower Cholesky factor or the symmetric square root;
@@ -41,7 +41,7 @@ gamma polynomials are classical and were not read.
      gamma and t inputs, with nodes mapped to the inputs and merged
      [EQ-MEAS-GUM-093].
 2. **The result type is the existing one.** Both propagations return
-   `uq.sparse_grid_posteriors.SparseGridOutput` and the rules return
+   `uq.sparse_grid.posteriors.SparseGridOutput` and the rules return
    `SparseGridRule`, so a negative weighted variance is reported as it is with
    a NaN standard deviation, as before.
 3. **The t rule is an approximation, and says so.** `1 / sqrt(lambda)` is not

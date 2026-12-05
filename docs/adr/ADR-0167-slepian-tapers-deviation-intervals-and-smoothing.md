@@ -9,7 +9,7 @@ Work package 10 left three items open after ADR-0155: the Slepian (DPSS)
 tapers for the multitaper spectrum, intervals for the modified, Hadamard and
 total deviations, and (with the sine tapers only) no bandwidth statement.
 Work package 11 has a Kalman filter and its consistency tests
-(`measurement.consistency`) but no smoother and no way to fuse sensors that
+(`measurement.estimation.consistency`) but no smoother and no way to fuse sensors that
 report at their own irregular times with their own noise.
 
 The work-package text and the repository do not contain the degrees-of-freedom
@@ -18,11 +18,11 @@ Greenhall's algorithm, and the handbook was not read for this work.
 
 ## Decision
 
-1. **New module `measurement.spectral_ext` (layer 5)**, standard library
+1. **New module `measurement.signal.multitaper` (layer 5)**, standard library
    only:
    - `slepian_tapers`: the Percival-Walden symmetric tridiagonal matrix,
      its largest eigenvalues by Sturm bisection and its eigenvectors by
-     inverse iteration with deflation (no dense eigen solver; `linalg` has
+     inverse iteration with deflation (no dense eigen solver; `numerics.linalg` has
      only the Jacobi `symmetric_eigen`), the concentration eigenvalues from
      their definition through `slepian_concentration`, a fixed sign
      convention, and the residual of the iteration [EQ-MEAS-SIG-018];
@@ -36,7 +36,7 @@ Greenhall's algorithm, and the handbook was not read for this work.
      variance for a stated Gaussian covariance (white FM by default). The
      interval reuses `allan_confidence_interval`; `edf` can be supplied
      [EQ-MEAS-SIG-020].
-2. **New module `measurement.fusion_ext` (layer 5)**:
+2. **New module `measurement.estimation.multirate_fusion` (layer 5)**:
    - `rts_smoother` on the output of `linear_kalman_filter`, and
      `batch_gls_smoother`, the dense information-form solution that serves as
      its independent check [EQ-MEAS-FUS-011], [EQ-MEAS-FUS-012];

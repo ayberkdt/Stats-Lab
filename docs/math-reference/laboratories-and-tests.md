@@ -236,8 +236,8 @@ and `b2 = m4 / s^4 - 3 = (g2 + 3)(1 - 1/n)^2 - 3`, with
 - Domain: at least two observations with positive `m2`.
 - Meaning: the same moment ratios with the population (`n`) or the sample
   (`n - 1`) standard deviation; the two conventions differ by a factor that
-  tends to one as `n` grows. `statistics.skewness` and
-  `statistics.excess_kurtosis` return type 1.
+  tends to one as `n` grows. `stats.descriptive.skewness` and
+  `stats.descriptive.excess_kurtosis` return type 1.
 - Code: `examples.input_modeling_lab.describe`.
 - Source: [REF-JOANES-GILL-1998], [REF-R-E1071].
   - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998.
@@ -477,7 +477,7 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Domain: a chain wall - spring 1 - mass 1 - spring 2 - mass 2 - spring 3 - wall with equal masses; the two solutions coincide only when `theta_1 = theta_3`.
 - Meaning: for scalings 0.85 and 1.20 the two frequencies are equal to the rounding error (relative 1e-12), so frequencies alone give two solutions of equal posterior weight (0.500); a shape measured at both masses separates them (the log posterior at the mirror image is lower by more than 7e4 for a shape error of 6e-4 rad).
 - Code: `examples.structural_modal_measurement_lab.mirror_pair`, `examples.structural_modal_measurement_lab.mirror_study`.
-- Source: permutation symmetry of the stiffness and mass matrices, derived here; the posterior weights follow the Laplace evidence of [EQ-INV-MODAL-007]; the ambiguity with frequency-only data is the one noted in the module documentation of `inverse.modal_updating`.
+- Source: permutation symmetry of the stiffness and mass matrices, derived here; the posterior weights follow the Laplace evidence of [EQ-INV-MODAL-007]; the ambiguity with frequency-only data is the one noted in the module documentation of `inverse.identification.modal`.
 - Registry: [EQ-MEAS-LAB-110](../equation-registry.md#eq-meas-lab-110--mirror-symmetry-of-a-symmetric-chain)
 
 ## `examples/thermal_correlation_measurement_lab.py`
@@ -490,7 +490,7 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: for `C = (150, 300) J/K`, `G_bp = 2 W/K` and `G_ps = 1 W/K` the rates are -0.0020924 and -0.021241 1/s (time constants 477.9 s and 47.08 s) and the steady rise is 1.5 K/W at the box and 1.0 K/W at the panel. The energy `C x + G_ps int x_panel dt` equals `Q t` to 1.6e-15 relative, and the library backward Euler transient of [EQ-INV-THERM-003] differs by 0.2212, 0.1097 and 0.05460 K at steps of 4, 2 and 1 s, so the numerical error halves with the step. For `G_bp -> infinity` the nodes merge and the sensor reading tends to the single-node form of [EQ-MEAS-LAB-003].
 - Code: `examples.thermal_correlation_measurement_lab.modal_response`, `examples.thermal_correlation_measurement_lab.unit_response`, `examples.thermal_correlation_measurement_lab.predict`.
 - Source: solution of a linear second-order system and a linear first-order filter, derived here; consistent with [EQ-MEAS-SIG-004] and [EQ-MEAS-LAB-003]; the single-node limit and the energy identity are tested; the network idealization follows [REF-BERGMAN-2011].
-  - [REF-BERGMAN-2011](../references.md#ref-bergman-2011): Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P. DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation, the series thermal-resistance wall model and the turbulent recovery factor `Pr^(1/3)` in `uncertis.aerospace.nozzle_cooling`. Title, edition, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27, which names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited. The correlation originates with F. W. Dittus and L. M. K. Boelter (1930), reprinted as "Heat transfer in automobile radiators of the tubular type", *International Communications in Heat and Mass Transfer* 12(1), 3-22, 1985 (metadata checked against Crossref, 2026-11-27; DOI 10.1016/0735-1933(85)90003-x).
+  - [REF-BERGMAN-2011](../references.md#ref-bergman-2011): Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P. DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation, the series thermal-resistance wall model and the turbulent recovery factor `Pr^(1/3)` in `uncertis.engineering.aerospace.nozzle_cooling`. Title, edition, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27, which names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited. The correlation originates with F. W. Dittus and L. M. K. Boelter (1930), reprinted as "Heat transfer in automobile radiators of the tubular type", *International Communications in Heat and Mass Transfer* 12(1), 3-22, 1985 (metadata checked against Crossref, 2026-11-27; DOI 10.1016/0735-1933(85)90003-x).
 - Registry: [EQ-MEAS-LAB-101](../equation-registry.md#eq-meas-lab-101--two-node-network-step-response-read-by-a-first-order-sensor)
 
 ### EQ-MEAS-LAB-102 — First-order bias of a conductance fit that omits the sensor lag

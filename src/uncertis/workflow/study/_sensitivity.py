@@ -12,10 +12,10 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, cast
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.information import InformationUnit, ksg_mutual_information
-from uncertis.modeling import ProbabilisticModel
-from uncertis.sensitivity import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.stats.information import InformationUnit, ksg_mutual_information
+from uncertis.uq.modeling import ProbabilisticModel
+from uncertis.uq.sensitivity import (
     ModelSobolResult,
     MorrisResult,
     MultiQuantitySobolResult,
@@ -25,9 +25,8 @@ from uncertis.sensitivity import (
     sobol_analysis,
     sobol_analysis_all,
 )
-
-from ._base import _stage, _StudyBase
-from ._records import InformationSensitivity
+from uncertis.workflow.study._base import _stage, _StudyBase
+from uncertis.workflow.study._records import InformationSensitivity
 
 
 class _SensitivityStages(_StudyBase):
@@ -86,13 +85,13 @@ class _SensitivityStages(_StudyBase):
         """Estimate Sobol indices of one QoI, with intervals, from a shared design.
 
         One pick-freeze design gives the indices of every QoI
-        (:func:`~uncertis.sensitivity.sobol_analysis_all`): each model call
+        (:func:`~uncertis.uq.sensitivity.sobol_analysis_all`): each model call
         returns all QoIs, so the first call costs ``size (d + 2)`` runs and a
         later call for another QoI with the same ``size``, ``design``,
         ``bootstrap``, and input law reuses that design at no cost (its
         record carries the stream seed of the stage that ran the design). The
         indices of the requested QoI equal those of
-        :func:`~uncertis.sensitivity.sobol_analysis` on this stage's stream.
+        :func:`~uncertis.uq.sensitivity.sobol_analysis` on this stage's stream.
         A QoI with zero variance is skipped for the others and raises only
         when requested; the repeat that skips it is replayed from the runs of
         the design, so it costs no extra simulator run.
@@ -394,7 +393,7 @@ def _shared_design(
     """Return the Sobol indices of every QoI from one pick-freeze design.
 
     All QoIs are estimated by one
-    :func:`~uncertis.sensitivity.sobol_analysis_all` call on a replay view of
+    :func:`~uncertis.uq.sensitivity.sobol_analysis_all` call on a replay view of
     ``model``: each new input point is run once on ``model`` (its counter,
     cache, budget, and failure policy apply) and its outputs are kept. If the
     joint call fails (typically a constant QoI, whose indices are undefined),

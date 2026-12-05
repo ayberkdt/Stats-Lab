@@ -23,8 +23,8 @@ import unittest
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from uncertis.distributions import Normal, StudentT, Triangular, Uniform
 from uncertis.numerics import admath
+from uncertis.stats.distributions import Normal, StudentT, Triangular, Uniform
 from uncertis.uq import (
     ArcsineLaw,
     CurvilinearTrapezoid,

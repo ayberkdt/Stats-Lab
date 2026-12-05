@@ -17,9 +17,9 @@ import random
 import unittest
 from collections.abc import Callable
 
-from uncertis.inverse import benchmark_catalog as catalog
 from uncertis.inverse import spectral_diagnostics
-from uncertis.inverse.benchmark_catalog import (
+from uncertis.inverse.benchmarks import count_functional as catalog
+from uncertis.inverse.benchmarks.count_functional import (
     CATALOG_BENCHMARK_CASES,
     COVERAGE_SEEDS_FULL,
     COVERAGE_SEEDS_QUICK,
@@ -36,9 +36,9 @@ from uncertis.inverse.benchmark_catalog import (
     poisson_scalar_reference,
     zero_count_upper_limit,
 )
-from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
-from uncertis.inverse.observation_laws import PoissonLaw, maximum_likelihood_linear
-from uncertis.linalg import (
+from uncertis.inverse.forward.laws import PoissonLaw, maximum_likelihood_linear
+from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
+from uncertis.numerics.linalg import (
     adjoint_test,
     inverse_spd,
     materialize,

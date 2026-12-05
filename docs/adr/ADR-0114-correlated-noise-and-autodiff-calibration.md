@@ -60,7 +60,7 @@ float-only quantile functions (ADR-0090, Decision 4).
    for the same situation, so a chain is not aborted by one proposal.
 3. **Cholesky likelihood and whitening.** The correlated term is
    `-0.5 (n log 2 pi + log det Sigma + r' Sigma^-1 r)` through
-   `linalg.cholesky` and `solve_lower` ([EQ-CAL-CORR-002]); for a known `M`
+   `numerics.linalg.cholesky` and `solve_lower` ([EQ-CAL-CORR-002]); for a known `M`
    without nugget the factor of `M` is computed once and the evaluation
    costs one triangular solve. `fit_least_squares`, `identifiability`, and
    the new `whitened_residuals` use `e = L^-1 r` ([EQ-CAL-CORR-003]), so
@@ -111,7 +111,7 @@ float-only quantile functions (ADR-0090, Decision 4).
    `log_posterior_and_gradient` expose the gradients.
 8. **`DiscrepancyCalibration` keeps central differences.** Its likelihood
    assembles the Gaussian-process covariance and the log-linear noise with
-   float-only `linalg` and `math` code; a traceable twin would duplicate
+   float-only `numerics.linalg` and `math` code; a traceable twin would duplicate
    that assembly and the hyperparameter priors. It is recorded as follow-up
    work rather than added here.
 

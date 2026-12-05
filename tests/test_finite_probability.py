@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.probability import FiniteProbabilityMeasure, FiniteSampleSpace
+from uncertis.stats.probability import FiniteProbabilityMeasure, FiniteSampleSpace
 
 
 class FiniteSampleSpaceTests(unittest.TestCase):

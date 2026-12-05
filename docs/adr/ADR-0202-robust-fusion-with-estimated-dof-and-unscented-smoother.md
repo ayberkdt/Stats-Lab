@@ -7,16 +7,16 @@
 
 Work package 11 of the measurement roadmap lists two open items for fusion:
 robust fusion of correlated readings whose Student-t error has estimated
-degrees of freedom (the existing `measurement.inference_ext.robust_fusion`
+degrees of freedom (the existing `measurement.inference.profile_likelihood_sbc.robust_fusion`
 takes independent errors and a fixed `nu`), and a smoother for nonlinear
-state-space models (the existing `measurement.fusion_ext.rts_smoother` is
-linear). The package `filtering` has an unscented Kalman filter and a
+state-space models (the existing `measurement.estimation.multirate_fusion.rts_smoother` is
+linear). The package `inverse.filtering` has an unscented Kalman filter and a
 smoother for its output, but it sits in layer 6 and `measurement` (layer 5)
 may not import it.
 
 ## Decision
 
-1. **New module `measurement.unscented_smoother` (layer 5)**, standard
+1. **New module `measurement.estimation.unscented_smoother` (layer 5)**, standard
    library only: `unscented_rts_smoother` runs the additive-noise unscented
    Kalman filter (Algorithm 3.15 of the course booklet of Särkkä, 2012) and
    the unscented Rauch-Tung-Striebel smoother as printed in Algorithm 4.3
@@ -26,7 +26,7 @@ may not import it.
    predicted and smoothed moments, the gains and the log-likelihood
    [EQ-MEAS-FUS-030]. Maps take the state only; a missing observation is a
    prediction-only step; an indefinite covariance is refused, not repaired.
-2. **New module `measurement.fusion_student_t` (layer 5)**:
+2. **New module `measurement.estimation.fusion_student_t` (layer 5)**:
    `student_t_fusion` fuses independent blocks of correlated readings
    `z_j = A_j x + e_j` with `e_j ~ t_nu(0, s R_j)` and known `R_j`, by
    conditional expectation-maximization on the scale mixture: weights
@@ -52,7 +52,7 @@ may not import it.
 ## Consequences
 
 - The smoother duplicates, for layer reasons, the sigma-point code of
-  `filtering.extended`; the two agree to rounding (below).
+  `inverse.filtering.extended`; the two agree to rounding (below).
 - The location covariance ignores the estimation of `nu` and `s` (they are
   orthogonal to the location for a symmetric density) and is asymptotic in
   the number of blocks; with a handful of blocks `nu` is weakly determined.
@@ -69,10 +69,10 @@ the test names start with `wp11f`):
 - Weights of Equations (3.99) and (3.101) recomputed at relative 1e-12.
 - Scalar random walk, one observation 2: filtered 4/3 and 2/3, gain 1/2,
   smoothed 2/3 and 2/3, log-likelihood from the closed form, at 1e-12.
-- Linear 2-state model, 25 steps: equal to `measurement.fusion_ext.rts_smoother`
+- Linear 2-state model, 25 steps: equal to `measurement.estimation.multirate_fusion.rts_smoother`
   within 1.2e-15 (means) and 5.0e-16 (covariances), tested at 1e-10.
 - Pendulum with a sine observation, 30 steps: equal to
-  `filtering.unscented_kalman_filter` plus `filtering.rts_smoother` within
+  `inverse.filtering.unscented_kalman_filter` plus `inverse.filtering.rts_smoother` within
   0.0 (means), 2.8e-17 (covariances) and 3.6e-15 (log-likelihood).
 - 60 seeded runs of 40 steps (4800 components): pooled RMSE filter 0.14756,
   smoother 0.05597 (less than half); 95 per cent coverage 0.9402 (filter),

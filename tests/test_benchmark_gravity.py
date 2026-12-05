@@ -19,7 +19,7 @@ import os
 import unittest
 
 from uncertis.inverse import linear_gaussian_posterior
-from uncertis.inverse.benchmark_gravity import (
+from uncertis.inverse.benchmarks.gravity import (
     GRAVITY_BENCHMARK_CATALOG,
     centroid_depth,
     depth_weighted_tikhonov,
@@ -33,8 +33,8 @@ from uncertis.inverse.benchmark_gravity import (
     sensitivity_depth_exponent,
     single_layer_fit,
 )
-from uncertis.inverse.regularization import tikhonov
-from uncertis.linalg import ScaledIdentityCovariance, matvec
+from uncertis.inverse.linear.regularization import tikhonov
+from uncertis.numerics.linalg import ScaledIdentityCovariance, matvec
 
 _NODES = (
     (-0.9061798459386640, 0.2369268850561891),

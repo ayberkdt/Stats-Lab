@@ -5,14 +5,14 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.inverse.linear_gaussian import (
+from uncertis.inverse.gaussian.linear import (
     GaussianLinearPosterior,
     linear_gaussian_posterior,
     low_rank_posterior,
     prior_whitened_information,
 )
-from uncertis.inverse.regularization import tikhonov
-from uncertis.linalg import (
+from uncertis.inverse.linear.regularization import tikhonov
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DenseOperator,
     DiagonalCovariance,

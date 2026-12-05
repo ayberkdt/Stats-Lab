@@ -15,7 +15,7 @@ Verify the definitions and the conditional or global conventions in each source;
 
 For the decision-theoretic part, read Howard (R143) on information value, Ades, Lu and Claxton (R145) on EVSI, and Strong, Oakley and Brennan (R177) on regression-based estimation of partial EVPI.
 
-Reuse `risk`, `propagation`, reliability and the existing value-of-information methods after audit. This is a decision aid, not certification. Risk targets and costs are supplied by an authorized user.
+Reuse `engineering.risk`, `uq.propagation`, reliability and the existing value-of-information methods after audit. This is a decision aid, not certification. Risk targets and costs are supplied by an authorized user.
 
 ## A. Conformity semantics
 
@@ -155,8 +155,8 @@ This is the decision-theoretic form of the precision floor of 08 (FX-08-SHARED-F
 
 Build on these names, read at `d651331`:
 
-- `propagation.compliance_probability`, `propagation.quantify_margin`, `propagation.contingency_for_confidence`, `propagation.normal_tolerance_interval`;
-- `risk.DecisionProblem` with `expected_value_of_perfect_information` and `preposterior` (`risk/decision.py`).
+- `uq.propagation.compliance_probability`, `uq.propagation.quantify_margin`, `uq.propagation.contingency_for_confidence`, `uq.propagation.normal_tolerance_interval`;
+- `engineering.risk.DecisionProblem` with `expected_value_of_perfect_information` and `preposterior` (`engineering/risk/decision/analysis.py`).
 
 The existing decision problem is discrete; continuous-state EVSI is new work. Extend these names rather than adding parallel conformity probabilities.
 

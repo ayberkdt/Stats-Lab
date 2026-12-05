@@ -18,9 +18,9 @@ search, and the measurement layer has the profile-likelihood classification.
 
 ## Decision
 
-1. **New module `design.measurement_research` (layer 5)**, standard library
-   only, reusing `design.measurement_design`, `design.measurement_design_ext`
-   (Schur complement) and `linalg`:
+1. **New module `measurement.design.metrology.joint_calibration` (layer 5)**, standard library
+   only, reusing `measurement.design.metrology.gain`, `measurement.design.metrology.budgeted_sequential`
+   (Schur complement) and `numerics.linalg`:
    - R-A: `SharedNuisanceModel` (offset or gain, with loadings),
      `design_information`, `repeats_for_information_fraction`
      [EQ-MEAS-DES-018]; `compare_marginal_purchase` and `optimal_budget_split`
@@ -39,9 +39,9 @@ search, and the measurement layer has the profile-likelihood classification.
    stacked joint covariance, an exhaustive search, a fine scan of the budget
    line, finite differences, a quadrature, a seeded simulation and an
    independent determinant formula.
-3. **The risk module is not imported.** `risk` is in a higher layer, so the
+3. **The risk module is not imported.** `engineering.risk` is in a higher layer, so the
    normal EVSI closed form is written again in the design layer and the test
-   compares it with `risk.normal_value_of_information`.
+   compares it with `engineering.risk.normal_value_of_information`.
 4. **No novelty claim.** Nothing here is asserted to be new. A combination of
    known linear-Gaussian results is software, not an algorithm.
 
@@ -71,7 +71,7 @@ names:
   readings, and with a gain loading checked against the stacked covariance.
 - FX-14-CAL-VS-REPEATS: effective variances 0.6 and 0.545455, EVSI 0.187831 and
   0.192972, net values 0.167831 and 0.178972 within half a unit of the stored
-  digit; the same values from `risk.normal_value_of_information`, a Simpson
+  digit; the same values from `engineering.risk.normal_value_of_information`, a Simpson
   quadrature and a seeded simulation of the joint model within four standard
   errors; the net-value grid search picks a design with calibration (9 repeats
   and 1 calibration, net 0.212099).

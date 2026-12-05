@@ -18,8 +18,8 @@ families are named as prior shapes only.
 
 ## Decision
 
-1. **A new module `uq.gum_bayes_scale_priors` (layer 2)**, standard library
-   only, that imports `uq.gum_bayes` without changing it:
+1. **A new module `uq.bayesian.scale_priors` (layer 2)**, standard library
+   only, that imports `uq.bayesian.type_a` without changing it:
    - `ScalePrior` with the factories `half_normal_prior`, `half_cauchy_prior`,
      `uniform_prior` and `log_uniform_prior`, each optionally truncated to a
      support `(lower, upper)` [EQ-MEAS-GUM-060];
@@ -35,7 +35,7 @@ families are named as prior shapes only.
      [EQ-MEAS-GUM-062];
    - `ScaleMixturePosterior.sample`: a tabulated inverse of `log sigma`
      followed by a normal draw [EQ-MEAS-GUM-065].
-2. **A new module `uq.gum_bayes_nonlinear` (layer 2)**:
+2. **A new module `uq.bayesian.nonlinear` (layer 2)**:
    - `propagate_quadrature`: one or two independent input posteriors; moments
      by Gauss-Legendre panels in `w` with `x = xbar + s sinh(w)`
      [EQ-MEAS-GUM-063]; the distribution function of the output from cells of

@@ -64,7 +64,8 @@ import math
 import time
 from pathlib import Path
 
-from uncertis.design import (
+from uncertis.inverse import NoiseModel
+from uncertis.measurement.design import (
     ApproximateDesign,
     BayesianDesignProblem,
     d_efficiency,
@@ -72,10 +73,9 @@ from uncertis.design import (
     greedy_design,
     polynomial_basis,
 )
-from uncertis.distributions import LogNormal, Normal
-from uncertis.inverse import NoiseModel
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.visualization import save_figure
 from uncertis.visualization.design_plots import (
     plot_greedy_design,

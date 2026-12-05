@@ -18,7 +18,6 @@ import math
 import random
 import unittest
 
-from uncertis.linalg import LowRankPlusDiagonalCovariance
 from uncertis.measurement import (
     chi_square_quantile,
     eliminate_nuisance,
@@ -34,6 +33,7 @@ from uncertis.measurement import (
     random_walk_steady_state,
     screen_inconsistent,
 )
+from uncertis.numerics.linalg import LowRankPlusDiagonalCovariance
 from uncertis.uq import (
     MeasurementSource,
     SourceGraph,

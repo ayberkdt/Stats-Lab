@@ -149,7 +149,7 @@ it is stated as classical and was not read.
    saltation matrix for the exact flow, quoted in [EQ-NUM-ODE-010] as classical
    and not read) and a time-dependent right-hand side that calls `math` on its
    time argument after the reset.
-9. **Stability.** `numerics.ode_event_reset` is registered as experimental in
+9. **Stability.** `numerics.ode.event_reset` is registered as experimental in
    `MODULE_STABILITY`.
 
 ## Consequences
@@ -276,7 +276,7 @@ Commands run at the repository root (base 88d0ac61) with
   oracle registry needed no entry (the new test reads no stored data file).
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   the new test and the edited Python files; `python -m mypy --strict
-  src/uncertis/numerics/ode_event_reset.py
-  src/uncertis/numerics/ode_event_adjoint.py
+  src/uncertis/numerics/ode/event_reset.py
+  src/uncertis/numerics/ode/event_adjoint.py
   src/uncertis/numerics/gradient_provider.py`: no issues found in 3 source
   files.

@@ -112,22 +112,22 @@ experiment contrasts raw-indicator and conditional Monte Carlo estimators.
 - Confidence intervals are large-sample normal approximations.
 - Automatic control fitting uses the same sample and reports a plug-in error.
 - Stratification is presently one-dimensional with equal-width strata.
-- Importance sampling in `uncertis.monte_carlo` is ordinary rather than
+- Importance sampling in `uncertis.uq.monte_carlo` is ordinary rather than
   self-normalized, and its scalar estimators have no adaptive or multiple
   importance sampling. The adaptive and mixture proposals live in
-  `uncertis.reliability` (`cross_entropy_importance_sampling`,
+  `uncertis.engineering.reliability` (`cross_entropy_importance_sampling`,
   `improved_cross_entropy`, `sequential_importance_sampling`,
   `mixture_importance_sampling`).
 - These scalar estimators draw plain pseudo-random points. Latin hypercube
-  and randomized quasi-Monte Carlo designs live in `uncertis.sampling` and
-  are used through `propagation.propagate` (with `replicates=` for honest
+  and randomized quasi-Monte Carlo designs live in `uncertis.uq.sampling` and
+  are used through `uq.propagation.propagate` (with `replicates=` for honest
   error bars); rare-event importance sampling (design-point, mixture,
-  cross-entropy) and subset simulation live in `uncertis.reliability`.
+  cross-entropy) and subset simulation live in `uncertis.engineering.reliability`.
   Multilevel Monte Carlo and Stein control variates and control functionals
   are covered in the sections below.
 
 Reliability and rare-event analysis are built on these auditable probability,
-cost, and importance-weight foundations in `uncertis.reliability`; see the
+cost, and importance-weight foundations in `uncertis.engineering.reliability`; see the
 [reliability guide](reliability-analysis.md) and the
 [advanced reliability guide](advanced-reliability.md).
 
@@ -222,7 +222,7 @@ seed=1)` (the sampler is `GeometricBrownianMotion` in
   random; Giles' flooring of `m_l` and `V_l` (at half the value extrapolated
   from level `l - 1`) is applied to keep it stable.
 - Cost is the user's model `c(l)`, not wall-clock time.
-- `uncertis.monte_carlo` does not implement multi-index MC, randomized
+- `uncertis.uq.monte_carlo` does not implement multi-index MC, randomized
   (unbiased) MLMC, or MLQMC. The generic randomized-truncation estimators of
   `uncertis.methodlab` (`single_term_estimator`, `coupled_sum_estimator`)
   build unbiased estimators from a sequence of coupled approximations; the
@@ -238,7 +238,7 @@ the score `u = grad log pi` manufactures such controls. The Langevin-Stein
 operator `(A phi) = Laplacian phi + grad phi . u` turns any smooth trial
 function `phi` into a function with `E_pi[A phi] = 0`, provided `phi pi`
 vanishes at infinity [EQ-MC-STEIN-001]. Samples may come from independent
-draws or from a Markov chain; `monte_carlo.stein` evaluates the integrand
+draws or from a Markov chain; `uq.monte_carlo.stein` evaluates the integrand
 and the score once per point and reports the two counts separately.
 
 ### Zero-variance control variates
@@ -417,7 +417,7 @@ Three models with standard deviations `(1, 1.2, 0.8)`, correlations
 budget 100:
 
 ```python
-from uncertis.monte_carlo import (
+from uncertis.uq.monte_carlo import (
     compare_multifidelity_estimators,
     mfmc_allocation,
     mlblue_allocation,
@@ -490,7 +490,7 @@ Sources: [REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016],
   concentration, not the number of useful samples.
 
 ```python
-from uncertis.monte_carlo import (
+from uncertis.uq.monte_carlo import (
     estimate_antithetic_uniform,
     estimate_mean,
     estimate_probability,

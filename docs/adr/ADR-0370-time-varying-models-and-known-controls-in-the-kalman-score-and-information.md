@@ -5,36 +5,36 @@
 
 ## Context
 
-`filtering.StateSpaceObservationModel` (ADR-0250, ADR-0278, ADR-0356) gives
+`inverse.filtering.StateSpaceObservationModel` (ADR-0250, ADR-0278, ADR-0356) gives
 the log-likelihood through the filter innovations, its exact gradient and the
 exact expected Fisher information of parameters in the transition, both
 covariances, the observation matrix and the prior ([EQ-MEAS-DES-090],
 [EQ-MEAS-DES-091], [EQ-MEAS-DES-092]). ADR-0356 listed two things it did not
 cover: matrices that differ by time step, and a control input in the score.
-`filtering.kalman_filter` already takes `controls=` and
-`filtering.LinearGaussianStateSpace` already has a `control_matrix`, but the
+`inverse.filtering.kalman_filter` already takes `controls=` and
+`inverse.filtering.LinearGaussianStateSpace` already has a `control_matrix`, but the
 parameter models could neither carry a control matrix that depends on `theta`
-nor pass controls to `log_likelihood`, `score` or `information`, and the model
+nor pass controls to `log_likelihood`, `score` or `stats.information`, and the model
 objects were the same at every step.
 
 Audit of what exists, read in this change:
 
-- `filtering/state_space_observation_information.py`: the model, with
-  `log_likelihood`, `score`, `information`, `derivatives`, `at` and `simulate`;
+- `inverse/filtering/state_space_observation_information.py`: the model, with
+  `log_likelihood`, `score`, `stats.information`, `derivatives`, `at` and `simulate`;
   the six objects are constants or functions of `theta`, each with optional
   exact derivatives (central differences otherwise). This is the module that
   was extended; no second implementation was written.
-- `filtering/state_space_information.py` (`StateSpaceParameterModel`) is the
+- `inverse/filtering/state_space_information.py` (`StateSpaceParameterModel`) is the
   special case with constant `H`, `m_0` and `P_0`. It is not changed: the
   observation model reproduces it (EQ-MEAS-DES-091) and now generalises it.
-- `filtering/state_space_dual_derivatives.py` builds exact derivative callables
+- `inverse/filtering/state_space_dual_derivatives.py` builds exact derivative callables
   from dual numbers; they are used as they are for a step-dependent object
   (one callable per step) and need no change.
-- `filtering/kalman.py`: `kalman_filter(model, observations, controls=...)`,
+- `inverse/filtering/kalman.py`: `kalman_filter(model, observations, controls=...)`,
   `kalman_predict(model, state, control)` and `kalman_update`; the stepwise
   filter below is built from the last two, so the arithmetic of a step is
   that of `kalman_filter`.
-- `filtering/state_space.py`: `LinearGaussianStateSpace` (controls through
+- `inverse/filtering/state_space.py`: `LinearGaussianStateSpace` (controls through
   `control_effect`), `simulate(..., controls=...)` and `_control_plan`, which
   refuses a control sequence of the wrong length.
 
@@ -45,7 +45,7 @@ work package came from is a proposal and is not cited as a source.
 
 ## Decision
 
-1. **`PerStep`**, a small frozen dataclass exported from `uncertis.filtering`,
+1. **`PerStep`**, a small frozen dataclass exported from `uncertis.inverse.filtering`,
    makes one object depend on the step. It holds either `items`, one entry per
    step (a constant matrix or a function of `theta`), or `function`, a
    function of `(theta, k)` with `k = 1, ..., T`. It may replace `transition`,
@@ -65,7 +65,7 @@ work package came from is a proposal and is not cited as a source.
 3. **Controls.** New constructor arguments `control_matrix` (constant,
    function of `theta`, or `PerStep`) and `control_matrix_derivatives`,
    appended after `step` so that every positional call keeps its meaning. New
-   keyword-only argument `controls` of `log_likelihood`, `score`, `information`
+   keyword-only argument `controls` of `log_likelihood`, `score`, `stats.information`
    and `simulate`, in the form of `kalman_filter(..., controls=...)` (one
    vector or `None` per step). `ModelDerivatives` gets a seventh field
    `control_matrix`, default `()`. `at(theta, step=None)` and
@@ -95,7 +95,7 @@ work package came from is a proposal and is not cited as a source.
    `derivatives` and `simulate` are those of the base bit for bit
    (compared with a frozen copy of the base module, below). The counts of
    model-function calls are also those of the base (10 per object for `score`
-   and for `information`, 1 for `log_likelihood`, with central differences,
+   and for `stats.information`, 1 for `log_likelihood`, with central differences,
    `tests/test_kalman_score.py::test_call_counts_equal_the_base`); this
    keeps the base's habit of evaluating the model a second time in `score` and
    `information`, which a later change may remove together with its test.
@@ -104,7 +104,7 @@ work package came from is a proposal and is not cited as a source.
    same record of results as `kalman_filter`. A `PerStep` of equal entries
    gives exactly the plain results (tested bit for bit).
 7. **Refusals.** A `PerStep` sequence whose length is not the number of
-   readings (`steps` for `information` and `simulate`) is refused with the
+   readings (`steps` for `stats.information` and `simulate`) is refused with the
    object name and both counts (`transition has 4 entries for 3 steps`), as
    is an exact-derivative sequence. A step-dependent matrix of the wrong shape
    is refused with the step (`transition must have shape 2 by 2 (step 3)`), a
@@ -127,7 +127,7 @@ work package came from is a proposal and is not cited as a source.
    step (`H_k` must have the row count of `H_1`); readings with only some
    components missing; random or unknown controls (the control is known and
    fixed, so it adds no variance). `simulate` of a step-dependent model uses the same
-   child streams and the order of draws of `filtering.simulate`, and equals it
+   child streams and the order of draws of `inverse.filtering.simulate`, and equals it
    for equal entries (tested), but is not otherwise validated beyond the score
    moments.
 9. **Frozen copy of the base module.** `tests/frozen_state_space_observation_base.py`
@@ -140,7 +140,7 @@ work package came from is a proposal and is not cited as a source.
    private helpers of `state_space_information`, so renaming one of them
    breaks the fixture as well. It may be deleted at the first intended change
    of this module's results, or when the grid is replaced by stored
-   `float.hex` literals of `score` and `information` (portable, since they use
+   `float.hex` literals of `score` and `stats.information` (portable, since they use
    only correctly rounded arithmetic and `math.fsum`; not verified here for
    every helper) with a few-ulp tolerance on the log-likelihood.
 
@@ -170,7 +170,7 @@ work package came from is a proposal and is not cited as a source.
   step-dependent function is called twice per step per call, and with central
   differences `2 (1 + 2p)` times per step (`p` parameters); `log_likelihood`
   once. Measured on a scalar model with one parameter, five steps: 30 calls of
-  `F_k` for `score`, 30 for `information`, 5 for `log_likelihood`. The
+  `F_k` for `score`, 30 for `stats.information`, 5 for `log_likelihood`. The
   step-dependent path has no base to match, so the repeat could be removed
   later.
 
@@ -202,7 +202,7 @@ Commands run at the repository root (base `fc630761`) with
   (the module of `fc630761` with absolute imports): 60 cases (scalar model with
   six parameters, central and exact; two-state model; a model with constant
   `F`, `Q`, `H` and `P_0`; three parameter points;
-  five reading patterns) agree in `score`, `information`, `log_likelihood` by
+  five reading patterns) agree in `score`, `stats.information`, `log_likelihood` by
   `float.hex`, as do `at`, `derivatives` and `simulate` for the same points, and
   five refusals have the same text. Timing of `score` plus `information` on the
   two-state model, on one machine (best of several runs, interleaved):

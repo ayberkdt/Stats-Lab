@@ -5,15 +5,15 @@
 
 ## Context
 
-`risk.conformity_polyhedron` gives the global and specific risks of a
+`engineering.risk.regions.polyhedron` gives the global and specific risks of a
 polyhedral tolerance and acceptance region in any number of components, and
 `Polyhedron.scaled` shrinks a region about a point. What was missing is the
 step that a user needs: the shrinking at which the global consumer's risk
 equals a target, with the producer's risk that this costs, and a guard band
 for a target on the specific consumer's risk at the worst accepted reading.
-For ellipsoids (`risk.conformity_ellipsoid_global.ellipsoid_guard_band`) and
+For ellipsoids (`engineering.risk.regions.ellipsoid_global.ellipsoid_guard_band`) and
 for polygons and ellipses in the plane
-(`risk.conformity_regions.guard_banded_region`, a target on the specific
+(`engineering.risk.regions.bivariate.guard_banded_region`, a target on the specific
 risk) such a search exists; for a polyhedron the ledger listed it as not
 started and ADR-0292 stated that the root search was not provided.
 
@@ -24,10 +24,10 @@ read; the tests check its consequence, not the theorem.
 
 ## Decision
 
-1. **New module `risk.conformity_polyhedron_guard` (layer 6)**, standard
-   library only, using `risk.conformity_polyhedron` for the lattice
-   probabilities and `optimization.brent_root` for the root. It changes no
-   existing module; the public names are exported from `uncertis.risk`:
+1. **New module `engineering.risk.regions.polyhedron_guard` (layer 6)**, standard
+   library only, using `engineering.risk.regions.polyhedron` for the lattice
+   probabilities and `numerics.optimize.brent_root` for the root. It changes no
+   existing module; the public names are exported from `uncertis.engineering.risk`:
    - `inset_polyhedron`: every face moved inward by a common distance, the
      erosion of the base polyhedron by a ball for a distance that is not
      negative (a negative distance widens it); the other shrinking, by a
@@ -72,7 +72,7 @@ read; the tests check its consequence, not the theorem.
    vertices, which are enumerated from every `k`-subset of faces. An unbounded
    region is refused because the minimum may lie at infinity. A base region
    that already meets the target is returned unchanged and never widened.
-   Unlike `risk.guard_banded_region`, no numerical search over the boundary is
+   Unlike `engineering.risk.guard_banded_region`, no numerical search over the boundary is
    involved; the vertex risks are lattice probabilities, exact for `k = 1`.
 
 ## Consequences
@@ -120,7 +120,7 @@ this change:
   errors 2.6e-7 and 5.1e-7; the target 0.012 gives the factor 1.0486.
 - A quadrilateral in the plane, target 0.03: factor 0.86487, consumer's risk
   0.0300000, producer's risk 0.17327, reported error 2.4e-4, parameter error
-  1.4e-3, against 0.86454 by the same search on `risk.region_global_risks`
+  1.4e-3, against 0.86454 by the same search on `engineering.risk.region_global_risks`
   (difference 3.3e-4, 0.23 of the parameter error). The consumer's risk rises
   and the producer's falls over the factors 0.5, 0.8, 1.1 (0.00223, 0.0205,
   0.0892 and 0.414, 0.213, 0.0662) and the distances 0.5, 0.0, -0.4 (0.00474,
@@ -128,10 +128,10 @@ this change:
   consumer's risk 0.03044 (standard error 0.00109), producer's risk 0.17452
   (0.00240) against 0.17327.
 - Boxes: in two components the factor 0.9359003 equals the root of the same
-  risk by the same Brent search on `risk.normal_box_probability` on the vector
+  risk by the same Brent search on `engineering.risk.normal_box_probability` on the vector
   `(y, q)` (difference -5.5e-10); in three components the consumer's risk from
   those probabilities at the root is 0.01 + 6.4e-9 (factor 0.89159). The
-  assembly of `risk.lot_global_risks` uses the order `(q, y)` and so a
+  assembly of `engineering.risk.lot_global_risks` uses the order `(q, y)` and so a
   different lattice: its consumer's risk at the same root is 8.0e-5 away, which
   is the rule error and is the reason for comparing roots with the
   `(y, q)` assembly.
@@ -139,7 +139,7 @@ this change:
   and target 0.05 the factor and the distance equal a Brent search on the
   closed-form endpoint risk within 1e-9; for the quadrilateral and target 0.05
   the factor is 0.4930657 with boundary risk 0.0500000 against 0.4930636 for
-  `risk.guard_banded_region` (difference 2.1e-6) and the worst vertex
+  `engineering.risk.guard_banded_region` (difference 2.1e-6) and the worst vertex
   (-0.239599, -0.239599) against its boundary point (-0.239595, -0.239595);
   16 seeded points on the edges give at most 0.0447 against 0.0500; for a
   tetrahedron in three components five seeded interior points stay below the

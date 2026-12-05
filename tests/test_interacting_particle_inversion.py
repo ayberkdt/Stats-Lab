@@ -24,9 +24,7 @@ import random
 import unittest
 import warnings
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.foundations import RandomStream
-from uncertis.inference import ConvergenceWarning
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     CalibrationProblem,
     ConsensusSamplingResult,
@@ -39,11 +37,13 @@ from uncertis.inverse import (
     interacting_langevin_sampler,
     unscented_kalman_inversion,
 )
-from uncertis.inverse.consensus_sampling import _tempered_weights, _weights
-from uncertis.inverse.unscented_inversion import _sigma_points
-from uncertis.linalg import inverse_spd, solve_spd
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.inverse.ensemble.consensus import _tempered_weights, _weights
+from uncertis.inverse.ensemble.unscented import _sigma_points
+from uncertis.numerics.linalg import inverse_spd, solve_spd
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.stats.inference import ConvergenceWarning
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 LINE_X = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
 LINE_NOISE = 0.3

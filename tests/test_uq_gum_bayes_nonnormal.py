@@ -25,7 +25,7 @@ import unittest
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
-from uncertis.distributions import StudentT
+from uncertis.stats.distributions import StudentT
 from uncertis.uq import (
     ErrorLaw,
     ScalePrior,

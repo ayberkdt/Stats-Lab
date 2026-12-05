@@ -8,7 +8,7 @@
 `uncertis.uq` already has solution verification: `grid_convergence_index`
 (Celik et al. three-grid GCI), `least_squares_convergence` (four or more
 grids), and `verify_solution`, which turns either into a
-`SolutionVerification` statement `phi_fine +/- U`. `uncertis.validation`
+`SolutionVerification` statement `phi_fine +/- U`. `uncertis.uq.validation`
 already accepts `numerical_uncertainty` (a float `u_num` or a
 `NumericalErrorBudget`) in `assess_validation` and the ASME V&V 20
 comparison. `UQStudy` had no stage for it, so the VERIFICATION step of
@@ -48,7 +48,7 @@ comparison. `UQStudy` had no stage for it, so the VERIFICATION step of
    `u_num.source` to the summary.
 5. **Prediction is not wired.** `predict` pushes a posterior through the
    model. Adding a numerical term there would mix two treatments (an
-   interval or a distribution). `validation.predict_with_uncertainty_components`
+   interval or a distribution). `uq.validation.predict_with_uncertainty_components`
    already makes that choice explicit and takes the `SolutionVerification`
    as `numerical=`. Users pass the statement that `verify` returns.
 

@@ -23,7 +23,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.measurement import gls_fusion, heater_step_response
 
 LAB_PATH = (

@@ -35,8 +35,8 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal, Uniform
-from uncertis.inference import (
+from uncertis.stats.distributions import Normal, Uniform
+from uncertis.stats.inference import (
     AndersonDarlingResult,
     anderson_darling_asymptotic_cdf,
     anderson_darling_cdf,

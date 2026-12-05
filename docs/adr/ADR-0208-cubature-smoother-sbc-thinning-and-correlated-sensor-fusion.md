@@ -7,7 +7,7 @@
 
 Work package 11 of the measurement roadmap lists three open items in fusion
 and inference. The unscented smoother of ADR-0202 has no cubature
-counterpart. The simulation-based calibration of `inference.sbc` states that
+counterpart. The simulation-based calibration of `stats.inference.bayesian.sbc` states that
 posterior draws should be nearly independent and leaves the thinning of
 Markov-chain output to the caller. The Student-t fusion of ADR-0202 gives
 one weight to a whole block, so it cannot flag one reading inside a
@@ -16,8 +16,8 @@ correlated across sensors have no home.
 
 ## Decision
 
-1. **New module `measurement.cubature_smoother` (layer 5)**, standard
-   library only, reusing the helpers of `measurement.unscented_smoother`
+1. **New module `measurement.estimation.cubature_smoother` (layer 5)**, standard
+   library only, reusing the helpers of `measurement.estimation.unscented_smoother`
    (imported, not edited): `cubature_unit_points` and `cubature_expectation`
    give the third-order spherical rule with the `2n` points
    `+-sqrt(n) e_i` (Algorithm 3.26 of the course booklet of Särkkä, 2012)
@@ -27,8 +27,8 @@ correlated across sensors have no home.
    [EQ-MEAS-FUS-041]. The conventions are those of the unscented smoother:
    states `x_0 .. x_T`, a missing observation is a prediction-only step, an
    indefinite covariance is refused.
-2. **New module `measurement.sbc_thinning` (layer 5)** on top of
-   `inference.sbc` (layer 2): `thinning_rule` finds the thinning step of
+2. **New module `measurement.inference.sbc_thinning` (layer 5)** on top of
+   `stats.inference.bayesian.sbc` (layer 2): `thinning_rule` finds the thinning step of
    Section 5.1 of Talts et al. (2018) from the smallest effective sample
    size of the indicators at the 19 equispaced empirical quantiles,
    `thin_chain` keeps every step-th state, and `thinned_posterior_sampler`
@@ -36,11 +36,11 @@ correlated across sensors have no home.
    `simulation_based_calibration` following Algorithm 2 (rerun for `L` times
    the step, thin to `L` states, one step for all coordinates, a first
    thinning by 2 for an antithetic chain) [EQ-MEAS-FUS-042]. The effective
-   sample size is the existing `inference.mcmc.quantile_effective_sample_size`.
+   sample size is the existing `stats.inference.mcmc.core.quantile_effective_sample_size`.
    The paper prints the rule as thinning by `N / N_eff`; rounding that to an
    integer, using the split-chain estimator and refusing a step above
    `max_stride` are choices made here and are documented in the module.
-3. **New module `measurement.fusion_correlated` (layer 5)**:
+3. **New module `measurement.estimation.fusion_correlated` (layer 5)**:
    `common_mode_covariance` builds the joint covariance of sensors with a
    correlated systematic part (`Sigma_jk = delta_jk R_j + rho_jk tau_j tau_k
    1 1'`) [EQ-MEAS-FUS-043], `assemble_block_covariance` places any
@@ -52,7 +52,7 @@ correlated across sensors have no home.
    Cholesky factor of its covariance) an independent Student-t scale-mixture
    weight, fitted by expectation-maximization with an optional estimated
    scale and degrees of freedom (the root finder of
-   `measurement.fusion_student_t` is reused) [EQ-MEAS-FUS-045].
+   `measurement.estimation.fusion_student_t` is reused) [EQ-MEAS-FUS-045].
 4. **Honest limits.** The cubature rule is exact to degree three only. The
    thinning step is an estimate from a short chain and leaves some
    autocorrelation. The per-reading weights belong to decorrelated
@@ -68,7 +68,7 @@ correlated across sensors have no home.
   helpers come from the unscented module, and it is bitwise equal to the
   unscented smoother with `alpha = 1`, `beta = 0`, `kappa = 0` on the test
   pendulum.
-- `inference.sbc` is not edited; the thinning lives in layer 5 because the
+- `stats.inference.bayesian.sbc` is not edited; the thinning lives in layer 5 because the
   wrapper is a measurement workflow, and the dependency points downwards.
 - Not started: non-additive (augmented) cubature and unscented smoothers,
   higher-order cubature rules, errors correlated across sensors by a model
@@ -89,7 +89,7 @@ test names start with `wp11g`; 32 tests):
 - Scalar random walk, one observation 2: filtered 4/3 and 2/3, gain 1/2,
   smoothed 2/3 and 2/3, log-likelihood from the closed form, at 1e-12.
 - Linear 2-state model, 25 steps: equal to
-  `measurement.fusion_ext.rts_smoother` within 1.2e-15 (means), 5.0e-16
+  `measurement.estimation.multirate_fusion.rts_smoother` within 1.2e-15 (means), 5.0e-16
   (covariances) and 2.4e-15 (gains), tested at 1e-10.
 - Pendulum with a sine observation, 30 steps: equal to
   `unscented_rts_smoother(alpha=1, beta=0, kappa=0)` within 0.0 (means,

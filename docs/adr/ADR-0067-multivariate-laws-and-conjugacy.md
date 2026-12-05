@@ -5,11 +5,11 @@
 
 ## Context
 
-`uncertis.multivariate` offered only the multivariate normal and change-of-
+`uncertis.stats.multivariate` offered only the multivariate normal and change-of-
 variable tools. The Phase 2 roadmap lists the Dirichlet and multinomial laws
 as missing, and Bayesian work in higher layers needs the standard conjugate
 families for categorical data and for a normal vector with unknown mean and
-covariance. `inference.missing` already draws inverse-Wishart matrices and
+covariance. `stats.inference.multivariate.missing` already draws inverse-Wishart matrices and
 normal-inverse-Wishart posteriors for data augmentation (ADR-0047,
 [EQ-MISS-005], [EQ-MISS-006]), but only as private steps of one algorithm and
 in a sibling package of the same layer, so it cannot be the shared home.
@@ -18,10 +18,10 @@ in a sibling package of the same layer, so it cannot be the shared home.
 
 1. **New laws in layer 2.** `Dirichlet`, `Multinomial`,
    `DirichletMultinomial`, `MultivariateStudentT`, `Wishart` and
-   `InverseWishart` are frozen dataclasses in `uncertis.multivariate`
+   `InverseWishart` are frozen dataclasses in `uncertis.stats.multivariate`
    (modules `dirichlet`, `multinomial`, `student_t`, `wishart`). They import
-   only `foundations`, `linalg`, `numerics` and `distributions` (layers 0-1);
-   nothing in `multivariate` imports `inference`. Method names follow
+   only `core`, `numerics.linalg`, `numerics` and `stats.distributions` (layers 0-1);
+   nothing in `stats.multivariate` imports `stats.inference`. Method names follow
    `MultivariateNormal`: `log_pdf`/`pdf` for densities, `log_pmf`/`pmf` for
    mass functions, `sample(size, *, seed)` through `resolve_stream`
    (ADR-0059 seed contract), moments as properties.
@@ -39,21 +39,21 @@ in a sibling package of the same layer, so it cannot be the shared home.
    mean with `nu <= p + 1`) have `inf` diagonal and `nan` off-diagonal
    entries. Properties never raise.
 3. **Numerics.** Cholesky factors, triangular solves and log-determinants
-   come from `linalg`; `tr(A^-1 B)` is formed column by column from the
+   come from `numerics.linalg`; `tr(A^-1 B)` is formed column by column from the
    factor and no full inverse is computed. The multinomial coefficient is the
    exact integer `prod C(.,.)` up to `n = 1000` and the log-gamma form above.
    Gamma ratios in the Dirichlet-multinomial mass, the Dirichlet evidence and
-   the Student-t normalizer use `distributions._special.log_gamma_ratio`
+   the Student-t normalizer use `stats.distributions._special.log_gamma_ratio`
    (Stirling-series difference, [EQ-NUM-STIRLING-001]); other layer-1 and
    layer-2 packages already import that module. The multivariate log-gamma
    function is public as `multivariate_log_gamma` ([EQ-NUM-MVLGAMMA-001]).
 4. **Sampling.** Dirichlet: normalized gamma variates in log space, with the
    boost `G_a = G_(a+1) U^(1/a)` for `a < 1` ([EQ-DIST-DIR-006]).
    Multinomial: sequential conditional binomials drawn as Bernoulli sums
-   (`O(n)` per vector, as `distributions.Binomial.sample`). Student t:
+   (`O(n)` per vector, as `stats.distributions.Binomial.sample`). Student t:
    `mu + L z / sqrt(W/nu)`. Wishart: Bartlett decomposition. Inverse
    Wishart: the inverted Bartlett factor `Sigma = (C A^-T)(C A^-T)'`, the
-   construction of [EQ-MISS-005], reimplemented here because `inference` is
+   construction of [EQ-MISS-005], reimplemented here because `stats.inference` is
    a sibling package. Gamma and chi-square variates come from
    `random.Random.gammavariate`, as elsewhere in the library.
 5. **Conjugacy as pure functions.** `dirichlet_posterior(prior, counts)`
@@ -66,7 +66,7 @@ in a sibling package of the same layer, so it cannot be the shared home.
    sufficient statistics, log marginal likelihood and the posterior
    predictive `MultivariateStudentT`. The prior must be proper
    (`kappa > 0`, `nu > p - 1`); the improper default of
-   `inference.NormalInverseWishartPrior` is not offered here.
+   `stats.inference.NormalInverseWishartPrior` is not offered here.
 
 ## Consequences
 
@@ -75,12 +75,12 @@ in a sibling package of the same layer, so it cannot be the shared home.
   overdispersed count model; the Wishart family is available as laws, not
   only as a sampler.
 - Two normal-inverse-Wishart representations now exist:
-  `inference.NormalInverseWishartPrior` (hyperparameters for data
+  `stats.inference.NormalInverseWishartPrior` (hyperparameters for data
   augmentation, improper default allowed) and
-  `multivariate.NormalInverseWishart` (a proper law with density and
-  conjugate update). Unifying them would require `inference` to import
-  `multivariate`, which the layer map allows; it is left to a later change
-  so that `inference.missing` results do not move.
+  `stats.multivariate.NormalInverseWishart` (a proper law with density and
+  conjugate update). Unifying them would require `stats.inference` to import
+  `stats.multivariate`, which the layer map allows; it is left to a later change
+  so that `stats.inference.multivariate.missing` results do not move.
 - Limitations: the Dirichlet log-density and entropy subtract `lgamma`
   values, so for concentrations near `1e9` the absolute error is about
   `1e-6` (See ADR-0089.); multinomial sampling is `O(n)` per vector (about
@@ -93,7 +93,7 @@ in a sibling package of the same layer, so it cannot be the shared home.
 `tests/test_multivariate_laws.py` (44 tests) uses oracles independent of the
 code under test:
 
-- reductions: two-category Dirichlet against `distributions.Beta` (density,
+- reductions: two-category Dirichlet against `stats.distributions.Beta` (density,
   entropy), two-category multinomial against `Binomial`, `p = 1` Student t
   against `StudentT`, `p = 1` Wishart against `Gamma(nu/2, 1/(2 s))`,
   inverse Wishart against the inverted Wishart with the `|X|^-(p+1)`

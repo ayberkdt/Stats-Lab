@@ -5,7 +5,7 @@
 
 ## Context
 
-`uq.gum_functional` (ADR-0172) propagates input uncertainty to a curve and
+`uq.gum.functional` (ADR-0172) propagates input uncertainty to a curve and
 returns its full covariance, but two derived measurands that are asked for
 most often from a measured curve had no uncertainty statement: the integral
 of the curve and the value and time of its peak. The roadmap asks for "the
@@ -17,8 +17,8 @@ no uncertainty at all unless the sensitivities of the vertex are written down.
 
 ## Decision
 
-1. **New module `uq.gum_curve_functionals` (layer 2)**, standard library
-   only; it imports `foundations`, `linalg` and `uq.gum_monte_carlo`, and
+1. **New module `uq.gum.curve_functionals` (layer 2)**, standard library
+   only; it imports `core`, `numerics.linalg` and `uq.gum.monte_carlo`, and
    `tests/test_architecture.py` still passes.
 2. **Integrals are linear functionals** [EQ-MEAS-GUM-027].
    `trapezoid_weights` (any strictly increasing grid) and `simpson_weights`

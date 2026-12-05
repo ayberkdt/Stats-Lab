@@ -14,13 +14,13 @@ was no way to solve an ill-posed linear system `A x = b` stably, to inspect
 the discrete Picard condition, or to choose a regularization parameter
 without a prior. Constraints:
 
-- no new dependency, and `linalg` stays at layer 0, `inverse` at layer 4;
+- no new dependency, and `numerics.linalg` stays at layer 0, `inverse` at layer 4;
 - no silent jitter or repair: rank decisions and penalties are explicit;
 - no change to any existing default or seeded result.
 
 ## Decision
 
-1. **`linalg.svd` (layer 0).** `singular_value_decomposition(matrix)`
+1. **`numerics.linalg.svd` (layer 0).** `singular_value_decomposition(matrix)`
    computes the thin SVD by one-sided (Hestenes) Jacobi rotations
    [EQ-LINALG-SVD-001]. A tall matrix is first reduced to the triangular
    factor of `householder_qr`, so the rotations act on `n x n`; a wide
@@ -39,7 +39,7 @@ without a prior. Constraints:
    kernels outside it. The SVD follows the same pattern. Adding a method to
    the protocol would break every user-supplied backend; a backend SVD can
    be added later without changing the public function.
-3. **`inverse.regularization` (layer 4).**
+3. **`inverse.linear.regularization` (layer 4).**
    - `tikhonov(operator, data, regularization, *, penalty=None,
      decomposition=None)` minimizes `||A x - b||^2 + lambda^2 ||L x||^2` by
      Householder QR of `[A; lambda L]` [EQ-INV-REG-001]; the normal
@@ -64,7 +64,7 @@ without a prior. Constraints:
      penalty=None, jacobian=None, ...)` runs Levenberg-Marquardt on the
      stacked residual `[r(x); lambda L (x - x_bar)]`; the penalty center
      defaults to `x0`.
-4. **`inverse.test_problems`.** `backward_heat_problem` (closed-form SVD
+4. **`inverse.linear.ill_posed`.** `backward_heat_problem` (closed-form SVD
    from the sine eigenvectors of the second-difference matrix,
    [EQ-INV-REG-PROB-001]) and `second_derivative_problem` (the `deriv2`
    kernel of Regularization Tools discretized by the midpoint rule,
@@ -74,7 +74,7 @@ without a prior. Constraints:
    optimization and are out of scope, as are the generalized SVD and
    iterative regularization (CGLS, LSQR).
 
-Public names added to `uncertis.linalg`: `SingularValueDecomposition`,
+Public names added to `uncertis.numerics.linalg`: `SingularValueDecomposition`,
 `singular_value_decomposition`, `pseudo_inverse`, `numerical_rank`,
 `DEFAULT_JACOBI_TOLERANCE`. Added to `uncertis.inverse`: `tikhonov`,
 `TikhonovSolution`, `truncated_svd`, `TruncatedSVDSolution`,

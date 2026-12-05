@@ -23,7 +23,6 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.distributions import StudentT
 from uncertis.measurement import (
     CostModel,
     DriftHistory,
@@ -37,6 +36,7 @@ from uncertis.measurement import (
     weibull_interval,
     weibull_loglikelihood,
 )
+from uncertis.stats.distributions import StudentT
 
 N01 = NormalDist()
 

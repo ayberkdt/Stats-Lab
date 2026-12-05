@@ -5,7 +5,7 @@ Experimental.
 A parameterized :class:`~uncertis.measurement.MeasurementChain` is the
 observation model of two consumers: :class:`~uncertis.workflow.InverseStudy`
 (through :mod:`uncertis.workflow.chain_inverse`) and the measurement-aware
-design functions of :mod:`uncertis.design`. This module builds both from one
+design functions of :mod:`uncertis.measurement.design`. This module builds both from one
 object so that they cannot disagree [EQ-WF-CHAININV-002]:
 
 - :class:`LikelihoodAdapter` holds the forward model ``G``, the Gaussian
@@ -13,7 +13,7 @@ object so that they cannot disagree [EQ-WF-CHAININV-002]:
   :meth:`~LikelihoodAdapter.inverse_problem` is the existing
   :func:`~uncertis.workflow.chain_inverse_problem`; its
   :meth:`~LikelihoodAdapter.design_problem` is a
-  :class:`~uncertis.design.MeasurementAwareDesignProblem` whose basis rows
+  :class:`~uncertis.measurement.design.MeasurementAwareDesignProblem` whose basis rows
   are the rows of the Jacobian ``J(theta0)`` and whose noise variances are the
   diagonal of ``Gamma``. The expected information gain of the design equals
   the information of the Laplace posterior of the inverse side in the
@@ -68,20 +68,6 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from uncertis.design import (
-    MeasurementAwareDesignProblem,
-    exact_design_information_gain,
-    linear_gaussian_information_gain,
-)
-from uncertis.linalg import (
-    Matrix,
-    Vector,
-    as_vector,
-    cholesky,
-    cholesky_solve,
-    inverse_spd,
-    log_det_spd,
-)
 from uncertis.measurement import (
     CrossChannelNoiseStage,
     HeteroscedasticNoiseStage,
@@ -91,15 +77,28 @@ from uncertis.measurement import (
     WhiteNoise,
     as_extended,
 )
-
-from .chain_inverse import (
+from uncertis.measurement.design import (
+    MeasurementAwareDesignProblem,
+    exact_design_information_gain,
+    linear_gaussian_information_gain,
+)
+from uncertis.numerics.linalg import (
+    Matrix,
+    Vector,
+    as_vector,
+    cholesky,
+    cholesky_solve,
+    inverse_spd,
+    log_det_spd,
+)
+from uncertis.workflow.chain_inverse import (
     ChainBuilder,
     ChainForwardModel,
     ChainInverseProblem,
     chain_inverse_problem,
     chain_noise_covariance,
 )
-from .inverse_study import InverseStudy
+from uncertis.workflow.inverse_study import InverseStudy
 
 __all__ = [
     "CoverageStudy",
@@ -431,7 +430,7 @@ class LikelihoodAdapter:
             theta: Point of linearization; the prior mean when omitted.
 
         Returns:
-            The :class:`~uncertis.design.MeasurementAwareDesignProblem`.
+            The :class:`~uncertis.measurement.design.MeasurementAwareDesignProblem`.
 
         Raises:
             ValueError: If the noise covariance is not diagonal.
@@ -481,7 +480,7 @@ class LikelihoodAdapter:
 
         Returns:
             ``1/2 log det(I + Sigma0 J' Gamma^-1 J)`` in nats, computed by
-            :func:`uncertis.design.exact_design_information_gain`.
+            :func:`uncertis.measurement.design.exact_design_information_gain`.
 
         Raises:
             ValueError: If the noise covariance is not diagonal.

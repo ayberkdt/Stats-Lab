@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.calibration_bayes.structural_line_fit` (ADR-0175) returns the
+`measurement.calibration.calibration_bayes.structural_line_fit` (ADR-0175) returns the
 maximum-likelihood structural errors-in-variables line, for a known variance
 ratio or known error variances, without any statement of its uncertainty. Work
 package 05 of the measurement roadmap also names a Bayesian
@@ -15,7 +15,7 @@ both are derived here and each is checked by a second, independent route.
 
 ## Decision
 
-1. **New module `measurement.calibration_structural` (layer 5)**, standard
+1. **New module `measurement.calibration.calibration_structural` (layer 5)**, standard
    library only, importing the fit and the validation helpers of
    `calibration_bayes`:
    - `structural_standard_errors` and `StructuralStandardErrors`: the

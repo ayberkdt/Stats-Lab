@@ -9,10 +9,10 @@ Work package 05 of the measurement roadmap asks for orthogonal distance
 regression with latent reference values, calibration of several instruments
 against the same standards, and an adapter from a calibration result to the
 measurement chain. The library already has the York, Deming and ordinary
-least-squares lines (`measurement.calibration`), a generalised least-squares
+least-squares lines (`measurement.calibration.calibration`), a generalised least-squares
 line with a full covariance of the standards and a nonlinear curve with a
-fixed reference (`measurement.calibration_nonlinear`), and the observation
-chain `measurement.instrument_chain.MeasurementChain`. What is missing is a
+fixed reference (`measurement.calibration.calibration_nonlinear`), and the observation
+chain `measurement.signal.instrument_chain.MeasurementChain`. What is missing is a
 fit in which the reference values of a general model are unknown too, a
 joint fit in which the reference uncertainty is shared between channels
 instead of being repeated in each, and a way to give a chain the calibrated
@@ -20,8 +20,8 @@ response and its covariance instead of the specification uncertainty.
 
 ## Decision
 
-1. **New module `measurement.calibration_eiv` (layer 5)**, standard library
-   plus `linalg` and `optimization.least_squares`; no new optimizer:
+1. **New module `measurement.calibration.calibration_eiv` (layer 5)**, standard library
+   plus `numerics.linalg` and `numerics.optimize.least_squares`; no new optimizer:
    - `orthogonal_distance_regression` with `RegressionModel` (a value and,
      optionally, exact derivatives; central differences otherwise) and
      `polynomial_model`: the functional errors-in-variables model with a

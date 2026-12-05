@@ -113,8 +113,16 @@ import time
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import Bernoulli, Beta, Exponential, Gamma, Normal, Poisson
-from uncertis.information import (
+from uncertis.numerics import composite_simpson
+from uncertis.stats.distributions import (
+    Bernoulli,
+    Beta,
+    Exponential,
+    Gamma,
+    Normal,
+    Poisson,
+)
+from uncertis.stats.information import (
     exact_transport,
     fisher_information,
     fisher_rao_categorical,
@@ -134,7 +142,6 @@ from uncertis.information import (
     sinkhorn_divergence,
     squared_euclidean_cost_matrix,
 )
-from uncertis.numerics import composite_simpson
 
 # Seed of the transport problems; the figure problem uses SEED + 1.
 SEED = 2026

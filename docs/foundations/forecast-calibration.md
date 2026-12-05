@@ -12,10 +12,10 @@ Three questions decide whether it is any good:
    forecast, past calibration says little about the future. Two-sample
    tests answer this.
 
-The tools live in `uncertis.validation.scoring`,
-`uncertis.validation.calibration`, and `uncertis.validation.shift`. The
+The tools live in `uncertis.uq.validation.scoring`,
+`uncertis.uq.validation.calibration`, and `uncertis.uq.validation.shift`. The
 two-sample Kolmogorov-Smirnov test sits next to the one-sample test in
-`uncertis.inference`. Every number below was printed by
+`uncertis.stats.inference`. Every number below was printed by
 `examples/forecast_calibration_lab.py` or computed in
 `tests/test_forecast_calibration.py`.
 
@@ -189,7 +189,7 @@ band in bins 0, 1, 3, and 4. For example, in `[0, 0.2)` its mean forecast is
 
 | Test | Function | Statistic | Null calibration |
 |---|---|---|---|
-| Two-sample KS | `inference.kolmogorov_smirnov_two_sample_test` | `max|F_m - G_n|` | Exact lattice-path count (conditional on ties) for `mn <= 250000`, else limiting law |
+| Two-sample KS | `stats.inference.kolmogorov_smirnov_two_sample_test` | `max|F_m - G_n|` | Exact lattice-path count (conditional on ties) for `mn <= 250000`, else limiting law |
 | Energy distance | `energy_distance_test` | `(mn/(m+n)) E` | Permutations, `(1 + b)/(1 + B)` |
 | Kernel MMD | `mmd_test` | Unbiased `MMD^2`, Gaussian kernel, median bandwidth | Permutations |
 | Wasserstein | `wasserstein_distance`, `distribution_wasserstein_distance` | `W_p` | Distance only, no test |
@@ -266,8 +266,8 @@ fast convergence. `W_1(N(0,1), N(1,2))` agrees with the closed form
 ```python
 import inspect
 import math
-from uncertis.distributions import Normal, Uniform
-from uncertis.validation import crps_ensemble, crps_normal, ensemble_pit, log_score
+from uncertis.stats.distributions import Normal, Uniform
+from uncertis.uq.validation import crps_ensemble, crps_normal, ensemble_pit, log_score
 
 round(log_score(Normal(0.0, 1.0), 0.0), 6)        # 0.918939, -log phi(0)
 math.isinf(log_score(Uniform(0.0, 1.0), 2.0))     # True

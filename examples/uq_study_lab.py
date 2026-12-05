@@ -78,10 +78,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.risk import linear_loss
+from uncertis.engineering.risk import linear_loss
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.visualization.study import save_study_figures, write_study_html
 from uncertis.workflow import UQStudy
 

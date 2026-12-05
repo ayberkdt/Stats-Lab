@@ -24,13 +24,13 @@ import math
 import random
 import unittest
 
-from uncertis.design import (
+from uncertis.inverse import DifferentiableForward
+from uncertis.measurement.design import (
     ParameterGaussianModel,
     fixed_covariance_model,
     gaussian_fisher_information,
     rank_designs,
 )
-from uncertis.inverse import DifferentiableForward
 from uncertis.uq import (
     MeasurementSource,
     SourceGraph,

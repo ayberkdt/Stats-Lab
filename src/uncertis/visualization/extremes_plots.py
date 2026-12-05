@@ -1,9 +1,9 @@
 """Plots for extreme value analysis: return levels, thresholds, tail fit.
 
-The functions take result objects of :mod:`uncertis.risk.extremes` (or plain
-numbers) and only present them under the shared theme: empirical maxima use
-the observed hue, fitted tail models the model hue, true or exact values the
-accent, and extrapolation beyond the record is drawn with the projected dash.
+The functions take result objects of :mod:`uncertis.engineering.risk.hazard.extremes`
+(or plain numbers) and only present them under the shared theme: empirical maxima use
+the observed hue, fitted tail models the model hue, true or exact values the accent, and
+extrapolation beyond the record is drawn with the projected dash.
 """
 
 from __future__ import annotations
@@ -12,13 +12,16 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.distributions import Beta
-from uncertis.foundations.validation import coerce_finite_sample
-from uncertis.inference import qq_points
-from uncertis.risk.extremes import GPDFit, MeanResidualLifePoint, ReturnLevel
-
-from ._layout import wrapped_title_block
-from .theme import (
+from uncertis.core.validation import coerce_finite_sample
+from uncertis.engineering.risk.hazard.extremes import (
+    GPDFit,
+    MeanResidualLifePoint,
+    ReturnLevel,
+)
+from uncertis.stats.distributions import Beta
+from uncertis.stats.inference import qq_points
+from uncertis.visualization._layout import wrapped_title_block
+from uncertis.visualization.theme import (
     ENTITY_STYLES,
     FITTED,
     PROJECTED,
@@ -57,7 +60,7 @@ def hazen_return_periods(count: int) -> tuple[float, ...]:
 
     The ``i``-th smallest of ``count`` block maxima gets the Hazen plotting
     position ``p_i = (i - 1/2)/count`` (the positions used by
-    :func:`uncertis.inference.qq_points`), so its empirical return period is
+    :func:`uncertis.stats.inference.qq_points`), so its empirical return period is
     ``1/(1 - p_i)`` blocks.
 
     Args:
@@ -273,7 +276,7 @@ def plot_mean_residual_life(
     own confidence limits around that line.
 
     Args:
-        mrl: Output of :func:`uncertis.risk.mean_residual_life`.
+        mrl: Output of :func:`uncertis.engineering.risk.mean_residual_life`.
         threshold: Optional chosen threshold ``u_0`` (accent reference line).
         gpd: Optional GPD fit at ``threshold`` (requires ``xi < 1``).
         name: Vertical-axis title.

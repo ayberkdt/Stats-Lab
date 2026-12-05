@@ -12,7 +12,13 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import (
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    form_hlrf,
+    inverse_form,
+    sorm,
+)
+from uncertis.stats.distributions import (
     Bernoulli,
     Binomial,
     Categorical,
@@ -22,7 +28,8 @@ from uncertis.distributions import (
     Poisson,
     StudentT,
 )
-from uncertis.modeling import (
+from uncertis.uq import QuantityOfInterest, UncertaintyNature
+from uncertis.uq.modeling import (
     ClaytonCopula,
     IntegerCodedCategorical,
     IntervalInput,
@@ -31,8 +38,6 @@ from uncertis.modeling import (
     RandomInput,
     is_discrete_law,
 )
-from uncertis.reliability import ModelLimitState, form_hlrf, inverse_form, sorm
-from uncertis.uq import QuantityOfInterest, UncertaintyNature
 
 
 class InterfaceTests(unittest.TestCase):

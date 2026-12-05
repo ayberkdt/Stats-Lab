@@ -10,8 +10,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.foundations import RandomStream
-from uncertis.optimization import (
+from uncertis.core import RandomStream
+from uncertis.numerics.optimize import (
     BoxTransform,
     central_gradient,
     central_jacobian,
@@ -20,7 +20,7 @@ from uncertis.optimization import (
     minimize_nelder_mead,
     multi_start,
 )
-from uncertis.optimization.quasi_newton import _strong_wolfe
+from uncertis.numerics.optimize.unconstrained.bfgs import _strong_wolfe
 
 
 def quadratic(constant: float):

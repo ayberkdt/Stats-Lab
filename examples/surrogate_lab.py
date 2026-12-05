@@ -62,10 +62,10 @@ import math
 from collections.abc import Mapping
 from pathlib import Path
 
-from uncertis.distributions import Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.surrogates import fit_polynomial_chaos
+from uncertis.stats.distributions import Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.surrogates import fit_polynomial_chaos
 from uncertis.visualization import save_figure
 from uncertis.visualization.inference_plots import plot_surrogate_parity
 from uncertis.visualization.uq import plot_sobol_indices

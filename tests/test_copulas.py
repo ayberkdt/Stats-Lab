@@ -15,8 +15,11 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from uncertis.distributions import Gumbel, LogNormal, Normal, StudentT, Uniform
-from uncertis.modeling import (
+from uncertis.engineering.reliability import ModelLimitState, form_hlrf
+from uncertis.numerics import gauss_kronrod
+from uncertis.stats.distributions import Gumbel, LogNormal, Normal, StudentT, Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     ClaytonCopula,
     FrankCopula,
     GaussianCopula,
@@ -29,9 +32,6 @@ from uncertis.modeling import (
     frank_tau,
     nearest_correlation_matrix,
 )
-from uncertis.numerics import gauss_kronrod
-from uncertis.reliability import ModelLimitState, form_hlrf
-from uncertis.uq import QuantityOfInterest
 
 _PHI = NormalDist()
 
@@ -542,7 +542,7 @@ class GaussianOnlyConsumersTests(unittest.TestCase):
 
     def test_shapley_and_sobol_refuse_clayton(self) -> None:
         """Shapley effects and Sobol indices raise for a Clayton joint law."""
-        from uncertis.sensitivity import shapley_effects, sobol_analysis
+        from uncertis.uq.sensitivity import shapley_effects, sobol_analysis
 
         joint = JointInput(
             (RandomInput("a", Normal(0.0, 1.0)), RandomInput("b", Normal(0.0, 1.0))),

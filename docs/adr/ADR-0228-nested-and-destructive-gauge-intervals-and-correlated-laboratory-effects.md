@@ -10,12 +10,12 @@ layouts, destructive layouts and correlated laboratory effects as not started.
 The nested ANOVA (`nested_gauge_study`, ADR-0176) reports unconstrained moment
 estimates without intervals, a destructive study (each part read once, so only
 batches can be sampled) has no code, and the consensus model of
-`measurement.interlaboratory` takes a correlation matrix of laboratory effects
+`measurement.quality_control.interlaboratory` takes a correlation matrix of laboratory effects
 but offers no stated structure and no account of what ignoring it costs.
 
 ## Decision
 
-1. **New module `measurement.msa_nested_destructive` (layer 5)**, standard
+1. **New module `measurement.quality_control.msa_nested_destructive` (layer 5)**, standard
    library only:
    - `satterthwaite_interval`: interval for a linear combination of
      independent mean squares by moment matching to a scaled chi-square,
@@ -36,7 +36,7 @@ but offers no stated structure and no account of what ignoring it costs.
      result carries `identifiable = False` and the bound `[0, sigma_w^2]`
      unless a separate repeated study supplies a mean square
      [EQ-MEAS-MSA-032].
-2. **New module `measurement.consensus_correlated`**: `correlated_consensus`
+2. **New module `measurement.comparison.consensus_correlated`**: `correlated_consensus`
    (generalized least squares for `Sigma = tau^2 C + diag(u^2)` with `C` stated
    by groups and a within-group correlation or by pairs; `tau^2` stated or
    estimated by the existing estimators with the same `C`)

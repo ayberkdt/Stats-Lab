@@ -232,40 +232,24 @@ def build_snapshot() -> dict[str, Any]:
         reference.
 
     Raises:
-        ValueError: If a package is missing from, or listed twice in, the
-            grouping of the API reference generator, or has no stability
-            label.
+        ValueError: If the grouping of the API reference generator and the
+            package areas disagree.
 
     References:
         Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
-    import pkgutil
-
-    import uncertis
-    from uncertis.foundations.stability import PACKAGE_STABILITY
+    from uncertis.core.stability import PACKAGE_STABILITY
 
     reference = _load_reference_generator()
-    packages = sorted(
-        info.name
-        for info in pkgutil.iter_modules(uncertis.__path__)
-        if info.ispkg and not info.name.startswith("_")
-    )
-    grouped = [name for _, _, names in reference.GROUPS for name in names]
-    if sorted(grouped) != packages:
-        missing = sorted(set(packages) - set(grouped))
-        extra = sorted(set(grouped) - set(packages))
-        raise ValueError(f"GROUPS out of date: missing {missing}, unknown {extra}")
-    unlabelled = sorted(set(packages) - set(PACKAGE_STABILITY))
-    if unlabelled:
-        raise ValueError(f"packages without a stability label: {unlabelled}")
+    grouped = reference.areas()
     modules: dict[str, dict[str, Any]] = {}
     total = 0
     for name in sorted(grouped):
         for module in reference._public_modules(name):
             dotted = module.__name__
-            label = PACKAGE_STABILITY[dotted.split(".")[1]]
+            label = PACKAGE_STABILITY[name]
             overrides = reference._module_labels(dotted, label)
             entries: dict[str, Any] = {}
             for item in sorted(module.__all__, key=str.lower):
@@ -314,7 +298,7 @@ def render(snapshot: dict[str, Any] | None = None) -> str:
 DEPRECATION_RULE = (
     "A stable name is removed, renamed or changed only after a deprecation "
     "period of at least one minor release: keep the old name working, wrap "
-    "it with uncertis.foundations.deprecated(since=..., removal=..., "
+    "it with uncertis.core.deprecated(since=..., removal=..., "
     "alternative=...) and record the change in CHANGELOG.md (CONTRIBUTING.md "
     "section 2, ADR-0048). A provisional name is deprecated first wherever a "
     "shim is practical."

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.aerospace.liquid_engine import (
+from uncertis.engineering.aerospace.liquid_engine import (
     DEMONSTRATION_MIXTURE_TABLE,
     G0,
     UNIVERSAL_GAS_CONSTANT,
@@ -26,14 +26,14 @@ from uncertis.aerospace.liquid_engine import (
     thrust_coefficient,
     turbine_specific_work,
 )
-from uncertis.distributions import Normal, TruncatedNormal, Uniform
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from uncertis.sensitivity import sobol_analysis
+from uncertis.stats.distributions import Normal, TruncatedNormal, Uniform
+from uncertis.uq.sensitivity import sobol_analysis
 
 
 def _bisect_mach(g: float, eps: float) -> float:

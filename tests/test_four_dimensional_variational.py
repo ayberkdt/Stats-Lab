@@ -6,14 +6,14 @@ import math
 import random
 import unittest
 
-from uncertis.data_assimilation import (
+from uncertis.inverse.assimilation import (
     FourDimensionalVariationalResult,
     four_dimensional_variational,
     four_dimensional_variational_cost,
     incremental_four_dimensional_variational,
     weak_constraint_four_dimensional_variational,
 )
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     LinearGaussianStateSpace,
     kalman_filter,
     lorenz63,

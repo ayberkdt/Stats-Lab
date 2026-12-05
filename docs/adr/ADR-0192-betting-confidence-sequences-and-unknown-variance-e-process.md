@@ -20,9 +20,9 @@ from page images, which settled the garbled display of (36) and made (38) and
 
 ## Decision
 
-1. **New module `design.betting_sequences` (layer 5)**, standard library only,
-   importing `_open_alpha` from `design.confidence_sequences` and `_count`
-   from `design.spending_cost` without editing either module:
+1. **New module `measurement.design.sequential.betting` (layer 5)**, standard library only,
+   importing `_open_alpha` from `measurement.design.sequential.confidence_sequences` and `_count`
+   from `measurement.design.power.spending_cost` without editing either module:
    - `hoeffding_bets`, `empirical_bernstein_bets`: the predictable plug-ins
      of equations (12), (15), (16) [EQ-MEAS-PLAN-030];
    - `hoeffding_confidence_sequence` (Proposition 1),

@@ -9,10 +9,10 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.linalg import lu_solve, symmetric_eigen
+from uncertis.core.random_streams import resolve_stream
 from uncertis.numerics import integrate_fixed_step
-from uncertis.surrogates import reduced_order as ro
+from uncertis.numerics.linalg import lu_solve, symmetric_eigen
+from uncertis.uq.surrogates import reduced_order as ro
 
 SIGMA, RHO, BETA = 10.0, 28.0, 8.0 / 3.0
 

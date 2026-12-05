@@ -47,7 +47,6 @@ import unittest
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from uncertis.linalg import cholesky, matmul, transpose
 from uncertis.measurement import (
     Quaternion,
     SampledAttitude,
@@ -61,7 +60,8 @@ from uncertis.measurement import (
     squad_attitude_second_order,
     squad_control_point,
 )
-from uncertis.modeling.inputs import gauss_hermite
+from uncertis.numerics.linalg import cholesky, matmul, transpose
+from uncertis.uq.modeling.inputs import gauss_hermite
 
 Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]

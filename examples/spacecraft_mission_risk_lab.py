@@ -1,21 +1,20 @@
 """Spacecraft mission-risk laboratory: one synthetic mission, five stages, one seed.
 
-Run with ``PYTHONPATH=src python examples/spacecraft_mission_risk_lab.py``. The
-lab follows one invented mission from launch to return and applies the
-library's uncertainty tools to the physical models of ``uncertis.aerospace`` at
-each stage: (a) ascent: dispersion of the orbit insertion of the synthetic
-launch vehicle (3-sigma intervals, a dispersion ellipse, an RSS dispersion
-budget); (b) the propellant tank: a probabilistic buckling knockdown against
-the NASA SP-8007 design value and the probability of buckling by FORM and
-Monte Carlo; (c) on orbit: the probability of no penetration (PNP) by
-micrometeoroids and debris with epistemic uncertainty on the flux and on the
-ballistic limit, and the shield thickness that meets a PNP requirement with and
-without an epistemic margin; (d) engine health during a burn: a digital twin,
-CUSUM detection of an injected efficiency fault and the remaining-useful-life
-interval; (e) entry: the probability that the heat shield is too thin by FORM,
-subset simulation and Monte Carlo, and the entry corridor. The lab ends with a
-mission risk summary table. Every number is printed; with Matplotlib installed
-two figures are written to ``examples/generated/``.
+Run with ``PYTHONPATH=src python examples/spacecraft_mission_risk_lab.py``. The lab
+follows one invented mission from launch to return and applies the library's uncertainty
+tools to the physical models of ``uncertis.engineering.aerospace`` at each stage: (a)
+ascent: dispersion of the orbit insertion of the synthetic launch vehicle (3-sigma
+intervals, a dispersion ellipse, an RSS dispersion budget); (b) the propellant tank: a
+probabilistic buckling knockdown against the NASA SP-8007 design value and the
+probability of buckling by FORM and Monte Carlo; (c) on orbit: the probability of no
+penetration (PNP) by micrometeoroids and debris with epistemic uncertainty on the flux
+and on the ballistic limit, and the shield thickness that meets a PNP requirement with
+and without an epistemic margin; (d) engine health during a burn: a digital twin, CUSUM
+detection of an injected efficiency fault and the remaining-useful-life interval; (e)
+entry: the probability that the heat shield is too thin by FORM, subset simulation and
+Monte Carlo, and the entry corridor. The lab ends with a mission risk summary table.
+Every number is printed; with Matplotlib installed two figures are written to
+``examples/generated/``.
 
 EVERY CASE IS SYNTHETIC. The vehicle, the tank, the spacecraft shield, the
 engine, the capsule and every flux, ballistic-limit coefficient, ablator
@@ -149,8 +148,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.aerospace import debris_risk as dr
-from uncertis.aerospace.ascent import (
+from uncertis.engineering.aerospace import debris_risk as dr
+from uncertis.engineering.aerospace.ascent import (
     DragModel,
     GuidanceSpec,
     InsertionWindow,
@@ -161,21 +160,21 @@ from uncertis.aerospace.ascent import (
     dispersion_ellipse,
     dispersion_intervals,
 )
-from uncertis.aerospace.entry import (
+from uncertis.engineering.aerospace.entry import (
     EntryVehicle,
     HeatShield,
     entry_corridor,
     entry_model,
     simulate_entry,
 )
-from uncertis.aerospace.health_monitoring import (
+from uncertis.engineering.aerospace.health_monitoring import (
     EnginePhmSpec,
     StepFault,
     assess_engine_health,
     detection_operating_characteristic,
     simulate_plant,
 )
-from uncertis.aerospace.shell_buckling import (
+from uncertis.engineering.aerospace.shell_buckling import (
     classical_buckling_load,
     compare_knockdowns,
     koiter_coefficient,
@@ -185,13 +184,13 @@ from uncertis.aerospace.shell_buckling import (
     sp8007_axial_knockdown,
     sp8007_buckling_load,
 )
-from uncertis.distributions import Normal
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
+from uncertis.stats.distributions import Normal
 
 # Root seed; every stage below derives its own seeds from it.
 SEED = 2028

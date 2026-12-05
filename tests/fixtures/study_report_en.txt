@@ -3,7 +3,7 @@
 - Inputs: R, S
 - Quantities of interest: g
 - Dependence: Gaussian copula
-- Input law: prior (hash 59be118b643e)
+- Input law: prior (hash 4e60a62e3e80)
 - Root seed: 20261111
 - Forward-model evaluations: 9,309
 - **Failed evaluations: 17 (0.182% of attempts)**
@@ -106,7 +106,7 @@ Evaluations: 120 · stream seed: 4242 · input law: prior (a1b2c3d4)
 - Inputs: R, S
 - Quantities of interest: g
 - Dependence: independent
-- Input law: prior (hash 0e50c24ba0bd)
+- Input law: prior (hash 00a07b3e74ef)
 - Root seed: 7
 - Surrogate evaluations: 1,001,000
 - **Failed evaluations: 2 (0.0002% of attempts)**

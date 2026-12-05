@@ -25,7 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.propagation import (
+from uncertis.uq.propagation import (
     Milestone,
     ProbabilityBox,
     Requirement,

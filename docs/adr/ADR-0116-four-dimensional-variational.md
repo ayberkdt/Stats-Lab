@@ -5,19 +5,19 @@
 
 ## Context
 
-`data_assimilation` had 3D-Var (one analysis time, ADR-0018) and the
+`inverse.assimilation` had 3D-Var (one analysis time, ADR-0018) and the
 ensemble filters and smoother of ADR-0112, and the guide listed 4D-Var as
 not implemented. Two pieces it needs were already present:
 `numerics.integrate_fixed_step` and the Lorenz factories are plain
 arithmetic, so `reverse_gradient` passes through them, and the reverse-mode
-tape of `numerics.reverse_autodiff` computes exact gradients at a cost that
+tape of `numerics.autodiff.reverse` computes exact gradients at a cost that
 does not grow with the number of inputs. 4D-Var also gives an exact check
 against the filtering package: for linear-Gaussian models its analysis must
 be the Rauch-Tung-Striebel smoother.
 
 ## Decision
 
-1. **One module, `data_assimilation.fourdvar`, three solvers and one cost
+1. **One module, `inverse.assimilation.fourdvar`, three solvers and one cost
    object.** `four_dimensional_variational` (strong constraint, control
    `x_0`, [EQ-DA-4DVAR-001]), `incremental_four_dimensional_variational`
    ([EQ-DA-4DVAR-003]), and `weak_constraint_four_dimensional_variational`
@@ -32,7 +32,7 @@ be the Rauch-Tung-Striebel smoother.
    `h`. A `NonlinearStateSpace` is used through its raw
    `transition_function` and `observation_function`; its `transition`
    method validates with `float` conversions that a reverse-mode tape
-   cannot pass. This keeps `data_assimilation` free of any `filtering`
+   cannot pass. This keeps `inverse.assimilation` free of any `inverse.filtering`
    import (both are layer 6).
 3. **The adjoint is reverse-mode automatic differentiation.** The default
    `gradient="reverse"` records the whole window on one tape and sweeps it
@@ -69,7 +69,7 @@ be the Rauch-Tung-Striebel smoother.
    `outer_loops` increments. There is no line search, matching the
    operational scheme, and the guide shows a case where the cost rises in
    one outer loop.
-8. **BFGS for the strong and weak forms.** `optimization.minimize_bfgs`,
+8. **BFGS for the strong and weak forms.** `numerics.optimize.minimize_bfgs`,
    starting at `x_b` or at the background trajectory, with the absolute
    gradient tolerance `1e-10` that 3D-Var uses. The weak form's default
    iteration limit is 1000, because its control is `K + 1` times larger.

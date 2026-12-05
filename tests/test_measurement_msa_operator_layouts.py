@@ -4,12 +4,11 @@ No roadmap fixture applies. Every expected number is recomputed by a route
 that does not share the code under test:
 
 - the restricted likelihood, score and information of the unbalanced layout
-  are compared with the dense ``N x N`` formulas built from the full
-  covariance of the readings, the score with central differences, the
-  information with the covariance of the score over seeded data sets, the
-  maximum with grids and with the existing three-stage REML of
-  :mod:`uncertis.measurement.msa_unbalanced_nested` for batches nested in
-  operators;
+  are compared with the dense ``N x N`` formulas built from the full covariance of the
+  readings, the score with central differences, the information with the covariance of
+  the score over seeded data sets, the maximum with grids and with the existing
+  three-stage REML of :mod:`uncertis.measurement.quality_control.msa_unbalanced_nested`
+  for batches nested in operators;
 - the ANOVA-type sums of squares and their coefficients are compared with
   dense projection matrices of the full design (``y' A y`` and
   ``tr(A V)``);
@@ -33,8 +32,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare
-from uncertis.linalg import inverse_spd, log_det_spd, lu_solve
 from uncertis.measurement import (
     destructive_operator_study,
     fit_nested_reml,
@@ -47,6 +44,8 @@ from uncertis.measurement import (
     unbalanced_operator_restricted_loglik,
     unbalanced_operator_score_information,
 )
+from uncertis.numerics.linalg import inverse_spd, log_det_spd, lu_solve
+from uncertis.stats.distributions import ChiSquare
 
 REPORT: dict[str, object] = {}  # numbers of the last run, read by the report script
 

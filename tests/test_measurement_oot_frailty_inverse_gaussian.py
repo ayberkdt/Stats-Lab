@@ -52,9 +52,9 @@ from uncertis.measurement import (
     inverse_gaussian_frailty_moment,
     inverse_gaussian_frailty_scores,
 )
-from uncertis.measurement import oot_frailty_inverse_gaussian as ig_module
+from uncertis.measurement.traceability import oot_frailty_inverse_gaussian as ig_module
 from uncertis.numerics import integrate
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.optimize import minimize_nelder_mead
 
 CHECKS = [0.5 * k for k in range(1, 9)]
 R = IntervalOotRecord

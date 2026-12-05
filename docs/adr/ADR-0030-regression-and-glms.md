@@ -7,16 +7,16 @@
 
 ## Context
 
-`inference.regression` only fitted a simple intercept-and-slope line.
-`inference.bayesian` already had conjugate linear-Gaussian and
+`stats.inference.regression.least_squares` only fitted a simple intercept-and-slope line.
+`stats.inference.bayesian.conjugate` already had conjugate linear-Gaussian and
 Normal-inverse-gamma updates, but there was no frequentist multiple
 regression: no coefficient inference, case diagnostics, robust errors, GLMs,
-or penalized fits. `linalg` had Cholesky, LU, and Jacobi but no QR. The
+or penalized fits. `numerics.linalg` had Cholesky, LU, and Jacobi but no QR. The
 library has no runtime dependencies.
 
 ## Decision
 
-1. **Householder QR in `linalg` (layer 0).** `linalg.householder_qr` returns a
+1. **Householder QR in `numerics.linalg` (layer 0).** `numerics.linalg.householder_qr` returns a
    frozen `HouseholderQR` with the thin `Q`, `R`, column norms, and the
    indices of numerically dependent columns. A column `j` is dependent when
    `|R_jj| <= 1e-10 ||a_j||`.
@@ -25,7 +25,7 @@ library has no runtime dependencies.
    - `solve`, `r_inverse`, `gram_inverse` (`R^-1 R^-T`), and `hat_diagonal`
      (`sum_j Q_ij^2`) are methods. Each refuses to run on a rank-deficient
      factor.
-2. **`inference.linear_models` (layer 2).**
+2. **`stats.inference.regression.linear_models` (layer 2).**
    - `design_matrix` builds the model matrix: intercept, numeric columns, and
      treatment-coded factors. Reference levels are configurable.
      `DesignMatrix.transform` re-encodes new data.
@@ -41,7 +41,7 @@ library has no runtime dependencies.
    - An intercept is recognized as any column identically equal to one.
      Without one, R² and F use the uncentered total sum of squares.
    - Rank deficiency raises `RankDeficientDesignError` naming the columns.
-3. **`inference.glm`.** IRLS (Fisher scoring) with step halving.
+3. **`stats.inference.regression.glm`.** IRLS (Fisher scoring) with step halving.
    - Families and links: Gaussian (identity), binomial (logit, probit;
      proportions with trials as prior weights), Poisson (log), and Gamma
      (inverse, log). Offsets are supported.
@@ -66,7 +66,7 @@ library has no runtime dependencies.
    - The default is to raise `SeparationError`. With
      `on_separation="warn"`, the fit emits `SeparationWarning` and is returned
      with `separation_detected` and the perfectly predicted indices.
-5. **`inference.regularization`.**
+5. **`stats.inference.regression.regularization`.**
    - **Shared setup.** Predictors are centred and scaled to unit population
      SD (optional). The intercept is not penalized, and coefficients are
      reported on the original scale.
@@ -83,7 +83,7 @@ library has no runtime dependencies.
      re-standardized on its own.
    - The two penalty scalings are documented together: the elastic net at
      `alpha = 0` equals ridge with penalty `n lambda`.
-6. Dependencies stay downward: `inference` imports `linalg`, `foundations`,
+6. Dependencies stay downward: `stats.inference` imports `numerics.linalg`, `core`,
    and its own `bayesian` (t quantile), `fitting` (information criteria), and
    `sampling_distributions`. `glm` and `regularization` reuse private helpers
    from `linear_models` in the same package.

@@ -1,6 +1,6 @@
 """Bit-for-bit equivalence of the optimized sampling and transform hot paths.
 
-The marginal transforms of :class:`~uncertis.modeling.JointInput`, the
+The marginal transforms of :class:`~uncertis.uq.modeling.JointInput`, the
 quantile / inverse-survival functions of ``Normal``, ``LogNormal`` and
 ``Uniform``, the Monte Carlo / Latin hypercube / Sobol generators, the
 subset-simulation chains and the random-walk Metropolis loop were rewritten
@@ -35,19 +35,23 @@ from collections.abc import Callable
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.distributions import LogNormal, Normal, Poisson, Uniform
-from uncertis.foundations.validation import require_probability
-from uncertis.inference.mcmc import random_walk_metropolis
-from uncertis.linalg import as_vector, cholesky, matvec
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.modeling import inputs as inputs_module
-from uncertis.modeling.benchmarks import ishigami
-from uncertis.reliability import ModelLimitState, model_monte_carlo, subset_simulation
-from uncertis.reliability import simulation as simulation_module
-from uncertis.sampling import designs as designs_module
-from uncertis.sampling import latin_hypercube, monte_carlo_design, sobol
-from uncertis.sensitivity import estimate_sobol_indices
+from uncertis.core.validation import require_probability
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    model_monte_carlo,
+    subset_simulation,
+)
+from uncertis.engineering.reliability import simulation as simulation_module
+from uncertis.numerics.linalg import as_vector, cholesky, matvec
+from uncertis.stats.distributions import LogNormal, Normal, Poisson, Uniform
+from uncertis.stats.inference.mcmc.core import random_walk_metropolis
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.modeling import inputs as inputs_module
+from uncertis.uq.modeling.benchmarks import ishigami
+from uncertis.uq.sampling import designs as designs_module
+from uncertis.uq.sampling import latin_hypercube, monte_carlo_design, sobol
+from uncertis.uq.sensitivity import estimate_sobol_indices
 
 # The golden digests hash ``float.hex`` of whole workloads run on Windows
 # (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
@@ -300,7 +304,7 @@ def _ref_conditional_chain(
 
 def _ref_rwm_chain(log_density, start, draws, warmup, thin, covariance, seed):
     """Non-adaptive branch of the original ``_run_chain`` (``adapt=False``)."""
-    from uncertis.foundations.random_streams import resolve_stream
+    from uncertis.core.random_streams import resolve_stream
 
     generator = resolve_stream(seed).generator()
     dimension = len(start)
@@ -779,7 +783,7 @@ class ChainTests(unittest.TestCase):
             check_convergence=False,
         )
         chain = result.chains[0]
-        from uncertis.foundations.random_streams import resolve_stream
+        from uncertis.core.random_streams import resolve_stream
 
         stream = resolve_stream(17).spawn(1, label="mcmc-chain")[0]
         samples, trace, kept, warm, evals = _ref_rwm_chain(

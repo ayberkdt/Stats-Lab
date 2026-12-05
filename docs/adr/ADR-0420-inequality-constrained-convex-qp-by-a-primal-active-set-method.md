@@ -14,16 +14,16 @@ and unbounded claims only on checked certificates. Fixture MI-19 was left
 unimplemented by ADR-0386.
 
 A search of `src/uncertis` for `active_set`, `inequality` and `solve_convex_qp`
-found `optimization/box_active_set.py` (a projected-gradient method for boxes
+found `numerics/optimize/unconstrained/box_projected.py` (a projected-gradient method for boxes
 that is not a QP solver and has its own multiplier convention for bounds) and
-`optimization/qp.py` (`solve_equality_qp`, `KKTResidual`, equality rows only).
-`linalg.analyze_equality_constraints` supplies the rank and inconsistency
+`numerics/optimize/convex/equality_qp.py` (`solve_equality_qp`, `KKTResidual`, equality rows only).
+`numerics.linalg.analyze_equality_constraints` supplies the rank and inconsistency
 analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 
 ## Decision
 
-1. **Module.** `uncertis.optimization.qp_active_set` (registered experimental in
-   `MODULE_STABILITY`, exported from `uncertis.optimization`):
+1. **Module.** `uncertis.numerics.optimize.convex.inequality_qp` (registered experimental in
+   `MODULE_STABILITY`, exported from `uncertis.numerics.optimize`):
    `solve_convex_qp`, `ConvexQPResult`, `InequalityKKTResidual`,
    `QPInfeasibilityCertificate`, `RecessionCertificate`, `box_constraint_rows`,
    `verify_infeasibility_certificate`, `verify_recession_direction`.
@@ -45,7 +45,7 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
    infeasible (certificate `y = e_i`, exact), with `b_i >= 0` it is ignored
    (multiplier zero); a zero equality row with `b_i != 0` is infeasible, with
    `b_i = 0` it is dropped.
-4. **Equality rows.** `linalg.analyze_equality_constraints` on the scaled
+4. **Equality rows.** `numerics.linalg.analyze_equality_constraints` on the scaled
    rows: `inconsistent` gives a Farkas vector (checked below), redundant
    consistent rows are dropped (multipliers zero, `multipliers_unique = False`,
    `dropped_equality_rows` lists them).
@@ -198,7 +198,7 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 
 - `solve_equality_qp` is reused for the positive-definite subproblem. Two
   behaviours of the existing routine found while writing the module are FIXED
-  in `src/uncertis/optimization/qp.py` (minimal changes, all fixtures of
+  in `src/uncertis/numerics/optimize/convex/equality_qp.py` (minimal changes, all fixtures of
   `tests/test_kkt_equality_qp.py` unchanged): (a) with `method="auto"` it took
   the Schur route whenever a Cholesky factor of `H` existed, also for a
   numerically singular `H` (`H = [[2,-2,0],[-2,4,2],[0,2,2]]` has `l_33 ~ 0`

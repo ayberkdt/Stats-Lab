@@ -17,12 +17,12 @@ and the orbit model only.
 
 Reused, not duplicated: `numerics.jacobian_vector_product`, `value_and_vjp`,
 `value_and_hvp` (the forward and reverse drivers), `numerics.NonDifferentiableError`,
-`linalg.adjoint_test` (its scale rule), and the status strings that
+`numerics.linalg.adjoint_test` (its scale rule), and the status strings that
 `KrylovResult.status` and the other result classes already use.
 
 ## Decision
 
-1. **Vocabulary** (`foundations.solver_status`, EQ-STATUS-001). The fourteen
+1. **Vocabulary** (`core.solver_status`, EQ-STATUS-001). The fourteen
    statuses of document 01 as constants and the tuple `STATUSES`;
    `is_status`, `is_success` (only `converged`), `is_certified` (only
    `infeasible_certified` and `unbounded_certified`: a residual that meets a
@@ -37,7 +37,7 @@ Reused, not duplicated: `numerics.jacobian_vector_product`, `value_and_vjp`,
    comparisons, fields and parameters with a string default, tables whose name
    contains `status`, and returns of a function called `status`. It does not
    see a status in a docstring, built at run time or passed through a
-   variable (the `NLPResult` of `optimization.nlp`, whose statuses arrive
+   variable (the `NLPResult` of `numerics.optimize.constrained.nlp`, whose statuses arrive
    through a variable, shows no literal). `audit_status_strings()` with no
    `modules` argument scans the whole tree (932 files at the base commit; 35
    hold a status literal). `tests/test_solver_status.py` pins a sample of 19
@@ -45,10 +45,10 @@ Reused, not duplicated: `numerics.jacobian_vector_product`, `value_and_vjp`,
    not every file with a status literal) and records their literals outside the
    vocabulary as an explicit expected dictionary, so later modules do not change
    it; a second test scans the whole tree and checks that the files outside
-   the sample (for example `aerospace/combustion_instability.py`,
+   the sample (for example `engineering/aerospace/combustion_instability.py`,
    `inverse/profile_extended.py`, `inverse/sbi_workflow.py`,
-   `aerospace/entry.py`) are found. It is a list of findings, not fixes.
-3. **Evaluation context** (`numerics.evaluation_cache`, EQ-EVALCACHE-001).
+   `engineering/aerospace/entry.py`) are found. It is a list of findings, not fixes.
+3. **Evaluation context** (`numerics.autodiff.cache`, EQ-EVALCACHE-001).
    `EvaluationKey(model_version, draw_id, fidelity, mesh, units, backend)` and
    `EvaluationContext`. An entry is keyed on `(kind, point bytes, direction
    bytes)` where bytes are the little-endian binary64 encoding (so `0.0` and
@@ -70,7 +70,7 @@ Reused, not duplicated: `numerics.jacobian_vector_product`, `value_and_vjp`,
    copies only the immutable key. The cache cannot see state outside the key:
    a model that changes without a key change is served stale, and the test
    shows this on purpose.
-4. **Product provider** (`numerics.derivative_capabilities`,
+4. **Product provider** (`numerics.autodiff.capabilities`,
    EQ-DERIVCAP-001). `ProductProvider` wraps optional callbacks for value,
    gradient, JVP, VJP and HVP and declares `capabilities`, the `sources` of each
    (`analytic`, `autodiff`, `finite_difference`) and a `second_derivative`
@@ -112,14 +112,14 @@ Reused, not duplicated: `numerics.jacobian_vector_product`, `value_and_vjp`,
   vocabulary in 35 files at the base commit; see the notes). Findings for the
   ledger, none fixed: `""` (default of
   `GMRESResult.status`), `ambiguous` and `inconsistent` (constraint analysis in
-  `linalg/kkt.py`, `optimization/qp.py`, `optimization/qp_active_set.py`),
+  `numerics/linalg/kkt.py`, `numerics/optimize/convex/equality_qp.py`, `numerics/optimize/convex/inequality_qp.py`),
   `early_stop`, `unbounded`, `optimal` (internal outcome labels of
   `qp_active_set`), `full_row_rank` and `redundant_consistent`
-  (`linalg/kkt.py` analysis labels), and `iterative`, `minimum_norm`,
+  (`numerics/linalg/kkt.py` analysis labels), and `iterative`, `minimum_norm`,
   `not_converged`, `optimal`, `unique` (`inverse/linear_problem.py`, whose
   `status` is a classification, not a vocabulary status). Some of these name a
   property of the data rather than an outcome; the audit cannot tell which.
-- `linalg.adjoint_test` has the same rule as the first version of `dot_test`: a
+- `numerics.linalg.adjoint_test` has the same rule as the first version of `dot_test`: a
   zero scale (including an underflow) counts as a pass. It was not edited here
   (open finding); the new `dot_test` normalises its vectors and refuses zero ones.
 - `numerics` routes that return NaN without refusal (ledger finding) are not

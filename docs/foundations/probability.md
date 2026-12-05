@@ -36,7 +36,7 @@ For a finite sample space, assign every outcome `omega` a non-negative mass
 masses [EQ-PROB-002]. Equal weights are a special case, not a requirement.
 
 ```python
-from uncertis.probability import FiniteProbabilityMeasure, FiniteSampleSpace
+from uncertis.stats.probability import FiniteProbabilityMeasure, FiniteSampleSpace
 
 die = FiniteSampleSpace((1, 2, 3, 4, 5, 6))
 fair = FiniteProbabilityMeasure.uniform(die)
@@ -45,7 +45,7 @@ assert fair.probability(even) == 0.5
 ```
 
 The full power set is used as the event sigma-algebra in this finite module.
-`uncertis.probability.FiniteMeasurableSpace` makes the choice of
+`uncertis.stats.probability.FiniteMeasurableSpace` makes the choice of
 sigma-algebra explicit; see
 [measure-theoretic probability](measure-theoretic-probability.md).
 

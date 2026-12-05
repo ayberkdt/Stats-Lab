@@ -28,7 +28,7 @@ from linalg_helpers import (
     taylor_scan,
 )
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CSRMatrix,
     DenseOperator,
     IdentityOperator,
@@ -52,11 +52,11 @@ from uncertis.linalg import (
     sparse_poisson_2d,
     ssor,
 )
-from uncertis.linalg.incomplete_factorization import (
+from uncertis.numerics.linalg.incomplete_factorization import (
     IncompleteFactorizationError,
     declared_property,
 )
-from uncertis.linalg.operators import CountingOperator
+from uncertis.numerics.linalg.operators import CountingOperator
 
 SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 

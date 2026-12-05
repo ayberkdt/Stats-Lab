@@ -23,12 +23,15 @@ import math
 import unittest
 from collections.abc import Sequence
 
-from uncertis.aerospace import orbital_cubature_transform, semi_major_axis_gradient
-from uncertis.linalg import cholesky_semidefinite
+from uncertis.engineering.aerospace import (
+    orbital_cubature_transform,
+    semi_major_axis_gradient,
+)
 from uncertis.measurement import (
     directional_cubature_transform,
     positive_cubature_transform,
 )
+from uncertis.numerics.linalg import cholesky_semidefinite
 
 MU = 398600.4418
 SEMI_MAJOR = 7000.0

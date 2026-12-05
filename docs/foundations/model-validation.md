@@ -9,7 +9,7 @@ one tolerance. Prediction then asks what uncertainty to assign at the
 conditions where the model will actually be used, which may lie outside
 everything that was tested.
 
-`uncertis.validation` keeps these questions apart. Its assessment never says a
+`uncertis.uq.validation` keeps these questions apart. Its assessment never says a
 model is valid in general. The strongest statement it makes is: *the model's
 predictions of this QoI are consistent (or inconsistent) with these data at
 tolerance X, within validation domain D.*
@@ -188,10 +188,10 @@ do when the model is correct.
 ```python
 import random
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import Normal
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.uq import NumericalErrorBudget, QuantityOfInterest
-from uncertis.validation import ValidationExperiment, assess_validation
+from uncertis.uq.validation import ValidationExperiment, assess_validation
 
 spring = ProbabilisticModel(
     JointInput.independent(RandomInput("k", Normal(2.0, 0.1))),
@@ -288,8 +288,8 @@ units and different failure modes.
   scaled) from every tested condition.
 
 ```python
-from uncertis.distributions import Normal
-from uncertis.validation import (
+from uncertis.stats.distributions import Normal
+from uncertis.uq.validation import (
     ValidationDomain, ValidationExperiment, area_metric, asme_validation_comparison,
 )
 
@@ -330,7 +330,7 @@ inside.inside_hull, round(inside.nearest_distance, 3), inside.extrapolation   # 
 A `CredibilityRecord` keeps verification, validation, and prediction evidence
 apart but scores nothing. Agencies that fund model-based decisions ask for a
 structured assessment against a published scale, and
-`uncertis.validation` ships three, each carrying its source key:
+`uncertis.uq.validation` ships three, each carrying its source key:
 
 - `nasa_std_7009b_scale()`: the 5 capability factors and 6 results factors of
   NASA-STD-7009B (2024), levels 0-4. The standard says the factors are largely
@@ -359,7 +359,7 @@ fields of a `CredibilityRecord` that bear on each factor; it never sets a
 level.
 
 ```python
-from uncertis.validation import (
+from uncertis.uq.validation import (
     CredibilityAssessment, FactorScore, TargetProfile, criticality_assessment,
     improvement_plan, level_gaps, nasa_std_7009b_scale, pcmm_aggregate_triple,
 )

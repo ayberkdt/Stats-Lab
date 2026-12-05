@@ -14,40 +14,40 @@ import math
 import random
 import unittest
 
-from uncertis.causal import omitted_variable_bias, robustness_value
-from uncertis.conformal import conformal_quantile, weighted_conformal_quantile
-from uncertis.design import improvement_function, log_improvement_function
-from uncertis.distributions import Normal
-from uncertis.generative import GaussianMarginalVelocity, integrate_flow
-from uncertis.inference import (
-    adjust_p_values,
-    betting_mean_test,
-    e_benjamini_hochberg,
-    pareto_smooth,
-)
-from uncertis.inference.survival import cumulative_incidence
-from uncertis.information import sliced_wasserstein
+from uncertis.engineering.reliability import ModelLimitState, improved_cross_entropy
+from uncertis.engineering.risk import FiniteMDP, value_iteration
 from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
     NoiseModel,
     unscented_kalman_inversion,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.monte_carlo import mfmc_variance, mlblue_variance
+from uncertis.measurement.design import improvement_function, log_improvement_function
 from uncertis.numerics import integrate
-from uncertis.reliability import ModelLimitState, improved_cross_entropy
-from uncertis.risk import FiniteMDP, value_iteration
-from uncertis.sampling import lattice_squared_error, rqmc_mean
-from uncertis.sensitivity import rank_sobol_indices
-from uncertis.statistics import (
+from uncertis.stats.causal import omitted_variable_bias, robustness_value
+from uncertis.stats.conformal import conformal_quantile, weighted_conformal_quantile
+from uncertis.stats.descriptive import (
     chatterjee_correlation,
     distance_correlation,
     ledoit_wolf_covariance,
 )
-from uncertis.surrogates import GaussianMeasure, kernel_mean
-from uncertis.timeseries import hierarchy_summing_matrix, reconcile_forecasts
+from uncertis.stats.distributions import Normal
+from uncertis.stats.generative import GaussianMarginalVelocity, integrate_flow
+from uncertis.stats.inference import (
+    adjust_p_values,
+    betting_mean_test,
+    e_benjamini_hochberg,
+    pareto_smooth,
+)
+from uncertis.stats.inference.survival import cumulative_incidence
+from uncertis.stats.information import sliced_wasserstein
+from uncertis.stats.timeseries import hierarchy_summing_matrix, reconcile_forecasts
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.monte_carlo import mfmc_variance, mlblue_variance
+from uncertis.uq.sampling import lattice_squared_error, rqmc_mean
+from uncertis.uq.sensitivity import rank_sobol_indices
+from uncertis.uq.surrogates import GaussianMeasure, kernel_mean
 
 
 class MonteCarloCrossChecks(unittest.TestCase):

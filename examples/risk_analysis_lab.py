@@ -128,20 +128,8 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.distributions import Normal
-from uncertis.foundations import RandomStream
-from uncertis.modeling import (
-    FOUR_BRANCH_REFERENCE_PROBABILITY,
-    four_branch,
-    four_branch_model,
-)
-from uncertis.propagation import (
-    wilks_bound,
-    wilks_rank,
-    wilks_sample_size,
-    wilks_tolerance_interval,
-)
-from uncertis.reliability import (
+from uncertis.core import RandomStream
+from uncertis.engineering.reliability import (
     ModelLimitState,
     certification_probability,
     certification_sample_size,
@@ -155,6 +143,18 @@ from uncertis.reliability import (
     optimal_splitting,
     splitting_coefficient_of_variation,
     subset_simulation,
+)
+from uncertis.stats.distributions import Normal
+from uncertis.uq.modeling import (
+    FOUR_BRANCH_REFERENCE_PROBABILITY,
+    four_branch,
+    four_branch_model,
+)
+from uncertis.uq.propagation import (
+    wilks_bound,
+    wilks_rank,
+    wilks_sample_size,
+    wilks_tolerance_interval,
 )
 from uncertis.visualization import save_figure, theme
 from uncertis.visualization.uq import plot_method_comparison

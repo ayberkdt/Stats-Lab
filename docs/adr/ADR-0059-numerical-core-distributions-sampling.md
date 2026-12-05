@@ -65,7 +65,7 @@ factorizes twice and forms `K^-1` column by column.
    remain.
 5. **Distribution contract.** New mixins
    `ContinuousDistribution` and `DiscreteDistribution`
-   (`distributions/_base.py`), inherited by every family. They wrap the
+   (`stats/distributions/_base.py`), inherited by every family. They wrap the
    family's `cdf/sf/pdf/log_pdf/log_cdf/log_sf` (and `pmf/log_pmf`) once at
    class creation so `+-inf` returns the limit; NaN still raises. Defaults:
    `log_cdf/log_sf` (via `log1p` of the complement above 1/2), `isf`,
@@ -91,8 +91,8 @@ factorizes twice and forms `K^-1` column by column.
    law with the type-7 quantile; `"step"`: ECDF with type-1 quantile and no
    density), plus `KernelDensity.sf/quantile/mean/variance/draw`. All
    satisfy `ContinuousMarginal`. **MLE for the new families is deferred.**
-7. **Seeds.** Every `sample` in `distributions` and
-   `multivariate.MultivariateNormal.sample` takes `int | RandomStream |
+7. **Seeds.** Every `sample` in `stats.distributions` and
+   `stats.multivariate.MultivariateNormal.sample` takes `int | RandomStream |
    None` through `resolve_stream`: negative integers raise `ValueError`,
    `bool`/`float`/`str` raise `TypeError`, `None` is OS entropy. An integer
    seed gives the same stream as before (`RandomStream(s).generator()` is
@@ -106,7 +106,7 @@ factorizes twice and forms `K^-1` column by column.
    upper triangle (an exact trace needs every entry because each `dK/dtheta`
    is dense; "no explicit `K^-1`" is therefore read as "no `n` unit-vector
    solves and no second factorization"), and keeps the Cholesky
-   bit-identical to `linalg.cholesky` (`fsum` of the same products) because
+   bit-identical to `numerics.linalg.cholesky` (`fsum` of the same products) because
    AK-MCS's incremental posterior reproduces the fit's factor bit for bit.
    `adaptive_nugget=True` retries a fit in which no start is positive
    definite with the nugget times 10 (up to `1e-4`), warns
@@ -117,7 +117,7 @@ factorizes twice and forms `K^-1` column by column.
    below the estimated objective noise `kappa eps (n + |f|)`.
 9. **Sampling.** The Joe-Kuo `new-joe-kuo-6.21201` initial
    direction numbers for dimensions 2-1024 were extracted from SciPy's
-   copy and embedded in `sampling/_joe_kuo.py` (48 KB, with the citation and
+   copy and embedded in `uq/sampling/_joe_kuo.py` (48 KB, with the citation and
    the authors' BSD-style licence reproduced verbatim from
    https://web.maths.unsw.edu.au/~fkuo/sobol/licence; the same text ships as
    `LICENSES/JOE-KUO-SOBOL.txt`).
@@ -204,7 +204,7 @@ factorizes twice and forms `K^-1` column by column.
   (closed forms exist only where listed); Hypergeometric CDFs are `O(n)`
   sums; `Empirical(method="step")` has no density.
 - Deferred: MLE for the new families; `Categorical` CDF/quantile/mean;
-  stream seeds in `monte_carlo`, `inference/bayesian.py` and
-  `reliability/analysis.py`; LMS (Matoušek) Sobol scrambling; switching the
+  stream seeds in `uq.monte_carlo`, `stats/inference/bayesian/conjugate.py` and
+  `engineering/reliability/analysis.py`; LMS (Matoušek) Sobol scrambling; switching the
   study default from digital shift to Owen scrambling (a separate decision,
   because it changes the README numbers).

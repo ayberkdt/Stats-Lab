@@ -6,9 +6,8 @@ from collections.abc import Mapping, Sequence
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.statistics import gaussian_kde, quantile
-
-from .theme import (
+from uncertis.stats.descriptive import gaussian_kde, quantile
+from uncertis.visualization.theme import (
     CONTEXT_WIDTH,
     MAX_BAND_ALPHA,
     PROJECTED,

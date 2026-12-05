@@ -8,14 +8,14 @@
 A measurement result is only as useful as the process that produced it.
 Work package 06 of the measurement roadmap asks how much of the observed
 variation comes from the measurement system, whether two methods agree, and
-how both should enter an uncertainty budget. `uncertis.inference` already
+how both should enter an uncertainty budget. `uncertis.stats.inference` already
 fits general mixed models, but the balanced designs that laboratories run
 have closed-form estimators whose behaviour, including negative estimates,
 should be visible rather than hidden inside an optimizer.
 
 ## Decision
 
-1. **`measurement.msa` (layer 5)** provides the balanced ANOVA
+1. **`measurement.quality_control.msa` (layer 5)** provides the balanced ANOVA
    (method-of-moments) estimators:
    - the crossed part x operator x replicate study with the gauge ratios
      [EQ-MEAS-MSA-001], [EQ-MEAS-MSA-002];
@@ -34,7 +34,7 @@ should be visible rather than hidden inside an optimizer.
    the uncertainty of the mean with and without the group effect are both
    returned, with the F statistic, its p-value and critical values, as the
    GUM's Zener example requires.
-4. **`measurement.agreement`** gives the Bland-Altman analysis with the
+4. **`measurement.comparison.agreement`** gives the Bland-Altman analysis with the
    multiplier recorded (1.96 or 2), an interval for the bias, the paired t
    test, the trend of the difference with the level and the conversion
    solved from it [EQ-MEAS-AGR-001], and Lin's concordance correlation
@@ -84,7 +84,7 @@ disagree numerically.
 
 ### Decision
 
-1. **`measurement.reliability` (layer 5)** provides the six Shrout-Fleiss
+1. **`measurement.comparison.reliability` (layer 5)** provides the six Shrout-Fleiss
    intraclass correlations from the two-way mean squares with F-distribution
    intervals [EQ-MEAS-REL-001], [EQ-MEAS-REL-002]; the Spearman-Brown
    projection, the standard error of measurement and Cronbach's alpha
@@ -96,7 +96,7 @@ disagree numerically.
    decision study, crossed or nested, with any facet as the object of
    measurement [EQ-MEAS-REL-007]; and the uncertainty of fixed-total
    classification counts by constrained simulation [EQ-MEAS-REL-008].
-2. **`measurement.interlaboratory` (layer 5)** provides the random-effects
+2. **`measurement.quality_control.interlaboratory` (layer 5)** provides the random-effects
    consensus by DerSimonian-Laird, Paule-Mandel, maximum likelihood and
    restricted maximum likelihood, with correlated laboratory effects,
    `Q`, `I^2`, the Birge ratio and the Knapp-Hartung standard uncertainty
@@ -208,7 +208,7 @@ work; the ledger lists them as catalogue records or abstracts only.
 
 ### Decision
 
-1. **New module `measurement.proficiency` (layer 5)**, standard library only:
+1. **New module `measurement.comparison.proficiency` (layer 5)**, standard library only:
    - `robust_algorithm_a` [EQ-MEAS-PT-001];
    - `z_score`, `z_prime_score`, `zeta_score` and `classify_score`
      [EQ-MEAS-PT-002];

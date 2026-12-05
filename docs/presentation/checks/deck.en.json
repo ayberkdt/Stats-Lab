@@ -137,8 +137,8 @@
    "evidence_ids": [
     "benchmark.advi_mf_sd_error",
     "benchmark.mcmc_sd_error_max",
-    "benchmark.uncertis_version",
-    "benchmark.seeds_calibration"
+    "benchmark.seeds_calibration",
+    "benchmark.uncertis_version"
    ],
    "visual_ids": [
     "figures/calibration-en-light.png",
@@ -221,13 +221,13 @@
    "headline": "Sobol' points cut the error of the mean ×66 at equal cost",
    "evidence_ids": [
     "benchmark.problems",
-    "benchmark.uncertis_version",
     "benchmark.rows",
     "benchmark.sampling.monte_carlo.error",
     "benchmark.sampling.scrambled_sobol.error",
     "benchmark.sampling_gain",
     "benchmark.sampling_runs",
-    "benchmark.seeds_propagation"
+    "benchmark.seeds_propagation",
+    "benchmark.uncertis_version"
    ],
    "visual_ids": [
     "figures/sampling-en-light.png",
@@ -241,9 +241,9 @@
    "evidence_ids": [
     "benchmark.four_branch_akmcs_error",
     "benchmark.four_branch_akmcs_evaluations",
-    "benchmark.uncertis_version",
     "benchmark.seeds_calibration",
     "benchmark.seeds_propagation",
+    "benchmark.uncertis_version",
     "fitting.n_bootstrap",
     "fitting.p_floor",
     "pooling.batches",

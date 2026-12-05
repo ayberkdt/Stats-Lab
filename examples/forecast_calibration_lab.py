@@ -111,9 +111,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import Normal
-from uncertis.inference import kolmogorov_smirnov_two_sample_test
-from uncertis.validation import (
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import kolmogorov_smirnov_two_sample_test
+from uncertis.uq.validation import (
     brier_decomposition,
     crps_ensemble,
     crps_normal,

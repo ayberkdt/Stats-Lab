@@ -6,7 +6,7 @@
 
 ## Context
 
-`uncertis.inference` had closed-form or profile MLEs for four families, a KS
+`uncertis.stats.inference` had closed-form or profile MLEs for four families, a KS
 test with an asymptotic p-value, and an AD statistic without a p-value. Two
 things were missing:
 
@@ -20,14 +20,14 @@ There was also no way to compare candidate families or to build a
 
 ## Decision
 
-1. `inference.fitting` (layer 2) defines `DistributionFamily`. A family has a
+1. `stats.inference.estimation.fitting` (layer 2) defines `DistributionFamily`. A family has a
    constructor, parameter kinds (`location`, `positive`, `real`), a starting
    rule, a sample domain, an optional closed form, a `regular` flag, and
    optional upper bounds on positive parameters. Eleven ready-made families
    are provided. Normal, LogNormal, Exponential, Gamma, Weibull, and Uniform
    reuse closed forms or the existing profile MLEs.
 2. `fit_distribution` minimizes the negative log-likelihood built from
-   `log_pdf` with `optimization.minimize_bfgs`, in unconstrained coordinates
+   `log_pdf` with `numerics.optimize.minimize_bfgs`, in unconstrained coordinates
    anchored at the start values:
    - `a + s u` for locations, with `s` = data spread;
    - `a exp(u)` for positive parameters;
@@ -55,14 +55,14 @@ There was also no way to compare candidate families or to build a
    - A `ModelSelectionWarning` is raised when the best model is rejected,
      when a fit did not converge, when a candidate failed, or when
      `n_bootstrap` is too small to reach `alpha`.
-6. Joint inputs live in `modeling.fitting` (layer 3), because they return
-   `modeling.JointInput`. Marginals are specified or selected per column. The
+6. Joint inputs live in `uq.modeling.fitting` (layer 3), because they return
+   `uq.modeling.JointInput`. Marginals are specified or selected per column. The
    Gaussian copula is estimated from ranks: either Spearman with
    `rho = 2 sin(pi r_s/6)`, or normal scores of `R/(n+1)`. A non-positive-
    definite pairwise matrix is repaired by eigenvalue clipping, and the
    repair is flagged and warned about. `fit_multivariate_normal_mle` (divisor
-   `n`) lives in `inference.estimation`, which may import the same-layer
-   `multivariate`.
+   `n`) lives in `stats.inference.estimation.continuous_mle`, which may import the same-layer
+   `stats.multivariate`.
 
 ## Consequences
 

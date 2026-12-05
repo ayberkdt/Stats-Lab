@@ -25,8 +25,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis.inverse import DiscrepancyCalibration, DiscrepancyPrediction
-
-from .theme import (
+from uncertis.visualization.theme import (
     INNER_BAND_ALPHA,
     active_palette,
     axis_labels,

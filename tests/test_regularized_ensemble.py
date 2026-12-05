@@ -6,12 +6,12 @@ import math
 import random
 import unittest
 
-from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
-from uncertis.inverse.regularized_ensemble import (
+from uncertis.inverse.ensemble.regularized_eki import (
     ensemble_kalman_update,
     tikhonov_ensemble_kalman_inversion,
 )
-from uncertis.linalg import (
+from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DiagonalCovariance,
     matmul,

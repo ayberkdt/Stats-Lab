@@ -7,7 +7,7 @@
 
 ## Context
 
-`linalg.preconditioners` offers Jacobi and block-Jacobi preconditioners only.
+`numerics.linalg.preconditioners` offers Jacobi and block-Jacobi preconditioners only.
 Document 03 of the mathematical-infrastructure plan asks for incomplete
 factorizations on the sparse matrices of ADR-0383: ILU(0) for general matrices,
 IC(0) with a reliable positivity policy for SPD matrices, and SSOR, each as a
@@ -25,7 +25,7 @@ were covered by one diagonal matrix only.
 
 ### ILU(0) (EQ-LINALG-ILU-001)
 
-`linalg.ilu0(A)` runs the row-ordered (IKJ) elimination restricted to the
+`numerics.linalg.ilu0(A)` runs the row-ordered (IKJ) elimination restricted to the
 stored pattern of `A`: for row `i` and every stored `k < i` in increasing
 order, `a_ik <- a_ik / a_kk`, and for every `j > k` stored in both rows `k` and
 `i`, `a_ij <- a_ij - a_ik a_kj`. The result is `L` (unit lower) and `U` in one
@@ -46,7 +46,7 @@ a solve with the same factors, not a stored transpose.
 
 ### IC(0) with a reported shift (EQ-LINALG-ILU-002)
 
-`linalg.ic0(A)` (symmetric within a tolerance, positive stored diagonal) reads
+`numerics.linalg.ic0(A)` (symmetric within a tolerance, positive stored diagonal) reads
 the lower triangle and computes `l_ij = (a_ij - sum_k l_ik l_jk) / l_jj` over
 the stored `j < i` and `l_ii = sqrt(a_ii - sum_k l_ik^2)`. The incomplete
 factorization can break down on a symmetric positive-definite matrix whose
@@ -81,7 +81,7 @@ choice, not a reproduction of Manteuffel's procedure. The operator is declared
 
 ### SSOR (EQ-LINALG-ILU-003)
 
-`linalg.ssor(A, omega=w)` with `0 < w < 2` defines
+`numerics.linalg.ssor(A, omega=w)` with `0 < w < 2` defines
 `M = (D + w L) D^-1 (D + w U) / (w (2 - w))`, `A = L + D + U`. The action solves
 `(D + w L) y = w (2 - w) r`, then `(D + w U) z = D y`. The transpose
 `M' = (D + w U)' D^-1 (D + w L)' / (w (2 - w))` is solved by
@@ -158,8 +158,8 @@ arithmetic), again with and without the second pass.
 
 ## Consequences
 
-New public names in `uncertis.linalg` (experimental, module
-`linalg.incomplete_factorization`): `ilu0`, `ic0`, `ssor`, `ILU0Preconditioner`,
+New public names in `uncertis.numerics.linalg` (experimental, module
+`numerics.linalg.incomplete_factorization`): `ilu0`, `ic0`, `ssor`, `ILU0Preconditioner`,
 `IC0Preconditioner`, `SSORPreconditioner`, `IncompleteSetupCost`,
 `ShiftAttempt`, `IncompleteFactorizationError`, `declared_property`, `preconditioned_cg`,
 `preconditioned_minres`, `preconditioned_gmres`, `preconditioner_study`,

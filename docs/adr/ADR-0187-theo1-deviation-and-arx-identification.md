@@ -15,7 +15,7 @@ freedom (Table 3, p. 31) were read from page images of the handbook.
 
 ## Decision
 
-1. **New module `measurement.theo1` (layer 5)**, standard library only:
+1. **New module `measurement.signal.theo1` (layer 5)**, standard library only:
    `theo1_estimate` (phase data), `theo1_from_frequency`, `theo1_tau` and
    `Theo1Estimate` [EQ-MEAS-SIG-028]. The variance is
    `sum_i sum_delta (1 / s) {(x_i - x_(i+s)) + (x_(i+m) - x_(i+m-s))}^2 /
@@ -33,20 +33,20 @@ freedom (Table 3, p. 31) were read from page images of the handbook.
    image; the condition `tau0 <= T / 10` is not enforced because `T` is not
    defined. TheoBR, NewTheo1, TheoH and Greenhall's algorithm are not
    implemented.
-3. **New module `measurement.arx` (layer 5)**: `arx_regression`, `arx_fit`,
+3. **New module `measurement.dynamics.arx` (layer 5)**: `arx_regression`, `arx_fit`,
    `ArxFit`, `arx_denominator_stable`. The regression is solved by Householder
    QR, the covariance is `s^2 (Phi^T Phi)^-1` from the same factor
    [EQ-MEAS-SIG-029], a rank-deficient regressor is refused with the names
    of the dependent columns [EQ-MEAS-SIG-030], and the estimated denominator
    is tested by the Schur-Cohn step-down recursion already used for ARMA
-   stability in `measurement.signal` [EQ-MEAS-SIG-031]. Student-t intervals
+   stability in `measurement.signal.signal` [EQ-MEAS-SIG-031]. Student-t intervals
    use `n - p` degrees of freedom.
 4. **Out of scope:** ARMAX, output-error and state-space identification, order
    selection, Thomson weighting.
 
 ## Consequences
 
-- `measurement.signal` still computes the seven Allan-family deviations; Theo1
+- `measurement.signal.signal` still computes the seven Allan-family deviations; Theo1
   is a separate estimator whose degrees of freedom `theo1_edf` can be passed
   as `edf` to the interval functions by the caller. The bias factor and
   degrees of freedom are the handbook's empirical fits.

@@ -6,15 +6,15 @@ import math
 import statistics
 import unittest
 
-from uncertis.distributions import LogNormal, Normal, Uniform, Weibull
-from uncertis.foundations import (
+from uncertis.core import (
     ContinuousProbabilityLaw,
     HazardFunction,
     LogProbabilityDensity,
     QuantileFunction,
     SurvivalFunction,
 )
-from uncertis.inference import (
+from uncertis.stats.distributions import LogNormal, Normal, Uniform, Weibull
+from uncertis.stats.inference import (
     anderson_darling_test,
     fit_lognormal_mle,
     fit_normal_mle,
@@ -22,7 +22,7 @@ from uncertis.inference import (
     normal_mean_confidence_interval,
     wilson_score_interval,
 )
-from uncertis.multivariate import MultivariateNormal
+from uncertis.stats.multivariate import MultivariateNormal
 
 
 class LogNormalTests(unittest.TestCase):

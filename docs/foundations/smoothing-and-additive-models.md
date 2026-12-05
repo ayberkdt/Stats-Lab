@@ -1,6 +1,6 @@
 # Smoothing and Additive Models
 
-`uncertis.inference` estimates a regression function `m(x) = E[y | x]`
+`uncertis.stats.inference` estimates a regression function `m(x) = E[y | x]`
 without choosing its shape in advance. Penalized splines and smoothing
 splines trade fidelity against roughness through one smoothing parameter
 chosen from the data; LOESS and kernel regression fit locally; isotonic
@@ -38,7 +38,7 @@ intervals on `[lower, upper]` and `degree` extra knots beyond each end, as
 Eilers and Marx (1996) recommend.
 
 ```python
-from uncertis.inference import bspline_basis, uniform_knots
+from uncertis.stats.inference import bspline_basis, uniform_knots
 
 knots = uniform_knots(0.0, 1.0, segments=4, degree=3)
 len(knots)  # 11
@@ -69,8 +69,8 @@ is `phi = RSS / (n - edf)`.
 ```python
 import math
 
-from uncertis.foundations import resolve_stream
-from uncertis.inference import fit_pspline
+from uncertis.core import resolve_stream
+from uncertis.stats.inference import fit_pspline
 
 generator = resolve_stream(2026).generator()
 x = [i / 60 for i in range(61)]
@@ -143,7 +143,7 @@ inverse (EQ-SMOOTH-008), so every evaluation of GCV or REML costs `O(n)`.
 nine digits and its GCV minimizer.
 
 ```python
-from uncertis.inference import fit_smoothing_spline
+from uncertis.stats.inference import fit_smoothing_spline
 
 spline = fit_smoothing_spline(x, y)
 spline.method  # 'reml'
@@ -168,7 +168,7 @@ bisquare weights from the residuals, giving zero weight to residuals beyond
 six median absolute residuals (EQ-SMOOTH-010).
 
 ```python
-from uncertis.inference import loess
+from uncertis.stats.inference import loess
 
 lx = [i / 19 for i in range(20)]
 ly = [2.0 + 3.0 * v for v in lx]
@@ -190,7 +190,7 @@ formula `f_i = max_(j <= i) min_(k >= i) Av(y_j..y_k)` (EQ-SMOOTH-011),
 against which the tests compare 200 random weighted cases.
 
 ```python
-from uncertis.inference import isotonic_regression
+from uncertis.stats.inference import isotonic_regression
 
 isotonic_regression([1.0, 3.0, 2.0, 4.0, 3.5, 5.0]).fitted  # (1.0, 2.5, 2.5, 3.75, 3.75, 5.0)
 ```
@@ -206,7 +206,7 @@ score (EQ-SMOOTH-013) over 25 multiples `2^(k/4)` of the Silverman
 rule-of-thumb bandwidth of `x`; `cv_curve` holds every candidate's score.
 
 ```python
-from uncertis.inference import kernel_regression
+from uncertis.stats.inference import kernel_regression
 
 local = kernel_regression(x, y)
 local.bandwidth  # 0.0293
@@ -226,7 +226,7 @@ symmetric smoothers it converges to the joint solution (Buja, Hastie, and
 Tibshirani 1989).
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     backfit_additive_model,
     fit_additive_model,
     partial_dependence,

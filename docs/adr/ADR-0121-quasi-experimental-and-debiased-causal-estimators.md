@@ -2,12 +2,12 @@
 
 - Status: Accepted
 - Date: 2026-11-21
-- Extends: the causal-inference package (`causal.effects`,
-  `causal.sensitivity`)
+- Extends: the causal-inference package (`stats.causal.effects`,
+  `stats.causal.sensitivity`)
 
 ## Context
 
-`uncertis.causal` estimated the average effect of a binary treatment under
+`uncertis.stats.causal` estimated the average effect of a binary treatment under
 conditional exchangeability with linear outcome models and a logistic
 propensity score, and measured sensitivity to unmeasured confounding only
 on the risk-ratio scale (E-values). Its guide listed "flexible learners and
@@ -29,8 +29,8 @@ were not covered:
 
 ## Decision
 
-1. **Five new modules in `causal`** (layer 3), importing only
-   `foundations`, `linalg`, `distributions` and `inference`:
+1. **Five new modules in `stats.causal`** (layer 3), importing only
+   `core`, `numerics.linalg`, `stats.distributions` and `stats.inference`:
    `omitted_variable_bias.py`, `double_ml.py`,
    `difference_in_differences.py`, `synthetic_control.py`,
    `instrumental.py`. The layer map is unchanged.

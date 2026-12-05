@@ -5,11 +5,11 @@
 
 ## Context
 
-`risk.conformity_regions` gives the risks of a single reading of a bivariate
+`engineering.risk.regions.bivariate` gives the risks of a single reading of a bivariate
 measurand with an elliptical or polygonal acceptance region, and
-`risk.conformity_retest` values a retest only for a scalar interval.
-`risk.conformity_nonnormal` has the Student-t error for one reading and a
-one-step look-ahead, and `risk.conformity_stopping` has cost-based stopping
+`engineering.risk.conformity.retest` values a retest only for a scalar interval.
+`engineering.risk.conformity.nonnormal` has the Student-t error for one reading and a
+one-step look-ahead, and `engineering.risk.conformity.stopping` has cost-based stopping
 rules for a finite problem, an unknown noise variance and a skew-normal error.
 A retest rule for a shaped region and a stopping rule for a scalar reading
 whose error is Student-t or Laplace were listed as not started.
@@ -19,10 +19,10 @@ by an independent route in the tests.
 
 ## Decision
 
-1. **New module `risk.conformity_retest_stopping` (package `risk`)**,
+1. **New module `engineering.risk.regions.retest_stopping` (package `engineering.risk`)**,
    standard library only, reusing the region probabilities and the nested rule
-   of `risk.conformity_regions`; it changes no existing module except the
-   exports of `uncertis.risk`.
+   of `engineering.risk.regions.bivariate`; it changes no existing module except the
+   exports of `uncertis.engineering.risk`.
 2. **Retest rule for a region** [EQ-MEAS-CONF-090], [EQ-MEAS-CONF-091]:
    `region_retest_risks` with a shrunk and an enlarged copy of the acceptance
    region; an item is accepted at once inside the shrunk copy, rejected
@@ -42,7 +42,7 @@ by an independent route in the tests.
    to the normal law as the degrees of freedom grow, and every result of the
    rule tends to that of the same rule with `normal_reading_error`. This is the
    limit stated and tested; the rule is not equal to the cost-based rules of
-   `risk.conformity_stopping`, which stop on expected loss, so no equality with
+   `engineering.risk.conformity.stopping`, which stop on expected loss, so no equality with
    them is claimed.
 
 ## Consequences
@@ -81,7 +81,7 @@ by an independent route in the tests.
 - One Student-t reading (5 degrees of freedom, prior and error sd 1, limits
   -1 and 1.5, bound 0.9): acceptance 0.37241, consumer's risk 0.025340,
   producer's 0.42747 against 0.37758, 0.025857, 0.42281 from
-  `risk.global_risks_nonnormal` with the accepted readings found by bisection.
+  `engineering.risk.global_risks_nonnormal` with the accepted readings found by bisection.
 - Two normal readings with bounds 0.9 and 0.1: acceptance 0.85732 against
   0.85774, expected readings 1.70863 against 1.70784, consumer's risk 0.12401
   against 0.12423 from a recursion on the posterior mean.

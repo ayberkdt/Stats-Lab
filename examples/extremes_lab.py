@@ -71,14 +71,14 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from uncertis.distributions import GeneralizedPareto
-from uncertis.foundations import RandomStream
-from uncertis.risk import (
+from uncertis.core import RandomStream
+from uncertis.engineering.risk import (
     block_maxima,
     fit_gev,
     fit_pot,
     mean_residual_life,
 )
+from uncertis.stats.distributions import GeneralizedPareto
 from uncertis.visualization import save_figure
 from uncertis.visualization.extremes_plots import (
     plot_mean_residual_life,

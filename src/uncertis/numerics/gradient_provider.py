@@ -3,7 +3,7 @@
 The library reaches a gradient by several routes that do not share a return
 type: :class:`~uncertis.numerics.GradientEvaluator` (a tuple, with the method
 kept as mutable state), the derivative products of
-:mod:`uncertis.numerics.derivative_products` (a
+:mod:`uncertis.numerics.autodiff.products` (a
 :class:`~uncertis.numerics.DerivativeProduct`), and the two adjoint sweeps of
 the fixed-step RK4 flow (:class:`~uncertis.numerics.AdjointGradient` and
 :class:`~uncertis.numerics.EventAdjointGradient`). This module adds one
@@ -118,7 +118,7 @@ Common pitfalls:
 
 Not unified: second derivatives (a Hessian-vector product has its own record,
 :class:`~uncertis.numerics.DerivativeProduct`), vector-valued functions, the
-implicit-function adjoints of :mod:`uncertis.numerics.implicit_derivatives`,
+implicit-function adjoints of :mod:`uncertis.numerics.implicit.tangent_adjoint`,
 the engines (HMC, NUTS, ADVI), which still take the options of
 :class:`~uncertis.numerics.GradientEvaluator`, and a separate account of value
 work and gradient work.
@@ -138,20 +138,20 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, cast, runtime_checkable
 
-from .autodiff import Dual
-from .derivative_products import (
-    jacobian_vector_product,
-    strict_kinks,
-    value_and_vjp,
-)
-from .gradient_oracle import (
+from uncertis.numerics.autodiff.forward import Dual
+from uncertis.numerics.autodiff.oracle import (
     FiniteDifference,
     GradientCallable,
     GradientEvaluator,
 )
-from .ode_adjoint import rk4_adjoint_gradient
-from .ode_event_adjoint import rk4_event_adjoint_gradient
-from .ode_event_reset import rk4_event_reset_adjoint_gradient
+from uncertis.numerics.autodiff.products import (
+    jacobian_vector_product,
+    strict_kinks,
+    value_and_vjp,
+)
+from uncertis.numerics.ode.adjoint import rk4_adjoint_gradient
+from uncertis.numerics.ode.event_adjoint import rk4_event_adjoint_gradient
+from uncertis.numerics.ode.event_reset import rk4_event_reset_adjoint_gradient
 
 __all__ = [
     "GRADIENT_METHODS",

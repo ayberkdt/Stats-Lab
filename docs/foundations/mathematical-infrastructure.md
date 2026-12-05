@@ -85,7 +85,7 @@ standard test matrices. A bar with no fixed node is singular: the assembly
 returns its rigid modes and never shifts the diagonal.
 
 ```python
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     assemble_bar_stiffness,
     conjugate_gradient,
     from_triplets,
@@ -142,7 +142,7 @@ len(restart_residuals)`: the starting residual, every Arnoldi product and one
 true residual per cycle. The default restart is `min(n, 30)`.
 
 ```python
-from uncertis.linalg import gmres
+from uncertis.numerics.linalg import gmres
 
 A = [[1, 10, 0], [0, 1, 10], [0, 0, 1]]
 b = [21, 32, 3]
@@ -185,7 +185,7 @@ given, and the result says which.
 The unpreconditioned `minres` is unchanged bit for bit.
 
 ```python
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseOperator,
     jacobi_preconditioner,
     minres,
@@ -227,11 +227,11 @@ unscaled residual. Inequality constraints and sparse factorizations are not
 part of this package.
 
 ```python
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     analyze_equality_constraints,
     symmetric_indefinite_factorization,
 )
-from uncertis.optimization import solve_equality_qp
+from uncertis.numerics.optimize import solve_equality_qp
 
 fixed = solve_equality_qp([[2, 0], [0, 4]], [0, 0], [[1, 1]], [3], method="kkt")
 tuple(round(v, 6) + 0.0 for v in fixed.x)  # (2.0, 1.0)
@@ -276,7 +276,7 @@ objective is only ever evaluated inside the box, and it returns a KKT report
 with signed multipliers.
 
 ```python
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     box_kkt_report,
     minimize_box_projected,
     minimize_lbfgs,
@@ -326,12 +326,12 @@ evaluations and both products separately.
 `derivative_product_callbacks` builds the two products from one function
 written for the library's dual numbers and reverse variables.
 `jacobian_operator` wraps hand-written products so that
-`uncertis.linalg.adjoint_test` can check them against each other before a run,
+`uncertis.numerics.linalg.adjoint_test` can check them against each other before a run,
 and a wrong adjoint is refused by a built-in dot test. The dense
 `least_squares` stays the reference for small problems.
 
 ```python
-from uncertis.optimization import derivative_product_callbacks, operator_least_squares
+from uncertis.numerics.optimize import derivative_product_callbacks, operator_least_squares
 
 residual, jvp, vjp = derivative_product_callbacks(lambda x: (x[0] ** 2 - 4.0, x[0] - 2.0))
 fit = operator_least_squares(residual, jvp, vjp, (1.0,), gradient_tolerance=1e-10)
@@ -353,7 +353,7 @@ That test needed no change to `steihaug_cg`.
 ## 7. Optimization on manifolds: sphere, Stiefel, SO(3)
 
 An orthogonality, unit-norm or rotation constraint is geometry, not a penalty.
-`uncertis.optimization` describes a manifold by a point check, a tangent check,
+`uncertis.numerics.optimize` describes a manifold by a point check, a tangent check,
 a metric, the tangent projection and a retraction (a cheap map from a tangent
 step back onto the manifold). Points and tangent vectors are flat tuples
 (matrices row by row). The Riemannian gradient of the embedded metric is the
@@ -372,7 +372,7 @@ only SO(3) with the Frobenius metric has the exponential map as its retraction.
 slope of a scan, and calls a single measurable error inconclusive.
 
 ```python
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     Sphere,
     Stiefel,
     riemannian_conjugate_gradient,
@@ -417,7 +417,7 @@ Minimizing `F(x) = E f(x, xi)` from samples has two routes. Sample-average
 approximation (SAA) fixes a batch of scenarios and minimizes the deterministic
 `F_N`. Stochastic gradient descent (SGD) takes one noisy step per scenario.
 `ScenarioProvider` draws immutable batches whose identifiers and seeds depend
-only on the root seed, the partition (`optimization`, `tuning`, `holdout`), the
+only on the root seed, the partition (`numerics.optimize`, `tuning`, `holdout`), the
 replicate and the block size, never on the executor or the worker count.
 `SampleAverageObjective` averages with exactly rounded sums and counts every
 failed scenario under a declared rule (refuse, penalty or exclude); nothing is
@@ -430,7 +430,7 @@ runs plain, momentum, projected and averaged SGD. It never reports
 `converged=True`, because a stochastic run carries no certificate.
 
 ```python
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     PowerDecayStep,
     SampleAverageObjective,
     ScenarioProvider,
@@ -494,7 +494,7 @@ scenario failed, which is necessary and not sufficient for the lower bound.
 
 ## 9. CVaR as an optimization problem and finite-scenario ambiguity sets
 
-`risk.conditional_value_at_risk` returns a number. To minimize a risk over a
+`engineering.risk.conditional_value_at_risk` returns a number. To minimize a risk over a
 design you need more: the Rockafellar-Uryasev function
 `F(eta) = eta + E[(L - eta)^+] / (1 - alpha)` whose minimum over `eta` is the
 CVaR, the set of minimizers (an interval when the distribution function equals
@@ -522,7 +522,7 @@ The radius is an input. Nothing here says which radius corresponds to what
 confidence.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     cvar_representation,
     mean_variance_objective,
     smoothed_cvar,
@@ -562,19 +562,19 @@ also for tiny radii, and never reports a dual value below the primal value.
 A robust constraint holds for every point of a stated uncertainty set. It is a
 statement about the set, not a probability. For an affine constraint
 `a + b'xi` the worst case over an ellipsoid or a box is exact
-(`reliability.robust_affine_support`), and the maximizing point is returned. A
+(`engineering.reliability.robust_affine_support`), and the maximizing point is returned. A
 finite-scenario minimax is solved through its epigraph
-(`reliability.minimize_scenario_maximum`); the result is local and never
+(`engineering.reliability.minimize_scenario_maximum`); the result is local and never
 certified, and it counts as converged only with a multiplier sum of 1 and a
-stationary `x`. A sampled inner search (`reliability.sampled_worst_case`) is
+stationary `x`. A sampled inner search (`engineering.reliability.sampled_worst_case`) is
 only a lower bound on the worst case. With no failure in `n` independent
 trials the one-sided upper bound on the failure probability is below `eps`
-once `n >= log(1 - c) / log(1 - eps)` (`inference.zero_failure_sample_size`,
+once `n >= log(1 - c) / log(1 - eps)` (`stats.inference.zero_failure_sample_size`,
 computed through `log1p`).
 
 ```python
-from uncertis.inference import zero_failure_sample_size
-from uncertis.reliability import (
+from uncertis.stats.inference import zero_failure_sample_size
+from uncertis.engineering.reliability import (
     BoxUncertainty,
     EllipsoidalUncertainty,
     robust_affine_support,
@@ -670,7 +670,7 @@ unique and `multipliers_unique` says so. A positive semidefinite `H` can give a
 whole face of solutions, and then `solution_unique` is `False`.
 
 ```python
-from uncertis.optimization import box_constraint_rows, solve_convex_qp
+from uncertis.numerics.optimize import box_constraint_rows, solve_convex_qp
 
 r = solve_convex_qp([[1, 0], [0, 1]], [-2, 0], None, None, [[1, 1]], [1])
 r.status  # 'converged'
@@ -745,7 +745,7 @@ form `g + s = 0`, `s > 0`, `nu > 0` from a start that need not be feasible.
   vector is verified in exact rational arithmetic. A vector that is only nearly
   in the null space is evidence (`suspected_infeasible`), and a failed search
   says nothing about feasibility. The certificate is an
-  `InfeasibilityCertificate` of `optimization.nlp`, for rows written
+  `InfeasibilityCertificate` of `numerics.optimize.constrained.nlp`, for rows written
   `A x + b <= 0` with `b'y > 0`; it is not the `QPInfeasibilityCertificate` of
   section 12, whose rows are `A x <= b` with `b'y < 0`.
 - A converged point is a first-order point (a saddle can be returned), and
@@ -753,7 +753,7 @@ form `g + s = 0`, `s > 0`, `nu > 0` from a start that need not be feasible.
   (`diagnostics.derivative_claim` is `"none"`).
 
 ```python
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     ConstraintBlock,
     NonlinearProblem,
     minimize_interior_point,
@@ -993,7 +993,7 @@ With `r = c - H x` recomputed, the exact identity
 
 ```python
 from uncertis.inverse import GaussNewtonOperator, goal_posterior_covariance
-from uncertis.linalg import DenseOperator, DiagonalCovariance
+from uncertis.numerics.linalg import DenseOperator, DiagonalCovariance
 
 # G = I, prior N(0, diag(4, 9)), noise N(0, I): H = diag(5/4, 10/9).
 hessian = GaussNewtonOperator(
@@ -1032,7 +1032,7 @@ Taylor test of the gradient and the Hessian along the retraction.
 
 ```python
 import math
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     SymmetricPositiveDefinite,
     riemannian_trust_region,
     check_second_order,
@@ -1116,7 +1116,7 @@ counts.
   returns one row per pair, with operation counts and a recomputed residual.
 
 ```python
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     conjugate_gradient, from_triplets, ic0, ilu0, preconditioned_cg,
     sparse_poisson_2d, ssor,
 )
@@ -1180,7 +1180,7 @@ so the fill-in and the operation count are known before any value is read
   an oracle, not a fast solver.
 
 ```python
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     from_triplets,
     sparse_cholesky,
     sparse_ldl_quasidefinite,
@@ -1252,7 +1252,7 @@ It takes the `NonlinearProblem` of section 13, with the same sign convention
   elastic mode and correction as coded.
 
 ```python
-from uncertis.optimization import ConstraintBlock, NonlinearProblem, minimize_sqp
+from uncertis.numerics.optimize import ConstraintBlock, NonlinearProblem, minimize_sqp
 
 # min (x - 2)^2 + y^2 on x^2 + y^2 <= 1: the solution is (1, 0), nu = 1.
 disc = NonlinearProblem(
@@ -1335,7 +1335,7 @@ section 14, or refuses with a named reason.
 - `check_parameter_derivatives` checks the parameter callbacks, and
   `resolve_check` compares the derivative with cold-start re-solves, excluding a
   re-solve whose active set differs.
-- The module sits in `numerics`, which cannot import `optimization`, so it reads
+- The module sits in `numerics`, which cannot import `numerics.optimize`, so it reads
   the problem and the result through protocols and recomputes the scaled KKT
   residual itself. The tests compare it with `nlp_kkt_residual`.
 - A parameter in the bounds is not supported, and the KKT matrix is dense.
@@ -1346,7 +1346,7 @@ Then `dz/dtheta = (I - z z') / r` and `dnu/dtheta = z'`.
 
 ```python
 from uncertis.numerics import ParametricNLP, nlp_solution_map
-from uncertis.optimization import ConstraintBlock, NonlinearProblem, minimize_interior_point
+from uncertis.numerics.optimize import ConstraintBlock, NonlinearProblem, minimize_interior_point
 
 def build(theta):
     a, b = theta
@@ -1407,7 +1407,7 @@ decomposition.
 
 ```python
 from math import dist
-from uncertis.linalg import DenseOperator, minres, minres_qlp
+from uncertis.numerics.linalg import DenseOperator, minres, minres_qlp
 
 neumann = [[1.0, -1.0, 0.0, 0.0], [-1.0, 2.0, -1.0, 0.0], [0.0, -1.0, 2.0, -1.0], [0.0, 0.0, -1.0, 1.0]]
 operator = DenseOperator(neumann)
@@ -1456,7 +1456,7 @@ the work follows the arithmetic and not `n`.
   shadow the module.
 
 ```python
-from uncertis.linalg import from_dense, sparse_lu_factor, structural_rank
+from uncertis.numerics.linalg import from_dense, sparse_lu_factor, structural_rank
 
 a = from_dense([[3.0, 0.0, -1.0], [0.0, 4.0, 0.0], [5.0, 0.0, 2.0]])
 f = sparse_lu_factor(a, "natural")
@@ -1480,7 +1480,7 @@ so its structural rank is 1.
 
 Three small modules give the other sections a common language.
 
-- `uncertis.foundations` holds the fourteen statuses of the specification as
+- `uncertis.core` holds the fourteen statuses of the specification as
   constants. Only `converged` is a success. `infeasible_certified` and
   `unbounded_certified` are the only certified ones.
   `map_external_status` translates the status of an outside routine through a
@@ -1501,7 +1501,7 @@ Three small modules give the other sections a common language.
   misses and actual calls are counted apart. A context belongs to one thread.
 
 ```python
-from uncertis.foundations import is_success, is_certified, map_external_status, STATUSES
+from uncertis.core import is_success, is_certified, map_external_status, STATUSES
 from uncertis.numerics import (
     ProductProvider, EvaluationContext, EvaluationKey, dot_test,
 )
@@ -1575,7 +1575,7 @@ the same component at a snapshot plus the full gradient at the snapshot.
   can be compared at an equal evaluation budget.
 
 ```python
-from uncertis.optimization import svrg_minimize, saga_minimize
+from uncertis.numerics.optimize import svrg_minimize, saga_minimize
 
 def component(x, i):
     xi = (-1.0, 3.0, 0.0, 2.0)[i]
@@ -1619,7 +1619,7 @@ therefore an approximate inverse of `H`.
 
 ```python
 from uncertis.inverse import GaussNewtonOperator
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DenseMatrixCovariance,
     DenseOperator,
@@ -1687,8 +1687,8 @@ given by sparse Jacobians and Hessians (`SparseNonlinearProblem`,
 
 ```python
 import math
-from uncertis.linalg import from_dense
-from uncertis.optimization import (
+from uncertis.numerics.linalg import from_dense
+from uncertis.numerics.optimize import (
     SparseConstraintBlock, SparseNonlinearProblem, minimize_interior_point_sparse,
 )
 
@@ -1842,7 +1842,7 @@ changes is what a result may claim.
   the band nothing changes.
 
 ```python
-from uncertis.linalg import DiagonalOperator, conjugate_gradient, lanczos_eigenpairs, lsqr
+from uncertis.numerics.linalg import DiagonalOperator, conjugate_gradient, lanczos_eigenpairs, lsqr
 
 d = [float((i + 1) ** 5) for i in range(40)]
 r = conjugate_gradient(DiagonalOperator(d), [1.0] * 40, tolerance=1e-15, max_iterations=800)
@@ -1904,7 +1904,7 @@ within type-`p` Wasserstein distance `rho` of the empirical one?
   or unbounded supports is offered.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ground_distance_matrix,
     worst_case_expectation_tv,
     worst_case_expectation_wasserstein,
@@ -1952,7 +1952,7 @@ still off the manifold is refused.
   (transported) and counted in `pairs_skipped` and `pairs_dropped`.
 - The step is an Armijo search along the retraction, and `max_evaluations` is
   tested between iterations. The two-loop recursion is
-  `optimization.lbfgs.two_loop_direction`, which uses the ambient dot product: a
+  `numerics.optimize.unconstrained.lbfgs.two_loop_direction`, which uses the ambient dot product: a
   manifold whose metric differs from it is refused with `ValueError`.
 - The projection transport is not an isometry and the search is not a Wolfe
   search. No convergence theorem is claimed, and `converged` means the tangent
@@ -1961,7 +1961,7 @@ still off the manifold is refused.
   tangent-valued and linear.
 
 ```python
-from uncertis.optimization import PolarStiefel, Stiefel, check_vector_transport, riemannian_lbfgs
+from uncertis.numerics.optimize import PolarStiefel, Stiefel, check_vector_transport, riemannian_lbfgs
 
 n, p = 6, 2  # Brockett cost tr(X'AXN), A = diag(1..6), N = diag(1, 2)
 f = lambda x: sum((i + 1) * (j + 1) * x[i * p + j] ** 2 for i in range(n) for j in range(p))
@@ -2062,7 +2062,7 @@ import math
 from uncertis.inverse import (
     GaussNewtonOperator, low_rank_laplace_posterior, posterior_covariance_action,
 )
-from uncertis.linalg import DenseOperator, DiagonalCovariance
+from uncertis.numerics.linalg import DenseOperator, DiagonalCovariance
 
 jac = DenseOperator([[1.0, 0.0], [0.0, 1.0]])
 noise = DiagonalCovariance([1.0, 1.0])
@@ -2116,7 +2116,7 @@ both directions, and the problem is feasible.
 
 ```python
 import math
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     ConstraintBlock, FeasibilityFilter, FilterOptions, NonlinearProblem,
     minimize_interior_point,
 )
@@ -2195,7 +2195,7 @@ symmetric positive-definite sparse matrix.
   of the module.
 
 ```python
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     jacobi_preconditioner, preconditioned_cg, smoothed_aggregation_amg, sparse_poisson_2d,
 )
 
@@ -2228,7 +2228,7 @@ A study is auditable when its report has one fixed shape.
   version, seed lineage, budgets, failure handling, objective history, residual
   evidence, validation plan, unresolved findings, provenance, the study data and
   the timings) as plain data. It has a canonical JSON form, a Markdown rendering and
-  a SHA-256 digest (`foundations.evidence_records`).
+  a SHA-256 digest (`core.evidence_records`).
 - `validate_campaign_report` lists every schema problem of a document.
 - `load_stored_campaign_report` builds the report from the stored JSON of the
   cases B1 to B4 of section 28 without touching their scripts. It wraps text or a
@@ -2249,7 +2249,7 @@ import json
 from pathlib import Path
 
 import uncertis
-from uncertis.foundations import (
+from uncertis.core import (
     Preregistration, PreregistrationError, check_preregistration,
     load_stored_campaign_report, validate_campaign_report,
 )
@@ -2279,7 +2279,7 @@ refused  # True
 ```
 
 The path is found from the package location, so the example runs from a source
-checkout. The module `foundations.campaign_report` is experimental.
+checkout. The module `core.campaign_report` is experimental.
 
 Three documents under `docs/research/math-infrastructure-release/` belong to the
 same package. `integration-contracts.md` states for external projects what the
@@ -2317,7 +2317,7 @@ Three helpers check the checks (ADR-0447).
   with a fresh object that received the same mutation. It refuses a mutation that
   does not change the fresh answer. A cache keyed on the environment cannot see
   state outside its key, and the check reports that as stale by design.
-- `foundations.measure_resources` (experimental) returns the result of the call and
+- `core.measure_resources` (experimental) returns the result of the call and
   a frozen `ResourceRecord`: every wall time with median and spread, the
   `tracemalloc` peak of one extra run, and the process RSS before and after with
   the peak. Each quantity carries the name of its measuring method in `methods`.
@@ -2326,7 +2326,7 @@ Three helpers check the checks (ADR-0447).
   otherwise the `getrusage` peak) and reports `unavailable` instead of zero.
 
 ```python
-from uncertis.foundations import measure_resources, rss_snapshot
+from uncertis.core import measure_resources, rss_snapshot
 
 held = []
 
@@ -2485,7 +2485,7 @@ cases and comparisons.
   without a witness. `probe_steps_run` records the probe depth, and
   `second_order_sufficient` is `None`, because the inertia of an operator is not
   available.
-- The probe runs `uncertis.linalg.lanczos_eigenpairs` on `K^2`, where the null
+- The probe runs `uncertis.numerics.linalg.lanczos_eigenpairs` on `K^2`, where the null
   value is at the edge of the spectrum. One fresh product with `K` for the
   largest and the smallest Ritz vector gives a lower bound of `|K|_2` and an
   upper bound of the smallest singular value. They are bounds for any vector, so
@@ -2686,7 +2686,7 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
   `omega lambda / t`. A convergence test on `||g_z||` after scaling is a
   different test from one on `||g_x||`.
 - `no_dense_guard` (a test helper) patches the name `materialize` in `uncertis`
-  modules. A test module that did `from uncertis.linalg import materialize`
+  modules. A test module that did `from uncertis.numerics.linalg import materialize`
   keeps the original, so call it through the package. A guard patches names, not
   behaviour: densifying through `matvec` is invisible to it.
 - The library's `normal_linear_chance_margin` is the margin of
@@ -2774,7 +2774,7 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
   as its assumptions: a noise object that is not a library covariance gets no
   bound (supply `ell` and read the label `residual_caller_ell` as the caller's
   claim), and a Jacobian whose `rmatvec` is not its adjoint is refused by the
-  symmetry probe only when the error is visible. Run `linalg.adjoint_test` on a
+  symmetry probe only when the error is visible. Run `numerics.linalg.adjoint_test` on a
   new operator.
 - `H^-1` of a nonlinear problem is the Laplace approximation: for `G(m) = m^2`,
   `y = 1`, prior variance 4 the Gauss-Newton variance at `m = 1` is `4/17`
@@ -2888,7 +2888,7 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
   every input the model reads into the key. `0.0` and `-0.0` are different
   points. A context belongs to one thread: use `spawn()` in each thread. Providers
   have a unique cache kind, so two providers on one context share no value.
-  `linalg.adjoint_test` still passes vacuously when the scale overflows or a
+  `numerics.linalg.adjoint_test` still passes vacuously when the scale overflows or a
   vector is zero; `numerics.dot_test` does not have that rule.
 - `svrg_minimize` and `saga_minimize` have no default step. The tests of ADR-0437 use `0.1/L` for SVRG and
   `0.2/L` for SAGA, with `L` the largest component smoothness. No theorem that
@@ -3059,7 +3059,7 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
 - The probe cost is the Ritz decomposition of a `k x k` tridiagonal matrix with
   the pure-Python Jacobi routine, which dominates near `k = 100`, plus full
   reorthogonalization at `O(k^2 n)`. A tridiagonal eigensolver in
-  `uncertis.linalg` would remove it and was not added.
+  `uncertis.numerics.linalg` would remove it and was not added.
 
 ## References
 

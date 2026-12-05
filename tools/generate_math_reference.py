@@ -1,9 +1,10 @@
 """Generate ``docs/math-reference/`` from ``docs/equation-registry.md``.
 
 The registry is the authoritative list of equations evaluated by code. This
-tool regroups it by implementation: one page per top-level ``uncertis``
-package lists every record whose ``- Code:`` line names that package, grouped
-by the module that defines the first named object, with the equation, its
+tool regroups it by implementation: one page per package area (ADR-0452,
+for example ``stats.inference``) lists every record whose ``- Code:`` line
+names that area, grouped by the module that defines the first named object,
+with the equation, its
 domain, meaning, code line, source keys resolved to their bibliography
 entries in ``docs/references.md``, and a link back to the registry record.
 An index page counts the records per package and lists every ``- Code:``
@@ -320,6 +321,30 @@ def _repository_target(written: str, file: str, name: str | None) -> Target:
     return Target(written, label, "repository", "", "", private, problem)
 
 
+def package_area(path: str) -> str:
+    """Return the package area (ADR-0452) that holds a dotted code path.
+
+    Args:
+        path: Dotted path without the ``uncertis.`` prefix.
+
+    Returns:
+        The longest key of ``PACKAGE_STABILITY`` that is a prefix of
+        ``path``, else its first segment.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    from uncertis.core.stability import PACKAGE_STABILITY
+
+    parts = path.split(".")
+    for count in range(len(parts), 0, -1):
+        area = ".".join(parts[:count])
+        if area in PACKAGE_STABILITY:
+            return area
+    return parts[0]
+
+
 def code_targets(record: Record, packages: tuple[str, ...]) -> list[Target]:
     """Return the code targets of one record, each resolved or with a problem.
 
@@ -358,8 +383,9 @@ def code_targets(record: Record, packages: tuple[str, ...]) -> list[Target]:
         earlier.append(path)
         module, problem = _resolve_object(path)
         private = any(part.startswith("_") for part in path.split("."))
-        package = path.split(".")[0]
-        targets.append(Target(span, path, "object", package, module, private, problem))
+        targets.append(
+            Target(span, path, "object", package_area(path), module, private, problem)
+        )
     return targets
 
 

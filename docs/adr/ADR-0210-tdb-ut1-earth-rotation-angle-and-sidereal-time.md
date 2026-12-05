@@ -5,8 +5,8 @@
 
 ## Context
 
-`measurement.time_frames` converts between TAI, GPS, TT and UTC through a
-leap-second table, and `measurement.leap_seconds` ships the IANA copy of that
+`measurement.frames.time_frames` converts between TAI, GPS, TT and UTC through a
+leap-second table, and `measurement.frames.leap_seconds` ships the IANA copy of that
 list. Work package 02 of the measurement roadmap still lacked the time
 arguments that Earth-orientation formulas need: `TDB - TT`, UT1 from UTC with
 a published `UT1 - UTC` table, the Earth rotation angle, sidereal time, and
@@ -14,8 +14,8 @@ the carry of the uncertainty of `UT1 - UTC` into the angle.
 
 ## Decision
 
-1. **New module `measurement.earth_time` (layer 5)**, standard library only,
-   importing `measurement.time_frames` and `measurement.leap_seconds` without
+1. **New module `measurement.frames.earth_time` (layer 5)**, standard library only,
+   importing `measurement.frames.time_frames` and `measurement.frames.leap_seconds` without
    changing them:
    - `tdb_minus_tt`, `tdb_minus_tt_at`, `julian_centuries_tt`: the seven-term
      series of eq. (2.6) of USNO Circular 179 [EQ-MEAS-TIME-020];

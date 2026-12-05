@@ -10,7 +10,7 @@ y = X beta + Z b + epsilon,   b ~ N(0, Sigma_theta),   epsilon ~ N(0, sigma^2 I)
 ```
 
 so that the fixed effects `beta` describe the population and the random
-effects `b` describe how groups deviate from it. `uncertis.inference`
+effects `b` describe how groups deviate from it. `uncertis.stats.inference`
 fits linear mixed models (LMMs) by maximum likelihood (ML) or restricted
 maximum likelihood (REML) and binomial and Poisson generalized linear mixed
 models (GLMMs) by the Laplace approximation or adaptive Gauss-Hermite
@@ -55,7 +55,7 @@ Four strength measurements were taken on each of six batches. The batch is a
 random effect: the six batches stand for the population of batches.
 
 ```python
-from uncertis.inference import fit_linear_mixed_model, random_effect
+from uncertis.stats.inference import fit_linear_mixed_model, random_effect
 
 batch = [b for b in "ABCDEF" for _ in range(4)]
 strength = [
@@ -112,7 +112,7 @@ parametric bootstrap simulates the null law directly. The comparison uses ML
 fits; a model without random effects is fitted with an empty term list.
 
 ```python
-from uncertis.inference import mixed_model_likelihood_ratio_test
+from uncertis.stats.inference import mixed_model_likelihood_ratio_test
 
 ml = fit_linear_mixed_model(ones, strength, random_effect(batch), method="ML")
 null = fit_linear_mixed_model(ones, strength, [], method="ML")
@@ -177,7 +177,7 @@ the number of trials as `weights`. The clinic has a random intercept on the
 logit scale.
 
 ```python
-from uncertis.inference import fit_generalized_linear_mixed_model, glmm_deviance
+from uncertis.stats.inference import fit_generalized_linear_mixed_model, glmm_deviance
 
 clinic = [c for c in range(8) for _ in range(2)]
 treated = [float(t) for _ in range(8) for t in (0, 1)]

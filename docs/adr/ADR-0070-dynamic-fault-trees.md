@@ -1,11 +1,11 @@
-# ADR-0070: Dynamic fault trees and BDD variable reordering in `uncertis.systems`
+# ADR-0070: Dynamic fault trees and BDD variable reordering in `uncertis.engineering.systems`
 
 - Status: Accepted
 - Date: 2026-11-11
 
 ## Context
 
-`uncertis.systems` quantifies static coherent structures exactly on reduced
+`uncertis.engineering.systems` quantifies static coherent structures exactly on reduced
 ordered BDDs (ADR-0060) and repairable or standby blocks on continuous-time
 Markov chains (ADR-0061). Two gaps remained on the systems-engineering
 track:
@@ -23,7 +23,7 @@ track:
 
 ## Decision
 
-1. **New module `systems.dynamic`.** `DynamicBasicEvent(name, rate,
+1. **New module `engineering.systems.dynamic`.** `DynamicBasicEvent(name, rate,
    dormancy)` is a non-repairable event with an exponential lifetime; the
    dormancy factor `alpha` in `[0, 1]` scales the rate while the event is an
    unused spare. `DynamicGate(name, kind, inputs, k)` covers `and`, `or`,
@@ -66,7 +66,7 @@ track:
    `s + Exp(lambda)`; gates are evaluated from failure times (order
    statistics; PAND by non-decreasing input times). Each estimate carries a
    Clopper-Pearson interval (EQ-SYS-DFT-003).
-6. **Reordering in `systems.bdd`.** `BDD.sift(roots, max_growth=1.2,
+6. **Reordering in `engineering.systems.bdd`.** `BDD.sift(roots, max_growth=1.2,
    converge=False)` implements Rudell's (1993) sifting on a private,
    reference-counted copy of the reachable nodes with in-place adjacent
    level swaps (EQ-SYS-SIFT-001). Variables are sifted largest level first;

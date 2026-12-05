@@ -1,10 +1,10 @@
 """Tests of the extended observation laws.
 
-Oracles are independent of the implementation: ``uncertis.distributions``
-(negative binomial, Poisson, Student-t, normal), ``uncertis.multivariate``
+Oracles are independent of the implementation: ``uncertis.stats.distributions``
+(negative binomial, Poisson, Student-t, normal), ``uncertis.stats.multivariate``
 (multivariate t), the existing laws of ``observation_laws``, composite Simpson
 quadrature of the defining integrals, finite differences, direct summation of
-probability mass functions and the dense routines of ``uncertis.linalg``.
+probability mass functions and the dense routines of ``uncertis.numerics.linalg``.
 Stochastic tests use fixed seeds and bands of several Monte Carlo standard
 errors.
 """
@@ -17,9 +17,8 @@ import sys
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.distributions import NegativeBinomial, Normal, Poisson, StudentT
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.inverse.observation_laws import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.inverse.forward.laws import (
     CensoredGaussianLaw,
     GaussianLaw,
     MissingMask,
@@ -28,7 +27,7 @@ from uncertis.inverse.observation_laws import (
     StudentTLaw,
     maximum_likelihood_linear,
 )
-from uncertis.inverse.observation_laws_extended import (
+from uncertis.inverse.forward.non_gaussian_laws import (
     GaussianMixtureOutlierLaw,
     HeteroscedasticGaussianLaw,
     HuberLaw,
@@ -40,14 +39,15 @@ from uncertis.inverse.observation_laws_extended import (
     StateDependentCovarianceLaw,
     huber_sandwich_covariance,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DiagonalCovariance,
     ScaledIdentityCovariance,
     inverse_spd,
     solve_spd,
 )
-from uncertis.multivariate.student_t import MultivariateStudentT
+from uncertis.stats.distributions import NegativeBinomial, Normal, Poisson, StudentT
+from uncertis.stats.multivariate.student_t import MultivariateStudentT
 
 LOG_2PI = math.log(2.0 * math.pi)
 STD = Normal(0.0, 1.0)
@@ -844,7 +844,7 @@ class MultivariateStudentTTests(unittest.TestCase):
     """Density against uncertis's multivariate t, joint dependence and derivatives."""
 
     def test_matches_multivariate_student_t(self) -> None:
-        """Exact agreement with uncertis.multivariate across nu and dimension."""
+        """Exact agreement with uncertis.stats.multivariate across nu and dimension."""
         for nu in (0.7, 2.0, 3.5, 30.0, 1e6):
             for scatter in ([[2.0]], [[2.0, 0.5], [0.5, 1.0]], SCATTER3):
                 m = len(scatter)

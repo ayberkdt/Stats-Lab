@@ -5,7 +5,7 @@
 
 ## Context
 
-`inference.mixed_models` reports Satterthwaite denominator degrees of freedom
+`stats.inference.regression.mixed_models` reports Satterthwaite denominator degrees of freedom
 for t tests of fixed effects (ADR-0100). Small unbalanced layouts, such as a
 split plot with missing split plots or a repeated-measures study with few
 subjects, need more: the covariance `(X' Sigma^-1 X)^-1` of the fixed effects
@@ -23,7 +23,7 @@ read.
 
 ## Decision
 
-1. **Three public names in `inference.mixed_models`** (layer 2, standard
+1. **Three public names in `stats.inference.regression.mixed_models`** (layer 2, standard
    library only): `kenward_roger_covariance(fit)` returns the adjusted
    covariance `Phi_A = Phi + 2 Lambda`; `kenward_roger_test(fit, L,
    beta_h=None)` returns a frozen `KenwardRogerTest` with the Wald-type

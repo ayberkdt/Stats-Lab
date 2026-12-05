@@ -25,7 +25,7 @@ from uncertis.inverse import (
     GaussNewtonOperator,
     goal_posterior_covariance,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     BlockDiagonalCovariance,
     CallbackOperator,
     DenseCovariance,

@@ -3,7 +3,7 @@
 Oracles: the closed-form maximum-entropy laws (uniform, exponential, normal,
 truncated exponential through its one-dimensional mean equation, gamma
 through ``E[log X]``, Laplace through ``E[|X|]``), the entropy formulas of
-:mod:`uncertis.information`, the moment-space inequalities (Pearson,
+:mod:`uncertis.stats.information`, the moment-space inequalities (Pearson,
 Bhatia-Davis, Hausdorff), and seeded sampling judged by its standard error.
 """
 
@@ -12,21 +12,21 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import (
+from uncertis.numerics import digamma
+from uncertis.stats.distributions import (
     Beta,
     Exponential,
     MaximumEntropy,
     Normal,
     maximum_entropy,
 )
-from uncertis.information import (
+from uncertis.stats.information import (
     beta_entropy,
     exponential_entropy,
     gamma_entropy,
     normal_entropy,
     uniform_entropy,
 )
-from uncertis.numerics import digamma
 
 COURSE = {
     "mean": 1.0,

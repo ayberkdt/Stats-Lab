@@ -23,9 +23,9 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from uncertis.design import RunPlan, order_level_correlation
+from uncertis.engineering.risk import ConformityResult, NormalValueOfInformation
 from uncertis.measurement import HoldoutCheck, IndicationTable, StraightLineFit
-from uncertis.risk import ConformityResult, NormalValueOfInformation
+from uncertis.measurement.design import RunPlan, order_level_correlation
 from uncertis.uq import SourceGraph
 
 

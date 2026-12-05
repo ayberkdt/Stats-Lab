@@ -28,8 +28,8 @@ labelled `suspected_infeasible`.
 
 ## Decision
 
-1. **Module.** `uncertis.optimization.filter_line_search` (experimental,
-   exported from `uncertis.optimization`): `FilterOptions` (the margins),
+1. **Module.** `uncertis.numerics.optimize.constrained.filter_line_search` (experimental,
+   exported from `uncertis.numerics.optimize`): `FilterOptions` (the margins),
    `FeasibilityFilter` (corners, acceptance, `f`/`h` classification, minimal
    step length), `restore_feasibility` and `RestorationOutcome` (damped
    Gauss-Newton restoration on a residual given as a callback),
@@ -73,7 +73,7 @@ labelled `suspected_infeasible`.
    violation that a probe decreases is written into the message and does not
    change the status. The same wiring is used by `minimize_sqp`. `singular` keeps its name (the factorization found no
    shift that gives the inertia): it is in the vocabulary of
-   `foundations.solver_status` and in the documented statuses of `NLPResult`;
+   `core.solver_status` and in the documented statuses of `NLPResult`;
    `breakdown` stays the name used by `minimize_sqp`.
 4. **Sources.** Waechter and Biegler 2006 (the paper named by document 06)
    and Fletcher and Leyffer were NOT read for this work (no file or page was

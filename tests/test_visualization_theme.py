@@ -40,7 +40,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_continuous_functions_use_two_panels_not_twin_axes(self) -> None:
         """Density and probability live in separate single-axis panels."""
-        from uncertis.distributions import Exponential
+        from uncertis.stats.distributions import Exponential
         from uncertis.visualization import plot_continuous_functions
 
         axes = plot_continuous_functions(Exponential(1.2), lower=0.0, upper=4.0)
@@ -50,8 +50,8 @@ class ThemeTests(unittest.TestCase):
 
     def test_plots_have_assertion_titles_and_save(self) -> None:
         """Every foundation and UQ plot sets a left title and can be saved."""
-        from uncertis.distributions import Bernoulli, Normal, Poisson
-        from uncertis.monte_carlo import convergence_trace
+        from uncertis.stats.distributions import Bernoulli, Normal, Poisson
+        from uncertis.uq.monte_carlo import convergence_trace
         from uncertis.visualization import (
             plot_bernoulli_pmf,
             plot_integer_pmf,
@@ -266,7 +266,7 @@ class ThemeTests(unittest.TestCase):
         """The graphite context paints the dark canvas."""
         from matplotlib.colors import to_hex
 
-        from uncertis.distributions import Bernoulli
+        from uncertis.stats.distributions import Bernoulli
         from uncertis.visualization import GRAPHITE, chart_theme, plot_bernoulli_pmf
 
         with chart_theme(GRAPHITE):

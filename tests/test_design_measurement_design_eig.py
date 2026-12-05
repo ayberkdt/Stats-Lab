@@ -19,7 +19,7 @@ import math
 import unittest
 from itertools import combinations_with_replacement, permutations
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ChangeoverCosts,
     ExactDesign,
     MeasurementAwareDesignProblem,
@@ -35,7 +35,7 @@ from uncertis.design import (
     shared_offset_information_gain,
     shared_offset_joint_information_gain,
 )
-from uncertis.linalg import inverse_spd, log_det_spd
+from uncertis.numerics.linalg import inverse_spd, log_det_spd
 
 
 def half_unit(text: str) -> float:

@@ -5,11 +5,11 @@
 
 ## Context
 
-`measurement.records` reads indication files, `measurement.datasets` holds
-channel metadata, `measurement.provenance` links data, transformation and
-result nodes by content digest, `foundations.evidence_records` defines the
+`measurement.data.records` reads indication files, `measurement.data.datasets` holds
+channel metadata, `measurement.data.provenance` links data, transformation and
+result nodes by content digest, `core.evidence_records` defines the
 canonical JSON and SHA-256 helpers and `ObservationBatch`, and
-`measurement.limits` bounds what an untrusted file may cost. What was missing
+`measurement.data.limits` bounds what an untrusted file may cost. What was missing
 is a record of the *raw files themselves*: nothing stated which bytes a dataset
 consisted of, nothing refused a file that had changed since a fit, a unit or
 column drift went unnoticed unless the reader happened to fail, and splits
@@ -23,7 +23,7 @@ and not a statement about calibration or traceability.
 
 ## Decision
 
-1. **`measurement.dataset_manifest`** (standard library only):
+1. **`measurement.data.dataset_manifest`** (standard library only):
    - `DatasetManifest`, frozen, with dataset id, a label from
      `DATASET_LABELS` (`real_data`, `reference_product`, `simulated`,
      `analytic_benchmark`), `SourceInfo` (institution, product, version,
@@ -69,7 +69,7 @@ and not a statement about calibration or traceability.
    - `as_provenance_node()` returns a root `data` node of the existing
      `ProvenanceGraph` whose payload digest is the manifest digest; no second
      ledger is introduced.
-2. **`measurement.dataset_csv`**: `read_dataset_csv(manifest, root, path,
+2. **`measurement.data.dataset_csv`**: `read_dataset_csv(manifest, root, path,
    format=CsvFormat(...), limits, on_invalid, on_duplicate)`. Explicit
    delimiter, decimal mark (`.` or `,`; with a decimal comma a cell with a
    point is invalid, thousands separators are never guessed), optional units
@@ -91,11 +91,11 @@ and not a statement about calibration or traceability.
    `ObservationBatch` (missing becomes `None`, never zero; a column with
    invalid cells or repeated row ids is refused), with the declared unit and
    provenance ids.
-   The existing `measurement.limits.read_csv_rows_limited` gained an optional
+   The existing `measurement.data.limits.read_csv_rows_limited` gained an optional
    keyword `delimiter` (default `","`), so the reader reuses its byte, row,
    column and field limits instead of a second parser; every existing call
    behaves as before.
-3. **`measurement.dataset_splits`**: `plan_unit_split` cuts distinct
+3. **`measurement.data.dataset_splits`**: `plan_unit_split` cuts distinct
    independent units (a day, an instrument, an arc) into named parts. Units
    are ordered by `derive_seed(root, stage, unit)` through `SeedLineage`
    ([EQ-MEAS-OBS-006]), ties by name, so the result depends on the root seed,
@@ -112,11 +112,11 @@ and not a statement about calibration or traceability.
    refuses a unit that the declaration does not contain.
 4. **Exports.** All new public names are exported from `uncertis.measurement`
    (experimental package; no stability-table change). Layers: the three modules
-   import only `foundations` and `measurement` modules.
+   import only `core` and `measurement` modules.
 5. **Not changed.** `workflow.ExperimentCampaign.ingest` still stores raw CSV
    text in its ledger and does not take a manifest; wiring a manifest digest
    into a campaign event would change the ledger format and is left for a
-   separate decision. `measurement.records.read_indications_csv` is unchanged.
+   separate decision. `measurement.data.records.read_indications_csv` is unchanged.
 
 ## Consequences
 

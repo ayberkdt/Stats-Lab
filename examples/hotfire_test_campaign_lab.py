@@ -154,11 +154,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.aerospace.liquid_engine import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.engineering.aerospace.liquid_engine import (
     MixtureRatioTable,
     ideal_rocket_performance,
 )
-from uncertis.aerospace.nozzle_cooling import (
+from uncertis.engineering.aerospace.nozzle_cooling import (
     ChannelGeometry,
     CoolantProperties,
     GasProperties,
@@ -166,25 +167,24 @@ from uncertis.aerospace.nozzle_cooling import (
     solve_regenerative_cooling,
     station_profile,
 )
-from uncertis.design.nonlinear_optimal import (
+from uncertis.measurement.design.bayesian.nonlinear import (
     NonlinearExperimentModel,
     exhaustive_nonlinear_design,
     greedy_nonlinear_design,
     laplace_eig,
     nested_monte_carlo_eig,
 )
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.sampling import latin_hypercube
-from uncertis.surrogates.gaussian_process import (
+from uncertis.uq.sampling import latin_hypercube
+from uncertis.uq.surrogates.gaussian_process import (
     GaussianProcessRegularization,
     fit_gaussian_process,
 )
-from uncertis.surrogates.gp_bayes import validate_gp_emulator
-from uncertis.validation.functional_calibration import (
+from uncertis.uq.surrogates.gp_bayes import validate_gp_emulator
+from uncertis.uq.validation.functional_calibration import (
     FieldEmulator,
     FunctionalCalibration,
 )
-from uncertis.validation.koh_emulator import KOHEmulatorCalibration
+from uncertis.uq.validation.koh_emulator import KOHEmulatorCalibration
 
 # Root seed; every stage below derives its own seeds from it.
 SEED = 2027

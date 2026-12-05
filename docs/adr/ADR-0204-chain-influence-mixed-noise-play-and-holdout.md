@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.instrument_chain` and `measurement.instrument_chain_ext` hold
+`measurement.signal.instrument_chain` and `measurement.signal.chain_stages` hold
 the stages of an observation chain, and `workflow.chain_inverse` and
 `workflow.likelihood_adapter` turn a chain into the pieces of an inverse
 study. Work package 04 of the measurement roadmap still lacked the exact law
@@ -18,7 +18,7 @@ noise parameters and for a chain that is nonlinear in its parameters.
 
 ## Decision
 
-1. **New module `measurement.instrument_chain_influence` (layer 5)**, standard
+1. **New module `measurement.signal.instrument_chain_influence` (layer 5)**, standard
    library only, nothing in the existing chain modules changed:
    - `NoiseComponent`, `quantized_code_law`, `quantized_law_moments`,
      `quantized_log_likelihood`, `simulate_quantized_codes`, `noise_components`,

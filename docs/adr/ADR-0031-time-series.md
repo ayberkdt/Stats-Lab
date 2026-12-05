@@ -5,7 +5,7 @@
 
 ## Context
 
-The library had state-space filtering (`uncertis.filtering`, layer 6) and
+The library had state-space filtering (`uncertis.inverse.filtering`, layer 6) and
 hypothesis tests, but no tools for univariate time series: correlograms,
 portmanteau tests, ARIMA estimation and forecasting, or exponential
 smoothing. The package stays pure Python with no runtime dependencies. It must
@@ -14,8 +14,8 @@ the chi-square tail, and the Kalman machinery instead of re-implementing them.
 
 ## Decision
 
-1. **New package `uncertis.timeseries` at layer 7.** It may import
-   `filtering`, `inference`, `optimization`, `linalg`, `modeling`, and the
+1. **New package `uncertis.stats.timeseries` at layer 7.** It may import
+   `inverse.filtering`, `stats.inference`, `numerics.optimize`, `numerics.linalg`, `uq.modeling`, and the
    foundations. It does not import `workflow` and has no `visualization`
    dependency. It has four modules: `descriptive`, `polynomials`, `arma`, and
    `smoothing`.
@@ -28,7 +28,7 @@ the chi-square tail, and the Kalman machinery instead of re-implementing them.
    decision uses the Schur-Cohn step-down recursion, which is exact and needs
    no root finding. Durand-Kerner with Newton polishing reports the complex
    roots and minimum modulus. Durand-Kerner was chosen over companion-matrix
-   QR because `linalg` has only a symmetric eigensolver, and a robust
+   QR because `numerics.linalg` has only a symmetric eigensolver, and a robust
    nonsymmetric QR with shifts is a larger, riskier addition. Durand-Kerner
    matched `numpy.roots` to `6e-15` on simple roots and to `5e-10` on a
    double root, where convergence is linear.
@@ -36,14 +36,14 @@ the chi-square tail, and the Kalman machinery instead of re-implementing them.
    `r = max(p, q+1)`, `y_t - mu = Z alpha_t`, with no measurement noise. The
    stationary initial covariance comes from an exact Lyapunov solve. This
    choice has one consequence:
-   - **`filtering.LinearGaussianStateSpace` requires a positive-definite
+   - **`inverse.filtering.LinearGaussianStateSpace` requires a positive-definite
      observation covariance**, so a pure ARMA cannot be passed to
-     `filtering.kalman_filter`. `filtering` was left unchanged: relaxing that
+     `inverse.filtering.kalman_filter`. `inverse.filtering` was left unchanged: relaxing that
      contract would touch the simulation, particle, and validation paths.
      Instead, `ARMAStateSpace.kalman` runs the predict step itself and calls
-     `filtering.linear_gaussian_update`, the same Joseph-form update and log
+     `inverse.filtering.linear_gaussian_update`, the same Joseph-form update and log
      density that `kalman_filter` uses. It returns a
-     `filtering.KalmanFilterResult`.
+     `inverse.filtering.KalmanFilterResult`.
    - With positive observation noise, `ARMAStateSpace.to_linear_gaussian(r)`
      builds a real `LinearGaussianStateSpace`. The test checks that
      `kalman_filter` and `ARMAStateSpace.kalman` then agree; they matched to
@@ -52,7 +52,7 @@ the chi-square tail, and the Kalman machinery instead of re-implementing them.
      `O(r^2)` per step. The covariance is frozen once it changes by less
      than `1e-13` relative. Its log-likelihood equals the general path and a
      dense Toeplitz MVN density to at most `6.8e-13`.
-5. **MLE parameterization.** BFGS (`optimization.minimize_bfgs`) works on `u`
+5. **MLE parameterization.** BFGS (`numerics.optimize.minimize_bfgs`) works on `u`
    with reflection coefficients `tanh(u)`, mapped to AR coefficients by the
    step-up recursion. MA coefficients are minus the step-up image, which
    keeps them invertible. `sigma^2` is concentrated out. Yule-Walker gives

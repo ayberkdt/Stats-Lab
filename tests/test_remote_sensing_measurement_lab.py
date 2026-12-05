@@ -39,8 +39,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from uncertis.linalg import cholesky, symmetric_eigen
 from uncertis.measurement import interpolate_with_covariance, pixel_covariance
+from uncertis.numerics.linalg import cholesky, symmetric_eigen
 from uncertis.uq import propagate_gum
 
 ROOT = Path(__file__).resolve().parents[1]

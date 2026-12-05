@@ -198,15 +198,12 @@ from itertools import product
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import Normal, Uniform
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.inference import condition_linear_gaussian
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.multivariate import MultivariateNormal
+from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import EventSolution, integrate_to_event
-from uncertis.propagation import OutputDistribution, QuantileInterval
-from uncertis.sensitivity import IndexInterval, ModelSobolResult
-from uncertis.statistics import quantile
+from uncertis.stats.descriptive import quantile
+from uncertis.stats.distributions import Normal, Uniform
+from uncertis.stats.inference import condition_linear_gaussian
+from uncertis.stats.multivariate import MultivariateNormal
 from uncertis.uq import (
     GridConvergenceResult,
     LeastSquaresConvergence,
@@ -220,7 +217,10 @@ from uncertis.uq import (
     richardson_extrapolation,
     verify_solution,
 )
-from uncertis.validation import (
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import OutputDistribution, QuantileInterval
+from uncertis.uq.sensitivity import IndexInterval, ModelSobolResult
+from uncertis.uq.validation import (
     ValidationAssessment,
     ValidationExperiment,
     assess_predictions,

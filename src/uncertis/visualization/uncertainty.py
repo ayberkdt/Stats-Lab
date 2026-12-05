@@ -13,10 +13,9 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.foundations.validation import coerce_finite_sample
-from uncertis.statistics import quantile
-
-from .theme import (
+from uncertis.core.validation import coerce_finite_sample
+from uncertis.stats.descriptive import quantile
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     PATH_WIDTH,
     active_palette,

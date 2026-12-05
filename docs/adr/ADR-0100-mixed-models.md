@@ -5,7 +5,7 @@
 
 ## Context
 
-`uncertis.inference` had the eight-schools hierarchical normal model with
+`uncertis.stats.inference` had the eight-schools hierarchical normal model with
 known standard errors, beta-binomial empirical Bayes, and GLMs, but no
 general mixed model: no way to fit grouped data with an unknown residual
 variance, random slopes, nested or crossed factors, or non-normal responses
@@ -14,19 +14,19 @@ the reference implementations are lme4 (Bates et al. 2015) and lmerTest
 (Kuznetsova et al. 2017).
 
 Constraints: standard library only, strict mypy, every definition
-documented and cited, dense linear algebra from `uncertis.linalg`,
-optimizers from `uncertis.optimization`, and the GLM families of
-`inference.glm`.
+documented and cited, dense linear algebra from `uncertis.numerics.linalg`,
+optimizers from `uncertis.numerics.optimize`, and the GLM families of
+`stats.inference.regression.glm`.
 
 ## Decision
 
-1. **New module `inference.mixed_models`** with `random_effect`
+1. **New module `stats.inference.regression.mixed_models`** with `random_effect`
    (`RandomEffectTerm`), `fit_linear_mixed_model`,
    `fit_generalized_linear_mixed_model`, `glmm_deviance`,
    `mixed_model_likelihood_ratio_test`, and the result records
    `LinearMixedModelResult`, `GeneralizedLinearMixedModelResult`,
    `VarianceComponent`, `RandomEffectEstimates`, `ContrastTest`, and
-   `MixedModelLikelihoodRatioTest`, all exported from `uncertis.inference`.
+   `MixedModelLikelihoodRatioTest`, all exported from `uncertis.stats.inference`.
 2. **lme4 formulation.** `b = Lambda_theta u` with `u ~ N(0, sigma^2 I)` and
    one lower-triangular block `T_k` per level [EQ-LMM-001]; for fixed
    `theta` one penalized least-squares solve through `L L' = Lambda' Z' Z
@@ -77,7 +77,7 @@ optimizers from `uncertis.optimization`, and the GLM families of
    requires one scalar random effect per group, where the integral
    factorizes over groups. Nodes are Golub-Welsch eigenvalues refined by
    Newton steps with Christoffel weights (a private rule in the module:
-   `modeling.gauss_hermite` lies in a higher layer). `theta` and `beta` are
+   `uq.modeling.gauss_hermite` lies in a higher layer). `theta` and `beta` are
    optimized jointly from the GLM fit; `Cov(beta)` is the `beta` block of
    twice the inverse numerical Hessian, with Wald z tests.
 8. **Data.** The sleepstudy data (Belenky et al. 2003, distributed with

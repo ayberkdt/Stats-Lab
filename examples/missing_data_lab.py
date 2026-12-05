@@ -97,8 +97,8 @@ import random
 import time
 from pathlib import Path
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.inference import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.stats.inference import (
     MultipleImputation,
     PooledEstimate,
     complete_cases,
@@ -111,7 +111,7 @@ from uncertis.inference import (
     pool_estimates,
     student_t_quantile,
 )
-from uncertis.multivariate import MultivariateNormal
+from uncertis.stats.multivariate import MultivariateNormal
 
 TRUE_MEAN = (1.0, 2.0, -1.0)
 TRUE_COVARIANCE = ((1.0, 0.6, 0.3), (0.6, 1.5, 0.4), (0.3, 0.4, 0.8))

@@ -1,7 +1,7 @@
 """Integrated studies: UQ on one probabilistic model, and mission assessment.
 
 :class:`UQStudy` runs every UQ stage on one
-:class:`~uncertis.modeling.ProbabilisticModel`; :class:`MissionAssessment`
+:class:`~uncertis.uq.modeling.ProbabilisticModel`; :class:`MissionAssessment`
 combines exact system reliability, epistemic uncertainty, cost, and risk for a
 mission system.
 
@@ -64,7 +64,7 @@ References:
 
 """
 
-from .campaign import (
+from uncertis.workflow.campaign import (
     SCHEMA_VERSION,
     TRANSITIONS,
     CampaignBudget,
@@ -82,7 +82,7 @@ from .campaign import (
     Observation,
     QCPolicy,
 )
-from .campaign_data import (
+from uncertis.workflow.campaign_data import (
     CAMPAIGN_DATA_REPORT_SCHEMA,
     DataClaimError,
     ManifestIngestError,
@@ -90,19 +90,19 @@ from .campaign_data import (
     campaign_data_report_json,
     campaign_data_report_markdown,
 )
-from .chain_holdout import (
+from uncertis.workflow.chain_holdout import (
     ChainHoldout,
     NoiseParameterCoverage,
     chain_holdout,
     noise_parameter_coverage,
 )
-from .chain_inverse import (
+from uncertis.workflow.chain_inverse import (
     ChainForwardModel,
     ChainInverseProblem,
     chain_inverse_problem,
     chain_noise_covariance,
 )
-from .chain_inverse_inputs import (
+from uncertis.workflow.chain_inverse_inputs import (
     ChainInputInverse,
     InputMonteCarlo,
     InputPropagation,
@@ -112,13 +112,13 @@ from .chain_inverse_inputs import (
     input_noise_covariance,
     input_sensitivities,
 )
-from .chaining import (
+from uncertis.workflow.chaining import (
     POSTERIOR_METHODS,
     EmpiricalMarginal,
     input_law_hash,
     posterior_joint_input,
 )
-from .inverse_study import (
+from uncertis.workflow.inverse_study import (
     InverseStageRecord,
     InverseStudy,
     ReportTable,
@@ -127,24 +127,24 @@ from .inverse_study import (
     SpectrumResult,
     StudyComparison,
 )
-from .laboratory_runs import (
+from uncertis.workflow.laboratory_runs import (
     LABORATORIES,
     LaboratorySpec,
     LaboratoryWorkflow,
 )
-from .likelihood_adapter import (
+from uncertis.workflow.likelihood_adapter import (
     CoverageStudy,
     LikelihoodAdapter,
     NoiseInferenceProblem,
     NoiseMapEstimate,
     coverage_study,
 )
-from .measurement_report import (
+from uncertis.workflow.measurement_report import (
     CalibrationReport,
     calibration_report,
     round_to_uncertainty,
 )
-from .mission import (
+from uncertis.workflow.mission import (
     MissionAssessment,
     MissionAssessmentResult,
     MissionCost,
@@ -152,14 +152,18 @@ from .mission import (
     MissionUncertainty,
     render_mission_report,
 )
-from .source_inverse import (
+from uncertis.workflow.source_inverse import (
     SourceForwardModel,
     SourceInverseProblem,
     SourceInverseRun,
     source_inverse_problem,
 )
-from .studies import ExperimentalDesign, ExperimentalStudy, MeasurementStudy
-from .study import (
+from uncertis.workflow.studies import (
+    ExperimentalDesign,
+    ExperimentalStudy,
+    MeasurementStudy,
+)
+from uncertis.workflow.study import (
     STAGE_STATUSES,
     DesignPointAnalysis,
     DesignRecommendation,

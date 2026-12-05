@@ -22,17 +22,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from uncertis.distributions import NegativeBinomial, Poisson
-from uncertis.inference import (
-    CountFit,
-    count_goodness_of_fit,
-    fit_gamma_mle,
-    fit_negative_binomial_counts,
-    fit_poisson_counts,
-    fit_weibull_mle,
-    poisson_mean_interval,
-)
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     BORTKIEWICZ_HORSE_KICKS,
     DATASETS,
     LIEBLEIN_ZELEN_BALL_BEARINGS,
@@ -45,6 +35,16 @@ from uncertis.statistics import (
     mean,
     median,
     trimmed_mean,
+)
+from uncertis.stats.distributions import NegativeBinomial, Poisson
+from uncertis.stats.inference import (
+    CountFit,
+    count_goodness_of_fit,
+    fit_gamma_mle,
+    fit_negative_binomial_counts,
+    fit_poisson_counts,
+    fit_weibull_mle,
+    poisson_mean_interval,
 )
 from uncertis.visualization.fit_plots import hanging_rootogram_bars
 
@@ -370,7 +370,7 @@ class RobustAndPlotHelperTests(unittest.TestCase):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-        from uncertis.distributions import Normal
+        from uncertis.stats.distributions import Normal
         from uncertis.visualization.fit_plots import plot_qq, plot_rootogram
 
         axes = plot_rootogram((109, 65, 22, 3, 1), (108.7, 66.3, 20.2, 4.1, 0.6))

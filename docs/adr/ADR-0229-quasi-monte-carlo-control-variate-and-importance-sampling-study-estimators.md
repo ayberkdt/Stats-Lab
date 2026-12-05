@@ -8,10 +8,10 @@
 Research direction R-C of the measurement roadmap studies how estimators of an
 expected-information-gain integral behave. ADR-0190 measured the nested and
 Laplace estimators against the closed form. The library already has the
-building blocks of three further estimators: `sampling.rqmc_mean` (randomized
+building blocks of three further estimators: `uq.sampling.rqmc_mean` (randomized
 quasi-Monte Carlo on the unit cube with a standard error from independent
-replicates), `monte_carlo.estimate_control_variate` (one control, scalar) and
-`monte_carlo.estimate_importance_sampling` (ordinary form, scalar target).
+replicates), `uq.monte_carlo.estimate_control_variate` (one control, scalar) and
+`uq.monte_carlo.estimate_importance_sampling` (ordinary form, scalar target).
 What is missing for a study is an estimator over a standard normal vector of
 any dimension, a control-variate estimator with several controls and a
 closed-form residual variance, a self-normalised importance estimator with its
@@ -27,8 +27,8 @@ is derived here and checked by an independent route in the tests.
 
 ## Decision
 
-1. **A new module `design.measurement_research_reduction` (layer 5)**, standard
-   library only, reusing `sampling.rqmc_mean` for the randomized point sets:
+1. **A new module `measurement.design.metrology.variance_reduction` (layer 5)**, standard
+   library only, reusing `uq.sampling.rqmc_mean` for the randomized point sets:
    - `randomized_qmc_normal_mean` (Halton points with random digit
      permutations, or a randomly shifted lattice) maps the cube points through
      the standard normal inverse distribution function; the error estimate is

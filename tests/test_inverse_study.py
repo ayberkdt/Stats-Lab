@@ -1,7 +1,7 @@
 """Tests for the end-to-end ``InverseStudy`` workflow.
 
 Oracles, in the order used: the closed-form dense linear-Gaussian posterior,
-evidence and resolution matrix (``uncertis.linalg`` Cholesky/inverse), a brute
+evidence and resolution matrix (``uncertis.numerics.linalg`` Cholesky/inverse), a brute
 force two-dimensional grid for a mildly nonlinear two-parameter posterior, and
 a long reference chain on the 1D elliptic problem (slow tier,
 ``UNCERTIS_SLOW=1``). Stochastic checks use fixed seeds and bands in units of
@@ -20,8 +20,8 @@ from uncertis.inverse import (
     LinearInverseProblem,
     NonlinearBayesProblem,
 )
-from uncertis.inverse.pde_models import EllipticDiffusion1D
-from uncertis.linalg import (
+from uncertis.inverse.forward.elliptic import EllipticDiffusion1D
+from uncertis.numerics.linalg import (
     DenseOperator,
     DiagonalCovariance,
     inverse_spd,

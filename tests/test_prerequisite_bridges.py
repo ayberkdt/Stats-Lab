@@ -6,8 +6,7 @@ import math
 import statistics
 import unittest
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     determinant,
     log_abs_determinant,
     log_det_spd,
@@ -17,7 +16,8 @@ from uncertis.linalg import (
     sandwich,
     transpose,
 )
-from uncertis.multivariate import (
+from uncertis.stats.distributions import LogNormal, Normal
+from uncertis.stats.multivariate import (
     MultivariateNormal,
     TransformedDensity,
     delta_method,

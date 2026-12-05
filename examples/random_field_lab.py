@@ -68,10 +68,10 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from uncertis.modeling import JointInput, ProbabilisticModel, karhunen_loeve_inputs
-from uncertis.processes import CovarianceKernel, karhunen_loeve_interval
-from uncertis.reliability import ModelLimitState, form_hlrf
+from uncertis.engineering.reliability import ModelLimitState, form_hlrf
+from uncertis.stats.processes import CovarianceKernel, karhunen_loeve_interval
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, karhunen_loeve_inputs
 from uncertis.visualization import save_figure
 from uncertis.visualization.processes_plots import (
     plot_field_realizations,

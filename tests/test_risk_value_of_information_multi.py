@@ -21,7 +21,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     DecisionProblem,
     ThreeActionSpec,
     conformity_decision_problem,

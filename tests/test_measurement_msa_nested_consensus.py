@@ -24,7 +24,6 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from uncertis.distributions import ChiSquare, FisherF, StudentT
 from uncertis.measurement import (
     ComponentInterval,
     consensus_value,
@@ -38,6 +37,7 @@ from uncertis.measurement import (
     satterthwaite_interval,
     share_interval,
 )
+from uncertis.stats.distributions import ChiSquare, FisherF, StudentT
 
 REPORT: dict[str, object] = {}  # numbers of the last run, read by the report script
 

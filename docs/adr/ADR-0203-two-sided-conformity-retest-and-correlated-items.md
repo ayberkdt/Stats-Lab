@@ -5,7 +5,7 @@
 
 ## Context
 
-`risk.conformity` holds the conformance probability, the decision with an
+`engineering.risk.conformity.scalar` holds the conformance probability, the decision with an
 inconclusive region, the global consumer's and producer's risks of a normal
 process, and the relative-noise risks of GUM-5. Work package 14 of the
 measurement roadmap still lacked a reproduction of the printed JCGM 106
@@ -15,8 +15,8 @@ decision for two items whose measurement errors are correlated.
 
 ## Decision
 
-1. **New module `risk.conformity_two_sided` (layer 6)**, standard library
-   only, built on `risk.conformity` and `reliability.bivariate_normal_cdf`:
+1. **New module `engineering.risk.conformity.two_sided` (layer 6)**, standard library
+   only, built on `engineering.risk.conformity.scalar` and `engineering.reliability.bivariate_normal_cdf`:
    - `measurement_capability_index`, `capability_conformance_probability`,
      `central_fraction_for_conformance`: expressions (12) to (14) of JCGM 106
      [EQ-MEAS-CONF-010];
@@ -56,7 +56,7 @@ decision for two items whose measurement errors are correlated.
   sequential stopping remain open in work package 14.
 - The pair model takes the covariances as known; a shared offset whose size
   is itself uncertain is covered by the effective noise of
-  `risk.conformity.effective_noise_variance` for one item, not here.
+  `engineering.risk.conformity.scalar.effective_noise_variance` for one item, not here.
 - The tensor rule of `pair_global_risks` needs a finite acceptance
   rectangle; its order is a parameter and agreed to 1e-12 between orders 48
   and 96 in the tests.

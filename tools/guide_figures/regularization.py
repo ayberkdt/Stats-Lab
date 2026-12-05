@@ -19,7 +19,7 @@ import functools
 import math
 from typing import Any
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     backward_heat_problem,
     discrepancy_principle,
@@ -28,7 +28,7 @@ from uncertis.inverse import (
     picard_coefficients,
     tikhonov,
 )
-from uncertis.linalg import singular_value_decomposition
+from uncertis.numerics.linalg import singular_value_decomposition
 from uncertis.visualization import theme
 
 from . import GuideFigure

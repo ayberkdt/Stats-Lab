@@ -25,8 +25,6 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.linalg import inverse_spd, matmul, matvec, transpose
-from uncertis.linalg.dense import Matrix, Vector
 from uncertis.measurement import (
     PosteriorSensitivity,
     contaminated_moments,
@@ -40,6 +38,8 @@ from uncertis.measurement import (
     product_grid,
     weighted_moments,
 )
+from uncertis.numerics.linalg import inverse_spd, matmul, matvec, transpose
+from uncertis.numerics.linalg.dense import Matrix, Vector
 
 M0: Vector = (0.5, -1.0)
 S0: Matrix = ((2.0, 0.6), (0.6, 1.5))

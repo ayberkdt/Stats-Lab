@@ -23,8 +23,8 @@ duplicated constant:
    of size `alpha log alpha`; at concentrations near `1e9` the absolute error
    is about `1e-6`.
 4. ADR-0073, follow-up 3: the Euler-Mascheroni constant is defined in
-   `distributions/gumbel.py`, `distributions/rayleigh.py`,
-   `inference/fitting.py`, and `information/differential.py`.
+   `stats/distributions/extreme/gumbel.py`, `stats/distributions/positive/rayleigh.py`,
+   `stats/inference/estimation/fitting.py`, and `stats/information/differential.py`.
 
 Measuring the incomplete-gamma error after the prefactor fix showed two
 further sources that grow with the shape: the power series and the continued
@@ -40,7 +40,7 @@ definitions, no change to constructors, `log_pdf`, or `pdf` methods.
 
 ## Decision
 
-1. **Double-double kernel in `numerics._double_double` (layer 0, private).**
+1. **Double-double kernel in `numerics.special._double_double` (layer 0, private).**
    Knuth's two-sum, Dekker's two-product with Veltkamp's splitting, and
    double-double addition, multiplication, division, and `exp(hi + lo) =
    exp(hi)(1 + lo)` [EQ-NUM-DD-001; REF-DEKKER-1971, REF-HIGHAM-2002]. A
@@ -103,9 +103,9 @@ definitions, no change to constructors, `log_pdf`, or `pdf` methods.
    closed form and every remaining term is of order `log alpha`
    [EQ-DIST-DIR-007]. `Dirichlet.log_pdf` is not edited; it improves through
    the normalizer.
-8. **One Euler constant.** `numerics.special.EULER_GAMMA` (DLMF 5.2.3,
+8. **One Euler constant.** `numerics.special.polygamma.EULER_GAMMA` (DLMF 5.2.3,
    exported from `uncertis.numerics`) replaces the four literals;
-   `distributions.gev`, which imported the Gumbel copy, imports it too. All
+   `stats.distributions.extreme.gev`, which imported the Gumbel copy, imports it too. All
    four former literals round to the same double, so the change is
    numerically neutral.
 
@@ -153,7 +153,7 @@ two-product (500 random pairs), 45-digit references for the split constants,
 50-digit decimal logarithms and `log Gamma` for `dd_log`, `dd_log1pmx`, and
 `sigma`, the exact-rational re-derivation of the Temme table (13 x 26 entries
 equal after rounding; `c_2(0) = 25/6048`), 40- and 30-digit references
-(`uncertis.numerics.reference`) for the normal, gamma, and beta functions,
+(`uncertis.numerics.benchmark.reference`) for the normal, gamma, and beta functions,
 reference `log Gamma` and the digamma asymptotic series (DLMF 5.11.2) in
 50-digit arithmetic for the Dirichlet, and the four former literals for the
 Euler constant. `tests/test_profiles_and_reference.py` keeps the ADR-0077

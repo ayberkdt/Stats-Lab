@@ -3,7 +3,7 @@
 [Reliability and rare-event analysis](reliability-analysis.md) introduced the
 failure convention `g <= 0` and estimators that work on explicit vectors. This
 guide covers reliability methods that run on one
-`uncertis.modeling.ProbabilisticModel`. The model owns the joint input law, so
+`uncertis.uq.modeling.ProbabilisticModel`. The model owns the joint input law, so
 FORM, SORM, importance sampling, subset simulation, system analysis, and
 inverse design all use the same marginals and the same Gaussian copula.
 
@@ -458,7 +458,7 @@ Sources: [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011], [REF-WALTER-2015],
 
 ## 9. Cross-entropy importance sampling and line sampling
 
-Two further estimators in `uncertis.reliability.adaptive` work on the same
+Two further estimators in `uncertis.engineering.reliability.adaptive` work on the same
 `ModelLimitState` in standard-normal space. Both are opt-in rows of
 `compare_reliability_methods`: `methods=(..., "ce", "line")` adds the rows
 `"CE-IS"` and `"Line"`. The default `METHODS` tuple is unchanged, so existing
@@ -554,7 +554,7 @@ Sources: [REF-RUBINSTEIN-KROESE-2004], [REF-KURTZ-SONG-2013],
 
 Subset simulation and classical cross entropy move towards the failure set
 through nested events `G <= b_j`, so each level uses only the tenth of its
-sample below the threshold. Three further methods of `uncertis.reliability`
+sample below the threshold. Three further methods of `uncertis.engineering.reliability`
 work on the same `ModelLimitState`.
 
 ### Improved cross entropy
@@ -638,9 +638,9 @@ scattered like that of about 250 independent draws.
 ```python
 import math
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, RandomInput, four_branch_model
-from uncertis.reliability import (
+from uncertis.stats.distributions import Normal
+from uncertis.uq.modeling import JointInput, RandomInput, four_branch_model
+from uncertis.engineering.reliability import (
     ModelLimitState,
     bus_subset_simulation,
     improved_cross_entropy,
@@ -702,9 +702,9 @@ The correlated lognormal margin of Section 7:
 
 ```python
 import math
-from uncertis.distributions import LogNormal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import (
+from uncertis.stats.distributions import LogNormal
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.engineering.reliability import (
     AVAILABLE_METHODS, METHODS, ModelLimitState, form_hlrf, sorm,
 )
 from uncertis.uq import QuantityOfInterest

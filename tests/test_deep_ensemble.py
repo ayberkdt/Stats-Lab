@@ -15,10 +15,11 @@ import random
 import unittest
 from functools import cache
 
-from uncertis.distributions import Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.numerics import MLP, admath, reverse_value_and_gradient
-from uncertis.surrogates import (
+from uncertis.stats.distributions import Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.surrogates import (
     DeepEnsemble,
     DeepEnsemblePrediction,
     Surrogate,
@@ -26,8 +27,7 @@ from uncertis.surrogates import (
     fit_deep_ensemble_to_model,
     surrogate_probabilistic_model,
 )
-from uncertis.surrogates.ensemble import _member_loss_and_gradient, _weight_mask
-from uncertis.uq import QuantityOfInterest
+from uncertis.uq.surrogates.ensemble import _member_loss_and_gradient, _weight_mask
 
 TINY = {
     "members": 3,

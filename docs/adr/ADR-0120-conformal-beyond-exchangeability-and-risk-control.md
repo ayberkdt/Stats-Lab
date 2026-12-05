@@ -3,11 +3,11 @@
 - Status: Accepted
 - Date: 2026-11-21
 - Extends: ADR-0033 (survival and conformal) and the adaptive conformal
-  inference module (`conformal.adaptive`)
+  inference module (`stats.conformal.adaptive`)
 
 ## Context
 
-`uncertis.conformal` covered the exchangeable core: the finite-sample
+`uncertis.stats.conformal` covered the exchangeable core: the finite-sample
 quantile, split conformal with absolute or normalized scores, conformalized
 quantile regression, jackknife+, surrogate calibration, coverage reports,
 and adaptive conformal inference for sequences. Its guide listed weighted
@@ -29,13 +29,13 @@ main risk of adding them is blurring those differences.
 
 ## Decision
 
-1. **Six new modules in `conformal`** (layer 6), none of which changes an
+1. **Six new modules in `stats.conformal`** (layer 6), none of which changes an
    existing function:
    `weighted.py`, `risk_control.py`, `pvalues.py`, `grouped.py`, `cross.py`,
    `online.py`. They reuse `quantile.conformal_rank`,
    `quantile.conformal_quantile`, `regression.as_predictor`, the calibration
    validators, and `PredictionInterval`. `pvalues.py` imports
-   `inference.adjust_p_values` (layer 2), which the layer map allows.
+   `stats.inference.adjust_p_values` (layer 2), which the layer map allows.
 2. **One weighted quantile for two methods** ([EQ-CONF-006],
    [EQ-CONF-007]). `weighted_conformal_quantile(scores, weights,
    test_weight, alpha)` returns the `1 - alpha` quantile of the weighted

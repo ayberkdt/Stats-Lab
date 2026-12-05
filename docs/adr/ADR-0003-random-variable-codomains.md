@@ -35,5 +35,5 @@ support of its induced probability law.
 - Dependence cannot be synthesized from unrelated equal-looking measures.
 - Zero-mass states remain inspectable for modeling and limit arguments.
 - A future analytic distribution protocol must not make finite variables depend
-  upward on the `distributions` package.
+  upward on the `stats.distributions` package.
 

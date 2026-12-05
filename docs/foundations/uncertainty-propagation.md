@@ -97,16 +97,16 @@ Wilks rank is the smallest `k` for which this probability reaches `beta`;
 it is exact for a continuous output law and conservative when the law has
 atoms.
 
-- With `n = 1000` runs and `a = beta = 0.95`, `propagation.wilks_rank`
+- With `n = 1000` runs and `a = beta = 0.95`, `uq.propagation.wilks_rank`
   returns rank 962, the 39th largest output, with exact confidence 0.9567.
 - The smallest study for a 95 %/95 % upper bound has 59 runs, and the bound
   is then the maximum (confidence `1 - 0.95^59 = 0.9515`). Using the second,
   third, or fourth largest value instead needs 93, 124, or 153 runs
   [EQ-PROP-WILKS-002]; these sizes equal
-  `reliability.success_run_sample_size` with one, two, or three allowed
+  `engineering.reliability.success_run_sample_size` with one, two, or three allowed
   failures.
 - A bound on the median with 95 % confidence needs 5 runs.
-- `propagation.wilks_tolerance_interval` gives `[Y_(m), Y_(n-m+1)]`, which
+- `uq.propagation.wilks_tolerance_interval` gives `[Y_(m), Y_(n-m+1)]`, which
   contains at least a fraction `gamma` of the output law with confidence
   `beta` [EQ-PROP-WILKS-003]. Its content follows `Beta(n - 2m + 1, 2m)`, so
   the first-order 95 %/95 % interval `[min, max]` needs 93 runs, the same as
@@ -114,14 +114,14 @@ atoms.
   end (`m = 19`, confidence 0.9693).
 
 A Wilks bound is one-sided: the whole risk `1 - beta` is in one tail.
-`propagation.order_statistic_interval` is a two-sided, equal-tailed
+`uq.propagation.order_statistic_interval` is a two-sided, equal-tailed
 confidence interval for `q_a` with `(1 - confidence)/2` in each tail, so its
 upper rank at confidence 0.90 coincides with the Wilks rank at
 `beta = 0.95`. Both statements need independent runs; Latin hypercube and
 quasi-random designs do not provide them.
 
 ```python
-from uncertis.propagation import wilks_bound, wilks_rank, wilks_sample_size
+from uncertis.uq.propagation import wilks_bound, wilks_rank, wilks_sample_size
 
 rank = wilks_rank(1000, 0.95, 0.95)
 rank.rank, rank.order                 # (962, 39)
@@ -151,10 +151,10 @@ factor solves an integral over the deviation of the sample mean
 [EQ-PROP-TOL-003]; Howe's closed form is a named approximation
 [EQ-PROP-TOL-004] that is 2.1 % too large at `n = 3` and 0.3 % too small at
 `n = 10` for `p = gamma = 0.95`. **The normality of the output is an
-assumption**, not something the factor checks. `propagation.normality_price`
+assumption**, not something the factor checks. `uq.propagation.normality_price`
 puts the normal bound next to the Wilks bound for the same sample: the
 distribution-free statement costs at least 59 runs for 95 %/95 %, the normal
-one works from `n = 2`. `propagation.normal_tolerance_sample_size` inverts the
+one works from `n = 2`. `uq.propagation.normal_tolerance_sample_size` inverts the
 question: how many runs until the allowance `k s` shrinks to a chosen factor.
 
 Margins turn the same samples into a review quantity. For an estimate `y*`
@@ -162,21 +162,21 @@ and an upper limit `L`, `M = L - y*` is the margin and `U = y_bound - y*` the
 uncertainty, where `y_bound` is a stated bound of the performance (a Wilks
 or tolerance bound, or `mean + z_p u` from a standard uncertainty); the
 confidence ratio is `M / U` [EQ-PROP-MARGIN-001]. A nested
-aleatory-epistemic study is passed to `propagation.quantify_margin_mixed`,
+aleatory-epistemic study is passed to `uq.propagation.quantify_margin_mixed`,
 which splits `U` into an aleatory and an epistemic part from the outer
 points. Fixed contingency percentages are explicit arithmetic
 [EQ-PROP-MARGIN-002]: a growth allowance on the basic estimate, a system
 margin on top, measured relative to the estimate or to the allocation, and
-`propagation.convert_margin_fraction` converts between the two. Samples read
+`uq.propagation.convert_margin_fraction` converts between the two. Samples read
 a percentage as a probability and back with
-`propagation.confidence_of_contingency` and
-`propagation.contingency_for_confidence` [EQ-PROP-MARGIN-003].
-`propagation.TechnicalPerformanceMeasure` tracks one measure over project
+`uq.propagation.confidence_of_contingency` and
+`uq.propagation.contingency_for_confidence` [EQ-PROP-MARGIN-003].
+`uq.propagation.TechnicalPerformanceMeasure` tracks one measure over project
 milestones: margin history, probability of meeting the requirement, the gap
 to the planned margin, and the milestones that need a flag.
 
 ```python
-from uncertis.propagation import (
+from uncertis.uq.propagation import (
     Milestone,
     Requirement,
     TechnicalPerformanceMeasure,
@@ -214,30 +214,30 @@ library are inputs; no agency value is built in.
 
 ## Lattice rules and the median of randomized rules
 
-`uncertis.sampling` also integrates directly over the unit cube. A rank-1
+`uncertis.uq.sampling` also integrates directly over the unit cube. A rank-1
 lattice `x_k = frac(k z / n)` [EQ-SAMP-LATTICE-001] is defined by one integer
-vector `z`. `uncertis.sampling.cbc_generating_vector` chooses it for a prime
+vector `z`. `uncertis.uq.sampling.cbc_generating_vector` chooses it for a prime
 `n`, one component at a time, by minimizing the shift-averaged squared
 worst-case error `e^2(z)` in a weighted Sobolev space
 [EQ-SAMP-LATTICE-002]; the search is exhaustive in two dimensions and greedy
-beyond. `uncertis.sampling.korobov_generating_vector` searches the vectors
+beyond. `uncertis.uq.sampling.korobov_generating_vector` searches the vectors
 `(1, a, a^2, ...)` instead. An unshifted lattice contains the origin; a
 random shift `frac(x_k + Delta)` makes every point uniform.
 
 Three estimators combine `R` independent randomizations at a cost of `R n`
 evaluations:
 
-- `uncertis.sampling.rqmc_mean` averages the replicates and reports their
+- `uncertis.uq.sampling.rqmc_mean` averages the replicates and reports their
   standard error with a Student-t interval [EQ-SAMP-RQMC-002]. The estimate
   is unbiased. The interval is approximate, because `R` is small and a
   replicate is not normally distributed: in the library's tests nominal 95 %
   intervals covered between 92 % and 96 % of the time.
-- `uncertis.sampling.rqmc_median` returns the median of the replicates
+- `uncertis.uq.sampling.rqmc_median` returns the median of the replicates
   [EQ-SAMP-RQMC-003]. It has no standard error and no interval, and none
   with guaranteed coverage is provided: the median of the replicates
   estimates the median of their distribution, which is the integral only if
   that distribution is symmetric about it.
-- `uncertis.sampling.median_random_lattice` draws a fresh random generating
+- `uncertis.uq.sampling.median_random_lattice` draws a fresh random generating
   vector in every replicate instead of constructing one
   [EQ-SAMP-RQMC-004]. Most random vectors are good and a few are very bad;
   the median ignores the bad ones, the mean does not.
@@ -252,7 +252,7 @@ gain over Monte Carlo is only a factor of 3 to 5.
 import math
 import statistics
 
-from uncertis.sampling import (
+from uncertis.uq.sampling import (
     cbc_generating_vector,
     median_random_lattice,
     rqmc_mean,
@@ -283,7 +283,7 @@ leaves the median at `1.0000004`.
 
 ## Common pitfalls
 
-- **Different defaults for the same step.** `propagation.propagate` defaults
+- **Different defaults for the same step.** `uq.propagation.propagate` defaults
   to `design="mc"` and `seed=None` (fresh entropy, not reproducible);
   `UQStudy.propagate` defaults to `design="sobol"` on a child of the study
   seed.
@@ -304,9 +304,9 @@ leaves the median at `1.0000004`.
 ```python
 import inspect
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.propagation import propagate
+from uncertis.stats.distributions import Normal
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import propagate
 from uncertis.uq import QuantityOfInterest
 from uncertis.workflow import UQStudy
 

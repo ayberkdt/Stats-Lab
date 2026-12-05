@@ -21,8 +21,8 @@ was not read; the tests compare it with a replicated estimator.
 
 ## Decision
 
-1. **A new module `measurement.monitor_steady_ar1` (layer 5)**, standard library
-   only, that imports `measurement.monitor_delay_ar1` without changing it.
+1. **A new module `measurement.quality_control.monitor_steady_ar1` (layer 5)**, standard library
+   only, that imports `measurement.quality_control.monitor_delay_ar1` without changing it.
 2. **Steady-state delay** [EQ-MEAS-QC-060]: `ewma_steady_delay_ar1` and
    `cusum_steady_delay_ar1` return `lim E[T - tau | T > tau]` as `tau` grows, as
    `l g / l 1`, with `l` the left Perron eigenvector (the quasi-stationary law of

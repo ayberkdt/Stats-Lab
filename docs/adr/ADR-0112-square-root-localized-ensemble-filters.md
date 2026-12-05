@@ -26,7 +26,7 @@ for a later 4D-Var.
    arithmetic on the state entries and checks only plain floats for
    finiteness, so `reverse_gradient` and forward-mode duals pass through it
    and give the exact derivative of the discrete Runge-Kutta map.
-2. **Lorenz test systems in `filtering.benchmark_models`.** `lorenz63` and
+2. **Lorenz test systems in `inverse.filtering.benchmark_models`.** `lorenz63` and
    `lorenz96` return `NonlinearStateSpace` objects whose transition is
    `substeps` RK4 steps of size `step` ([EQ-FILT-LORENZ-001],
    [EQ-FILT-LORENZ-002]); the defaults are the published settings (Lorenz
@@ -61,7 +61,7 @@ for a later 4D-Var.
    result records the analysis, localization, and relaxation it used.
    To keep the package graph acyclic, the filter loop and its result type
    moved from `enkf` to a new `ensemble_filter` module; the public import
-   path `uncertis.data_assimilation` is unchanged.
+   path `uncertis.inverse.assimilation` is unchanged.
 5. **Localization from coordinates.** `Localization` holds one coordinate
    point per state and per observation component, the Gaspari-Cohn
    half-width `c` (weights vanish beyond `2c`, [EQ-DA-LOC-001]), and an
@@ -76,7 +76,7 @@ for a later 4D-Var.
    the (inflated) forecast that entered it. Adaptive inflation is not
    implemented.
 7. **ETKF weights in the smaller space.** The ETKF diagonalizes, with
-   `linalg.symmetric_eigen`, either the `N` by `N` matrix
+   `numerics.linalg.symmetric_eigen`, either the `N` by `N` matrix
    `(N - 1) I + Yhat' Yhat` (when there are at least `N` observations) or
    the `p` by `p` Gram matrix `Yhat Yhat'` (fewer observations) and forms
    the same symmetric square root through the Woodbury identity, written

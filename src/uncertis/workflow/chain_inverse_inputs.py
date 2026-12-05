@@ -59,9 +59,10 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
-from uncertis.foundations import require_finite_real
+from uncertis.core import require_finite_real
 from uncertis.inverse import NonlinearBayesProblem
-from uncertis.linalg import (
+from uncertis.measurement import MeasurementChain
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DenseOperator,
     Matrix,
@@ -69,14 +70,12 @@ from uncertis.linalg import (
     as_vector,
     inverse_spd,
 )
-from uncertis.measurement import MeasurementChain
-
-from .chain_inverse import (
+from uncertis.workflow.chain_inverse import (
     ChainForwardModel,
     ChainInverseProblem,
     chain_inverse_problem,
 )
-from .inverse_study import InverseStudy
+from uncertis.workflow.inverse_study import InverseStudy
 
 __all__ = [
     "ChainInputInverse",

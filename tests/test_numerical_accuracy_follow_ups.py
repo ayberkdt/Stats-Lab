@@ -2,7 +2,7 @@
 
 Every oracle is independent of the float code under test: exact rational
 arithmetic (``fractions``), 40-digit decimal references from
-:mod:`uncertis.numerics.reference` (ADR-0077), and an exact-rational
+:mod:`uncertis.numerics.benchmark.reference` (ADR-0077), and an exact-rational
 re-derivation of Temme's coefficients. ULP budgets are those recorded in
 ADR-0089; each test also names the defect it guards against.
 """
@@ -16,10 +16,6 @@ from decimal import Decimal, getcontext, localcontext
 from fractions import Fraction
 from math import comb
 
-from uncertis.distributions import Normal
-from uncertis.distributions import _special as special
-from uncertis.multivariate import Dirichlet
-from uncertis.multivariate.dirichlet import log_multivariate_beta
 from uncertis.numerics import (
     EULER_GAMMA,
     compare_to_reference,
@@ -30,7 +26,11 @@ from uncertis.numerics import (
     reference_regularized_gamma_p,
     reference_regularized_gamma_q,
 )
-from uncertis.numerics import _double_double as dd
+from uncertis.numerics.special import _double_double as dd
+from uncertis.stats.distributions import Normal
+from uncertis.stats.distributions import _special as special
+from uncertis.stats.multivariate import Dirichlet
+from uncertis.stats.multivariate.dirichlet import log_multivariate_beta
 
 #: DLMF 5.2.3 digits of the Euler-Mascheroni constant.
 EULER_DIGITS = Decimal("0.57721566490153286060651209008240243104215933593992")
@@ -372,9 +372,10 @@ class EulerConstantTests(unittest.TestCase):
 
     def test_single_definition_matches_dlmf_and_former_literals(self) -> None:
         """EULER_GAMMA is the correctly rounded DLMF value and every former literal."""
-        from uncertis.distributions import gev, gumbel, rayleigh
-        from uncertis.inference import fitting
-        from uncertis.information import differential
+        from uncertis.stats.distributions.extreme import gev, gumbel
+        from uncertis.stats.distributions.positive import rayleigh
+        from uncertis.stats.inference.estimation import fitting
+        from uncertis.stats.information import differential
 
         self.assertEqual(EULER_GAMMA, float(EULER_DIGITS))
         former = (

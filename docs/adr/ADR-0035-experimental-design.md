@@ -20,8 +20,8 @@ the cost of every estimator has to be visible.
 
 ## Decision
 
-1. **New package `uncertis.design` at layer 5.** It imports `inverse` (4),
-   `modeling` (3), `uq`, `optimization`, `linalg`, and `foundations`. It
+1. **New package `uncertis.measurement.design` at layer 5.** It imports `inverse` (4),
+   `uq.modeling` (3), `uq`, `numerics.optimize`, `numerics.linalg`, and `core`. It
    imports no sibling layer-5 package, and nothing imports it. It has two
    modules: `classical` and `bayesian`.
 2. **Approximate designs are the primary object.**

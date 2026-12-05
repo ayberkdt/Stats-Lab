@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.partially_balanced_blocks` handles group divisible designs, whose
+`measurement.design.blocking.partially_balanced_blocks` handles group divisible designs, whose
 association scheme has two classes, and the intrablock and combined analyses
 of any incomplete block design. Designs that are partially balanced on a
 scheme with three classes (the rectangular scheme, in which treatments lie on
@@ -26,10 +26,10 @@ idempotents built from them.
 
 ## Decision
 
-1. **New module `design.three_class_blocks` (layer 5)**, standard library only,
+1. **New module `measurement.design.blocking.three_class_blocks` (layer 5)**, standard library only,
    reusing `ibd_concurrence_matrix`, `ibd_information_matrix` and
-   `analyze_ibd_intrablock` from `design.partially_balanced_blocks` without
-   changing that module. The public names are exported from `uncertis.design`:
+   `analyze_ibd_intrablock` from `measurement.design.blocking.partially_balanced_blocks` without
+   changing that module. The public names are exported from `uncertis.measurement.design`:
    - `AssociationScheme`, `SchemeEigenspace`, `rectangular_scheme`,
      `cubic_scheme`: a scheme stored as its class matrix, valencies and the
      eigenvalue table on the three nontrivial common eigenspaces

@@ -22,10 +22,9 @@ import statistics
 import unittest
 from collections.abc import Sequence
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.generative.posterior_estimation import simulate_pairs
+from uncertis.core.random_streams import RandomStream
 from uncertis.inverse import tikhonov
-from uncertis.inverse.sbi_workflow import (
+from uncertis.inverse.sampling.sbi import (
     PREDECLARED_SEEDS,
     BimodalConfig,
     GaussianScoreProblem,
@@ -63,7 +62,8 @@ from uncertis.inverse.sbi_workflow import (
     train_npe,
     train_nre,
 )
-from uncertis.linalg import matvec, solve_spd
+from uncertis.numerics.linalg import matvec, solve_spd
+from uncertis.stats.generative.posterior_estimation import simulate_pairs
 
 SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 

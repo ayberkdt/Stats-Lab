@@ -28,7 +28,6 @@ import unittest
 from collections.abc import Sequence
 from statistics import NormalDist
 
-from uncertis.linalg import inverse_spd, log_det_spd, solve_spd
 from uncertis.measurement import (
     fit_bias_reversion,
     fit_bias_reversion_unknown_noise,
@@ -40,7 +39,8 @@ from uncertis.measurement import (
     reversion_profile_log_likelihood,
     simulate_bias_readings,
 )
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.linalg import inverse_spd, log_det_spd, solve_spd
+from uncertis.numerics.optimize import minimize_nelder_mead
 
 TIMES = (0.0, 0.7, 1.5, 2.1, 3.4, 4.0, 5.2, 6.1, 7.5, 8.0, 9.3, 10.1, 11.6, 12.0)
 NOISE = 0.25

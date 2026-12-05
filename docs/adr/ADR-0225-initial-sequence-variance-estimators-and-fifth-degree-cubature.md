@@ -7,15 +7,15 @@
 
 Work package 11 of the measurement roadmap lists, among the open items of
 its ledger row, the Geyer truncation rules for thinning and higher-order
-cubature rules. `measurement.sbc_thinning` (ADR-0208) thins the draws of a
+cubature rules. `measurement.inference.sbc_thinning` (ADR-0208) thins the draws of a
 Markov chain by an effective sample size taken from a split-chain estimate
 and says that the more conservative truncation rules of Geyer were not
-provided. `measurement.cubature_smoother` (ADR-0208) implements the
+provided. `measurement.estimation.cubature_smoother` (ADR-0208) implements the
 third-degree cubature rule, exact up to degree three.
 
 ## Decision
 
-1. **New module `measurement.initial_sequence` (layer 5)**, standard library
+1. **New module `measurement.inference.initial_sequence` (layer 5)**, standard library
    only:
    - `initial_sequence_estimates` returns the initial positive, monotone and
      convex sequence estimates of the asymptotic variance of a scalar chain,
@@ -30,7 +30,7 @@ third-degree cubature rule, exact up to degree three.
      use the estimates as the truncation rule of the effective sample size in
      the thinning rule of `sbc_thinning`, which is not changed
      [EQ-MEAS-FUS-051].
-2. **New module `measurement.cubature_fifth_degree` (layer 5)**:
+2. **New module `measurement.estimation.cubature_fifth_degree` (layer 5)**:
    `fifth_degree_rule` with `2 n^2 + 1` points, derived here by moment
    matching from a one-parameter family (the member with `r^2 = n + 2`),
    `cubature5_expectation`, and the additive-noise filter and

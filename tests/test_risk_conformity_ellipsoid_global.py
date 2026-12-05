@@ -6,8 +6,8 @@ process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
 acceptance [8.5, 11.5]) and are compared within half a unit of the last stored
 digit. The global risks in three and four components have no stored value:
 each is checked against a formula recomputed here by another route (the scalar
-risks of ``uncertis.risk.global_conformity_risks`` at one component, the
-ellipse integral of ``uncertis.risk.region_global_risks`` at two, a
+risks of ``uncertis.engineering.risk.global_conformity_risks`` at one component, the
+ellipse integral of ``uncertis.engineering.risk.region_global_risks`` at two, a
 one-dimensional integral of a noncentral chi-square law for concentric spheres
 with isotropic laws, exact integrals of monomials over the unit sphere and a
 seeded simulation within four standard errors), never used as an expected
@@ -25,11 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.distributions import ChiSquare
-from uncertis.multivariate import noncentral_chi_square_cdf
-from uncertis.numerics import integrate
-from uncertis.optimization import brent_root
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Ellipse,
     Ellipsoid,
     ellipsoid_global_risks,
@@ -39,7 +35,11 @@ from uncertis.risk import (
     region_global_risks,
     scale_ellipsoid,
 )
-from uncertis.risk.conformity_ellipsoid_global import _Kernel, _sphere_rule
+from uncertis.engineering.risk.regions.ellipsoid_global import _Kernel, _sphere_rule
+from uncertis.numerics import integrate
+from uncertis.numerics.optimize import brent_root
+from uncertis.stats.distributions import ChiSquare
+from uncertis.stats.multivariate import noncentral_chi_square_cdf
 
 _STANDARD = NormalDist()
 
@@ -475,7 +475,7 @@ class TiltedThreeComponents(unittest.TestCase):
 
     def test_series_kernel_equals_ellipsoid_probability(self) -> None:
         """The shared-series kernel equals the library ellipsoid probability."""
-        from uncertis.risk.conformity_ellipsoid import _posterior
+        from uncertis.engineering.risk.regions.ellipsoid import _posterior
 
         post, gain, shift = _posterior(
             tuple(MU3), tuple(map(tuple, SQ3)), tuple(map(tuple, SE3))

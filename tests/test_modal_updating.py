@@ -15,7 +15,7 @@ import os
 import random
 import unittest
 
-from uncertis.inverse.modal_updating import (
+from uncertis.inverse.identification.modal import (
     ModalData,
     ModalStructure,
     ModalUpdatingProblem,

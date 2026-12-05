@@ -12,8 +12,6 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, Self
 
-from uncertis.conformal import conformalize_surrogate
-from uncertis.distributions import Uniform
 from uncertis.inverse import (
     CalibrationPosterior,
     CalibrationProblem,
@@ -27,21 +25,25 @@ from uncertis.inverse import (
     PosteriorPrediction,
     predict,
 )
-from uncertis.modeling import JointInput
-from uncertis.surrogates import (
+from uncertis.stats.conformal import conformalize_surrogate
+from uncertis.stats.distributions import Uniform
+from uncertis.uq.modeling import JointInput
+from uncertis.uq.surrogates import (
     fit_gaussian_process_to_model,
     fit_polynomial_chaos,
     surrogate_probabilistic_model,
 )
-
-from ..chaining import (
+from uncertis.workflow.chaining import (
     DEFAULT_POSTERIOR_FAMILIES,
     PosteriorMethod,
     posterior_joint_input,
 )
-from ._base import _stage, _StudyBase
-from ._context import _setting_value
-from ._records import DiscrepancyAnalysis, DiscrepancyStudyPrediction
+from uncertis.workflow.study._base import _stage, _StudyBase
+from uncertis.workflow.study._context import _setting_value
+from uncertis.workflow.study._records import (
+    DiscrepancyAnalysis,
+    DiscrepancyStudyPrediction,
+)
 
 
 class _CalibrationStages(_StudyBase):

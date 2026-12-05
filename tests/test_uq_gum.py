@@ -23,8 +23,8 @@ from collections.abc import Sequence
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.distributions import ChiSquare, StudentT
 from uncertis.numerics import admath
+from uncertis.stats.distributions import ChiSquare, StudentT
 from uncertis.uq import (
     chi_square_radius,
     gaussian_quadratic_moments,

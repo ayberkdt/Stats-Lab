@@ -21,7 +21,9 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import (
+from uncertis.core import RandomStream
+from uncertis.stats.descriptive import gaussian_kde
+from uncertis.stats.distributions import (
     PERT,
     Affine,
     Beta,
@@ -54,12 +56,10 @@ from uncertis.distributions import (
     Uniform,
     Weibull,
 )
-from uncertis.distributions._special import regularized_beta_pair
-from uncertis.foundations import RandomStream
-from uncertis.modeling import JointInput, RandomInput
-from uncertis.multivariate import MultivariateNormal
-from uncertis.sampling import latin_hypercube
-from uncertis.statistics import gaussian_kde
+from uncertis.stats.distributions._special import regularized_beta_pair
+from uncertis.stats.multivariate import MultivariateNormal
+from uncertis.uq.modeling import JointInput, RandomInput
+from uncertis.uq.sampling import latin_hypercube
 
 SCIPY = {
     "affine_gamma": {

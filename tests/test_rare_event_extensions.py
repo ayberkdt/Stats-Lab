@@ -9,16 +9,7 @@ import unittest
 import warnings
 from collections.abc import Callable, Sequence
 
-from uncertis.distributions import Normal
-from uncertis.modeling import (
-    FOUR_BRANCH_REFERENCE_PROBABILITY,
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    four_branch,
-    standard_normal_cdf,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     BUS_MARGIN,
     ICE_FAMILIES,
     BUSResult,
@@ -33,14 +24,23 @@ from uncertis.reliability import (
     smoothing_scale,
     subset_simulation,
 )
-from uncertis.reliability.improved_cross_entropy import (
+from uncertis.engineering.reliability.improved_cross_entropy import (
     _fit_mixture,
     _log_cv,
     _log_smooth_indicator,
     _weighted_moments,
 )
-from uncertis.reliability.sequential_importance import _smoothed_chain
+from uncertis.engineering.reliability.sequential_importance import _smoothed_chain
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    FOUR_BRANCH_REFERENCE_PROBABILITY,
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    four_branch,
+    standard_normal_cdf,
+)
 
 Y = (QuantityOfInterest("y", "response"),)
 

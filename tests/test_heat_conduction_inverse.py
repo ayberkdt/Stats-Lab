@@ -15,8 +15,8 @@ import math
 import os
 import unittest
 
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.inverse.heat_conduction_inverse import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.inverse.identification.heat_flux import (
     SlabFluxOperator,
     SlabProperties,
     averaging_kernel,
@@ -39,8 +39,8 @@ from uncertis.inverse.heat_conduction_inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from uncertis.inverse.parameter_selection import logarithmic_grid
-from uncertis.linalg import (
+from uncertis.inverse.linear.parameter_selection import logarithmic_grid
+from uncertis.numerics.linalg import (
     adjoint_test,
     cholesky,
     inverse_spd,

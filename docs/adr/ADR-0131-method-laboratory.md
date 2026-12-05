@@ -36,8 +36,8 @@ that can be mechanized, and one that cannot:
 
 1. **New package `uncertis.methodlab`** (layer 7, stability `experimental`)
    with five modules: `estimators`, `combinators`, `certify`,
-   `simulation_study`, `racing`. It imports `foundations`, `linalg`,
-   `distributions`, and `inference` only.
+   `simulation_study`, `racing`. It imports `core`, `numerics.linalg`,
+   `stats.distributions`, and `stats.inference` only.
 2. **One contract.** An `Estimator` is a name, a sampler
    `RandomStream -> Draw(value, cost)`, and a lineage (derivation steps,
    oldest first). Unbiasedness is a claim, never a type property.

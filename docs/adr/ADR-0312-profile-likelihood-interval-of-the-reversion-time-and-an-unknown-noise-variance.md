@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.bias_reversion_estimate` fits the level, the reversion time and
+`measurement.estimation.bias_reversion_estimate` fits the level, the reversion time and
 the stationary spread of a mean-reverting sensor bias with Wald intervals on
 the log scale and takes the noise variance of a reading as a known input. Two
 items were listed as not started: a profile-likelihood interval of the
@@ -23,10 +23,10 @@ dense Gaussian likelihood, a brute-force maximization or seeded simulation.
 
 ## Decision
 
-1. **New module `measurement.bias_reversion_profile` (layer 5)**, standard
-   library only, using `measurement.bias_reversion_estimate`
-   (`fit_bias_reversion`, `simulate_bias_readings`), `linalg` and
-   `optimization`. It changes no existing module except the exports of
+1. **New module `measurement.estimation.bias_reversion_profile` (layer 5)**, standard
+   library only, using `measurement.estimation.bias_reversion_estimate`
+   (`fit_bias_reversion`, `simulate_bias_readings`), `numerics.linalg` and
+   `numerics.optimize`. It changes no existing module except the exports of
    `uncertis.measurement`.
 2. **Profile log-likelihood** `reversion_profile_log_likelihood`
    [EQ-MEAS-FUS-120]. The Kalman recursion is run on the readings and on a

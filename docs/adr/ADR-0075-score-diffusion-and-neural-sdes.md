@@ -6,12 +6,12 @@
 ## Context
 
 The Phase 6 roadmap item lists diffusion/score systems and neural stochastic
-differential equations. `uncertis.processes` already had scalar
+differential equations. `uncertis.stats.processes` already had scalar
 Euler-Maruyama and Milstein schemes (ADR-0023). The shared neural blocks
 were also in place: `numerics.MLP` with flat parameters evaluated through
 `admath`, reverse-mode gradients (`numerics.reverse_value_and_gradient`,
-ADR-0069), and `optimization.adam_minimize`. Normalizing flows and energy
-models belong to a separate `uncertis.generative` package. The two topics
+ADR-0069), and `numerics.optimize.adam_minimize`. Normalizing flows and energy
+models belong to a separate `uncertis.stats.generative` package. The two topics
 here are stochastic-process methods and stay in layer 2.
 
 Score-based generative modeling (Song et al. 2021) defines a forward SDE
@@ -24,12 +24,12 @@ networks are therefore the design point.
 
 ## Decision
 
-1. **Two new modules in `processes`.** `score_diffusion` holds the forward
+1. **Two new modules in `stats.processes`.** `score_diffusion` holds the forward
    SDEs, the exact Gaussian score, score matching, and the samplers.
    `neural_sde` holds the neural SDE, its pseudo-likelihood fit, and
-   simulation. They import `foundations`, `numerics` (MLP, `admath`,
-   reverse and forward differentiation), `optimization` (Adam), and the
-   existing `processes.sde` and `processes.continuous`. Neither module adds
+   simulation. They import `core`, `numerics` (MLP, `admath`,
+   reverse and forward differentiation), `numerics.optimize` (Adam), and the
+   existing `stats.processes.sde` and `stats.processes.continuous`. Neither module adds
    a dependency direction or a new MLP or optimizer.
 2. **Forward SDEs** are frozen dataclasses that satisfy a `ForwardSDE`
    protocol: drift, diffusion, kernel mean coefficient `m(t)`, kernel
@@ -75,7 +75,7 @@ networks are therefore the design point.
 
 ## Consequences
 
-- Twenty public names join `processes`:
+- Twenty public names join `stats.processes`:
   - constants `ODE_METHODS` and `DIFFUSION_MODELS`;
   - types `ForwardSDE`, `VariancePreservingSDE`, `VarianceExplodingSDE`,
     `GaussianScore`, `ScoreNetwork`, `TrainedScore`, `DiffusionSample`,
@@ -113,7 +113,7 @@ networks are therefore the design point.
 - **Time conditioning on `2t - 1`.** It was the first choice; the noise
   level `tau` gave lower small-`t` error, see Decision 4.
 - **A separate generative package for the score models.** The forward and
-  reverse SDEs are stochastic processes and reuse `processes.sde`. The
+  reverse SDEs are stochastic processes and reuse `stats.processes.sde`. The
   generative package owns density models (flows, energy models) that are
   not SDEs.
 - **Fitting the neural SDE by backpropagation through simulated paths.**

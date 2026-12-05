@@ -26,9 +26,10 @@ import dataclasses
 import math
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.core import RandomStream
+from uncertis.numerics.optimize import brent_root
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import (
     EXPONENTIAL_FAMILY,
     GEV_FAMILY,
     NORMAL_FAMILY,
@@ -40,7 +41,6 @@ from uncertis.inference import (
     fit_distribution_moments,
     parameter_uncertainty_band,
 )
-from uncertis.optimization import brent_root
 
 STANDARD = Normal(0.0, 1.0)
 

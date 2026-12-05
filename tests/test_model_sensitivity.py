@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import Normal, Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.sensitivity import morris_screening, sobol_analysis
+from uncertis.stats.distributions import Normal, Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import morris_screening, sobol_analysis
 
 ISHIGAMI_FIRST = (0.3139, 0.4424, 0.0)
 ISHIGAMI_TOTAL = (0.5576, 0.4424, 0.2437)

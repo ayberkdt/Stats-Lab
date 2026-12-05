@@ -5,8 +5,8 @@
 
 ## Context
 
-`measurement.msa` covers balanced gauge studies by ANOVA, and
-`measurement.proficiency` gives limits of agreement for repeated readings
+`measurement.quality_control.msa` covers balanced gauge studies by ANOVA, and
+`measurement.comparison.proficiency` gives limits of agreement for repeated readings
 when the true value of an individual is constant. Work package 06 of the
 measurement roadmap also asks for unbalanced crossed studies by REML with
 interval estimates (06 B2, B3), control charts for check standards (06 C1)
@@ -18,11 +18,11 @@ computed.
 
 ## Decision
 
-New module `measurement.msa_ext` (layer 5), standard library only:
+New module `measurement.quality_control.unbalanced_studies` (layer 5), standard library only:
 
 1. **`unbalanced_gauge_study`** fits the crossed part x operator study with
    unequal replicates or missing cells by REML through
-   `inference.fit_linear_mixed_model` [EQ-MEAS-MSA-006].
+   `stats.inference.fit_linear_mixed_model` [EQ-MEAS-MSA-006].
    - Components that REML would estimate below zero are set to zero and
      listed in `boundary`; they are not clamped silently.
    - Each component gets a **Satterthwaite-type interval**: degrees of

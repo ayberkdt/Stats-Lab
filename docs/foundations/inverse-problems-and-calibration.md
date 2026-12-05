@@ -163,7 +163,7 @@ import inspect
 from uncertis.inverse import (
     CalibrationProblem, NoiseModel, calibrate_linear_gaussian, predict,
 )
-from uncertis.multivariate import MultivariateNormal
+from uncertis.stats.multivariate import MultivariateNormal
 
 prior = MultivariateNormal((0.0, 1.0), ((4.0, 0.0), (0.0, 1.0)))
 try:

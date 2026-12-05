@@ -5,7 +5,7 @@
 
 ## Context
 
-`uncertis.timeseries` (ADR-0031) covered univariate second-order models:
+`uncertis.stats.timeseries` (ADR-0031) covered univariate second-order models:
 correlograms, the Ljung-Box test, Durbin-Levinson, ARIMA on the exact
 state-space likelihood, exponential smoothing, and the Schur-Cohn
 stationarity check `is_stationary`. Four standard questions had no answer
@@ -27,7 +27,7 @@ compute p-values by a documented simulation.
 
 ## Decision
 
-Four new modules of `uncertis.timeseries`, each exported through the
+Four new modules of `uncertis.stats.timeseries`, each exported through the
 package `__all__`; nothing in the existing modules changed.
 
 **`garch`.** `fit_garch(series, p, q, distribution="normal"|"t")` maximizes
@@ -51,9 +51,9 @@ Bollerslev's (`q` ARCH terms, `p` GARCH terms), as in `tseries::garch`.
 `Sigma_u` on `T - Kp - 1` degrees of freedom; `select_var_order` evaluates
 AIC, SC, HQ, and FPE on the common sample of the largest order
 [EQ-TS-VAR-002]. The companion eigenvalues [EQ-TS-VAR-003] come from a new
-private routine `timeseries._eigen.eigenvalues` (stabilized elementary
+private routine `stats.timeseries._eigen.eigenvalues` (stabilized elementary
 reduction to Hessenberg form and the Francis double-shift QR iteration),
-because `linalg` has only a symmetric eigensolver. `impulse_response`
+because `numerics.linalg` has only a symmetric eigensolver. `impulse_response`
 (Cholesky-orthogonalized by default), `fevd`, `forecast` with MSE
 matrices, and the Granger Wald/F test [EQ-TS-VAR-004 to 007] follow
 Lütkepohl. The F denominator degrees of freedom are `K (T - Kp - 1)`.
@@ -142,8 +142,8 @@ convention); learning-path step S8 lists them. No lab was added.
   estimates and the likelihood are still valid there.
 - Orthogonalized impulse responses and the FEVD depend on the order of the
   variables; the docstrings and the guide say so.
-- The Hessenberg QR routine is private to `timeseries`; if another package
-  needs non-symmetric eigenvalues it should move to `linalg` (layer 0).
+- The Hessenberg QR routine is private to `stats.timeseries`; if another package
+  needs non-symmetric eigenvalues it should move to `numerics.linalg` (layer 0).
 - R is not installed in the environment where the oracle values were
   produced, so the R packages named in the task (`rugarch`, `tseries`,
   `vars`, `urca`, `changepoint`) were not run; the oracles below replace

@@ -5,9 +5,9 @@
 
 ## Context
 
-`design.measurement_design_eig` and `design.measurement_design_nonlinear` score
+`measurement.design.metrology.gain_estimators` and `measurement.design.metrology.nonlinear_gain` score
 a measurement design by the expected information gain when the noise
-covariance is known, and `design.measurement_design_eig` searches designs with
+covariance is known, and `measurement.design.metrology.gain_estimators` searches designs with
 a changeover cost that weights every factor by a cost per change and optimizes
 the D criterion only. Two cases were not covered. The noise covariance of the
 readings is often known only up to a scale, and the gain then changes, because
@@ -25,10 +25,10 @@ difference quotient of the log-gamma function).
 
 ## Decision
 
-1. **A new module `design.measurement_design_scale` (layer 5)**, standard
-   library only, using `uncertis.linalg`, `design.classical`,
-   `design.bayesian` and `design.measurement_design`. It changes no existing
-   module. The new public names are exported from `uncertis.design`.
+1. **A new module `measurement.design.metrology.unknown_scale` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg`, `measurement.design.optimal.classical`,
+   `measurement.design.bayesian.expected_gain` and `measurement.design.metrology.gain`. It changes no existing
+   module. The new public names are exported from `uncertis.measurement.design`.
 2. **Gain with an unknown noise scale.** The readings are
    `y = F theta + e`, `e | s ~ N(0, s R)` with the relative variances `R` of the
    problem, `s ~ InvGamma(a, b)` and `theta | s ~ N(m, s V)`:
@@ -62,7 +62,7 @@ difference quotient of the log-gamma function).
 5. **The criterion is not a GLS information of a split-plot model.** The runs
    are independent readings with the weighted information of the problem; the
    whole plots enter through the cost only. A criterion with a whole-plot
-   variance component is in `design.split_plot_optimal`.
+   variance component is in `measurement.design.split_plot.d_optimal`.
 
 ## Consequences
 
@@ -83,7 +83,7 @@ difference quotient of the log-gamma function).
   hard-factor settings of the design, not the number of level changes of each
   factor; with one hard factor of unit cost it equals a budget on the cost.
 - A cost that depends on the levels a factor changes between (a ramp) is in
-  `design.measurement_design_nonlinear` and is not combined with the whole-plot
+  `measurement.design.metrology.nonlinear_gain` and is not combined with the whole-plot
   budget here.
 
 ## Verification evidence
@@ -96,7 +96,7 @@ oracles are named in the test module and carry no `FX-` identifier.
 - `FX-12-EIG-SCALAR`: the known-noise term equals 0.8047189562 to its last
   digit, and the gain with an unknown scale differs from it by 1.2e-3, 1.2e-5,
   1.2e-7 and 1.2e-9 at `a = 10, 100, 1000, 10000`.
-- Known-noise term against `design.exact_design_information_gain` (heteroscedastic
+- Known-noise term against `measurement.design.exact_design_information_gain` (heteroscedastic
   four-run design, correlated prior): difference below 1e-12.
 - Closed form against the exp-sinh quadrature for a five-run, three-parameter
   design with unequal noise variances at `a = 0.6, 1.5, 3, 12`: largest
@@ -120,11 +120,11 @@ oracles are named in the test module and carry no `FX-` identifier.
   same to 1.8e-15 across the 10, 20 and 56 designs of 2, 3 and 5 runs.
 - Cheapest whole-plot order against all distinct orders of seven runs, five
   cost and initial-level settings: equal cost and number of transitions; equal
-  to `design.best_run_order` with zero easy-factor weights to 1e-12.
+  to `measurement.design.best_run_order` with zero easy-factor weights to 1e-12.
 - Exchange and exhaustive searches (D and A, `lambda = 0, 0.1, 0.3, 3`, 1716
   multisets) against a dense Gauss-Jordan brute force: scores to 1e-9; D
   optimum -0.2356 with four whole plots at `lambda <= 0.1`, -0.5233 with three
   at `lambda = 0.3`; with zero cost the design and the D value equal those of
-  `design.changeover_exchange_design`; cost budgets 2, 6, 7 equal
-  `design.enumerate_changeover_design`; with one hard factor of unit cost a
+  `measurement.design.changeover_exchange_design`; cost budgets 2, 6, 7 equal
+  `measurement.design.enumerate_changeover_design`; with one hard factor of unit cost a
   budget on the transitions equals a budget on the cost for 0, 1 and 2.

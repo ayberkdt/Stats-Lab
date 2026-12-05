@@ -21,8 +21,8 @@ in the tests.
 
 ## Decision
 
-1. **A new module `uq.gum_bayes_nonnormal` (layer 2)**, standard library
-   only, that imports `uq.gum_bayes_scale_priors` without changing it:
+1. **A new module `uq.bayesian.nonnormal` (layer 2)**, standard library
+   only, that imports `uq.bayesian.scale_priors` without changing it:
    - `ErrorLaw`, `student_t_errors`, `laplace_errors`, `LocationPrior`,
      `flat_location_prior`, `normal_location_prior`: the standardized error
      law (Student `t` with known degrees of freedom, Laplace, rectangular)
@@ -38,9 +38,9 @@ in the tests.
      [EQ-MEAS-GUM-072];
    - the normal limit of the `t` posterior as the degrees of freedom grow is
      stated and tested [EQ-MEAS-GUM-073].
-2. **A new module `uq.gum_bayes_correlated` (layer 2)**, standard library
-   only, that imports `uq.gum_bayes_nonlinear` (for `SampledOutput` and two
-   of its private helpers) and `linalg` without changing them:
+2. **A new module `uq.bayesian.correlated` (layer 2)**, standard library
+   only, that imports `uq.bayesian.nonlinear` (for `SampledOutput` and two
+   of its private helpers) and `numerics.linalg` without changing them:
    - `gaussian_joint_posterior`, `joint_posterior_from_samples`,
      `straight_line_posterior`, `GaussianJointPosterior`: the joint Gaussian
      posterior from a covariance, from uncertainties and a correlation matrix,

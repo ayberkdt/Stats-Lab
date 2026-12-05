@@ -19,7 +19,7 @@ import statistics
 import unittest
 from collections.abc import Sequence
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     AmortizedGaussianPosterior,
     fit_amortized_gaussian_posterior,
 )

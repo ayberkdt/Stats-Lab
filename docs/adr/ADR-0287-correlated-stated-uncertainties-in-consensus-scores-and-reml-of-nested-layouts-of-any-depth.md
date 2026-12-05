@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.interlaboratory` fits a consensus value to results whose stated
+`measurement.quality_control.interlaboratory` fits a consensus value to results whose stated
 uncertainties are independent (with correlated laboratory effects as an option)
 and `measurement.proficiency_scores` takes the covariance of one participant
 with the assigned value as a number the caller must supply. Laboratories that
@@ -15,7 +15,7 @@ covariance of the results has off-diagonal entries that do not belong to the
 laboratory effects. No function returned the consensus and the scores of every
 laboratory from such a covariance.
 
-`measurement.msa_unbalanced_nested` fits two-stage and three-stage unbalanced
+`measurement.quality_control.msa_unbalanced_nested` fits two-stage and three-stage unbalanced
 nested layouts by REML. A gauge study with a day, a run, a part and a reading
 has four stages; the ledger listed unbalanced nested layouts of more than three
 stages as not started.
@@ -27,8 +27,8 @@ checked by an independent route in the tests.
 
 ## Decision
 
-1. **New module `measurement.proficiency_correlated` (layer 5)**, standard
-   library only, using `uncertis.linalg` and `measurement.proficiency`. It
+1. **New module `measurement.comparison.proficiency_correlated` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg` and `measurement.comparison.proficiency`. It
    changes no existing module; the public names are exported from
    `uncertis.measurement`:
    - `stated_covariance` and `shared_standard_covariance`: the joint
@@ -46,7 +46,7 @@ checked by an independent route in the tests.
    - `joint_score_study` and `JointScoreStudy`: the seeded coverage of `|zeta|`
      for the joint formula and for the analyst who ignores the covariance
      [EQ-MEAS-MSA-072].
-2. **New module `measurement.nested_reml_depth` (layer 5)**, standard library
+2. **New module `measurement.quality_control.nested_reml_depth` (layer 5)**, standard library
    only, independent of the first:
    - `nested_depth_restricted_loglik`: the restricted likelihood of a nested
      array of any depth `s >= 2` by a recursion over the tree, in `O(N)`

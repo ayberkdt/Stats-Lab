@@ -1,19 +1,19 @@
 # ADR-0354: Log-weight accumulator, non-finite policy and a bounded-memory streaming benchmark
 
-- Status: Accepted (experimental API: `statistics.LogWeightAccumulator`, `statistics.NonFiniteCounts` and the `nonfinite` argument)
+- Status: Accepted (experimental API: `stats.descriptive.LogWeightAccumulator`, `stats.descriptive.NonFiniteCounts` and the `nonfinite` argument)
 - Date: 2026-12-04
 
 ## Context
 
-`statistics.streaming` already holds the mergeable moment accumulators
+`stats.descriptive.streaming` already holds the mergeable moment accumulators
 (`RunningMoments`, `WeightedRunningMoments`, `RunningCovariance`) and a
-mergeable failure counter (`ExceedanceCounter`), and `foundations.run_blocks`
+mergeable failure counter (`ExceedanceCounter`), and `core.run_blocks`
 with `merge_tree` (ADR-0350) reduces block results in a fixed order. Two gaps
 remained for long importance-sampling studies:
 
 - Importance weights are carried as `log w`. Weights of `exp(+-800)` overflow
   or underflow a double, so the weight-only effective sample size of
-  `monte_carlo.estimate_importance_sampling` (which works on linear weights
+  `uq.monte_carlo.estimate_importance_sampling` (which works on linear weights
   and sees the whole sample at once) cannot be used on a stream of log-weights.
 - Every streaming accumulator refuses a NaN or an infinity. For a long run
   that is a policy, but it is the only one: a study that wants to finish and
@@ -42,15 +42,15 @@ EQ-MC-ESS-001.
    | min / max | not done | no accumulator |
    | non-finite counts | added | `NonFiniteCounts`, `nonfinite="count"` on `RunningMoments`, `WeightedRunningMoments`, `LogWeightAccumulator`; not done for `RunningCovariance`, `ExceedanceCounter`, `P2Quantile`, `ReservoirSampler` |
    | error (failed model call) counts | not done | no accumulator; a failed sample is not a value |
-   | log-weight sums, ESS, largest normalized weight | added | `statistics.LogWeightAccumulator` |
+   | log-weight sums, ESS, largest normalized weight | added | `stats.descriptive.LogWeightAccumulator` |
    | model-call counters | not done | no accumulator |
    | self-normalized vs plain importance-sampling mean on a log-weight stream | not done | the existing estimator works on a whole sample |
    | persisted accumulator state | not done | block results are persisted by ADR-0350; accumulators have no serializer |
    | streaming quantile | exists (approximate) | `P2Quantile`, not mergeable, no error bound |
 
-2. **New module `statistics.log_weights`** (standard library only, layer of
-   `statistics`): class `LogWeightAccumulator`, exported from
-   `uncertis.statistics` with `NonFiniteCounts`. State: the number of
+2. **New module `stats.descriptive.log_weights`** (standard library only, layer of
+   `stats.descriptive`): class `LogWeightAccumulator`, exported from
+   `uncertis.stats.descriptive` with `NonFiniteCounts`. State: the number of
    log-weights, the number of zero weights (`-inf`), the shift `m` (largest
    finite log-weight seen) and the shifted sums `S1 = sum exp(l - m)`,
    `S2 = sum exp(2 (l - m))` over positive weights. Outputs:
@@ -128,7 +128,7 @@ EQ-MC-ESS-001.
   and reservoir accumulators, thread safety (accumulators are not locked),
   and the process-level resource limits of the specification (the benchmark
   is a single process).
-- The register of stability: `uncertis.statistics` is labelled stable, so
+- The register of stability: `uncertis.stats.descriptive` is labelled stable, so
   the new names are experimental by this ADR and their docstrings only; the
   module should be registered as experimental at integration.
 
@@ -170,7 +170,7 @@ Commands run in the worktree, Windows, Python 3.12.1 unless stated.
   | 1e6 | 2.22 s | 451,069 | 0.203 s | 4,274,488 B (4.08 MiB) | 25.0 s |
   | 1e7 | 29.92 s | 334,188 | 0.214 s | 4,274,488 B (4.08 MiB) | 329.0 s |
 
-  The 1e5 and 1e6 rows are a rerun after the `uncertis.statistics` import was
+  The 1e5 and 1e6 rows are a rerun after the `uncertis.stats.descriptive` import was
   moved before the timers; the first run charged that import (about 0.9 s) to
   the 1e5 pass, which is why it had shown 1.16 s and 85,896 samples per
   second. The 1e7 row is kept from the first run (its traced pass takes
@@ -190,6 +190,6 @@ Commands run in the worktree, Windows, Python 3.12.1 unless stated.
   merges); it is not the speed of one accumulator.
 - Lint and types: `python -m ruff check` and `ruff format` on the changed
   `src` files, the test and the benchmark; `python -m mypy --strict
-  src/uncertis/statistics/streaming.py src/uncertis/statistics/log_weights.py
-  src/uncertis/statistics/__init__.py benchmarks/streaming_memory.py`: no
+  src/uncertis/stats/descriptive/streaming.py src/uncertis/stats/descriptive/log_weights.py
+  src/uncertis/stats/descriptive/__init__.py benchmarks/streaming_memory.py`: no
   issues.

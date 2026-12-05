@@ -2,7 +2,7 @@
 
 Oracles: chi-square acceptance bounds pinned from base R 4.6.2 (``qchisq``,
 ``qnorm``; each pin carries its R expression), the squared
-Mahalanobis distance of ``uncertis.validation.mahalanobis_metric``, and
+Mahalanobis distance of ``uncertis.uq.validation.mahalanobis_metric``, and
 seeded simulation of a correctly specified linear-Gaussian filter, which must
 be accepted, against filters whose noise covariances are deliberately halved
 or doubled, which must be flagged. The verdicts are judged on the chi-square
@@ -23,8 +23,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import ChiSquare
-from uncertis.filtering import (
+from uncertis.core import RandomStream
+from uncertis.inverse.filtering import (
     LinearGaussianStateSpace,
     covariance_realism,
     innovation_whiteness_test,
@@ -39,10 +39,10 @@ from uncertis.filtering import (
     nis_test_from_filter,
     simulate,
 )
-from uncertis.filtering.consistency import REALISM_TESTS
-from uncertis.foundations import RandomStream
-from uncertis.inference import cramer_von_mises_test
-from uncertis.validation import mahalanobis_metric
+from uncertis.inverse.filtering.consistency import REALISM_TESTS
+from uncertis.stats.distributions import ChiSquare
+from uncertis.stats.inference import cramer_von_mises_test
+from uncertis.uq.validation import mahalanobis_metric
 
 TRANSITION = ((1.0, 1.0), (0.0, 1.0))
 PROCESS = ((0.05, 0.02), (0.02, 0.04))

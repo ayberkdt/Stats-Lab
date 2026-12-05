@@ -94,17 +94,17 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.propagation import compare_designs, propagate
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     compare_reliability_methods,
     form_hlrf,
 )
-from uncertis.risk import assess_risk, custom_loss
-from uncertis.sensitivity import morris_screening, sobol_analysis
+from uncertis.engineering.risk import assess_risk, custom_loss
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import compare_designs, propagate
+from uncertis.uq.sensitivity import morris_screening, sobol_analysis
 from uncertis.visualization import save_figure
 from uncertis.visualization.uq import (
     plot_design_comparison,

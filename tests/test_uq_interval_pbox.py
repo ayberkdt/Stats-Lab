@@ -23,8 +23,8 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import Normal, Triangular, Uniform
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
+from uncertis.stats.distributions import Normal, Triangular, Uniform
 from uncertis.uq import (
     ArcsineLaw,
     Interval,

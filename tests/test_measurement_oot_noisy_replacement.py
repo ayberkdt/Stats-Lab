@@ -39,7 +39,7 @@ from uncertis.measurement import (
     optimal_replacement_age,
     simulate_age_replacement,
 )
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.optimize import minimize_nelder_mead
 
 N01 = NormalDist()
 

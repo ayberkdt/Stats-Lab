@@ -10,7 +10,7 @@ rank-deficient problem) and a matrix-free case with ``n = 10^4`` (and
 Oracles are independent of the module: closed forms (the root, the Rosenbrock
 minimizer), exact ``fractions.Fraction`` normal equations for linear problems,
 central differences of the residual for the Jacobian and for the stationarity
-of the gradient, the dense ``uncertis.optimization.least_squares`` as a second
+of the gradient, the dense ``uncertis.numerics.optimize.least_squares`` as a second
 implementation, wrapper counters for the product counts, and a bisection for
 the trust-region boundary root.
 """
@@ -23,14 +23,14 @@ import tracemalloc
 import unittest
 from fractions import Fraction
 
-from uncertis.linalg import adjoint_test
-from uncertis.optimization import (
+from uncertis.numerics.linalg import adjoint_test
+from uncertis.numerics.optimize import (
     central_jacobian,
     least_squares,
     steihaug_cg,
     trust_region_newton_cg,
 )
-from uncertis.optimization.operator_least_squares import (
+from uncertis.numerics.optimize.least_squares.operator_least_squares import (
     OperatorLeastSquaresResult,
     derivative_product_callbacks,
     jacobian_operator,

@@ -29,7 +29,7 @@ metamorphic testing" was therefore only partly met.
    `UNCERTIS_PROPERTY_CASES` raises the counts and `UNCERTIS_PROPERTY_SEED`
    selects a different case set for longer local runs.
 2. **Catalogue properties** (`tests/test_distribution_properties.py`). The
-   test discovers every law exported by `uncertis.distributions` and fails
+   test discovers every law exported by `uncertis.stats.distributions` and fails
    when one has no generator. For random valid parameters it checks: `F`
    non-decreasing in `[0, 1]` with the limits and `F = 0`/`S = 0` at closed
    support ends; `F + S = 1`; `Q(F(x)) = x` and `isf(S(x)) = x` with the
@@ -94,7 +94,7 @@ metamorphic testing" was therefore only partly met.
 | 10 | `Affine` with a negative scale gave `F(lower) = 3.3e-26` at its own support end. | Support ends cached in `x`; `cdf`/`sf` compare with them. |
 | 11 | `Truncated.isf(1)` inverted the base survival function at `S(lower)` and returned `49.66686163951595` for `lower = 49.66686163951593`. | `isf(1)` is `quantile(0)`, the lower end. |
 | 12 | `Empirical.entropy` (interpolated law) returned `nan` from the probability-space quadrature for samples with very unequal gaps. | Closed form ([EQ-DIST-EMPIRICAL-003]); ties give `-inf`, the step law `nan`. |
-| 13 | `Beta.entropy` used the generic quadrature: `nan` for a shape below one with a large partner, and about 1 s per call. | Closed form shared with `information.beta_entropy` ([EQ-INFO-DH-003]). |
+| 13 | `Beta.entropy` used the generic quadrature: `nan` for a shape below one with a large partner, and about 1 s per call. | Closed form shared with `stats.information.beta_entropy` ([EQ-INFO-DH-003]). |
 | 14 | `Mixture.skewness`/`kurtosis` integrated over the mixture quantile (a root solve per node, up to 10 s), and `Mixture.entropy` returned `nan` when a component density is singular inside the mixture support. | Moments from component moments; entropy by `x`-space quadrature split at component ends and medians ([EQ-DIST-MIXTURE-002]). |
 
 No defect was found by the metamorphic relations: fitting, statistics,

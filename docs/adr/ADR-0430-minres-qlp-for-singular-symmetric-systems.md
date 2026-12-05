@@ -5,7 +5,7 @@
 
 ## Context
 
-`linalg.minres` solves symmetric indefinite systems, but on a singular operator
+`numerics.linalg.minres` solves symmetric indefinite systems, but on a singular operator
 it has no reliable stopping signal and its iterate is not the shortest
 solution: for an incompatible right-hand side it either breaks down or runs
 to the iteration cap with a growing iterate (the pitfalls of its docstring, and
@@ -19,11 +19,11 @@ least-squares solution of an incompatible one.
 
 ## Decision
 
-`linalg.minres_qlp(operator, data, ...)` returns a `MinresQlpResult`, a
+`numerics.linalg.minres_qlp(operator, data, ...)` returns a `MinresQlpResult`, a
 subclass of `KrylovResult` with extra fields `preconditioner_applications`,
 `qlp_switch_iteration`, `lanczos_terminated`, `rank_deficient` and `data_norm`
 (`beta_1`). Only products with `A` are used (and with an SPD `P` that applies
-`M^-1`); the symmetry probe of `linalg.minres` is reused.
+`M^-1`); the symmetry probe of `numerics.linalg.minres` is reused.
 
 What was read: the arXiv preprint arXiv:1003.4042, sections 1 to 8 (the
 Lanczos process of section 2, MINRES of section 3, the QLP decomposition of
@@ -36,7 +36,7 @@ the preprint. The pages of Algorithm 1 were read from a rendered image,
 because the extracted text lost the Greek symbols.
 
 Implemented: Algorithm 1 lines 8 to 36 with the shift `sigma = 0`, the
-preconditioner of section 7 (in the `M^-1` convention of `linalg.minres`), the
+preconditioner of section 7 (in the `M^-1` convention of `numerics.linalg.minres`), the
 stopping tests of Table 6.1, the norm estimate (6.2) and the condition estimate
 (6.3). Not implemented: the shift, a start vector `x_0` (the minimum-length
 property refers to `x_0 = 0`), complex Hermitian systems, the other norm
@@ -61,7 +61,7 @@ section 5.5.
    the reflection for every `k`; the mutant that keeps `k > 2` fails eleven
    tests.
 3. `SymOrtho(0, 0)` is not defined in the paper; the code takes `(c, s, r) =
-   (1, 0, 0)` (the `_sym_ortho` of `linalg.krylov`). With `s = 0` the
+   (1, 0, 0)` (the `_sym_ortho` of `numerics.linalg.krylov`). With `s = 0` the
    fictitious reflections at `k = 1, 2` change nothing but a sign, which
    cancels between `w` and `gamma^(4)`.
 4. Floating-point rank decisions are thresholds, which the paper leaves to its
@@ -106,7 +106,7 @@ section 5.5.
    this library.
 6. `beta_1` and `alpha_k` are formed from unit-size vectors (`u = q_k / beta_k`,
    `alpha_k = u' A u`, `beta_1` from `b / max|b_i|`, `beta_(k+1)` by `hypot` without a
-   preconditioner), so that `b` at `1e-300` or `1e170` works as in `linalg.minres`;
+   preconditioner), so that `b` at `1e-300` or `1e170` works as in `numerics.linalg.minres`;
    without a preconditioner a failed start is reported as `"breakdown"`, not as
    `"preconditioner_breakdown"`.
 
@@ -140,8 +140,8 @@ larger compatible systems, which are not built here.
 
 ## Consequences
 
-New public names in `uncertis.linalg` (experimental, module
-`linalg.minres_qlp`): `minres_qlp`, `MinresQlpResult`. One equation record
+New public names in `uncertis.numerics.linalg` (experimental, module
+`numerics.linalg.minres_qlp`): `minres_qlp`, `MinresQlpResult`. One equation record
 (EQ-LINALG-QLP-001) and one bibliography key are added. Cost per iteration: one
 product with `A`, vector updates in about 14 `n` flops as in Table 5.2 of the
 paper plus one extra vector of storage; the Lanczos basis is not stored.
@@ -211,7 +211,7 @@ Commands run at the repository root (base 9c55d815):
   `(1, 1/2, 0)`, residual norm `1`, `||A r|| < 1e-12`); the singular 1-D Neumann
   Laplacian of orders 4, 5, 6, 8 with a compatible and an incompatible right
   side; seven rational spectra of rank 1 to 4; a nonsingular system compared
-  with `linalg.minres` and the exact solution; the plain-`minres` contrast on
+  with `numerics.linalg.minres` and the exact solution; the plain-`minres` contrast on
   `diag(1, 2, 0)` and on the Neumann matrices (the plain iterate is more than
   `1.0` from the minimum-length solution and not converged, MINRES-QLP within
   `1e-10`); a matrix-free Neumann system of order 30 under the no-dense guard;

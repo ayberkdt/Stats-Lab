@@ -50,14 +50,14 @@ or polar integrals of the library.
    once, with the five uncovered fixtures marked "not covered here".
 4. **No library change.** No source module, public name or default changed;
    no equation record or reference key was added.
-5. **Behaviour recorded, not changed.** `linalg.cholesky` and the dense
+5. **Behaviour recorded, not changed.** `numerics.linalg.cholesky` and the dense
    backends read only the lower triangle (documented in the package docstring)
    and do not refuse an asymmetric matrix; a test documents this as current
    behaviour. `DenseCovariance` and `symmetrize` refuse it.
 
 ## Consequences
 
-- A later change that makes `linalg.cholesky` refuse asymmetric input, or that
+- A later change that makes `numerics.linalg.cholesky` refuse asymmetric input, or that
   alters any covered numerical result, is visible as a deliberate edit of a
   named test.
 - The harness covers the dense route (AF-05) and the structured-covariance
@@ -88,7 +88,7 @@ Commands run in the worktree on Python 3.12.1 (NumPy 2.2.6, SciPy 1.14.1) with
   all checks passed. No source file changed, so `mypy --strict` and the API
   reference generator were not needed.
 - Target against computed values (producer, then API): AF-01 `ln 11`
-  2.3978952727983707 equals `linalg.log_det_spd`; AF-02 `ln 17`
+  2.3978952727983707 equals `numerics.linalg.log_det_spd`; AF-02 `ln 17`
   2.833213344056216 equals `SourceGraphCovariance.log_det()`, variance of the
   mean 17/4 equals `combination_variance` 4.25; AF-10 best gain
   0.5787263943455215 against 0.5787263943455216 from

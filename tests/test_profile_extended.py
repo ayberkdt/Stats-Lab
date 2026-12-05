@@ -7,8 +7,8 @@ import os
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare
-from uncertis.inverse.profile_extended import (
+from uncertis.inverse.identification.profile import efficient_information
+from uncertis.inverse.identification.profile_2d import (
     BootstrapCalibrationResult,
     Profile2DResult,
     bootstrap_lr_calibration,
@@ -16,9 +16,9 @@ from uncertis.inverse.profile_extended import (
     profile_likelihood_2d,
     profile_region_2d,
 )
-from uncertis.inverse.profile_likelihood import efficient_information
-from uncertis.linalg import matmul, solve_spd, transpose
 from uncertis.numerics import integrate_fixed_step
+from uncertis.numerics.linalg import matmul, solve_spd, transpose
+from uncertis.stats.distributions import ChiSquare
 
 X = (
     (1.0, 0.0, 0.5),

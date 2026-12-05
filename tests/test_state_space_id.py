@@ -29,7 +29,6 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.linalg import determinant, inverse_spd, solve_spd
 from uncertis.measurement import (
     StateSpaceFit,
     armax_to_state_space,
@@ -42,6 +41,7 @@ from uncertis.measurement import (
     state_space_sensitivities,
     state_space_to_armax,
 )
+from uncertis.numerics.linalg import determinant, inverse_spd, solve_spd
 
 # True second-order model of the studies: a, B, polynomial c = a + K.
 A2 = [-1.2, 0.52]

@@ -5,7 +5,7 @@
 
 ## Context
 
-`uq.interval_pbox` adds and multiplies p-boxes, and `uq.pbox_operations`
+`uq.pbox.intervals` adds and multiplies p-boxes, and `uq.pbox.operations`
 (ADR-0231) maps the cells of two p-boxes through any monotone function, forms
 the quotient, the minimum and the maximum, and bounds the distribution
 function under any dependence or quadrant dependence. All of those except the
@@ -15,7 +15,7 @@ support has an unbounded first or last cell. The dependence-free bounds were a
 table of distribution-function values, not a p-box that can be propagated
 further.
 
-`uq.gum_bayes_correlated` (ADR-0259) propagates a Gaussian joint posterior by
+`uq.bayesian.correlated` (ADR-0259) propagates a Gaussian joint posterior by
 a tensor Gauss-Hermite rule for one to three inputs, whose cost is `n^m`.
 Independent posteriors of four to six inputs had no quadrature route.
 
@@ -26,8 +26,8 @@ one-dimensional rules and the Gauss rules are classical and were not read.
 
 ## Decision
 
-1. **New module `uq.pbox_infinite` (layer 2)**, standard library only. It
-   shares no computation with `uq.pbox_operations`, imports `uq.interval_pbox`
+1. **New module `uq.pbox.infinite` (layer 2)**, standard library only. It
+   shares no computation with `uq.pbox.operations`, imports `uq.pbox.intervals`
    without changing it, and exports from `uncertis.uq`:
    - `pbox_monotone_unary` and `pbox_monotone_infinite`: the cell image of a
      monotone map of one or two arguments with the directions stated; an
@@ -46,9 +46,9 @@ one-dimensional rules and the Gauss rules are classical and were not read.
      `quotient_dependency_free_bounds`: the Williamson-Downs style bounds with
      infinite ends, for `"any"`, `"pqd"` and `"nqd"`, as distribution-function
      bounds or discretised into a p-box [EQ-MEAS-GUM-083].
-2. **New module `uq.sparse_grid_posteriors` (layer 2)**, standard library
-   only, using `uq.gum_bayes_correlated.gauss_hermite_rule` and
-   `uq.gum_bayes_scale_priors.gauss_legendre_rule` without changing them, and
+2. **New module `uq.sparse_grid.posteriors` (layer 2)**, standard library
+   only, using `uq.bayesian.correlated.gauss_hermite_rule` and
+   `uq.bayesian.scale_priors.gauss_legendre_rule` without changing them, and
    exported from `uncertis.uq`:
    - `NormalPosterior`, `UniformPosterior`, `sparse_grid_rule` and
      `SparseGridRule`: the Smolyak combination with `k`-point Gauss rules,
@@ -92,7 +92,7 @@ one-dimensional rules and the Gauss rules are classical and were not read.
 - The sparse rule is for independent normal and bounded-uniform posteriors.
   Posteriors with heavier tails (a Student `t` posterior of a mean), skewed
   posteriors and correlated inputs are not covered; a correlated Gaussian
-  posterior still goes through `uq.gum_bayes_correlated`.
+  posterior still goes through `uq.bayesian.correlated`.
 - Not covered: nested rules (Gauss-Kronrod, Clenshaw-Curtis) and adaptive
   refinement, an error estimate of the sparse rule other than the comparison
   of two levels, dependence-free quotients with a numerator that changes sign,
@@ -103,7 +103,7 @@ one-dimensional rules and the Gauss rules are classical and were not read.
 
 `tests/test_uq_pbox_infinite.py` (no roadmap fixture):
 
-- Finite ends equal `uq.pbox_operations`: `pbox_monotone` (three pairs of
+- Finite ends equal `uq.pbox.operations`: `pbox_monotone` (three pairs of
   boxes, six maps, with and without condensing: difference 0), `pbox_quotient`
   (0), `pbox_minimum` and `pbox_maximum` (0), the one-argument map equal to the
   two-argument map with a point mass, and `dependency_bounds` and
@@ -140,7 +140,7 @@ one-dimensional rules and the Gauss rules are classical and were not read.
   is at least 0.042 in every case. The weights add up to one within 1.0e-13.
 - One input equals the `(L + 1)`-point Gauss rule (nodes and weights to
   1e-13, `L = 0 .. 7`, both families) and the one-input tensor quadrature of
-  `uq.gum_bayes_correlated` for mean and standard deviation (1e-12).
+  `uq.bayesian.correlated` for mean and standard deviation (1e-12).
 - Linear models of three to six inputs equal `c' m` and `sum c^2 v` (2.8e-14);
   products of independent inputs equal their closed form (1.7e-15) and are not
   exact one level lower (variance 2.7195 against 2.7244); a quadratic model

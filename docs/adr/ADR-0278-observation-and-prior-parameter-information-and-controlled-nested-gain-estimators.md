@@ -5,18 +5,18 @@
 
 ## Context
 
-`filtering.state_space_information` gives the exact Fisher information, the
+`inverse.filtering.state_space_information` gives the exact Fisher information, the
 score and the design ranking for parameters in the transition, the process
 covariance and the noise covariance of a linear Gaussian state-space model,
 with a known observation matrix and a known prior. A sensor gain or position
 and the mean or spread of the initial state are parameters of the same kind
 and were not covered.
 
-`design.nested_monte_carlo_eig` estimates the expected information gain of a
+`measurement.design.nested_monte_carlo_eig` estimates the expected information gain of a
 nonlinear experiment with independent draws in both loops. Its variance is
 large and its inner log-mean gives an upward bias. Randomized quasi-Monte
 Carlo rules and a control variate had been measured only on the outer
-integrand with an exact inner expectation (`design.measurement_research_reduction`).
+integrand with an exact inner expectation (`measurement.design.metrology.variance_reduction`).
 
 No source was read for this change. Every formula is derived here and checked
 by an independent route in the tests. Randomized lattices and scrambled Halton
@@ -26,22 +26,22 @@ were not read for this change.
 
 ## Decision
 
-1. **New module `filtering.state_space_observation_information` (layer 6)**,
+1. **New module `inverse.filtering.state_space_observation_information` (layer 6)**,
    standard library only, using the Kalman filter of this package and the
-   matrix helpers of `filtering.state_space_information`. It changes no
-   existing module; the public names are exported from `uncertis.filtering`:
+   matrix helpers of `inverse.filtering.state_space_information`. It changes no
+   existing module; the public names are exported from `uncertis.inverse.filtering`:
    - `StateSpaceObservationModel`: `F`, `Q`, `R`, `H`, `m_0` and `P_0` are
      each a function of `theta` or a constant, with exact derivatives when
      given and central differences otherwise [EQ-MEAS-DES-090];
-   - `information`: the Fisher information by the differentiated filter and
+   - `stats.information`: the Fisher information by the differentiated filter and
      the exact second moment of the derivative of the innovation, with the
      augmented vector `(x, m, g_1, ..., g_p)` [EQ-MEAS-DES-091];
    - `score`, `log_likelihood` and `simulate`: the gradient of the
      log-likelihood along one record [EQ-MEAS-DES-092];
    - `ModelDerivatives`: the derivatives of the six objects.
-2. **New module `design.nested_gain_control` (layer 5)**, standard library
-   only, using `design.nonlinear_optimal` and `sampling`. It changes no
-   existing module; the public names are exported from `uncertis.design`:
+2. **New module `measurement.design.bayesian.nested_control` (layer 5)**, standard library
+   only, using `measurement.design.bayesian.nonlinear` and `uq.sampling`. It changes no
+   existing module; the public names are exported from `uncertis.measurement.design`:
    - `linearize_experiment` and `LinearizedExperiment`: the first-order
      model at the prior mean, its exact gain and the log density ratio `h`
      whose mean is that gain [EQ-MEAS-DES-093];
@@ -108,7 +108,7 @@ were not read for this change.
 - `H = theta_1 theta_2`: information equals `J' I_h J` to 2.5e-16 relative,
   determinant 5.7e-16 relative to the diagonal product; an unseen state has
   prior-mean information exactly 0.
-- Equal to `filtering.state_space_information` for constant `H`, `m_0`, `P_0`:
+- Equal to `inverse.filtering.state_space_information` for constant `H`, `m_0`, `P_0`:
   information and score differences 0.0 (two states, readings at 1, 2, 4, 5).
 - Score against central differences of the log-likelihood (step 1e-5): 5.2e-10
   relative, eight parameters. Over 1500 seeded records the z-scores of the six
@@ -118,7 +118,7 @@ were not read for this change.
 `tests/test_nested_gain_control.py` (no roadmap fixture):
 
 - `G_lin` equals the closed gain 2.1210948447 of the linear model (three
-  readings) at 1e-12 and `design.linear_gaussian_information_gain`; the
+  readings) at 1e-12 and `measurement.design.linear_gaussian_information_gain`; the
   decay-model value 0.6340499621 equals the gain of its analytic Jacobian to
   1e-7; the mean of `h` over a Gauss-Hermite rule of order four equals the gain
   to 8.9e-16 (linear) and 3.3e-16 (decay).

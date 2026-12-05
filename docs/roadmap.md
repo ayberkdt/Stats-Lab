@@ -410,7 +410,7 @@ covariance has to pass.
 
 ## Aerospace, Gaussian-process and hybrid-model track (0.28, experimental)
 
-- [x] The `aerospace` package: liquid engines, solid motors, thermoacoustic
+- [x] The `engineering.aerospace` package: liquid engines, solid motors, thermoacoustic
   stability, planar ascent with dispersion, engine and vehicle reliability,
   conjunction probability and atmospheric entry with heat-shield sizing,
   with a guide and a lab (ADR-0145).

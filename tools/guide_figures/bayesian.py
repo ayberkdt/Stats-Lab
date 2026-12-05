@@ -24,7 +24,20 @@ import warnings
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from uncertis.distributions import (
+from uncertis.inverse import (
+    CalibrationProblem,
+    DiscrepancyCalibration,
+    DiscrepancyProcess,
+    Experiment,
+    KnownNoise,
+    NoiseModel,
+    calibrate_linear_gaussian,
+    ensemble_smoother_mda,
+    predict,
+)
+from uncertis.numerics.linalg import cholesky, inverse_spd, solve_spd
+from uncertis.stats.descriptive import pearson_correlation, quantile
+from uncertis.stats.distributions import (
     Beta,
     Binomial,
     Exponential,
@@ -33,8 +46,8 @@ from uncertis.distributions import (
     Normal,
     Uniform,
 )
-from uncertis.generative import fit_flow, mean_log_likelihood, real_nvp_flow
-from uncertis.inference import (
+from uncertis.stats.generative import fit_flow, mean_log_likelihood, real_nvp_flow
+from uncertis.stats.inference import (
     ConvergenceWarning,
     GaussianMixture,
     fit_multivariate_normal_mle,
@@ -48,30 +61,17 @@ from uncertis.inference import (
     select_gaussian_mixture,
     split_rhat,
 )
-from uncertis.information import (
+from uncertis.stats.information import (
     exact_transport,
     quantile_wasserstein,
     sinkhorn,
     squared_euclidean_cost_matrix,
 )
-from uncertis.inverse import (
-    CalibrationProblem,
-    DiscrepancyCalibration,
-    DiscrepancyProcess,
-    Experiment,
-    KnownNoise,
-    NoiseModel,
-    calibrate_linear_gaussian,
-    ensemble_smoother_mda,
-    predict,
-)
-from uncertis.linalg import cholesky, inverse_spd, solve_spd
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.multivariate import MultivariateNormal
-from uncertis.propagation import compare_designs
-from uncertis.statistics import pearson_correlation, quantile
+from uncertis.stats.multivariate import MultivariateNormal
 from uncertis.uq import QuantityOfInterest
-from uncertis.validation import AdditiveGaussianDiscrepancy
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import compare_designs
+from uncertis.uq.validation import AdditiveGaussianDiscrepancy
 from uncertis.visualization import theme
 from uncertis.visualization.calibration_plots import plot_discrepancy_predictions
 from uncertis.visualization.hierarchical_plots import (

@@ -1,9 +1,9 @@
 """Tests for launch-vehicle and rocket-engine reliability (illustrative numbers).
 
-All parameter values are synthetic and illustrative; none is data from a real
-engine or vehicle. Closed forms come first, then independent oracles (exact
-binomial sums, numerical integration, the exact BDD of ``uncertis.systems``),
-then stochastic checks with fixed seeds and Monte Carlo standard-error bands.
+All parameter values are synthetic and illustrative; none is data from a real engine or
+vehicle. Closed forms come first, then independent oracles (exact binomial sums,
+numerical integration, the exact BDD of ``uncertis.engineering.systems``), then
+stochastic checks with fixed seeds and Monte Carlo standard-error bands.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import math
 import os
 import unittest
 
-from uncertis.aerospace.engine_reliability import (
+from uncertis.engineering.aerospace.engine_reliability import (
     BetaMixture,
     ClusterUncertainty,
     EngineClusterModel,
@@ -38,10 +38,10 @@ from uncertis.aerospace.engine_reliability import (
     vehicle_reliability_distribution,
     weibull_demonstration_units,
 )
-from uncertis.distributions import Beta
-from uncertis.inference.confidence import clopper_pearson_interval
-from uncertis.reliability import CrowAMSAAFit, success_run_sample_size
-from uncertis.systems import ccf_parameter_uncertainty
+from uncertis.engineering.reliability import CrowAMSAAFit, success_run_sample_size
+from uncertis.engineering.systems import ccf_parameter_uncertainty
+from uncertis.stats.distributions import Beta
+from uncertis.stats.inference.testing.confidence import clopper_pearson_interval
 
 
 def binomial_pmf(x: int, n: int, p: float) -> float:
@@ -460,7 +460,10 @@ class ClusterUncertaintyTests(unittest.TestCase):
         self.assertAlmostEqual(var2, moment(4) - moment(2) ** 2, places=13)
 
     def test_exact_moments_match_ccf_parameter_uncertainty(self) -> None:
-        """Beta-factor uncertainty: independent exact route in uncertis.systems."""
+        """Beta-factor uncertainty.
+
+        Independent exact route in uncertis.engineering.systems.
+        """
         model = EngineClusterModel(4, 3, 0.02, 0.1, 0.3)
         ref = ccf_parameter_uncertainty(
             model.system_model(), 0.0, {(0, "beta"): Beta(2.0, 18.0)}

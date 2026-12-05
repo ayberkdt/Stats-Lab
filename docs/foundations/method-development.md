@@ -375,12 +375,12 @@ For a mean estimated from several correlated models of different cost, the
 linear unbiased estimators form a family in which multifidelity Monte
 Carlo, approximate control variates, and the multilevel best linear
 unbiased estimator are members ([REF-SCHADEN-ULLMANN-2020]).
-`uncertis.monte_carlo.compare_multifidelity_estimators` evaluates the
+`uncertis.uq.monte_carlo.compare_multifidelity_estimators` evaluates the
 predicted variance of each member for one covariance matrix, cost vector,
 and budget, which turns "which estimator should I build?" into a table.
 
 ```python
-from uncertis.monte_carlo import compare_multifidelity_estimators
+from uncertis.uq.monte_carlo import compare_multifidelity_estimators
 
 covariance = ((1.0, 0.95, 0.8), (0.95, 1.0, 0.85), (0.8, 0.85, 1.0))
 table = compare_multifidelity_estimators(covariance, (1.0, 0.1, 0.01), 100.0)

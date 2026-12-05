@@ -15,15 +15,15 @@ subproblem when the linearization is inconsistent, a second-order correction as
 a follow-up, rejection of invalid trials, and termination on the KKT residual
 rather than on a small step.
 
-Reused without change: `optimization.nlp` (problem, `CountedProblem`,
+Reused without change: `numerics.optimize.constrained.nlp` (problem, `CountedProblem`,
 `nlp_kkt_residual` data, `NLPKKTResidual`, `NLPDiagnostics`,
-`InfeasibilityCertificate`), `optimization.qp_active_set.solve_convex_qp` (the
-subproblem), and from `optimization.interior_point` the evaluation helpers, the
+`InfeasibilityCertificate`), `numerics.optimize.convex.inequality_qp.solve_convex_qp` (the
+subproblem), and from `numerics.optimize.constrained.interior_point` the evaluation helpers, the
 exact Farkas search of linear constraints and the active-set diagnostics.
 
 ## Decision
 
-1. **Method** (`uncertis.optimization.sqp.minimize_sqp`, EQ-OPT-SQP-001): at
+1. **Method** (`uncertis.numerics.optimize.constrained.sqp.minimize_sqp`, EQ-OPT-SQP-001): at
    each iterate solve `min grad f'p + 1/2 p'Bp` subject to `c + Jc p = 0`,
    `g + Jg p <= 0` (bounds stacked as rows, as in `CountedProblem`); the QP
    multipliers are the new multiplier estimates, moved by the step length
@@ -94,8 +94,8 @@ exact Farkas search of linear constraints and the active-set diagnostics.
    and iteration counts and the table of QP statuses, elastic phases, correction
    counts, Hessian shifts, BFGS updates, damped and skipped updates and resets,
    the last matrix of the subproblem, and the penalty history.
-8. **Registration.** `optimization.sqp` is registered experimental; `minimize_sqp`,
-   `SQPResult`, `SQPRecord` are exported from `uncertis.optimization`
+8. **Registration.** `numerics.optimize.constrained.sqp` is registered experimental; `minimize_sqp`,
+   `SQPResult`, `SQPRecord` are exported from `uncertis.numerics.optimize`
    (no existing exported name is reused).
 
 Derivations (all checked by tests):

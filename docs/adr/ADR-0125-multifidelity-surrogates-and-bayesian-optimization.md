@@ -7,7 +7,7 @@
 
 ## Context
 
-`surrogates` had Gaussian-process regression for one deterministic code and
+`uq.surrogates` had Gaussian-process regression for one deterministic code and
 universal kriging with a regression trend. Four routine uses of a GP were
 missing:
 
@@ -16,7 +16,7 @@ missing:
   design space and is estimated from replications;
 - integrating a function with an error indication from very few evaluations;
 - choosing the next evaluation of an expensive function in order to optimize
-  it. `design` covered optimal designs for regression and expected
+  it. `measurement.design` covered optimal designs for regression and expected
   information gain, but no sequential optimization.
 
 All four are exact Gaussian conditioning plus a small amount of closed-form
@@ -25,7 +25,7 @@ prediction code.
 
 ## Decision
 
-1. **`surrogates/multifidelity.py`: recursive AR(1) co-kriging.**
+1. **`uq/surrogates/multifidelity.py`: recursive AR(1) co-kriging.**
    `fit_recursive_cokriging` takes nested designs, cheapest first, and
    returns `RecursiveCoKriging`, a tuple of `GaussianProcessRegression`
    levels and the scale factors. Prediction is the recursion
@@ -44,23 +44,23 @@ prediction code.
    scale with `rho = 0.95` (log-likelihood -9.49) against a long one with
    `rho = 2.00` (-7.27), the right answer. Three starts found the lower mode
    for seed 1; ten found the higher one for seeds 0 to 7.
-3. **`surrogates/stochastic_kriging.py`.** `fit_stochastic_kriging` reduces
+3. **`uq/surrogates/stochastic_kriging.py`.** `fit_stochastic_kriging` reduces
    replications to sample means and `V_i / n_i`;
    `stochastic_kriging_from_summaries` accepts those directly. The predictor
    and its mean squared error are [EQ-SUR-SK-001] and [EQ-SUR-SK-002]; the
    extrinsic variance and length scales maximize the profile likelihood
-   [EQ-SUR-SK-003] by `optimization.multi_start` (BFGS with central
+   [EQ-SUR-SK-003] by `numerics.optimize.multi_start` (BFGS with central
    differences) in a box. The intrinsic variances are plugged in as known,
    as in the source. The library GP has one noise variance, so the
    heteroscedastic factorization lives in this module (through
-   `linalg.cholesky`); kernels come from `kernel_value`.
-4. **`surrogates/bayesian_quadrature.py`.** `bayesian_quadrature` returns
+   `numerics.linalg.cholesky`); kernels come from `kernel_value`.
+4. **`uq/surrogates/bayesian_quadrature.py`.** `bayesian_quadrature` returns
    the posterior mean, variance, and weights [EQ-SUR-BQ-001] for a
    squared-exponential kernel against a product of `GaussianMeasure` and
    `UniformMeasure` factors, with closed-form kernel integrals
    [EQ-SUR-BQ-002], [EQ-SUR-BQ-003]. Hyperparameters are given, or fitted by
    `fit_gaussian_process` when `length_scales=None`.
-5. **`design/bayesian_optimization.py`.** Acquisition functions are plain
+5. **`measurement/design/bayesian/optimization.py`.** Acquisition functions are plain
    functions of the predictive mean and standard deviation:
    `expected_improvement`, `log_expected_improvement`, `confidence_bound`,
    `gp_ucb_beta`, `probability_of_feasibility`,
@@ -87,13 +87,13 @@ prediction code.
    The result is a frozen record of points, values, feasibility, running
    best, acquisition values, and cost counters; its `summary()` says it is
    not a certified optimum.
-8. **Sibling import inside layer 5.** `design.bayesian_optimization`
-   imports `uncertis.surrogates` (both layer 5), exactly as
-   `reliability.active_learning` already does. `tests/test_architecture.py`
+8. **Sibling import inside layer 5.** `measurement.design.bayesian_optimization`
+   imports `uncertis.uq.surrogates` (both layer 5), exactly as
+   `engineering.reliability.active_learning` already does. `tests/test_architecture.py`
    has no allow-list: it requires imports to point to the same or a lower
-   layer and the module graph to be acyclic. `surrogates` imports nothing
-   from `design` (checked by grep and by the acyclicity test), so the layer
-   map is unchanged. The alternative, a copy of the GP in `design`, would
+   layer and the module graph to be acyclic. `uq.surrogates` imports nothing
+   from `measurement.design` (checked by grep and by the acyclicity test), so the layer
+   map is unchanged. The alternative, a copy of the GP in `measurement.design`, would
    duplicate the kernel and likelihood code.
 
 ## Consequences

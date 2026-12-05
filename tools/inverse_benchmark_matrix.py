@@ -46,7 +46,7 @@ from uncertis.inverse import (
     sparse_sensing_benchmark,
     total_variation_regularized_least_squares,
 )
-from uncertis.linalg import FirstDifferenceOperator
+from uncertis.numerics.linalg import FirstDifferenceOperator
 
 SCHEMA_VERSION = "inverse-benchmark-matrix/1"
 QUICK_SEEDS = (11, 23, 37)

@@ -42,8 +42,9 @@ are 1/17, ln 17, 17/4, 0.5 ln(35/11) and -expm1(-0.005). A model that drops
 the shared offset gives 5/4 instead of 17/4 for the variance of the mean.
 
 ```python
-from uncertis import aerospace, design, uq
-
+from uncertis import uq
+from uncertis.engineering import aerospace
+from uncertis.measurement import design
 graph = uq.SourceGraph(
     [
         uq.MeasurementSource("offset", 2.0, scope=uq.SourceScope.CAMPAIGN),
@@ -276,7 +277,7 @@ interpolation error.
 ## 5. Zero observed events and a cheap model on every importance draw
 
 Zero failures in `n` independent trials do not show that the failure
-probability is zero. `inference.clopper_pearson_bound` gives the exact
+probability is zero. `stats.inference.clopper_pearson_bound` gives the exact
 one-sided limit: with `x = 0` the 95 percent upper limit is
 `1 - 0.05^(1/n)`. A one-sided limit at level `c > 1/2` equals the upper
 endpoint of `clopper_pearson_interval` at the two-sided level `2c - 1`, up to
@@ -305,8 +306,8 @@ model `H` only on some. Run `H` on a draw `z` with a known probability `s(z)`
 most `1/alpha`.
 
 ```python
-from uncertis.inference import clopper_pearson_bound, clopper_pearson_interval
-from uncertis.monte_carlo import (
+from uncertis.stats.inference import clopper_pearson_bound, clopper_pearson_interval
+from uncertis.uq.monte_carlo import (
     defensive_mixture,
     estimate_two_phase_importance,
     two_phase_contribution,
@@ -429,7 +430,7 @@ operations as `solve`, so the answers are bit-identical and the only saving is
 one transposition of the factor. With a single column, `solve` is the faster
 call.
 
-`linalg.scaled_residual` reports how well a computed solution solves its
+`numerics.linalg.scaled_residual` reports how well a computed solution solves its
 system: the normwise backward error `||b - A x|| / (||A|| ||x|| + ||b||)` in a
 declared norm (`"inf"`, `"1"` or `"fro"`). A backward-stable solver gives a
 value near the unit roundoff `2^-53` whatever the conditioning of `A`, while
@@ -454,7 +455,7 @@ chain whose escape is spread over many states can still pass it with a large
 error, as before.
 
 ```python
-from uncertis.linalg import PythonBackend, cholesky, lu_solve, scaled_residual
+from uncertis.numerics.linalg import PythonBackend, cholesky, lu_solve, scaled_residual
 
 a = ((4.0, 1.0), (1.0, 3.0))
 factor = PythonBackend().factorize(a)
@@ -503,7 +504,7 @@ only a few digits in the subnormal band. Section 11 describes the repair.
 ```python
 import math
 
-from uncertis.distributions import Binomial, Exponential, Normal, Poisson
+from uncertis.stats.distributions import Binomial, Exponential, Normal, Poisson
 
 Exponential(1.0).sf(40.0)  # 4.24835e-18
 math.exp(-40.0)  # 4.24835e-18
@@ -522,7 +523,7 @@ Binomial(1000, 0.999).log_pmf(0)  # -6907.76
 A study of `N` samples is cut into fixed logical blocks of `B` samples. Block
 `i` draws from `RandomStream(derive_seed(root, "block", i))`, so the samples do
 not depend on how many workers run or in which order they finish.
-`foundations.run_blocks` runs `task(block_index, stream)` serially, on threads
+`core.run_blocks` runs `task(block_index, stream)` serially, on threads
 or in a spawn-context process pool. It returns the results in block order and
 can reduce them with a fixed pairwise tree (`merge_tree`).
 
@@ -533,7 +534,7 @@ JSON data. A block that raises stops the run with `BlockExecutionError` naming
 the block.
 
 ```python
-from uncertis.foundations import block_ranges, block_seed, merge_tree, run_blocks
+from uncertis.core import block_ranges, block_seed, merge_tree, run_blocks
 
 
 def total(index, stream):
@@ -591,7 +592,7 @@ in 1000 trials is 0.00383. The run does not cover sequential stopping, MCMC
 diagnostics, multilevel estimators or probabilities below 1e-3.
 
 ```python
-from uncertis.inference import wilson_score_interval
+from uncertis.stats.inference import wilson_score_interval
 from uncertis.methodlab import interval_verdict
 
 passed = wilson_score_interval(947, 1000)
@@ -651,7 +652,7 @@ exists, with a closed form: the survival function of the gamma law with shape
 ```python
 import math
 
-from uncertis.distributions import (
+from uncertis.stats.distributions import (
     Beta,
     Binomial,
     Cauchy,
@@ -756,7 +757,7 @@ reports the log of the total weight, the effective sample size
 `(sum w)^2 / sum w^2` and the largest normalized weight, without forming a
 weight. Two accumulators over disjoint chunks merge into the accumulator of
 the concatenated stream up to rounding, in any order, so chunks can be reduced
-by `foundations.merge_tree`.
+by `core.merge_tree`.
 
 By default every streaming moment accumulator refuses a NaN or an infinity.
 `nonfinite="count"` excludes such a value, counts it and shows the count in
@@ -767,7 +768,7 @@ An estimate built that way describes the finite part of the stream only.
 
 ```python
 import math
-from uncertis.statistics import LogWeightAccumulator, RunningMoments
+from uncertis.stats.descriptive import LogWeightAccumulator, RunningMoments
 
 logs = [800.0, 799.0, 797.5, -math.inf, 790.0]
 acc = LogWeightAccumulator(logs)
@@ -824,7 +825,7 @@ root = Path(tempfile.mkdtemp())
 text = "id,day,temp\nr1,d1,280.5\nr2,d1,\nr3,d2,0\nr4,d3,281.25\nr5,d4,279.0\nr6,d4,NA\n"
 (root / "raw.csv").write_text(text, newline="")
 cols = (ColumnSpec("id", "text"), ColumnSpec("day", "text"), ColumnSpec("temp", "float", "K", ("", "NA")))
-manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "uncertis.measurement.dataset_csv", "1", "1", cols)
+manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1", cols)
 table = read_dataset_csv(manifest, root, format=CsvFormat(id_column="id"))
 manifest.files[0].size  # 73
 table.column("temp")  # (280.5, None, 0.0, 281.25, 279.0, None)
@@ -870,7 +871,7 @@ and has no control input in the score; nonlinear filters and smoothers are not
 covered.
 
 ```python
-from uncertis.filtering import StateSpaceObservationModel, dual_matrix_derivatives
+from uncertis.inverse.filtering import StateSpaceObservationModel, dual_matrix_derivatives
 from uncertis.numerics import admath
 F = lambda th: [[admath.tanh(th[0])]]
 Q = lambda th: [[admath.exp(th[1])]]
@@ -927,7 +928,7 @@ passed a threshold is truncated.
 ```python
 import math
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     censored_log_likelihood, code_log_bin_mass, log_bin_mass, truncated_log_likelihood,
 )
 from uncertis.measurement import Quantizer
@@ -951,7 +952,7 @@ truncated_log_likelihood([(0.0, 1.0)], (0.0, math.inf), 0.0, 1.0).d_mu  # -0.338
 ```
 
 The log mass of the bin at 1000 standard deviations is -500007.826695 to 12
-digits. `design.quantized_score` and `measurement.Quantizer.log_likelihood` and
+digits. `measurement.design.quantized_score` and `measurement.Quantizer.log_likelihood` and
 `code_probabilities` use the same kernel where the old route lost digits:
 an edge at least 25 standard deviations out in one tail (the nearer edge, or a
 finite farther edge), or a narrow bin. Everywhere else their values are
@@ -985,7 +986,7 @@ wrong dimension is refused with the index of the row. A point 40 standard
 deviations out has a log density near -800 and stays finite.
 
 ```python
-from uncertis.multivariate import MultivariateNormal, batch_log_pdf
+from uncertis.stats.multivariate import MultivariateNormal, batch_log_pdf
 law = MultivariateNormal((0.0, 0.0), ((2.0, 1.0), (1.0, 2.0)))
 points = [(0.0, 0.0), (1.0, 1.0), (2.0, -1.0), (0.5, 0.25)]
 result = batch_log_pdf(law, points, labels=["a", "b", "c", "d"], max_block=2)
@@ -1045,7 +1046,7 @@ scratch, delete the manifest and its `.tmp` files.
 import os
 import tempfile
 
-from uncertis.foundations import BlockRunCancelled, CancelToken, checkpoint_status, run_blocks
+from uncertis.core import BlockRunCancelled, CancelToken, checkpoint_status, run_blocks
 
 
 def total(index, stream):
@@ -1120,7 +1121,7 @@ the coverage of its final interval is then not guaranteed. (A classical result
 gives the nominal level only asymptotically as the goal shrinks; classical,
 not read.)
 
-`design.sequential_bounded_mean` stops on a confidence sequence instead: an
+`measurement.design.sequential_bounded_mean` stops on a confidence sequence instead: an
 interval that covers the mean at every sample size at once, so its coverage
 holds at any stopping time that depends only on the draws seen so far.
 
@@ -1155,7 +1156,7 @@ cases).
 
 ```python
 import random
-from uncertis.design import sequential_bounded_mean
+from uncertis.measurement.design import sequential_bounded_mean
 
 rng = random.Random(2026)
 run = sequential_bounded_mean(
@@ -1230,7 +1231,7 @@ checkout:
 It does not run tests or benchmarks, does not use the network and records no
 user name, host name or path. A digest shows that bytes are unchanged, not who
 produced them; the manifest is evidence of what was checked, not a
-certification. A file checked out on Windows with `core.autocrlf` has other
+certification. A file checked out on Windows with the git setting `core.autocrlf=true` has other
 bytes than on Linux, so each benchmark file carries a second digest taken
 after `CRLF` becomes `LF`.
 
@@ -1256,17 +1257,17 @@ signatures = load("generate_api_signatures")
 evidence = load("release_evidence")
 text = (root / "docs" / "api-signatures.json").read_text(encoding="utf-8")
 committed = json.loads(text)
-committed["modules"]["uncertis.statistics"]["variance"]["signature"]  # (values, *, ddof=0)
+committed["modules"]["uncertis.stats.descriptive"]["variance"]["signature"]  # (values, *, ddof=0)
 committed["public_names"] > 6000  # True
 signatures.render_default(0.6826894921370857)  # 0.6826894921
 signatures.render_default(0.6826894921370857) == signatures.render_default(0.6826894921370859)  # True
 changed = copy.deepcopy(committed)
-changed["modules"]["uncertis.statistics"]["variance"]["signature"] = "(values, *, ddof=1)"
+changed["modules"]["uncertis.stats.descriptive"]["variance"]["signature"] = "(values, *, ddof=1)"
 problems = signatures.compare_snapshots(committed, changed)
 len(problems)  # 1
-problems[0].split(" changed from ")[0]  # uncertis.statistics.variance (stable)
-del changed["modules"]["uncertis.statistics"]["variance"]
-signatures.compare_snapshots(committed, changed)[0].split(". ")[0]  # uncertis.statistics.variance (stable) is no longer exported
+problems[0].split(" changed from ")[0]  # uncertis.stats.descriptive.variance (stable)
+del changed["modules"]["uncertis.stats.descriptive"]["variance"]
+signatures.compare_snapshots(committed, changed)[0].split(". ")[0]  # uncertis.stats.descriptive.variance (stable) is no longer exported
 evidence.parse_test_log("Ran 74 tests in 3.2s\n\nOK (skipped=2)\n")["counts"]  # {'run': 74, 'skipped': 2}
 {i["id"]: i["status"] for i in evidence.ledger_queue(root)["items"]}["Q00"]  # verified
 len(evidence.sha256_file_lf(root / "benchmarks" / "results" / "quick.json"))  # 64
@@ -1292,7 +1293,7 @@ preconditioner and the solves are short.
   the true-residual check raises; the matrix is never returned unconverged.
 - A wrong adjoint can cause a non-positive curvature, but a transpose scaled by
   2 gives a wrong matrix without an error. Check an operator pair with
-  `linalg.adjoint_test`.
+  `numerics.linalg.adjoint_test`.
 - The entries are accurate to about `10 tol sqrt(C0_ii C0_jj)`, where `C0` is
   the reported prior covariance of the quantities. Relative to a small
   posterior entry the error can be larger.
@@ -1320,8 +1321,8 @@ covariance `G C_post G'` and the predicted measurement covariance
 `G C_post G' + R_new` are separate fields.
 
 ```python
-from uncertis import inverse, linalg
-
+from uncertis import inverse
+from uncertis.numerics import linalg
 a = ((1.0, 0.0), (1.0, 0.0))
 noise = linalg.DenseCovariance(((2.0, 1.0), (1.0, 2.0)))
 prior = linalg.DenseCovariance(((1.0, 0.0), (0.0, 1.0)))
@@ -1354,7 +1355,7 @@ at peak, against 128 MB for one `n x n` array of floats.
 A symmetric positive-definite operator `M` that is available only as a product
 `v -> M v` has a trace and a log-determinant that cannot be read off a
 factorization. `hutchinson_trace` averages `z'Mz` over Rademacher probes `z`.
-`stochastic_lanczos_logdet` (module `linalg.stochastic_quadrature`,
+`stochastic_lanczos_logdet` (module `numerics.linalg.stochastic_quadrature`,
 experimental) uses `log det(M) = tr(log M) = E[z' log(M) z]`
 and approximates each `z' log(M) z` by `m` steps of the Lanczos recurrence
 started at `z / sqrt(n)`: the eigenvalues of the tridiagonal matrix are the
@@ -1387,7 +1388,7 @@ unchanged.
 ```python
 import math
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CallbackOperator,
     conjugate_gradient,
     hutchinson_trace,
@@ -1539,12 +1540,12 @@ than NaN. `design_information` still refuses zero repeats while
 `calibration_information_gain` returns zero for zero readings: both are
 documented and tested, the first has no corrected mean to describe and the
 second is the limit of the gain; for `n >= 1` they agree. The module docstring
-of `linalg/krylov.py` now carries the stable label of its registry entry.
+of `numerics/linalg/krylov.py` now carries the stable label of its registry entry.
 
 ```python
-from uncertis import design
-from uncertis.distributions import Beta, Normal
-from uncertis.measurement.monitor_delay_ar1 import cusum_arl_ar1
+from uncertis.measurement import design
+from uncertis.stats.distributions import Beta, Normal
+from uncertis.measurement.quality_control.monitor_delay_ar1 import cusum_arl_ar1
 
 def refused(**grid):
     try:
@@ -1616,8 +1617,8 @@ import random
 import tempfile
 from pathlib import Path
 
-from uncertis.foundations import BlockRunCancelled, checkpoint_status, run_blocks
-from uncertis.statistics import AccumulatorStateError, ModelCallCounter, RunningMoments
+from uncertis.core import BlockRunCancelled, checkpoint_status, run_blocks
+from uncertis.stats.descriptive import AccumulatorStateError, ModelCallCounter, RunningMoments
 
 
 def block(index, stream):
@@ -1745,8 +1746,8 @@ the dense `gaussian_fisher_information`.
 ```python
 import math
 
-from uncertis.design import gaussian_fisher_information, gaussian_fisher_trace_term
-from uncertis.linalg import (
+from uncertis.measurement.design import gaussian_fisher_information, gaussian_fisher_trace_term
+from uncertis.numerics.linalg import (
     DenseOperator,
     DiagonalOperator,
     block_jacobi_preconditioner,
@@ -1846,13 +1847,13 @@ replicates; the stored benchmark uses 400).
 import math
 from fractions import Fraction
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     adaptive_metropolis,
     monte_carlo_standard_error,
     split_rhat,
     wilson_score_interval,
 )
-from uncertis.monte_carlo import multilevel_monte_carlo
+from uncertis.uq.monte_carlo import multilevel_monte_carlo
 
 
 def gamma_density(rate):
@@ -2020,7 +2021,7 @@ the number of readings, and a matrix of the wrong shape or an innovation
 covariance that is not positive definite is refused with its step.
 
 ```python
-from uncertis.filtering import PerStep, StateSpaceObservationModel
+from uncertis.inverse.filtering import PerStep, StateSpaceObservationModel
 
 model = StateSpaceObservationModel(
     [[0.9]], [[0.1]], [[0.2]],
@@ -2084,7 +2085,7 @@ per application does not depend on how many rows are selected; the cost of a
 run is `q` solves for each remaining candidate in each round.
 
 ```python
-from uncertis import design
+from uncertis.measurement import design
 a = [[1, 0], [-2, -2], [2, -2]]
 eye = [[1, 0], [0, 1]]
 r = design.greedy_goal_sensor_design(a, [1, 1, 1], prior_factor=eye, qoi=[[2, 0]], budget=2)
@@ -2161,7 +2162,7 @@ columns = (ColumnSpec("record_id", "text"), ColumnSpec("run_id", "text"),
            ColumnSpec("unit", "text"), ColumnSpec("day", "text"))
 split = plan_unit_split("by-day", ("d0", "d1", "d2"), {"fit": 0.7, "check": 0.3}, unit_column="day", root_seed=5)
 manifest = DatasetManifest("demo-data", "simulated", SourceInfo(), "synthetic, no restriction",
-                           (RawFile.from_file(root, "raw.csv"),), "uncertis.measurement.dataset_csv", "1", "1",
+                           (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1",
                            columns).with_split(split)
 schema = ("record_id", "run_id", "reference", "indication", "unit")
 summary = campaign.ingest_manifest(manifest, root, plan_id="P1", schema=schema)
@@ -2327,7 +2328,7 @@ Worker start-up has no limit, and cluster templates and remote schedulers are
 not provided.
 
 ```python
-from uncertis.foundations import BlockTimeout, run_blocks
+from uncertis.core import BlockTimeout, run_blocks
 
 
 def total(index, stream):
@@ -2379,7 +2380,7 @@ double (a corner beyond about `1e154` standard deviations) the status is
 `"unrepresentable"` and `quantized_score` raises.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     HeteroscedasticModel, Quantizer, bin_probabilities, quantized_score,
     quantizer_log_bin_mass,
 )
@@ -2500,7 +2501,7 @@ estimating.
 ```python
 import math
 
-from uncertis.linalg import DenseOperator, deflated_hutchinson_trace, hutchinson_trace
+from uncertis.numerics.linalg import DenseOperator, deflated_hutchinson_trace, hutchinson_trace
 
 n = 40
 a = [[math.exp(-(((i - j) / 6.0) ** 2)) for j in range(n)] for i in range(n)]
@@ -2627,7 +2628,7 @@ function and the reason.
 ```python
 import math
 
-from uncertis.filtering import ExtendedKalmanObjective, extended_kalman_filter
+from uncertis.inverse.filtering import ExtendedKalmanObjective, extended_kalman_filter
 from uncertis.numerics import AutodiffUnsupportedError, admath
 
 dt = 0.1
@@ -2709,10 +2710,10 @@ Check your own problem the same way before trusting an interval:
 ```python
 import math
 
-from uncertis.distributions import Normal
-from uncertis.inference import wilson_score_interval
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import ModelLimitState, cross_entropy_importance_sampling
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import wilson_score_interval
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.engineering.reliability import ModelLimitState, cross_entropy_importance_sampling
 from uncertis.uq import QuantityOfInterest
 
 names = ("u1", "u2")
@@ -2851,7 +2852,7 @@ files["torn.jsonl"] = ('{"id":"r1","temp":1,"n":1}\n{"id":"r2",\n', PARSER_JSONL
 refusal("torn.jsonl")  # ('ValueError', 'line 2')
 files["twice.jsonl"] = ('{"id":"r1","id":"r2","temp":1,"n":1}\n', PARSER_JSONL)
 refusal("twice.jsonl")  # ('ValueError', 'line 1')
-refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'uncertis.measurement.dataset_jsonl')")
+refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'probstat.measurement.dataset_jsonl')")
 ```
 
 The digests are not quoted, because they are SHA-256 values.
@@ -2895,7 +2896,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
 
 ## Common pitfalls
 
-- `linalg.cholesky`, `solve_spd` and the dense backends read only the lower
+- `numerics.linalg.cholesky`, `solve_spd` and the dense backends read only the lower
   triangle unless `symmetry_tolerance` is given. The matrix `[[4, 1], [2, 3]]`
   is factored as `[[4, 2], [2, 3]]` without an error, and `log_det_spd`
   (which has no symmetry check) returns ln 8 for it. `DenseCovariance`,
@@ -2910,7 +2911,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
   `solve` calls was shown.
 - `scaled_residual` takes the matrix that was factorized, without the jitter;
   the factorization adds its recorded shift itself.
-- `design.search_calibration_allocation` breaks utility ties by cost. With a
+- `measurement.design.search_calibration_allocation` breaks utility ties by cost. With a
   wide `tie_tolerance` it can return a cheaper design that is not the maximum:
   budget 4 with tolerance 0.1 returns 3 readings and no calibration.
 - `strict_kinks` only detects `abs` at exactly 0 and `hypot` at the origin.
@@ -2947,7 +2948,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
   using the dense matrix.
 - `shared_offset_model` and `search_source_allocation` refuse noise or
   calibration uncertainties of 1e-4 or less of the offset uncertainty;
-  `design.search_calibration_allocation` answers those inputs.
+  `measurement.design.search_calibration_allocation` answers those inputs.
 - One-sided and two-sided limits differ. At zero events in 1000 trials the
   95 percent two-sided upper endpoint is 0.00368208 and the 95 percent
   one-sided limit is 0.00299125. Neither shows that the probability is zero.
@@ -3033,7 +3034,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
 - Looking at a fixed-sample 95 percent interval after every batch and
   stopping when it is narrow enough does not guarantee 95 percent coverage; in
   the benchmark of section 19 it fell below in three of four cases. Use
-  `design.sequential_bounded_mean` (draws in declared bounds, a wider interval,
+  `measurement.design.sequential_bounded_mean` (draws in declared bounds, a wider interval,
   more draws), or fix the sample size from an independent pilot.
 - `sequential_bounded_mean` assumes independent draws with a common mean. An
   MCMC chain is not covered and is not detected; only an empty sequence
@@ -3083,7 +3084,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
   but are not compared. A promotion to provisional or stable is a difference
   and needs a regenerated file in the same commit.
 - A benchmark digest taken on Windows differs from the same file's digest on
-  Linux when `core.autocrlf` rewrites line endings. Compare `sha256_lf` across
+  Linux when the git setting `core.autocrlf=true` rewrites line endings. Compare `sha256_lf` across
   platforms, and `sha256` only within one checkout.
 - The bound of `qoi_low_rank_covariance` needs the retained pairs to be the
   leading eigenpairs. Small residuals do not show that: Lanczos can miss a
@@ -3285,7 +3286,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
   spread. A study that finds no undercoverage in 400 replicates has not shown
   the interval valid (a fixed proposal with infinite-variance weights passed).
 - A file whose manifest declares the wrong parser is refused, not guessed: a
-  JSON Lines file under a manifest with `parser="uncertis.measurement.dataset_csv"`
+  JSON Lines file under a manifest with `parser="probstat.measurement.dataset_csv"`
   raises `DatasetFormatError`. Declare `PARSER_TSV` or `PARSER_JSONL` in the
   manifest, and read it with `read_dataset_table`, which takes the format from
   the declaration.

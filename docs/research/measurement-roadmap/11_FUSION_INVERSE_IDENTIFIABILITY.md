@@ -7,8 +7,8 @@ Use real measurements to infer latent physical states and parameters, while esti
 Reuse:
 
 - `inverse/observation_laws*`, `inverse/gauss_newton`, the spectral diagnostics, `profile_likelihood` and `InverseStudy`;
-- `filtering` and data assimilation;
-- `validation/koh_emulator` and `functional_calibration`.
+- `inverse.filtering` and data assimilation;
+- `uq/validation/koh_emulator` and `functional_calibration`.
 
 Background sources: Kaipio and Somersalo (R135) for statistical inverse problems, Bar-Shalom, Li and Kirubarajan (R130) for estimation and filter consistency, Kennedy and O'Hagan (R131) for calibration with model discrepancy.
 

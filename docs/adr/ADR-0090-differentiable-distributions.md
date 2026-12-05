@@ -5,16 +5,16 @@
 
 ## Context
 
-The probabilistic-programming layer (`uncertis.inference.ppl`) takes the
+The probabilistic-programming layer (`uncertis.stats.inference.ppl`) takes the
 gradient of a program by reverse-mode automatic differentiation when the
 program is traceable (ADR-0069) and by central differences otherwise. Its
 traceability stopped at the library's own laws: the constructors of
-`uncertis.distributions` validated their parameters with float-only
+`uncertis.stats.distributions` validated their parameters with float-only
 validators, so `Normal(mu, 1.0)` with a latent `mu` raised
 `AutodiffUnsupportedError` ("mu must be a real number") and the run fell
 back to finite differences. ADR-0065 (Decision 5) recorded this as future
-work in `uncertis.distributions`, and ADR-0082 recorded the same for
-`multivariate.Multinomial` with a latent probability vector. A latent site
+work in `uncertis.stats.distributions`, and ADR-0082 recorded the same for
+`stats.multivariate.Multinomial` with a latent probability vector. A latent site
 with a library prior such as `Gamma(2, 1)` fell back as well, because
 `Gamma.log_pdf` validated its point with `float()`. A user who writes a
 model with the library laws reasonably expects the gradient-based samplers
@@ -28,9 +28,9 @@ a generic name.
 ## Decision
 
 1. **Variables pass validation.** A private module
-   `distributions._autodiff` holds the helpers. `is_variable` recognizes a
+   `stats.distributions._autodiff` holds the helpers. `is_variable` recognizes a
    `numerics.Dual` or `numerics.ReverseVariable`, `primal` returns its
-   innermost float through the existing `numerics.autodiff._primal`, and
+   innermost float through the existing `numerics.autodiff.forward._primal`, and
    `real_argument` validates the primal value of a variable and returns the
    variable itself (floats go through `require_finite_real` exactly as
    before). `RealIntervalConstraint.validate_parameter` and
@@ -42,7 +42,7 @@ a generic name.
 2. **Log-densities with `admath`.** `log_pdf` (continuous families, whose
    point may also be a variable) and `log_pmf` (discrete families, integer
    points) are written with the `numerics.admath` functions, through a
-   float-typed view `distributions._autodiff.admath` so the float-annotated
+   float-typed view `stats.distributions._autodiff.admath` so the float-annotated
    code type-checks. For a float argument every `admath` function is the
    `math` function itself, so the operations, their order and the results
    are those of the float-only code. The families covered are Bernoulli,
@@ -50,9 +50,9 @@ a generic name.
    Gamma, GeneralizedExtremeValue, GeneralizedPareto, Geometric, Gumbel,
    Laplace, Logistic, LogNormal, NegativeBinomial (probability), Normal,
    Pareto, PERT, Poisson, Rayleigh, StudentT, Triangular, TruncatedNormal,
-   Uniform and Weibull, together with `multivariate.Multinomial`
-   (probabilities, through `multivariate._support.probability_vector`) and
-   `multivariate.MultivariateNormal` (mean and point; the covariance stays
+   Uniform and Weibull, together with `stats.multivariate.Multinomial`
+   (probabilities, through `stats.multivariate._support.probability_vector`) and
+   `stats.multivariate.MultivariateNormal` (mean and point; the covariance stays
    a float matrix and its Cholesky factor is applied by forward
    substitution written with operators).
 3. **Accurate values, closed-form derivatives.** Where a family evaluates
@@ -107,13 +107,13 @@ a generic name.
    bracketing helper), `truncated.py` (`Truncated`), and the private
    `_wrapped.py` with the helpers the three share (structural interface
    check, `sf`/`isf`/`log_pdf` dispatch, sampling of a base law). Every
-   definition moved unchanged; `uncertis.distributions.__all__` is
+   definition moved unchanged; `uncertis.stats.distributions.__all__` is
    unchanged. As in ADR-0073, the old module path is removed without a
    shim: it was absent from every `__all__` and from the API reference,
-   and only `distributions/__init__.py` imported it. The equation registry
+   and only `stats/distributions/__init__.py` imported it. The equation registry
    needed no change, because its `- Code:` entries name the public paths
-   `distributions.Affine`, `distributions.Mixture`, `distributions.Truncated`
-   and `distributions.Mixture._central_moment`, which still resolve.
+   `stats.distributions.Affine`, `stats.distributions.Mixture`, `stats.distributions.Truncated`
+   and `stats.distributions.Mixture._central_moment`, which still resolve.
 
 ## Consequences
 
@@ -138,7 +138,7 @@ a generic name.
   fallback path is kept under test by a latent support bound
   (`test_latent_support_bound_falls_back`).
 - Each composite law reports its own module
-  (`uncertis.distributions.affine`, `.mixture`, `.truncated`); pickles of
+  (`uncertis.stats.distributions.derived.affine`, `.mixture`, `.truncated`); pickles of
   those three classes written by earlier versions reference the removed
   module and no longer load.
 - Remaining limits: latent support bounds, latent Dirichlet concentrations
@@ -150,7 +150,7 @@ a generic name.
 ## Verification
 
 - **Float behaviour is bit-identical.** A comparison script drew seeded
-  random parameters for every family exported by `uncertis.distributions`
+  random parameters for every family exported by `uncertis.stats.distributions`
   (25 laws each, including shapes above `LARGE_SHAPE`, `xi = 0` and
   endpoint cases), the three composite laws, and Multinomial,
   DirichletMultinomial, Dirichlet, MultivariateNormal,
@@ -175,8 +175,8 @@ a generic name.
   equals `-psi'(k)` for `k = 2.5` and `k = 250` within `1e-12` relative.
   Validation reads the primal value (`Normal(0, Dual(-1))` raises
   `ValueError`), and `cdf`/`sf` with a variable raise a `TypeError`.
-- **Programs.** Six programs written with `distributions.Normal`, `Gamma`,
-  `Beta`, `StudentT`, `Poisson`, `Binomial` and `multivariate.Multinomial`
+- **Programs.** Six programs written with `stats.distributions.Normal`, `Gamma`,
+  `Beta`, `StudentT`, `Poisson`, `Binomial` and `stats.multivariate.Multinomial`
   with a `Dirichlet` prior trace with `gradient_method == "reverse"` and no
   fallback reason, and their gradients equal central differences within
   `1e-7`; the Poisson-gamma gradient on `log lambda` equals
@@ -213,7 +213,7 @@ a generic name.
 - **Split.** An AST comparison of every top-level definition of the old
   `wrappers.py` with the definitions in `affine.py`, `mixture.py`,
   `truncated.py` and `_wrapped.py` finds the same twelve names and no
-  difference; `uncertis.distributions.__all__` is unchanged.
+  difference; `uncertis.stats.distributions.__all__` is unchanged.
 - The documentation contract, architecture, distribution, multivariate,
   automatic-differentiation, Hamiltonian-sampler and PPL test modules pass;
   `ruff` and strict `mypy` report no issue.

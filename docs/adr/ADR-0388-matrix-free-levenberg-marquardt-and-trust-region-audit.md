@@ -5,21 +5,21 @@
 
 ## Context
 
-The only nonlinear least-squares routine of `uncertis.optimization` is the
+The only nonlinear least-squares routine of `uncertis.numerics.optimize` is the
 dense `least_squares`: it forms the Jacobian by central differences or from a
 callback and builds `J'J` (EQ-OPT-LM-001). The matrix-free Gauss-Newton of
 `inverse.gauss_newton_krylov` (EQ-INV-GN-004) already solves the linearized
 step with LSQR or CGLS without forming `J'J`, but for a fixed regularization
 weight with an Armijo line search; it has no adaptive damping, no record of
 accepted and rejected attempts, and it lives in layer 4, so
-`uncertis.optimization` (layer 1) cannot import it. Document 04 of the
+`uncertis.numerics.optimize` (layer 1) cannot import it. Document 04 of the
 mathematical-infrastructure proposal (acceptance rows MI-14 to MI-17) asks for
 a damped operator route that keeps the dense LM as the reference, and for an
 audit of `steihaug_cg` / `trust_region_newton_cg` against MI-14.
 
 ## Decision
 
-1. **New module** `uncertis.optimization.operator_least_squares` (experimental),
+1. **New module** `uncertis.numerics.optimize.least_squares.operator_least_squares` (experimental),
    leaving `nonlinear_least_squares.py`, `trust_region.py` and
    `inverse/gauss_newton.py` unchanged. Public names: `operator_least_squares`,
    `OperatorLeastSquaresResult`, `OperatorLMIteration`, `jacobian_operator`,
@@ -29,7 +29,7 @@ audit of `steihaug_cg` / `trust_region_newton_cg` against MI-14.
    written for the existing derivative products
    (`numerics.jacobian_vector_product`, `numerics.value_and_vjp`); nothing is
    differenced. `jacobian_operator` wraps the pair as a `CallbackOperator` so
-   that `linalg.adjoint_test` can check the two callbacks against each other.
+   that `numerics.linalg.adjoint_test` can check the two callbacks against each other.
 3. **Step (EQ-OPT-OLM-001, derived here).** With `q = D p` the damped problem
    `min ||J p + r||^2 + lambda ||D p||^2` is the damped least-squares problem of
    the operator `J D^-1` with right-hand side `-r` and damping `sqrt(lambda)`.
@@ -53,7 +53,7 @@ audit of `steihaug_cg` / `trust_region_newton_cg` against MI-14.
    those of the trust-region ratio test (EQ-OPT-TR-003); the factors (10 and 10)
    follow the dense `least_squares` and are defaults of this module, not
    published constants.
-5. **Result.** `OperatorLeastSquaresResult` carries `x`, `residual`, `cost`,
+5. **Result.** `OperatorLeastSquaresResult` carries `x`, `residual`, `engineering.cost`,
    `residual_norm` and the normal-residual norm `||J'r||` all evaluated at the
    returned point (never a stale trial), `iterations` (accepted) and
    `attempts`, `converged`, `stop_reason` (`gradient`, `step`, `max_iterations`,

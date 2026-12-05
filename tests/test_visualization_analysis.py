@@ -68,7 +68,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_return_level_plot_titles_headline_and_uses_roles(self) -> None:
         """The title quotes the headline level; colours follow the roles."""
-        from uncertis.risk import ReturnLevel
+        from uncertis.engineering.risk import ReturnLevel
         from uncertis.visualization import active_palette
         from uncertis.visualization.extremes_plots import plot_return_levels
 
@@ -98,7 +98,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_return_level_plot_handles_open_profile_interval(self) -> None:
         """An infinite upper limit is left out of the band and stated."""
-        from uncertis.risk import ReturnLevel
+        from uncertis.engineering.risk import ReturnLevel
         from uncertis.visualization.extremes_plots import plot_return_levels
 
         levels = [
@@ -111,8 +111,12 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_mean_residual_life_title_counts_departures(self) -> None:
         """With a GPD overlay the title counts points off the implied line."""
-        from uncertis.distributions import Exponential
-        from uncertis.risk import fit_gpd, mean_residual_life, threshold_excesses
+        from uncertis.engineering.risk import (
+            fit_gpd,
+            mean_residual_life,
+            threshold_excesses,
+        )
+        from uncertis.stats.distributions import Exponential
 
         law = Exponential(1.0)
         sample = [law.quantile((k + 0.5) / 400) for k in range(400)]
@@ -131,7 +135,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_tail_quantile_plot_counts_points_outside_band(self) -> None:
         """A sample drawn at model quantiles has no point outside the band."""
-        from uncertis.distributions import GeneralizedPareto
+        from uncertis.stats.distributions import GeneralizedPareto
         from uncertis.visualization.extremes_plots import plot_tail_quantiles
 
         law = GeneralizedPareto(0.0, 1.0, 0.1)
@@ -141,7 +145,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_optimal_design_plot_certifies_and_bounds(self) -> None:
         """The title certifies an optimal design and bounds a poor one."""
-        from uncertis.design import ApproximateDesign, polynomial_basis
+        from uncertis.measurement.design import ApproximateDesign, polynomial_basis
         from uncertis.visualization import active_palette
         from uncertis.visualization.design_plots import plot_optimal_design
 
@@ -162,11 +166,11 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_greedy_design_plot_names_selected_conditions(self) -> None:
         """The title lists the greedy picks and the final EIG."""
-        from uncertis.design import BayesianDesignProblem, greedy_design
-        from uncertis.distributions import Normal
         from uncertis.inverse import NoiseModel
-        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.measurement.design import BayesianDesignProblem, greedy_design
+        from uncertis.stats.distributions import Normal
         from uncertis.uq import QuantityOfInterest
+        from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
         from uncertis.visualization.design_plots import plot_greedy_design
 
         def line_model(parameters: dict[str, float]) -> dict[str, float]:
@@ -212,7 +216,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_balance_plot_reports_largest_imbalance(self) -> None:
         """The Love-plot title quotes raw and weighted maxima."""
-        from uncertis.causal import BalanceTable, CovariateBalance
+        from uncertis.stats.causal import BalanceTable, CovariateBalance
         from uncertis.visualization.causal_plots import plot_covariate_balance
 
         before = BalanceTable(
@@ -238,7 +242,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_e_value_curve_passes_through_the_e_value(self) -> None:
         """The explain-away curve meets the diagonal at the E-value."""
-        from uncertis.causal import confounding_bias_factor, e_value
+        from uncertis.stats.causal import confounding_bias_factor, e_value
         from uncertis.visualization.causal_plots import (
             explain_away_curve,
             plot_e_value_contour,
@@ -258,7 +262,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_information_plots_report_computed_numbers(self) -> None:
         """Estimator-check and decomposition titles quote computed values."""
-        from uncertis.information import mutual_information
+        from uncertis.stats.information import mutual_information
         from uncertis.visualization.information_plots import (
             plot_entropy_decomposition,
             plot_estimator_check,
@@ -279,7 +283,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_figures_render_in_both_palettes(self) -> None:
         """Every analysis figure saves under porcelain and graphite."""
-        from uncertis.causal import e_value
+        from uncertis.stats.causal import e_value
         from uncertis.visualization import GRAPHITE, PORCELAIN, chart_theme, save_figure
         from uncertis.visualization.causal_plots import plot_e_value_contour
         from uncertis.visualization.information_plots import (

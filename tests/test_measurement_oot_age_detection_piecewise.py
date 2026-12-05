@@ -46,7 +46,7 @@ from uncertis.measurement import (
     piecewise_brownian_stay_probability,
     simulate_aged_checked_replacement,
 )
-from uncertis.measurement.oot_age_detection_piecewise import _legendre_rule
+from uncertis.measurement.traceability.oot_age_detection_piecewise import _legendre_rule
 
 COSTS = ImperfectCheckCosts(
     replacement_cost=1.0,

@@ -39,13 +39,13 @@ added by the caller with a declared seed.
 
 ```python
 import math
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     backward_heat_problem, discrepancy_principle,
     generalized_cross_validation, l_curve, nonlinear_tikhonov,
     picard_coefficients, tikhonov, truncated_svd,
 )
-from uncertis.linalg import singular_value_decomposition
+from uncertis.numerics.linalg import singular_value_decomposition
 
 problem = backward_heat_problem(32, time=0.005)
 svd = singular_value_decomposition(problem.operator)

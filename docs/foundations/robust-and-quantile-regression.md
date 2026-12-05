@@ -2,7 +2,7 @@
 
 The mean and least squares answer the question "what fits best on average
 in squared error?". One gross error can move that answer anywhere. This
-guide covers two ways out, both in `uncertis.inference`:
+guide covers two ways out, both in `uncertis.stats.inference`:
 
 - **Robust M-estimation** keeps the target (the centre of the bulk of the
   data) but bounds the influence of each observation.
@@ -58,7 +58,7 @@ Ten readings, one of them a transcription error:
 
 ```python
 import statistics
-from uncertis.inference import robust_location
+from uncertis.stats.inference import robust_location
 
 sample = (2.1, 2.4, 2.2, 2.3, 2.0, 9.5, 2.25, 2.15, 1.95, 2.35)
 statistics.fmean(sample)                 # 2.92, pulled up by one value
@@ -90,7 +90,7 @@ Brownlee's stack-loss data (21 days of a plant oxidizing ammonia;
 follow the pattern of the others.
 
 ```python
-from uncertis.inference import fit_linear_model, fit_robust_linear_model
+from uncertis.stats.inference import fit_linear_model, fit_robust_linear_model
 
 air = (80, 80, 75, 62, 62, 62, 62, 62, 58, 58, 58, 58, 58, 58, 50, 50, 50, 50,
        50, 56, 70)
@@ -141,7 +141,7 @@ fraction `eps` of the points is bad, so the median stays bounded while
 `eps < 1 - 1/sqrt(2)`, about 29%.
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fit_robust_linear_model, fit_simple_linear_regression, theil_sen_slope,
 )
 
@@ -174,7 +174,7 @@ between such elemental bases in the manner of Barrodale and Roberts and
 certifies optimality at the end, including at degenerate vertices.
 
 ```python
-from uncertis.inference import fit_quantile_regression
+from uncertis.stats.inference import fit_quantile_regression
 
 median = fit_quantile_regression(design, loss, column_names=names)
 median.coefficient("air")                # 0.8319

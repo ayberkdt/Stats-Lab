@@ -17,7 +17,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare, Normal
 from uncertis.measurement import (
     boundary_lr_critical_value,
     boundary_lr_null_study,
@@ -39,6 +38,7 @@ from uncertis.measurement import (
     tau2_estimates,
     tau2_q_profile_interval,
 )
+from uncertis.stats.distributions import ChiSquare, Normal
 
 Z975 = 1.959963984540054
 TPOS = [4, 6, 3, 62, 33, 180, 8, 505, 29, 17, 186, 5, 27]

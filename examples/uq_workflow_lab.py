@@ -109,8 +109,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from uncertis.distributions import Uniform
-from uncertis.foundations.random_streams import RandomStream
+from uncertis.core.random_streams import RandomStream
 from uncertis.inverse import (
     CalibrationPosterior,
     CalibrationProblem,
@@ -118,8 +117,7 @@ from uncertis.inverse import (
     NoiseModel,
     predict,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.propagation import OutputDistribution
+from uncertis.stats.distributions import Uniform
 from uncertis.uq import (
     QuantityOfInterest,
     SolutionVerification,
@@ -131,7 +129,9 @@ from uncertis.uq import (
     WorkflowStep,
     refinement_study,
 )
-from uncertis.validation import (
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import OutputDistribution
+from uncertis.uq.validation import (
     ComponentPrediction,
     DiscrepancyEstimate,
     DiscrepancyExtrapolation,

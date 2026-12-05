@@ -12,15 +12,15 @@ units lost before analysis. Work package 14 asks for value-of-information
 estimators that avoid the inner loop (regression-based partial EVPI), a
 study of the bias of nested Monte Carlo EVSI, and a decision that includes
 a retest at a cost next to accept and reject. The library already has
-alpha-spending boundaries by recursive integration (`design.spending_cost`),
+alpha-spending boundaries by recursive integration (`measurement.design.power.spending_cost`),
 balanced ANOVA and cluster power, and the normal and quadrature value of
-information (`risk.value_of_information`).
+information (`engineering.risk.decision.value_of_information`).
 
 ## Decision
 
-1. **New module `design.sequential_ext` (layer 5)**, standard library only,
-   reusing `design.planning._panel_nodes` and the spending functions of
-   `design.spending_cost`:
+1. **New module `measurement.design.sequential.futility` (layer 5)**, standard library only,
+   reusing `measurement.design.power.sample_size._panel_nodes` and the spending functions of
+   `measurement.design.power.spending_cost`:
    - `futility_boundaries`: efficacy boundaries from an alpha-spending
      function and futility boundaries from a beta-spending function,
      one-sided (`Z >= b`, `Z <= a`) or two-sided (`|Z| >= b`, inner wedge
@@ -39,7 +39,7 @@ information (`risk.value_of_information`).
      enumeration of the binomial retention outcomes, with an unanalysable
      outcome counted as power zero, the plug-in power at the expected
      counts and the expected information [EQ-MEAS-PLAN-014].
-2. **New module `risk.value_of_information_ext` (layer 6)**:
+2. **New module `engineering.risk.decision.partial_evpi` (layer 6)**:
    - `regression_partial_evpi`: orthonormal polynomial regression of each
      decision's net benefit on the parameter of interest, degree by
      leave-one-out PRESS (smallest within a tolerance of the best),

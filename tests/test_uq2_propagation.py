@@ -6,15 +6,15 @@ import math
 import unittest
 from collections.abc import Mapping
 
-from uncertis.monte_carlo import (
+from uncertis.numerics import composite_simpson, composite_trapezoid
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.monte_carlo import (
     convergence_trace,
     estimate_mean,
     estimate_probability,
     estimate_uniform_integral,
 )
-from uncertis.numerics import composite_simpson, composite_trapezoid
-from uncertis.propagation import expectation_by_quadrature, propagate_samples
-from uncertis.uq import QuantityOfInterest
+from uncertis.uq.propagation import expectation_by_quadrature, propagate_samples
 
 
 class QuadratureTests(unittest.TestCase):

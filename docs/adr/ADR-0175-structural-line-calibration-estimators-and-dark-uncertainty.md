@@ -17,7 +17,7 @@ reason.
 
 ## Decision
 
-1. **New module `measurement.calibration_bayes` (layer 5)**, standard
+1. **New module `measurement.calibration.calibration_bayes` (layer 5)**, standard
    library only, reusing `ols_line`, `deming_slope` and
    `calibration_inverse_interval`:
    - `structural_line_fit`: maximum likelihood for normal true reference

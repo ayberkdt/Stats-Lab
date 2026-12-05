@@ -1,5 +1,32 @@
 # Architecture
 
+## Domain layout
+
+The packages are grouped by domain (ADR-0452). A domain is a top-level
+package; the areas inside it are its subpackages, and each area carries one
+stability label in `core.stability.PACKAGE_STABILITY`:
+
+| Domain | Areas |
+|---|---|
+| `core` | validation, protocols, random streams, records, stability labels |
+| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` |
+| `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
+| `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
+| `inverse` | calibration and identification (root); `inverse.filtering`, `inverse.assimilation` |
+| `measurement` | physical measurement (root); `measurement.design` |
+| `engineering` | `reliability`, `systems`, `risk`, `cost`, `aerospace` |
+| `workflow`, `methodlab`, `visualization` | orchestration, method development, figures |
+
+`stats` and `engineering` are namespaces: their `__init__` holds a docstring
+and no names. Large areas are split further by topic (for example
+`measurement.signal`, `stats.inference.mcmc`, `numerics.optimize.manifold`);
+those subpackages share the label and layer of their area, and the area
+package still re-exports every public name: `hamiltonian_monte_carlo` lives in
+`stats.inference.mcmc.hamiltonian` and is imported as
+`from uncertis.stats.inference import hamiltonian_monte_carlo`. The old flat module
+paths of 0.27 resolve through the deprecated `probstat` alias until 0.30
+(`uncertis._moved.MOVED` maps each old path to its new one).
+
 ## Dependency direction
 
 The repository is a directed acyclic package graph organized in numbered
@@ -9,34 +36,39 @@ cycles.
 
 | Layer | Packages | Role |
 |---|---|---|
-| 0 | `foundations`, `numerics`, `linalg` | validation, protocols, random streams, quadrature, dense linear algebra |
-| 1 | `probability`, `statistics`, `distributions`, `optimization`, `sampling` | probability rules, descriptive and order statistics, distribution families, solvers, space-filling designs |
-| 2 | `inference`, `multivariate`, `uq`, `processes`, `information` | estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
-| 3 | `monte_carlo`, `modeling`, `causal`, `generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
-| 4 | `propagation`, `inverse` | forward propagation; calibration (with model discrepancy) and posterior prediction |
-| 5 | `reliability`, `sensitivity`, `surrogates`, `validation`, `design` | failure probability, sensitivity indices, emulators, validation evidence, experimental design |
-| 6 | `risk`, `systems`, `cost`, `filtering`, `data_assimilation`, `conformal` | risk measures, extremes, and decision analysis; exact system reliability on BDDs; life-cycle cost, cost-risk and schedule-risk analysis; sequential state estimation; conformal prediction |
-| 7 | `workflow`, `timeseries`, `methodlab` | `UQStudy`: every analysis on one model, one seed tree, one report; ARIMA models on the Kalman filter; estimator combinators, certification checks, and pre-specified simulation studies |
+| 0 | `core`, `numerics`, `numerics.linalg` | validation, protocols, random streams, quadrature, dense linear algebra |
+| 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, space-filling designs |
+| 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information` | estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
+| 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
+| 4 | `uq.propagation`, `inverse` | forward propagation; calibration (with model discrepancy) and posterior prediction |
+| 5 | `engineering.reliability`, `uq.sensitivity`, `uq.surrogates`, `uq.validation`, `measurement`, `measurement.design` | failure probability, sensitivity indices, emulators, validation evidence, physical measurement, experimental design |
+| 6 | `engineering.risk`, `engineering.systems`, `engineering.cost`, `inverse.filtering`, `inverse.assimilation`, `stats.conformal` | risk measures, extremes, and decision analysis; exact system reliability on BDDs; life-cycle cost, cost-risk and schedule-risk analysis; sequential state estimation; conformal prediction |
+| 7 | `workflow`, `stats.timeseries`, `methodlab`, `engineering.aerospace` | `UQStudy`: every analysis on one model, one seed tree, one report; ARIMA models on the Kalman filter; estimator combinators, certification checks, and pre-specified simulation studies; propulsion and mission models with uncertainty |
 | 9 | `visualization` | optional themed figures (Matplotlib) |
 
 ```text
    (9)  visualization
          |
-   (7)  workflow · timeseries · methodlab
+   (7)  workflow · stats.timeseries · methodlab · engineering.aerospace
          |
-   (6)  risk · systems · cost · filtering · data_assimilation · conformal
+   (6)  engineering.risk · engineering.systems · engineering.cost
+        inverse.filtering · inverse.assimilation · stats.conformal
          |
-   (5)  reliability · sensitivity · surrogates · validation · design
+   (5)  engineering.reliability · uq.sensitivity · uq.surrogates
+        uq.validation · measurement · measurement.design
          |
-   (4)  propagation · inverse
+   (4)  uq.propagation · inverse
          |
-   (3)  modeling (the central model) · monte_carlo · causal · generative
+   (3)  uq.modeling (the central model) · uq.monte_carlo · stats.causal
+        stats.generative
          |
-   (2)  inference · multivariate · uq · processes · information
+   (2)  stats.inference · stats.multivariate · uq · stats.processes
+        stats.information
          |
-   (1)  probability · statistics · distributions · optimization · sampling
+   (1)  stats.probability · stats.descriptive · stats.distributions
+        numerics.optimize · uq.sampling
          |
-   (0)  foundations · numerics · linalg
+   (0)  core · numerics · numerics.linalg
 ```
 
 The diagram lists every package once, on its layer; the arrows mean "may
@@ -47,20 +79,20 @@ visible and avoids a root import hub that could become a cycle.
 
 ## The central model
 
-`modeling.ProbabilisticModel` binds three things: a `JointInput` (named
+`uq.modeling.ProbabilisticModel` binds three things: a `JointInput` (named
 marginals plus a Gaussian copula), a `ForwardModel` mapping named inputs to
 named outputs, and the quantities of interest. Every workflow from layer 4
 upward accepts it:
 
 | Question | Call |
 |---|---|
-| What does the output look like? | `propagation.propagate(model, n, design=...)` |
-| Which inputs matter? | `sensitivity.sobol_analysis`, `sensitivity.morris_screening` |
-| How likely is failure? | `reliability.form_hlrf`, `sorm`, `subset_simulation`, `compare_reliability_methods` |
-| What is the loss at risk? | `risk.assess_risk` |
+| What does the output look like? | `uq.propagation.propagate(model, n, design=...)` |
+| Which inputs matter? | `uq.sensitivity.sobol_analysis`, `uq.sensitivity.morris_screening` |
+| How likely is failure? | `engineering.reliability.form_hlrf`, `sorm`, `subset_simulation`, `compare_reliability_methods` |
+| What is the loss at risk? | `engineering.risk.assess_risk` |
 | What do the data say about the inputs? | `inverse.CalibrationProblem(model, experiments, noise)` |
 | What will we observe next? | `inverse.predict(problem, posterior, ...)` |
-| Can a cheap emulator stand in? | `surrogates.fit_polynomial_chaos`, `fit_gaussian_process_to_model` |
+| Can a cheap emulator stand in? | `uq.surrogates.fit_polynomial_chaos`, `fit_gaussian_process_to_model` |
 | All of the above, reproducibly? | `workflow.UQStudy(model, seed=...)` |
 
 The Nataf transformation inside `JointInput` is the single bridge between
@@ -73,42 +105,42 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 
 | Layer | Owns | Must not own |
 |---|---|---|
-| `foundations` | Validation, structural protocols, SplitMix64 random streams | Domain distributions or estimators |
+| `core` | Validation, structural protocols, SplitMix64 random streams | Domain distributions or estimators |
 | `numerics` | Deterministic quadrature and numerical diagnostics | Probability models |
-| `linalg` | Dense Cholesky, triangular, LU, Jacobi eigen, log-determinants; the dense-backend boundary | Statistical meaning |
-| `optimization` | BFGS, Nelder-Mead, Levenberg-Marquardt, Brent, finite differences | Likelihoods or limit states |
-| `sampling` | MC, Latin hypercube, Halton, Sobol designs on the unit cube | Marginal transformations |
-| `probability` | Sets, counting, probability rules, random-variable algebra | Inference or plotting |
-| `statistics` | Descriptive, order, and rank statistics | Distribution implementations |
-| `distributions` | Distribution objects, special functions, sampling | Rendering |
-| `inference` | Estimation, tests, regression and GLMs, smoothing and additive models, multivariate analysis and clustering, survival, EM and mixtures, hierarchical models, MCMC/HMC/NUTS, ADVI, Laplace | Forward-model semantics |
-| `multivariate` | Vector-valued distributions | Inference workflows |
-| `uq` | QoI and forward-model contracts, numerical verification, uncertainty budgets (including the Monte Carlo budgets `monte_carlo_budget` and `adaptive_monte_carlo_budget`, ADR-0133) | The general estimators and variance reduction of `monte_carlo`, reliability, inference |
-| `processes` | Markov chains, Poisson processes, SDEs, random fields | Filtering or inference |
-| `information` | Entropy, divergences, mutual information and their estimators, optimal transport, Fisher information geometry | Hypothesis tests |
-| `monte_carlo` | Sample estimators, variance reduction, work accounting | Forward-model semantics |
-| `modeling` | Joint input laws, Nataf, `ProbabilisticModel`, evaluation counting | Analysis methods |
-| `causal` | Causal graphs, identification, discrete interventions, IPW/AIPW, E-values | Simulator-based analyses |
-| `generative` | Normalizing flows, energy-based models, score matching, Langevin sampling, normalizing-constant diagnostics | Shared networks, derivatives, and optimizers (`numerics`, `optimization`) |
-| `propagation` | Design-based propagation, output distributions | Distribution implementations |
+| `numerics.linalg` | Dense Cholesky, triangular, LU, Jacobi eigen, log-determinants; the dense-backend boundary | Statistical meaning |
+| `numerics.optimize` | BFGS, Nelder-Mead, Levenberg-Marquardt, Brent, finite differences | Likelihoods or limit states |
+| `uq.sampling` | MC, Latin hypercube, Halton, Sobol designs on the unit cube | Marginal transformations |
+| `stats.probability` | Sets, counting, probability rules, random-variable algebra | Inference or plotting |
+| `stats.descriptive` | Descriptive, order, and rank statistics | Distribution implementations |
+| `stats.distributions` | Distribution objects, special functions, sampling | Rendering |
+| `stats.inference` | Estimation, tests, regression and GLMs, smoothing and additive models, multivariate analysis and clustering, survival, EM and mixtures, hierarchical models, MCMC/HMC/NUTS, ADVI, Laplace | Forward-model semantics |
+| `stats.multivariate` | Vector-valued distributions | Inference workflows |
+| `uq` | QoI and forward-model contracts, numerical verification, uncertainty budgets (including the Monte Carlo budgets `monte_carlo_budget` and `adaptive_monte_carlo_budget`, ADR-0133) | The general estimators and variance reduction of `uq.monte_carlo`, reliability, inference |
+| `stats.processes` | Markov chains, Poisson processes, SDEs, random fields | Filtering or inference |
+| `stats.information` | Entropy, divergences, mutual information and their estimators, optimal transport, Fisher information geometry | Hypothesis tests |
+| `uq.monte_carlo` | Sample estimators, variance reduction, work accounting | Forward-model semantics |
+| `uq.modeling` | Joint input laws, Nataf, `ProbabilisticModel`, evaluation counting | Analysis methods |
+| `stats.causal` | Causal graphs, identification, discrete interventions, IPW/AIPW, E-values | Simulator-based analyses |
+| `stats.generative` | Normalizing flows, energy-based models, score matching, Langevin sampling, normalizing-constant diagnostics | Shared networks, derivatives, and optimizers (`numerics`, `numerics.optimize`) |
+| `uq.propagation` | Design-based propagation, output distributions | Distribution implementations |
 | `inverse` | Observation/noise models, calibration problems, Kennedy-O'Hagan discrepancy, posterior prediction | Validation claims |
-| `reliability` | Limit states, FORM/SORM, multiple design points, IS, subset and line sampling, AK-MCS, AK-SS, systems | Generic probability foundations |
-| `sensitivity` | Local derivatives, Sobol, Morris, ranking and screening | Input-distribution implementations |
-| `surrogates` | PCE and GP emulators and the surrogate forward-model adapter | Analyses on the emulator |
-| `validation` | Discrepancy and validation evidence, proper scoring rules, forecast calibration, distribution-shift tests | Parameter inference |
-| `design` | Optimal and Bayesian experimental design | Calibration itself |
-| `risk` | Risk measures, losses, fault/event trees, fragility, extremes, decisions | Reliability algorithms |
-| `systems` | Structure functions on BDDs, cut sets, importance, CCF, component time models, MTTF, phased missions | Sampling-based reliability; nothing in `risk` imports it |
-| `cost` | Discounting, life-cycle cost models, cost-risk S-curves, schedule-risk networks, joint cost-schedule confidence | Risk measures and decision analysis (`risk`) |
-| `conformal` | Distribution-free prediction intervals and coverage reports | Model fitting |
-| `filtering`, `data_assimilation` | State-space models, Kalman/EKF/UKF, particle filter, EnKF, 3D-Var | Plotting |
+| `engineering.reliability` | Limit states, FORM/SORM, multiple design points, IS, subset and line sampling, AK-MCS, AK-SS, systems | Generic probability foundations |
+| `uq.sensitivity` | Local derivatives, Sobol, Morris, ranking and screening | Input-distribution implementations |
+| `uq.surrogates` | PCE and GP emulators and the surrogate forward-model adapter | Analyses on the emulator |
+| `uq.validation` | Discrepancy and validation evidence, proper scoring rules, forecast calibration, distribution-shift tests | Parameter inference |
+| `measurement.design` | Optimal and Bayesian experimental design | Calibration itself |
+| `engineering.risk` | Risk measures, losses, fault/event trees, fragility, extremes, decisions | Reliability algorithms |
+| `engineering.systems` | Structure functions on BDDs, cut sets, importance, CCF, component time models, MTTF, phased missions | Sampling-based reliability; nothing in `engineering.risk` imports it |
+| `engineering.cost` | Discounting, life-cycle cost models, cost-risk S-curves, schedule-risk networks, joint cost-schedule confidence | Risk measures and decision analysis (`engineering.risk`) |
+| `stats.conformal` | Distribution-free prediction intervals and coverage reports | Model fitting |
+| `inverse.filtering`, `inverse.assimilation` | State-space models, Kalman/EKF/UKF, particle filter, EnKF, 3D-Var | Plotting |
 | `workflow` | Orchestration, stage records, reports | New numerical methods |
 | `methodlab` | The estimator contract and lineage, construction principles as combinators, certification checks with scoped verdicts, ADEMP simulation studies, candidate selection | Finished domain methods (they live in their domain package); claims of validity beyond the tested scope |
-| `timeseries` | ACF/PACF, ARIMA likelihood and forecasts, smoothing | Generic filtering |
+| `stats.timeseries` | ACF/PACF, ARIMA likelihood and forecasts, smoothing | Generic filtering |
 | `visualization` | Themed figures and annotations | Mathematical truth or validation rules |
 
 Structural interfaces such as `ContinuousProbabilityLaw` live in
-`foundations.protocols`. Analytic distributions and induced finite laws conform
+`core.protocols`. Analytic distributions and induced finite laws conform
 by structure; neither domain package imports the other. Density, log-density,
 survival, quantile, inverse-survival, and hazard are narrow capabilities that a
 type implements only when they are mathematically defined and numerically
@@ -123,24 +155,24 @@ each other, and a decision record should say why when they do.
 A scan of the import statements finds these same-layer imports between
 packages (importer to imported):
 
-- layer 0: `linalg` and `numerics` import the validation helpers of
-  `foundations`;
-- layer 1: `distributions` to `optimization`, `probability` to
-  `distributions`, `sampling` to `distributions`, `statistics` to
-  `distributions` and to `optimization`;
-- layer 2: `inference` to `information` and to `multivariate`;
-- layer 5: `reliability` to `surrogates` (the Gaussian-process limit state of
+- layer 0: `numerics.linalg` and `numerics` import the validation helpers of
+  `core`;
+- layer 1: `stats.distributions` to `numerics.optimize`, `stats.probability` to
+  `stats.distributions`, `uq.sampling` to `stats.distributions`, `stats.descriptive` to
+  `stats.distributions` and to `numerics.optimize`;
+- layer 2: `stats.inference` to `stats.information` and to `stats.multivariate`;
+- layer 5: `engineering.reliability` to `uq.surrogates` (the Gaussian-process limit state of
   `active_learning`, `ak_subset` and `population_posterior`, ADR-0041) and
-  `design` to `surrogates` (`design.bayesian_optimization`, ADR-0125 item 8);
-  `surrogates` must therefore never import `reliability` or `design`;
-- layer 6: `cost` to `risk` (listed among the imports of ADR-0143) and
-  `systems` to `risk` (`from_fault_tree`, ADR-0060; `risk` never imports
-  `systems`).
+  `measurement.design` to `uq.surrogates` (`measurement.design.bayesian_optimization`, ADR-0125 item 8);
+  `uq.surrogates` must therefore never import `engineering.reliability` or `measurement.design`;
+- layer 6: `engineering.cost` to `engineering.risk` (listed among the imports of ADR-0143) and
+  `engineering.systems` to `engineering.risk` (`from_fault_tree`, ADR-0060; `engineering.risk` never imports
+  `engineering.systems`).
 
-ADR-0127 records the `statistics` to `optimization` import. The others have no
+ADR-0127 records the `stats.descriptive` to `numerics.optimize` import. The others have no
 dedicated record. In particular ADR-0020 states the intent that
-`distributions` should not couple to `optimization`, while
-`distributions.maximum_entropy` imports it today.
+`stats.distributions` should not couple to `numerics.optimize`, while
+`stats.distributions.maximum_entropy` imports it today.
 Cross-cutting code moves down only when it is truly domain-independent.
 
 ## Module layout
@@ -149,19 +181,20 @@ Within a package, one module holds one coherent concept, and its name says
 which (ADR-0073). Modules whose name starts with an underscore are private;
 the public names are the ones a package re-exports.
 
-- `distributions` has one module per family: `bernoulli`, `beta`,
-  `binomial`, `categorical`, `cauchy`, `chi_square`, `discrete_uniform`,
-  `empirical`, `exponential`, `fisher_f`, `gamma`, `geometric`, `gev`,
-  `gpd`, `gumbel`, `hypergeometric`, `laplace`, `logistic`, `lognormal`,
-  `negative_binomial`, `normal`, `pareto`, `pert`, `poisson`, `rayleigh`,
-  `student_t`, `triangular`, `truncated_normal`, `uniform`, `weibull`. The
-  composite constructions live one per module as well, `Affine` in
-  `affine`, `Mixture` in `mixture`, and `Truncated` in `truncated`, with
-  their shared dispatch helpers in the private `_wrapped` (ADR-0090);
-  supports and parameter constraints in `support` and `constraints`; shared
-  numerical kernels in the private `_base`, `_continuous`, and `_special`;
-  the automatic-differentiation helpers of the log-densities in the private
-  `_autodiff` (ADR-0090).
+- `stats.distributions` has one module per family, grouped by support in
+  subpackages (ADR-0452): `discrete` (`bernoulli`, `binomial`, `categorical`,
+  `discrete_uniform`, `geometric`, `hypergeometric`, `negative_binomial`,
+  `poisson`), `location_scale` (`cauchy`, `laplace`, `logistic`, `normal`,
+  `student_t`), `positive` (`chi_square`, `exponential`, `fisher_f`, `gamma`,
+  `lognormal`, `pareto`, `rayleigh`, `weibull`), `bounded` (`beta`, `pert`,
+  `triangular`, `truncated_normal`, `uniform`) and `extreme` (`gev`, `gpd`,
+  `gumbel`). The composite constructions live one per module in `derived`:
+  `Affine` in `affine`, `Mixture` in `mixture`, `Truncated` in `truncated`,
+  `empirical` and `maximum_entropy`, with their shared dispatch helpers in the
+  private `derived._wrapped` (ADR-0090); supports and parameter constraints in
+  `support` and `constraints`; shared numerical kernels in the private
+  `_base`, `_continuous`, and `_special`; the automatic-differentiation
+  helpers of the log-densities in the private `_autodiff` (ADR-0090).
 - `workflow.study` is a subpackage that composes `UQStudy` from one mixin
   per stage domain:
 
@@ -181,16 +214,16 @@ the public names are the ones a package re-exports.
 
   Every mixin derives from `_StudyBase`, so each one type-checks on its own;
   no mixin imports `_core`.
-- `optimization` has one module per solver family (ADR-0096):
-  `finite_differences` (gradients, Jacobians, Hessians), `quasi_newton`
-  (BFGS with the strong-Wolfe line search), `nelder_mead`, `multistart`,
-  `nonlinear_least_squares` (Levenberg-Marquardt and the Gauss-Newton
-  covariance), `root_finding` (Brent), and `stochastic` (Adam); `bounds`
-  holds `BoxTransform`, `results` the four result records, and the private
-  `_common` the callable aliases and value validation they share.
-  `quasi_newton` and `nonlinear_least_squares` take their derivatives from
-  `finite_differences`, `multistart` runs `quasi_newton` or `nelder_mead`,
-  and no other family module imports another.
+- `numerics.optimize` has one module per solver family (ADR-0096), grouped
+  by problem class (ADR-0452): `unconstrained` (`bfgs` with the strong-Wolfe
+  line search, `nelder_mead`, `multistart`, `bounds` with `BoxTransform`,
+  `lbfgs`, `trust_region`), `least_squares` (Levenberg-Marquardt and the
+  Gauss-Newton covariance, matrix-free variants), `stochastic` (`adam`, `sgd`,
+  `variance_reduced`, `sample_average`), `constrained`, `convex` and
+  `manifold`; `finite_differences` (gradients, Jacobians, Hessians),
+  `root_finding` (Brent) and `results` (the result records) stay at the root,
+  with the private `_common` for the callable aliases and value validation
+  they share.
 - `visualization` names each module after the figures it draws:
   `foundation_plots` (PMFs, CDFs, characteristic functions, finite measures,
   Monte Carlo convergence), `fit_plots`, `reliability_plots`, and so on;
@@ -199,7 +232,7 @@ the public names are the ones a package re-exports.
 ## Dense backend boundary
 
 The `n^3` consumers reach their dense kernels through
-`linalg.DenseBackend` (ADR-0081). The protocol covers Cholesky with an
+`numerics.linalg.DenseBackend` (ADR-0081). The protocol covers Cholesky with an
 explicit jitter argument, triangular and SPD solves, log-determinants, SPD
 inverses, matrix products, and symmetric eigendecomposition; `factorize`
 returns a `CholeskyFactorization` that keeps the backend's native factor for
@@ -207,15 +240,15 @@ repeated solves. Every method takes and returns tuples.
 
 | Backend | Selection | Implementation |
 |---|---|---|
-| `PythonBackend` (`"python"`) | default | the `linalg.dense` routines; bit-identical results |
+| `PythonBackend` (`"python"`) | default | the `numerics.linalg.dense` routines; bit-identical results |
 | `NumPyBackend` (`"numpy"`) | `set_backend("numpy")` or `with use_backend("numpy"):` | LAPACK Cholesky and `eigh`, BLAS products; NumPy imported on selection only (optional extra `numerics`) |
 
-`multivariate.MultivariateNormal` and `surrogates.gaussian_process` use the
+`stats.multivariate.MultivariateNormal` and `uq.surrogates.gaussian_process` use the
 active backend; an object built under a backend keeps that backend's
 factorization. The Gaussian-process module keeps its specialized
 pure-Python kernels under the reference backend. Other packages call
-`linalg.dense` directly. Selection is process-wide state owned by
-`linalg`; no other package stores or switches it.
+`numerics.linalg.dense` directly. Selection is process-wide state owned by
+`numerics.linalg`; no other package stores or switches it.
 
 ## Enforcement
 

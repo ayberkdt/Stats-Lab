@@ -1,6 +1,6 @@
 # Probabilistic Programming
 
-`uncertis.inference.ppl` lets you write a Bayesian model as an ordinary
+`uncertis.stats.inference.ppl` lets you write a Bayesian model as an ordinary
 Python function. You then hand that function to the existing engines:
 
 - NUTS, HMC, and adaptive Metropolis;
@@ -18,8 +18,8 @@ from the literature.
 ## 1. A model is a function
 
 ```python
-from uncertis.distributions import Normal, TruncatedNormal
-from uncertis.inference import ppl
+from uncertis.stats.distributions import Normal, TruncatedNormal
+from uncertis.stats.inference import ppl
 
 y = (28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0)
 s = (15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0)
@@ -56,7 +56,7 @@ A distribution is any object with three members:
 - `log_pdf` (or `log_pmf`);
 - `sample(size, seed=)`.
 
-Every continuous law in `uncertis.distributions` works as is. The lab's
+Every continuous law in `uncertis.stats.distributions` works as is. The lab's
 half-Cauchy is a user class of about twenty lines.
 
 The library distributions take scalar parameters. To give each element its
@@ -140,9 +140,9 @@ machine is the number of model executions: one instead of `2 d + 1`.
 
 *Traceable programs.* Model code and distribution objects must use
 operators and `admath` rather than `math` or `float()`. The library laws
-qualify (ADR-0090): every family of `uncertis.distributions` with real
-parameters, `multivariate.Multinomial` and the mean of
-`multivariate.MultivariateNormal` accept dual numbers and tape variables,
+qualify (ADR-0090): every family of `uncertis.stats.distributions` with real
+parameters, `stats.multivariate.Multinomial` and the mean of
+`stats.multivariate.MultivariateNormal` accept dual numbers and tape variables,
 validate them on their primal values, and evaluate `log_pdf` / `log_pmf`
 with `admath`. So `Normal(mu, 1.0)` with a latent `mu`, a `Gamma(2, 1)`
 prior on a latent precision, and `Multinomial(n, p)` with a simplex-valued
@@ -310,11 +310,11 @@ recognized by its type; a user law can also set its `support` to a
 
 | Law | Value | `m` | Transform |
 |---|---|---|---|
-| `multivariate.Dirichlet(alpha)` | point of the `K`-simplex | `K - 1` | stick-breaking, [EQ-PPL-TRANSFORM-003] |
+| `stats.multivariate.Dirichlet(alpha)` | point of the `K`-simplex | `K - 1` | stick-breaking, [EQ-PPL-TRANSFORM-003] |
 | `ppl.OrderedVector(base, n)` | increasing vector | `n` | cumulative exponentials, [EQ-PPL-TRANSFORM-004] |
-| `multivariate.LKJCholesky(d, eta)` | Cholesky factor of a correlation matrix | `d(d-1)/2` | tanh of partial correlations, [EQ-PPL-TRANSFORM-005] |
-| `multivariate.LKJCorrelation(d, eta)` | correlation matrix | `d(d-1)/2` | the same, then `L L'` |
-| `multivariate.Wishart`, `InverseWishart` | covariance matrix | `d(d+1)/2` | Cholesky with log diagonal, [EQ-PPL-TRANSFORM-006] |
+| `stats.multivariate.LKJCholesky(d, eta)` | Cholesky factor of a correlation matrix | `d(d-1)/2` | tanh of partial correlations, [EQ-PPL-TRANSFORM-005] |
+| `stats.multivariate.LKJCorrelation(d, eta)` | correlation matrix | `d(d-1)/2` | the same, then `L L'` |
+| `stats.multivariate.Wishart`, `InverseWishart` | covariance matrix | `d(d+1)/2` | Cholesky with log diagonal, [EQ-PPL-TRANSFORM-006] |
 
 The stick-breaking simplex map is the one of Stan 2.36; from 2.37 Stan
 uses a softmax of a sum-to-zero vector instead. Values are tuples (vectors)
@@ -550,7 +550,7 @@ digits.
 ### Vector-valued discrete sites
 
 `m.sample("z", law, shape=3, marginalize=True)`, a list of laws, or
-`multivariate.Multinomial(n, p)` declares one discrete site with a tuple
+`stats.multivariate.Multinomial(n, p)` declares one discrete site with a tuple
 value. Its joint support is the Cartesian product of the element supports,
 or the count vectors of the multinomial, at most 4096 values
 ([EQ-PPL-ENUM-003]). `discrete_probabilities("z")` is keyed by the joint
@@ -751,7 +751,7 @@ suits the gradient-based engines [REF-GODSILL-2001].
   separate child streams.
 
 ```python
-from uncertis.distributions import Gamma
+from uncertis.stats.distributions import Gamma
 
 posterior.gradient_method   # 'reverse'
 ppl.trace(eight_schools).unconstrained_names[:3]   # ('mu', 'log(tau)', 'theta_z[0]')

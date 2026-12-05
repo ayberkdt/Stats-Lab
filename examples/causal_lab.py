@@ -75,7 +75,8 @@ import statistics
 import time
 from pathlib import Path
 
-from uncertis.causal import (
+from uncertis.core import RandomStream
+from uncertis.stats.causal import (
     bootstrap_effect,
     e_value,
     estimate_aipw,
@@ -84,7 +85,6 @@ from uncertis.causal import (
     risk_ratio_from_standardized_difference,
     standardized_mean_differences,
 )
-from uncertis.foundations import RandomStream
 from uncertis.visualization import save_figure
 from uncertis.visualization.causal_plots import (
     plot_covariate_balance,

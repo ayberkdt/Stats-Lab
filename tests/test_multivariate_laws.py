@@ -1,7 +1,7 @@
 """Dirichlet, multinomial, multivariate t, Wishart laws and conjugate updates.
 
 Oracles are independent of the code under test: univariate laws from
-``uncertis.distributions`` for one- and two-category reductions, exact
+``uncertis.stats.distributions`` for one- and two-category reductions, exact
 rational arithmetic (:mod:`fractions`) for mass functions and their moments,
 adaptive quadrature of the defining compound integrals, alternative algebraic
 routes for the conjugate updates, the chain rule for marginal likelihoods,
@@ -21,10 +21,11 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import Beta, Binomial, Gamma, StudentT
-from uncertis.foundations import RandomStream
-from uncertis.linalg import inverse_spd, log_det_spd
-from uncertis.multivariate import (
+from uncertis.core import RandomStream
+from uncertis.numerics import integrate
+from uncertis.numerics.linalg import inverse_spd, log_det_spd
+from uncertis.stats.distributions import Beta, Binomial, Gamma, StudentT
+from uncertis.stats.multivariate import (
     Dirichlet,
     DirichletMultinomial,
     DirichletPosterior,
@@ -39,7 +40,6 @@ from uncertis.multivariate import (
     multivariate_log_gamma,
     normal_inverse_wishart_posterior,
 )
-from uncertis.numerics import integrate
 
 SCALE_3 = ((2.0, 0.3, -0.4), (0.3, 1.0, 0.2), (-0.4, 0.2, 1.5))
 

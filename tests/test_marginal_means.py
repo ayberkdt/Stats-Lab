@@ -26,7 +26,7 @@ import math
 import statistics
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     factorial_design,
     marginal_means,
     studentized_range_quantile,

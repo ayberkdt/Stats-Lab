@@ -6,7 +6,7 @@
 ## Context
 
 A review of `uncertis.workflow` (`UQStudy`, chaining, mission),
-`uncertis.inference.ppl`, `uncertis.generative`, and `uncertis.visualization`
+`uncertis.stats.inference.ppl`, `uncertis.stats.generative`, and `uncertis.visualization`
 (all modules except `visualization/foundations.py`) looked for results that
 are wrong, misleading, or poorly explained. A defect counts only when a test
 with an independent oracle fails on the code before the change. The review
@@ -16,10 +16,10 @@ called the single-quantity Sobol path with `bootstrap=200`.
 ## Decision
 
 1. **`UQStudy.sensitivity` uses one shared design for every QoI.** The stage
-   calls `sensitivity.sobol_analysis_all` for all QoIs of the model on the
+   calls `uq.sensitivity.sobol_analysis_all` for all QoIs of the model on the
    stage stream. Each model call returns every QoI, so the first call costs
    `size (d + 2)` runs, as before, and a later call for another QoI with the
-   same `size`, `design`, `bootstrap`, and input-law hash reuses the stored
+   same `size`, `measurement.design`, `bootstrap`, and input-law hash reuses the stored
    design at no cost. The known cost given to the budget check is then zero.
    The record of a reusing stage carries the stream seed of the stage that
    ran the design. The returned type is still `ModelSobolResult`, and the
@@ -106,7 +106,7 @@ called the single-quantity Sobol path with `bootstrap=200`.
   shape parameters, for example about 8 % of the mass of `Beta(0.05, 0.05)`
   above `u = 36.7` and about 47 % of `Gamma(0.001, 0.001)` below
   `u = -745`. A fix needs log-densities written in the unconstrained
-  coordinate, which `distributions` does not provide. The limitation is
+  coordinate, which `stats.distributions` does not provide. The limitation is
   shared with every transform-based sampler that evaluates the density at
   `x = T(u)`, so it is recorded here and not changed.
 - Generative: the implicit score-matching term is `|grad E|^2 / 2 - Lap E`
@@ -125,7 +125,7 @@ called the single-quantity Sobol path with `bootstrap=200`.
 
 ### Reported to other owners
 
-- `sensitivity.sobol_analysis_all` (and `sobol_analysis`) raise
+- `uq.sensitivity.sobol_analysis_all` (and `sobol_analysis`) raise
   `ValueError: sample_size and evaluations are inconsistent` when an
   `EvaluationCache` serves some design points, because the evaluation count
   is the counter delta and cache hits are not counted. A repeat with the

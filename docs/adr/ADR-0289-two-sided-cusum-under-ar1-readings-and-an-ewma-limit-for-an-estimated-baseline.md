@@ -5,15 +5,15 @@
 
 ## Context
 
-`measurement.monitor_two_sided` gives the run length of the two-sided CUSUM for
-independent readings, and `measurement.monitor_delay_ar1` and
-`measurement.monitor_steady_ar1` give the upper one-sided CUSUM and the EWMA
+`measurement.quality_control.monitor_two_sided` gives the run length of the two-sided CUSUM for
+independent readings, and `measurement.quality_control.monitor_delay_ar1` and
+`measurement.quality_control.monitor_steady_ar1` give the upper one-sided CUSUM and the EWMA
 under AR(1) readings; the two-sided chart under AR(1) readings was left out
 because the pair of statistics together with the last reading lives on a
-three-dimensional state. `measurement.monitor_baseline_ar1` designs a CUSUM
+three-dimensional state. `measurement.quality_control.monitor_baseline_ar1` designs a CUSUM
 limit for an estimated baseline by a bootstrap, but an EWMA limit that depends
 on the baseline estimated from `m` in-control readings was not available: the
-asymptotic limit of `measurement.monitors.EwmaMonitor` ignores that `xbar` and
+asymptotic limit of `measurement.quality_control.monitors.EwmaMonitor` ignores that `xbar` and
 `s` are random.
 
 No source was read for this change. Every formula is derived here and checked
@@ -23,9 +23,9 @@ and were not read; both are checked in the tests.
 
 ## Decision
 
-1. **New module `measurement.monitor_two_sided_ar1` (layer 5)**, standard
-   library only, using the private helpers of `measurement.monitor_two_sided`,
-   `measurement.monitors` and `measurement.monitor_steady_ar1`; it changes no
+1. **New module `measurement.quality_control.monitor_two_sided_ar1` (layer 5)**, standard
+   library only, using the private helpers of `measurement.quality_control.monitor_two_sided`,
+   `measurement.quality_control.monitors` and `measurement.quality_control.monitor_steady_ar1`; it changes no
    existing module and its public names are exported from
    `uncertis.measurement`:
    - `cusum_markov_lattice_arl`, `cusum_markov_lattice_signal_probabilities`,
@@ -44,7 +44,7 @@ and were not read; both are checked in the tests.
      `cusum_two_sided_limit_ar1`: seeded run lengths on readings or on
      residuals with a possibly wrong filter coefficient, and the threshold for
      a target run length [EQ-MEAS-QC-083].
-2. **New module `measurement.monitor_ewma_baseline` (layer 5)**, standard
+2. **New module `measurement.quality_control.monitor_ewma_baseline` (layer 5)**, standard
    library only:
    - `ewma_baseline_conditional_arl`, `ewma_arl_estimated_baseline` and
      `EstimatedBaselineRunLength`, `ewma_estimated_baseline_study` and
@@ -101,7 +101,7 @@ and were not read; both are checked in the tests.
   makes the run length not even in the baseline error), an estimated
   autocorrelation together with an estimated baseline for the EWMA, CUSUM
   limits that account for an estimated baseline by a quadrature (the bootstrap
-  of `measurement.monitor_baseline_ar1` remains the only such rule), and
+  of `measurement.quality_control.monitor_baseline_ar1` remains the only such rule), and
   non-normal readings.
 
 ## Verification evidence

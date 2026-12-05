@@ -107,7 +107,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from uncertis.data_assimilation import (
+from uncertis.inverse.assimilation import (
     Localization,
     Relaxation,
     ensemble_kalman_filter,
@@ -116,7 +116,7 @@ from uncertis.data_assimilation import (
     four_dimensional_variational_cost,
     incremental_four_dimensional_variational,
 )
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     lorenz63,
     lorenz63_rhs,
     lorenz96,

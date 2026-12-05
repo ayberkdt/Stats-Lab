@@ -11,8 +11,8 @@ import threading
 import time
 from typing import Any
 
-from uncertis.foundations import RandomStream
-from uncertis.statistics import RunningMoments
+from uncertis.core import RandomStream
+from uncertis.stats.descriptive import RunningMoments
 
 BLOCK = 64
 

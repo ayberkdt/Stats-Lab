@@ -352,7 +352,7 @@ def stability_matrix(snapshot: Mapping[str, Any]) -> dict[str, Any]:
         evaluated.
 
     """
-    from uncertis.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
+    from uncertis.core.stability import MODULE_STABILITY, PACKAGE_STABILITY
 
     names = Counter(
         entry["stability"]

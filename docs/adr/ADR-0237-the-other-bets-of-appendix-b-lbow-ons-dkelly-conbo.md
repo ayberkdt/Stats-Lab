@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.betting_sequences` (ADR-0192) and `design.betting_wor` (ADR-0221)
+`measurement.design.sequential.betting` (ADR-0192) and `measurement.design.sequential.betting_without_replacement` (ADR-0221)
 implement the hedged capital confidence sequences of Waudby-Smith and
 Ramdas, the capital process without replacement, and the GRAPA and
 approximate GRAPA bets. ADR-0221 left the other bets of Appendix B open:
@@ -17,8 +17,8 @@ reproduce each of them with the same inputs.
 
 ## Decision
 
-1. **New module `design.betting_appendix_b` (layer 5)**, standard library
-   only, importing `design.betting_sequences` and `design.betting_wor` and
+1. **New module `measurement.design.sequential.betting_variants` (layer 5)**, standard library
+   only, importing `measurement.design.sequential.betting` and `measurement.design.sequential.betting_without_replacement` and
    editing neither:
    - `lbow_bet`, `lbow_hindsight_bet` and `lbow_log_lower_bound`: Lemma 3,
      equations (45) to (47) and the hindsight bet [EQ-MEAS-PLAN-060];

@@ -5,8 +5,8 @@
 
 ## Context
 
-`inference.fit_glm` (ADR-0030) fits Poisson regression by IRLS with
-model-based Wald errors only, and `inference.count_models` fits the Poisson
+`stats.inference.fit_glm` (ADR-0030) fits Poisson regression by IRLS with
+model-based Wald errors only, and `stats.inference.estimation.count_distributions` fits the Poisson
 and negative binomial laws to identically distributed counts without
 covariates. Applied count and categorical analyses also need:
 
@@ -20,21 +20,21 @@ covariates. Applied count and categorical analyses also need:
    standard errors.
 
 Constraints: standard library only, strict mypy, documented and cited
-definitions, layer 2 (`inference`) imports only `linalg`, `optimization`,
+definitions, layer 2 (`stats.inference`) imports only `numerics.linalg`, `numerics.optimize`,
 and lower layers, and new code goes into new modules.
 
 ## Decision
 
-1. **Shared machinery in `inference._ml_tools` (private).** A damped Newton
+1. **Shared machinery in `stats.inference.regression._ml_tools` (private).** A damped Newton
    maximizer: each step solves `(-H + lambda I) d = g` with `lambda = 0`
    when `-H` is positive definite and the smallest working multiple
    otherwise, then backtracks to the Armijo condition; the Hessian is
    analytic or the symmetrized central-difference Jacobian of the analytic
-   gradient (`optimization.central_jacobian`). Also the inverse observed
+   gradient (`numerics.optimize.central_jacobian`). Also the inverse observed
    information, Wald tables, and `MarginalEffects` with the delta-method
    covariance `G V G'`, `G` by central differences of the analytic effect
    map (EQ-REG-AME-001).
-2. **`inference.count_regression`.** `fit_poisson_regression` reuses
+2. **`stats.inference.regression.count`.** `fit_poisson_regression` reuses
    `fit_glm` and adds exposures (`log t` offsets, EQ-CNT-REG-001) and the
    HC0 sandwich `A^-1 B A^-1` (EQ-CNT-REG-002, REF-WHITE-1982).
    `fit_negative_binomial_regression` maximizes the NB2 likelihood jointly in
@@ -49,7 +49,7 @@ and lower layers, and new code goes into new modules.
    `fit_negative_binomial_counts` does. `poisson_overdispersion_test` is
    the auxiliary least-squares test of Cameron and Trivedi (1990)
    (EQ-CNT-REG-004), NB2 or NB1 form.
-3. **`inference.zero_count_models`.** `fit_zero_inflated` maximizes the
+3. **`stats.inference.regression.zero_count`.** `fit_zero_inflated` maximizes the
    zero-inflated Poisson or NB2 likelihood directly (EQ-CNT-ZI-001,
    REF-LAMBERT-1992) with analytic gradients and a central-difference
    Hessian; the start is the plain count regression, a logit intercept at
@@ -66,7 +66,7 @@ and lower layers, and new code goes into new modules.
    zero inflation (REF-WILSON-2015). The function does not refuse such a
    comparison, because the library cannot tell which comparison a pair of
    likelihood vectors represents.
-4. **`inference.categorical_regression`.** `fit_ordinal_logistic` fits
+4. **`stats.inference.regression.categorical`.** `fit_ordinal_logistic` fits
    `logit P(Y <= k) = theta_k - x' beta` (MASS `polr` sign convention,
    EQ-CAT-ORD-001, REF-MCCULLAGH-1980) by Newton-Raphson with the analytic
    Hessian, keeping the thresholds ordered by step halving; a constant
@@ -85,7 +85,7 @@ and lower layers, and new code goes into new modules.
 
 ## Consequences
 
-- Seventeen public names in `inference`: `fit_poisson_regression`,
+- Seventeen public names in `stats.inference`: `fit_poisson_regression`,
   `fit_negative_binomial_regression`, `poisson_overdispersion_test`,
   `fit_zero_inflated`, `fit_hurdle`, `vuong_test`, `fit_ordinal_logistic`,
   `brant_test`, `fit_multinomial_logit`, and the records

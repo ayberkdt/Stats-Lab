@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.monitors` has the CUSUM and its Brook-Evans run length, including
+`measurement.quality_control.monitors` has the CUSUM and its Brook-Evans run length, including
 a joint chain of the pair of one-sided statistics for the symmetric chart.
-`measurement.monitor_delay_ar1` and `measurement.monitor_steady_ar1` treat the
+`measurement.quality_control.monitor_delay_ar1` and `measurement.quality_control.monitor_steady_ar1` treat the
 upper CUSUM under AR(1) readings and a limit designed with an estimated
 autocorrelation. Four things were missing: a two-sided chart whose sides have
 their own allowance and threshold, or only one side, with the distribution of
@@ -18,14 +18,14 @@ Phase II limit that allows for the fact that all three were estimated.
 
 No source was read for this change. The chart statistics are those of
 [REF-PAGE-1954] and the cell chain is that of [REF-BROOK-EVANS-1972] as used in
-`measurement.monitors`. The combination rule of the one-sided run lengths is
+`measurement.quality_control.monitors`. The combination rule of the one-sided run lengths is
 classical and was not read. Everything else is derived here and checked by
 independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.monitor_two_sided` (layer 5)**, standard
-   library only, using `uncertis.linalg` and `measurement.monitors`. It changes
+1. **A new module `measurement.quality_control.monitor_two_sided` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg` and `measurement.quality_control.monitors`. It changes
    no existing module. Public names, exported from `uncertis.measurement`:
    - `cusum_two_sided_arl` and `cusum_signal_probabilities`: the joint
      Brook-Evans chain of `(C+, C-)` with separate allowances and thresholds,
@@ -36,9 +36,9 @@ independent routes in the tests.
      [EQ-MEAS-QC-071];
    - `cusum_lattice_arl` and `cusum_lattice_signal_probabilities`: the exact
      chain for integer readings in rational arithmetic [EQ-MEAS-QC-072].
-2. **A new module `measurement.monitor_baseline_ar1` (layer 5)**, standard
-   library only, using `uncertis.linalg`, `foundations.random_streams` and
-   `measurement.monitors`:
+2. **A new module `measurement.quality_control.monitor_baseline_ar1` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg`, `core.random_streams` and
+   `measurement.quality_control.monitors`:
    - `ar1_log_likelihood`, `ar1_score`, `ar1_simulate`: the exact Gaussian
      likelihood of a stationary AR(1) record, its analytic score and a
      sampler [EQ-MEAS-QC-073];

@@ -27,8 +27,8 @@ import unittest
 from itertools import pairwise
 from pathlib import Path
 
-from uncertis.foundations import ScaleType
-from uncertis.foundations.timescales import TimeScale
+from uncertis.core import ScaleType
+from uncertis.core.timescales import TimeScale
 from uncertis.measurement import (
     ChannelSpec,
     CovarianceSidecar,

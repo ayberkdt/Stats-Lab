@@ -17,8 +17,8 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import StudentT
 from uncertis.numerics import integrate
+from uncertis.stats.distributions import StudentT
 from uncertis.uq import (
     NormalInverseGamma,
     bayesian_standard_uncertainty,

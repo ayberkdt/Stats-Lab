@@ -19,11 +19,6 @@ import math
 import random
 from typing import Any
 
-from uncertis.design import (
-    exhaustive_linear_design,
-    greedy_linear_design,
-    linear_design_criteria,
-)
 from uncertis.inverse import (
     LinearInverseProblem,
     correlated_gaussian_benchmark,
@@ -35,7 +30,12 @@ from uncertis.inverse import (
     second_derivative_problem,
     total_variation_regularized_least_squares,
 )
-from uncertis.linalg import FirstDifferenceOperator, ScaledIdentityCovariance
+from uncertis.measurement.design import (
+    exhaustive_linear_design,
+    greedy_linear_design,
+    linear_design_criteria,
+)
+from uncertis.numerics.linalg import FirstDifferenceOperator, ScaledIdentityCovariance
 from uncertis.visualization import theme
 
 from . import GuideFigure

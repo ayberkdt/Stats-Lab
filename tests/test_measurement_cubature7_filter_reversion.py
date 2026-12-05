@@ -34,7 +34,6 @@ import unittest
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
-from uncertis.linalg import inverse_spd, log_det_spd, solve_spd
 from uncertis.measurement import (
     MeanRevertingBiasModel,
     bias_reversion_study,
@@ -52,7 +51,8 @@ from uncertis.measurement import (
     rts_smoother,
     simulate_bias_readings,
 )
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.linalg import inverse_spd, log_det_spd, solve_spd
+from uncertis.numerics.optimize import minimize_nelder_mead
 
 Vec = tuple[float, ...]
 

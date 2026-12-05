@@ -35,7 +35,7 @@ if str(ROOT) not in sys.path:
 from linalg_helpers import no_dense_guard  # noqa: E402
 
 from benchmarks import case_b2_elastic_bar as bench  # noqa: E402
-from uncertis.foundations import RandomStream  # noqa: E402
+from uncertis.core import RandomStream  # noqa: E402
 
 STORED = ROOT / "benchmarks" / "results" / "case_b2_elastic_bar.json"
 

@@ -60,13 +60,13 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from uncertis.foundations import (
+from uncertis.core import (
     RECORD_SCHEMA_VERSION,
     canonical_json,
     sha256_digest,
 )
 from uncertis.inverse import NonlinearBayesProblem
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DenseOperator,
     Matrix,
@@ -74,8 +74,7 @@ from uncertis.linalg import (
     as_vector,
 )
 from uncertis.uq import SourceGraph, SourceGraphRecord, SourceLikelihood
-
-from .inverse_study import InverseStudy
+from uncertis.workflow.inverse_study import InverseStudy
 
 __all__ = [
     "SourceForwardModel",

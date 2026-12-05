@@ -18,7 +18,7 @@ out of scope here.
 
 ## Decision
 
-1. **Module.** `uncertis.inverse.adaptive_adjoint` (experimental, exported from
+1. **Module.** `uncertis.inverse.adjoint.adaptive` (experimental, exported from
    `uncertis.inverse`; the repository's existing RK4 routes, the reverse tape
    and the provider protocol are used read-only). Names: `ButcherTableau`,
    `BOGACKI_SHAMPINE_32`, `DORMAND_PRINCE_54`, `order_condition_residuals`,

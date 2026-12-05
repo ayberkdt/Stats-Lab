@@ -16,8 +16,8 @@ whose first-order uncertainty is 30 % low) must be reproduced, not avoided.
 
 ## Decision
 
-1. **New module `uq.gum` (layer 2)**, using `numerics` for forward-mode
-   derivatives and `linalg` for QR solves:
+1. **New module `uq.gum.propagation` (layer 2)**, using `numerics` for forward-mode
+   derivatives and `numerics.linalg` for QR solves:
    - `type_a_evaluation` (with the state-of-knowledge t value only for
      `n > 3`) and `type_b_standard_uncertainty` [EQ-MEAS-GUM-001];
    - `welch_satterthwaite` with fractional degrees of freedom
@@ -35,7 +35,7 @@ whose first-order uncertainty is 30 % low) must be reproduced, not avoided.
    - `joint_box_coverage`, `joint_box_halfwidth`, `chi_square_radius` and
      `gaussian_quadratic_moments` [EQ-MEAS-GUM-006].
 2. **Named `propagate_gum`**, not `propagate`, because
-   `uncertis.propagation.propagate` already exists with another contract.
+   `uncertis.uq.propagation.propagate` already exists with another contract.
 
 ## Consequences
 
@@ -83,7 +83,7 @@ closed-form budgets only.
 
 ### Decision
 
-- `uncertis.uq.gum_monte_carlo` holds the Monte Carlo side: input laws
+- `uncertis.uq.gum.monte_carlo` holds the Monte Carlo side: input laws
   (arcsine, curvilinear trapezoid, a t law rescaled to a stated standard
   deviation), vector propagation with exact accounting of rejected and failed
   draws, highest-density regions, joint coverage factors, the Gaussian
@@ -91,7 +91,7 @@ closed-form budgets only.
   the comparison of intervals of JCGM 101 clause 8 and the signed-rank
   interval ([EQ-MEAS-GUM-007] to [EQ-MEAS-GUM-012], [EQ-MEAS-GUM-015],
   [EQ-MEAS-GUM-019]).
-- `uncertis.uq.gum` gains the correlated Welch-Satterthwaite formula, the
+- `uncertis.uq.gum.propagation` gains the correlated Welch-Satterthwaite formula, the
   vector Type A evaluation with its multivariate t law, matrix definiteness,
   the linearization table, the repeated-input flag and polar complex
   arithmetic ([EQ-MEAS-GUM-013], [EQ-MEAS-GUM-014], [EQ-MEAS-GUM-016] to
@@ -202,7 +202,7 @@ difference for a small series at a glance.
 
 ### Decision
 
-- New module `uq.gum_bayes` (layer 2), standard library only.
+- New module `uq.bayesian.type_a` (layer 2), standard library only.
 - `reference_prior` and `bayesian_type_a` give the posterior of the mean under
   the reference prior `p(mu, sigma) ~ 1 / sigma`: `t` with `n - 1` degrees of
   freedom, location `xbar` and scale `s / sqrt(n)`. The result names its

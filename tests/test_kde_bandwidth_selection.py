@@ -15,10 +15,9 @@ import math
 import unittest
 import warnings
 
-from uncertis.distributions import Mixture, Normal
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.numerics import composite_simpson
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     LIEBLEIN_ZELEN_BALL_BEARINGS,
     NEWCOMB_PASSAGE_TIMES,
     gaussian_kde,
@@ -32,13 +31,14 @@ from uncertis.statistics import (
     oversmoothed_bandwidth,
     select_kde_bandwidth,
 )
-from uncertis.statistics.bandwidth_selection import (
+from uncertis.stats.descriptive.bandwidth_selection import (
     _bcv_terms,
     _loo_terms,
     _pair_squares,
     _row_squares,
     _ucv_terms,
 )
+from uncertis.stats.distributions import Mixture, Normal
 
 BIMODAL = (
     -2.734, -1.773, -1.403, -2.308, -2.797, -2.039, -1.713, -1.341, -2.73,

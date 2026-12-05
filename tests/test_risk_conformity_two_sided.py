@@ -21,7 +21,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     InspectionOutcomes,
     PairModel,
     TwoSidedSpec,

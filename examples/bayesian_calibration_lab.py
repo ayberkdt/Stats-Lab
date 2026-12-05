@@ -64,10 +64,10 @@ import math
 import random
 from pathlib import Path
 
-from uncertis.inference import posterior_predictive, posterior_predictive_check
 from uncertis.inverse import calibrate_linear_gaussian
-from uncertis.multivariate import MultivariateNormal
-from uncertis.validation import AdditiveGaussianDiscrepancy
+from uncertis.stats.inference import posterior_predictive, posterior_predictive_check
+from uncertis.stats.multivariate import MultivariateNormal
+from uncertis.uq.validation import AdditiveGaussianDiscrepancy
 from uncertis.visualization import save_figure
 from uncertis.visualization.uq import plot_calibration_prediction
 

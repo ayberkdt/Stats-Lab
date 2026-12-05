@@ -33,9 +33,7 @@ import unittest
 import warnings
 from collections.abc import Callable, Sequence
 
-from uncertis.foundations import derive_seed
-from uncertis.inference import chi_square_sf, f_sf
-from uncertis.linalg import cholesky, inverse_spd, log_det_spd
+from uncertis.core import derive_seed
 from uncertis.measurement import (
     CommonMeanFit,
     LikelihoodRatioTest,
@@ -48,8 +46,10 @@ from uncertis.measurement import (
     stacked_lr_test,
     stacked_lr_test_from_data,
 )
-from uncertis.measurement.imputation_stacked_lr import _wishart_precision
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.measurement.inference.imputation_stacked_lr import _wishart_precision
+from uncertis.numerics.linalg import cholesky, inverse_spd, log_det_spd
+from uncertis.numerics.optimize import minimize_nelder_mead
+from uncertis.stats.inference import chi_square_sf, f_sf
 
 Rows = Sequence[Sequence[float]]
 ALPHA = 0.05

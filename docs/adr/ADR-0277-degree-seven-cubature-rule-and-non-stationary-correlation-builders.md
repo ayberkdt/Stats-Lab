@@ -21,7 +21,7 @@ and were not read; both are checked in the tests by independent routes.
 
 ## Decision
 
-1. **A new module `measurement.cubature_seventh_degree` (layer 5)**, standard
+1. **A new module `measurement.estimation.cubature_seventh_degree` (layer 5)**, standard
    library only:
    - `seventh_degree_rule`, `SeventhDegreeRule`: a rule without a centre on
      two axis orbits, the pair orbit `+-s e_i +- s e_j` and the triple orbit
@@ -31,9 +31,9 @@ and were not read; both are checked in the tests by independent routes.
    - `cubature7_expectation`, `cubature7_transform`, `Cubature7Moments`: the
      mean, covariance and cross-covariance of a nonlinear image of a Gaussian
      [EQ-MEAS-FUS-091].
-2. **A new module `measurement.nonstationary_correlation` (layer 5)**, standard
+2. **A new module `measurement.inference.nonstationary_correlation` (layer 5)**, standard
    library only, importing the scaling and the positive-definiteness check of
-   `measurement.correlation_builders` without changing it:
+   `measurement.inference.correlation_builders` without changing it:
    - `gibbs_correlation`, `gibbs_covariance`, `squared_exponential_correlation`:
      the squared-exponential correlation with a length scale that is a
      function of the position (one number or one per coordinate) and the
@@ -109,7 +109,7 @@ oracles recomputed in the tests; 32 tests, about 12 s plus the package import):
   mean is 1.04304 against 1.04372 (tensor) and 1.04471 from 150000 seeded draws
   (standard error 0.00372, -0.45 standard errors).
 - Gibbs correlation: a constant length equals the stationary builder and
-  `processes.CovarianceKernel` (nine layouts, 1.1e-16) and the anisotropic
+  `stats.processes.CovarianceKernel` (nine layouts, 1.1e-16) and the anisotropic
   closed form; lengths 1 and 3 at distance 2 give `sqrt(0.6) exp(-0.4)`; a
   trapezoidal integral of the product of two normal densities equals the closed
   form (2.2e-16); in two dimensions it is the Hadamard product of two

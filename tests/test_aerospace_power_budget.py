@@ -23,10 +23,10 @@ import os
 import pickle
 import unittest
 
-from uncertis.aerospace import power_budget as pb
-from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.sensitivity import sobol_analysis
+from uncertis.engineering.aerospace import power_budget as pb
+from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq.sensitivity import sobol_analysis
 
 DESIGN = pb.demonstration_design()
 # Depth-of-discharge mode active: tighter limit than the demonstration design.

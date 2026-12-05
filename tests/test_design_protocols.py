@@ -34,7 +34,7 @@ import math
 import unittest
 from collections import Counter
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ExperimentProtocol,
     ProtocolFactor,
     RandomizationRecord,

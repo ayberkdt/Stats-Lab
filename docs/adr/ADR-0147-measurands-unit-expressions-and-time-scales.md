@@ -16,7 +16,7 @@ uncertainty kept as a named component.
 
 ## Decision
 
-1. **`foundations.parse_unit` (layer 0)** reads SI prefixes on prefixable
+1. **`core.parse_unit` (layer 0)** reads SI prefixes on prefixable
    units, products with `*`, integer powers with `^` and at most one `/`; a
    product after `/` must be parenthesized [EQ-MEAS-UNIT-003]. It refuses
    ambiguous strings (`J/kg*K`), logarithmic units, affine units in a
@@ -26,11 +26,11 @@ uncertainty kept as a named component.
    prefix page; the remaining restrictions are this library's own.
 2. **Levels are functions, not units.** `power_level_db` and
    `amplitude_level_db` take a ratio [EQ-MEAS-UNIT-004].
-3. **`foundations.timescales`**: `TimeStamp(seconds, scale, epoch)` with a
+3. **`core.timescales`**: `TimeStamp(seconds, scale, epoch)` with a
    required epoch; `elapsed_seconds` only within one scale and epoch;
    `convert_timestamp` supports only the identity and otherwise raises,
    because UTC differs from TAI by leap seconds [EQ-MEAS-TIME-001].
-4. **`measurement.measurand` (layer 5)**: `Measurand` refuses an empty
+4. **`measurement.data.measurand` (layer 5)**: `Measurand` refuses an empty
    definition with a diagnostic, requires a `MeasurementProcedure` with a
    version when `method_defined` is true, and marks nominal properties as
    examined rather than measured. `variance_shares` returns the share of

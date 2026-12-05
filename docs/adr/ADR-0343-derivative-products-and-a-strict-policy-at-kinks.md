@@ -6,7 +6,7 @@
 ## Context
 
 Forward mode (`numerics.Dual`, `jacobian`, `hessian`, `gradient`) and reverse
-mode (`numerics.reverse_autodiff`: `vector_jacobian_product`,
+mode (`numerics.autodiff.reverse`: `vector_jacobian_product`,
 `hessian_vector_product`, `reverse_gradient`) are in place. Two things were
 missing for workflows that differentiate large models:
 
@@ -27,9 +27,9 @@ re-read in this change.
 
 ## Decision
 
-1. **New module `numerics.derivative_products`** (standard library only,
+1. **New module `numerics.autodiff.products`** (standard library only,
    experimental although the package is labelled stable: the stability table
-   in `foundations.stability` holds one label per top-level package and no
+   in `core.stability` holds one label per top-level package and no
    per-module entries, so the label is stated in the module docstring as in
    the other experimental modules). Public names exported from
    `uncertis.numerics`: `jacobian_vector_product`, `value_and_vjp`,
@@ -46,7 +46,7 @@ re-read in this change.
 4. **`DerivativeProduct`** is a frozen dataclass with `kind`, `method`,
    `value`, `product`, `function_evaluations` and `backward_sweeps`.
 5. **`strict_kinks()`** is a context manager over a `contextvars.ContextVar`
-   (private module `numerics._kink_policy`). Under it `abs` at exactly 0 and
+   (private module `numerics.autodiff._kink_policy`). Under it `abs` at exactly 0 and
    `hypot` at all-zero coordinates raise `NonDifferentiableError` in
    `Dual` and `ReverseVariable` (also inside the forward-over-reverse
    Hessian-vector product). The variable is reset with its token in a
@@ -63,9 +63,9 @@ re-read in this change.
    `ValueError` and leaves it on.
 6. **The error class moves, its identity does not.** `Dual` (in `autodiff`)
    must raise the class that `reverse_autodiff` defined, and `reverse_autodiff`
-   imports `autodiff`, so the class was moved to `numerics._kink_policy` and
+   imports `autodiff`, so the class was moved to `numerics.autodiff._kink_policy` and
    `reverse_autodiff` imports it under the same name. `__module__` is set to
-   `uncertis.numerics.reverse_autodiff`, so its public path, `isinstance`
+   `uncertis.numerics.autodiff.reverse`, so its public path, `isinstance`
    checks and pickles are unchanged. Its docstring now also names the strict
    kink case, which changes the first line in the generated API reference.
 7. **Kink primitives found.** A search of `autodiff.py` and

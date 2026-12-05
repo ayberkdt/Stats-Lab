@@ -159,7 +159,7 @@ gives 0.0084. No radius is calibrated.
 **Adaptive effort in verifying a failure probability.** Design: A, designs with
 known failure probabilities 0.5, 0.1667, 0.02 and 0.0167; target half-width
 0.03 and 0.02 at 95 percent; the confidence sequence is
-`design.sequential_bounded_mean` (20 replicates per cell, batch 200); the
+`measurement.design.sequential_bounded_mean` (20 replicates per cell, batch 200); the
 fixed plan is Hoeffding (2,050 and 4,612 draws).
 
 | p | h | fixed n | sequence mean n | ratio | coverage (20 runs) |

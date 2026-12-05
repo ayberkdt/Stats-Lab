@@ -15,7 +15,8 @@ import random
 import unittest
 from typing import Any
 
-from uncertis.inverse.gauss_newton import (
+from uncertis.inverse.linear.ill_posed import second_derivative_problem
+from uncertis.inverse.nonlinear.gauss_newton import (
     CallbackForward,
     DifferentiableForward,
     ModelCounts,
@@ -23,8 +24,7 @@ from uncertis.inverse.gauss_newton import (
     gauss_newton_krylov,
     iteratively_regularized_gauss_newton,
 )
-from uncertis.inverse.test_problems import second_derivative_problem
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     Convolution1DOperator,
     DenseOperator,
     DiagonalCovariance,

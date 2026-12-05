@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.attitude_interpolation` propagates the small-angle errors of two
+`measurement.frames.attitude_interpolation` propagates the small-angle errors of two
 neighbouring samples to the spherical linear interpolation to first order
-(ADR-0286), and `measurement.attitude_squad` does the same for squad with a
+(ADR-0286), and `measurement.frames.attitude_squad` does the same for squad with a
 window of four samples (ADR-0307). The error of the interpolated attitude is a
 nonlinear function of the sample errors, so for errors that are not small the
 first-order covariance is biased and the mean of the error is not zero. Work
@@ -16,7 +16,7 @@ interpolated attitude as not started.
 
 ## Decision
 
-1. **New module `measurement.attitude_second_order` (layer 5)**, standard
+1. **New module `measurement.frames.attitude_second_order` (layer 5)**, standard
    library only, which does not edit the two existing modules and reuses their
    Gaussian moment routine, the left Jacobian inverse, `rotation_vector_of` and
    `squad_attitude` (it rebuilds the interpolation from `rotation_vector_of`

@@ -6,7 +6,7 @@ import math
 import os
 import unittest
 
-from uncertis.reliability.time_variant import (
+from uncertis.engineering.reliability.time_variant import (
     HarmonicProcess,
     Matern32Process,
     first_passage_comparison,

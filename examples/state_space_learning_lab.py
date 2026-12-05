@@ -96,7 +96,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     LinearGaussianStateSpace,
     auxiliary_particle_filter,
     bootstrap_particle_filter,

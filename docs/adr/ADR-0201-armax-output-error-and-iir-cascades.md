@@ -15,8 +15,8 @@ uncertain coefficient were left open.
 
 ## Decision
 
-1. **New module `measurement.armax` (layer 5)**, standard library only. It
-   imports `measurement.arx` for the starting value and does not change it.
+1. **New module `measurement.dynamics.armax` (layer 5)**, standard library only. It
+   imports `measurement.dynamics.arx` for the starting value and does not change it.
 2. **ARMAX(na, nb, nc)** by extended least squares: the innovations in the
    regressor are replaced by the prediction errors of the current estimate and
    the linear problem is solved by Householder QR until the largest parameter
@@ -40,7 +40,7 @@ uncertain coefficient were left open.
    magnitude and phase with respect to every coefficient follow by the product
    rule, and a coefficient covariance gives the first-order covariance of
    magnitude and phase at given frequencies [EQ-MEAS-SIG-054]. Time-domain
-   filtering reuses the recursion of `measurement.dynamic_calibration`.
+   filtering reuses the recursion of `measurement.dynamics.dynamic_calibration`.
    `sections_from_zpk` builds the sections from zeros, poles and a gain
    [EQ-MEAS-SIG-055]. A cascade is never stabilized.
 5. **Derived here:** all formulas of this ADR are derived in the code and the

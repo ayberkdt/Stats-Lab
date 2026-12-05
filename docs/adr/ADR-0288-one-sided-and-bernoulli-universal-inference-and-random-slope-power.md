@@ -5,11 +5,11 @@
 
 ## Context
 
-`design.universal_inference_t` gives a running likelihood-ratio e-process for
+`measurement.design.universal_inference.normal_mean` gives a running likelihood-ratio e-process for
 the simple null `mu = mu_0` of a normal mean with unknown variance. Two
 extensions were listed as not started: a one-sided null (`mu <= mu_0`), for
 which the two-sided process is not valid because it rejects when the mean lies
-below the boundary, and a non-normal model. `design.mixed_power_unbalanced`
+below the boundary, and a non-normal model. `measurement.design.power.mixed_unbalanced`
 simulates the arm contrast of an unbalanced two-arm design with a random
 intercept and one residual variance; random slopes and unequal arm variances
 were also listed as not started.
@@ -21,9 +21,9 @@ and generalised least squares are classical and were not read.
 
 ## Decision
 
-1. **New module `design.universal_inference_one_sided` (layer 5)**, standard
-   library only, using `design.universal_inference_t` and changing no existing
-   module; the public names are exported from `uncertis.design`:
+1. **New module `measurement.design.universal_inference.one_sided` (layer 5)**, standard
+   library only, using `measurement.design.universal_inference.normal_mean` and changing no existing
+   module; the public names are exported from `uncertis.measurement.design`:
    - `one_sided_t_log_e_process`, `one_sided_t_e_process` and
      `UniversalProcess`: the e-process of a normal mean with the likelihood
      maximised over the whole one-sided null in the denominator
@@ -37,8 +37,8 @@ and generalised least squares are classical and were not read.
      `OneSidedStudy`: the exact time-uniform crossing probability by a
      recursion over the number of successes, and seeded rejection rates with
      their standard errors against a shifted law [EQ-MEAS-PLAN-092].
-2. **New module `design.mixed_power_random_slope` (layer 5)**, standard
-   library only, using `design.mixed_power_unbalanced`:
+2. **New module `measurement.design.power.mixed_random_slope` (layer 5)**, standard
+   library only, using `measurement.design.power.mixed_unbalanced`:
    - `ArmVariance`, `random_slope_information` and
      `random_slope_contrast_variance`: the generalised least squares
      information with a random intercept, a random slope on the visit index
@@ -47,7 +47,7 @@ and generalised least squares are classical and were not read.
      [EQ-MEAS-PLAN-093];
    - `random_slope_known_variance_power` and `simulate_random_slope_power`:
      the exact power of the Wald test and its seeded simulation with the
-     missing-at-random dropout of `design.MarDropout` [EQ-MEAS-PLAN-094].
+     missing-at-random dropout of `measurement.design.MarDropout` [EQ-MEAS-PLAN-094].
 3. **The one-sided process is never above the two-sided one** and equals it
    while the running estimate is on the alternative side of the null value.
    Its value is validity over the composite null, not power: the optional

@@ -12,8 +12,9 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from uncertis.distributions import Normal, RealSupport
-from uncertis.inference import (
+from uncertis.numerics import AutodiffUnsupportedError, admath
+from uncertis.stats.distributions import Normal, RealSupport
+from uncertis.stats.inference import (
     ConvergenceWarning,
     MarkovChain,
     MCMCResult,
@@ -33,7 +34,6 @@ from uncertis.inference import (
     summarize_draws,
     tail_effective_sample_size,
 )
-from uncertis.numerics import AutodiffUnsupportedError, admath
 
 SCALES = tuple(0.5 + 0.25 * i for i in range(10))
 

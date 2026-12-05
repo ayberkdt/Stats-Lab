@@ -17,9 +17,9 @@ documentation remains" was partial because the 1026 records of
 the package that implements them, and their `- Code:` lines were never
 checked: 29 records named classes only without their package (for example
 `FiniteRandomVariable.cdf`), 4 more named some classes that way, one named a
-function that `uncertis.probability` does not export, and one pointed at the
-standard-library `statistics` module through a path that reads as
-`uncertis.statistics`.
+function that `uncertis.stats.probability` does not export, and one pointed at the
+standard-library `stats.descriptive` module through a path that reads as
+`uncertis.stats.descriptive`.
 
 ## Decision
 
@@ -70,18 +70,18 @@ standard-library `statistics` module through a path that reads as
    class names are qualified once per record. Other backticked text is
    descriptive. A target with a segment starting with `_` is private: it
    must import, it is allowed, and the index lists it (55 such targets,
-   mostly numerical kernels in `distributions._special` and
-   `distributions._continuous` and the HMC internals).
+   mostly numerical kernels in `stats.distributions._special` and
+   `stats.distributions._continuous` and the HMC internals).
 6. **Registry corrections, in place.** The `- Code:` lines of EQ-PROB-004 to
    EQ-PROB-009, EQ-RV-001 to EQ-RV-013, EQ-GF-001 to EQ-GF-003, and
-   EQ-MEAS-003 to EQ-MEAS-009 qualify their classes with `probability.`;
+   EQ-MEAS-003 to EQ-MEAS-009 qualify their classes with `stats.probability.`;
    EQ-SENS-TOTAL-001, EQ-BAYES-PRED-001, EQ-DIST-ISF-001, and
    EQ-RISK-BANDIT-003 qualify `SobolResult`, `PosteriorPredictive`, the four
    `isf` methods, and `BanditRun`; EQ-LIM-002 names
-   `probability.limit_theorems.standard_normal_cdf`, where the function is
+   `stats.probability.limit_theorems.standard_normal_cdf`, where the function is
    defined (the package never exported it); EQ-DIST-NORM-006 names the
    standard-library `NormalDist` in prose instead of a path that reads as
-   `uncertis.statistics`. No equation, domain, meaning, or source changed.
+   `uncertis.stats.descriptive`. No equation, domain, meaning, or source changed.
 
 ## Consequences
 

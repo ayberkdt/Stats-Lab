@@ -74,7 +74,7 @@ References:
 
 """
 
-from .certify import (
+from uncertis.methodlab.certify import (
     VERDICTS,
     CheckResult,
     InvarianceResult,
@@ -90,7 +90,7 @@ from .certify import (
     interval_verdict,
     method_card,
 )
-from .combinators import (
+from uncertis.methodlab.combinators import (
     InfluenceAnalysis,
     LevelDistribution,
     LinearCombination,
@@ -116,7 +116,7 @@ from .combinators import (
     thinned_estimator,
     truncation_design,
 )
-from .estimators import (
+from uncertis.methodlab.estimators import (
     Draw,
     Estimator,
     ReplicateSummary,
@@ -125,7 +125,7 @@ from .estimators import (
     summarize,
     summarize_draws,
 )
-from .racing import (
+from uncertis.methodlab.racing import (
     EfficiencyRanking,
     HalvingResult,
     HalvingRound,
@@ -134,7 +134,7 @@ from .racing import (
     rank_by_efficiency,
     sequential_halving,
 )
-from .simulation_study import (
+from uncertis.methodlab.simulation_study import (
     MEASURES,
     DataGeneratingMechanism,
     Method,

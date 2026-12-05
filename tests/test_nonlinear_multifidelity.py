@@ -20,14 +20,14 @@ import random
 import unittest
 import warnings
 
-from uncertis.linalg import cholesky
-from uncertis.modeling import gauss_hermite
-from uncertis.surrogates import (
+from uncertis.numerics.linalg import cholesky
+from uncertis.uq.modeling import gauss_hermite
+from uncertis.uq.surrogates import (
     fit_gaussian_process,
     fit_recursive_cokriging,
 )
-from uncertis.surrogates.gp_advanced import StationaryKernel, fit_kernel_gp
-from uncertis.surrogates.nonlinear_multifidelity import (
+from uncertis.uq.surrogates.gp_advanced import StationaryKernel, fit_kernel_gp
+from uncertis.uq.surrogates.nonlinear_multifidelity import (
     NargpPrediction,
     NonlinearMultiFidelityGP,
     fit_nargp,

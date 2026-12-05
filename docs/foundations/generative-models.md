@@ -1,7 +1,7 @@
 # Generative Models: Normalizing Flows and Energy-Based Models
 
 A generative model is a probability density fitted to data that can also
-produce new draws. `uncertis.generative` provides two families that answer
+produce new draws. `uncertis.stats.generative` provides two families that answer
 the two hard questions of density modelling in opposite ways:
 
 - a **normalizing flow** has an exact, normalized density, at the price of
@@ -14,7 +14,7 @@ The package is experimental (ADR-0074). Formula identifiers resolve in the
 [equation registry](../equation-registry.md), and source keys resolve in the
 [bibliography](../references.md). Networks, derivatives, and the optimizer
 are the shared blocks `numerics.MLP`, `numerics.reverse_value_and_gradient`,
-and `optimization.adam_minimize`.
+and `numerics.optimize.adam_minimize`.
 
 ## Change of variables
 
@@ -34,7 +34,7 @@ returns `log N(z) - log |det J_T(z)|` with each draw, which needs no inverse.
 
 ```python
 import random
-from uncertis.generative import fit_flow, real_nvp_flow
+from uncertis.stats.generative import fit_flow, real_nvp_flow
 
 def banana(size, seed):
     # x1 ~ N(0, 1), x2 | x1 ~ N(x1^2 / 2 - 1, 0.35^2)
@@ -172,7 +172,7 @@ Metropolis-Hastings proposal (MALA) the bias disappears [EQ-GEN-LANG-002]
 with `admath`; `EnergyFit.sample_langevin` samples a fitted energy model.
 
 ```python
-from uncertis.generative import EnergyModel, fit_score_matching
+from uncertis.stats.generative import EnergyModel, fit_score_matching
 
 fit = fit_score_matching(data, EnergyModel(2, hidden=(8,)), iterations=150)
 chain = fit.sample_langevin((0.0, 0.0), n_samples=5000, step_size=0.2,
@@ -244,7 +244,7 @@ tape for these networks.
 
 ## Simulation-based inference without a Gaussian assumption
 
-`uncertis.inference.fit_amortized_gaussian_posterior` fits a diagonal
+`uncertis.stats.inference.fit_amortized_gaussian_posterior` fits a diagonal
 Gaussian `q(theta | x)`, which cannot represent a skewed or multimodal
 posterior. Two estimators here remove that restriction for small problems.
 Both take the same `prior_sampler(rng)` and `simulator(theta, rng)`
@@ -267,13 +267,13 @@ shuffled. The cross-entropy is minimized by
 the logit, `posterior_on_grid(x_obs, log_prior, grid)` tabulates a scalar
 posterior and reports `ratio_normalization`
 (`int p(theta) r(theta, x) d theta`, one for the exact ratio), and
-`sample_posterior` runs `uncertis.inference.random_walk_metropolis` on
+`sample_posterior` runs `uncertis.stats.inference.random_walk_metropolis` on
 `log_prior + log_ratio` [EQ-GEN-NRE-002].
 
 Amortized neural posteriors and ratio estimators can be overconfident, and
 nothing in the training loss reveals it [REF-HERMANS-ETAL-2022]. Check
 every trained estimator on fresh simulations, for example with
-`uncertis.inference.simulation_based_calibration` [REF-TALTS-ETAL-2018],
+`uncertis.stats.inference.simulation_based_calibration` [REF-TALTS-ETAL-2018],
 and do not trust it at observations far from the simulated data. On the
 linear-Gaussian test problem of ADR-0129 the rank test with 200 replicates
 gave p-values from 0.07 to 0.99 over six training seeds, which is too few
@@ -287,7 +287,7 @@ problem below the error has the other sign: the two modes are found with
 the right masses, but each mode is about twice as wide as the exact one.
 
 ```python
-from uncertis.generative import (
+from uncertis.stats.generative import (
     GaussianMarginalVelocity, fit_flow_matching_posterior,
     flow_log_density, integrate_flow,
 )
@@ -356,7 +356,7 @@ scope.
 
 ```python
 import inspect
-from uncertis.generative import (
+from uncertis.stats.generative import (
     EnergyModel, quadrature_normalizing_constant, sample_langevin,
 )
 

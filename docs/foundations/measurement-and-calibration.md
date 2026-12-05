@@ -18,7 +18,7 @@ an absolute temperature and a temperature difference, or energy and torque.
 Conversion between kinds is refused.
 
 ```python
-from uncertis.foundations import convert_covariance, convert_value
+from uncertis.core import convert_covariance, convert_value
 
 convert_value(20.0, "degC", "K")
 # 293.15
@@ -128,7 +128,7 @@ with mean 505 and standard deviation 5 and a lower limit of 500, the specific
 probability of nonconformity is `Phi(-1)` ([EQ-MEAS-CONF-001]):
 
 ```python
-from uncertis.risk import conformance_probability, decide_conformity
+from uncertis.engineering.risk import conformance_probability, decide_conformity
 
 1 - conformance_probability(505.0, 5.0, lower=500.0)
 # 0.158655
@@ -146,7 +146,7 @@ an effective noise variance of 0.6, while two repeats and one calibration of
 variance 0.05 leave `0.5 + 1/22`:
 
 ```python
-from uncertis.risk import effective_noise_variance, normal_value_of_information
+from uncertis.engineering.risk import effective_noise_variance, normal_value_of_information
 
 effective_noise_variance(10, 1.0, 0.5)
 # 0.6
@@ -164,11 +164,11 @@ measurement to compare options.
 Not every number is a measurement on an interval or ratio scale. The order of
 two means of ordinal codes can reverse under a strictly increasing recoding,
 while the order of their medians cannot ([EQ-MEAS-SCALE-001],
-[REF-STEVENS-1946]). `uncertis.foundations.meaningfulness` returns a warning,
+[REF-STEVENS-1946]). `uncertis.core.meaningfulness` returns a warning,
 not a prohibition ([REF-VELLEMAN-WILKINSON-1993]):
 
 ```python
-from uncertis.foundations import meaningfulness
+from uncertis.core import meaningfulness
 
 meaningfulness("mean", "ordinal").meaningful
 # False
@@ -178,7 +178,7 @@ meaningfulness("median", "ordinal").meaningful
 
 ## 8. One campaign, one report
 
-`uncertis.design.randomized_run_order` gives a seeded, replicated run plan;
+`uncertis.measurement.design.randomized_run_order` gives a seeded, replicated run plan;
 `uncertis.measurement.read_indications_csv` imports the indications with their
 source identifiers; `uncertis.workflow.calibration_report` combines plan,
 records, fit, held-out check, conformity decision and value of information
@@ -197,7 +197,7 @@ outside the calibrated range and says so instead of being refused:
 
 ```python
 from uncertis.measurement import fieller_set, poisson_critical_count, polynomial_calibration
-from uncertis.risk import global_conformity_risks
+from uncertis.engineering.risk import global_conformity_risks
 
 t = [21.521, 22.012, 22.512, 23.003, 23.507, 23.999, 24.513, 25.002, 25.503, 26.01, 26.511]
 b = [-0.171, -0.169, -0.166, -0.159, -0.164, -0.165, -0.156, -0.157, -0.159, -0.161, -0.16]
@@ -263,7 +263,7 @@ measurement standard deviation proportional to the measured value is
 in the measured value, and the normalizing constant is returned.
 
 ```python
-from uncertis.distributions import LogNormal
+from uncertis.stats.distributions import LogNormal
 from uncertis.measurement import (
     chi_square_from_rmsr,
     information_criteria,
@@ -272,7 +272,7 @@ from uncertis.measurement import (
     origin_line_posterior,
     poisson_jeffreys_posterior,
 )
-from uncertis.risk import global_conformity_risks_relative_noise
+from uncertis.engineering.risk import global_conformity_risks_relative_noise
 
 x = [0.101, 0.201, 0.305, 0.501, 1.001, 3.0, 4.001, 5.007]
 ybar = [0.095, 0.1966, 0.3016, 0.4983, 1.0083, 3.0266, 4.0466, 5.0666]
@@ -438,7 +438,7 @@ correlation matrix is classified from its eigenvalues
 ```python
 import math
 
-from uncertis.distributions import StudentT, Uniform
+from uncertis.stats.distributions import StudentT, Uniform
 from uncertis.numerics import admath
 from uncertis.uq import (
     linearization_table,
@@ -593,7 +593,7 @@ the procedure names the source that carries the incompleteness of the
 definition.
 
 ```python
-from uncertis.foundations import TimeScale, TimeStamp, elapsed_seconds, parse_unit, power_level_db
+from uncertis.core import TimeScale, TimeStamp, elapsed_seconds, parse_unit, power_level_db
 from uncertis.measurement import MeasurementProcedure, variance_shares
 
 parse_unit("uV").scale                                         # 1e-06
@@ -810,7 +810,7 @@ c-optimal designs for one prediction point put mass `(1 +- x0) / 2` on the
 ends of a line.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ApproximateDesign,
     MeasurementAwareDesignProblem,
     calibration_information_gain,
@@ -1008,7 +1008,7 @@ The formulas are recorded as [EQ-MEAS-TRC-001] to [EQ-MEAS-TRC-003] and [EQ-MEAS
 
 Observation chains, source graphs and covariance factors were written
 separately, so a routine that needs "a covariance" or "an observation model"
-used to import a concrete class. `uncertis.foundations` now names the shared
+used to import a concrete class. `uncertis.core` now names the shared
 capabilities as structural protocols: `CovarianceOperator` (`dimension`,
 `apply`), `CovarianceLike` (plus `diagonal`, `to_dense`),
 `SolvableCovariance` (`solve`, `log_det`), `SubsettableCovariance`
@@ -1030,12 +1030,12 @@ subsetting by observation identifier is the exact marginal covariance. The
 formulas are recorded as [EQ-MEAS-OBS-001] to [EQ-MEAS-OBS-004].
 
 ```python
-from uncertis.foundations import (
+from uncertis.core import (
     CovarianceLike,
     covariance_capabilities,
     observation_capabilities,
 )
-from uncertis.linalg import DiagonalCovariance, LowRankPlusDiagonalCovariance
+from uncertis.numerics.linalg import DiagonalCovariance, LowRankPlusDiagonalCovariance
 from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
@@ -1173,8 +1173,8 @@ observations, so check the false-alarm rate on a held-out baseline. The
 formulas are recorded as [EQ-MEAS-QC-007] to [EQ-MEAS-QC-012].
 
 ```python
-from uncertis.foundations import ScaleType
-from uncertis.foundations.timescales import TimeScale
+from uncertis.core import ScaleType
+from uncertis.core.timescales import TimeScale
 from uncertis.measurement import (
     ChannelSpec,
     CovarianceSidecar,
@@ -1213,7 +1213,7 @@ ewma_arl(0.2, 2.8, shift=1.0, n_states=201)  # 9.39716
 ## 24. Proficiency scores, Algorithm A, concordance interval, AC1, omega and repeated readings
 
 A proficiency result is judged against an assigned value in several ways, and the
-module `measurement.proficiency` keeps them apart. Algorithm A of ISO 13528 gives a
+module `measurement.comparison.proficiency` keeps them apart. Algorithm A of ISO 13528 gives a
 robust mean and standard deviation by repeatedly pulling results beyond
 `x* +- 1.5 s*` back to the limit; the outlier stays in the data with less weight
 ([EQ-MEAS-PT-001]). Its constants (1.5, 1.134, the initial 1.483) are recalled from the
@@ -1284,7 +1284,7 @@ rb.limits[1]                              # 11.667
 
 ## 25. Uneven sampling, coherence, STFT, Allan intervals and second-order sensors
 
-`uncertis.measurement.spectral` adds to the kernels of section 15. For
+`uncertis.measurement.signal.spectral` adds to the kernels of section 15. For
 unevenly sampled data `lomb_scargle` fits one sinusoid (with a floating mean by
 default, or the classical zero-mean form) at each trial frequency; `power` is a
 squared amplitude that equals `|X_k|^2 / N` on even sampling, and it is not a
@@ -1493,7 +1493,7 @@ a linear-Gaussian model the chosen points do not depend on the readings. The
 formulas are recorded as [EQ-MEAS-DES-007] to [EQ-MEAS-DES-011].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     budgeted_exchange_design,
     next_measurement_choice,
@@ -1660,7 +1660,7 @@ the steady-state attitude knowledge of the filter.
 
 ```python
 import math
-from uncertis.aerospace import (
+from uncertis.engineering.aerospace import (
     GyroStarTrackerModel,
     allan_model_variance,
     steady_state_attitude_closed_form,
@@ -1737,7 +1737,7 @@ search limit. The result holds only under the stated prior, value and cost.
 The formulas are recorded as [EQ-MEAS-VOI-003] to [EQ-MEAS-VOI-006].
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     beta_binomial_optimal_sample_size,
     beta_binomial_value_of_information,
     lognormal_value_of_information,
@@ -1817,7 +1817,7 @@ depends on the declared noise. The formulas are recorded as [EQ-MEAS-QS-001]
 to [EQ-MEAS-QS-004].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     DiscriminationModel,
     best_discriminating_design,
     constant_shift_divergence,
@@ -1978,7 +1978,7 @@ cal.chain.predict_latent([2.5])[0]  # 6.02278
 
 ## 35. Unbalanced gauge studies, control charts, varying-truth agreement and noninferiority
 
-`uncertis.measurement.msa_ext` extends the gauge study, the agreement
+`uncertis.measurement.quality_control.unbalanced_studies` extends the gauge study, the agreement
 analysis and the interpretation checks. `unbalanced_gauge_study` fits the
 crossed part x operator model with unequal replicates or missing cells by
 REML, through the library's mixed-model code. A component that the moment
@@ -2129,14 +2129,14 @@ its standard error of it.
 ```python
 import random
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     anova_power_with_dropout,
     confidence_sequence_horizon_miscoverage,
     futility_boundaries,
     normal_mixture_confidence_sequence,
     tune_prior_count,
 )
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ThreeActionSpec,
     nested_evsi_expectation,
     regression_partial_evpi,
@@ -2414,7 +2414,7 @@ the total cost, and `enumerate_changeover_design` checks the exchange by
 scoring every design on a small grid.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ChangeoverCosts,
     MeasurementAwareDesignProblem,
     changeover_exchange_design,
@@ -2504,7 +2504,7 @@ provenance digest, the leakage check, the vector pooling and the false-alarm
 rate are recorded as [EQ-MEAS-QC-015] to [EQ-MEAS-QC-018].
 
 ```python
-from uncertis.foundations import ObservationBatch, SeedLineage
+from uncertis.core import ObservationBatch, SeedLineage
 from uncertis.measurement import (
     CusumMonitor,
     ExperimentRun,
@@ -2837,7 +2837,7 @@ response `H1 = S_fa / S_ff` by Welch and cross spectra (one-sided density
 `2 sigma^2 / fs` for white noise), fits a two-mode modal sum to it with the
 random error of `H1` as the weight, and separates the within-record error from
 the run effect of five repeated mountings by a one-way analysis. The updating
-of the two stiffness scalings uses `inverse.modal_updating`: frequencies alone
+of the two stiffness scalings uses `inverse.identification.modal`: frequencies alone
 recover both scalings, and adding the mode shapes at both masses tightens
 them. The model must contain the accelerometer mass. A model without it still
 fits the frequencies, with stiffness 4 % low and 20 standard errors from the
@@ -2905,7 +2905,7 @@ both `u_x` and `u_z` (the error variances are known). Its relation to the
 functional (Deming) fit is explicit in the result: the slope is the Deming slope
 of the same ratio, `functional_slope`; the error variance is exactly twice the
 functional maximum-likelihood one, `functional_variance_x_error`; and the OLS
-slope is the structural slope times the `reliability` ratio.
+slope is the structural slope times the `engineering.reliability` ratio.
 
 `compare_inverse_estimators` returns the classical estimate (invert the
 regression of the indication on the reference, the default) and the inverse
@@ -3135,7 +3135,7 @@ the plan is fixed before the first run. The formulas are recorded as
 implemented.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ExperimentProtocol,
     MixtureDesignPrior,
     ProtocolFactor,
@@ -3268,7 +3268,7 @@ noise variance 0.5 against a prior of mean 0.3 and variance 1 the exact EVSI
 is 0.197478.
 
 `conformity_decision_problem` states an accept-or-reject conformity decision
-as a `risk.DecisionProblem` with the states conforming and nonconforming and
+as a `engineering.risk.DecisionProblem` with the states conforming and nonconforming and
 the loss matrix of the false-accept and false-reject losses, so the finite
 machinery (expected values, EVPI, preposterior analysis) applies unchanged.
 `conformity_retest_value` values a retest whose reading is recorded in
@@ -3303,7 +3303,7 @@ from uncertis.measurement import (
     holdout_drift_check,
     recalibration_interval_from_fit,
 )
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ThreeActionSpec,
     conformity_decision_problem,
     conformity_retest_value,
@@ -3514,7 +3514,7 @@ the record are recorded as [EQ-MEAS-TIME-002] to [EQ-MEAS-TIME-004] and
 
 ```python
 import math
-from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     FrameRotation,
     FramedVector,
@@ -3585,7 +3585,7 @@ of the squared transfer function; a time-domain criterion ranks sampling
 schedules exactly on a small candidate set (`best_sampling_times`).
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     LinearStateSpaceModel,
     SharedNuisanceModel,
     compare_marginal_purchase,
@@ -3600,7 +3600,7 @@ from uncertis.design import (
     state_space_negative_log_likelihood,
     with_first_order_sensor,
 )
-from uncertis.measurement.inference_ext import profile_adapter
+from uncertis.measurement.inference.profile_likelihood_sbc import profile_adapter
 
 # R-A: repeats saturate under a shared offset (FX-12-EIG-SHARED-OFFSET).
 fx12 = SharedNuisanceModel(4.0, 1.0, 0.5)
@@ -4119,7 +4119,7 @@ the probe sampling only. A matrix that is not positive definite is refused, not
 regularized.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     design_ranking_probability,
     eig_budget_study,
@@ -4179,10 +4179,10 @@ and the structured covariances as [EQ-MEAS-COV-001] to [EQ-MEAS-COV-004].
 
 ## 63. Assurance for posterior-probability, width and decision-loss criteria
 
-Assurance is the prior expectation of the probability of success. The z-test rejection is one success criterion; `design.assurance_criteria` adds three more for the mean of normal readings with known standard deviation, with the design prior (what the planner believes) kept apart from the analysis prior (what the analysis will use; an infinite standard deviation is the flat prior). Under the design prior the posterior mean is normal, so "the posterior probability of `theta > theta_0` exceeds `gamma`" is one normal probability. The width of a credible interval does not depend on the data when the standard deviation is known, so its assurance is zero or one and the sample size is a threshold; for an unknown standard deviation the width of the t interval is random through the sample variance, whose scaled law is chi-square, and the probability is evaluated at a planning value. For a two-action linear loss the expected loss of the action the analyst would choose is increasing then decreasing in the posterior mean, so success is two tails found by bisection. `NormalMeanPriors` carries both priors; each criterion has a seeded simulation of whole studies with a binomial standard error, and a sample-size search scans every size and reports whether the curve was monotone. The assurance is a probability averaged over the design prior; it is not the power at any one effect.
+Assurance is the prior expectation of the probability of success. The z-test rejection is one success criterion; `measurement.design.power.assurance` adds three more for the mean of normal readings with known standard deviation, with the design prior (what the planner believes) kept apart from the analysis prior (what the analysis will use; an infinite standard deviation is the flat prior). Under the design prior the posterior mean is normal, so "the posterior probability of `theta > theta_0` exceeds `gamma`" is one normal probability. The width of a credible interval does not depend on the data when the standard deviation is known, so its assurance is zero or one and the sample size is a threshold; for an unknown standard deviation the width of the t interval is random through the sample variance, whose scaled law is chi-square, and the probability is evaluated at a planning value. For a two-action linear loss the expected loss of the action the analyst would choose is increasing then decreasing in the posterior mean, so success is two tails found by bisection. `NormalMeanPriors` carries both priors; each criterion has a seeded simulation of whole studies with a binomial standard error, and a sample-size search scans every size and reports whether the curve was monotone. The assurance is a probability averaged over the design prior; it is not the power at any one effect.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     NormalMeanPriors,
     decision_loss_assurance,
     decision_loss_sample_size,
@@ -4216,7 +4216,7 @@ The three criteria and the sample-size scan are recorded as
 A confidence sequence is an interval after every observation that covers the
 parameter at all sample sizes at once, so it may be read after each new
 reading and at any stopping rule. For readings in `[0, 1]`
-(`uncertis.design.betting_sequences`) three constructions are available, all
+(`uncertis.measurement.design.sequential.betting`) three constructions are available, all
 from Waudby-Smith and Ramdas. The predictable plug-in Hoeffding sequence
 needs only the range. The predictable plug-in empirical-Bernstein sequence
 adapts to the spread of the data and has a closed form: the centre is the
@@ -4241,7 +4241,7 @@ size, `gaussian_t_tuning_scale(n, alpha)` gives the closed-form scale `c` of the
 paper's equation (38), which approximately (not exactly) minimises the radius.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     empirical_bernstein_confidence_sequence,
     gaussian_t_confidence_sequence,
     gaussian_t_log_e_process,
@@ -4475,7 +4475,7 @@ is dense in the number of observations, so use it for the small studies it
 is meant for. The example below has five batches of unequal size.
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fit_linear_mixed_model,
     kenward_roger_covariance,
     kenward_roger_test,
@@ -4542,9 +4542,9 @@ The adjusted covariance and the scaled F test are recorded as
 
 ## 69. Reading a digital calibration certificate and reviewing a calibration interval
 
-A digital calibration certificate is an XML file. `measurement.dcc_io` reads the numerical results of one (the `si:real` quantities under `dcc:measurementResults`: name or reference type, value, unit text, expanded uncertainty, coverage factor and coverage probability) and writes the same subset. It refuses any DOCTYPE or entity declaration, limits the size, keeps the unit as text and counts the quantities it does not read. The writer has no administrative data, so its output is a test input and not a certificate. The element names come from one public example certificate (schema version 3.2.1) read as text; the schema was not read.
+A digital calibration certificate is an XML file. `measurement.traceability.dcc_io` reads the numerical results of one (the `si:real` quantities under `dcc:measurementResults`: name or reference type, value, unit text, expanded uncertainty, coverage factor and coverage probability) and writes the same subset. It refuses any DOCTYPE or entity declaration, limits the size, keeps the unit as text and counts the quantities it does not read. The writer has no administrative data, so its output is a test input and not a certificate. The element names come from one public example certificate (schema version 3.2.1) read as text; the schema was not read.
 
-`measurement.calibration_intervals` implements the rules of ILAC-G24:2007 / OIML D 10:2007 section 3 that state a decision: the staircase of Method 1 (extend the interval when the as-found error is within about 80 % of the maximum permissible error, shorten it when it is outside), the same rule in hours of use and the return at a specified indicator value (Method 3), and a full calibration after an in-service check outside the error (Method 4). The guide gives no extension or reduction factor, so you supply them together with a minimum and a maximum interval; between 80 % and 100 % of the error the interval is kept, which is a reading of the text. The control-chart method (Method 2) and the statistical approaches (Method 5) are described without a formula and are not implemented; `OIML_D10_METHODS` says so. Only the 2007 English text was read. Every result is a recommendation for a person to review.
+`measurement.traceability.calibration_intervals` implements the rules of ILAC-G24:2007 / OIML D 10:2007 section 3 that state a decision: the staircase of Method 1 (extend the interval when the as-found error is within about 80 % of the maximum permissible error, shorten it when it is outside), the same rule in hours of use and the return at a specified indicator value (Method 3), and a full calibration after an in-service check outside the error (Method 4). The guide gives no extension or reduction factor, so you supply them together with a minimum and a maximum interval; between 80 % and 100 % of the error the interval is kept, which is a reading of the text. The control-chart method (Method 2) and the statistical approaches (Method 5) are described without a formula and are not implemented; `OIML_D10_METHODS` says so. Only the 2007 English text was read. Every result is a recommendation for a person to review.
 
 ```python
 from uncertis.measurement import (
@@ -4597,7 +4597,7 @@ The certificate subset and the interval rules are recorded as
 
 ## 70. Leap seconds, calendar strings and rotations
 
-`measurement.leap_seconds` ships the IANA copy of the IERS leap-second list as
+`measurement.frames.leap_seconds` ships the IANA copy of the IERS leap-second list as
 Python data: 28 rows from 10 s on 1972-01-01 to 37 s on 2017-01-01, the
 expiry 2027-06-28 and the hash line as printed. A date before 1972 or on or
 after the expiry is refused; nothing is extrapolated. `parse_iso8601_utc`
@@ -4607,7 +4607,7 @@ non-zero offset are errors with the reason. A synthetic table built with
 `allow_negative=True` shows how a negative leap second is handled (the removed
 UTC second is refused); none has occurred.
 
-`measurement.rotations` adds unit quaternions (product, conjugate, rotation of
+`measurement.frames.rotations` adds unit quaternions (product, conjugate, rotation of
 a vector, matrix in both directions, Z-Y-X Euler angles that refuse gimbal
 lock), a `FrameGraph` that composes labelled links along a path and refuses a
 loop that does not close or a missing link, and the first-order covariance of
@@ -4739,7 +4739,7 @@ affine planes, and decides exactly whether a block design splits into
 parallel classes.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     affine_plane_from_mols,
     analyze_crossover,
     carryover_balance,
@@ -4964,7 +4964,7 @@ the risk of one item taken alone does not depend on the correlation, the lot
 risks do.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     PairModel,
     TwoSidedSpec,
     central_fraction_for_conformance,
@@ -5018,7 +5018,7 @@ indep.producer_risk  # 0.18142
 ## 76. Quantized chains with mixed noise, play scans and influence quantities
 
 A quantizer that follows noisy electronics sees a level `mu` plus an error that
-is rarely one fixed normal. `measurement.instrument_chain_influence` gives the
+is rarely one fixed normal. `measurement.signal.instrument_chain_influence` gives the
 exact law of the reading when the standard deviation grows with the level,
 `s(mu) = a + b |mu|`, and when the error is a mixture of normal components with
 weights, shifts and their own `a`, `b` [EQ-MEAS-INST-010]. The probability of a
@@ -5172,7 +5172,7 @@ of 3, a difference has variance 0.4 within blocks, 3.5 from block totals and
 0.358974 combined.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     all_subsets_bibd,
     alias_effect_table,
     foldover_aliasing,
@@ -5237,7 +5237,7 @@ known.combined_variance  # 0.358974
 
 ## 78. Regularized deconvolution, the Wiener filter and an uncertain operator
 
-A sensor with a known impulse response `h` turns a signal `x` into `y = H x + e`, with the causal Toeplitz matrix `H[i][j] = h[i - j]`. `regularized_deconvolution` builds that matrix from the impulse response and calls the Tikhonov routine `tikhonov_deconvolution` of `measurement.dynamic_calibration`, with the parameter fixed, chosen by the discrepancy principle or by generalized cross-validation. When the true signal is known it adds the regularization bias `(R - I) x` and the exact decomposition `E ||x_hat - x||^2 = trace(G S G') + ||(R - I) x||^2` (EQ-MEAS-SIG-060). The sampling covariance and the bias stay separate quantities, as before; the model error is not in either.
+A sensor with a known impulse response `h` turns a signal `x` into `y = H x + e`, with the causal Toeplitz matrix `H[i][j] = h[i - j]`. `regularized_deconvolution` builds that matrix from the impulse response and calls the Tikhonov routine `tikhonov_deconvolution` of `measurement.dynamics.dynamic_calibration`, with the parameter fixed, chosen by the discrepancy principle or by generalized cross-validation. When the true signal is known it adds the regularization bias `(R - I) x` and the exact decomposition `E ||x_hat - x||^2 = trace(G S G') + ||(R - I) x||^2` (EQ-MEAS-SIG-060). The sampling covariance and the bias stay separate quantities, as before; the model error is not in either.
 
 `wiener_deconvolution` is the frequency-domain filter for a circular (periodic) convolution with a stated signal spectrum and noise spectrum, `W_k = conj(H_k) S_x(k) / (|H_k|^2 S_x(k) + S_n(k))` (derived here, EQ-MEAS-SIG-061). A spectrum is the eigenvalues of a circulant covariance, so white noise of variance `s^2` has the flat spectrum `s^2`. With white priors the Wiener estimate is the Tikhonov estimate with `L = I` and `lambda = 1 / sigma_x` in whitened units for `circulant_matrix(h, n)`; the two agree to rounding. The causal zero-boundary matrix is not circulant, so that identity does not hold for it.
 
@@ -5338,7 +5338,7 @@ maximum; the exact stopping probabilities come from the recursive integral of
 `group_sequential_operating_characteristics`.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     binomial_sequential_exact,
     binomial_sequential_plan,
     binomial_wald_approximation,
@@ -5583,9 +5583,9 @@ uncertainty as [EQ-MEAS-CAL-040] and [EQ-MEAS-CAL-041].
 
 ## 82. TDB, UT1, the Earth rotation angle and sidereal time
 
-`measurement.earth_time` supplies the time arguments of Earth-orientation
+`measurement.frames.earth_time` supplies the time arguments of Earth-orientation
 formulas, on top of the shipped leap-second list
-(`measurement.leap_seconds`). `TDB - TT` is the seven-term series of eq. (2.6)
+(`measurement.frames.leap_seconds`). `TDB - TT` is the seven-term series of eq. (2.6)
 of USNO Circular 179 (Kaplan 2005, read from the page image of PDF page 29);
 it is added to TT as a plain number of seconds, because the library's
 time-scale enumeration has no TDB. UT1 comes from UTC and a `Ut1UtcTable` that
@@ -5912,7 +5912,7 @@ as [EQ-MEAS-SRC-012] to [EQ-MEAS-SRC-014].
 ## 86. Conformity with non-normal errors, several items and a vector retest
 
 The conformity results of the earlier sections assume a normal measurement
-error. `risk.conformity_nonnormal` keeps the normal prior and replaces the
+error. `engineering.risk.conformity.nonnormal` keeps the normal prior and replaces the
 error by a Student-t, a rectangular or a scale-mixture law, each fixed by
 its standard deviation, so laws of the same `u` are comparable. The specific
 risks are the posterior mass of the tolerance interval, a ratio of two
@@ -5950,7 +5950,7 @@ same chain, so the regret of the look-ahead rule is computed, not assumed
 [EQ-MEAS-CONF-024].
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     TwoSidedSpec,
     VectorSpec,
     all_conform_probability,
@@ -6056,7 +6056,7 @@ around the exact 0.13005, and the product bounds at 0.5 are 0.8372 and 0.8568
 around the exact 0.846574.
 
 ```python
-from uncertis.distributions import Uniform
+from uncertis.stats.distributions import Uniform
 from uncertis.uq import (
     frechet_cdf_bounds,
     law_moments,
@@ -6247,7 +6247,7 @@ A split-plot layout with unequal numbers of whole plots per level of the
 whole-plot factor A, or with missing sub-plot runs, has no classical
 analysis of variance. `analyze_split_plot_kr` fits the cell-means model by REML
 with a random intercept for every whole plot and tests A, the sub-plot factor
-B and A:B with the Kenward-Roger F of `inference.kenward_roger_test`
+B and A:B with the Kenward-Roger F of `stats.inference.kenward_roger_test`
 [EQ-MEAS-DOE-050]. The hypotheses are equalities of unweighted means over the
 other factor, so they do not change with the cell counts. Beside every test
 the result carries the naive F, the same contrast with the unadjusted
@@ -6278,7 +6278,7 @@ are balanced (2 each) with each treatment following itself twice, and its lag-2
 pairs are balanced too.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     analyze_crossover_carryover,
     analyze_split_plot_kr,
     classical_split_plot_anova,
@@ -6613,7 +6613,7 @@ changes with every setting. The boundaries are recorded, not enforced: the
 betting sequence is valid at every sample size on its own.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ExperimentProtocol,
     ProtocolFactor,
     agrapa_bet,
@@ -6681,7 +6681,7 @@ of chi-square(3) with probability 0.95. The negative case is the unreplicated
 as one gives 0.0932 against 0.0021, because that residual is interaction.
 
 ```python
-from uncertis.design import full_factorial, two_level_effects
+from uncertis.measurement.design import full_factorial, two_level_effects
 
 y1 = [1.7, 4.57, 0.55, 3.39, 1.51, 4.59, 0.67, 4.29]
 d = [0.02, -0.03, 0.05, -0.01, 0.04, -0.02, 0.03, -0.04]
@@ -6720,9 +6720,9 @@ such row at full size and the whole set only with `UNCERTIS_SLOW=1`.
 
 ## 95. The equation of the equinoxes, apparent and local sidereal time, and polar motion in longitude
 
-`measurement.sidereal_time` completes section 2.6.2 of USNO Circular 179
+`measurement.frames.sidereal_time` completes section 2.6.2 of USNO Circular 179
 (Kaplan 2005) on top of the Greenwich mean sidereal time of
-`measurement.earth_time`. Apparent sidereal time adds the equation of the
+`measurement.frames.earth_time`. Apparent sidereal time adds the equation of the
 equinoxes, eq. (2.13): `GAST = GMST + E / 15` seconds. `E` is eq. (2.14), the
 nutation in longitude times the cosine of the mean obliquity plus nine printed
 complementary sine terms; the circular ends that series in "..." and the terms
@@ -7122,7 +7122,7 @@ tail; a reading close to the upper limit then carries a smaller conformance
 probability than the normal error with the same standard deviation gives.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     DiscreteConformityProblem,
     NormalInverseGamma,
     SkewNormalError,
@@ -7334,7 +7334,7 @@ variates cut the variance to 0.107 of the plain value, against the closed form
 
 ```python
 import math
-from uncertis.design import (
+from uncertis.measurement.design import (
     control_variate_normal_mean,
     gain_integrand,
     importance_sampling_normal_mean,
@@ -7375,7 +7375,7 @@ The study estimators are recorded as [EQ-MEAS-DES-036] to
 
 ## 102. Bounded mixtures, a Graeco-Latin square of order 12 and crossover trials with random subjects
 
-Three gaps of the classical designs are closed in `design.bounded_mixture_crossover`.
+Three gaps of the classical designs are closed in `measurement.design.blocking.mixture_crossover`.
 
 A mixture region with lower bounds `L_i` and upper bounds `U_i` is fitted in
 the lower pseudo-components `x'_i = (x_i - L_i) / (1 - L)`, `L = sum L_i`,
@@ -7417,7 +7417,7 @@ fit. The records are [EQ-MEAS-DOE-060] to [EQ-MEAS-DOE-064].
 ```python
 import random
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     analyze_crossover_random_subjects,
     bounded_mixture_candidates,
     compare_with_fixed_subject_ls,
@@ -7476,9 +7476,9 @@ carry.subject_balanced  # False
 
 ## 103. Probability boxes for quotients, minima and maxima, and what is known about the dependence
 
-`uq.interval_pbox` bounds a sum or a product of two inputs. A measurement
+`uq.pbox.intervals` bounds a sum or a product of two inputs. A measurement
 function also divides, takes minima and maxima, and is often monotone in each
-input without being one of these. `uq.pbox_operations` supplies two things. For
+input without being one of these. `uq.pbox.operations` supplies two things. For
 independent inputs, `pbox_monotone` pairs the cells of the two boxes and
 maps each pair to the interval between the values of the function at the two
 corners given by the direction of each argument (`pbox_quotient`,
@@ -7505,7 +7505,7 @@ copulas, whose empirical distribution functions stay inside. The cell
 ends must be finite (clip an unbounded law to a quantile range first).
 
 ```python
-from uncertis.distributions import Triangular, Uniform
+from uncertis.stats.distributions import Triangular, Uniform
 from uncertis.uq import (
     minmax_cdf_bounds,
     pbox_from_law,
@@ -7798,7 +7798,7 @@ fixed text and its `digest` the SHA-256 of that text, so two reports have the
 same digest exactly when every recorded field has the same printed form.
 
 ```python
-from uncertis.risk import LotModel, lot_global_risks, requirement_report
+from uncertis.engineering.risk import LotModel, lot_global_risks, requirement_report
 
 single = LotModel((10.0,), (1.0,), ((1.0,),), (0.25,), ((1.0,),))
 one = lot_global_risks(
@@ -7893,7 +7893,7 @@ the wrapper refuses a pair with different covariances.
 
 ```python
 import math
-from uncertis.design import ParameterGaussianModel, fixed_covariance_model, rank_designs
+from uncertis.measurement.design import ParameterGaussianModel, fixed_covariance_model, rank_designs
 from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
@@ -8022,7 +8022,7 @@ cell. The paper's remark that the number of strategies should grow with `t` and
 the portfolio of Appendix B.8 are not implemented.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     BetSpec,
     appendix_b_bets,
     appendix_b_confidence_sequence,
@@ -8266,7 +8266,7 @@ approximation otherwise. `nested_correlated_gain` is the nested Monte Carlo
 estimator of the definition, with the correlated noise handled by the
 Cholesky factor of `C`; it is biased upward by an amount of order one over the
 inner size, and its standard error omits that bias. With independent noise the
-Laplace and nested estimates equal those of `design.nonlinear_optimal` at the
+Laplace and nested estimates equal those of `measurement.design.bayesian.nonlinear` at the
 same seed. For a model with one parameter and two correlated readings the test
 computes the exact gain by Gauss-Hermite quadrature (1.56526, with the
 evidence of each data set integrated around its posterior mode): the
@@ -8283,7 +8283,7 @@ compare it with enumeration of every distinct order on thirty random cost
 tables and with the weighted Hamming model of `best_run_order`.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     LevelChangeoverCosts,
     RampCost,
     best_level_run_order,
@@ -8482,7 +8482,7 @@ covers the fitted parameters only; it does not include a model error.
 ```python
 from datetime import date
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     fit_clock_model,
     iso_week_date,
@@ -8822,7 +8822,7 @@ develops base blocks modulo `m n` and keeps the result only if the counting
 check passes. The information matrix has two nonzero eigenvalues, so there are
 two efficiency factors, one for contrasts within groups and one for contrasts
 between groups; the harmonic mean over all contrasts is the `average` field of the
-`design.GroupDivisibleEfficiency` returned by the `efficiency` property of a
+`measurement.design.GroupDivisibleEfficiency` returned by the `efficiency` property of a
 `GroupDivisibleDesign`.
 With `lambda_1 = lambda_2` both equal `lambda v / (r k)` and the results are
 those of a balanced design [EQ-MEAS-DOE-070] to [EQ-MEAS-DOE-072].
@@ -8849,7 +8849,7 @@ the smaller the block variance.
 ```python
 import random
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     analyze_ibd_combined,
     analyze_ibd_intrablock,
     cyclic_group_divisible,
@@ -9002,7 +9002,7 @@ global consumer's risk is 1.36 % and the producer's 2.72 %; with the band
 to 17.2 %.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ConvexPolygon,
     Ellipse,
     guard_banded_region,
@@ -9153,7 +9153,7 @@ criterion (smaller `tr(I^-1)`). The information is local: it is evaluated at
 one parameter value, and the two criteria can choose different schedules.
 
 ```python
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     StateSpaceDesign,
     StateSpaceParameterModel,
     rank_state_space_designs,
@@ -9373,14 +9373,14 @@ the same pattern, while those onto five columns fall into two classes
 [EQ-MEAS-DOE-085].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     generalized_word_length_pattern,
     projection_aberration_ranking,
     split_plot_coordinate_exchange,
     split_plot_d_criterion,
     split_plot_information,
 )
-from uncertis.design.factorial import plackett_burman_12
+from uncertis.measurement.design.factorial.two_level import plackett_burman_12
 
 pb = plackett_burman_12()
 gwlp = generalized_word_length_pattern(pb)
@@ -9688,7 +9688,7 @@ run cannot reveal how the frequency will wander after it.
 ```python
 from datetime import date
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     fit_stepped_clock_model,
     format_ordinal_date,
@@ -9931,7 +9931,7 @@ simulation is checked against; with dropout the likelihood analysis stays
 unbiased but loses power.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     BetSpec,
     MarDropout,
     dkelly_log_capital,
@@ -10038,7 +10038,7 @@ A position, an orientation error or a vector of coefficients has a tolerance reg
 The second question is scalar. After a first reading the item is accepted or rejected, or one more reading is bought and the decision is taken on the posterior after both; with a flat prior and equal noise levels that posterior mean is the mean of the two readings. The expected cost of reading again is one integral over the predictive law of the second reading, cut where the action changes [EQ-MEAS-CONF-062], and the first readings at which it pays, with the value of the option under a normal prior, follow from the gain [EQ-MEAS-CONF-063]. The specification may be open at one end. For a two-sided interval the results equal the bivariate normal closed form of `two_sided_retest_value` to rounding.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Ellipsoid,
     RetestProblem,
     ellipsoid_probability,
@@ -10115,7 +10115,7 @@ noise: a short record prefers a multisine and a long record, like the limit,
 prefers the filtered noise.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ArmaNoise,
     TransferFunctionModel,
     arma_input,
@@ -10150,7 +10150,7 @@ in_limit[0].name  # 'lowpass'
 
 ## 137. Uncertain influence inputs through the inverse study and an aging model fitted from rounded readings
 
-The inverse study of a chain takes the influence inputs of the chain (temperature, pressure, loading) as known, although the stage that models them propagates their uncertainty to the readings to first order. `chain_input_inverse` closes that gap for the parameters of the chain. Each input is an `UncertainInput` with a nominal value, a standard uncertainty and, optionally, a sensitivity (a vector per reading, or a function of the parameters; otherwise central differences of the chain). The inputs are independent and each is one unknown value for the whole record, so a shared temperature correlates the readings. `propagate` runs the plain study at the nominal inputs and returns three covariances of the parameters [EQ-MEAS-INST-040]: `C0`, the covariance of the study; `C0 + A U A'`, where `A = -C0 J_theta' R^-1 J_w` is the derivative of the MAP in the inputs and `U` the input variances (the law of propagation through the inverse map); and the covariance of a second `InverseStudy` whose noise is `R + J_w U J_w'`, which treats the inputs as nuisance quantities. The second is never larger in the trace and equals the first when an input is confounded with a parameter, as a pressure that adds a constant is with the offset. With every uncertainty zero all three are the plain study. `monte_carlo` draws the inputs and solves the MAP of the same data again for every draw, and `replication_study` draws an input for every simulated record and counts how often the three intervals cover the truth [EQ-MEAS-INST-041]: ignoring the inputs under-covers, and the propagated intervals do not. The first order needs small relative uncertainties, and `A` omits the residual times the second derivative of the response, so it is exact at zero residual only.
+The inverse study of a chain takes the influence inputs of the chain (temperature, pressure, loading) as known, although the stage that models them propagates their uncertainty to the readings to first order. `chain_input_inverse` closes that gap for the parameters of the chain. Each input is an `UncertainInput` with a nominal value, a standard uncertainty and, optionally, a sensitivity (a vector per reading, or a function of the parameters; otherwise central differences of the chain). The inputs are independent and each is one unknown value for the whole record, so a shared temperature correlates the readings. `propagate` runs the plain study at the nominal inputs and returns three covariances of the parameters [EQ-MEAS-INST-040]: `C0`, the covariance of the study; `C0 + A U A'`, where `A = -C0 J_theta' R^-1 J_w` is the derivative of the MAP in the inputs and `U` the input variances (the law of propagation through the inverse map); and the covariance of a second `InverseStudy` whose noise is `R + J_w U J_w'`, which treats the inputs as nuisance quantities. The second is never larger in the trace and equals the first when an input is confounded with a parameter, as a pressure that adds a constant is with the offset. With every uncertainty zero all three are the plain study. `uq.monte_carlo` draws the inputs and solves the MAP of the same data again for every draw, and `replication_study` draws an input for every simulated record and counts how often the three intervals cover the truth [EQ-MEAS-INST-041]: ignoring the inputs under-covers, and the propagated intervals do not. The first order needs small relative uncertainties, and `A` omits the residual times the second derivative of the response, so it is exact at zero residual only.
 
 When the instrument reports a code of step `h`, each reading is known only to lie in a cell of width `h`. `fit_rounded_aging` maximizes the interval likelihood of the codes under the linear aging model `y = x (s0 + r t) + e` (the stochastic aging model of the aging filter at zero process variance) and reports standard errors from the analytic observed information [EQ-MEAS-INST-042], [EQ-MEAS-INST-043]. `least_squares_aging` is the unrounded fit, and applied to `h c` it is the naive fit that ignores the rounding. As the step goes to zero the interval fit tends to the least squares of `h c`: the gaps of the gain and the rate fall like `h^4`, because the `h^2` term of the likelihood has zero score at the least-squares point, and that of the noise like `h^2`. `rounded_aging_study` compares the three fits on the same simulated records [EQ-MEAS-INST-044]: with a step of one and a noise of 0.3 the naive noise is too large by about `h^2 / 12` in variance (here 0.10 in standard deviation) and its Wald interval almost never covers it, while the interval fit has only the downward bias of maximum likelihood; the naive gain and rate carry a small bias as well.
 
@@ -10385,7 +10385,7 @@ squares of the three error strata are `sigma^2 (1 + r eta_s + s r eta_w)`,
 noncentrality to the error mean square of its own stratum [EQ-MEAS-DOE-095].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     balanced_three_stratum_mean_squares,
     split_plot_a_criterion,
     split_plot_criterion_exchange,
@@ -10672,10 +10672,10 @@ settings, not the number of level changes of a factor. With zero cost the
 search returns the design of the existing changeover search, and
 `enumerate_whole_plot_design` checks it on a small grid. The criterion treats
 the runs as independent readings; a whole-plot variance component is in
-`design.split_plot_optimal`.
+`measurement.design.split_plot.d_optimal`.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     WholePlotCosts,
     best_whole_plot_order,
@@ -10977,7 +10977,7 @@ needs no reduced filtration and extends to any family with a computable
 null maximum.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     InformativeDropout,
     expected_retained_size,
     observation_probabilities,
@@ -11144,7 +11144,7 @@ process correlation and independent errors; correlated errors or other
 correlation structures keep using `lot_global_risks` for a normal error.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Ellipsoid,
     ellipsoid_global_risks,
     ellipsoid_guard_band,
@@ -11322,14 +11322,14 @@ and the pilot control (not shown) costs more evaluations than it saves.
 
 ```python
 import math
-from uncertis.design import (
+from uncertis.measurement.design import (
     NonlinearExperimentModel,
     linearize_experiment,
     nested_eig_with_control,
     nested_monte_carlo_eig,
     variance_reduction_study,
 )
-from uncertis.filtering import StateSpaceObservationModel
+from uncertis.inverse.filtering import StateSpaceObservationModel
 
 sensor = StateSpaceObservationModel(
     [[0.8]],
@@ -11431,7 +11431,7 @@ compare two levels.
 ```python
 import math
 
-from uncertis.distributions import Exponential, Normal, Uniform
+from uncertis.stats.distributions import Exponential, Normal, Uniform
 from uncertis.uq import (
     NormalPosterior,
     UniformPosterior,
@@ -11563,12 +11563,12 @@ qinv.iterations  # 4
 
 ## 153. Mixed-level aberration and nonregular minimum-aberration designs
 
-The generalized word-length pattern of `design.nonregular_aberration` is defined for factors with two levels. `design.mixed_aberration` extends it to factors with two, three or more levels. Each factor with `s` levels gets `s - 1` orthonormal contrasts (mean zero, mean square one over the levels). For a set of factors, the sum over the runs of a product of one contrast per factor plays the part of the J-characteristic, and `A_s` is the total of the squared sums over all sets of `s` factors and all contrast choices, divided by `n^2` [EQ-MEAS-DOE-100]. For two levels the single contrast is `-1, +1` and the pattern is the one of the two-level module. The pattern does not depend on the contrasts or on how the levels are labelled: with `w_j = s_j [x_ij = x_i'j] - 1` for a pair of runs, `A_s` is `n^-2` times the sum over pairs of runs of the elementary symmetric polynomial of degree `s` of the `w_j`, which uses only which entries coincide (derived here, [EQ-MEAS-DOE-101]). The same form gives the exact fractions and the total identity `n^2 (1 + sum A_s) = (prod s_j) sum m_g^2`. For a regular `p`-level fraction `A_s` counts every nonzero word of the defining subgroup of length `s`, so it is `p - 1` times the ordinary count of words `{w, 2w, ...}`.
+The generalized word-length pattern of `measurement.design.factorial.word_length_pattern` is defined for factors with two levels. `measurement.design.factorial.mixed_aberration` extends it to factors with two, three or more levels. Each factor with `s` levels gets `s - 1` orthonormal contrasts (mean zero, mean square one over the levels). For a set of factors, the sum over the runs of a product of one contrast per factor plays the part of the J-characteristic, and `A_s` is the total of the squared sums over all sets of `s` factors and all contrast choices, divided by `n^2` [EQ-MEAS-DOE-100]. For two levels the single contrast is `-1, +1` and the pattern is the one of the two-level module. The pattern does not depend on the contrasts or on how the levels are labelled: with `w_j = s_j [x_ij = x_i'j] - 1` for a pair of runs, `A_s` is `n^-2` times the sum over pairs of runs of the elementary symmetric polynomial of degree `s` of the `w_j`, which uses only which entries coincide (derived here, [EQ-MEAS-DOE-101]). The same form gives the exact fractions and the total identity `n^2 (1 + sum A_s) = (prod s_j) sum m_g^2`. For a regular `p`-level fraction `A_s` counts every nonzero word of the defining subgroup of length `s`, so it is `p - 1` times the ordinary count of words `{w, 2w, ...}`.
 
 The second part constructs nonregular two-level designs. A Hadamard matrix of order `N` (Sylvester doubling, the Paley constructions or a doubling of a smaller one, each verified by `H H' = N I`) with one column normalized to ones leaves `N - 1` balanced, orthogonal columns [EQ-MEAS-DOE-102]. Choosing `k` of them with the lexicographically smallest pattern `(A_1, ..., A_k)` gives a minimum-aberration design from that matrix. The product of columns is the XOR of their bit masks, so a subset costs `2^k` operations [EQ-MEAS-DOE-103]. When the subsets are too many a swap search with random restarts is used; it is a heuristic [EQ-MEAS-DOE-104]. The 16-run Sylvester matrix only gives regular fractions, so the nonregular designs come from orders such as 12, 20, 24, 28 and 36.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     hadamard_matrix,
     minimum_aberration_hadamard,
     mixed_word_length_pattern,
@@ -11821,7 +11821,7 @@ points by exhaustive enumeration [EQ-MEAS-DES-107]. In the example a noise of
 
 ```python
 import math
-from uncertis.design import (
+from uncertis.measurement.design import (
     HeteroscedasticModel,
     NonlinearExperimentModel,
     best_heteroscedastic_design,
@@ -12107,7 +12107,7 @@ variance raises the variance of the contrast, which the first expression below
 shows against the same design without a slope.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ArmVariance,
     MarDropout,
     bernoulli_e_process,
@@ -12439,7 +12439,7 @@ otherwise. `nested_goal_gain` estimates the gain of the smoothed target
 designs [EQ-MEAS-DES-117].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     best_goal_design,
     linear_target_information_gain,
@@ -12506,7 +12506,7 @@ The regions of sections 107, 120, 135 and 148 are boxes, polygons, ellipses and 
 A lot of `N` items is inspected one at a time. Its nonconforming fraction has a beta prior, the lot conforms when it holds at most `c` nonconforming items, and a measurement flags a nonconforming item with probability `s` and a conforming one with probability `f < s` (for a Gaussian reading these are probabilities of falling outside the acceptance interval, computed by the caller). After `n` items with `j` flags the number of nonconforming items among those read has a posterior through a beta-binomial prior and a convolution of two binomial laws, the unread items hold a beta-binomial number given it, and `lot_conformance_probability` is the probability that the total is at most `c` [EQ-MEAS-CONF-083]. The rule accepts the lot when this probability reaches an upper bound, rejects it when it falls to a lower bound, and after `n_max` items accepts when it is at least a cutoff; without early bounds it is the fixed-sample rule of `n_max` items. The probability depends on `(n, j)` only, so the walk of `(n, j)` is a Markov chain and `lot_stopping_analysis` gives the probabilities of acceptance and rejection, the expected number of items and the exact consumer's and producer's risks by one forward recursion, and `lot_stopping_operating_characteristic` gives the acceptance probability and expected items at a fixed nonconforming fraction [EQ-MEAS-CONF-084]. The bounds are posterior probabilities of conformity, not likelihood ratios as in section 79.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     LotInspectionModel,
     LotStoppingPlan,
     Polyhedron,
@@ -12785,7 +12785,7 @@ one run per sub-plot the search is the split-plot search at ratio
 `eta_w / (1 + eta_s)`, with the log-determinant lowered by `p log(1 + eta_s)`.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     split_plot_a_criterion,
     split_plot_c_criterion,
     split_plot_e_criterion,
@@ -13065,7 +13065,7 @@ sharp.cost_rate  # 1.62421
 
 ## 171. A third mass, Rayleigh damping and a discrepancy term for the modal chain
 
-The two-mass chain of laboratory 4 has a closed-form eigenproblem. With a third mass on a third spring (`wall -k1- m1 -k2- m2 -k3- m3`) the problem is the generalized symmetric one `K phi = lambda M phi` of [EQ-MEAS-LAB-120], and `ThreeDofChain` solves it with the routine of `inverse.modal_updating`. The eigenvalues move with the stiffnesses and masses by `d lambda_j / d k_i = (phi_ij - phi_(i-1)j)^2` and `d lambda_j / d m_i = -lambda_j phi_ij^2`, so the first-order covariance of the frequencies is `J C J^T` for any parameter covariance [EQ-MEAS-LAB-121]. When the third mass tends to zero, or its spring to infinite stiffness, the two lowest modes tend to those of the two-mass chain (`m3 -> 0` gives masses `m1, m2`, error of order `m3`, and `k3 -> infinity` gives the second mass `m2 + m3`, error of order `1 / k3`) [EQ-MEAS-LAB-122], and the chain of the fixture of the guide is recovered.
+The two-mass chain of laboratory 4 has a closed-form eigenproblem. With a third mass on a third spring (`wall -k1- m1 -k2- m2 -k3- m3`) the problem is the generalized symmetric one `K phi = lambda M phi` of [EQ-MEAS-LAB-120], and `ThreeDofChain` solves it with the routine of `inverse.identification.modal`. The eigenvalues move with the stiffnesses and masses by `d lambda_j / d k_i = (phi_ij - phi_(i-1)j)^2` and `d lambda_j / d m_i = -lambda_j phi_ij^2`, so the first-order covariance of the frequencies is `J C J^T` for any parameter covariance [EQ-MEAS-LAB-121]. When the third mass tends to zero, or its spring to infinite stiffness, the two lowest modes tend to those of the two-mass chain (`m3 -> 0` gives masses `m1, m2`, error of order `m3`, and `k3 -> infinity` gives the second mass `m2 + m3`, error of order `1 / k3`) [EQ-MEAS-LAB-122], and the chain of the fixture of the guide is recovered.
 
 Damping that is proportional to mass and stiffness, `C = alpha M + beta K`, is diagonal in the mass-normalized shapes and gives each mode the ratio `zeta = alpha / (2 omega) + beta omega / 2`; two prescribed ratios fix `alpha` and `beta`, and the third ratio follows from them [EQ-MEAS-LAB-123]. The calibration takes the three frequencies and three damping ratios as data and the three stiffness scalings (and, if asked, `alpha` and `beta`) as parameters. A model never reproduces the structure exactly, so each datum carries an additive zero-mean Gaussian discrepancy of stated scale next to its reading error. The discrepancy is marginalized (the data variance becomes `R + D`) and the model is linearized at the mode, which gives a Gaussian posterior for the parameters [EQ-MEAS-LAB-124] and for the discrepancies themselves [EQ-MEAS-LAB-125]. With every scale zero the result is the fit without a discrepancy. The example below gives the frequencies the offsets of a model error: both fits give nearly the same first scaling (0.9887 and 0.9881 for a true 0.93), but the plain fit reports a standard deviation of 0.0352 and the fit with the stated scales reports 0.0786, which covers the distance of 0.059 to the true value.
 
@@ -13227,7 +13227,7 @@ which `gaussian_limit_power` evaluates at the delta-method components; the
 gap falls like `tau^2` [EQ-MEAS-PLAN-103].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     cluster_summary_moments,
     cluster_summary_power,
     gaussian_limit_power,
@@ -13281,7 +13281,7 @@ The correlation of `nonstationary_correlation.gibbs_correlation` is squared-expo
 same length-scale function [EQ-MEAS-FUS-112]: the Matern profile of
 `r^2 = sum_d 2 (x_d - y_d)^2 / (l_d(x)^2 + l_d(y)^2)` times the prefactor of the Gibbs form.
 For a constant length it is the stationary Matern correlation (2.8e-16 from
-`processes.CovarianceKernel`). The construction is classical and was not read, and positive
+`stats.processes.CovarianceKernel`). The construction is classical and was not read, and positive
 semidefiniteness is checked rather than assumed: the smallest eigenvalue of 54 random
 matrices is positive for all three smoothness values, and the covariance builder refuses a
 matrix that is not positive definite. The profile changes the correlation of the same pair:
@@ -13379,7 +13379,7 @@ design moves with the guess of the rate.
 ```python
 import math
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     NonlinearForwardProblem,
     best_tail_event_design,
@@ -13467,7 +13467,7 @@ The stopping indicator is integrated to first order only, so check a result by
 doubling `reading_panels`.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Ellipse,
     laplace_reading_error,
     normal_reading_error,
@@ -13628,7 +13628,7 @@ straight line are not the two ends and the two next to them that serve
 independent readings (0, 1, 8, 9) but the evenly spread 0, 3, 6, 9.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     HeteroscedasticModel,
     Quantizer,
     ar1_information,
@@ -13783,7 +13783,7 @@ transversals that the pure Python listing does not finish within a test budget,
 so the search returns `not_found_within_budget` there.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     count_graeco_latin_pairs,
     enumerate_transversals,
     find_orthogonal_mate,
@@ -13846,7 +13846,7 @@ time-uniform guarantee [EQ-MEAS-PLAN-112]. `simulate_rate_study` and
 their standard errors [EQ-MEAS-PLAN-113].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     exponential_e_process,
     poisson_e_process,
     poisson_exact_crossing,
@@ -14104,7 +14104,7 @@ unbounded acceptance region is refused, and a base region that already meets
 the target is returned unchanged.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Polyhedron,
     inset_polyhedron,
     polyhedron_guard_band,
@@ -14309,7 +14309,7 @@ The bounds hold for every joint law with the stated marginals and are wide: belo
 
 ```python
 import math
-from uncertis.distributions import Normal
+from uncertis.stats.distributions import Normal
 from uncertis.uq import (
     PBox,
     pbox_from_law,
@@ -14356,7 +14356,7 @@ signed_quotient_cdf_bounds(load, width, [0.0]).upper[0]  # 0.35
 The criteria of [EQ-MEAS-DOE-110] only score a design that is already given. `split_plot_egc_exchange` searches for one: from random starts it visits every hard-to-change setting of a whole plot and every easy-to-change setting of a run, moves it to the candidate level with the best criterion and repeats until nothing moves [EQ-MEAS-DOE-130]. It compares criterion values only, with no gradient, so a tie of eigenvalues (E) or a largest prediction variance that jumps between region points (G) needs no special case, and a design is never worse than its start. A design with a singular information has no finite G or c value; it is ranked below every nonsingular design and by its rank among the singular ones, so a start can leave the singular set. The search is a heuristic: on a small case the G search reaches the enumerated optimum from only a few of 60 starts, so use many starts or several seeds. `split_plot_g_maximum` replaces the candidate grid of the G criterion by a box or a ball and returns the largest prediction variance found by a multistart compass search [EQ-MEAS-DOE-131]; the value is attained at the reported point, so it is a lower bound of the supremum. In the block below the three optima are those of 4 whole plots of 2 runs, one hard-to-change and one easy-to-change factor, at a variance ratio of 1; the last three lines take a one-factor quadratic model whose prediction variance peaks inside the interval, where the grid `{-1, 0, 1}` misses the maximum.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     split_plot_egc_exchange,
     split_plot_g_criterion,
     split_plot_g_maximum,
@@ -14557,7 +14557,7 @@ A lot of items is accepted when every reading lies in its acceptance region, and
 The acceptance regions can be shrunk by a common factor `g` on the semi-axes. The accepted set grows with `g`, so the lot's consumer's risk is non-decreasing in `g` and the producer's falls; `ellipsoid_lot_guard_band` finds the `g` that gives a target consumer's risk by bracketing from `g = 1` and Brent's method [EQ-MEAS-CONF-111]. The scale is a ratio and does not depend on the unit of length. A target at or above `1 - P(conform)`, the risk of accepting every lot, cannot be met and is refused before any search. A target close to that ceiling needs regions far wider than the reading law, where a fixed-order cubature is inaccurate; the search then refuses when the cubature indicator exceeds 10 % of the distance of the target to 0 and to the ceiling, and the remedy is higher orders. In the example three plane items have a tilted elliptical tolerance region and a shifted acceptance ellipse of the same shape, correlated true values and correlated reading errors; shrinking the acceptance region to 0.825 of its semi-axes brings the lot's consumer's risk from 0.0491 down to 0.02 and raises the producer's risk from 0.254 to 0.384.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Ellipsoid,
     LotEllipsoidItem,
     ellipsoid_global_risks,
@@ -14873,14 +14873,14 @@ Products give designs without a search: every block of a design on the rows
 times every block of a design on the columns, with `lambda_1 = r_1 mu_2`,
 `lambda_2 = mu_1 r_2` and `lambda_3 = mu_1 mu_2`; the cube is built the same
 way from one design used three times [EQ-MEAS-DOE-145]. The intrablock analysis
-of `design.analyze_ibd_intrablock` applies unchanged through
+of `measurement.design.analyze_ibd_intrablock` applies unchanged through
 `ThreeClassDesign.analyze_intrablock`. A design built on a scheme verifies the
 stored eigenvalue table exactly, so a wrong table is refused.
 
 ```python
 import itertools
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     check_three_class,
     cubic_product_design,
     rectangular_product_design,
@@ -15168,7 +15168,7 @@ variance give a consumer's risk of 0.00486632, the shared ones 0.00948019, a
 factor of 1.95 more.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     lot_risks_common_error,
     lot_risks_nonnormal,
     normal_error,
@@ -15396,7 +15396,7 @@ A rate measured by waiting times that follow a gamma law with a known shape `k` 
 `simulate_gamma_nb_study` draws seeded sequences and reports the crossing rate with its standard error, the mean first crossing time, the share of sequences that had crossed by chosen reading counts and the reading counts by which chosen shares had crossed, which is the stopping-time distribution [EQ-MEAS-PLAN-122].
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     exponential_log_e_process,
     gamma_rate_e_process,
     gamma_rate_log_e_process,
@@ -15511,7 +15511,7 @@ Chebyshev-ball linear program with no limit on the number of faces), is
 refused when the group is built.
 
 ```python
-from uncertis.risk import Polyhedron, PolytopeLotItem, polytope_lot_risks
+from uncertis.engineering.risk import Polyhedron, PolytopeLotItem, polytope_lot_risks
 
 tolerance = Polyhedron(((-1.0, 0.0), (0.0, -1.0), (1.0, 1.0)), (0.0, 0.0, 2.0))
 acceptance = tolerance.scaled(0.9, (2 / 3, 2 / 3))
@@ -15679,7 +15679,7 @@ The lot of section 207 treats the items as independent, so each reading has only
 `polytope_lot_risks_shared_error` evaluates the expectation by a tensor Gauss-Hermite rule in the whitened `u` and calls the single-item routine of section 207 at each node [EQ-MEAS-CONF-141]. The rank of `Su` is limited to 3 and the number of calls to 1000 because the cost grows as `order**rank`; the number of components of the items is not limited by that. It runs the rule at `order` and at `order - 1` and reports the differences as quadrature errors, next to the lattice errors of the single-item routine. Both are estimates and neither is a bound, and a difference between two orders can be small where both are wrong. For `Su = 0` the result is that of `polytope_lot_risks`.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Polyhedron,
     PolytopeLotItem,
     polytope_lot_risks,
@@ -15794,7 +15794,7 @@ spread of 0.25, tolerance [9, 11], acceptance [9.2, 10.8], and a lot effect of
 standard deviation 0.3.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     Polyhedron,
     PolytopeLotItem,
     polytope_lot_risks,
@@ -16363,7 +16363,7 @@ has not been made.
 - `multivariate_wald_d1` uses the large-sample `nu_1` of equation (5.4). For
   the book's own `nhanes2` example (`k = 2`, `m = 10`, `r_1 = 0.63`) that is
   85.4 degrees of freedom, whereas the `mice` output prints 14.4; Reiter's
-  small-sample degrees of freedom (`measurement.imputation_lr`) give 11.84
+  small-sample degrees of freedom (`measurement.inference.imputation_lr`) give 11.84
   for the same inputs, so neither formula reproduces the printed value. Use
   the small-sample degrees of freedom when the sample is small.
 - `pool_chi_square_d2` can return a negative statistic (then `p = 1`) and is
@@ -17350,7 +17350,7 @@ has not been made.
   and the risks are not those of the rule.
 - The stopping rule of `stopping_rule_risks` is a bound on the posterior
   probability of conformity, not the cost-based rule of
-  `risk.conformity_stopping`; the stopping indicator is integrated to first
+  `engineering.risk.conformity.stopping`; the stopping indicator is integrated to first
   order in the node spacing (about 1e-2 to 3e-2 at the defaults), so compare
   a result at `reading_panels` and twice that value before relying on a digit.
 - A rising detection function is not a constant probability with the mean
@@ -17519,7 +17519,7 @@ has not been made.
   standard deviations, largest distance from the mean up to 5.7 at four dimensions), so a map that grows quickly in the tails is evaluated far from the mean.
 - The permutation test of two mean curves is exact (up to the relative 1e-9 tie tolerance) for the null that the two groups have the same distribution, not for equal means alone: with unequal covariances and unequal group sizes its level for equal means can be far from nominal (rejection rate 0.30 at 0.05 for 4 curves of standard deviation 2.0 against 10 of 0.5 in a seeded simulation of the review), and the studentized statistics of `functional_permutation_test` were less distorted (0.18) but not valid either. With equal sizes a relabelling and its complement have the same statistic, so exact p-values are multiples of `2 / C(N, n1)`; the smallest p-value is 1/3 for 2 + 2 curves and 0.1 for 3 + 3, so such groups cannot reject at 0.05.
 - The sup-norm and the integrated statistic answer different alternatives (in 200 seeded records of 5 + 5 curves the sup-norm rejected a local shift 0.735 of the time against 0.495 for the integrated statistic, and a broad shift 0.530 against 0.690); choose one before looking at the data, because taking the smaller of the two p-values has no adjustment here. The `weights` of `functional_pca` must be strictly positive and are part of the answer: other weights give other components, and the components are those of the discretized covariance operator, not a smoothed one. `components_for` raises when the retained components (`n_components` below the rank, or eigenvalues dropped by a large `tolerance`) miss the target by more than 1e-9.
-- Lot risks of ellipsoidal regions assume the items are independent of one another. A shared batch effect in the true values or a shared calibration error across items is not detected, and the products `P(accept) = prod pa^n` are then wrong. For boxes with an exchangeable correlation use `risk.lot_global_risks`.
+- Lot risks of ellipsoidal regions assume the items are independent of one another. A shared batch effect in the true values or a shared calibration error across items is not detected, and the products `P(accept) = prod pa^n` are then wrong. For boxes with an exchangeable correlation use `engineering.risk.lot_global_risks`.
 - The lot risks are differences of products of single-item probabilities, so a risk far below the cubature error (the `cubature_error` indicator with `estimate_error=True`) is not resolved, and a narrow reading error against the region needs higher orders: for the three plane items of the guide example the risks at orders (12, 8) and (16, 10) differ by 4.7e-6, and the lot error can be several times the single-item error (orders (6, 4): 9.13e-3 for one item, 1.50e-2 for three).
 - The lot guard band is computed on the computed risk. Near `1 - P(conform)` the cubature of a wide acceptance region can overshoot the ceiling, so a scale found there would be wrong; the function refuses with a message to raise the orders (configuration A at orders (8, 5), target 0.99 of the ceiling) instead of returning one.
 - The count is the number of checks since the failure, not the index of the

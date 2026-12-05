@@ -24,7 +24,7 @@ import statistics as standard_library
 import unittest
 from fractions import Fraction
 
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     excess_kurtosis,
     median,
     quantile,

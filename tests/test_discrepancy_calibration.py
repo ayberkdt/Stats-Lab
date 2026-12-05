@@ -7,7 +7,6 @@ import random
 import unittest
 from collections.abc import Mapping
 
-from uncertis.distributions import LogNormal, Normal, Uniform
 from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
@@ -18,8 +17,9 @@ from uncertis.inverse import (
     NoiseModel,
     discrepancy_kernel,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 DECAY_RATE = 0.4
 DECAY_NOISE = 0.03

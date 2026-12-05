@@ -14,19 +14,12 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from uncertis.engineering.reliability import AKMCSResult
+from uncertis.engineering.risk.hazard.extremes import ReturnLevel
 from uncertis.inverse import CalibrationPosterior
-from uncertis.modeling import JointInput
-from uncertis.reliability import AKMCSResult
-from uncertis.risk.extremes import ReturnLevel
-from uncertis.workflow import (
-    DesignPointAnalysis,
-    DesignRecommendation,
-    InformationSensitivity,
-    TailAnalysis,
-)
-
-from .reliability_plots import learning_panels
-from .theme import (
+from uncertis.uq.modeling import JointInput
+from uncertis.visualization.reliability_plots import learning_panels
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     BAND_ALPHA,
     CONTEXT_WIDTH,
@@ -47,6 +40,12 @@ from .theme import (
     style_axes,
     themed,
     title_block,
+)
+from uncertis.workflow import (
+    DesignPointAnalysis,
+    DesignRecommendation,
+    InformationSensitivity,
+    TailAnalysis,
 )
 
 

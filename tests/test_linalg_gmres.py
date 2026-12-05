@@ -16,7 +16,7 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CallbackOperator,
     CountingOperator,
     DenseOperator,
@@ -24,7 +24,7 @@ from uncertis.linalg import (
     ZeroOperator,
     gmres,
 )
-from uncertis.linalg.krylov import KrylovResult
+from uncertis.numerics.linalg.krylov import KrylovResult
 
 SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
@@ -928,7 +928,7 @@ class MatrixFreeTests(unittest.TestCase):
         rhs = list(operator.matvec(x_true))
         calls_before = operator.counts.forward
         with mock.patch(
-            "uncertis.linalg.operators.materialize",
+            "uncertis.numerics.linalg.operators.materialize",
             side_effect=AssertionError("dense materialization"),
         ):
             result = gmres(operator, rhs, restart=restart, tolerance=1e-10)

@@ -5,8 +5,8 @@
 
 ## Context
 
-The classical designs of `design.classical` assume independent observations
-with one noise variance, and the Bayesian designs of `design.bayesian`
+The classical designs of `measurement.design.optimal.classical` assume independent observations
+with one noise variance, and the Bayesian designs of `measurement.design.bayesian.expected_gain`
 assume known Gaussian noise. Work package 12 of the measurement roadmap asks
 for designs scored with the observation chain: a bias shared by all readings
 that caps what repetition can deliver, a noise level that depends on the
@@ -17,14 +17,14 @@ against new observations.
 
 ## Decision
 
-1. **New module `design.measurement_design` (layer 5), standard library
-   only.** It imports `design.classical`, `design.bayesian`, `linalg` and
-   `foundations`, all at or below the layer of `design`, so no upward
+1. **New module `measurement.design.metrology.gain` (layer 5), standard library
+   only.** It imports `measurement.design.optimal.classical`, `measurement.design.bayesian.expected_gain`, `numerics.linalg` and
+   `core`, all at or below the layer of `measurement.design`, so no upward
    dependency is introduced. `measurement.*` is not imported: the module
    needs no record types from the measurement slice, and the same-layer
    import would couple two experimental slices for no gain. A
    `measurement.design` module would have had to reimport the whole
-   `design.classical` API; the existing design package is the natural home.
+   `measurement.design.optimal.classical` API; the existing design package is the natural home.
 2. **Shared-offset information gain** `1/2 ln(1 + v / (r / n + s))`, its
    limit `1/2 ln(1 + v / s)`, the fewest readings that reach a fraction of
    the limit, and the offset covariance for the joint log-determinant form
@@ -121,13 +121,13 @@ next measurement.
 
 ### Decision
 
-1. **New module `design.measurement_design_ext` (layer 5), standard library
-   only.** It reuses `design.bayesian.linear_gaussian_information_gain`,
-   `design.classical` (`ExactDesign`, `d_efficiency`),
-   `design.measurement_design.MeasurementAwareDesignProblem` and `linalg`.
+1. **New module `measurement.design.metrology.budgeted_sequential` (layer 5), standard library
+   only.** It reuses `measurement.design.bayesian.expected_gain.linear_gaussian_information_gain`,
+   `measurement.design.optimal.classical` (`ExactDesign`, `d_efficiency`),
+   `measurement.design.metrology.gain.MeasurementAwareDesignProblem` and `numerics.linalg`.
    As in the first decision, `measurement.*` is not imported: the quantized
    information is computed from the code probabilities directly (the same sum
-   as `measurement.instruments.Quantizer.fisher_information`, which the
+   as `measurement.signal.instruments.Quantizer.fisher_information`, which the
    tests use as an independent check).
 2. **Quantized Fisher information** (EQ-MEAS-DES-007): the exact sum
    `sum_k (dP_k / dmu)^2 / P_k` over the codes of a uniform quantizer with

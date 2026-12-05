@@ -24,8 +24,18 @@ import math
 import statistics
 import unittest
 
-from uncertis.foundations import resolve_stream
-from uncertis.inference import (
+from uncertis.core import resolve_stream
+from uncertis.numerics.linalg import (
+    Matrix,
+    cholesky,
+    cholesky_solve,
+    inverse_spd,
+    log_det_spd,
+    matmul,
+    symmetric_eigen,
+    transpose,
+)
+from uncertis.stats.inference import (
     backfit_additive_model,
     bspline_basis,
     bspline_design_matrix,
@@ -40,16 +50,6 @@ from uncertis.inference import (
     loess,
     partial_dependence,
     uniform_knots,
-)
-from uncertis.linalg import (
-    Matrix,
-    cholesky,
-    cholesky_solve,
-    inverse_spd,
-    log_det_spd,
-    matmul,
-    symmetric_eigen,
-    transpose,
 )
 
 # Thirty irregularly spaced points: x_i = (i + 0.37 ((7 i) mod 5)/4)/30 rounded
@@ -299,7 +299,7 @@ class PSplineTests(unittest.TestCase):
             [EQ-SMOOTH-005], [REF-WOOD-2011].
 
         """
-        from uncertis.inference._penalized import PenalizedProblem
+        from uncertis.stats.inference.smoothing._penalized import PenalizedProblem
 
         knots = uniform_knots(min(X), max(X), 8, 3)
         design = bspline_design_matrix(X, knots)
@@ -446,7 +446,7 @@ class SmoothingSplineTests(unittest.TestCase):
             [EQ-SMOOTH-005], [EQ-SMOOTH-007], [REF-WOOD-2011].
 
         """
-        from uncertis.inference.splines import _ReinschSystem
+        from uncertis.stats.inference.smoothing.splines import _ReinschSystem
 
         n = len(X)
         h = [X[i + 1] - X[i] for i in range(n - 1)]

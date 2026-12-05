@@ -65,12 +65,12 @@ recorded cost.
 
 ## Library defects found by the suite (fixed, with regression tests)
 
-- `inference.effective_sample_size`: for strongly antithetic chains (static
+- `stats.inference.effective_sample_size`: for strongly antithetic chains (static
   HMC on the calibration problem, lag-1 autocorrelation about -0.93) the
   truncated Geyer sum gave `tau < 0`, an ESS of -2471, and `summarize_draws`
   crashed with a `sqrt` domain error. `tau` is now bounded below by
   `1 / log10(M n)` as in the reference code of Vehtari et al. (2021).
-- `reliability.ak_mcs`: the incremental population posterior re-derived the
+- `engineering.reliability.ak_mcs`: the incremental population posterior re-derived the
   GP Cholesky factor in original units with plain `sum`. When maximum
   likelihood ends at near-singular hyperparameters (parabolic limit state:
   length scales ~1e3-1e5, signal/nugget ~ 1/eps) its pivots collapsed to the

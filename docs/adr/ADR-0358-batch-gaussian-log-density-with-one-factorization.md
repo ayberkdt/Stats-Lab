@@ -21,7 +21,7 @@ says so.
 
 ## Decision
 
-1. **`uncertis.multivariate.batch_log_pdf(law, points, *, labels=None,
+1. **`uncertis.stats.multivariate.batch_log_pdf(law, points, *, labels=None,
    max_block=1024)`** returns a frozen `BatchLogDensity` (`values`, `labels`,
    `blocks`, `max_block`; `labelled()` gives `(label or index, value)` pairs).
    It reads the factor the law retained at construction, so the covariance is
@@ -32,7 +32,7 @@ says so.
    `(n, d, d)` array. Order is the input order; labels, if given, are returned
    in the same order and must match the point count.
 2. **Block step on the factorization.** A new runtime-checkable protocol
-   `linalg.WhiteningCholeskyFactorization` (extends `CholeskyFactorization`;
+   `numerics.linalg.WhiteningCholeskyFactorization` (extends `CholeskyFactorization`;
    the older protocol and `DenseBackend` are unchanged) declares
    `whitened_squared_norms(centered_columns)`. The Python factorization runs
    `solve_lower` per column and adds the squares with `math.fsum`, the same
@@ -79,10 +79,10 @@ says so.
 
 ## Consequences
 
-- New public names `batch_log_pdf`, `BatchLogDensity` (in `multivariate`, a
-  provisional package) and `WhiteningCholeskyFactorization` (in `linalg`, a
+- New public names `batch_log_pdf`, `BatchLogDensity` (in `stats.multivariate`, a
+  provisional package) and `WhiteningCholeskyFactorization` (in `numerics.linalg`, a
   stable package) are experimental; the integration step registers
-  `uncertis.multivariate.batch_normal` as an experimental module.
+  `uncertis.stats.multivariate.batch_normal` as an experimental module.
 - Accuracy in the ill-conditioned case is the accuracy of the Cholesky factor:
   for `Sigma = 1 1' + 2^-40 I` (condition number about `3.3e12`) the observed
   relative error against the 40-digit mpmath values was `5.4e-13` or smaller

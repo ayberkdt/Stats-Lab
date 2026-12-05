@@ -31,20 +31,19 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TypeVar
 
-from uncertis.distributions import Normal, StudentT
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.foundations.validation import (
+from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
-from uncertis.inference import clopper_pearson_interval
-
-from .estimators import (
+from uncertis.methodlab.estimators import (
     Estimator,
     _log_work_normalized_variance_error,
     summarize,
     summarize_draws,
 )
+from uncertis.stats.distributions import Normal, StudentT
+from uncertis.stats.inference import clopper_pearson_interval
 
 T = TypeVar("T")
 

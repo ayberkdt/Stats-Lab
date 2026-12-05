@@ -24,10 +24,10 @@ by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_age_detection_piecewise` (layer 5)**, standard
-   library only, that imports `measurement.oot_frailty_imperfect`,
-   `measurement.oot_cure_checked`, `measurement.oot_interval_brownian`,
-   `measurement.oot_noisy_replacement` and `measurement.drift_nonlinear`
+1. **A new module `measurement.traceability.oot_age_detection_piecewise` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_frailty_imperfect`,
+   `measurement.traceability.oot_cure_checked`, `measurement.traceability.oot_interval_brownian`,
+   `measurement.traceability.oot_noisy_replacement` and `measurement.traceability.drift_nonlinear`
    without changing them:
    - `AgeDetection`: the increasing function
      `p(a) = p_inf - (p_inf - p_0) exp(-a / s)` of the age `a` of the failure

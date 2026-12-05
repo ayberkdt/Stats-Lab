@@ -3,11 +3,11 @@
 - Status: Accepted
 - Date: 2026-11-21
 - Extends: ADR-0101 (classical tests) and the multiple-testing and
-  confidence-interval modules of `uncertis.inference`
+  confidence-interval modules of `uncertis.stats.inference`
 
 ## Context
 
-Every test and interval of `uncertis.inference` assumed a sample size fixed
+Every test and interval of `uncertis.stats.inference` assumed a sample size fixed
 in advance. Monitoring a p-value or an interval while data arrive and
 stopping at the first rejection inflates the error rate without bound, and
 the library offered nothing that stays valid under such optional stopping.
@@ -28,9 +28,9 @@ control-variate algebra with a new use.
 
 ## Decision
 
-1. **Two new modules in `uncertis.inference`** (layer 2, standard library
+1. **Two new modules in `uncertis.stats.inference`** (layer 2, standard library
    only): `anytime_valid.py` and `prediction_powered.py`. They import
-   `foundations` and the package's own `_hypothesis` and `confidence`
+   `core` and the package's own `_hypothesis` and `confidence`
    helpers; the layer map is unchanged.
 2. **E-values** ([EQ-INF-EVAL-001] to [EQ-INF-EVAL-003]):
    `calibrate_p_value` (the power calibrator `kappa p^(kappa - 1)` and, by
@@ -149,7 +149,7 @@ control-variate algebra with a new use.
   classical): correlation 0, 0.828 and 0.875 against 0.868 and 0.885;
   lognormal labels, 0.697 and 0.789 against 0.765 and 0.824; binary labels
   with rate 0.2, 0.765 and 0.842 against 0.864 and 0.851.
-- `uncertis.inference` gains 16 public names.
+- `uncertis.stats.inference` gains 16 public names.
 
 ## Rejected alternatives
 

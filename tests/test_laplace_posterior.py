@@ -20,12 +20,6 @@ import math_infra_oracles as oracles
 from linalg_helpers import no_dense_guard
 
 from uncertis import inverse
-from uncertis.design import (
-    BayesianDesignProblem,
-    laplace_information_gain,
-    linear_gaussian_information_gain,
-)
-from uncertis.distributions import Normal
 from uncertis.inverse import (
     CallbackForward,
     GaussNewtonOperator,
@@ -41,21 +35,27 @@ from uncertis.inverse import (
     low_rank_posterior,
     posterior_covariance_action,
 )
-from uncertis.inverse.benchmark_inference import (
+from uncertis.inverse.benchmarks.inference_comparison import (
     build_problem,
     laplace_fit,
     model_spec,
     synthetic_expansion_data,
 )
-from uncertis.linalg import (
+from uncertis.measurement.design import (
+    BayesianDesignProblem,
+    laplace_information_gain,
+    linear_gaussian_information_gain,
+)
+from uncertis.numerics.linalg import (
     CallbackOperator,
     DenseOperator,
     DiagonalCovariance,
     DiagonalOperator,
     ScaledIdentityCovariance,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 F = Fraction
 
@@ -1309,7 +1309,7 @@ class ExportTests(unittest.TestCase):
 
     def test_names_are_exported_and_registered(self) -> None:
         """Every public name is on the package; the module is experimental."""
-        from uncertis.foundations.stability import MODULE_STABILITY
+        from uncertis.core.stability import MODULE_STABILITY
 
         for name in (
             "ImportanceCorrection",
@@ -1322,7 +1322,7 @@ class ExportTests(unittest.TestCase):
         ):
             self.assertTrue(hasattr(inverse, name), name)
             self.assertIn(name, inverse.__all__)
-        self.assertEqual(MODULE_STABILITY["inverse.laplace_posterior"], "experimental")
+        self.assertEqual(MODULE_STABILITY["inverse.gaussian.laplace"], "experimental")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,8 @@ import random
 import statistics
 import unittest
 
-from uncertis.inference import (
+from uncertis.numerics.optimize import central_gradient
+from uncertis.stats.inference import (
     fit_beta_binomial,
     half_cauchy_log_prior,
     hierarchical_normal_posterior,
@@ -18,8 +19,7 @@ from uncertis.inference import (
     sample_hierarchical_normal,
     shrinkage_factors,
 )
-from uncertis.multivariate import MultivariateNormal
-from uncertis.optimization import central_gradient
+from uncertis.stats.multivariate import MultivariateNormal
 
 SCHOOLS_Y = (28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0)
 SCHOOLS_S = (15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0)
@@ -224,7 +224,7 @@ class PosteriorPredictiveCheckTests(unittest.TestCase):
 
     def test_thinning_respects_the_draw_cap_across_chains(self) -> None:
         """10 chains of 3 draws thinned to at most 15 draws, not 20."""
-        from uncertis.inference.predictive_checks import _thinned
+        from uncertis.stats.inference.mcmc.predictive_checks import _thinned
 
         chains = tuple(tuple((float(c), float(i)) for i in range(3)) for c in range(10))
         kept = _thinned(chains, 15)

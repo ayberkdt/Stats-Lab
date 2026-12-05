@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.leap_seconds` reads and writes only the extended calendar format
+`measurement.frames.leap_seconds` reads and writes only the extended calendar format
 in UTC (`YYYY-MM-DDThh:mm:ss[.f]Z`) and refuses every other offset;
-`measurement.quality.fit_clock` aligns a local clock to a reference with a
+`measurement.data.quality.fit_clock` aligns a local clock to a reference with a
 straight line and equal noise. Work package 02 of the measurement roadmap kept
 four things open: week dates, the basic format without separators, time
 stamps with a non-zero UTC offset, and a clock model that relates a relative
@@ -20,7 +20,7 @@ least-squares model and checked by independent routes in the tests.
 
 ## Decision
 
-1. **New module `measurement.time_calendar` (layer 5)**, standard library only:
+1. **New module `measurement.frames.time_calendar` (layer 5)**, standard library only:
    - `iso_week_date`, `date_from_week`, `weeks_in_iso_year`, `WeekDate`
      [EQ-MEAS-TIME-040];
    - `parse_iso8601_date`, `format_iso8601_date` and `parse_iso8601` for the
@@ -31,8 +31,8 @@ least-squares model and checked by independent routes in the tests.
      keeps its label in every zone and is accepted exactly when it is the
      inserted second of a day in the leap-second table (the shipped IANA
      table by default) [EQ-MEAS-TIME-042].
-2. **New module `measurement.clock_model` (layer 5)**, standard library and
-   `uncertis.linalg` only:
+2. **New module `measurement.frames.clock_model` (layer 5)**, standard library and
+   `uncertis.numerics.linalg` only:
    - `fit_clock_model` fits `T - r = a + rho x + c x^2 / 2`, `x = r - r_0`,
      by weighted (standard uncertainties) or generalised (dense covariance)
      least squares, `degree` 1 or 2 [EQ-MEAS-TIME-043];
@@ -90,7 +90,7 @@ standard library as oracle):
   2.8e-16, 1.3e-16, covariance 4.3e-15, `chi^2` 4.4e-14 (2.8272327159816655
   against 2.827232715981791); also for the diagonal case and for `degree` 1;
   `degree` 1 with equal uncertainties and `r_0 = 0` equals
-  `measurement.quality.fit_clock` at 1e-12.
+  `measurement.data.quality.fit_clock` at 1e-12.
 - The converted time and its uncertainty, with and without a reading
   uncertainty, equal the exact evaluation at relative 1e-12; the inverse
   uncertainty equals a finite-difference delta method at relative 1e-6; the

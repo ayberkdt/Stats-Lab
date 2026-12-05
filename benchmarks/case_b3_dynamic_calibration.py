@@ -14,7 +14,7 @@ deviation ``sigma``. Everything is synthetic; nothing here validates a
 physical model.
 
 What is compared
-    * The exact Kalman score of ``uncertis.filtering.StateSpaceParameterModel``
+    * The exact Kalman score of ``uncertis.inverse.filtering.StateSpaceParameterModel``
       against the reduced adjoint functional ``uncertis.inverse.
       Rk4ReducedFunctional`` of the same discrete model. With no process
       noise and a known initial state the innovation-form log-likelihood of
@@ -68,18 +68,18 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from uncertis.filtering import (  # noqa: E402
+from uncertis.core.random_streams import RandomStream  # noqa: E402
+from uncertis.inverse import Rk4ReducedFunctional, taylor_test  # noqa: E402
+from uncertis.inverse.filtering import (  # noqa: E402
     LinearGaussianStateSpace,
     StateSpaceDesign,
     StateSpaceParameterModel,
     kalman_filter,
     rank_state_space_designs,
 )
-from uncertis.foundations.random_streams import RandomStream  # noqa: E402
-from uncertis.inverse import Rk4ReducedFunctional, taylor_test  # noqa: E402
-from uncertis.linalg import inverse_spd  # noqa: E402
 from uncertis.numerics import integrate_fixed_step, rk4_state_sensitivity  # noqa: E402
-from uncertis.optimization import minimize_box_projected  # noqa: E402
+from uncertis.numerics.linalg import inverse_spd  # noqa: E402
+from uncertis.numerics.optimize import minimize_box_projected  # noqa: E402
 
 SCHEMA_VERSION = "1.0"
 CASE_ID = "B3"
@@ -1872,20 +1872,20 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
         "derivative_provider": {
             "primary": "uncertis.inverse.Rk4ReducedFunctional (discrete adjoint, analytic vector-Jacobian products)",
             "cross_checks": [
-                "uncertis.filtering.StateSpaceParameterModel.score (exact Kalman score)",
+                "uncertis.inverse.filtering.StateSpaceParameterModel.score (exact Kalman score)",
                 "uncertis.numerics.rk4_state_sensitivity (forward tangent)",
                 "central differences of the direct recursion",
             ],
         },
         "backend": "pure Python reference implementation; no NumPy or SciPy",
         "optimizer_settings": {
-            "name": "uncertis.optimization.minimize_box_projected",
+            "name": "uncertis.numerics.optimize.minimize_box_projected",
             "memory": 5,
             "gradient_tolerance": "1e-4 (1e-5 for the main data set, 1e-8 for the noise-free fit)",
             "max_function_evaluations": profile.max_evaluations,
             "start": "prior mean (main) or (0.3, 3.5) (boundary)",
         },
-        "linear_solver_settings": "none beyond dense 2 x 2 factorizations (uncertis.linalg.inverse_spd, adjugate)",
+        "linear_solver_settings": "none beyond dense 2 x 2 factorizations (uncertis.numerics.linalg.inverse_spd, adjugate)",
         "model_and_mesh_version": {
             "model_version": MODEL_VERSION,
             "time_grid": {"h": setup.h, "steps": setup.n_total},

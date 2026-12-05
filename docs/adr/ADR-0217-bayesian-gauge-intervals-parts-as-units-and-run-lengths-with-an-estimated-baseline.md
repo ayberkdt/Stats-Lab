@@ -6,8 +6,8 @@
 ## Context
 
 Work package 06 of the measurement roadmap has moment, chi-square and
-parametric-bootstrap intervals for the gauge study (`measurement.msa`,
-`measurement.msa_ext`, `measurement.msa_intervals`). Three items were still
+parametric-bootstrap intervals for the gauge study (`measurement.quality_control.msa`,
+`measurement.quality_control.unbalanced_studies`, `measurement.quality_control.msa_intervals`). Three items were still
 open: credible intervals for the variance components that need no truncation
 of negative moments, a bootstrap that resamples the parts (the units that
 carry the dependence of the readings) instead of the fitted model, and the
@@ -16,9 +16,9 @@ themselves estimated from a finite reference sample.
 
 ## Decision
 
-1. **New module `measurement.msa_bayes_arl` (layer 5)**, standard library
-   only. It imports `measurement.msa`, `measurement.msa_ext` (the
-   Gauss-Legendre rule) and `measurement.msa_intervals` (the interval record)
+1. **New module `measurement.quality_control.msa_bayes_arl` (layer 5)**, standard library
+   only. It imports `measurement.quality_control.msa`, `measurement.quality_control.unbalanced_studies` (the
+   Gauss-Legendre rule) and `measurement.quality_control.msa_intervals` (the interval record)
    and edits none of them.
 2. **Bayesian variance components** [EQ-MEAS-MSA-024].
    `gibbs_variance_components` samples the balanced one-way and two-way

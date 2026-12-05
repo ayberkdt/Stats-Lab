@@ -8,7 +8,7 @@ Each change answers a finding from a review of version 1 against the repository 
 | 00 | ADR-0146 to ADR-0165 reserved; topology ADR first | Parallel work earlier collided on ADR numbers |
 | 00 | Rule against copying preparation wording into repository prose | Repository docs describe methods only |
 | 00, 09, 15 | HDF5/NetCDF/Parquet adapters and DCC XML/signatures moved to P2 | Far from the statistical core; would delay P0 |
-| 01 B0 | Actual layer map and the placement it forces | `timeseries` and `aerospace` are layer 7, so a lower measurement package cannot reuse their Allan and CUSUM code; the shared observation protocol must sit at layer 2 or lower |
+| 01 B0 | Actual layer map and the placement it forces | `stats.timeseries` and `engineering.aerospace` are layer 7, so a lower measurement package cannot reuse their Allan and CUSUM code; the shared observation protocol must sit at layer 2 or lower |
 | 02 | Scale type and meaningfulness | Representational measurement theory was absent; scale type also selects agreement metrics |
 | 03 F | Reporting and rounding; source status of the 2026 amendment and GUM-5 | Display rules were unspecified; GUM-5 could not be confirmed |
 | 05 E | Detection and quantification capability (ISO 11843, Currie) | A calibration curve without detection capability is incomplete; only censored likelihoods existed |

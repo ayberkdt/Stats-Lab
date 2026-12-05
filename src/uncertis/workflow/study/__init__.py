@@ -1,7 +1,7 @@
 """A single study object that runs every UQ analysis on one model.
 
 ``UQStudy`` is the integration layer: it owns one
-:class:`~uncertis.modeling.ProbabilisticModel`, one root random stream, and a
+:class:`~uncertis.uq.modeling.ProbabilisticModel`, one root random stream, and a
 log of every analysis performed. Each stage draws its randomness from a named
 child stream, so the whole study is reproducible from one seed, and every
 stage records the forward-model evaluations it charged. The study does not
@@ -33,13 +33,19 @@ References:
 
 """
 
-from ._core import UQStudy as UQStudy
-from ._records import STAGE_STATUSES as STAGE_STATUSES
-from ._records import DesignPointAnalysis as DesignPointAnalysis
-from ._records import DesignRecommendation as DesignRecommendation
-from ._records import DiscrepancyAnalysis as DiscrepancyAnalysis
-from ._records import DiscrepancyStudyPrediction as DiscrepancyStudyPrediction
-from ._records import InformationSensitivity as InformationSensitivity
-from ._records import StageRecord as StageRecord
-from ._records import TailAnalysis as TailAnalysis
-from ._records import TargetedPropagation as TargetedPropagation
+from uncertis.workflow.study._core import UQStudy as UQStudy
+from uncertis.workflow.study._records import STAGE_STATUSES as STAGE_STATUSES
+from uncertis.workflow.study._records import DesignPointAnalysis as DesignPointAnalysis
+from uncertis.workflow.study._records import (
+    DesignRecommendation as DesignRecommendation,
+)
+from uncertis.workflow.study._records import DiscrepancyAnalysis as DiscrepancyAnalysis
+from uncertis.workflow.study._records import (
+    DiscrepancyStudyPrediction as DiscrepancyStudyPrediction,
+)
+from uncertis.workflow.study._records import (
+    InformationSensitivity as InformationSensitivity,
+)
+from uncertis.workflow.study._records import StageRecord as StageRecord
+from uncertis.workflow.study._records import TailAnalysis as TailAnalysis
+from uncertis.workflow.study._records import TargetedPropagation as TargetedPropagation

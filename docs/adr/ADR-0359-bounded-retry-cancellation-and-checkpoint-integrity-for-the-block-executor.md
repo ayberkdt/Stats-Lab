@@ -5,7 +5,7 @@
 
 ## Context
 
-`foundations.run_blocks` (ADR-0350) runs the logical blocks of a study on a
+`core.run_blocks` (ADR-0350) runs the logical blocks of a study on a
 serial loop, a thread pool or a spawn-context process pool and can checkpoint
 every finished block. It had no way to rerun a block that failed for a
 transient reason (an I/O error on a shared disk), no way to stop a long run

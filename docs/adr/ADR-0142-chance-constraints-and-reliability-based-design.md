@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-24
-- Extends: the model-based reliability tools of `uncertis.reliability`
+- Extends: the model-based reliability tools of `uncertis.engineering.reliability`
 
 ## Context
 
@@ -11,19 +11,19 @@ minimise a cost over a design vector subject to "the margin is positive with
 probability 0.99". The library had FORM, SORM, `inverse_form` and
 `design_for_target_beta` (one design parameter against one limit state, solved
 by Brent's method), but no optimiser over a design vector with reliability
-constraints, no constrained optimiser at all (`uncertis.optimization` has
+constraints, no constrained optimiser at all (`uncertis.numerics.optimize` has
 BFGS, Nelder-Mead, least squares and Brent), and no tools for chance
 constraints that are not tied to a design point.
 
 ## Decision
 
-1. **A small constrained solver inside `reliability`.**
+1. **A small constrained solver inside `engineering.reliability`.**
    `minimize_constrained` is an augmented Lagrangian for inequality
    constraints `c_j(x) <= 0` ([EQ-REL-AUGLAG-001], Nocedal and Wright
    Section 17.4) around the existing `minimize_bfgs` (finite-difference
    gradients, optional box). It is a local solver, tested on problems with
    known solutions and multipliers. It lives in `design_optimization.py`
-   (layer 5) rather than `uncertis.optimization` (layer 1) because the brief
+   (layer 5) rather than `uncertis.numerics.optimize` (layer 1) because the brief
    restricts the change to the reliability package; a later move downward is
    a pure relocation.
 2. **Scenario guarantees as exact binomial tails.** `scenario_confidence`,
@@ -41,7 +41,7 @@ constraints that are not tied to a design point.
    `certify_design` draws a fresh seeded validation sample from a child
    stream of the seed (`"validate"`, disjoint from the `"optimise"` child) and
    returns the exact one-sided Clopper-Pearson bound, reusing
-   `inference.clopper_pearson_interval` at level `2 c - 1`. It does not
+   `stats.inference.clopper_pearson_interval` at level `2 c - 1`. It does not
    require convexity.
 4. **Sample-average chance constraints without smoothing.**
    `solve_chance_constrained` turns "at most `floor(gamma N)` of `N` samples

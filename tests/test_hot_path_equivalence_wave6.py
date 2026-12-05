@@ -1,6 +1,6 @@
 """Bit-for-bit equivalence of the sixth wave of performance rewrites.
 
-Covered, all in ``uncertis.surrogates.gaussian_process``: the row-wise
+Covered, all in ``uncertis.uq.surrogates.gaussian_process``: the row-wise
 assembly of the kernel matrix and of the derivative pieces (``_assemble``,
 including which operation's error is reported when squares or sums overflow),
 and the bulk cross-covariance and ``map(mul, ...)`` sums of
@@ -13,7 +13,7 @@ convergence flags, condition numbers, predictions, leave-one-out diagnostics
 and warnings).
 
 The ``_ref_*`` code below is the implementation of git revision ``315d501``
-(``uncertis.surrogates.gaussian_process``), copied verbatim apart from removed
+(``uncertis.uq.surrogates.gaussian_process``), copied verbatim apart from removed
 docstrings, type annotations and the ``_ref_`` prefix. Every test feeds
 fixed-seed and adversarial inputs (NaN, inf, ``-0.0``, ``bool``, ``int`` and
 ``float`` subclasses, strings, ragged points, wrong lengths, values whose
@@ -22,6 +22,9 @@ unknown kernel name) to the current and to the reference routine and compares
 floats by ``float.hex`` and exceptions by type, message and cause. The golden
 digests at the end were produced by the checkout of that revision
 (``--print-golden`` with its ``src`` on ``PYTHONPATH``) for whole fits.
+When the digests moved to type names (ADR-0452) they were recomputed on
+the last revision before the rename, which passed the old digests, and
+on the new layout; the two sets agreed entry for entry.
 
 References:
     [REF-UNCERTIS-VALIDATION]. Equivalence harness only; no equation is
@@ -44,15 +47,15 @@ from fractions import Fraction
 from operator import mul
 from typing import Any
 
-from uncertis.foundations.validation import require_finite_real
-from uncertis.linalg import as_vector, solve_lower
-from uncertis.surrogates import (
+from uncertis.core.validation import require_finite_real
+from uncertis.numerics.linalg import as_vector, solve_lower
+from uncertis.uq.surrogates import (
     GaussianProcessRegression,
     GaussianProcessRegularization,
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
 )
-from uncertis.surrogates.gaussian_process import (
+from uncertis.uq.surrogates.gaussian_process import (
     _LOG_TWO_PI,
     _SQRT3,
     _SQRT5,
@@ -326,18 +329,22 @@ def _hex(value: Any) -> Any:
 
 
 def _run(call: Callable[[], Any]) -> tuple[Any, ...]:
-    """Return ``("ok", type, hex value)`` or ``("error", type, message, cause)``."""
+    """Return ``("ok", type, hex value)`` or ``("error", type, message, cause)``.
+
+    Types are recorded by ``__qualname__`` so that moving a module (ADR-0452)
+    leaves the digest unchanged.
+    """
     try:
         value = call()
     except Exception as error:  # noqa: BLE001 - the error itself is compared
         cause = error.__cause__
         return (
             "error",
-            type(error),
+            type(error).__qualname__,
             str(error),
-            None if cause is None else (type(cause), str(cause)),
+            None if cause is None else (type(cause).__qualname__, str(cause)),
         )
-    return ("ok", type(value), _hex(value))
+    return ("ok", type(value).__qualname__, _hex(value))
 
 
 def _digest(value: Any) -> str:
@@ -1007,17 +1014,17 @@ def _golden_runs() -> dict[str, str]:
 
 
 GOLDEN: dict[str, str] = {
-    "m52_noise_2start": "b76e76e92ee0576e",
-    "se_3d": "62c0955b9e45efdd",
-    "m32_reg": "f0c17a16485bdf3a",
-    "m52_prior": "a38591df06525e4c",
-    "m52_fixed": "3d2e5cae14188d19",
-    "m52_nugget": "101080e53b072083",
-    "duplicates_adaptive": "e210651a10d09356",
-    "duplicates_strict": "63234b0962215fa1",
-    "constant_values": "8e289b99bd407d0b",
-    "too_few_points": "4afaaec3d1b60ac0",
-    "bad_kernel": "930d685ee4c74fd4",
+    "m52_noise_2start": "5c6a21899e4078ba",
+    "se_3d": "19380f2f5124b6a9",
+    "m32_reg": "7e9b1965d4ae49ca",
+    "m52_prior": "a61686933a70bd3a",
+    "m52_fixed": "63a17b8e8b5ef5ae",
+    "m52_nugget": "1c3ff225626b9a05",
+    "duplicates_adaptive": "e2dce2ad9548bbf8",
+    "duplicates_strict": "f7593516576b1881",
+    "constant_values": "fdcddd39b65eaf77",
+    "too_few_points": "5ef5d843424d9601",
+    "bad_kernel": "f062f6836b03923b",
 }
 
 

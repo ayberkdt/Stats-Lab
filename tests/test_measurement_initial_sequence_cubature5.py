@@ -25,8 +25,7 @@ import math
 import random
 import unittest
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.inference.sbc import simulation_based_calibration
+from uncertis.core.random_streams import RandomStream
 from uncertis.measurement import (
     cubature5_expectation,
     cubature5_kalman_filter,
@@ -43,6 +42,7 @@ from uncertis.measurement import (
     rts_smoother,
     thinning_rule,
 )
+from uncertis.stats.inference.bayesian.sbc import simulation_based_calibration
 
 REL = 1e-12
 

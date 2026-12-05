@@ -16,8 +16,8 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-import uncertis.optimization.lbfgs as lbfgs_module
-from uncertis.optimization import (
+import uncertis.numerics.optimize.unconstrained.lbfgs as lbfgs_module
+from uncertis.numerics.optimize import (
     BoxResult,
     OptimizationResult,
     box_kkt_report,
@@ -27,8 +27,11 @@ from uncertis.optimization import (
     projected_gradient_residual,
     two_loop_direction,
 )
-from uncertis.optimization.box_active_set import _free_mask, _restricted_records
-from uncertis.optimization.lbfgs import _safeguarded_pair
+from uncertis.numerics.optimize.unconstrained.box_projected import (
+    _free_mask,
+    _restricted_records,
+)
+from uncertis.numerics.optimize.unconstrained.lbfgs import _safeguarded_pair
 
 SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 

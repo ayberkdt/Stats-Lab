@@ -88,7 +88,7 @@ registered as an equation record (nothing in the library computes it).
 ## Consequences
 
 - The 103 shortfalls are one defect: the generic `log_cdf` and `log_sf` of the
-  continuous mixin and of the discrete mixin (`distributions/_base.py`) take
+  continuous mixin and of the discrete mixin (`stats/distributions/_base.py`) take
   the logarithm of a probability that has underflowed to zero (67 records:
   minus infinity where the exact value is an ordinary double, about -2302.6 at
   a tail mass of 1e-1000) or is subnormal (36 records at 1e-320: a finite

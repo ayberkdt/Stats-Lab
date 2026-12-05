@@ -1,6 +1,6 @@
 """Plots for hierarchical models, Gaussian mixtures, and predictive checks.
 
-The functions take result objects of :mod:`uncertis.inference` (ADR-0040)
+The functions take result objects of :mod:`uncertis.stats.inference` (ADR-0040)
 and never refit. Colour roles follow ADR-0024 and ADR-0044: raw group
 estimates are context (muted), posterior quantities and fitted densities use
 the model hue, data and simulated replicates the observed hue, and the
@@ -14,20 +14,19 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.distributions import Binomial
-from uncertis.foundations.validation import coerce_finite_sample
-from uncertis.inference import (
+from uncertis.core.validation import coerce_finite_sample
+from uncertis.stats.distributions import Binomial
+from uncertis.stats.inference import (
     GaussianMixtureFit,
     HierarchicalNormalPosterior,
     MixtureSelection,
     PredictiveStatisticCheck,
     pit_uniformity,
 )
-from uncertis.modeling import standard_normal_quantile
-
-from ._layout import wrapped_title_block
-from .calibration_plots import gaussian_mixture_interval
-from .theme import (
+from uncertis.uq.modeling import standard_normal_quantile
+from uncertis.visualization._layout import wrapped_title_block
+from uncertis.visualization.calibration_plots import gaussian_mixture_interval
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     CONTEXT_WIDTH,
     FITTED,
@@ -138,7 +137,8 @@ def plot_shrinkage(
     posterior mean of ``mu`` is the accent reference line.
 
     Args:
-        posterior: Output of :func:`uncertis.inference.hierarchical_normal_posterior`.
+        posterior: Output of
+        :func:`uncertis.stats.inference.hierarchical_normal_posterior`.
         names: Group labels (default ``"group 1"``...).
         level: Central probability of both intervals of every row.
         unit: Optional unit of the effects.
@@ -363,7 +363,7 @@ def plot_mixture_fit(
     the mixture density their solid sum.
 
     Args:
-        fit: Fit returned by :func:`uncertis.inference.fit_gaussian_mixture`
+        fit: Fit returned by :func:`uncertis.stats.inference.fit_gaussian_mixture`
             (or ``MixtureSelection.best``) on one-dimensional data.
         data: The data the mixture was fitted to.
         bins: Histogram bins (default ``ceil(2 n^(1/3))``, Rice rule).
@@ -451,7 +451,7 @@ def plot_mixture_selection(
     """Plot the information criterion against the number of components.
 
     Args:
-        selection: Output of :func:`uncertis.inference.select_gaussian_mixture`.
+        selection: Output of :func:`uncertis.stats.inference.select_gaussian_mixture`.
         ax: Optional axes.
 
     Returns:
@@ -519,7 +519,7 @@ def plot_predictive_check(
 
     Args:
         check: One record of
-            :func:`uncertis.inference.posterior_predictive_pvalues`.
+            :func:`uncertis.stats.inference.posterior_predictive_pvalues`.
         bins: Histogram bins for a data-only statistic.
         ax: Optional axes.
 

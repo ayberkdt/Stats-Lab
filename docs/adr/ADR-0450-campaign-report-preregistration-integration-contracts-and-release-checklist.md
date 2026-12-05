@@ -32,11 +32,11 @@ as a list where B1 and B2 store mappings; B4 stores six sections as text
 (`derivative_provider`, `backend`, `linear_solver_settings`,
 `model_and_mesh_version`, `failure_handling`, `validation_plan`) and has one
 top-level key, `environment` (interpreter and platform), that the others do
-not have. `foundations.evidence_records` has the
+not have. `core.evidence_records` has the
 canonical JSON and SHA-256 helpers and the `ResultEvidence` record of one
 result; it has no report of a whole study. `workflow.campaign.CampaignLedger`
 (MR-13-02) is the cost and run ledger of an experiment campaign and is a
-different object (it belongs to the `workflow` layer, above `foundations`,
+different object (it belongs to the `workflow` layer, above `core`,
 and counts runs and costs); it is not duplicated and not imported. The
 benchmark scripts under `benchmarks/` are not edited. The study reports of
 `workflow` (`InverseStudy`, `UQStudy`; read from the module docstring of
@@ -60,8 +60,8 @@ script that wants its protocol checked against a report would write a
 
 ## Decision
 
-1. **Module.** `uncertis.foundations.campaign_report` (experimental, exported
-   from `uncertis.foundations`): `CampaignReport`, `Preregistration`,
+1. **Module.** `uncertis.core.campaign_report` (experimental, exported
+   from `uncertis.core`): `CampaignReport`, `Preregistration`,
    `PreregistrationCheck`, `CampaignReportError`, `PreregistrationError`,
    `validate_campaign_report`, `check_preregistration`,
    `campaign_report_from_stored`, `load_stored_campaign_report`, and the
@@ -160,8 +160,8 @@ script that wants its protocol checked against a report would write a
    document 13 part E, a Result column convention, and the matrix MI-01 to
    MI-58 with the status vocabulary `pass`, `fail`, `skip`, `not implemented`.
    The test compares the matrix ids with the ledger's fixture table.
-8. **Registration.** `foundations.campaign_report` is registered experimental
-   in `MODULE_STABILITY`; the names are exported from `uncertis.foundations`;
+8. **Registration.** `core.campaign_report` is registered experimental
+   in `MODULE_STABILITY`; the names are exported from `uncertis.core`;
    `docs/api-reference.md` and `docs/api-signatures.json` are regenerated.
 
 ## Consequences

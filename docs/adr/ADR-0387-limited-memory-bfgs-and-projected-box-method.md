@@ -5,12 +5,12 @@
 
 ## Context
 
-`optimization.minimize_bfgs` keeps a dense `n x n` inverse Hessian
+`numerics.optimize.minimize_bfgs` keeps a dense `n x n` inverse Hessian
 (`quasi_newton.py`, `identity(size)` and the rank-two updates), so it cannot
 serve the matrix-free scale of fixture MI-17 (`n = 10^5`). A search of
 `src/` and `tests/` for `lbfgs`, `l_bfgs`, `projected_gradient`, `active set`
 and `projected newton` found no limited-memory method and no projection-based
-box method in `optimization/`. Box constraints exist only as the smooth
+box method in `numerics/optimize/`. Box constraints exist only as the smooth
 `BoxTransform` of `minimize_bfgs`, in which a minimum on a bound is a
 stationary point in the transformed coordinate and gives no KKT evidence;
 `project_box` (`proximal.py`) is a bare projection. The strong-Wolfe search
@@ -18,7 +18,7 @@ stationary point in the transformed coordinate and gives no KKT evidence;
 
 ## Decision
 
-1. `optimization/lbfgs.py`: `minimize_lbfgs(function, gradient, x0, *, memory=10,
+1. `numerics/optimize/unconstrained/lbfgs.py`: `minimize_lbfgs(function, gradient, x0, *, memory=10,
    gradient_tolerance=1e-8, max_iterations=500, max_function_evaluations=None,
    curvature="skip")` returning `LBFGSResult`, a subclass of
    `OptimizationResult` (so one result hierarchy) that adds `gradient`,
@@ -54,7 +54,7 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    the search may be limited by rounding, not an established fact; the
    estimate is unchanged by a scaling of `f` (checked at `1e-3`, `1`, `1e3`).
    Unlike `minimize_bfgs`, neither stop is reported as converged.
-4. `optimization/box_active_set.py`: `minimize_box_projected`, a
+4. `numerics/optimize/unconstrained/box_projected.py`: `minimize_box_projected`, a
    projected-gradient method with an active/free partition, labelled in its
    docstring as not L-BFGS-B. Each iteration: (a) a projected Cauchy step, an
    Armijo backtracking along `t -> P(x - t g)`; (b) at the Cauchy point, the
@@ -82,9 +82,9 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    gradient `5e-8` on a coordinate `1e9`. `G_t = 0` iff KKT holds in exact
    arithmetic only. The report is computed with bounds within the tolerance
    counted as active, and `converged` implies `kkt.satisfied` (tested).
-6. All new names are experimental (`optimization.lbfgs`,
-   `optimization.box_active_set` in `MODULE_STABILITY`) and exported from
-   `uncertis.optimization`.
+6. All new names are experimental (`numerics.optimize.unconstrained.lbfgs`,
+   `numerics.optimize.unconstrained.box_projected` in `MODULE_STABILITY`) and exported from
+   `uncertis.numerics.optimize`.
 
 ## Consequences
 

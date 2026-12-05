@@ -38,13 +38,13 @@ other visualization modules are handled separately.
   Levenberg-Marquardt, Brent, the box transformation, and four result
   records.
 - `visualization/foundations.py` (1,153 lines) shared its name with the
-  `uncertis.foundations` package and did not say what it draws.
+  `uncertis.core` package and did not say what it draws.
 
 Neither module path is public API. Neither module defines `__all__`; both
 packages re-export every public name from their `__init__`;
-`docs/api-reference.md` lists only `uncertis.optimization` and
+`docs/api-reference.md` lists only `uncertis.numerics.optimize` and
 `uncertis.visualization`. Outside the two `__init__` modules the repository
-referred to the paths in one test (`from uncertis.optimization.solvers
+referred to the paths in one test (`from uncertis.numerics.optimize.solvers
 import _strong_wolfe`), two equation-registry `- Code:` lines
 (`visualization.foundations.plot_empirical_cdf` and
 `...plot_categorical_pmf`), six evidence paths of the ATHENS coverage
@@ -83,7 +83,7 @@ these documents the path as an import location for users.
 understated the state: 2,151 tests, strict typing, and CI on three Python
 versions back a library whose results are checked against independent
 oracles. "Beta" would overstate API stability: of the 33 top-level packages
-in `uncertis.foundations.stability.PACKAGE_STABILITY`, 8 are *stable*,
+in `uncertis.core.stability.PACKAGE_STABILITY`, 8 are *stable*,
 17 *provisional*, and 8 *experimental*, the version is 0.x, and module
 paths still move (ADR-0073 and this record). "Alpha" (usable, API still
 changing) matches. The classifier should move to Beta when the provisional
@@ -127,7 +127,7 @@ sdist and wheel in a dedicated environment (`build` and `twine` only), run
 with no extras, and run the smoke test from outside the checkout. The `test`
 job is unchanged.
 
-### 4. `uncertis.optimization`: one module per solver family
+### 4. `uncertis.numerics.optimize`: one module per solver family
 
 | Module | Contents |
 |---|---|
@@ -144,11 +144,11 @@ job is unchanged.
 `stochastic.py` (Adam) is unchanged. A module is not named after the
 function it holds (`least_squares`, `multi_start`): a submodule of that name
 would shadow the function as an attribute of the package for
-`import uncertis.optimization.least_squares` and for the registry resolver,
+`import uncertis.numerics.optimize.least_squares` and for the registry resolver,
 which imports the longest importable prefix of a `- Code:` target.
 Every definition and its docstring moved verbatim, with its preceding
 comment; only the import blocks and the module docstrings are new.
-`uncertis.optimization.__all__` is unchanged, and the package docstring
+`uncertis.numerics.optimize.__all__` is unchanged, and the package docstring
 now carries the former module docstring and the module map.
 
 ### 5. `visualization/foundations.py` becomes `visualization/foundation_plots.py`
@@ -157,38 +157,38 @@ The file was renamed with its history (`git mv`); the code is unchanged and
 the module docstring gains one paragraph listing what it draws.
 `uncertis.visualization.__init__`, the two registry `- Code:` lines (edited
 in place), the ATHENS evidence paths (ATHENS-10.5 now points at the
-`src/uncertis/optimization` package), `docs/architecture.md` (module
+`src/uncertis/numerics/optimize` package), `docs/architecture.md` (module
 layout), and `docs/foundations/visual-language.md` (new section "Foundation
 figures") follow. No laboratory imported the module path; every laboratory
 imports from `uncertis.visualization`.
 
 ### 6. Removal without aliases
 
-`uncertis.optimization.solvers` and `uncertis.visualization.foundations` are
+`uncertis.numerics.optimize.solvers` and `uncertis.visualization.foundations` are
 removed without deprecated alias modules, as ADR-0073 did for
 `simple_families` and `more_families`: neither path appears in an `__all__`,
 in the API reference, or in any document as a place to import from. The
-`stable` label of `optimization` governs public names, and none changes.
+`stable` label of `numerics.optimize` governs public names, and none changes.
 The release notes of the next version should list the two removed paths.
 
 ## Consequences
 
 - Public names, results, and figures are unchanged.
 - Introspection reports the defining modules, for example
-  `minimize_bfgs.__module__ == "uncertis.optimization.quasi_newton"` and
+  `minimize_bfgs.__module__ == "uncertis.numerics.optimize.unconstrained.bfgs"` and
   `plot_normal_pdf.__module__ == "uncertis.visualization.foundation_plots"`.
   The generated mathematical reference groups records by that module, so
-  its `index.md`, `optimization.md`, `statistics.md`, and `distributions.md`
+  its `index.md`, `numerics.optimize.md`, `stats.descriptive.md`, and `stats.distributions.md`
   pages need regenerating; `docs/api-reference.md` is unchanged.
 - Pickles of `OptimizationResult`, `LeastSquaresResult`, `RootResult`,
   `MultiStartResult`, and `BoxTransform` written by earlier versions name
-  `uncertis.optimization.solvers` and no longer load (checked: a 0.19.0
+  `uncertis.numerics.optimize.solvers` and no longer load (checked: a 0.19.0
   pickle raises `ModuleNotFoundError`). The canonical descriptions of
   `workflow.chaining` include the module of a dataclass, so a hash over a
   value that contains one of these records would change; input-law hashes
   cover distributions only and are unaffected.
 - Code that imported either old path, or the private `_strong_wolfe` from
-  `solvers`, must import from `uncertis.optimization` (or the new private
+  `solvers`, must import from `uncertis.numerics.optimize` (or the new private
   module).
 - The largest optimization module is now `quasi_newton.py` (580 lines).
 - The sdist no longer contains the tests. The README links to repository
@@ -220,7 +220,7 @@ The release notes of the next version should list the two removed paths.
   the same script fails its location check, as intended.
 - Moved code: a script compared every top-level definition of the former
   `solvers.py` (from the 0.19.0 tree) with the new modules: all 38 appear
-  verbatim in exactly one module. The rename of `foundations.py` is a
+  verbatim in exactly one module. The rename of `core.py` is a
   98 % similarity rename whose only change is the docstring paragraph.
 - Output equivalence: a script printing the `repr` of central and forward
   gradients, Jacobian, Hessian, BFGS (free and bounded), Nelder-Mead,

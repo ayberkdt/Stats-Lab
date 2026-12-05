@@ -5,7 +5,7 @@
 
 ## Context
 
-The monitors of `measurement.monitors` have an exact run length only for
+The monitors of `measurement.quality_control.monitors` have an exact run length only for
 independent standardized readings (the Brook-Evans chain, [EQ-MEAS-QC-012]),
 and `false_alarm_study` simulates the in-control behaviour of a monitor under
 AR(1) data without giving a deterministic value or a detection delay
@@ -19,7 +19,7 @@ formula below is derived here and checked by an independent route in the tests.
 
 ## Decision
 
-1. **A new module `measurement.monitor_delay_ar1` (layer 5)**, standard library
+1. **A new module `measurement.quality_control.monitor_delay_ar1` (layer 5)**, standard library
    only, with six functions on a stationary unit-variance Gaussian AR(1)
    process `z_t = phi z_(t-1) + sqrt(1 - phi^2) e_t`:
    - `ewma_arl_ar1` and `cusum_arl_ar1`: average run length of the two-sided

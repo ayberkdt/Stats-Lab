@@ -25,13 +25,6 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.design import (
-    MeasurementAwareDesignProblem,
-    design_ranking_probability,
-    eig_budget_study,
-    log_log_slope,
-)
-from uncertis.linalg import cholesky, cholesky_solve, inverse_spd, log_det_spd
 from uncertis.measurement import (
     BlockDiagonalMatrix,
     SymmetricToeplitz,
@@ -40,6 +33,13 @@ from uncertis.measurement import (
     exact_trace,
     goal_variance,
 )
+from uncertis.measurement.design import (
+    MeasurementAwareDesignProblem,
+    design_ranking_probability,
+    eig_budget_study,
+    log_log_slope,
+)
+from uncertis.numerics.linalg import cholesky, cholesky_solve, inverse_spd, log_det_spd
 
 
 def half_unit(text: str) -> float:

@@ -11,13 +11,13 @@ dates and validity, and a recalibration plan based on the probability of
 being out of tolerance. Software can record and check this evidence; it
 cannot confer traceability. The library already has scoped measurement
 sources whose graph gives the covariance of observations that share a latent
-source (`uq.measurement_sources`, [EQ-MEAS-SRC-001]), so the shared standard
+source (`uq.sources.graph`, [EQ-MEAS-SRC-001]), so the shared standard
 of the roadmap's acceptance case should be expressed through it, not through
 a second covariance code path.
 
 ## Decision
 
-1. **New module `measurement.traceability` (layer 5)**, standard library
+1. **New module `measurement.traceability.traceability` (layer 5)**, standard library
    only, importing `uq` (layer 2) and the foundations:
    - `TraceabilityNode` and `TraceabilityGraph`: a tree of standards and
      instruments, each traced to at most one parent. Duplicate IDs, cycles,

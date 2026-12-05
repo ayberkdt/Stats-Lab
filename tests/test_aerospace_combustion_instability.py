@@ -16,7 +16,7 @@ import os
 import unittest
 from dataclasses import replace
 
-from uncertis.aerospace.combustion_instability import (
+from uncertis.engineering.aerospace.combustion_instability import (
     PARAMETER_NAMES,
     UNCERTAIN_NAMES,
     ChamberConfig,
@@ -31,7 +31,7 @@ from uncertis.aerospace.combustion_instability import (
     thermoacoustic_model,
     thermoacoustic_modes,
 )
-from uncertis.modeling import ProbabilisticModel
+from uncertis.uq.modeling import ProbabilisticModel
 
 LENGTH = 1.0
 SPEED = 400.0

@@ -16,7 +16,7 @@ import math
 import os
 import unittest
 
-from uncertis.inverse.thermal_correlation import (
+from uncertis.inverse.identification.thermal_network import (
     DEMO_BASE_POWER,
     DEMO_SENSORS,
     STEFAN_BOLTZMANN,

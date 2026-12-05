@@ -5,7 +5,7 @@
 
 ## Context
 
-`uq.gum_bayes_nonnormal` gives the posterior of a location from Student t,
+`uq.bayesian.nonnormal` gives the posterior of a location from Student t,
 Laplace and rectangular readings with a flat or a normal prior of the
 location. Readings of an instrument with a known resolution or a known
 sinusoidal disturbance have a triangular law (the sum of two rectangular
@@ -21,9 +21,9 @@ classical and were not read.
 
 ## Decision
 
-1. **New module `uq.gum_bayes_reading_laws` (layer 2)**, standard library
-   only, using `uq.gum_bayes_nonnormal.LocationPrior` and the Gauss-Legendre
-   rule of `uq.gum_bayes_scale_priors`; the existing module is not changed
+1. **New module `uq.bayesian.reading_laws` (layer 2)**, standard library
+   only, using `uq.bayesian.nonnormal.LocationPrior` and the Gauss-Legendre
+   rule of `uq.bayesian.scale_priors`; the existing module is not changed
    and its public API is unchanged. Exports are added to `uncertis.uq`.
    - `triangular_posterior`, `arcsine_posterior` and the general
      `reading_posterior` with `ReadingLaw` (`triangular_reading_law`,

@@ -69,10 +69,10 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from uncertis.distributions import Uniform
 from uncertis.inverse import Experiment, NoiseModel
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.visualization import save_figure
 from uncertis.visualization.inference_plots import (
     plot_chain_traces,

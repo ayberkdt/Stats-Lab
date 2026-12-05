@@ -5,7 +5,7 @@
 
 ## Context
 
-`linalg.minres` (ADR-0367) had no preconditioner, `conjugate_gradient` has one
+`numerics.linalg.minres` (ADR-0367) had no preconditioner, `conjugate_gradient` has one
 (EQ-LINALG-KRY-011), and the Krylov results report `converged = True` also when
 the caller's callback stopped the run. The mathematical-infrastructure plan
 (document 03) asks for a symmetric preconditioned MINRES in the M-induced inner

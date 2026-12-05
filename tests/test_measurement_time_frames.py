@@ -19,7 +19,7 @@ import json
 import math
 import unittest
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp, elapsed_seconds
+from uncertis.core.timescales import TimeScale, TimeStamp, elapsed_seconds
 from uncertis.measurement import (
     FramedVector,
     FrameRotation,

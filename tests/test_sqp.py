@@ -41,14 +41,17 @@ from test_interior_point import (
     zero_hessian,
 )
 
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     ConstraintBlock,
     NonlinearProblem,
     minimize_interior_point,
     minimize_sqp,
     nlp_kkt_residual,
 )
-from uncertis.optimization.sqp import _bfgs_update, _is_positive_definite
+from uncertis.numerics.optimize.constrained.sqp import (
+    _bfgs_update,
+    _is_positive_definite,
+)
 
 F = Fraction
 TOL = 1e-8
@@ -981,14 +984,18 @@ class ReviewFixTests(unittest.TestCase):
         self,
     ) -> None:
         """A failed QP is a breakdown; the label is kept and said."""
-        real = __import__("uncertis.optimization.sqp", fromlist=["x"]).solve_convex_qp
+        real = __import__(
+            "uncertis.numerics.optimize.constrained.sqp", fromlist=["x"]
+        ).solve_convex_qp
 
         def failing(*args, **kwargs):
             return dataclasses.replace(
                 real(*args, **kwargs), status="breakdown", x=None, converged=False
             )
 
-        with mock.patch("uncertis.optimization.sqp.solve_convex_qp", failing):
+        with mock.patch(
+            "uncertis.numerics.optimize.constrained.sqp.solve_convex_qp", failing
+        ):
             r = minimize_sqp(mi25(), (3.0, 3.0))
         self.assertEqual(r.status, "breakdown")
         self.assertFalse(r.converged)

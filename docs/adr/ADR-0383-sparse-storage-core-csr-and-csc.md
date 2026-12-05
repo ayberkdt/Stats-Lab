@@ -10,7 +10,7 @@ The linear-algebra layer has matrix-free operators (`LinearOperator` with
 `adjoint_test`, `materialize`) and Krylov solvers that accept them, but no
 sparse storage. A search of `src/` and `tests/` for `COOBuilder`,
 `from_triplets`, `CSRMatrix`, `CSCMatrix`, `indptr`, `csr_matrix` and `kron`
-found no hit in `linalg` (the stencil operators `Convolution1DOperator`,
+found no hit in `numerics.linalg` (the stencil operators `Convolution1DOperator`,
 `FirstDifferenceOperator` and `GridGradientOperator` are matrix-free and do not
 expose entries). A user who has the entries of a finite-difference or
 finite-element matrix could only pass them as a dense row sequence, which costs
@@ -23,8 +23,8 @@ a dense reference built in the tests). No new bibliography key is added.
 
 ## Decision
 
-`uncertis.linalg.sparse` (experimental, [EQ-LINALG-SPARSE-001] to
-[EQ-LINALG-SPARSE-004]) adds, and exports from `uncertis.linalg`:
+`uncertis.numerics.linalg.sparse` (experimental, [EQ-LINALG-SPARSE-001] to
+[EQ-LINALG-SPARSE-004]) adds, and exports from `uncertis.numerics.linalg`:
 
 1. **Storage.** `CSRMatrix` and `CSCMatrix`: immutable (attribute assignment
    raises, the three arrays are tuples, `copy` and `pickle` work), canonical
@@ -173,5 +173,5 @@ Commands run at the repository root (base 63c6e0a5) with
   least one test fail; a transpose action replaced by the forward action fails
   `adjoint_test` in `test_wrong_transpose_is_detected`.
 - `ruff check` and `ruff format --check` on the module, the test file,
-  `__init__` and `stability`; `mypy --strict` on `linalg/sparse.py` and
-  `linalg/__init__.py`: clean.
+  `__init__` and `stability`; `mypy --strict` on `numerics/linalg/sparse.py` and
+  `numerics/linalg/__init__.py`: clean.

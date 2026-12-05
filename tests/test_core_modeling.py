@@ -6,9 +6,8 @@ import math
 import statistics
 import unittest
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.foundations import RandomStream, derive_seed, splitmix64
-from uncertis.linalg import (
+from uncertis.core import RandomStream, derive_seed, splitmix64
+from uncertis.numerics.linalg import (
     cholesky,
     inverse_spd,
     log_det_spd,
@@ -20,17 +19,7 @@ from uncertis.linalg import (
     symmetric_eigen,
     transpose,
 )
-from uncertis.modeling import (
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    gauss_hermite,
-    nataf_correlation,
-    standard_normal_cdf,
-    standard_normal_quantile,
-)
-from uncertis.multivariate import MultivariateNormal
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     brent_root,
     central_hessian,
     gauss_newton_covariance,
@@ -38,10 +27,7 @@ from uncertis.optimization import (
     minimize_bfgs,
     minimize_nelder_mead,
 )
-from uncertis.propagation import compare_designs, propagate
-from uncertis.sampling import halton, latin_hypercube, sobol, star_discrepancy_bound
-from uncertis.sampling.designs import _SOBOL_TABLE
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     excess_kurtosis,
     interquartile_range,
     median,
@@ -51,7 +37,21 @@ from uncertis.statistics import (
     skewness,
     spearman_correlation,
 )
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.stats.multivariate import MultivariateNormal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    gauss_hermite,
+    nataf_correlation,
+    standard_normal_cdf,
+    standard_normal_quantile,
+)
+from uncertis.uq.propagation import compare_designs, propagate
+from uncertis.uq.sampling import halton, latin_hypercube, sobol, star_discrepancy_bound
+from uncertis.uq.sampling.designs import _SOBOL_TABLE
 
 
 def _is_primitive(degree: int, code: int) -> bool:
@@ -447,7 +447,7 @@ class UpperTailAccuracyTests(unittest.TestCase):
 
     def test_form_reaches_beta_nine_and_a_half(self) -> None:
         """FORM recovers beta = 9.5 for a monotone lognormal exceedance."""
-        from uncertis.reliability import ModelLimitState, form_hlrf
+        from uncertis.engineering.reliability import ModelLimitState, form_hlrf
 
         joint = JointInput.independent(RandomInput("x", LogNormal(0.0, 0.5)))
         model = ProbabilisticModel(

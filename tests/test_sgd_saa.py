@@ -17,8 +17,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations import BlockExecutionError, RandomStream
-from uncertis.optimization import (
+from uncertis.core import BlockExecutionError, RandomStream
+from uncertis.numerics.optimize import (
     PowerDecayStep,
     SAAValidationReport,
     SampleAverageObjective,

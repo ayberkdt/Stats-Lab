@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ThreeActionSpec,
     nested_evsi_bias_study,
     nested_evsi_expectation,

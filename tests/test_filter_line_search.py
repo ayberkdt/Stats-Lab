@@ -18,27 +18,27 @@ from fractions import Fraction
 import math_infra_oracles as oracles
 import test_interior_point as base
 
-from uncertis.foundations import solver_status
-from uncertis.optimization import (
+from uncertis.core import solver_status
+from uncertis.numerics.optimize import (
     ConstraintBlock,
     NLPResult,
     NonlinearProblem,
     minimize_interior_point,
     minimize_sqp,
 )
-from uncertis.optimization.filter_line_search import (
+from uncertis.numerics.optimize.constrained.filter_line_search import (
     FeasibilityFilter,
     FilterNLPResult,
     FilterOptions,
     restore_feasibility,
 )
-from uncertis.optimization.interior_point import (
+from uncertis.numerics.optimize.constrained.interior_point import (
     _least_squares_multipliers,
     _restore_from,
     _State,
     _violation_stationary_point,
 )
-from uncertis.optimization.nlp import CountedProblem
+from uncertis.numerics.optimize.constrained.nlp import CountedProblem
 
 F = Fraction
 INF = math.inf

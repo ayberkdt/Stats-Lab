@@ -9,8 +9,8 @@ Document 13 asks for end-to-end studies that show composition of the verified pi
 of APIs. Case B1 is the inverse heat or diffusion problem with a spatially distributed unknown. The
 pieces already in the library are `inverse.EllipticDiffusion1D` (tangent and adjoint products),
 `inverse.ReducedFunctional` with `taylor_test` (ADR-0423), `inverse.GaussNewtonOperator` and
-`goal_posterior_covariance` (ADR-0424), `inverse.gauss_newton_krylov`, `optimization.minimize_lbfgs`,
-the dense Cholesky and symmetric eigen routines of `linalg`, and `foundations.RandomStream`.
+`goal_posterior_covariance` (ADR-0424), `inverse.gauss_newton_krylov`, `numerics.optimize.minimize_lbfgs`,
+the dense Cholesky and symmetric eigen routines of `numerics.linalg`, and `core.RandomStream`.
 Nothing new is added to the package: the study imports only the public API.
 
 ## Decision

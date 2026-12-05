@@ -11,7 +11,7 @@ method documents how it was obtained.
 The contract is deliberately small:
 
 - ``sampler(stream)`` returns a :class:`Draw` and consumes randomness only
-  from ``stream`` (a :class:`~uncertis.foundations.RandomStream`) or its
+  from ``stream`` (a :class:`~uncertis.core.RandomStream`) or its
   children, so two calls with the same stream return the same draw;
 - ``Draw.value`` is one realization of the estimator and ``Draw.cost`` is the
   work charged for it in user-chosen units (model evaluations, seconds, ...).
@@ -27,8 +27,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.foundations.validation import (
+from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
     require_non_negative_integer,

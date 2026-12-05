@@ -14,7 +14,7 @@ import os
 import unittest
 from collections.abc import Mapping
 
-from uncertis.aerospace.ascent import (
+from uncertis.engineering.aerospace.ascent import (
     EARTH_MU,
     EARTH_RADIUS,
     STANDARD_GRAVITY,
@@ -37,21 +37,21 @@ from uncertis.aerospace.ascent import (
     stage_from_engine,
     vertical_burn_closed_form,
 )
-from uncertis.aerospace.liquid_engine import (
+from uncertis.engineering.aerospace.liquid_engine import (
     DEMONSTRATION_MIXTURE_TABLE,
     ideal_rocket_performance,
 )
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.numerics import integrate_fixed_step
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from uncertis.sensitivity import sobol_analysis
+from uncertis.numerics import integrate_fixed_step
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import sobol_analysis
 
 _DRAG = DragModel.tabulated(
     [(0.0, 0.3), (0.8, 0.3), (1.2, 0.5), (2.0, 0.4), (5.0, 0.25), (50.0, 0.2)]

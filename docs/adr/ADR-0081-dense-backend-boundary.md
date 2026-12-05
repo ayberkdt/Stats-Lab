@@ -13,8 +13,8 @@ that states ownership, precision, array, device, and reproducibility
 consequences, and that the base installation stay dependency free.
 
 The consumers whose cost grows as `n^3` are the Gaussian-process likelihood,
-fit, and predictor (`surrogates.gaussian_process`) and the multivariate normal
-(`multivariate.normal`). The GP path already uses hand-tuned pure-Python
+fit, and predictor (`uq.surrogates.gaussian_process`) and the multivariate normal
+(`stats.multivariate.normal`). The GP path already uses hand-tuned pure-Python
 kernels (ragged lower triangles, `math.sumprod`, one triangular inversion for
 the gradient traces) whose results the suite pins bit for bit. A GP
 likelihood evaluation with gradient takes 1.4 s at `n = 400` on the
@@ -25,12 +25,12 @@ Constraints:
 - the default results of the whole suite must not change;
 - NumPy must stay optional and must not be imported unless selected;
 - the public API returns tuples, never arrays;
-- `linalg` is layer 0 and may import only `foundations`;
+- `numerics.linalg` is layer 0 and may import only `core`;
 - strict mypy must pass with and without NumPy installed.
 
 ## Decision
 
-1. **Boundary in `uncertis.linalg.backend` (layer 0).** Two structural
+1. **Boundary in `uncertis.numerics.linalg.backend` (layer 0).** Two structural
    protocols describe the dense kernels the library needs:
    - `DenseBackend`: `name`, `cholesky(matrix, *, jitter=0.0)`,
      `factorize(matrix, *, jitter=0.0)`, `solve_lower`, `solve_upper`,
@@ -54,7 +54,7 @@ Constraints:
    meaning of the shift (the GP's `adaptive_nugget`, which warns).
 
 3. **Reference backend.** `PythonBackend` (registry name `"python"`, the
-   default) calls the routine of the same name in `linalg.dense`. Its
+   default) calls the routine of the same name in `numerics.linalg.dense`. Its
    results are therefore bit-identical to the direct routines;
    `inverse_spd` now delegates to a private `_inverse_from_cholesky` that
    `CholeskyFactorization.inverse` shares [EQ-LINALG-011], with unchanged
@@ -85,13 +85,13 @@ Constraints:
    concurrently running threads.
 
 6. **Consumers.**
-   - `multivariate.MultivariateNormal` factorizes its covariance with the
+   - `stats.multivariate.MultivariateNormal` factorizes its covariance with the
      active backend at construction and keeps the factorization; the
      Mahalanobis solve, log-determinant, conditional law, and sampling
      transform use it. Under `PythonBackend` each step is the same
      arithmetic as before (same `cholesky`, `solve_lower`, `math.fsum`
      sums), so results are bit-identical.
-   - `surrogates.gaussian_process`: under `PythonBackend` the specialized
+   - `uq.surrogates.gaussian_process`: under `PythonBackend` the specialized
      kernels run unchanged. Under any other backend the likelihood, the
      fitted surrogate, the restart noise estimate, and the condition number
      factorize the full kernel matrix once through `factorize` and take
@@ -99,11 +99,11 @@ Constraints:
      and the `O(n^2 d)` gradient contraction stay in Python. A fitted
      surrogate keeps the factorization of the backend that built it, so its
      predictions do not depend on the backend active later.
-   - Other dense users (`inference`, `inverse`, `filtering`) keep calling
-     `linalg.dense` directly; they solve systems of the parameter or state
+   - Other dense users (`stats.inference`, `inverse`, `inverse.filtering`) keep calling
+     `numerics.linalg.dense` directly; they solve systems of the parameter or state
      dimension, not of the sample size.
 
-Public names added to `uncertis.linalg`: `DenseBackend`,
+Public names added to `uncertis.numerics.linalg`: `DenseBackend`,
 `CholeskyFactorization`, `PythonBackend`, `NumPyBackend`,
 `available_backends`, `get_backend`, `set_backend`, `use_backend`.
 
@@ -140,7 +140,7 @@ Public names added to `uncertis.linalg`: `DenseBackend`,
   `NumPyBackend()`, `set_backend("numpy")`, and `use_backend("numpy")`
   raise `ImportError` naming the extra, and the active backend is unchanged.
   In a fresh interpreter with a meta-path finder that blocks NumPy:
-  `uncertis.linalg`, `multivariate`, and `surrogates` import, an MVN density
+  `uncertis.numerics.linalg`, `stats.multivariate`, and `uq.surrogates` import, an MVN density
   and samples and a GP fit run, selecting `"numpy"` raises, and NumPy is
   absent from `sys.modules`.
 - **Reference backend.** Every `PythonBackend` method and factorization

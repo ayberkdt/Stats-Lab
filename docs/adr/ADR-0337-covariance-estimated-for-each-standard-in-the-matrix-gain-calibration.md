@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.calibration_matrix_gain` fits `y = G x + b + e` with one error
+`measurement.calibration.calibration_matrix_gain` fits `y = G x + b + e` with one error
 covariance `Sigma_e`, stated or pooled from the residuals, and
-`measurement.calibration_gain_extended` adds weights and errors in the
+`measurement.calibration.calibration_gain_quadratic` adds weights and errors in the
 references. Standards that are read several times often differ in spread
 (a reading near the top of the range is noisier than one near zero), and a
 single `Sigma_e` then weights them wrongly. The ledger listed a covariance
@@ -28,9 +28,9 @@ tests.
 
 ## Decision
 
-1. **A new module `measurement.calibration_separate_covariance` (layer 5)**,
+1. **A new module `measurement.calibration.calibration_separate_covariance` (layer 5)**,
    standard library only, that reuses
-   `measurement.calibration_matrix_gain.matrix_gain_inverse_prediction`
+   `measurement.calibration.calibration_matrix_gain.matrix_gain_inverse_prediction`
    without changing it:
    - `separate_covariance_fit` and `SeparateCovarianceFit`: each standard `j`
      read `r_j` times gives the mean and the sample covariance `S_j` (divisor
@@ -99,7 +99,7 @@ No roadmap fixture covers this package. Tests in
   identical estimated sample covariances against the same fit, at relative
   1e-12 and 1e-9 respectively; noise-free means recover `G` and `b` to 1e-11;
 - stated covariances `Sigma_j / r_j` on the means against `per_standard_gain_fit` of
-  `measurement.calibration_gain_readings` (relative 1e-12);
+  `measurement.calibration.calibration_gain_readings` (relative 1e-12);
 - the coefficients and the covariance against a dense solve with explicit
   design matrices, closed-form 2 by 2 inverses and Gaussian elimination for
   unequal `r_j` (4 to 7) and spreads (0.05 to 0.4), pooled and separate, for

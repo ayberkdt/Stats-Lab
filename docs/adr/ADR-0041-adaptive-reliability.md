@@ -11,7 +11,7 @@ reviewer then measured covariance-adapted CE-IS on a `beta = 4` plane at 0.38
 to 0.65 of the exact value, while it reported c.o.v. values of 4-13%. A second
 reviewer noted that the line-sampling docstring disagreed with the code about
 lines with no root. Multiple design points and surrogate-based active learning
-were missing. `reliability` and `surrogates` are both layer 5. The
+were missing. `engineering.reliability` and `uq.surrogates` are both layer 5. The
 architecture test forbids only upward imports and cycles, so a same-layer
 import is allowed as long as it stays acyclic.
 
@@ -37,7 +37,7 @@ import is allowed as long as it stays acyclic.
    an optional feasibility `scale`, because refinement starts on the surface,
    where `|G(start)|` is almost zero.
 4. **Multiple design points by bulging with multi-start** (new module
-   `reliability.design_points`). Bulging follows Der Kiureghian and Dakessian
+   `engineering.reliability.design_points`). Bulging follows Der Kiureghian and Dakessian
    (1998). The quartic bump, the height `0.75 G(0)`, and the radius
    `1.1 beta_j` are this library's choices; the paper's exact profile was not
    checked. A single restart from the origin cannot leave `u_1` when
@@ -51,10 +51,10 @@ import is allowed as long as it stays acyclic.
    relative precision. Ditlevsen bounds are returned alongside.
 6. **Mixture IS** over all design points uses unit-covariance components
    (always unbiased) with equal or FORM-probability weights.
-7. **AK-MCS lives in `reliability.active_learning` and imports
-   `uncertis.surrogates`.** AK-MCS is a reliability method, and `surrogates`
-   does not import `reliability`, so the graph stays acyclic. If `surrogates`
-   ever needs `reliability`, AK-MCS must move to a higher layer. The GP is
+7. **AK-MCS lives in `engineering.reliability.active_learning` and imports
+   `uncertis.uq.surrogates`.** AK-MCS is a reliability method, and `uq.surrogates`
+   does not import `engineering.reliability`, so the graph stays acyclic. If `uq.surrogates`
+   ever needs `engineering.reliability`, AK-MCS must move to a higher layer. The GP is
    fitted in `u` space. Hyperparameters are refitted (warm-started) when the
    training set has grown by a factor of 1.5, and before stopping. Between
    fits the population posterior is updated by exact rank-one Cholesky

@@ -20,7 +20,7 @@ the existing clock model and by a seeded simulation.
 
 ## Decision
 
-1. **A new module `measurement.date_forms` (layer 5)**, standard library only:
+1. **A new module `measurement.frames.date_forms` (layer 5)**, standard library only:
    - `ordinal_date`, `date_from_ordinal_date`, `parse_ordinal_date`,
      `format_ordinal_date`, `days_in_year`, `OrdinalDate`: the day of the year
      in the extended and the basic layout [EQ-MEAS-TIME-060];
@@ -28,9 +28,9 @@ the existing clock model and by a seeded simulation.
      `month_interval`, `year_interval`: a month, a year or a century read as a
      closed interval of days and written back only when the interval is
      exactly one of them [EQ-MEAS-TIME-061].
-2. **A new module `measurement.clock_steps` (layer 5)**, standard library only,
-   that imports `foundations.timescales` and `linalg` without changing
-   `measurement.clock_model`:
+2. **A new module `measurement.frames.clock_steps` (layer 5)**, standard library only,
+   that imports `core.timescales` and `numerics.linalg` without changing
+   `measurement.frames.clock_model`:
    - `fit_stepped_clock_model`, `SteppedClockModel`: a separate offset after
      each step epoch with a shared rate and drift, by weighted or generalised
      least squares, and the size of a step with its uncertainty

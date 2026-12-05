@@ -6,15 +6,14 @@ statistic of the test of equal covariances is the classical likelihood-ratio
 form with the divisors r_j - 1, which was not read (its Monte Carlo null law
 and affine invariance are derived here), so they are checked by independent
 routes: the existing equal-covariance fit of
-``uncertis.measurement.calibration_matrix_gain`` (relative 1e-12), noise-free
-recovery, a dense solve of the weighted normal equations written in this
-module (explicit design matrices, closed-form 2 by 2 inverses, Gaussian
-elimination), central differences of an inverse-prediction solver written in
-this module, and seeded simulations compared with the nominal level within
-their Monte Carlo standard errors. Where the simulation shows the stated
-covariance failing (estimated weights with few replicates) the windows are
-regression guards of the simulation and are labelled so; they are not
-theorems.
+``uncertis.measurement.calibration.calibration_matrix_gain`` (relative 1e-12),
+noise-free recovery, a dense solve of the weighted normal equations written in this
+module (explicit design matrices, closed-form 2 by 2 inverses, Gaussian elimination),
+central differences of an inverse-prediction solver written in this module, and seeded
+simulations compared with the nominal level within their Monte Carlo standard errors.
+Where the simulation shows the stated covariance failing (estimated weights with few
+replicates) the windows are regression guards of the simulation and are labelled so;
+they are not theorems.
 
 References:
     [EQ-MEAS-CAL-110], [EQ-MEAS-CAL-111], [EQ-MEAS-CAL-112],
@@ -28,7 +27,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare
 from uncertis.measurement import (
     equal_covariance_test,
     matrix_gain_fit,
@@ -38,6 +36,7 @@ from uncertis.measurement import (
     separate_covariance_fit,
     separate_gain_inverse_prediction,
 )
+from uncertis.stats.distributions import ChiSquare
 
 # Deviations of five replicates of two channels from their mean: columns sum to 0.
 DEV = (

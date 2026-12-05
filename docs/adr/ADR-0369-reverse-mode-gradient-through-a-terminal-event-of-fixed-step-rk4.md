@@ -121,9 +121,9 @@ read.
    the derivative at a parameter where the event step changes (the objective
    is only piecewise smooth there; the routine differentiates the branch it
    finds).
-10. **Stability.** The module `numerics.ode_event_adjoint` lives in a stable
+10. **Stability.** The module `numerics.ode.event_adjoint` lives in a stable
    package; it must be registered as experimental in
-   `uncertis.foundations.stability.MODULE_STABILITY` (done at integration; the
+   `uncertis.core.stability.MODULE_STABILITY` (done at integration; the
    file is not touched by this change).
 
 ## Consequences
@@ -249,9 +249,9 @@ All commands from the repository root with `PYTHONPATH="src;tests"`.
   `python tools/generate_api_signatures.py`: 199 passed, 89 subtests passed.
 - `python -m ruff check` and `python -m ruff format --check` on the four
   Python files of this change plus `ode_adjoint.py` (docstring edit): clean;
-  `python -m mypy --strict src/uncertis/numerics/ode_event_adjoint.py
-  src/uncertis/numerics/ode_event_sensitivity.py
-  src/uncertis/numerics/ode_adjoint.py`: no issues found in 3 source files.
+  `python -m mypy --strict src/uncertis/numerics/ode/event_adjoint.py
+  src/uncertis/numerics/ode/event_sensitivity.py
+  src/uncertis/numerics/ode/adjoint.py`: no issues found in 3 source files.
 - The existing suites `tests/test_ode_event_sensitivity.py` and
   `tests/test_ode_adjoint.py` (83 tests) pass after the extraction.
 - The base-identity comparison of the extracted helpers was rerun after this

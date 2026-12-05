@@ -1,11 +1,11 @@
-# ADR-0053 — A small probabilistic-programming interface (`inference.ppl`)
+# ADR-0053 — A small probabilistic-programming interface (`stats.inference.ppl`)
 
 - Status: Accepted
 - Date: 2026-10-12
 
 ## Context
 
-`uncertis.inference` already had the engines a Bayesian workflow needs:
+`uncertis.stats.inference` already had the engines a Bayesian workflow needs:
 adaptive Metropolis, HMC and NUTS, ADVI, Laplace, and posterior predictive
 checks. All of them take a log-density on `R^d`. Users therefore had to write
 the log-density by hand, which meant:
@@ -21,9 +21,9 @@ representation and an inference API on top of it.
 
 ## Decision
 
-1. **Location.** The interface is the subpackage `uncertis.inference.ppl`,
-   layer 2, beside `inference.survival`. It is not a new top-level package.
-   It is not re-exported from `uncertis.inference`, because its natural
+1. **Location.** The interface is the subpackage `uncertis.stats.inference.ppl`,
+   layer 2, beside `stats.inference.survival`. It is not a new top-level package.
+   It is not re-exported from `uncertis.stats.inference`, because its natural
    names (`sample`, `laplace`, `posterior_predictive`) would clash with
    existing ones. As a subpackage with `__all__`, it gets its own section in
    `docs/api-reference.md`.
@@ -63,7 +63,7 @@ representation and an inference API on top of it.
    executions. The library distributions convert their parameters to
    `float` during validation, so forward-mode dual numbers would be
    stripped at the first constructor. Exact gradients would need changes
-   across `distributions`, and that is out of scope. The leapfrog
+   across `stats.distributions`, and that is out of scope. The leapfrog
    integrator stays volume-preserving with an approximate force, so this
    costs efficiency but not correctness.
 6. **Inference API.**
@@ -83,7 +83,7 @@ representation and an inference API on top of it.
 8. **Speed.** In `density` mode the handle creates no `SiteInfo` records,
    and it caches bijections per support. `Normal` log-densities are
    inlined, using the same formula without argument validation.
-   `foundations.validation.require_finite_real` gained a fast path for exact
+   `core.validation.require_finite_real` gained a fast path for exact
    `float` inputs. Its behaviour is unchanged, but the `numbers.Real` ABC
    check was most of the cost of building a distribution. Together these
    took the eight-schools log-density from about 163 µs to about 75 µs per

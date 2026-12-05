@@ -10,10 +10,10 @@ reports covers the truth less often than it claims. The library already has
 the pieces to measure that: `methodlab.check_coverage` and
 `methodlab.interval_verdict` for a verdict from an interval,
 `methodlab.performance_measures` for bias, empirical SD, model SD and
-coverage with their Monte Carlo standard errors, `inference.wilson_score_interval`,
-and the estimators themselves (`monte_carlo.estimate_mean`,
-`monte_carlo.estimate_probability`, `design.importance_sampling_normal_mean`,
-`sampling.rqmc_mean`). What was missing was a fixed design, written down
+coverage with their Monte Carlo standard errors, `stats.inference.wilson_score_interval`,
+and the estimators themselves (`uq.monte_carlo.estimate_mean`,
+`uq.monte_carlo.estimate_probability`, `measurement.design.importance_sampling_normal_mean`,
+`uq.sampling.rqmc_mean`). What was missing was a fixed design, written down
 before the runs, that applies one acceptance rule to several estimators with
 analytic targets, keeps the replicate-level outputs and includes cases that
 must fail.

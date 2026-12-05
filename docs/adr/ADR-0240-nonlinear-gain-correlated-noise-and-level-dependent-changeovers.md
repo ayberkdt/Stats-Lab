@@ -5,10 +5,10 @@
 
 ## Context
 
-`design.measurement_design_eig` (ADR-0169) scores a measurement-aware design
+`measurement.design.metrology.gain_estimators` (ADR-0169) scores a measurement-aware design
 with a linear regression, independent noise and an optional shared offset,
 and prices a run order with a fixed cost for every factor that changes level
-(EQ-MEAS-DES-016). `design.nonlinear_optimal` scores a nonlinear scalar model
+(EQ-MEAS-DES-016). `measurement.design.bayesian.nonlinear` scores a nonlinear scalar model
 but only with independent noise. Three parts of work package 12 stayed open:
 a nonlinear forward model with correlated noise in the same criterion, a
 general noise covariance beyond a shared offset, and changeover costs that
@@ -22,11 +22,11 @@ the tests.
 
 ## Decision
 
-1. **A new module `design.measurement_design_nonlinear` (layer 5)**, standard
-   library only. It imports `design.classical`, `design.measurement_design`,
-   `design.measurement_design_eig` (for the cost record), `foundations` and
-   `linalg`; no existing module is edited except the exports of
-   `design/__init__.py`.
+1. **A new module `measurement.design.metrology.nonlinear_gain` (layer 5)**, standard
+   library only. It imports `measurement.design.optimal.classical`, `measurement.design.metrology.gain`,
+   `measurement.design.metrology.gain_estimators` (for the cost record), `core` and
+   `numerics.linalg`; no existing module is edited except the exports of
+   `measurement/design/__init__.py`.
 2. **General noise covariance** [EQ-MEAS-DES-050, EQ-MEAS-DES-051]. For
    `y = F theta + e`, `e ~ N(0, C)`, the gain is
    `1/2 ln det(I + S F' C^-1 F)`, evaluated through the Cholesky factor of
@@ -41,7 +41,7 @@ the tests.
    Cholesky whitening of `C`. Each returns a `NonlinearGainEstimate` with the
    standard error and the declared bias. The Jacobian is analytic when given
    and a central difference otherwise. The names differ from the
-   `design.bayesian` functions `linearized_information_gain` and
+   `measurement.design.bayesian.expected_gain` functions `linearized_information_gain` and
    `laplace_information_gain`, which stay exported unchanged.
 4. **Level-dependent changeover costs** [EQ-MEAS-DES-055].
    `LevelChangeoverCosts` takes one function `c_k(from, to)` per factor
@@ -65,7 +65,7 @@ the tests.
   and -0.004 nats. The nested estimator is biased upward and can be erratic
   for models whose predictions grow quickly in the parameters.
 - The covariance is fixed: its dependence on the parameters is the topic of
-  `design.covariance_design`. Nonlinear forward models are scored but not
+  `measurement.design.information.covariance`. Nonlinear forward models are scored but not
   yet searched (no exchange search with them).
 - The order search is exact but exponential in the number of distinct points
   (through the number of states); a larger design is refused, and the search
@@ -107,7 +107,7 @@ FX-12-EIG-SHARED-OFFSET; other oracles are named without the `FX-` prefix):
 - Independent noise, exponential decay `theta_0 exp(-theta_1 t)` with four
   times: the Laplace estimate (300 draws, step 1e-6, seed 5, 1.1997768736) and
   the nested estimate (60 draws, 25 inner, seed 9, 1.3056851398) equal
-  `design.nonlinear_optimal.laplace_eig` and `nested_monte_carlo_eig` with
+  `measurement.design.bayesian.nonlinear.laplace_eig` and `nested_monte_carlo_eig` with
   differences 0.0 and 0.0 (tolerance 1e-10). Central differences equal the
   analytic Jacobian within 1e-8, and the linearized gain equals a hand
   `1/2 ln det(I + S J' R^-1 J)` at 1e-12.
@@ -133,7 +133,7 @@ FX-12-EIG-SHARED-OFFSET; other oracles are named without the `FX-` prefix):
   all, largest difference 7.1e-15; in 19 of the 30 cases the best order with
   identical runs adjacent costs more, by up to 6.09). A re-zeroing cost of 5 at
   a repeated level gives the order 0, 1, 0 at cost 2 against 6 grouped. A
-  fixed cost per changed factor equals `design.measurement_design_eig.best_run_order`
+  fixed cost per changed factor equals `measurement.design.metrology.gain_estimators.best_run_order`
   (total and changeover cost at 1e-12, equal numbers of changes). Invalid
   input and a design of 6 distinct points with 8 replicates each (531441
   states) are refused.

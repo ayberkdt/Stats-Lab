@@ -7,7 +7,7 @@
 
 Phase 6 of the roadmap lists normalizing flows, energy-based models,
 diffusion and score systems, and neural stochastic differential equations.
-Score-based diffusion and neural SDEs belong to `processes`; this record
+Score-based diffusion and neural SDEs belong to `stats.processes`; this record
 covers flows and energy models. Both are density models fitted to data:
 a flow pushes a standard normal through an invertible map and has an exact
 density by the change of variables (Papamakarios et al. 2021); an energy
@@ -18,15 +18,15 @@ dynamics (Roberts and Tweedie 1996).
 The shared building blocks already exist: `numerics.MLP` (flat parameters,
 evaluated through `admath`), reverse-mode differentiation
 (`numerics.reverse_value_and_gradient`, forward-over-reverse Hessians), and
-`optimization.adam_minimize`. Constraints: standard library only, strict
+`numerics.optimize.adam_minimize`. Constraints: standard library only, strict
 mypy, scalar Python arithmetic, tests in seconds, and no Langevin sampler
 anywhere in the library.
 
 ## Decision
 
-1. **New package `uncertis.generative` at layer 3, label `experimental`.**
-   It imports only `foundations`, `numerics`, and `optimization`; layer 3
-   leaves room for later use by `inverse` or `surrogates` without an
+1. **New package `uncertis.stats.generative` at layer 3, label `experimental`.**
+   It imports only `core`, `numerics`, and `numerics.optimize`; layer 3
+   leaves room for later use by `inverse` or `uq.surrogates` without an
    upward import.
 2. **One layer protocol, two directions.** Every layer maps base to data
    (`forward`) and data to base (`inverse`) and returns the log-determinant
@@ -99,8 +99,8 @@ anywhere in the library.
 - Equations EQ-GEN-FLOW-001 to -007, EQ-GEN-EBM-001 to -005,
   EQ-GEN-LANG-001 and -002, EQ-GEN-DIAG-001 to -003, and seven
   bibliography entries are added.
-- `generative._jet` subclasses the private `_TapeOperand` hook of
-  `numerics.autodiff`. The hook is the documented extension point for
+- `stats.generative._jet` subclasses the private `_TapeOperand` hook of
+  `numerics.autodiff.forward`. The hook is the documented extension point for
   operands that evaluate `admath`; a change to it must keep the jet tests
   passing.
 - Cost is scalar Python: one reverse-mode loss and gradient over 64 points

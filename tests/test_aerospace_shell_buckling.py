@@ -13,7 +13,7 @@ import math
 import os
 import unittest
 
-from uncertis.aerospace.shell_buckling import (
+from uncertis.engineering.aerospace.shell_buckling import (
     classical_buckling_load,
     classical_buckling_stress,
     compare_knockdowns,
@@ -30,15 +30,15 @@ from uncertis.aerospace.shell_buckling import (
     sp8007_design_thickness,
     weibull_from_mean_cov,
 )
-from uncertis.distributions import LogNormal
-from uncertis.optimization import brent_root
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from uncertis.sensitivity import sobol_analysis
+from uncertis.numerics.optimize import brent_root
+from uncertis.stats.distributions import LogNormal
+from uncertis.uq.sensitivity import sobol_analysis
 
 E = 71e9
 T = 3e-3

@@ -17,14 +17,14 @@ dtype and duplicate policies stated, never the oracle.
 
 A search of `src/uncertis` for `lu`, `splu`, `sparse_lu` and `scipy` found no
 sparse LU and no SciPy code outside the lazy NumPy backend. The dense
-`linalg.lu` factorizations are not sparse and are not touched.
+`numerics.linalg.lu` factorizations are not sparse and are not touched.
 
 ## Decision
 
-1. **Module.** `uncertis.linalg.sparse_lu` (experimental in
-   `MODULE_STABILITY`, exported from `uncertis.linalg`). The factorization
+1. **Module.** `uncertis.numerics.linalg.sparse_lu` (experimental in
+   `MODULE_STABILITY`, exported from `uncertis.numerics.linalg`). The factorization
    function is named `sparse_lu_factor`, not `sparse_lu`, so that the package
-   attribute `uncertis.linalg.sparse_lu` stays the module. Input is a square
+   attribute `uncertis.numerics.linalg.sparse_lu` stays the module. Input is a square
    `CSRMatrix` or `CSCMatrix`; stored explicit zeros are ignored.
 2. **Algorithm** (EQ-LINALG-SPLU-001). Left-looking LU in the form of Gilbert
    and Peierls (classical, not read in this work): column `j` of `A Q` is
@@ -39,7 +39,7 @@ sparse LU and no SciPy code outside the lazy NumPy backend. The dense
    pivoting): the diagonal candidate (row index equal to the original column
    index) is taken when `|x_d| >= u max |x|`, otherwise the largest candidate,
    the smallest row index on ties. Then `|L| <= 1/u`.
-4. **Column ordering.** The orderings of `linalg.sparse_factorization`
+4. **Column ordering.** The orderings of `numerics.linalg.sparse_factorization`
    (`natural`, `rcm`, `min_degree`) are reused on the pattern of `A'A`
    (default) or `A + A'` (`ordering_pattern`), or a permutation is given.
    The pattern of `A'A` is safe for any row pivoting but squares the row

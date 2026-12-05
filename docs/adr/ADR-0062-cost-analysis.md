@@ -1,4 +1,4 @@
-# ADR-0062: Cost-analysis package `uncertis.cost`
+# ADR-0062: Cost-analysis package `uncertis.engineering.cost`
 
 - Status: Accepted
 - Date: 2026-10-16
@@ -13,9 +13,9 @@ spares economics.
 
 ## Decision
 
-1. **New package `uncertis.cost` at layer 6** (same as `risk`). It may import
-   `modeling`, `distributions`, `numerics`, `optimization`, `monte_carlo`,
-   `uq`, and `risk`. Only `workflow` and `visualization` may import it. It is
+1. **New package `uncertis.engineering.cost` at layer 6** (same as `engineering.risk`). It may import
+   `uq.modeling`, `stats.distributions`, `numerics`, `numerics.optimize`, `uq.monte_carlo`,
+   `uq`, and `engineering.risk`. Only `workflow` and `visualization` may import it. It is
    added to `LAYER` (tests/test_architecture.py), to `GROUPS` as a new
    "Cost analysis" group (tools/generate_api_reference.py), and to
    `PACKAGE_STABILITY` as `experimental`.
@@ -46,14 +46,14 @@ spares economics.
      EBO identity, and the plan-cost optimum by critical fractile.
    - `unreliability`: cost of unreliability (Campbell), CER/ICER, ranking of
      alternatives, and `reliability_decision_problem`, which returns a
-     `risk.DecisionProblem` for the EVPI hook.
+     `engineering.risk.DecisionProblem` for the EVPI hook.
 3. **Linearity is exploited and stated.** Every LCC total is
    `sum a_i X_i`, so the deterministic evaluation at the means is the exact
    expectation and the variance is exact. Only the shape of the analytic
    S-curve is approximate, and the result notes say so.
-4. **Private Brent minimiser** (`cost/_scalar.py`). `optimization` has no 1-D
+4. **Private Brent minimiser** (`engineering/cost/_scalar.py`). `numerics.optimize` has no 1-D
    minimiser. A private one avoids touching a shared stable package during
-   parallel work. It can be promoted to `optimization` later.
+   parallel work. It can be promoted to `numerics.optimize` later.
 5. **Correlation default.** No correlation means independence, with a note
    that this understates the spread. No default correlation value is
    imposed, because the handbook's guidance on default values was not

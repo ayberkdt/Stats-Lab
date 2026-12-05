@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from uncertis.probability import (
+from uncertis.stats.probability import (
     combinations,
     factorial,
     multiplication_rule,

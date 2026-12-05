@@ -25,14 +25,18 @@ import functools
 import math
 from typing import Any
 
-from uncertis.aerospace import orbital_decay as od
-from uncertis.aerospace import power_budget as pb
-from uncertis.aerospace.reentry_casualty import (
+from uncertis.engineering.aerospace import orbital_decay as od
+from uncertis.engineering.aerospace import power_budget as pb
+from uncertis.engineering.aerospace.reentry_casualty import (
     demonstration_fragments,
     reentry_casualty_model,
 )
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.reliability import ModelLimitState, form_hlrf, model_monte_carlo
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    form_hlrf,
+    model_monte_carlo,
+)
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
 from uncertis.visualization import theme
 
 from . import GuideFigure

@@ -22,7 +22,7 @@ and CCF parameters as epistemic inputs.
 
 ## Decision
 
-1. **`uncertis.processes.semi_markov`** (layer 2) provides
+1. **`uncertis.stats.processes.semi_markov`** (layer 2) provides
    `SemiMarkovProcess(states, {(i, j): (p_ij, F_ij)})` with any sojourn law
    that has `cdf` and a finite `mean` and no atom at zero (`sf` is used for
    upper tails, `quantile` for simulation) [EQ-PROC-SMP-001]. A state
@@ -30,7 +30,7 @@ and CCF parameters as epistemic inputs.
    `from_ctmc` converts a `ContinuousTimeMarkovChain` (exponential
    sojourns).
 2. **Markov renewal equation** [EQ-PROC-SMP-002]: `transition_matrix`,
-   `transient`, `expected_reward_curve`, `probability_curve`, `probability`
+   `transient`, `expected_reward_curve`, `probability_curve`, `stats.probability`
    and `first_passage_curve` solve `u(t) = (1 - H(t)) r + int dQ(s) u(t - s)`
    by the implicit trapezoidal scheme with exact kernel increments
    (Corradi, Janssen and Manca 2004; Linz 1985, Chapters 7-8), once on `n`
@@ -51,17 +51,17 @@ and CCF parameters as epistemic inputs.
    existing subtraction-free elimination and GTH reduction are reused
    unchanged. `simulate` and `monte_carlo_probabilities` are seeded
    cross-checks [EQ-PROC-SMP-006].
-4. **`uncertis.systems.semi_markov`** provides
+4. **`uncertis.engineering.systems.semi_markov`** provides
    `SemiMarkovReliabilityModel(process, up_states, initial)` with
    availability, unavailability (each solved directly), reliability (down
    states absorbing), their curves, the exact MTTF and the steady-state
    availability and unavailability, and `alternating_renewal_unit(up_time,
-   down_time)` [EQ-SYS-SMP-001]. **`systems.SemiMarkovComponent`** (in
+   down_time)` [EQ-SYS-SMP-001]. **`engineering.systems.SemiMarkovComponent`** (in
    `adapters`) exposes such a model through the `ComponentModel` protocol,
    caches per time and keeps the largest error estimate in
    `last_error_estimate`, so a semi-Markov block can be used in
    `SystemModel` and `MissionAssessment` exactly as `MarkovComponent`.
-5. **`uncertis.systems.epistemic_ccf`** provides
+5. **`uncertis.engineering.systems.epistemic_ccf`** provides
    `ccf_parameter_uncertainty(system, t, {(group, name): law})` and
    `ccf_interval_bounds(system, t, {(group, name): interval},
    distributions=...)`. Names are `"beta"`; the MGL factors `"beta"`,
@@ -91,13 +91,13 @@ and CCF parameters as epistemic inputs.
      non-monotone; the unreliability is evaluated at every corner (common
      random numbers for distributed parameters) and the probability box is
      the envelope of the corner distributions, a
-     `propagation.ProbabilityBox` [EQ-SYS-ECCF-004].
+     `uq.propagation.ProbabilityBox` [EQ-SYS-ECCF-004].
    The structure is expanded once with events of every order (stand-in
    coefficients), so parameter values that make a coefficient zero need no
    recompilation.
-6. **Layering and naming.** `systems` (layer 6) imports `propagation`
-   (layer 4) for `ProbabilityBox` and `modeling` for `IntervalInput` and
-   `RandomInput`; `processes.semi_markov` imports `distributions` (layer 1)
+6. **Layering and naming.** `engineering.systems` (layer 6) imports `uq.propagation`
+   (layer 4) for `ProbabilityBox` and `uq.modeling` for `IntervalInput` and
+   `RandomInput`; `stats.processes.semi_markov` imports `stats.distributions` (layer 1)
    for `Exponential`. Equation ids use the prefixes `EQ-PROC-SMP-*`,
    `EQ-SYS-SMP-*` and `EQ-SYS-ECCF-*`.
 

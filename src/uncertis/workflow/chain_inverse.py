@@ -50,14 +50,6 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.inverse import NonlinearBayesProblem
-from uncertis.linalg import (
-    BlockDiagonalCovariance,
-    DenseCovariance,
-    DenseOperator,
-    ScaledIdentityCovariance,
-    Vector,
-    as_vector,
-)
 from uncertis.measurement import (
     ClipStage,
     CrossChannelNoiseStage,
@@ -71,8 +63,15 @@ from uncertis.measurement import (
     WhiteNoise,
     as_extended,
 )
-
-from .inverse_study import InverseStudy
+from uncertis.numerics.linalg import (
+    BlockDiagonalCovariance,
+    DenseCovariance,
+    DenseOperator,
+    ScaledIdentityCovariance,
+    Vector,
+    as_vector,
+)
+from uncertis.workflow.inverse_study import InverseStudy
 
 __all__ = [
     "ChainForwardModel",
@@ -300,7 +299,7 @@ def chain_noise_covariance(chain: MeasurementChain, n_values: int) -> object:
         n_values: Length of the flat record.
 
     Returns:
-        A ``uncertis.linalg`` covariance factor of dimension ``n_values``.
+        A ``uncertis.numerics.linalg`` covariance factor of dimension ``n_values``.
 
     Raises:
         ValueError: If the noise is not Gaussian with a covariance that is

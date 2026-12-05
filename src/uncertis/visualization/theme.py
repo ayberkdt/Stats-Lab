@@ -1657,7 +1657,7 @@ def save_figure(
         No equation is evaluated.
 
     """
-    from .accessibility import image_metadata
+    from uncertis.visualization.accessibility import image_metadata
 
     fit_text_to_canvas(figure)
     destination = Path(path)

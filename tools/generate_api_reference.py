@@ -20,68 +20,69 @@ from types import ModuleType
 
 GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
-        "Foundations",
-        "Seeds and validation, special functions, dense linear algebra, "
-        "optimizers, and sampling designs.",
-        ("foundations", "numerics", "linalg", "optimization", "sampling"),
+        "Core and numerics",
+        "Seeds, validation and records; special functions, quadrature, "
+        "automatic differentiation, linear algebra, and optimizers.",
+        ("core", "numerics", "numerics.linalg", "numerics.optimize"),
     ),
     (
         "Probability and statistics",
         "Exact finite probability, distribution families, descriptive and "
-        "test statistics, multivariate laws, stochastic processes, and "
-        "information measures.",
+        "test statistics, multivariate laws, stochastic processes, "
+        "information measures, estimation and Bayesian computation, time "
+        "series, causal effects, conformal prediction, and generative models.",
         (
-            "probability",
-            "distributions",
-            "statistics",
-            "multivariate",
-            "processes",
-            "information",
+            "stats.probability",
+            "stats.distributions",
+            "stats.descriptive",
+            "stats.multivariate",
+            "stats.processes",
+            "stats.information",
+            "stats.inference",
+            "stats.timeseries",
+            "stats.causal",
+            "stats.conformal",
+            "stats.generative",
         ),
     ),
     (
-        "Inference and modelling",
-        "Estimation, Bayesian computation, regression, survival, time series, "
-        "causal effects, conformal prediction, experimental design, and "
-        "generative models (normalizing flows, energy-based models).",
-        ("inference", "timeseries", "causal", "conformal", "design", "generative"),
-    ),
-    (
-        "Forward uncertainty quantification",
-        "The central probabilistic model, uncertainty taxonomy, propagation, "
-        "Monte Carlo, sensitivity, and surrogates.",
+        "Uncertainty quantification",
+        "The central probabilistic model, uncertainty taxonomy, sampling "
+        "designs, Monte Carlo, propagation, sensitivity, surrogates, and "
+        "model validation.",
         (
-            "modeling",
             "uq",
-            "propagation",
-            "monte_carlo",
-            "sensitivity",
-            "surrogates",
+            "uq.modeling",
+            "uq.sampling",
+            "uq.monte_carlo",
+            "uq.propagation",
+            "uq.sensitivity",
+            "uq.surrogates",
+            "uq.validation",
         ),
     ),
     (
-        "Backward analysis and validation",
-        "Calibration, filtering and data assimilation, model validation, and "
-        "physical measurement (calibration lines, inverse prediction, records).",
-        ("inverse", "filtering", "data_assimilation", "validation", "measurement"),
+        "Inverse problems",
+        "Calibration and identification, filtering, and data assimilation.",
+        ("inverse", "inverse.filtering", "inverse.assimilation"),
     ),
     (
-        "Reliability and risk",
-        "Structural reliability, exact system reliability (BDDs, importance, "
-        "common-cause failures, phased missions), risk measures, fault trees, "
-        "and extremes.",
-        ("reliability", "systems", "risk"),
+        "Measurement science",
+        "Physical measurement (calibration lines, uncertainty budgets, "
+        "traceability, records) and the design of experiments.",
+        ("measurement", "measurement.design"),
     ),
     (
-        "Cost analysis",
-        "Life-cycle cost, cost risk, learning curves, and maintenance economics.",
-        ("cost",),
-    ),
-    (
-        "Aerospace engineering",
-        "Rocket propulsion models with uncertainty: liquid engines, solid "
-        "motors, and combustion instability.",
-        ("aerospace",),
+        "Engineering",
+        "Structural and system reliability, risk measures and extremes, "
+        "life-cycle cost, and rocket propulsion models with uncertainty.",
+        (
+            "engineering.reliability",
+            "engineering.systems",
+            "engineering.risk",
+            "engineering.cost",
+            "engineering.aerospace",
+        ),
     ),
     (
         "Method development",
@@ -95,6 +96,8 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         ("workflow", "visualization"),
     ),
 )
+"""Sections of the reference; each entry is a package area of
+``uncertis.core.stability.PACKAGE_STABILITY`` (ADR-0452)."""
 
 
 def _kind(value: object) -> str:
@@ -141,7 +144,7 @@ def _module_labels(dotted: str, label: str) -> dict[str, str]:
         Project documentation tooling. No equation is evaluated.
 
     """
-    from uncertis.foundations.stability import MODULE_STABILITY
+    from uncertis.core.stability import MODULE_STABILITY
 
     own = dotted.removeprefix("uncertis.")
     package = importlib.import_module(dotted)
@@ -167,20 +170,59 @@ def _module_labels(dotted: str, label: str) -> dict[str, str]:
 
 
 def _public_modules(name: str) -> list[ModuleType]:
-    """Return a package and its public subpackages that define ``__all__``.
+    """Return an area package and its public subpackages that define ``__all__``.
+
+    Subpackages are searched recursively; a subpackage that is itself an area
+    is left to its own entry.
 
     References:
         Project documentation tooling. No equation is evaluated.
 
     """
+    from uncertis.core.stability import PACKAGE_STABILITY
+
     package = importlib.import_module(f"uncertis.{name}")
     found = [package]
-    for info in sorted(pkgutil.iter_modules(package.__path__), key=lambda m: m.name):
-        if info.ispkg and not info.name.startswith("_"):
-            child = importlib.import_module(f"{package.__name__}.{info.name}")
+
+    def visit(parent: ModuleType) -> None:
+        for info in sorted(pkgutil.iter_modules(parent.__path__), key=lambda m: m.name):
+            if not info.ispkg or info.name.startswith("_"):
+                continue
+            dotted = f"{parent.__name__}.{info.name}"
+            if dotted.removeprefix("uncertis.") in PACKAGE_STABILITY:
+                continue
+            child = importlib.import_module(dotted)
             if getattr(child, "__all__", None):
                 found.append(child)
+            visit(child)
+
+    visit(package)
     return found
+
+
+def areas() -> list[str]:
+    """Return the package areas in reference order, checked against the labels.
+
+    Raises:
+        ValueError: If an area of ``PACKAGE_STABILITY`` is missing from, or
+            listed twice in, ``GROUPS``, or ``GROUPS`` names an unknown area.
+
+    References:
+        Project documentation tooling. No equation is evaluated.
+
+    """
+    from uncertis.core.stability import PACKAGE_STABILITY
+
+    grouped = [name for _, _, names in GROUPS for name in names]
+    if sorted(grouped) != sorted(PACKAGE_STABILITY):
+        missing = sorted(set(PACKAGE_STABILITY) - set(grouped))
+        extra = sorted(set(grouped) - set(PACKAGE_STABILITY))
+        twice = sorted({n for n in grouped if grouped.count(n) > 1})
+        raise ValueError(
+            f"GROUPS out of date: missing {missing}, unknown {extra}, "
+            f"listed twice {twice}"
+        )
+    return grouped
 
 
 def _anchor(text: str) -> str:
@@ -198,29 +240,16 @@ def render() -> str:
     """Return the Markdown API reference for the installed ``uncertis``.
 
     Raises:
-        ValueError: If a package is missing from, or listed twice in,
-            ``GROUPS``, or has no stability label.
+        ValueError: If ``GROUPS`` and the package areas disagree (see
+            :func:`areas`).
 
     References:
         Project documentation tooling. No equation is evaluated.
 
     """
-    import uncertis
-    from uncertis.foundations.stability import PACKAGE_STABILITY
+    from uncertis.core.stability import PACKAGE_STABILITY
 
-    packages = sorted(
-        info.name
-        for info in pkgutil.iter_modules(uncertis.__path__)
-        if info.ispkg and not info.name.startswith("_")
-    )
-    grouped = [name for _, _, names in GROUPS for name in names]
-    if sorted(grouped) != packages:
-        missing = sorted(set(packages) - set(grouped))
-        extra = sorted(set(grouped) - set(packages))
-        raise ValueError(f"GROUPS out of date: missing {missing}, unknown {extra}")
-    unlabelled = sorted(set(packages) - set(PACKAGE_STABILITY))
-    if unlabelled:
-        raise ValueError(f"packages without a stability label: {unlabelled}")
+    grouped = areas()
     total = 0
     sections: list[str] = []
     for title, blurb, names in GROUPS:
@@ -230,7 +259,7 @@ def render() -> str:
                 exported = sorted(module.__all__, key=str.lower)
                 total += len(exported)
                 dotted = module.__name__
-                label = PACKAGE_STABILITY[dotted.split(".")[1]]
+                label = PACKAGE_STABILITY[name]
                 sections.append(f"### `{dotted}` · {label}\n")
                 doc = (module.__doc__ or "").strip().splitlines()
                 if doc:
@@ -249,13 +278,13 @@ def render() -> str:
     header = (
         "# API reference\n\n"
         "Generated by `tools/generate_api_reference.py` from each package's "
-        f"`__all__`; {total} public names in {len(packages)} packages. Each "
+        f"`__all__`; {total} public names in {len(grouped)} package areas. Each "
         "entry shows the first line of the docstring; the full docstring "
         "states arguments, equations (`EQ-*`, see "
         "[equation-registry.md](equation-registry.md)) and references "
         "(`REF-*`, see [references.md](references.md)). Each package heading "
-        "carries its stability label (ADR-0048): *stable* changes only after "
-        "a deprecation period, *provisional* may still change but is "
+        "carries the stability label of its area (ADR-0048): *stable* changes "
+        "only after a deprecation period, *provisional* may still change but is "
         "deprecated first where practical, *experimental* may change in any "
         "release.\n\n"
         f"{contents}\n"

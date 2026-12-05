@@ -5,12 +5,12 @@
 
 ## Context
 
-`measurement.calibration_matrix_gain` fits `y = G x + b + e` for a multichannel
+`measurement.calibration.calibration_matrix_gain` fits `y = G x + b + e` for a multichannel
 instrument and inverts a new reading, but it takes the reference vectors of
 the standards as exact. When the reference vectors are themselves measured,
 the least-squares gain is attenuated and its covariance is too small: the
 errors in the reference vectors were not part of the model. The functional
-prior of `measurement.calibration_functional_prior` (a line plus a
+prior of `measurement.calibration.calibration_functional_prior` (a line plus a
 squared-exponential Gaussian-process deviation) takes the variance and the
 length scale of the deviation as inputs; they had no estimator, and the cost
 of using an estimate instead of the true scales was not measured.
@@ -23,9 +23,9 @@ the limit of a wide Gaussian line prior), each checked numerically.
 
 ## Decision
 
-1. **A new module `measurement.calibration_gain_eiv` (layer 5)**, standard
-   library only, using `uncertis.linalg` and
-   `measurement.calibration_matrix_gain`. No existing module changes. The new
+1. **A new module `measurement.calibration.calibration_gain_eiv` (layer 5)**, standard
+   library only, using `uncertis.numerics.linalg` and
+   `measurement.calibration.calibration_matrix_gain`. No existing module changes. The new
    public names are exported from `uncertis.measurement`:
    - `eiv_gain_fit` and `EivGainFit`: the joint maximum-likelihood estimate
      of `G`, `b` and the true reference vectors for measured vectors with
@@ -44,8 +44,8 @@ the limit of a wide Gaussian line prior), each checked numerically.
    - `eiv_gain_coverage_study` and `EivGainCoverageStudy`: seeded coverage of
      the joint region and the bias of the naive fit that ignores the errors
      [EQ-MEAS-CAL-073].
-2. **A new module `measurement.calibration_functional_scales` (layer 5)**,
-   standard library only, using `measurement.calibration_functional_prior`:
+2. **A new module `measurement.calibration.calibration_functional_scales` (layer 5)**,
+   standard library only, using `measurement.calibration.calibration_functional_prior`:
    - `functional_log_marginal_likelihood` and
      `functional_log_marginal_gradient`: the marginal likelihood of the
      indications with the deviation and the line integrated out (a Gaussian

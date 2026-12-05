@@ -20,7 +20,7 @@ readings.
 
 ## Decision
 
-1. **New module `measurement.msa_intervals` (layer 5), standard library
+1. **New module `measurement.quality_control.msa_intervals` (layer 5), standard library
    only**, reusing `crossed_gauge_study`, `individuals_chart`,
    `western_electric_signals`, `EwmaMonitor` and `CusumMonitor`:
    - `tau2_q_profile_interval`: the Q-profile interval of `tau^2` from the

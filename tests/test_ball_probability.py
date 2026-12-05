@@ -22,8 +22,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.foundations import RandomStream
-from uncertis.multivariate import (
+from uncertis.core import RandomStream
+from uncertis.stats.multivariate import (
     MultivariateNormal,
     gaussian_ball_probability,
     gaussian_disc_probability,

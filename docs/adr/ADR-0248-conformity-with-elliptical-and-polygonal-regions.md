@@ -19,8 +19,8 @@ global risks follow JCGM 106 as already cited in the repository.
 
 ## Decision
 
-1. **A new module `risk.conformity_regions` (same layer as the other risk
-   modules)**, standard library only, that imports `risk.conformity` for its
+1. **A new module `engineering.risk.regions.bivariate` (same layer as the other risk
+   modules)**, standard library only, that imports `engineering.risk.conformity.scalar` for its
    Gauss-Legendre rule and changes no existing module:
    - `ConvexPolygon` (vertices in either orientation, with a `rectangle`
      constructor) and `Ellipse` (centre, semi-axes, angle), each with the
@@ -65,7 +65,7 @@ global risks follow JCGM 106 as already cited in the repository.
   by a golden-section search, a numerical maximum and not a bound.
 - A polygon must be convex and an ellipse is a filled one; regions with holes,
   non-convex regions and shapes in three or more dimensions are not provided
-  (three or more components with box limits are in `risk.conformity_lot`).
+  (three or more components with box limits are in `engineering.risk.lot.correlated`).
 - The measurement errors and the process are normal; non-normal errors with a
   shaped region, lots of items with shaped regions and stopping rules for
   shaped regions are not provided.
@@ -79,7 +79,7 @@ recomputed in the tests):
 - Region probability: a centred circle with an isotropic law equals
   `1 - exp(-r^2 / (2 s^2))` to 3.3e-16, 1.1e-16 and 1.5e-15 for
   `(r, s) = (1, 1), (2.5, 0.8), (0.3, 1.7)`; a rectangle equals the box rule
-  `risk.normal_box_probability` to 2.2e-16, 2.2e-16 and 1.1e-16 for three
+  `engineering.risk.normal_box_probability` to 2.2e-16, 2.2e-16 and 1.1e-16 for three
   covariances; a pentagon and a triangle equal a triangle-fan quadrature to
   3.3e-16 and 7.8e-16 and a tilted ellipse and a circle equal a polar
   quadrature to 3.3e-16 each (values 0.81881, 0.65320, 0.82320, 0.75817);
@@ -98,7 +98,7 @@ recomputed in the tests):
   `N(y, Sigma_e)` exactly.
 - Global risks: for two rectangles the consumer's risk 0.0056961656486,
   the producer's risk 0.1075822281666, `P(accept)`, `P(conform)` and
-  `P(accept and conform)` equal `risk.lot_global_risks` at `k = 2` within
+  `P(accept and conform)` equal `engineering.risk.lot_global_risks` at `k = 2` within
   1.7e-14, 1.7e-14, 1.1e-16, 2.2e-16 and 1.7e-14; FX-14-GLOBAL-RISK for two
   independent copies of the stored problem (tolerance and acceptance
   `[8, 12]^2`): consumer's risk 0.01510991424 against `a^2 - b^2` from the

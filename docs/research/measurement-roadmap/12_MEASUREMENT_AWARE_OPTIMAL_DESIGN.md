@@ -142,10 +142,10 @@ Amortized design (deep adaptive design, R31) is P2, only after a reliable baseli
 
 Extend rather than duplicate these names, read at `d651331`:
 
-- `design.classical`: `d_optimal_design`, `exchange_exact_design`, `efficient_rounding`, `equivalence_check`;
-- `design.linear_optimal_extended`: `robust_linear_design`, `jacobian_scenarios`, `sequential_linear_design`, `greedy_operator_a_design`;
-- `design.nonlinear_optimal`: `estimate_eig`, `contrastive_lower_bound_eig`, `greedy_nonlinear_design`;
-- `design.ihcp_sensor_design`: `greedy_sensor_selection`, `exhaustive_sensor_selection`, `greedy_gap`.
+- `measurement.design.optimal.classical`: `d_optimal_design`, `exchange_exact_design`, `efficient_rounding`, `equivalence_check`;
+- `measurement.design.optimal.linear_robust`: `robust_linear_design`, `jacobian_scenarios`, `sequential_linear_design`, `greedy_operator_a_design`;
+- `measurement.design.bayesian.nonlinear`: `estimate_eig`, `contrastive_lower_bound_eig`, `greedy_nonlinear_design`;
+- `measurement.design.optimal.heat_flux_sensors`: `greedy_sensor_selection`, `exhaustive_sensor_selection`, `greedy_gap`.
 
 Generalizability D-studies (06 G) are a design problem over facet sample sizes and use the same search and cost records.
 

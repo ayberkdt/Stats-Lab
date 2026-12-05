@@ -5,8 +5,8 @@
 
 ## Context
 
-`design.split_plot` and `design.split_plot_kr` analyse split-plot layouts, and
-`design.factorial` gives the word-length vector and minimum aberration of the
+`measurement.design.split_plot.layout` and `measurement.design.blocking.kenward_roger` analyse split-plot layouts, and
+`measurement.design.factorial.two_level` gives the word-length vector and minimum aberration of the
 regular `2^(k-p)` fractions. Two questions had no tool: which split-plot
 layout to run when the whole-plot variance ratio is known, and how to rank
 two-level designs that are not regular fractions, such as the 12-run
@@ -22,8 +22,8 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
 
 ## Decision
 
-1. **A new module `design.split_plot_optimal` (layer 5)**, standard library
-   only, exported from `uncertis.design`:
+1. **A new module `measurement.design.split_plot.d_optimal` (layer 5)**, standard library
+   only, exported from `uncertis.measurement.design`:
    - `split_plot_model_matrix`, `split_plot_information` and
      `split_plot_d_criterion`: the information `X' V^-1 X` with
      `V = I + eta Z Z'` in the closed form `X'X - sum_j eta / (1 + k_j eta)
@@ -33,8 +33,8 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
      coordinate exchange over candidate levels with hard-to-change factors
      constant within a whole plot, best of several starts
      [EQ-MEAS-DOE-082].
-2. **A new module `design.nonregular_aberration` (layer 5)**, exported from
-   `uncertis.design`: `j_characteristic` [EQ-MEAS-DOE-083],
+2. **A new module `measurement.design.factorial.word_length_pattern` (layer 5)**, exported from
+   `uncertis.measurement.design`: `j_characteristic` [EQ-MEAS-DOE-083],
    `generalized_word_length_pattern` with `GeneralizedWordLength` (exact
    fractions, generalized resolution, strength), `compare_aberration` and
    `minimum_aberration_index` [EQ-MEAS-DOE-084], and
@@ -44,7 +44,7 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
    effects, with two-factor products, or second order.
 4. **The pattern is compared as exact fractions** (denominator `n^2`), so the
    lexicographic order has no tolerance.
-5. No existing module is changed except `design.__init__`.
+5. No existing module is changed except `measurement.design.__init__`.
 
 ## Consequences
 
@@ -101,11 +101,11 @@ prefix.
   each pattern and the resolution equal the independent enumeration (165
   projections with `A = (0, 0, 1/9)`; 330 with `(0, 0, 4/9, 1/9)`; 396 and 66
   with `A_5 = 0` and `4/9` onto five columns; resolution 11/3 each).
-- Regular fractions: the pattern equals `design.factorial.aberration_vector`
+- Regular fractions: the pattern equals `measurement.design.factorial.two_level.aberration_vector`
   and the resolution equals `FractionalFactorial.resolution` for seven
   fractions including signed generators; the minimum of the ordinary vectors
   over the six `2^(5-2)` fractions on base `A, B, C` equals that of
-  `design.factorial.minimum_aberration(5, 2)`.
+  `measurement.design.factorial.two_level.minimum_aberration(5, 2)`.
 - Identity `sum_S J_S^2 = 2^k sum_g m_g^2`: exact for the 12-run design
   (24576), a six-run design with repeated rows and a `2^(7-3)` fraction. Row
   order and column signs leave the pattern unchanged; a full factorial has

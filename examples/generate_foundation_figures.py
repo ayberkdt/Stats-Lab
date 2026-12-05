@@ -74,7 +74,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from uncertis.distributions import (
+from uncertis.stats.distributions import (
     Bernoulli,
     Binomial,
     Categorical,
@@ -84,7 +84,7 @@ from uncertis.distributions import (
     Normal,
     Poisson,
 )
-from uncertis.probability import (
+from uncertis.stats.probability import (
     FiniteProbabilityMeasure,
     FiniteRandomVariable,
     FiniteSampleSpace,

@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.universal_inference_one_sided` and `design.universal_inference_rates`
+`measurement.design.universal_inference.one_sided` and `measurement.design.universal_inference.rates`
 give the running likelihood-ratio e-process of universal inference for a
 normal mean, a Bernoulli rate, a Poisson rate and an exponential rate, with
 simple and one-sided nulls. Two further one-parameter families with a known
@@ -21,14 +21,14 @@ by independent routes in the tests.
 
 ## Decision
 
-1. **New module `design.universal_inference_gamma_nb` (layer 5)**, standard
+1. **New module `measurement.design.universal_inference.gamma_negative_binomial` (layer 5)**, standard
    library only. It changes no existing module and its public names are
-   exported from `uncertis.design`:
+   exported from `uncertis.measurement.design`:
    - `gamma_rate_log_numerator`, `gamma_rate_log_e_process` and
      `gamma_rate_e_process` [EQ-MEAS-PLAN-120]. The gamma density has the
      kernel `lambda^k exp(-lambda x)`, which is the kernel of the Poisson and
      exponential module with `(k_i, t_i) = (k, x_i)`; the numerator routine of
-     `design.universal_inference_rates` is called unchanged with the real
+     `measurement.design.universal_inference.rates` is called unchanged with the real
      event count `k` per reading (it never needs an integer), so shape 1 is
      the exponential process; the denominator is coded in the new module,
      in log form where `k n / T_n` would overflow. Numerators: the plug-in
@@ -59,7 +59,7 @@ by independent routes in the tests.
   shape or size and a projection of the plug-in onto the alternative side
   remain open.
 - The gamma numerator relies on the numerator routine of
-  `design.universal_inference_rates` accepting a real event count; the type
+  `measurement.design.universal_inference.rates` accepting a real event count; the type
   annotation of that routine says `int`, so the call goes through a cast; the
   tests with non-integer shapes 0.7 and 2.5 would fail if that routine began
   to require integers.

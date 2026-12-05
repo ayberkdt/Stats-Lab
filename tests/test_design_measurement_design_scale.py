@@ -23,7 +23,7 @@ import random
 import unittest
 from itertools import combinations_with_replacement, permutations
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ChangeoverCosts,
     ExactDesign,
     MeasurementAwareDesignProblem,
@@ -42,7 +42,7 @@ from uncertis.design import (
     whole_plot_exchange_design,
     whole_plot_order_cost,
 )
-from uncertis.design.measurement_design_scale import _digamma, _exp_sinh
+from uncertis.measurement.design.metrology.unknown_scale import _digamma, _exp_sinh
 
 EULER_GAMMA = 0.5772156649015329
 

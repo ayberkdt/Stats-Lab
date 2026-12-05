@@ -1,6 +1,6 @@
 """Plots for forecast scoring, calibration, coverage, and distribution shift.
 
-The functions take result objects of :mod:`uncertis.validation` (ADR-0042)
+The functions take result objects of :mod:`uncertis.uq.validation` (ADR-0042)
 or per-case numbers and only present them; they never refit a forecast. PIT
 histograms are drawn by
 :func:`uncertis.visualization.hierarchical_plots.plot_pit_histogram`, which
@@ -25,18 +25,17 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from uncertis.foundations.validation import coerce_finite_sample
-from uncertis.inference import TwoSampleKolmogorovSmirnovResult
-from uncertis.modeling import standard_normal_quantile
-from uncertis.statistics import quantiles
-from uncertis.validation import (
+from uncertis.core.validation import coerce_finite_sample
+from uncertis.stats.descriptive import quantiles
+from uncertis.stats.inference import TwoSampleKolmogorovSmirnovResult
+from uncertis.uq.modeling import standard_normal_quantile
+from uncertis.uq.validation import (
     CoverageAtLevel,
     ReliabilityDiagram,
     ValidationAssessment,
 )
-
-from ._layout import wrapped_title_block
-from .theme import (
+from uncertis.visualization._layout import wrapped_title_block
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     BAND_ALPHA,
     CONTEXT_WIDTH,
@@ -92,7 +91,7 @@ def plot_reliability_diagram(
     sharing the probability axis, shows how many forecasts fall in each bin.
 
     Args:
-        diagram: Output of :func:`uncertis.validation.reliability_diagram`.
+        diagram: Output of :func:`uncertis.uq.validation.reliability_diagram`.
         event: Short name of the forecast event for the title.
 
     Returns:
@@ -337,8 +336,8 @@ def plot_coverage(
 
     Each forecaster is a line of dots at its empirical coverage rate with
     whiskers for the binomial interval stored in each record (Clopper-Pearson
-    or Wilson, as computed by :func:`uncertis.validation.pit_coverage` or
-    :func:`uncertis.validation.interval_coverage`). Several forecasters are
+    or Wilson, as computed by :func:`uncertis.uq.validation.pit_coverage` or
+    :func:`uncertis.uq.validation.interval_coverage`). Several forecasters are
     offset slightly along the nominal axis so whiskers do not overlap; the
     identity ``empirical = nominal`` is the accent reference.
 
@@ -539,7 +538,7 @@ def plot_distribution_shift(
         second: New sample (for example a deployment period).
         names: Labels of the two samples.
         result: Optional output of
-            :func:`uncertis.inference.kolmogorov_smirnov_two_sample_test`.
+            :func:`uncertis.stats.inference.kolmogorov_smirnov_two_sample_test`.
         variable: Name of the measured quantity.
         alpha: Significance level for the title.
         ax: Optional axes.
@@ -706,7 +705,7 @@ def plot_validation_predictions(
     intervals and the identity as the accent reference.
 
     Args:
-        assessment: Result of :func:`uncertis.validation.assess_validation`
+        assessment: Result of :func:`uncertis.uq.validation.assess_validation`
             or ``UQStudy.validate``.
         coverage: Optional coverage records from the PIT values.
         levels: Inner and outer central interval levels in ``(0, 1)``.

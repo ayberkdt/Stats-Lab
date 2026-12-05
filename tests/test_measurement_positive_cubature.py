@@ -37,7 +37,7 @@ from uncertis.measurement import (
     positive_gaussian_rule,
     positive_rule_min_support,
 )
-from uncertis.measurement import positive_cubature as pc
+from uncertis.measurement.estimation import positive_cubature as pc
 
 
 def normal_moment(exponents: Sequence[int]) -> float:

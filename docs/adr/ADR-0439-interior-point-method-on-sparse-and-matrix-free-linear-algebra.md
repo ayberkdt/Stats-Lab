@@ -20,8 +20,8 @@ below says what replaces it.
 
 ## Decision
 
-1. **Module.** `uncertis.optimization.interior_point_sparse` (experimental,
-   exported from `uncertis.optimization`): `SparseConstraintBlock`,
+1. **Module.** `uncertis.numerics.optimize.constrained.interior_point_sparse` (experimental,
+   exported from `uncertis.numerics.optimize`): `SparseConstraintBlock`,
    `SparseNonlinearProblem`, `minimize_interior_point_sparse`,
    `SparseInteriorPointResult`, `StepSolveRecord`. The problem carries the same
    data as `NonlinearProblem` (same sign convention `L = f + lambda'c + nu'g`,
@@ -78,7 +78,7 @@ below says what replaces it.
    dense inertia test.
 4. **Matrix-free route.** The reduced operator is
    `SaddlePointOperator(W + Jg' Sigma Jg + diag(Sigma_bounds), Jc)` with the
-   sum and composition operators of `linalg.operators` (a diagonal is a vector:
+   sum and composition operators of `numerics.linalg.operators` (a diagonal is a vector:
    no `n x n` array), solved by `solve_saddle_point_minres` with a block
    diagonal split preconditioner: Jacobi on the primal block (every diagonal
    entry at or below `1e-8` of the largest is replaced by the largest, or by one
@@ -97,8 +97,8 @@ below says what replaces it.
    is not trusted), otherwise the run stops with `stagnation` and the message
    gives the residual and the iteration count. A user `gamma > 0` is therefore
    removed on this route too.
-5. **Registration.** `optimization.interior_point_sparse` is registered
-   experimental; the five names are exported from `uncertis.optimization`; new
+5. **Registration.** `numerics.optimize.constrained.interior_point_sparse` is registered
+   experimental; the five names are exported from `uncertis.numerics.optimize`; new
    equation record EQ-OPT-IPSPARSE-001.
 
 Derivation of the regularized solve (EQ-OPT-IPSPARSE-001). With `T =

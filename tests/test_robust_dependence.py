@@ -18,9 +18,9 @@ import math
 import random
 import unittest
 
-from uncertis.foundations import RandomStream
-from uncertis.linalg import cholesky, symmetric_eigen
-from uncertis.statistics import (
+from uncertis.core import RandomStream
+from uncertis.numerics.linalg import cholesky, symmetric_eigen
+from uncertis.stats.descriptive import (
     catoni_influence,
     catoni_mean,
     catoni_scale,

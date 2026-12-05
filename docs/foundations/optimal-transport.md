@@ -1,6 +1,6 @@
 # Optimal Transport and Information Geometry
 
-`uncertis.information` (layer 2) adds six modules to the entropy and
+`uncertis.stats.information` (layer 2) adds six modules to the entropy and
 divergence tools of [information-theory.md](information-theory.md):
 
 | Module | Contents |
@@ -125,7 +125,7 @@ which converges in a few dozen steps where plain alternation is slow.
 - `gaussian_wasserstein(m0, S0, m1, S1)` returns
   `sqrt(|m0 - m1|^2 + B(S0, S1)^2)`. Here `B` is the Bures distance
   `B^2 = tr S0 + tr S1 - 2 tr (S0^(1/2) S1 S0^(1/2))^(1/2)`. Matrix square
-  roots come from `linalg.symmetric_eigen`.
+  roots come from `numerics.linalg.symmetric_eigen`.
 - `normal_wasserstein` is the 1-D case `sqrt(dmu^2 + dsigma^2)`.
 - `quantile_wasserstein(law0, law1, p)` integrates `|Q0(u) - Q1(u)|^p` over
   `u` in `(0, 1)`. The default `method="tanh-sinh"` integrates in `u` on
@@ -356,7 +356,7 @@ where the plain iteration has not converged after 10 000.
 ```python
 import random
 
-from uncertis.information import (
+from uncertis.stats.information import (
     empirical_wasserstein_1d,
     sinkhorn,
     sliced_wasserstein,
@@ -430,8 +430,8 @@ nearly.transport_cost, sinkhorn(p, q, C, epsilon=0.5).transport_cost  # (0.52599
   `hellinger_distance` uses the `1/2` factor, so it lies in `[0, 1]`.
 
 ```python
-from uncertis.distributions import Normal
-from uncertis.information import (
+from uncertis.stats.distributions import Normal
+from uncertis.stats.information import (
     discrete_wasserstein, exact_transport, fisher_information,
     hellinger_distance, sinkhorn,
 )

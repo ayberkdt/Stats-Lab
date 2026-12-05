@@ -18,7 +18,7 @@ import os
 import random
 import unittest
 
-from uncertis.inverse.benchmark_gravity_sphere import (
+from uncertis.inverse.benchmarks.gravity_sphere import (
     GravitySphereBenchmark,
     attenuation,
     coefficient_labels,
@@ -39,8 +39,8 @@ from uncertis.inverse.benchmark_gravity_sphere import (
     resolved_degree,
     sphere_design,
 )
-from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
-from uncertis.linalg import DiagonalCovariance, ScaledIdentityCovariance
+from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
+from uncertis.numerics.linalg import DiagonalCovariance, ScaledIdentityCovariance
 
 
 class LegendreTests(unittest.TestCase):

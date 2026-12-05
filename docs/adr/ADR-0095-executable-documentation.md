@@ -60,8 +60,8 @@ conventions).
    Stochastic results of seeded MCMC and optimizer trajectories are not
    quoted inline, because their digits differ across platforms.
 5. **Prose checks.** The same test module requires that every dotted
-   library name in inline code (`reliability.form_hlrf`,
-   `uncertis.modeling.JointInput`, `UQStudy.reliability`) and every
+   library name in inline code (`engineering.reliability.form_hlrf`,
+   `uncertis.uq.modeling.JointInput`, `UQStudy.reliability`) and every
    `from uncertis... import` resolves; that every relative link, image, and
    heading anchor exists; and that the README's counts (packages, public
    names, equation records, labs, ATHENS topics, distribution families),
@@ -151,5 +151,5 @@ conventions).
   tests/test_learning_paths.py tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_api_reference.py`, `ruff check .`, and
   `mypy src/uncertis` pass. `tests/test_math_reference.py` reports
-  `docs/math-reference/surrogates.md` as stale until the generated
+  `docs/math-reference/uq.surrogates.md` as stale until the generated
   mathematical reference is rebuilt from the corrected `EQ-SUR-PCE-005`.

@@ -26,19 +26,18 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.foundations.validation import (
+from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
-from uncertis.inference import paired_betting_test
-
-from .estimators import (
+from uncertis.methodlab.estimators import (
     Estimator,
     ReplicateSummary,
     _log_work_normalized_variance_error,
     summarize_draws,
 )
+from uncertis.stats.inference import paired_betting_test
 
 Pull = Callable[[int, RandomStream], float]
 

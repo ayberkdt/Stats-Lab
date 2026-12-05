@@ -5,16 +5,16 @@
 
 ## Context
 
-`design.nested_monte_carlo_eig` estimates the expected information gain of a
+`measurement.design.nested_monte_carlo_eig` estimates the expected information gain of a
 nonlinear experiment with fresh prior draws in the inner loop. When the data
 are informative the likelihood is concentrated in a small part of the prior,
 the inner mean is dominated by a few draws, and the logarithm of the mean
-gives a large upward bias. `design.nested_gain_control` lowers the variance
+gives a large upward bias. `measurement.design.bayesian.nested_control` lowers the variance
 with randomized quasi-Monte Carlo rules and a control variate but keeps the
 prior as the inner sampling law; importance sampling for the inner loop was
 listed as not started.
 
-The linear-Gaussian design criteria of `design.linear_optimal` assume a noise
+The linear-Gaussian design criteria of `measurement.design.optimal.linear` assume a noise
 standard deviation that does not depend on the parameters. For an instrument
 whose spread grows with the reading the spread carries information about the
 parameters, and the best design points change. The exact Fisher information of
@@ -28,10 +28,10 @@ not read for this change.
 
 ## Decision
 
-1. **New module `design.nested_importance` (layer 5)**, standard library only,
-   using `design.nonlinear_optimal` and `design.nested_gain_control`. It
+1. **New module `measurement.design.bayesian.nested_importance` (layer 5)**, standard library only,
+   using `measurement.design.bayesian.nonlinear` and `measurement.design.bayesian.nested_control`. It
    changes no existing module; the public names are exported from
-   `uncertis.design`:
+   `uncertis.measurement.design`:
    - `laplace_proposal` and `LaplaceProposal`: the Gaussian proposal of one
      reading, from damped Gauss-Newton steps on the negative log posterior
      kernel from the prior mean, with covariance `a (S^-1 + J' R^-1 J)^-1`
@@ -46,7 +46,7 @@ not read for this change.
      `ImportanceReductionStudy` and `ImportanceReductionRow`: the prior as a
      proposal, and bias, variance and variance ratio over seeded repetitions
      [EQ-MEAS-DES-103].
-2. **New module `design.heteroscedastic_information` (layer 5)**, standard
+2. **New module `measurement.design.heteroscedastic_information` (layer 5)**, standard
    library only, independent of the other new module:
    - `HeteroscedasticModel`, `noise_of_mean`, `point_information` and
      `heteroscedastic_information` with `HeteroscedasticInformation`: the

@@ -25,7 +25,7 @@ import random
 import statistics
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     BISQUARE_TUNING,
     HUBER_TUNING,
     fit_robust_linear_model,

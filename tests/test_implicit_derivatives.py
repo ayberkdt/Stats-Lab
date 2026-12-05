@@ -619,7 +619,7 @@ class AdjointTransposeGateTests(unittest.TestCase):
     def test_wrong_transpose_is_refused(self) -> None:
         """If the transpose step returns A, the vector (1/2, 0) is rejected."""
         with mock.patch(
-            "uncertis.numerics.implicit_derivatives.transpose", lambda m: m
+            "uncertis.numerics.implicit.tangent_adjoint.transpose", lambda m: m
         ):
             with self.assertRaises(ImplicitDerivativeError) as caught:
                 linear_implicit_adjoint(
@@ -778,21 +778,25 @@ class ModuleStabilityTests(unittest.TestCase):
 
     def test_module_entry_and_package_fallback(self) -> None:
         """A listed module (and names below it) is experimental."""
-        from uncertis.foundations import MODULE_STABILITY, package_stability
+        from uncertis.core import MODULE_STABILITY, package_stability
 
         self.assertEqual(
-            MODULE_STABILITY["numerics.implicit_derivatives"], "experimental"
+            MODULE_STABILITY["numerics.implicit.tangent_adjoint"], "experimental"
         )
         self.assertEqual(
-            package_stability("numerics.implicit_derivatives"), "experimental"
+            package_stability("numerics.implicit.tangent_adjoint"), "experimental"
         )
         self.assertEqual(
-            package_stability("uncertis.numerics.implicit_derivatives.x"),
+            package_stability("uncertis.numerics.implicit.tangent_adjoint.x"),
             "experimental",
         )
         self.assertEqual(package_stability("numerics"), "stable")
-        self.assertEqual(package_stability("numerics.implicit_derivativesX"), "stable")
-        self.assertEqual(package_stability("uncertis.numerics.autodiff"), "stable")
+        self.assertEqual(
+            package_stability("numerics.implicit.tangent_adjointX"), "stable"
+        )
+        self.assertEqual(
+            package_stability("uncertis.numerics.autodiff.forward"), "stable"
+        )
 
 
 class RefusalTests(unittest.TestCase):
@@ -832,7 +836,7 @@ class RefusalTests(unittest.TestCase):
     def test_large_backward_error_is_refused(self) -> None:
         """A solve whose residual is large raises, whatever the pivots were."""
         with mock.patch(
-            "uncertis.numerics.implicit_derivatives.lu_solve",
+            "uncertis.numerics.implicit.tangent_adjoint.lu_solve",
             return_value=(5.0, 5.0),
         ):
             with self.assertRaises(SingularSystemError):

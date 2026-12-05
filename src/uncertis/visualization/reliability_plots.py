@@ -1,6 +1,6 @@
 """Plots for multiple design points, mixture sampling, and AK-MCS.
 
-The functions take result objects of :mod:`uncertis.reliability` (ADR-0041)
+The functions take result objects of :mod:`uncertis.engineering.reliability` (ADR-0041)
 plus arrays computed by the caller, and they never call the limit-state
 model: a limit-state contour is drawn from a grid of ``G`` values the caller
 evaluated, and failure flags of importance samples are passed in. Only the
@@ -20,16 +20,15 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     AKMCSResult,
     FORMResult,
     MixtureImportanceResult,
     MultipleDesignPointsResult,
     MultiPointFORMResult,
 )
-
-from ._layout import halo, wrapped_title_block
-from .theme import (
+from uncertis.visualization._layout import halo, wrapped_title_block
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     FITTED,
     active_palette,
@@ -252,16 +251,14 @@ def plot_design_points(
 ) -> Any:
     """Map design points, FORM tangents, and samples in standard-normal space.
 
-    Each design point ``u*_k`` is a model-hue dot joined to the origin by a
-    muted radius; its FORM linearization (the line through ``u*_k``
-    orthogonal to ``u*_k``) is a ``FITTED`` model-hue line. The dotted muted
-    circle has radius ``beta_1``. With ``limit_state_grid`` the exact surface
-    ``G = 0`` is the solid accent reference over a light accent failure
-    domain. Importance samples (for example drawn from the mixture of
-    :func:`uncertis.reliability.mixture_importance_sampling`) are small dots:
-    failed in the observed hue, safe in muted ink. The caller evaluates
-    ``G`` on the grid and the failure flags; this function never calls the
-    model.
+    Each design point ``u*_k`` is a model-hue dot joined to the origin by a muted
+    radius; its FORM linearization (the line through ``u*_k`` orthogonal to ``u*_k``) is
+    a ``FITTED`` model-hue line. The dotted muted circle has radius ``beta_1``. With
+    ``limit_state_grid`` the exact surface ``G = 0`` is the solid accent reference over
+    a light accent failure domain. Importance samples (for example drawn from the
+    mixture of :func:`uncertis.engineering.reliability.mixture_importance_sampling`) are
+    small dots: failed in the observed hue, safe in muted ink. The caller evaluates
+    ``G`` on the grid and the failure flags; this function never calls the model.
 
     Args:
         design_points: Search result or FORM results with 2-D design points.
@@ -457,7 +454,8 @@ def plot_ak_mcs_classification(
     per axis of the same grid, is a ``FITTED`` model-hue line.
 
     Args:
-        result: Output of :func:`uncertis.reliability.ak_mcs` on a 2-D state.
+        result: Output of :func:`uncertis.engineering.reliability.ak_mcs` on a 2-D
+        state.
         population: The run's Monte Carlo population (same size and order).
         limit_state_grid: Optional ``(xs, ys, values)`` of the true ``G``.
         learning_threshold: Highlight threshold of ``U`` (positive).
@@ -601,7 +599,7 @@ def learning_panels(
     Args:
         top: Axes of the estimate.
         bottom: Axes of ``min U`` (sharing the horizontal axis).
-        result: Output of :func:`uncertis.reliability.ak_mcs`.
+        result: Output of :func:`uncertis.engineering.reliability.ak_mcs`.
         learning_threshold: Stopping threshold of ``min U``.
 
     References:
@@ -675,7 +673,7 @@ def plot_ak_mcs_convergence(
     enlargement) appear as vertical steps.
 
     Args:
-        result: Output of :func:`uncertis.reliability.ak_mcs`.
+        result: Output of :func:`uncertis.engineering.reliability.ak_mcs`.
         learning_threshold: Stopping threshold of ``min U`` (positive).
 
     Returns:

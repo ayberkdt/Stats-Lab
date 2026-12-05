@@ -27,9 +27,9 @@ verified yet.
 1. **Scope.** R-D and R-F are implemented, as experimental. R-A, R-B, R-C
    and R-E are not started. Every public name of the two new modules is
    labelled experimental in its docstring, and both packages are already
-   labelled `experimental` in `foundations.stability.PACKAGE_STABILITY`.
-2. **New module `design.model_discrimination` (layer 5)**, standard library
-   plus `information` (layer 2) and `linalg`:
+   labelled `experimental` in `core.stability.PACKAGE_STABILITY`.
+2. **New module `measurement.design.metrology.model_discrimination` (layer 5)**, standard library
+   plus `stats.information` (layer 2) and `numerics.linalg`:
    - `DiscriminationModel`, `predictive_law` and `discrimination_score`: a
      linear model with a Gaussian prior (zero covariance for known
      parameters), the predictive law `N(F m, F S F' + R + tau^2 1 1')` with
@@ -49,7 +49,7 @@ verified yet.
    - `gaussian_selection_probability` and `simulate_correct_selection`: the
      closed form `Phi(d / 2)` for equal covariances and a seeded simulation
      with its Monte Carlo standard error [EQ-MEAS-DISC-005].
-3. **New module `measurement.quantitative_structure` (layer 5)**, standard
+3. **New module `measurement.comparison.quantitative_structure` (layer 5)**, standard
    library only: `independence_count`, `monotonicity_count`,
    `double_cancellation_count`, `thomsen_count` and `conjoint_report`
    [EQ-MEAS-QS-001 to EQ-MEAS-QS-003], and `additive_fit`,

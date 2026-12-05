@@ -13,7 +13,7 @@
   "adrs_floor": 420,
   "questions": 8,
   "statistics_questions": 10,
-  "packages": 36,
+  "packages": 10,
   "runtime_dependencies": 0,
   "labs": 52,
   "ci_python_first": "3.11",

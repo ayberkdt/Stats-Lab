@@ -203,14 +203,59 @@ def import_scan(path: Path) -> dict[str, Any]:
         ``__import__("scipy")`` is read as an import of that module),
         ``third_party`` (sorted
         top-level modules that are neither standard library nor ``uncertis``)
-        and ``uncertis_packages`` (sorted names of the ``uncertis`` packages and
-        modules imported).
+        and ``uncertis_packages`` (sorted package areas of the ``uncertis``
+        names imported, see :func:`package_area`).
 
     References:
         No mathematical equation is evaluated.
 
     """
     return dict(_import_scan_text(path.read_text(encoding="utf-8")))
+
+
+@functools.lru_cache(maxsize=1)
+def _areas() -> frozenset[str]:
+    """Return the package areas: the keys of ``PACKAGE_STABILITY``.
+
+    The table is read from this repository's ``core/stability.py`` by syntax
+    tree, so the tool does not import the library.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    path = Path(__file__).resolve().parents[1] / "src/uncertis/core/stability.py"
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "PACKAGE_STABILITY"
+            and isinstance(node.value, ast.Call)
+        ):
+            return frozenset(ast.literal_eval(node.value.args[0]))
+    raise ValueError(f"no PACKAGE_STABILITY table in {path}")
+
+
+def package_area(name: str) -> str:
+    """Return the package area of a dotted name below ``uncertis``.
+
+    Args:
+        name: Dotted name without the ``uncertis.`` prefix.
+
+    Returns:
+        The longest package area (ADR-0452) that contains ``name``, else its
+        first component.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    parts = name.split(".")
+    for k in range(len(parts), 0, -1):
+        candidate = ".".join(parts[:k])
+        if candidate in _areas():
+            return candidate
+    return parts[0]
 
 
 @functools.lru_cache(maxsize=512)
@@ -243,7 +288,7 @@ def _import_scan_text(text: str) -> dict[str, Any]:
                     found_uncertis = True
                     parts = alias.name.split(".")
                     if len(parts) > 1:
-                        packages.add(parts[1])
+                        packages.add(package_area(".".join(parts[1:])))
                 elif root not in stdlib:
                     third_party.add(root)
         elif isinstance(node, ast.ImportFrom):
@@ -253,11 +298,11 @@ def _import_scan_text(text: str) -> dict[str, Any]:
                 found_uncertis = True
             elif root == "uncertis":
                 found_uncertis = True
-                parts = module.split(".")
-                if len(parts) > 1:
-                    packages.add(parts[1])
-                else:
-                    packages.update(alias.name for alias in node.names)
+                rest = module.split(".", 1)[1] if "." in module else ""
+                packages.update(
+                    package_area(f"{rest}.{alias.name}" if rest else alias.name)
+                    for alias in node.names
+                )
             elif root and root not in stdlib and root != "__future__":
                 third_party.add(root)
                 modules.add(module)
@@ -2355,8 +2400,8 @@ def check_packages(root: Path, entry: Mapping[str, Any]) -> list[str]:
             continue
         imported.update(import_scan(root / file)["uncertis_packages"])
     for package in entry["packages"]:
-        base = root / "src" / "uncertis"
-        if not ((base / package).is_dir() or (base / f"{package}.py").is_file()):
+        base = root / "src" / "uncertis" / Path(*package.split("."))
+        if not (base.is_dir() or base.with_suffix(".py").is_file()):
             problems.append(f"{entry['id']}: uncertis has no package {package!r}")
         elif package not in imported:
             problems.append(f"{entry['id']}: no consumer imports uncertis.{package}")

@@ -30,7 +30,7 @@ from uncertis.measurement import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
-from uncertis.timeseries import arma_autocovariance
+from uncertis.stats.timeseries import arma_autocovariance
 
 N = 128
 BASIS = slepian_tapers(N, 4.0)

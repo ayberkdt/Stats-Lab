@@ -1,7 +1,7 @@
 # Quantitative Risk Analysis
 
 Kaplan and Garrick define risk as the set of triplets *(scenario, likelihood,
-consequence)* [EQ-RISK-DEF-001]. `uncertis.risk` implements each part of that
+consequence)* [EQ-RISK-DEF-001]. `uncertis.engineering.risk` implements each part of that
 definition: scenarios come from a `ProbabilisticModel`, a fault tree, or an
 event tree; likelihoods are probabilities or annual frequencies; consequences
 come from an explicit loss function. Every scalar summary below discards part
@@ -76,7 +76,7 @@ A `LossFunction` maps a QoI value to a loss [EQ-RISK-LOSS-001]: `step_loss`
 (all-or-nothing), `linear_loss` (hinge with optional cap),
 `piecewise_linear_loss` (damage table with constant extrapolation), or
 `custom_loss`. `assess_risk(model, quantity, loss, size, design=..., seed=...)`
-calls `uncertis.propagation.propagate`, applies the loss, and returns a
+calls `uncertis.uq.propagation.propagate`, applies the loss, and returns a
 `RiskAssessment` with the expected-loss estimate and standard error, VaR and
 CVaR at the requested levels, a 50-point exceedance curve, `P(L > 0)`, the
 model-evaluation count, and the underlying study.
@@ -154,7 +154,7 @@ encode such dependence in the conditional probabilities yourself.
 `LognormalFragility(theta, beta)` evaluates `Phi(ln(a/theta)/beta)`
 [EQ-RISK-FRAG-001]. `fit_lognormal_fragility` maximizes the binomial
 likelihood [EQ-RISK-FRAG-MLE-001] over `(ln theta, ln beta)` with
-`optimization.minimize_bfgs`; pass `trials=` for multiple-stripe counts. It
+`numerics.optimize.minimize_bfgs`; pass `trials=` for multiple-stripe counts. It
 refuses data without both outcomes, with fewer than two distinct intensities,
 or with failures and survivals completely separated by intensity, because no
 finite MLE exists there.
@@ -245,7 +245,7 @@ error bounds that follow from it [EQ-RISK-MDP-006].
 runs with budgets 48, 240, and 1200.
 
 ```python
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     FiniteMDP, LinUCB, doubly_robust, inverse_propensity_score,
     logged_bandit_data, policy_evaluation, policy_iteration,
     sequential_halving, value_iteration,
@@ -332,7 +332,7 @@ communicate results already obtained with the quantitative tools above.
 
 ```python
 import inspect
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     DecisionProblem, RiskMatrix, assess_risk, conditional_value_at_risk, value_at_risk,
 )
 

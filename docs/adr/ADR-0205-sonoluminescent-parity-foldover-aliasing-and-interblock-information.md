@@ -5,9 +5,9 @@
 
 ## Context
 
-`design.factorial` holds the two-level fractional factorials with their alias
+`measurement.design.factorial.two_level` holds the two-level fractional factorials with their alias
 algebra, `two_level_effects`, Lenth's method and a fold-over, and
-`design.blocks_ext` holds the balanced incomplete block designs with the
+`measurement.design.blocking.incomplete_blocks` holds the balanced incomplete block designs with the
 intra-block analysis. Work package 07 of the measurement roadmap still lacked
 a reproduction of a printed fractional-factorial case beyond the eddy-current
 study, a check of the fold-over alias algebra against the data columns, and
@@ -16,8 +16,8 @@ discards.
 
 ## Decision
 
-1. **New module `design.fractional_parity` (standard library only)**, built
-   on `design.factorial` and `design.blocks_ext`, which are imported and not
+1. **New module `measurement.design.blocking.alias_tables` (standard library only)**, built
+   on `measurement.design.factorial.two_level` and `measurement.design.blocking.incomplete_blocks`, which are imported and not
    changed:
    - `nist_label`, `word_from_nist_label`: the handbook numbering of effects
      (`BG` is `27`) [EQ-MEAS-DOE-040];

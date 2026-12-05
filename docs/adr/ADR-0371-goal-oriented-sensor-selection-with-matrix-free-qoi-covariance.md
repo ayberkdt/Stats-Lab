@@ -11,16 +11,16 @@ of a few quantities of interest `G x`, and the design question is which rows
 `S` of `A` (candidate sensors) to use. The library had the parts, none of them
 joined:
 
-- `design.linear_optimal`: `linear_design_criteria` (goal value
+- `measurement.design.optimal.linear`: `linear_design_criteria` (goal value
   `trace(Q C Q')`, EQ-DES-LIN-004), `greedy_linear_design(criterion="goal")`
   with the rank-one update (EQ-DES-LIN-006) and `exhaustive_linear_design`
   (EQ-DES-LIN-008). All of them take candidate rows as a dense matrix and
   form the `n x n` posterior covariance.
-- `design.linear_optimal_extended`: `greedy_operator_a_design` and
+- `measurement.design.optimal.linear_robust`: `greedy_operator_a_design` and
   `operator_d_criterion`. They avoid a dense posterior, but they score the A
   criterion `trace(C)` (a Hutchinson estimate) or the D criterion, never a
   goal, and take dense candidate rows.
-- `design.measurement_design_eig`: `goal_oriented_variance` and
+- `measurement.design.metrology.gain_estimators`: `goal_oriented_variance` and
   `goal_oriented_exchange_design`. Dense, for the exact EIG family.
 - `inverse.qoi_posterior_covariance` (ADR-0362): the exact `G C_post G'` by
   `q` conjugate-gradient solves on `I + K'K`, from actions of `A`, `A'`, `P`,
@@ -31,13 +31,13 @@ Nothing selected sensors for a goal from operator actions, so a problem with
 
 ## Decision
 
-`uncertis.design.goal_sensor_selection` adds two public names, experimental
-like the rest of `design`: `greedy_goal_sensor_design` and
+`uncertis.measurement.design.optimal.goal_sensors` adds two public names, experimental
+like the rest of `measurement.design`: `greedy_goal_sensor_design` and
 `GoalSensorDesignResult`. It reuses `inverse.qoi_posterior_covariance` for
 every candidate evaluation and the existing operators `SelectionOperator`,
 `ComposedOperator` and `DiagonalCovariance`; it does not reimplement the CG
 solve, the whitening or the QoI algebra. No existing module changes except the
-export list of `uncertis.design`.
+export list of `uncertis.measurement.design`.
 
 1. **Criterion (EQ-DES-GSEL-001).** `J(S) = sum_i w_i (G C_S G')_ii`, weights
    `w_i >= 0` with at least one positive (all one by default). For `w = 1` this
@@ -158,7 +158,7 @@ valid), nonlinear forward maps beyond a Jacobian wrapped as an operator.
   bounds still decide.
 - The greedy path can be suboptimal by a large margin; the exhaustive oracle is
   available through the dense reduction used in the larger test.
-- `uncertis.design` is already experimental; no change to `MODULE_STABILITY`.
+- `uncertis.measurement.design` is already experimental; no change to `MODULE_STABILITY`.
   `docs/api-reference.md` and `docs/api-signatures.json` list the names and the
   new keywords `method` and `chunk_size` (regenerated).
 - Corrections to the first version: the rank-one route replaces the claim that
@@ -200,7 +200,7 @@ Commands run from the worktree with `PYTHONPATH="src;tests"`:
 - Larger case (`n = 1000`, `N = 10` blurred point readings, Brownian prior,
   three local averages, weights 1, 2, 1, budget 3): a sentinel raises on
   exact unit-vector probes of `A` (forward) and `P` (both ways), shown to fire
-  on `linalg.materialize`; `A'` is applied to data-space unit vectors, one per
+  on `numerics.linalg.materialize`; `A'` is applied to data-space unit vectors, one per
   candidate row, which is legitimate and not guarded. Both routes select the
   same three sensors as the dense data-space route, with values within the
   a priori bound plus `1e-10`; rank one 23 solves (0, 12, 11), recompute 81.

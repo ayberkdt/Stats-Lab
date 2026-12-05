@@ -32,13 +32,13 @@ import math
 import unittest
 from collections.abc import Sequence
 
-from uncertis.design import gaussian_fisher_information
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     StateSpaceDesign,
     StateSpaceParameterModel,
     rank_state_space_designs,
     sampling_schedules,
 )
+from uncertis.measurement.design import gaussian_fisher_information
 
 REL = 1e-10
 

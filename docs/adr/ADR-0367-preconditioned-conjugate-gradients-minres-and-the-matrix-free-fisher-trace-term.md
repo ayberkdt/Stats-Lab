@@ -1,18 +1,18 @@
 # ADR-0367: Preconditioned conjugate gradients, MINRES and the matrix-free Fisher trace term
 
-- Status: Accepted (three new modules, all meant to be experimental; one optional keyword and one result subclass added to the stable `linalg.conjugate_gradient`, defaults unchanged)
+- Status: Accepted (three new modules, all meant to be experimental; one optional keyword and one result subclass added to the stable `numerics.linalg.conjugate_gradient`, defaults unchanged)
 - Date: 2026-12-04
 
 ## Context
 
-`linalg.krylov` has `conjugate_gradient` (with `verify_residual` and
+`numerics.linalg.krylov` has `conjugate_gradient` (with `verify_residual` and
 `raise_on_breakdown` from ADR-0363), `cgls`, `lsqr`, `lsmr`, `hutchinson_trace`
 and `KrylovResult`. A search of `src/` for `precondition` and `minres` found no
 preconditioner argument for CG and no MINRES: the hits are the unrelated
 preconditioned Crank-Nicolson sampler, the IRLS diagonal of
-`inverse.flexible_hybrid`, and the module text of `lsmr`, which applies MINRES
+`inverse.linear.flexible_hybrid`, and the module text of `lsmr`, which applies MINRES
 to the normal equations of a bidiagonalization (not a solver for a symmetric
-indefinite operator). `inverse.qoi_covariance` solves "with the prior as a
+indefinite operator). `inverse.gaussian.qoi_covariance` solves "with the prior as a
 preconditioner" by a symmetric change of variables inside its own operator, not
 through a preconditioner argument, and was left unchanged. Four gaps were open:
 CG could not take a preconditioner; there was no Jacobi or block-Jacobi
@@ -20,7 +20,7 @@ operator with a stated setup cost; there was no solver for a symmetric
 indefinite system, where CG breaks down at the first non-positive curvature;
 and the trace term of the Gaussian Fisher information
 `tr(R^-1 R_i R^-1 R_j)` existed only in dense form
-(`design.gaussian_fisher_information`, which inverts `R`).
+(`measurement.design.gaussian_fisher_information`, which inverts `R`).
 
 No source was read for this change. Preconditioned CG, Jacobi and block-Jacobi
 are textbook material, recorded as classical and not read (EQ-LINALG-KRY-011).
@@ -56,18 +56,18 @@ derived here (EQ-MEAS-DES-140).
    `tests/test_hot_path_equivalence_wave5.py::GoldenTests::test_solver_workloads`
    (the digest hashes `dataclasses.astuple` of the result, so every existing
    result would have changed its digest although no number changed). The count
-   is therefore in a subclass `linalg.PreconditionedKrylovResult` with the one
+   is therefore in a subclass `numerics.linalg.PreconditionedKrylovResult` with the one
    extra field `preconditioner_applications`; the default call returns the plain
    `KrylovResult` as before and a preconditioned run returns the subclass.
    `KrylovResult.method` is `"cg"` for both.
-3. **Preconditioners** (`linalg/preconditioners.py`).
+3. **Preconditioners** (`numerics/linalg/preconditioners.py`).
    `jacobi_preconditioner(diagonal=None, *, operator=None)` (the diagonal of
    `M` given by the caller or read from an operator exposing a `diagonal`
    attribute or method, such as `DiagonalOperator`; an operator that exposes
    none is refused with `TypeError`) and
    `block_jacobi_preconditioner(blocks, *, symmetry_tolerance=1e-12)` (dense
    diagonal blocks of `M` in coordinate order, each factorized by
-   `linalg.cholesky` and applied by `cholesky_solve`). Both are `OperatorBase`
+   `numerics.linalg.cholesky` and applied by `cholesky_solve`). Both are `OperatorBase`
    subclasses, so they work anywhere an operator does. A non-positive,
    non-finite or empty diagonal, and a block that is empty, ragged, not finite,
    not symmetric within the tolerance or not positive definite, are refused when
@@ -78,7 +78,7 @@ derived here (EQ-MEAS-DES-140).
    block (checked against an enumeration in the tests) and the multiply-add
    terms of one application (`n` for Jacobi, `b (b + 1)` per block). It is a
    count, not a timing.
-4. **MINRES** (`linalg/minres.py`, `minres(operator, data, ...)`). Derived
+4. **MINRES** (`numerics/linalg/minres.py`, `minres(operator, data, ...)`). Derived
    here. Lanczos from `v_1 = r_0 / beta_1` gives `A V_k = V_(k+1) T_(k+1,k)`
    with `T` tridiagonal (`alpha_k` on the diagonal, `beta_(k+1)` off it).
    Minimizing `||b - A x||` over `x_0 + span V_k` is the least-squares problem
@@ -123,13 +123,13 @@ derived here (EQ-MEAS-DES-140).
    `1.5e-3 ||b||` while the true one was `2.4e4 ||b||` (the iterate is formed by
    the short recurrence of directions; the repair, a stored basis or a dense
    least-squares solve per step, is not matrix free and was not made). Refusal of a nonsymmetric operator: the
-   public `linalg.check_operator_symmetry(operator, *, tolerance=1e-8,
+   public `numerics.linalg.check_operator_symmetry(operator, *, tolerance=1e-8,
    seed=0)` draws two pseudo-random vectors `u`, `w` and refuses when
    `|u'Aw - w'Au| > tol (||u|| ||Aw|| + ||w|| ||Au||)`; it costs two counted
    products, is skipped for `n = 1` or with `symmetry_tolerance=None`, and
    cannot certify symmetry (an operator symmetric on the span of the two probes
    passes). `raise_on_breakdown` is supported.
-5. **The trace term** (`design/fisher_trace.py`). For `z` with entries `+-1`,
+5. **The trace term** (`measurement/design/information/fisher_trace.py`). For `z` with entries `+-1`,
    `z' R^-1 R_i R^-1 R_j z = (R_i u)' y_j` with `u = R^-1 z`, `y_j = R^-1 R_j
    z`, because `z' R^-1 R_i = (R_i R^-1 z)'` for symmetric `R` and `R_i`. The
    expectation over probes is `tr(R^-1 R_i R^-1 R_j)`. A probe costs `p + 1`
@@ -158,24 +158,24 @@ derived here (EQ-MEAS-DES-140).
    is therefore probed up front with `check_operator_symmetry`.
    `matrix_free_gaussian_fisher_information` adds the mean term `mu_i' R^-1
    mu_j` (`p` more solves, symmetrized) and returns the existing
-   `design.GaussianFisherInformation` (inside `MatrixFreeGaussianFisher`), so
-   the result is compared with `design.gaussian_fisher_information` entry by
+   `measurement.design.GaussianFisherInformation` (inside `MatrixFreeGaussianFisher`), so
+   the result is compared with `measurement.design.gaussian_fisher_information` entry by
    entry; no second formula for the dense case was written. A solve that does
    not converge raises by default (`require_converged`), because a loose solve
    biases every entry in a way the standard error does not show.
 6. **Not changed.** `hutchinson_trace`, `lanczos_eigenpairs`, `lsmr` and the
-   solve in `inverse.qoi_covariance` are untouched. The existing diagonal-plus-
-   rank structure of `linalg.covariance_operators` was not given a preconditioner
+   solve in `inverse.gaussian.qoi_covariance` are untouched. The existing diagonal-plus-
+   rank structure of `numerics.linalg.covariance_operators` was not given a preconditioner
    adapter; a caller passes a Jacobi or block-Jacobi operator.
-7. **Stability.** `uncertis.linalg` is stable and `uncertis.design` is
-   experimental. `linalg.preconditioners` and `linalg.minres` are new modules in a
+7. **Stability.** `uncertis.numerics.linalg` is stable and `uncertis.measurement.design` is
+   experimental. `numerics.linalg.preconditioners` and `numerics.linalg.minres` are new modules in a
    stable package and should be registered as experimental in
-   `uncertis.foundations.stability.MODULE_STABILITY` by integration (the file was
+   `uncertis.core.stability.MODULE_STABILITY` by integration (the file was
    not edited here); until then `docs/api-signatures.json` lists their names as
    stable. The new keyword `preconditioner` of the stable `conjugate_gradient`, the
    stop reason `"preconditioner_breakdown"` and `PreconditionedKrylovResult` are
    additions to a stable function; defaults and results of existing calls are
-   unchanged (see Verification). `design.fisher_trace` is experimental through its
+   unchanged (see Verification). `measurement.design.information.fisher_trace` is experimental through its
    package.
 
 ## Consequences
@@ -204,9 +204,9 @@ All commands from the repository root with `PYTHONPATH="src;tests"`.
 
 - Bit identity of the default call. `tests/krylov_cg_base_snapshot.py` holds
   `conjugate_gradient`, `KrylovResult`, `_finish` and the helpers copied from
-  `src/uncertis/linalg/krylov.py` at base commit `fc630761`; an `ast` comparison of
+  `src/uncertis/numerics/linalg/krylov.py` at base commit `fc630761`; an `ast` comparison of
   every definition in the copy with the base text (the file was read with
-  `git show fc630761:src/uncertis/linalg/krylov.py`) gave `True` for all 11
+  `git show fc630761:src/uncertis/numerics/linalg/krylov.py`) gave `True` for all 11
   definitions. `test_default_call_on_69_cases` compares every field of the result
   by `repr` on 69 problems (SPD, ill-conditioned, indefinite, zero right-hand
   side, with `verify_residual`, start vectors, tight and loose tolerances,
@@ -277,5 +277,5 @@ A review of the first commit (accept with fixes) led to a second commit:
   identity on `CallbackOperator` and `DiagonalOperator` with a callback and
   several stop reasons, plain-CG exactness for diagonal `R`, restart and
   stagnation with a preconditioner, and the application count at a breakdown.
-- D6 stays an integration item (registration of `linalg.minres` and
-  `linalg.preconditioners` as experimental).
+- D6 stays an integration item (registration of `numerics.linalg.minres` and
+  `numerics.linalg.preconditioners` as experimental).

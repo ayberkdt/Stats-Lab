@@ -8,14 +8,14 @@
 Two checks of the engineering acceptance set had no implementation behind
 them.
 
-1. **AF-12, zero observed events.** `inference.clopper_pearson_interval`
+1. **AF-12, zero observed events.** `stats.inference.clopper_pearson_interval`
    returns the two-sided interval. A statement such as "no failure in 1000
    independent trials, so the probability is below `b` with 95 percent
    confidence" needs the one-sided limit, which is not the 95 percent
    two-sided endpoint (that one is a 97.5 percent one-sided limit).
 2. **AF-13, a cheap model on every importance draw and the expensive one on a
-   random subset.** `monte_carlo.estimate_importance_sampling` evaluates one
-   integrand on every draw, `monte_carlo.multifidelity` needs a model
+   random subset.** `uq.monte_carlo.estimate_importance_sampling` evaluates one
+   integrand on every draw, `uq.monte_carlo.multifidelity` needs a model
    covariance, and nothing combined importance weights with a randomly
    selected correction by a known selection probability.
 
@@ -28,7 +28,7 @@ method is implemented under it.
 
 ## Decision
 
-1. **`inference.clopper_pearson_bound(successes, trials, *, confidence=0.95,
+1. **`stats.inference.clopper_pearson_bound(successes, trials, *, confidence=0.95,
    side="upper")`** returns a float [EQ-INF-CI-CP-002]. The upper limit is
    `B(c; x + 1, n - x)` (`1` at `x = n`), the lower limit is
    `B(1 - c; x, n - x + 1)` (`0` at `x = 0`), with the existing private beta
@@ -45,11 +45,11 @@ method is implemented under it.
    interval's root-search tolerance (relative gap about 9.7e-9 at `n = 1e9` and 3.2e-5 at `n = 1e12` at zero or all
    successes; the interval keeps the root search and is unchanged), and is not valid for weighted or dependent draws.
    `clopper_pearson_interval` is unchanged.
-2. **New module `monte_carlo.two_phase_importance`**, standard library only,
+2. **New module `uq.monte_carlo.two_phase_importance`**, standard library only,
    layer 3, labelled experimental in its docstring (the package label stays
    `provisional`; `PACKAGE_STABILITY` holds package keys only and
    `tests/test_stability.py` asserts that its keys are exactly the packages).
-   Public names exported from `uncertis.monte_carlo`:
+   Public names exported from `uncertis.uq.monte_carlo`:
    `estimate_two_phase_importance`, `TwoPhaseImportanceResult`,
    `two_phase_contribution`, `check_selection_support`, `defensive_mixture`,
    `DefensiveMixture` [EQ-MC-IS-002, EQ-MC-IS-003].

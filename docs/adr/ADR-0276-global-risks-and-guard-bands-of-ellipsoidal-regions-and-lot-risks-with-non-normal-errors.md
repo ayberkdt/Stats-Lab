@@ -5,20 +5,20 @@
 
 ## Context
 
-`risk.conformity_ellipsoid` (ADR-0263) gives the probability that a normal
+`engineering.risk.regions.ellipsoid` (ADR-0263) gives the probability that a normal
 true value in three or more components lies in an ellipsoid and the specific
 risks of one reading, and states that the global risks of an ellipsoidal
 acceptance region are not provided: the joint probability of acceptance and
 conformance is a `k`-dimensional integral. A guard band for such a region,
 the scaling that meets a target global consumer's risk, was therefore also
-missing. Separately, `risk.conformity_lot` (ADR-0235) gives the risks of a
-lot of items with normal errors, and `risk.conformity_nonnormal` (ADR-0214)
+missing. Separately, `engineering.risk.lot.correlated` (ADR-0235) gives the risks of a
+lot of items with normal errors, and `engineering.risk.conformity.nonnormal` (ADR-0214)
 gives the risks of one item with a Student-t, rectangular or mixture error,
 but no routine gave the risks of a lot when the error is not normal.
 
 ## Decision
 
-1. **New module `risk.conformity_ellipsoid_global` (layer 6)**, standard
+1. **New module `engineering.risk.regions.ellipsoid_global` (layer 6)**, standard
    library only:
    - `ellipsoid_global_risks` and `EllipsoidGlobalRisks`: `P(accept)` and
      `P(conform)` by the ellipsoid probability of [EQ-MEAS-CONF-060] and
@@ -33,7 +33,7 @@ but no routine gave the risks of a lot when the error is not normal.
      factor `g` on the semi-axes of the acceptance ellipsoid at which the
      global consumer's risk equals a target, a root of a strictly increasing
      function found by bracketing and Brent's method [EQ-MEAS-CONF-071].
-2. **New module `risk.conformity_lot_nonnormal` (layer 6)**:
+2. **New module `engineering.risk.lot.nonnormal` (layer 6)**:
    `lot_risks_nonnormal` and `NonNormalLotRisks`, the probability that a lot
    of `k` items with an exchangeable normal process (common correlation
    `rho` in `[0, 1)`) and independent non-normal reading errors is accepted
@@ -54,7 +54,7 @@ but no routine gave the risks of a lot when the error is not normal.
 4. **The reduction of the lot to a common factor is a model choice.** It is
    exact for an exchangeable process correlation and independent errors; a
    lot with other correlation structures or correlated errors keeps using
-   `risk.lot_global_risks` for a normal error.
+   `engineering.risk.lot_global_risks` for a normal error.
 
 ## Consequences
 
@@ -68,7 +68,7 @@ but no routine gave the risks of a lot when the error is not normal.
 - The guard band needs one evaluation of the global risks per iteration,
   about a dozen.
 - For a correlated lot of three items the lattice rule of
-  `risk.lot_global_risks` differs from the new reduction (and from an
+  `engineering.risk.lot_global_risks` differs from the new reduction (and from an
   independent assembly with adaptive integration and a simulation) by 8.3e-5
   in a consumer's risk of 0.0003, within the 5.6e-3 error estimate that it
   reports; the new routine is the more accurate one for that model with a
@@ -86,12 +86,12 @@ but no routine gave the risks of a lot when the error is not normal.
   0.25`): consumer 0.008006084834 and producer 0.01485088421 without a guard
   band, conditional 0.008448312275, and 0.0001946147747 and 0.1003044463 with
   acceptance [8.5, 11.5], each within half a unit of the last stored digit;
-  three scalar problems against `risk.global_conformity_risks` within 4.3e-16
+  three scalar problems against `engineering.risk.global_conformity_risks` within 4.3e-16
   (limit 1e-10); the guard factor of the stored risk 0.0001946147747 is
   0.7500000000003 in 12 evaluations, equal to Brent's method on the scalar
   risks within 1e-9, and falls from 0.9344 to 0.8370 to 0.7513 to 0.6902 as
   the target falls from 0.004 to 0.00005.
-- Two components against `risk.region_global_risks` for tilted ellipses:
+- Two components against `engineering.risk.region_global_risks` for tilted ellipses:
   consumer 0.0063506150863 within 1.6e-14.
 - Concentric spheres with isotropic laws against a one-dimensional integral of
   a noncentral chi-square law: `k = 3` (radii 2.0 and 1.7, 1.5 and 1.9) and
@@ -100,7 +100,7 @@ but no routine gave the risks of a lot when the error is not normal.
   6) and (14, 10), with the estimates 2.8e-6, 9.4e-10 and 3.0e-14.
 - The unit-sphere rule at `k = 2` to `6`: area and moments of degree 2 and 4
   within 1.3e-15 relative; the shared-series kernel equals
-  `risk.ellipsoid_probability` at six readings within 5.6e-16.
+  `engineering.risk.ellipsoid_probability` at six readings within 5.6e-16.
 - Tilted ellipsoids at `k = 3` (consumer 0.04385752494, producer
   0.24009075672, `P(accept)` 0.46399417478, `P(conform)` 0.66022740656): the
   coarse rule differs by 2.4e-7, 40,000 seeded items give z of 0.09, 1.47,
@@ -120,12 +120,12 @@ but no routine gave the risks of a lot when the error is not normal.
   above within half a unit of the last digit.
 - One item for a Student-t law (5 and 3.2 degrees of freedom) and a
   rectangular law at `rho` 0, 0.35 and 0.8 against
-  `risk.global_risks_nonnormal` within 1.1e-15 (limit 1e-10); independent
+  `engineering.risk.global_risks_nonnormal` within 1.1e-15 (limit 1e-10); independent
   items against the powers of the single-item results at `k = 2` and 4 within
   1.9e-15; a rectangular error against a closed form (derived in the test)
   for `k` 1 to 4 and `rho` 0 to 0.85 within 3.3e-15.
-- A normal error against `risk.lot_global_risks` at `k = 3` and 5 within
-  9.4e-16, against `risk.pair_global_risks` at `k = 2`, `rho = 0.5` within
+- A normal error against `engineering.risk.lot_global_risks` at `k = 3` and 5 within
+  9.4e-16, against `engineering.risk.pair_global_risks` at `k = 2`, `rho = 0.5` within
   5.6e-16 and, for three correlated items, against an assembly with adaptive
   integration within 7.8e-16 (consumer's risk 0.00030339214; the lattice rule
   gives 0.00022071 with its own estimate 0.0056).

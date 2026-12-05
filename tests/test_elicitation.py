@@ -23,7 +23,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import (
+from uncertis.stats.distributions import (
     PERT,
     Affine,
     Beta,
@@ -36,7 +36,7 @@ from uncertis.distributions import (
     Uniform,
     Weibull,
 )
-from uncertis.inference import (
+from uncertis.stats.inference import (
     LogarithmicPool,
     VincentizedLaw,
     compare_elicited_fits,
@@ -56,7 +56,7 @@ from uncertis.inference import (
     triangular_from_quantiles,
     triangular_from_three_points,
 )
-from uncertis.inference.elicitation import _decision_maker_item
+from uncertis.stats.inference.bayesian.elicitation import _decision_maker_item
 
 P3 = (0.05, 0.5, 0.95)
 Z95 = 1.6448536269514715  # R: qnorm(0.95)

@@ -5,7 +5,7 @@
 
 ## Context
 
-`uncertis.design` offered information-matrix optimal designs, Bayesian and
+`uncertis.measurement.design` offered information-matrix optimal designs, Bayesian and
 sequential design and, since ADR-0146, a seeded randomized run order. The
 designs a laboratory actually runs first -- full and fractional two-level
 factorials, screening designs, central composite and Box-Behnken designs --
@@ -15,7 +15,7 @@ reported honestly and every construction verified.
 
 ## Decision
 
-1. **New module `design.factorial` (layer 5).** Coded levels are `-1` and
+1. **New module `measurement.design.factorial.two_level` (layer 5).** Coded levels are `-1` and
    `+1`; runs are in standard order with the first factor changing fastest;
    `Factor` maps codes to physical settings and `randomize_rows` gives a
    seeded execution order.
@@ -81,7 +81,7 @@ They are added without changing the factorial API.
 
 **Decision.**
 
-1. **`design.split_plot` (layer 5).** `randomized_split_plot` builds a
+1. **`measurement.design.split_plot.layout` (layer 5).** `randomized_split_plot` builds a
    replicated whole-plot factorial with the full sub-plot factorial inside
    each whole plot; whole plots and, within each, sub-plot runs are shuffled
    from a required seed. `analyze_split_plot` gives the effects with the
@@ -89,18 +89,18 @@ They are added without changing the factorial API.
    others, the variance components `sigma^2` and `sigma_w^2` and, for
    comparison, the pooled (naive) standard error [EQ-MEAS-DOE-006].
    `split_plot_reml` fits the same model through
-   `inference.fit_linear_mixed_model` with a whole-plot random intercept. One
+   `stats.inference.fit_linear_mixed_model` with a whole-plot random intercept. One
    replicate is refused, because there is no whole-plot error. The stratum
    degrees of freedom are exact for balanced plans, so Kenward-Roger is not
    applied; unbalanced, missing-run and non-factorial split plots, and the
    split-plot optimal design of the roadmap, are not implemented.
-2. **`design.mixtures` (layer 5).** `simplex_lattice`, `simplex_centroid`,
+2. **`measurement.design.factorial.mixtures` (layer 5).** `simplex_lattice`, `simplex_centroid`,
    `pseudo_components` for lower bounds, and the Scheffe linear, quadratic,
    special cubic and full cubic models without an intercept; `fit_scheffe`
    refuses a design that does not support the model [EQ-MEAS-DOE-008,
    EQ-MEAS-DOE-009]. Upper bounds, multicomponent constraints and
    extreme-vertices designs are not implemented.
-3. **Minimum aberration and foldover in `design.factorial`.**
+3. **Minimum aberration and foldover in `measurement.design.factorial.two_level`.**
    `minimum_aberration(k, p)` searches all sets of `p` generator words and
    returns the lexicographically smallest aberration vector
    `(A_1, A_2, ...)`; the vector starts at length one so that a design with a

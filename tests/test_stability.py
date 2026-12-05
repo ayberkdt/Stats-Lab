@@ -2,35 +2,64 @@
 
 from __future__ import annotations
 
+import importlib
 import pkgutil
 import unittest
 import warnings
 
 import uncertis
-from uncertis.foundations import PACKAGE_STABILITY, deprecated, package_stability
+from uncertis.core import PACKAGE_STABILITY, deprecated, package_stability
 
 
 class StabilityLabelTests(unittest.TestCase):
     """Every top-level package carries exactly one valid label."""
 
     def test_every_package_is_labelled(self) -> None:
-        """Labels cover the installed packages and nothing else."""
-        packages = {
+        """Labels cover the package areas and nothing else (ADR-0452).
+
+        Each top-level package is an area, or a namespace (``stats``,
+        ``engineering``) whose subpackages are all areas.
+        """
+        top = {
             info.name
             for info in pkgutil.iter_modules(uncertis.__path__)
             if info.ispkg and not info.name.startswith("_")
         }
-        self.assertEqual(set(PACKAGE_STABILITY), packages)
+        areas = set(PACKAGE_STABILITY)
+        expected = set()
+        for name in top:
+            if name in areas:
+                expected.add(name)
+                continue
+            module = importlib.import_module(f"uncertis.{name}")
+            self.assertFalse(hasattr(module, "__all__"), name)
+            expected.update(
+                f"{name}.{info.name}"
+                for info in pkgutil.iter_modules(module.__path__)
+                if info.ispkg and not info.name.startswith("_")
+            )
+        self.assertLessEqual(expected, areas)
+        for area in areas:
+            self.assertTrue(
+                hasattr(importlib.import_module(f"uncertis.{area}"), "__path__"), area
+            )
         self.assertLessEqual(
             set(PACKAGE_STABILITY.values()), {"stable", "provisional", "experimental"}
         )
 
     def test_lookup_accepts_dotted_names(self) -> None:
-        """Submodules inherit their package's label."""
-        self.assertEqual(package_stability("uncertis.linalg.qr"), "stable")
-        self.assertEqual(package_stability("causal"), "experimental")
+        """Submodules inherit the label of the longest area that holds them."""
+        self.assertEqual(package_stability("uncertis.numerics.linalg.qr"), "stable")
+        self.assertEqual(package_stability("stats.causal"), "experimental")
+        self.assertEqual(
+            package_stability("uncertis.stats.causal.any_module"), "experimental"
+        )
+        with self.assertRaises(KeyError):
+            package_stability("causal")
         with self.assertRaises(KeyError):
             package_stability("uncertis.nonexistent")
+        with self.assertRaises(KeyError):
+            package_stability("stats")
 
 
 class DeprecatedDecoratorTests(unittest.TestCase):

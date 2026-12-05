@@ -52,7 +52,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from uncertis import distributions
+from uncertis.stats import distributions
 
 DATA = Path(__file__).parent / "data" / "distribution_tail_oracles.json"
 GENERATOR = (

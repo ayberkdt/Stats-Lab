@@ -22,10 +22,10 @@ import os
 import pickle
 import unittest
 
-from uncertis.aerospace import orbital_decay as od
-from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.sensitivity import sobol_analysis
+from uncertis.engineering.aerospace import orbital_decay as od
+from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq.sensitivity import sobol_analysis
 
 YEAR = od.SECONDS_PER_YEAR
 TH = od.demonstration_thermosphere()

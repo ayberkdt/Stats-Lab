@@ -22,8 +22,8 @@ independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.attitude_trajectory` (layer 5)**, standard
-   library only, importing `measurement.rotations` and `measurement.time_frames`
+1. **A new module `measurement.frames.attitude_trajectory` (layer 5)**, standard
+   library only, importing `measurement.frames.rotations` and `measurement.frames.time_frames`
    without changing them:
    - `AttitudePolynomial`: a frame `source -> target` whose yaw, pitch and
      roll are polynomials in `t - epoch` with a joint covariance of the
@@ -36,7 +36,7 @@ independent routes in the tests.
      the source frame with its first-order covariance [EQ-MEAS-TIME-072];
    - `rotation_zyx`, `euler_rate_matrix`: the closed-form matrix and the
      kinematic matrix.
-2. **A new module `measurement.posix_time_zone` (layer 5)**, standard library
+2. **A new module `measurement.frames.posix_time_zone` (layer 5)**, standard library
    only:
    - `parse_posix_tz`, `PosixTimeZone`, `TransitionRule`: the grammar `std
      offset [dst [offset],start[/time],end[/time]]` with the `Mm.w.d`, `Jn` and
@@ -60,7 +60,7 @@ independent routes in the tests.
    reports `|cos(pitch)|` as `gimbal_margin` and does not refuse.
 5. **POSIX seconds, no leap seconds.** The time-zone code works on POSIX
    seconds (every day has 86400 seconds). The leap-second tables of
-   `measurement.leap_seconds` are not used, and the second 60 of a UTC reading
+   `measurement.frames.leap_seconds` are not used, and the second 60 of a UTC reading
    is refused.
 6. **Restrictions of the grammar are the library's own choice**, not read from
    the standard: a daylight name without rules is refused (the default rules

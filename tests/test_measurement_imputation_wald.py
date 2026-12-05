@@ -18,7 +18,6 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.inference import chi_square_sf, f_sf
 from uncertis.measurement import (
     d1_degrees_of_freedom,
     multivariate_wald_d1,
@@ -26,6 +25,7 @@ from uncertis.measurement import (
     rubin_pool,
     rubin_pool_vector,
 )
+from uncertis.stats.inference import chi_square_sf, f_sf
 
 
 def half_unit(text: str) -> float:

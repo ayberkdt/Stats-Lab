@@ -2,7 +2,7 @@
 
 Input uncertainty in a UQ study is only as credible as the marginal laws
 chosen for it. This guide lists the continuous families in
-`uncertis.distributions`, states each parameterization exactly, describes how
+`uncertis.stats.distributions`, states each parameterization exactly, describes how
 fast each tail decays, and says when each family is a sensible choice. Every
 family follows one contract: frozen dataclass, validated parameters,
 `support`, `log_pdf`, `pdf`, `cdf`, `sf`, `quantile`, `isf`, `mean`,
@@ -111,22 +111,22 @@ Two limits remain:
   for a moderately heavier tail than the normal.
 - **Test statistics and variance ratios**: `ChiSquare`, `FisherF`, `StudentT`.
 
-All families can be marginals of `modeling.RandomInput` inside a
-`modeling.JointInput` (the Nataf/Gaussian-copula map uses `isf` and `sf` for
+All families can be marginals of `uq.modeling.RandomInput` inside a
+`uq.modeling.JointInput` (the Nataf/Gaussian-copula map uses `isf` and `sf` for
 upper-tail accuracy). This includes a law whose mean is undefined
 (`StudentT` with `nu <= 1`): `RandomInput` checks that `mean` and `variance`
 exist without evaluating them, and for such a law both are `nan`.
 
 ## Fitting gamma and Weibull laws
 
-`inference.fit_gamma_mle` and `inference.fit_weibull_mle` profile out the
+`stats.inference.fit_gamma_mle` and `stats.inference.fit_weibull_mle` profile out the
 rate or scale and solve the remaining one-dimensional shape equation by
 safeguarded Newton iteration [EQ-INF-MLE-GAM-001], [EQ-INF-MLE-WEIB-001].
 Both equations are monotone in the shape, so the root is unique.
 
 ```python
-from uncertis.distributions import Gamma, Weibull
-from uncertis.inference import fit_gamma_mle, fit_weibull_mle
+from uncertis.stats.distributions import Gamma, Weibull
+from uncertis.stats.inference import fit_gamma_mle, fit_weibull_mle
 
 fit_gamma_mle(Gamma(2.5, 0.5).sample(2000, seed=1))
 # Gamma(shape=2.5038, rate=0.4996)
@@ -160,12 +160,12 @@ bootstrap or a Bayesian posterior).
 - **One seed per input.** The same integer seed given to two laws replays
   one generator stream, so the draws are dependent: here every exponential
   draw is `-log(1 - u)` of the matching uniform draw. Give each input its
-  own `foundations.RandomStream` child.
+  own `core.RandomStream` child.
 
 ```python
 import math
 
-from uncertis.distributions import (
+from uncertis.stats.distributions import (
     PERT,
     Cauchy,
     Exponential,

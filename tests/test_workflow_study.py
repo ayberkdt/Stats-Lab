@@ -7,10 +7,10 @@ import math
 import tempfile
 import unittest
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.risk import step_loss
+from uncertis.engineering.risk import step_loss
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.workflow import UQStudy
 
 
@@ -178,8 +178,8 @@ class CalibrationAndEmulationTests(unittest.TestCase):
 
     def test_calibrate_then_predict_closes_the_loop(self) -> None:
         """Calibration recovers a decay rate and prediction uses the posterior."""
-        from uncertis.distributions import Uniform
         from uncertis.inverse import Experiment, NoiseModel
+        from uncertis.stats.distributions import Uniform
 
         inputs = JointInput.independent(
             RandomInput("A", Uniform(2.0, 8.0)), RandomInput("k", Uniform(0.05, 1.0))
@@ -236,7 +236,7 @@ class CalibrationAndEmulationTests(unittest.TestCase):
 
     def test_emulator_on_bounded_inputs_survives_large_designs(self) -> None:
         """Uniform inputs get a Legendre basis, so far-tail design points stay sane."""
-        from uncertis.distributions import Uniform
+        from uncertis.stats.distributions import Uniform
 
         inputs = JointInput.independent(
             RandomInput("a", Uniform(-1.0, 1.0)), RandomInput("b", Uniform(-1.0, 1.0))
@@ -258,7 +258,7 @@ class CalibrationAndEmulationTests(unittest.TestCase):
         """Unbiased data are consistent; biased data are not."""
         import random
 
-        from uncertis.validation import ValidationExperiment
+        from uncertis.uq.validation import ValidationExperiment
 
         inputs = JointInput.independent(RandomInput("k", Normal(2.0, 0.1)))
 

@@ -77,7 +77,91 @@ References:
 
 """
 
-from .budget import (
+from uncertis.uq.bayesian.correlated import (
+    CorrelatedOutput,
+    GaussianJointPosterior,
+    gauss_hermite_rule,
+    gaussian_joint_posterior,
+    joint_posterior_from_samples,
+    propagate_correlated_quadrature,
+    propagate_correlated_sampling,
+    propagate_joint_samples,
+    straight_line_posterior,
+)
+from uncertis.uq.bayesian.nonlinear import (
+    CoverageStudy,
+    OutputPosterior,
+    PiecewiseLinearCdf,
+    SampledOutput,
+    coverage_study,
+    propagate_quadrature,
+    propagate_sampling,
+    shortest_interval,
+)
+from uncertis.uq.bayesian.nonnormal import (
+    ErrorLaw,
+    LocationPosterior,
+    LocationPrior,
+    RectangularPosterior,
+    flat_location_prior,
+    laplace_errors,
+    location_posterior,
+    normal_location_prior,
+    rectangular_posterior,
+    student_t_errors,
+)
+from uncertis.uq.bayesian.output import (
+    DrawSummary,
+    IndependentTCombination,
+    JointNormalInverseGamma,
+    common_variance_inputs,
+    linear_output_independent,
+    linear_output_posterior,
+    sample_common_variance_output,
+    sample_independent_output,
+    summarize_draws,
+)
+from uncertis.uq.bayesian.reading_laws import (
+    ReadingLaw,
+    ReadingPosterior,
+    StudentTLocationPrior,
+    arcsine_posterior,
+    arcsine_reading_law,
+    laplace_reading_law,
+    reading_law,
+    reading_posterior,
+    rectangular_reading_law,
+    student_t_location_prior,
+    student_t_reading_law,
+    triangular_posterior,
+    triangular_reading_law,
+)
+from uncertis.uq.bayesian.scale_priors import (
+    ScaleMixturePosterior,
+    ScalePrior,
+    gauss_legendre_rule,
+    half_cauchy_prior,
+    half_normal_prior,
+    log_uniform_prior,
+    power_prior_posterior,
+    scale_prior_posterior,
+    uniform_prior,
+)
+from uncertis.uq.bayesian.type_a import (
+    BayesianTypeA,
+    MeanPosterior,
+    NormalInverseGamma,
+    TypeAComparisonRow,
+    bayesian_standard_uncertainty,
+    bayesian_type_a,
+    credible_interval,
+    mean_posterior,
+    normal_inverse_gamma_prior,
+    normal_inverse_gamma_update,
+    reference_prior,
+    type_a_comparison_table,
+)
+from uncertis.uq.gum.budget import (
     AdaptiveMonteCarloResult,
     BudgetEntry,
     CombinedUncertainty,
@@ -99,136 +183,7 @@ from .budget import (
     numerical_tolerance,
     sample_coverage_intervals,
 )
-from .evaluation import (
-    FAILURE_POLICIES,
-    EvaluationBudgetExceeded,
-    EvaluationCache,
-    FailedEvaluation,
-    FailureLog,
-    FailurePolicy,
-    FrozenMapping,
-    ModelEvaluationError,
-    json_safe,
-)
-from .experiment import (
-    ComputationalExperiment,
-    RefinementStudy,
-    refinement_study,
-    run_computational_experiment,
-)
-from .gum import (
-    GaussianQuadraticMoments,
-    GumPropagation,
-    ImplicitPropagation,
-    LinearizationRow,
-    LinearizationTable,
-    MatrixDefiniteness,
-    TypeAEvaluation,
-    VectorTypeAEvaluation,
-    WelchSatterthwaite,
-    chi_square_radius,
-    complex_product,
-    complex_quotient,
-    flag_repeated_inputs,
-    gaussian_quadratic_moments,
-    implicit_propagation,
-    joint_box_coverage,
-    joint_box_halfwidth,
-    linearization_table,
-    matrix_definiteness,
-    polar_to_rectangular,
-    propagate_gum,
-    type_a_evaluation,
-    type_a_vector_evaluation,
-    type_b_standard_uncertainty,
-    welch_satterthwaite,
-    welch_satterthwaite_correlated,
-)
-from .gum_bayes import (
-    BayesianTypeA,
-    MeanPosterior,
-    NormalInverseGamma,
-    TypeAComparisonRow,
-    bayesian_standard_uncertainty,
-    bayesian_type_a,
-    credible_interval,
-    mean_posterior,
-    normal_inverse_gamma_prior,
-    normal_inverse_gamma_update,
-    reference_prior,
-    type_a_comparison_table,
-)
-from .gum_bayes_correlated import (
-    CorrelatedOutput,
-    GaussianJointPosterior,
-    gauss_hermite_rule,
-    gaussian_joint_posterior,
-    joint_posterior_from_samples,
-    propagate_correlated_quadrature,
-    propagate_correlated_sampling,
-    propagate_joint_samples,
-    straight_line_posterior,
-)
-from .gum_bayes_nonlinear import (
-    CoverageStudy,
-    OutputPosterior,
-    PiecewiseLinearCdf,
-    SampledOutput,
-    coverage_study,
-    propagate_quadrature,
-    propagate_sampling,
-    shortest_interval,
-)
-from .gum_bayes_nonnormal import (
-    ErrorLaw,
-    LocationPosterior,
-    LocationPrior,
-    RectangularPosterior,
-    flat_location_prior,
-    laplace_errors,
-    location_posterior,
-    normal_location_prior,
-    rectangular_posterior,
-    student_t_errors,
-)
-from .gum_bayes_output import (
-    DrawSummary,
-    IndependentTCombination,
-    JointNormalInverseGamma,
-    common_variance_inputs,
-    linear_output_independent,
-    linear_output_posterior,
-    sample_common_variance_output,
-    sample_independent_output,
-    summarize_draws,
-)
-from .gum_bayes_reading_laws import (
-    ReadingLaw,
-    ReadingPosterior,
-    StudentTLocationPrior,
-    arcsine_posterior,
-    arcsine_reading_law,
-    laplace_reading_law,
-    reading_law,
-    reading_posterior,
-    rectangular_reading_law,
-    student_t_location_prior,
-    student_t_reading_law,
-    triangular_posterior,
-    triangular_reading_law,
-)
-from .gum_bayes_scale_priors import (
-    ScaleMixturePosterior,
-    ScalePrior,
-    gauss_legendre_rule,
-    half_cauchy_prior,
-    half_normal_prior,
-    log_uniform_prior,
-    power_prior_posterior,
-    scale_prior_posterior,
-    uniform_prior,
-)
-from .gum_curve_functionals import (
+from uncertis.uq.gum.curve_functionals import (
     CurveFunctionalCoverage,
     IntegratedQuantity,
     PeakEstimate,
@@ -244,7 +199,7 @@ from .gum_curve_functionals import (
     simpson_weights,
     trapezoid_weights,
 )
-from .gum_functional import (
+from uncertis.uq.gum.functional import (
     CurveBand,
     CurveBandCoverage,
     FunctionalComparison,
@@ -256,7 +211,7 @@ from .gum_functional import (
     propagate_functional_mc,
     simultaneous_band,
 )
-from .gum_monte_carlo import (
+from uncertis.uq.gum.monte_carlo import (
     ArcsineLaw,
     CurvilinearTrapezoid,
     DensityRegion,
@@ -287,7 +242,44 @@ from .gum_monte_carlo import (
     uniform_sum_cdf,
     uniform_sum_quantile,
 )
-from .interval_pbox import (
+from uncertis.uq.gum.propagation import (
+    GaussianQuadraticMoments,
+    GumPropagation,
+    ImplicitPropagation,
+    LinearizationRow,
+    LinearizationTable,
+    MatrixDefiniteness,
+    TypeAEvaluation,
+    VectorTypeAEvaluation,
+    WelchSatterthwaite,
+    chi_square_radius,
+    complex_product,
+    complex_quotient,
+    flag_repeated_inputs,
+    gaussian_quadratic_moments,
+    implicit_propagation,
+    joint_box_coverage,
+    joint_box_halfwidth,
+    linearization_table,
+    matrix_definiteness,
+    polar_to_rectangular,
+    propagate_gum,
+    type_a_evaluation,
+    type_a_vector_evaluation,
+    type_b_standard_uncertainty,
+    welch_satterthwaite,
+    welch_satterthwaite_correlated,
+)
+from uncertis.uq.pbox.infinite import (
+    dependency_free_cdf_bounds,
+    dependency_free_pbox,
+    pbox_extremum,
+    pbox_monotone_infinite,
+    pbox_monotone_unary,
+    pbox_quotient_infinite,
+    quotient_dependency_free_bounds,
+)
+from uncertis.uq.pbox.intervals import (
     CdfBounds,
     Interval,
     IntervalEnclosure,
@@ -321,7 +313,35 @@ from .interval_pbox import (
     student_t_law,
     triangular_law,
 )
-from .linear_source_model import (
+from uncertis.uq.pbox.operations import (
+    dependency_bounds,
+    minmax_cdf_bounds,
+    pbox_maximum,
+    pbox_minimum,
+    pbox_monotone,
+    pbox_quotient,
+    product_dependency_bounds,
+    quotient_dependency_bounds,
+)
+from uncertis.uq.pbox.signed_quotient import (
+    SignedQuotientCoupling,
+    signed_quotient_cdf_bounds,
+    signed_quotient_extremal_coupling,
+)
+from uncertis.uq.sources.covariance import (
+    SourceGraphCovariance,
+    source_graph_covariance,
+)
+from uncertis.uq.sources.graph import (
+    EvaluationType,
+    MeasurementSource,
+    SourceGraph,
+    SourceLaw,
+    SourceObservation,
+    SourceScope,
+)
+from uncertis.uq.sources.likelihood import SourceLikelihood
+from uncertis.uq.sources.linear_model import (
     GoalInformation,
     LinearSourceModel,
     LinearSourcePosterior,
@@ -332,42 +352,13 @@ from .linear_source_model import (
     search_source_allocation,
     shared_offset_model,
 )
-from .measurement_sources import (
-    EvaluationType,
-    MeasurementSource,
-    SourceGraph,
-    SourceLaw,
-    SourceObservation,
-    SourceScope,
+from uncertis.uq.sources.records import SourceGraphRecord
+from uncertis.uq.sources.transformations import (
+    Transformation,
+    TransformationRegistry,
+    default_transformations,
 )
-from .pbox_infinite import (
-    dependency_free_cdf_bounds,
-    dependency_free_pbox,
-    pbox_extremum,
-    pbox_monotone_infinite,
-    pbox_monotone_unary,
-    pbox_quotient_infinite,
-    quotient_dependency_free_bounds,
-)
-from .pbox_operations import (
-    dependency_bounds,
-    minmax_cdf_bounds,
-    pbox_maximum,
-    pbox_minimum,
-    pbox_monotone,
-    pbox_quotient,
-    product_dependency_bounds,
-    quotient_dependency_bounds,
-)
-from .pbox_signed_quotient import (
-    SignedQuotientCoupling,
-    signed_quotient_cdf_bounds,
-    signed_quotient_extremal_coupling,
-)
-from .source_covariance import SourceGraphCovariance, source_graph_covariance
-from .source_likelihood import SourceLikelihood
-from .source_records import SourceGraphRecord
-from .sparse_grid_beta_lognormal import (
+from uncertis.uq.sparse_grid.beta_lognormal import (
     BetaPosterior,
     LognormalPosterior,
     beta_gauss_rule,
@@ -376,7 +367,7 @@ from .sparse_grid_beta_lognormal import (
     beta_rule_moment_error,
     propagate_beta_lognormal_sparse_grid,
 )
-from .sparse_grid_copula import (
+from uncertis.uq.sparse_grid.copula import (
     copula_correlation_from_spearman,
     copula_input_value,
     copula_sparse_grid_rule,
@@ -384,7 +375,7 @@ from .sparse_grid_copula import (
     correlation_cholesky_factor,
     propagate_copula_sparse_grid,
 )
-from .sparse_grid_extended import (
+from uncertis.uq.sparse_grid.correlated import (
     GammaPosterior,
     StudentTPosterior,
     correlated_sparse_grid_rule,
@@ -393,7 +384,7 @@ from .sparse_grid_extended import (
     propagate_correlated_sparse_grid,
     propagate_mixed_sparse_grid,
 )
-from .sparse_grid_posteriors import (
+from uncertis.uq.sparse_grid.posteriors import (
     NormalPosterior,
     SparseGridOutput,
     SparseGridRule,
@@ -401,21 +392,34 @@ from .sparse_grid_posteriors import (
     propagate_sparse_grid,
     sparse_grid_rule,
 )
-from .taxonomy import (
-    ForwardModel,
-    QuantityOfInterest,
-    UncertaintyNature,
-    UncertaintySource,
-    UncertaintySourceKind,
-    evaluate_model,
-    select_outputs,
+from uncertis.uq.verification.evaluation import (
+    FAILURE_POLICIES,
+    EvaluationBudgetExceeded,
+    EvaluationCache,
+    FailedEvaluation,
+    FailureLog,
+    FailurePolicy,
+    FrozenMapping,
+    ModelEvaluationError,
+    json_safe,
 )
-from .transformation_registry import (
-    Transformation,
-    TransformationRegistry,
-    default_transformations,
+from uncertis.uq.verification.experiment import (
+    ComputationalExperiment,
+    RefinementStudy,
+    refinement_study,
+    run_computational_experiment,
 )
-from .verification import (
+from uncertis.uq.verification.record import (
+    WORKFLOW_GUIDE,
+    ProblemDirection,
+    StageLike,
+    StepGuide,
+    StepStatus,
+    UQWorkflowRecord,
+    WorkflowEntry,
+    WorkflowStep,
+)
+from uncertis.uq.verification.solution import (
     DEFAULT_SAFETY_FACTOR,
     UNRELIABLE_SAFETY_FACTOR,
     ConvergenceType,
@@ -432,15 +436,14 @@ from .verification import (
     richardson_extrapolation,
     verify_solution,
 )
-from .workflow_record import (
-    WORKFLOW_GUIDE,
-    ProblemDirection,
-    StageLike,
-    StepGuide,
-    StepStatus,
-    UQWorkflowRecord,
-    WorkflowEntry,
-    WorkflowStep,
+from uncertis.uq.verification.vocabulary import (
+    ForwardModel,
+    QuantityOfInterest,
+    UncertaintyNature,
+    UncertaintySource,
+    UncertaintySourceKind,
+    evaluate_model,
+    select_outputs,
 )
 
 __all__ = [

@@ -1,6 +1,6 @@
 # EM, Mixtures, Hierarchical Models, and Posterior Predictive Checks
 
-This guide covers four modules in `uncertis.inference`:
+This guide covers four modules in `uncertis.stats.inference`:
 
 - `em` — a generic EM driver and EM for censored normal data;
 - `mixtures` — Gaussian mixture models;
@@ -101,7 +101,7 @@ multivariate normal data, for three reasons:
    life tests are common, and dropping or substituting the censored values
    is a common error.
 2. **Reuse.** The E-step needs the truncated-normal mean and variance, which
-   `distributions.TruncatedNormal` already computes stably, including deep
+   `stats.distributions.TruncatedNormal` already computes stably, including deep
    tails.
 3. **Testability.** The observed-data log-likelihood can be computed exactly
    (`censored_normal_log_likelihood`). The monotonicity check and an
@@ -349,7 +349,7 @@ The eight-schools PIT values of the same run were 0.83, 0.50, 0.30, 0.49,
 
 ```python
 import math
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fit_beta_binomial, fit_censored_normal, hierarchical_normal_posterior,
     pit_values,
 )

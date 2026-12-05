@@ -11,8 +11,8 @@ import math
 import os
 import unittest
 
-from uncertis.aerospace.liquid_engine import G0, PumpSpec, pump_power
-from uncertis.aerospace.turbopump import (
+from uncertis.engineering.aerospace.liquid_engine import G0, PumpSpec, pump_power
+from uncertis.engineering.aerospace.turbopump import (
     DEMONSTRATION_VAPOUR_MODEL,
     VapourPressureModel,
     clausius_clapeyron_model,
@@ -28,14 +28,14 @@ from uncertis.aerospace.turbopump import (
     suction_specific_speed_from_dimensional,
     turbopump_cavitation_model,
 )
-from uncertis.distributions import LogNormal, Normal
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from uncertis.sensitivity import sobol_analysis
+from uncertis.stats.distributions import LogNormal, Normal
+from uncertis.uq.sensitivity import sobol_analysis
 
 RHO = 1140.0
 Q = 0.1

@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from benchmarks import harness, methods, problems, references, report  # noqa: E402
 from benchmarks import run as runner  # noqa: E402
-from uncertis.filtering import kalman_filter  # noqa: E402
+from uncertis.engineering.reliability import gauss_legendre  # noqa: E402
 from uncertis.inverse import (  # noqa: E402
     backward_heat_problem,
     calibrate_linear_gaussian,
@@ -27,10 +27,10 @@ from uncertis.inverse import (  # noqa: E402
     linear_gaussian_posterior,
     second_derivative_problem,
 )
-from uncertis.modeling import gauss_hermite, standard_normal_cdf  # noqa: E402
-from uncertis.multivariate import MultivariateNormal  # noqa: E402
-from uncertis.reliability import gauss_legendre  # noqa: E402
-from uncertis.sensitivity import linear_gaussian_shapley  # noqa: E402
+from uncertis.inverse.filtering import kalman_filter  # noqa: E402
+from uncertis.stats.multivariate import MultivariateNormal  # noqa: E402
+from uncertis.uq.modeling import gauss_hermite, standard_normal_cdf  # noqa: E402
+from uncertis.uq.sensitivity import linear_gaussian_shapley  # noqa: E402
 
 REGISTRY = {problem.key: problem for problem in problems.registry()}
 REQUIRED_FIELDS = {
@@ -108,7 +108,7 @@ class ReliabilityReferenceTests(unittest.TestCase):
 
     def test_four_branch_k7_quadrature_matches_the_library_constant(self) -> None:
         """The k = 7 quadrature is converged and agrees with 2 x 10^8 MC draws."""
-        from uncertis.modeling import FOUR_BRANCH_REFERENCE_PROBABILITY
+        from uncertis.uq.modeling import FOUR_BRANCH_REFERENCE_PROBABILITY
 
         value = reference("four-branch-k7", "Pf")
         self.assertAlmostEqual(
@@ -132,7 +132,7 @@ class ReliabilityReferenceTests(unittest.TestCase):
 
     def test_oscillator_reference_function_matches_the_library_model(self) -> None:
         """The standard-library oscillator equals uncertis's at random points."""
-        from uncertis.modeling import oscillator
+        from uncertis.uq.modeling import oscillator
 
         generator = random.Random(11)
         for _ in range(20):

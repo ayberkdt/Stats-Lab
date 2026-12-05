@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.meta_heterogeneity` (ADR-0209) holds the Hedges,
+`measurement.comparison.meta_heterogeneity` (ADR-0209) holds the Hedges,
 DerSimonian-Laird, Sidik-Jonkman, Paule-Mandel, ML and REML estimators of the
 between-study variance `tau^2`, the Q-profile interval and permutation tests.
 The metafor paper (Viechtbauer 2010, Section 2.4) also lists the
@@ -15,8 +15,8 @@ named these as not started.
 
 ## Decision
 
-1. **New module `measurement.meta_heterogeneity_ext` (layer 5)**, standard
-   library only; `measurement.meta_heterogeneity` is imported and not
+1. **New module `measurement.comparison.meta_heterogeneity_eb` (layer 5)**, standard
+   library only; `measurement.comparison.meta_heterogeneity` is imported and not
    changed:
    - `tau2_hs_eb`, `HsEbEstimate`: the Hunter-Schmidt estimator
      `(Q - k) / S1` (`HS`), its `k`-corrected form `(k Q / (k - 1) - k) / S1`

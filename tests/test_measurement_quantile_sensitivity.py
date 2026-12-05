@@ -21,7 +21,6 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from uncertis.distributions import Gamma, Normal
 from uncertis.measurement import (
     perturbed_quantile,
     power_scaled_normal_posterior,
@@ -30,6 +29,7 @@ from uncertis.measurement import (
     quantile_sensitivity,
     weighted_quantile,
 )
+from uncertis.stats.distributions import Gamma, Normal
 
 M0 = 0.0
 T0 = 2.0

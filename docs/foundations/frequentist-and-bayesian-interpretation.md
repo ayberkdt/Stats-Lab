@@ -49,8 +49,8 @@ interval.
 ```python
 import math
 
-from uncertis.distributions import Beta, Binomial
-from uncertis.inference import (
+from uncertis.stats.distributions import Beta, Binomial
+from uncertis.stats.inference import (
     beta_binomial_log_likelihood,
     binomial_test,
     clopper_pearson_interval,
@@ -335,10 +335,10 @@ as long as each statement is labelled with the experiment it refers to.
 
 | Frequentist procedures | Bayesian procedures |
 |---|---|
-| `inference.wilson_score_interval`, `inference.clopper_pearson_interval`, `inference.student_t_mean_confidence_interval` | `inference.condition_linear_gaussian`, `inference.posterior_predictive` |
-| `inference.binomial_test`, `inference.fisher_exact_test` | `inference.hierarchical_normal_posterior` |
-| `inference.bootstrap_confidence_interval` | `inference.posterior_predictive_check`, `inference.posterior_predictive_pvalues` |
-| `inference.evaluate_estimator` (coverage, bias, MSE) | `inference.simulation_based_calibration` |
+| `stats.inference.wilson_score_interval`, `stats.inference.clopper_pearson_interval`, `stats.inference.student_t_mean_confidence_interval` | `stats.inference.condition_linear_gaussian`, `stats.inference.posterior_predictive` |
+| `stats.inference.binomial_test`, `stats.inference.fisher_exact_test` | `stats.inference.hierarchical_normal_posterior` |
+| `stats.inference.bootstrap_confidence_interval` | `stats.inference.posterior_predictive_check`, `stats.inference.posterior_predictive_pvalues` |
+| `stats.inference.evaluate_estimator` (coverage, bias, MSE) | `stats.inference.simulation_based_calibration` |
 
 ## Common pitfalls
 

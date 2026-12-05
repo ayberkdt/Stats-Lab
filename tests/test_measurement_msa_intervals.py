@@ -20,7 +20,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare
 from uncertis.measurement import (
     check_standard_monitor,
     crossed_gauge_study,
@@ -33,6 +32,7 @@ from uncertis.measurement import (
     phase_two_shewhart,
     tau2_q_profile_interval,
 )
+from uncertis.stats.distributions import ChiSquare
 
 GRR = [
     [[10.1, 10.3], [10.4, 10.2], [10.0, 10.1]],

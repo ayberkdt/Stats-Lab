@@ -20,21 +20,21 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.propagation import (
-    WilksBound,
-    order_statistic_interval,
-    wilks_bound,
-    wilks_rank,
-    wilks_sample_size,
-    wilks_tolerance_interval,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     CertificationProbability,
     certification_margin,
     certification_probability,
     certification_sample_size,
     moving_particles_certification_probability,
     success_run_sample_size,
+)
+from uncertis.uq.propagation import (
+    WilksBound,
+    order_statistic_interval,
+    wilks_bound,
+    wilks_rank,
+    wilks_sample_size,
+    wilks_tolerance_interval,
 )
 
 

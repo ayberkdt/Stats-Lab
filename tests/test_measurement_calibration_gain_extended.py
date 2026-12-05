@@ -30,7 +30,6 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from uncertis.linalg import cholesky_semidefinite
 from uncertis.measurement import (
     eiv_gain_fit,
     eiv_gain_inverse_prediction,
@@ -50,6 +49,7 @@ from uncertis.measurement import (
     quadratic_gain_inverse_prediction,
     square_terms,
 )
+from uncertis.numerics.linalg import cholesky_semidefinite
 
 ROADMAP = (
     Path(__file__).resolve().parents[1] / "docs" / "research" / "measurement-roadmap"

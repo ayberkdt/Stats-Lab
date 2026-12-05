@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import Bernoulli, Normal
+from uncertis.stats.distributions import Bernoulli, Normal
 
 
 class DistributionTests(unittest.TestCase):

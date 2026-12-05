@@ -19,7 +19,7 @@ from uncertis.inverse import (
     gauss_newton_krylov,
     spectral_diagnostics,
 )
-from uncertis.inverse.benchmark_cosmology import (
+from uncertis.inverse.benchmarks.cosmology import (
     BaoDistanceModel,
     CalibrationNoise,
     ExpansionHistoryModel,
@@ -36,7 +36,7 @@ from uncertis.inverse.benchmark_cosmology import (
     synthetic_expansion_history_benchmark,
     whitened_spectrum,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DiagonalCovariance,
     ScaledIdentityCovariance,
     inverse_spd,

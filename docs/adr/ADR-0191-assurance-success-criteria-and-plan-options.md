@@ -9,13 +9,13 @@ Section B4 of work package 08 of the measurement roadmap asks that the
 success criterion of an assurance calculation be defined: posterior
 probability, interval width or decision loss, with the design prior stated
 apart from the analysis prior and no generic claim that Bayesian assurance
-equals power. `design.planning.normal_assurance` and
-`design.confidence_sequences.monte_carlo_assurance` cover the frequentist
+equals power. `measurement.design.power.sample_size.normal_assurance` and
+`measurement.design.sequential.confidence_sequences.monte_carlo_assurance` cover the frequentist
 rejection of a z test only (ADR-0153, ADR-0178).
 
 ## Decision
 
-1. **New module `design.assurance_criteria` (layer 5)**, standard library
+1. **New module `measurement.design.power.assurance` (layer 5)**, standard library
    only, for the mean of normal readings with known `sigma`, a normal design
    prior and a normal (or flat) analysis prior, held in `NormalMeanPriors`:
    - `posterior_probability_assurance`: success is

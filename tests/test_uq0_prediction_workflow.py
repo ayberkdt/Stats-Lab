@@ -21,7 +21,7 @@ from uncertis.uq import (
     WorkflowStep,
     verify_solution,
 )
-from uncertis.validation import (
+from uncertis.uq.validation import (
     AdditiveGaussianDiscrepancy,
     CredibilityRecord,
     DiscrepancyExtrapolation,

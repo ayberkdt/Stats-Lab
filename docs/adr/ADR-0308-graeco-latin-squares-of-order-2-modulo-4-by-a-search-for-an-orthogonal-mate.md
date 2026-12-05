@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.bounded_mixture_crossover.graeco_latin_square` builds a Graeco-Latin
+`measurement.design.blocking.mixture_crossover.graeco_latin_square` builds a Graeco-Latin
 square of every order whose prime-power factors are all at least 3, by the
 direct product, and refuses every order that is 2 modulo 4 (6, 10, 14, ...)
 because the factor 2 has no orthogonal pair. For order 6 no Graeco-Latin
@@ -25,10 +25,10 @@ read; each is checked in the tests as stated below.
 
 ## Decision
 
-1. **New module `design.orthogonal_mate_search` (layer 5)**, standard library
+1. **New module `measurement.design.blocking.orthogonal_mate_search` (layer 5)**, standard library
    only, reusing `is_latin_square`, `is_graeco_latin_square` and
    `graeco_latin_square`. It changes no existing module; the public names are
-   exported from `uncertis.design`:
+   exported from `uncertis.measurement.design`:
    - `enumerate_transversals` and `TransversalEnumeration`: the transversals
      of a Latin square by backtracking with bit masks, with the node count
      and a completeness flag [EQ-MEAS-DOE-120];

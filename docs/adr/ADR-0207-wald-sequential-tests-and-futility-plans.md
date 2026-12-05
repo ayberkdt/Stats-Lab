@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.planning`, `design.sequential_ext` and `design.confidence_sequences`
+`measurement.design.power.sample_size`, `measurement.design.sequential.futility` and `measurement.design.sequential.confidence_sequences`
 hold fixed-sample power, group-sequential boundaries with futility, and
 anytime-valid confidence sequences. Work package 08 of the measurement
 roadmap still lacked the classical item-by-item sequential sampling plan of
@@ -17,9 +17,9 @@ package 14 listed "sequential stopping problems" as not started.
 
 ## Decision
 
-1. **New module `design.sequential_wald` (layer 5)**, standard library only,
-   built on `design.planning` (quadrature nodes), `design.sequential_ext`
-   (the recursive integral of the score process) and `optimization`:
+1. **New module `measurement.design.sequential.wald` (layer 5)**, standard library only,
+   built on `measurement.design.power.sample_size` (quadrature nodes), `measurement.design.sequential.futility`
+   (the recursive integral of the score process) and `numerics.optimize`:
    - `binomial_sequential_plan`, `sequential_plan_table`,
      `binomial_sequential_decide`: the lines `x_a = -h1 + s n` and
      `x_r = h2 + s n` with the printed `k`, `h1`, `h2` and `s`, the integer

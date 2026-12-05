@@ -7,8 +7,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import Normal
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     MIL_STD_882E_TABLE,
     Branch,
     DiscreteImpact,
@@ -28,6 +27,7 @@ from uncertis.risk import (
     risk_assessment_code,
     risk_priority_number,
 )
+from uncertis.stats.distributions import Normal
 
 
 def _worksheet() -> Fmeca:

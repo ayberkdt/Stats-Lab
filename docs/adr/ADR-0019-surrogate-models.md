@@ -13,10 +13,10 @@ able to replace the model without changes to those analyses.
 
 ## Decision
 
-1. New layer-5 package `uncertis.surrogates`. It may import `modeling` (3),
-   `propagation` (4, for `make_design`), `sampling`, `optimization`, `linalg`,
-   `distributions`, and `foundations`. It may not import its layer-5 siblings
-   `sensitivity`, `reliability`, or `validation`.
+1. New layer-5 package `uncertis.uq.surrogates`. It may import `uq.modeling` (3),
+   `uq.propagation` (4, for `make_design`), `uq.sampling`, `numerics.optimize`, `numerics.linalg`,
+   `stats.distributions`, and `core`. It may not import its layer-5 siblings
+   `uq.sensitivity`, `engineering.reliability`, or `uq.validation`.
 2. Polynomial chaos:
    - Hermite basis in the Nataf standard-normal space, valid for any marginals
      and Gaussian copula.
@@ -45,7 +45,7 @@ able to replace the model without changes to those analyses.
    because the surrogate embeds them.
 5. Regression inner products use `math.sumprod` when available (Python 3.12+)
    and fall back to `math.fsum` products otherwise. They are private helpers;
-   Cholesky factorization still comes from `uncertis.linalg`.
+   Cholesky factorization still comes from `uncertis.numerics.linalg`.
 
 ## Consequences
 
@@ -62,5 +62,5 @@ reported next to them.
   separate algorithm; deferred.
 - Automatic nugget growth on Cholesky failure: hides ill-conditioning and
   changes the model without the user's knowledge.
-- Embedding surrogate fitting inside `sensitivity` or `reliability`: it would
+- Embedding surrogate fitting inside `uq.sensitivity` or `engineering.reliability`: it would
   couple layer-5 siblings and duplicate design logic.

@@ -25,7 +25,7 @@ test / field data ──► component laws ──► subsystem models ──► 
 
 ## 1. Component data
 
-`uncertis.reliability.data` turns test and field records into parameter
+`uncertis.engineering.reliability.data` turns test and field records into parameter
 estimates with honest uncertainty:
 
 | Data | Function | Output |
@@ -40,14 +40,14 @@ of the system model.
 
 ## 2. Component and subsystem models
 
-Static and time-dependent blocks live in `uncertis.systems.components`:
+Static and time-dependent blocks live in `uncertis.engineering.systems.components`:
 `FixedProbability`, `DemandComponent`, `ExponentialComponent`,
 `WeibullComponent`, `LifeDistributionComponent` (any uncertis law),
 `RepairableComponent`, and `PeriodicallyTestedComponent`.
 
 Use a **continuous-time Markov chain** when the block's behaviour depends
 on its own history: repair, standby with switching, shared repair crews,
-load sharing. `uncertis.systems.markov` provides builders, all solved
+load sharing. `uncertis.engineering.systems.markov` provides builders, all solved
 analytically by uniformization with a rigorous error bound:
 
 - `single_repairable_unit`, `repairable_k_out_of_n`, `parallel_redundant_pair`;
@@ -112,7 +112,7 @@ Basic events (`DynamicBasicEvent(name, rate, dormancy)`) are exponential and
 non-repairable. The tree is converted into a continuous-time Markov chain
 whose state records the failed events, the unit each spare gate uses and
 the PAND gates whose order was violated [EQ-SYS-DFT-001]. `unreliability`
-and `reliability` come from uniformization with an error bound, and `mttf`
+and `engineering.reliability` come from uniformization with an error bound, and `mttf`
 from the absorption solve [EQ-SYS-DFT-002]; `state_space().size` reports
 the chain size and `max_states` stops a state explosion with a clear error.
 A tree with static gates only is evaluated on the BDD, and the two paths
@@ -180,7 +180,7 @@ Two calls cover cost and risk.
 
 **`MissionAssessment.cost()`** combines:
 
-- the life-cycle cost model (`uncertis.cost.LifeCycleCostModel`) at its
+- the life-cycle cost model (`uncertis.engineering.cost.LifeCycleCostModel`) at its
   element means, which is the exact expectation because totals are linear in
   the elements;
 - the expected discounted cost of mission losses, at frequency `n·Q(T)`;
@@ -189,7 +189,7 @@ Two calls cover cost and risk.
   contingency (NASA Cost Estimating Handbook practice).
 
 **`MissionAssessment.register()`** adds the mission-loss risk to the project
-risk register (`uncertis.risk.RiskRegister`). The register gives exact
+risk register (`uncertis.engineering.risk.RiskRegister`). The register gives exact
 expected exposure, variance and ranking, and mitigation ROI.
 
 Other tools in the same packages:
@@ -211,14 +211,14 @@ Other tools in the same packages:
 | Situation | Method | Exact? |
 |---|---|---|
 | Static structure, independent components, any size of logic with shared events | BDD (`SystemModel`) | Yes |
-| Repair, standby, switching, load sharing inside a block | CTMC (`systems.markov`) | Yes, up to a stated truncation bound |
+| Repair, standby, switching, load sharing inside a block | CTMC (`engineering.systems.markov`) | Yes, up to a stated truncation bound |
 | Failure order, spares (shared pools), functional dependencies, non-repairable | `DynamicFaultTree` (state space into a CTMC) | Yes, up to a stated truncation bound |
 | Mission phases, non-repairable | `PhasedMission` | Yes |
 | Mission phases with repair | `MarkovPhasedMission` | Yes, up to a stated bound |
 | Discrete mission timeline with retries/aborts | `MissionStageModel` | Yes |
 | Uncertain parameters (epistemic) | `MissionAssessment.uncertainty` | Each sample is exact; sampling error is reported |
 | Non-exponential repair, ageing with maintenance, complex dependencies | Monte Carlo on a `ProbabilisticModel` / `UQStudy` | Statistical error only |
-| Physics-based limit states (load vs capacity) | FORM/SORM/subset simulation (`reliability`) | FORM is an approximation; simulation is statistical |
+| Physics-based limit states (load vs capacity) | FORM/SORM/subset simulation (`engineering.reliability`) | FORM is an approximation; simulation is statistical |
 
 ## Assumptions to state in every report
 
@@ -254,7 +254,7 @@ Other tools in the same packages:
   repair crew, load, or CCF group with the rest of the system.
 - **Seeds default differently.** `ccf_parameter_uncertainty` and
   `ccf_interval_bounds` default to `seed=0` (repeatable), while the sampling
-  methods of `uncertis.reliability` default to `seed=None` (fresh entropy).
+  methods of `uncertis.engineering.reliability` default to `seed=None` (fresh entropy).
 - **Dynamic fault trees stop at `max_states`.** `DynamicFaultTree` raises
   instead of approximating when the generated chain exceeds `max_states`
   (default `10_000`).
@@ -265,8 +265,8 @@ Phase 1 needs either of two units (`parallel`) for 100 h, phase 2 needs both
 ```python
 import inspect
 import math
-from uncertis.reliability import model_monte_carlo
-from uncertis.systems import (
+from uncertis.engineering.reliability import model_monte_carlo
+from uncertis.engineering.systems import (
     DynamicFaultTree, ExponentialComponent, Phase, PhasedMission, SystemModel,
     ccf_parameter_uncertainty, parallel, series,
 )

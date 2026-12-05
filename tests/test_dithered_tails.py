@@ -25,7 +25,7 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     HeteroscedasticModel,
     Quantizer,
     bin_probabilities,
@@ -33,7 +33,7 @@ from uncertis.design import (
     quantized_score,
 )
 
-qi = import_module("uncertis.design.quantized_information")
+qi = import_module("uncertis.measurement.design.information.quantized")
 
 DATA = json.loads(
     (Path(__file__).parent / "data" / "dithered_tail_oracles.json").read_text(
@@ -545,7 +545,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -585,7 +585,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -614,7 +614,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -646,7 +646,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -685,7 +685,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -700,7 +700,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             dithered_nearer_corner,
             log_dithered_interval_mass,
         )
@@ -738,7 +738,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-131], [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -764,7 +764,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -798,7 +798,7 @@ class KernelAgainstReferences(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.distributions._interval_mass import (
+        from uncertis.stats.distributions._interval_mass import (
             log_dithered_interval_mass,
         )
 
@@ -828,7 +828,7 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
+        from uncertis.measurement.design import quantizer_log_bin_mass
 
         checked = 0
         for record in far_records():
@@ -918,7 +918,7 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
+        from uncertis.measurement.design import quantizer_log_bin_mass
 
         for mu, sigma, step, w in (
             (0.3, 1.0, 1.0, 1.0),
@@ -953,7 +953,7 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-134], [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
+        from uncertis.measurement.design import quantizer_log_bin_mass
 
         for row in INFORMATION:
             mu, sigma = float(row["mu"]), float(row["sigma"])
@@ -1025,7 +1025,7 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
+        from uncertis.measurement.design import quantizer_log_bin_mass
 
         groups: dict[tuple[float, float, float, float], list[dict[str, str]]] = {}
         for record in far_records():
@@ -1133,7 +1133,7 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
+        from uncertis.measurement.design import quantizer_log_bin_mass
 
         dithered = Quantizer(step=1.0, dither="non_subtractive", width=1.0)
         with self.assertRaises(ValueError):
@@ -1157,7 +1157,10 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-137], [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import code_log_bin_mass, quantizer_log_bin_mass
+        from uncertis.measurement.design import (
+            code_log_bin_mass,
+            quantizer_log_bin_mass,
+        )
 
         for k in (-1000, -40, 0, 7, 30):
             self.assertEqual(
@@ -1219,7 +1222,7 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
+        from uncertis.measurement.design import quantizer_log_bin_mass
 
         for step, w in ((0.01, 0.01), (1e-3, 1e-3), (1e-6, 1e-6), (1e-4, 1.0)):
             quantizer = Quantizer(step=step, dither="non_subtractive", width=w)
@@ -1246,8 +1249,8 @@ class QuantizerRoutes(unittest.TestCase):
             [EQ-MEAS-DES-142].
 
         """
-        from uncertis.design import quantizer_log_bin_mass
-        from uncertis.distributions._interval_mass import dithered_far_regime
+        from uncertis.measurement.design import quantizer_log_bin_mass
+        from uncertis.stats.distributions._interval_mass import dithered_far_regime
 
         worst = 0.0
         worst_slope = 0.0

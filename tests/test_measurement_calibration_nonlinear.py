@@ -24,8 +24,6 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from uncertis.inference.bayesian import student_t_quantile
-from uncertis.inference.sampling_distributions import chi_square_sf, f_sf
 from uncertis.measurement import (
     CalibrationInversionError,
     NonlinearCalibrationFit,
@@ -43,6 +41,8 @@ from uncertis.measurement import (
     nonlinear_inverse_prediction,
     ols_line,
 )
+from uncertis.stats.inference.bayesian.conjugate import student_t_quantile
+from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf, f_sf
 
 REL = 1e-12
 

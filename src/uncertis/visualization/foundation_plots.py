@@ -19,35 +19,34 @@ import math
 from collections.abc import Iterable
 from typing import Any
 
-from uncertis.distributions import (
+from uncertis.core import (
+    ContinuousProbabilityLaw,
+    CumulativeDistribution,
+    ProbabilityMassFunction,
+    SurvivalFunction,
+)
+from uncertis.core.validation import (
+    coerce_finite_sample,
+    require_finite_real,
+    require_non_negative_integer,
+)
+from uncertis.stats.descriptive import empirical_cdf
+from uncertis.stats.distributions import (
     Bernoulli,
     Categorical,
     Geometric,
     NegativeBinomial,
     Normal,
 )
-from uncertis.foundations import (
-    ContinuousProbabilityLaw,
-    CumulativeDistribution,
-    ProbabilityMassFunction,
-    SurvivalFunction,
-)
-from uncertis.foundations.validation import (
-    coerce_finite_sample,
-    require_finite_real,
-    require_non_negative_integer,
-)
-from uncertis.monte_carlo import EfficiencyComparison, MonteCarloEstimate
-from uncertis.probability import (
+from uncertis.stats.probability import (
     FiniteEvent,
     FiniteJointDistribution,
     FiniteProbabilityMeasure,
     FiniteRandomVariable,
 )
-from uncertis.statistics import empirical_cdf
 from uncertis.uq import observed_order_of_accuracy, richardson_extrapolation
-
-from .theme import (
+from uncertis.uq.monte_carlo import EfficiencyComparison, MonteCarloEstimate
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     BAND_ALPHA,
     CONTEXT_WIDTH,

@@ -121,19 +121,16 @@ References:
 
 """
 
-from .autodiff import (
-    AutodiffUnsupportedError,
-    Dual,
-    admath,
-    derivative,
-    gradient,
-    hessian,
-    jacobian,
-    value_and_gradient,
-    value_gradient_and_hessian,
+from uncertis.numerics.autodiff.cache import (
+    CacheStatistics,
+    EvaluationContext,
+    EvaluationKey,
+    EvaluationRecord,
+    StaleEvaluationError,
+    ThreadOwnershipError,
+    point_bytes,
 )
-from .de_transforms import exp_sinh, sinh_sinh, tanh_sinh_interval
-from .derivative_capabilities import (
+from uncertis.numerics.autodiff.capabilities import (
     CAPABILITIES,
     SECOND_APPROXIMATED,
     SECOND_EXACT,
@@ -148,108 +145,38 @@ from .derivative_capabilities import (
     finite_difference_provider,
     symmetry_test,
 )
-from .derivative_products import (
+from uncertis.numerics.autodiff.forward import (
+    AutodiffUnsupportedError,
+    Dual,
+    admath,
+    derivative,
+    gradient,
+    hessian,
+    jacobian,
+    value_and_gradient,
+    value_gradient_and_hessian,
+)
+from uncertis.numerics.autodiff.networks import ACTIVATIONS, MLP
+from uncertis.numerics.autodiff.oracle import GRADIENT_OPTIONS, GradientEvaluator
+from uncertis.numerics.autodiff.products import (
     DerivativeProduct,
     jacobian_vector_product,
     strict_kinks,
     value_and_hvp,
     value_and_vjp,
 )
-from .double_exponential import DEQuadrature, tanh_sinh
-from .evaluation_cache import (
-    CacheStatistics,
-    EvaluationContext,
-    EvaluationKey,
-    EvaluationRecord,
-    StaleEvaluationError,
-    ThreadOwnershipError,
-    point_bytes,
+from uncertis.numerics.autodiff.reverse import (
+    NonDifferentiableError,
+    ReverseVariable,
+    hessian_vector_product,
+    reverse_gradient,
+    reverse_hessian,
+    reverse_jacobian,
+    reverse_value_and_gradient,
+    reverse_value_gradient_and_hessian,
+    vector_jacobian_product,
 )
-from .gauss_kronrod import gauss_kronrod
-from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
-from .gradient_provider import (
-    GRADIENT_METHODS,
-    ApproximateGradientError,
-    EvaluatorGradientProvider,
-    ExactOnlyProvider,
-    GradientComparison,
-    GradientProvider,
-    GradientResult,
-    ProductGradientProvider,
-    Rk4AdjointProvider,
-    Rk4EventAdjointProvider,
-    Rk4EventResetAdjointProvider,
-    compare_gradients,
-)
-from .implicit_derivatives import (
-    IMPLICIT_RESIDUAL_TOLERANCE,
-    IMPLICIT_TOLERANCE,
-    IMPLICIT_U_FLOOR,
-    ImplicitAdjoint,
-    ImplicitCertificate,
-    ImplicitDerivativeError,
-    ImplicitTangent,
-    PrimalNotConvergedError,
-    SingularSystemError,
-    linear_implicit_adjoint,
-    linear_implicit_tangent,
-    residual_implicit_adjoint,
-    residual_implicit_tangent,
-)
-from .integration import integrate
-from .integration_result import IntegrationResult
-from .networks import ACTIVATIONS, MLP
-from .nlp_solution_adapter import (
-    NLP_KKT_THRESHOLD,
-    NLP_MARGIN_TOLERANCE,
-    NLP_SIGN_TOLERANCE,
-    AdapterCounts,
-    BatchedAdjoints,
-    BatchedTangents,
-    NLPBlockLike,
-    NLPGateReport,
-    NLPGoal,
-    NLPProblemLike,
-    NLPResultLike,
-    NLPSolutionAdjoint,
-    NLPSolutionMap,
-    NLPSolutionTangent,
-    ParameterDerivativeCheck,
-    ParametricNLP,
-    PrimalJacobian,
-    ResolveCheck,
-    ScaledKKTRecord,
-    check_parameter_derivatives,
-    nlp_solution_map,
-    resolve_check,
-)
-from .ode import (
-    EVENT_LOCATIONS,
-    METHOD_ORDERS,
-    ODE_METHODS,
-    EventSolution,
-    FixedStepTrajectory,
-    integrate_fixed_step,
-    integrate_to_event,
-)
-from .ode_adjoint import AdjointGradient, rk4_adjoint_gradient
-from .ode_event_adjoint import EventAdjointGradient, rk4_event_adjoint_gradient
-from .ode_event_reset import (
-    EventResetAdjointGradient,
-    EventResetError,
-    EventResetSensitivity,
-    rk4_event_reset_adjoint_gradient,
-    rk4_event_reset_sensitivity,
-)
-from .ode_event_sensitivity import (
-    EventSensitivity,
-    FixedTimeSensitivity,
-    NonTransversalEventError,
-    UnresolvedEventError,
-    rk4_event_sensitivity,
-    rk4_state_sensitivity,
-)
-from .profiles import (
+from uncertis.numerics.benchmark.profiles import (
     DataProfile,
     PerformanceProfile,
     data_profile,
@@ -257,8 +184,7 @@ from .profiles import (
     performance_profile,
     performance_ratios,
 )
-from .quadrature import QuadratureResult, composite_simpson, composite_trapezoid
-from .reference import (
+from uncertis.numerics.benchmark.reference import (
     ReferenceComparison,
     compare_to_reference,
     exact_regularized_beta,
@@ -275,18 +201,21 @@ from .reference import (
     reference_regularized_gamma_q,
     ulp_error,
 )
-from .reverse_autodiff import (
-    NonDifferentiableError,
-    ReverseVariable,
-    hessian_vector_product,
-    reverse_gradient,
-    reverse_hessian,
-    reverse_jacobian,
-    reverse_value_and_gradient,
-    reverse_value_gradient_and_hessian,
-    vector_jacobian_product,
+from uncertis.numerics.gradient_provider import (
+    GRADIENT_METHODS,
+    ApproximateGradientError,
+    EvaluatorGradientProvider,
+    ExactOnlyProvider,
+    GradientComparison,
+    GradientProvider,
+    GradientResult,
+    ProductGradientProvider,
+    Rk4AdjointProvider,
+    Rk4EventAdjointProvider,
+    Rk4EventResetAdjointProvider,
+    compare_gradients,
 )
-from .solution_derivatives import (
+from uncertis.numerics.implicit.kkt import (
     ACTIVE_SET_TOLERANCE,
     CONDITION_METHOD,
     FINITE_DIFFERENCE_STEPS,
@@ -328,8 +257,95 @@ from .solution_derivatives import (
     operator_problem_from_dense,
     regularized_kkt_solution_map,
 )
-from .special import EULER_GAMMA, digamma, log_minus_digamma, trigamma
-from .variable_scaling import ConstraintScaling, VariableScaling
+from uncertis.numerics.implicit.nlp_adapter import (
+    NLP_KKT_THRESHOLD,
+    NLP_MARGIN_TOLERANCE,
+    NLP_SIGN_TOLERANCE,
+    AdapterCounts,
+    BatchedAdjoints,
+    BatchedTangents,
+    NLPBlockLike,
+    NLPGateReport,
+    NLPGoal,
+    NLPProblemLike,
+    NLPResultLike,
+    NLPSolutionAdjoint,
+    NLPSolutionMap,
+    NLPSolutionTangent,
+    ParameterDerivativeCheck,
+    ParametricNLP,
+    PrimalJacobian,
+    ResolveCheck,
+    ScaledKKTRecord,
+    check_parameter_derivatives,
+    nlp_solution_map,
+    resolve_check,
+)
+from uncertis.numerics.implicit.scaling import ConstraintScaling, VariableScaling
+from uncertis.numerics.implicit.tangent_adjoint import (
+    IMPLICIT_RESIDUAL_TOLERANCE,
+    IMPLICIT_TOLERANCE,
+    IMPLICIT_U_FLOOR,
+    ImplicitAdjoint,
+    ImplicitCertificate,
+    ImplicitDerivativeError,
+    ImplicitTangent,
+    PrimalNotConvergedError,
+    SingularSystemError,
+    linear_implicit_adjoint,
+    linear_implicit_tangent,
+    residual_implicit_adjoint,
+    residual_implicit_tangent,
+)
+from uncertis.numerics.ode.adjoint import AdjointGradient, rk4_adjoint_gradient
+from uncertis.numerics.ode.event_adjoint import (
+    EventAdjointGradient,
+    rk4_event_adjoint_gradient,
+)
+from uncertis.numerics.ode.event_reset import (
+    EventResetAdjointGradient,
+    EventResetError,
+    EventResetSensitivity,
+    rk4_event_reset_adjoint_gradient,
+    rk4_event_reset_sensitivity,
+)
+from uncertis.numerics.ode.event_sensitivity import (
+    EventSensitivity,
+    FixedTimeSensitivity,
+    NonTransversalEventError,
+    UnresolvedEventError,
+    rk4_event_sensitivity,
+    rk4_state_sensitivity,
+)
+from uncertis.numerics.ode.fixed_step import (
+    EVENT_LOCATIONS,
+    METHOD_ORDERS,
+    ODE_METHODS,
+    EventSolution,
+    FixedStepTrajectory,
+    integrate_fixed_step,
+    integrate_to_event,
+)
+from uncertis.numerics.quadrature.composite import (
+    QuadratureResult,
+    composite_simpson,
+    composite_trapezoid,
+)
+from uncertis.numerics.quadrature.double_exponential import DEQuadrature, tanh_sinh
+from uncertis.numerics.quadrature.gauss_kronrod import gauss_kronrod
+from uncertis.numerics.quadrature.integration import integrate
+from uncertis.numerics.quadrature.result import IntegrationResult
+from uncertis.numerics.quadrature.transforms import (
+    exp_sinh,
+    sinh_sinh,
+    tanh_sinh_interval,
+)
+from uncertis.numerics.special.polygamma import (
+    EULER_GAMMA,
+    digamma,
+    log_minus_digamma,
+    trigamma,
+)
 
 __all__ = [
     "IMPLICIT_RESIDUAL_TOLERANCE",

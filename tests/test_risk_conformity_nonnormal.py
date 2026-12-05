@@ -26,8 +26,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from uncertis.numerics import integrate
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     TwoSidedSpec,
     VectorSpec,
     all_conform_probability,
@@ -54,15 +53,16 @@ from uncertis.risk import (
     vector_retest_gain,
     vector_retest_value,
 )
-from uncertis.risk.conformity import _legendre_rule
-from uncertis.risk.conformity_nonnormal import (
+from uncertis.engineering.risk.conformity.nonnormal import (
     GaussianItems,
     MeasurementErrorLaw,
     _after_sd,
     _band,
     _subset_after_loss,
 )
-from uncertis.risk.conformity_two_sided import PairModel
+from uncertis.engineering.risk.conformity.scalar import _legendre_rule
+from uncertis.engineering.risk.conformity.two_sided import PairModel
+from uncertis.numerics import integrate
 
 N01 = NormalDist()
 

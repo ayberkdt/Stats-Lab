@@ -1,14 +1,14 @@
 # ADR-0366: Extremes, call counters and persisted state of the streaming accumulators
 
-- Status: Accepted (experimental API: `statistics.ModelCallCounter`, `statistics.AccumulatorStateError`, the `to_state` / `from_state` pairs and the `minimum`, `maximum` and `extremes_known` properties)
+- Status: Accepted (experimental API: `stats.descriptive.ModelCallCounter`, `stats.descriptive.AccumulatorStateError`, the `to_state` / `from_state` pairs and the `minimum`, `maximum` and `extremes_known` properties)
 - Date: 2026-12-04
 
 ## Context
 
-`statistics.streaming` holds the mergeable accumulators (`RunningMoments`,
+`stats.descriptive.streaming` holds the mergeable accumulators (`RunningMoments`,
 `WeightedRunningMoments`, `RunningCovariance`, `ExceedanceCounter`) and
-`statistics.log_weights` the log-weight accumulator (ADR-0354).
-`foundations.run_blocks` runs fixed logical blocks, stores each finished block
+`stats.descriptive.log_weights` the log-weight accumulator (ADR-0354).
+`core.run_blocks` runs fixed logical blocks, stores each finished block
 as JSON in an atomic checkpoint, resumes a run, and reduces the blocks in a
 fixed tree (ADR-0350, ADR-0359). ADR-0354 left three items open: the minimum
 and maximum, model-call counters, and a persisted accumulator state.
@@ -21,7 +21,7 @@ Reading the code first showed:
   markers are not exact order statistics of a merged stream.
 - No call counter existed. `run_until` returns `sample_size`, the number of
   finite draws, and refuses a non-finite draw; it does not count failures.
-  `OperatorCounts` (in `linalg`) counts forward and transpose applications of
+  `OperatorCounts` (in `numerics.linalg`) counts forward and transpose applications of
   a linear operator, and `BlockAttempt` records failed attempts of a block;
   neither counts the model calls inside a block.
 - The only persistence of an accumulator was `pickle` (the default state of a
@@ -46,7 +46,7 @@ used as consistency checks and are classical, not read.
    | Item | Status | Where |
    | --- | --- | --- |
    | min / max | added | `RunningMoments.minimum`, `maximum`, `extremes_known`; `RunningCovariance.minimum`, `maximum` (per coordinate) |
-   | model-call counters (calls, successes, failures by class, non-finite results) | added | `statistics.ModelCallCounter` |
+   | model-call counters (calls, successes, failures by class, non-finite results) | added | `stats.descriptive.ModelCallCounter` |
    | persisted state with a schema version | added | `to_state()` / `from_state()` on `RunningMoments`, `WeightedRunningMoments`, `RunningCovariance`, `ExceedanceCounter`, `LogWeightAccumulator`, `ModelCallCounter` |
    | extremes of `WeightedRunningMoments`, `LogWeightAccumulator` | not done | not asked for; a weighted extreme needs a rule for zero weights |
    | state of `P2Quantile` and `ReservoirSampler` | not done | P2 is not mergeable; a reservoir needs the state of its random generator |
@@ -73,7 +73,7 @@ used as consistency checks and are classical, not read.
      unknown, they stay unknown after later pushes, and a merge with such an
      accumulator is unknown too (unless the unknown operand is empty). The
      values are never guessed.
-3. **`ModelCallCounter`** (new module `statistics/model_calls.py`). `calls` is
+3. **`ModelCallCounter`** (new module `stats/descriptive/model_calls.py`). `calls` is
    defined as the sum of the class counts, so the identity below holds by
    construction (the counter has no separate call total to drift). A call
    lands in exactly one class: success (finite real result), failure of
@@ -106,7 +106,7 @@ used as consistency checks and are classical, not read.
    `float.fromhex(text).hex() == text`), because `float.fromhex("1.5")` would
    silently read a decimal string as a hexadecimal one. Counts are JSON
    integers (a float, a boolean or a string is refused). The new module
-   `statistics/accumulator_state.py` holds the schema version, the error
+   `stats/descriptive/accumulator_state.py` holds the schema version, the error
    class `AccumulatorStateError(ValueError)` and `StateReader`, which checks
    the type tag, the version, the exact key set and one field type at a
    time, and names the field in the message (`state['count'] must be at least
@@ -170,10 +170,10 @@ used as consistency checks and are classical, not read.
   base class has no `_min` slot, so loading raises `AttributeError` (checked by
   calling the base `__setstate__` with the new state). This is the usual
   one-way compatibility of added slots.
-- `statistics` is labelled stable; the new names are experimental by this ADR
-  and their docstrings. Register `statistics.accumulator_state` and
-  `statistics.model_calls` as experimental at integration, as
-  `statistics.log_weights` is.
+- `stats.descriptive` is labelled stable; the new names are experimental by this ADR
+  and their docstrings. Register `stats.descriptive.accumulator_state` and
+  `stats.descriptive.model_calls` as experimental at integration, as
+  `stats.descriptive.log_weights` is.
 - The state format is versioned (`schema_version` 1); a change of a field
   needs a new version and a reader for the old one. Version 2 is refused
   today with a message that names the field.

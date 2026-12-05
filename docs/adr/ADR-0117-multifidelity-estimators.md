@@ -2,11 +2,11 @@
 
 - Status: Accepted
 - Date: 2026-11-21
-- Extends: the multilevel Monte Carlo module of `monte_carlo`
+- Extends: the multilevel Monte Carlo module of `uq.monte_carlo`
 
 ## Context
 
-`monte_carlo` had multilevel Monte Carlo for hierarchies whose corrections
+`uq.monte_carlo` had multilevel Monte Carlo for hierarchies whose corrections
 shrink geometrically, and single-sample control variates with a known control
 mean. Neither covers the common situation of a few heterogeneous cheap models
 (coarse meshes, reduced-order models, data fits) that are correlated with an
@@ -22,10 +22,10 @@ solver.
 
 ## Decision
 
-1. **Three new modules in `monte_carlo`.** `multifidelity.py` (shared
+1. **Three new modules in `uq.monte_carlo`.** `multifidelity.py` (shared
    types, pilot statistics, MFMC), `approximate_control_variates.py` (ACV),
    and `multilevel_blue.py` (MLBLUE, the comparison table). They import
-   `foundations`, `linalg`, and `optimization` only; the layer map is
+   `core`, `numerics.linalg`, and `numerics.optimize` only; the layer map is
    unchanged.
 2. **One calling convention.** Models are callables `f_i(input) -> float`
    with the high-fidelity model at index 0; `input_sampler(n, stream)`

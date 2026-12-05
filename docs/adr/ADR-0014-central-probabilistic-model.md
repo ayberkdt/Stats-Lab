@@ -13,27 +13,27 @@ hand-picked seeds. Correlated inputs could not be expressed at all. A study
 had to restate its model for each method, and the methods could not be
 chained (calibrate, then propagate the posterior, then assess risk).
 
-Linear algebra (Cholesky, SPD solves) was duplicated in `multivariate` and
-`inference`, and there was no shared optimizer or low-discrepancy sampler.
+Linear algebra (Cholesky, SPD solves) was duplicated in `stats.multivariate` and
+`stats.inference`, and there was no shared optimizer or low-discrepancy sampler.
 
 ## Decision
 
-1. `uncertis.modeling.ProbabilisticModel` = `JointInput` + `ForwardModel` +
+1. `uncertis.uq.modeling.ProbabilisticModel` = `JointInput` + `ForwardModel` +
    quantities of interest (+ optional fixed parameters) is the single model
    contract. Every new workflow accepts it; older APIs stay for teaching and
    backward compatibility.
 2. `JointInput` is marginals plus a Gaussian copula. The Nataf
    transformation is the one bridge between physical inputs, latent normals,
    independent standard normals, and unit-hypercube designs.
-3. New foundation packages own shared numerics: `linalg` (layer 0),
-   `optimization` and `sampling` (layer 1), `foundations.random_streams`.
-   `multivariate` and `inference` now import `linalg` instead of private
+3. New foundation packages own shared numerics: `numerics.linalg` (layer 0),
+   `numerics.optimize` and `uq.sampling` (layer 1), `core.random_streams`.
+   `stats.multivariate` and `stats.inference` now import `numerics.linalg` instead of private
    copies.
 4. Randomness flows through named `RandomStream` children derived by
    SplitMix64, so a single root seed reproduces a full study.
 5. Forward-model evaluations are counted by the model object; workflows
    report the calls they charge.
-6. Layers: `modeling` sits at layer 3 beside `monte_carlo`, below
+6. Layers: `uq.modeling` sits at layer 3 beside `uq.monte_carlo`, below
    propagation (4) and every analysis package (5+), so all of them may use it
    without cycles.
 
@@ -47,7 +47,7 @@ Linear algebra (Cholesky, SPD solves) was duplicated in `multivariate` and
 - Variance-based sensitivity refuses dependent inputs rather than returning
   numbers without an ANOVA interpretation.
 - Pure-Python dense algebra limits problem size; ADR-0008's numerical-backend
-  question remains open and now has one place (`linalg`) to plug into.
+  question remains open and now has one place (`numerics.linalg`) to plug into.
 
 ## Rejected alternatives
 

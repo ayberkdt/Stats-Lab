@@ -6,7 +6,7 @@ program solved by Gaussian elimination in ``Fraction``, the one-parameter
 Lagrangian of the budget row minimized over its breakpoints (a different
 algorithm from the simplex method under test), the total-variation
 correspondence (``worst_case_expectation_tv``, a different module), and the
-exact transport solver of ``uncertis.information`` for the distance of the
+exact transport solver of ``uncertis.stats.information`` for the distance of the
 returned distribution. Nothing is taken from the module under test except the
 object being tested.
 """
@@ -19,9 +19,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.foundations import MODULE_STABILITY
-from uncertis.information import discrete_wasserstein, exact_transport
-from uncertis.risk import (
+from uncertis.core import MODULE_STABILITY
+from uncertis.engineering.risk import (
     MAX_WASSERSTEIN_ORDER,
     WASSERSTEIN_METRICS,
     WassersteinWorstCase,
@@ -31,6 +30,7 @@ from uncertis.risk import (
     worst_case_expectation_wasserstein,
     worst_case_expectation_wasserstein_points,
 )
+from uncertis.stats.information import discrete_wasserstein, exact_transport
 
 F = Fraction
 
@@ -706,7 +706,10 @@ class FailureAndValidationTests(unittest.TestCase):
 
     def test_registration_and_exports(self) -> None:
         """The module is experimental and its result type is exported."""
-        self.assertEqual(MODULE_STABILITY["risk.wasserstein_dro"], "experimental")
+        self.assertEqual(
+            MODULE_STABILITY["engineering.risk.measures.wasserstein_dro"],
+            "experimental",
+        )
         self.assertTrue(issubclass(WassersteinWorstCase, object))
 
 

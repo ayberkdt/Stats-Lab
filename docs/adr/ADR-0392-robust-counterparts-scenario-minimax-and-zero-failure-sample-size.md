@@ -9,17 +9,17 @@ Fixtures MI-53 to MI-55 and MI-58 ask for exact robust counterparts of an
 affine constraint, an epigraph wrapper for a finite-scenario minimax, tests of
 the Gaussian chance margin, and the zero-failure sample size. A search of
 `src/` found no support-function or robust-counterpart symbol. Existing pieces
-that were reused: `reliability.minimize_constrained` (augmented Lagrangian over
-the library BFGS, EQ-REL-AUGLAG-001), `reliability.normal_linear_chance_margin`
+that were reused: `engineering.reliability.minimize_constrained` (augmented Lagrangian over
+the library BFGS, EQ-REL-AUGLAG-001), `engineering.reliability.normal_linear_chance_margin`
 and `normal_linear_violation_probability` (EQ-REL-CHANCE-NORMAL-001),
-`inference.clopper_pearson_bound` (EQ-INF-CI-CP-002),
-`reliability.success_run_sample_size` (EQ-REL-DATA-004), `foundations.random_streams`.
+`stats.inference.clopper_pearson_bound` (EQ-INF-CI-CP-002),
+`engineering.reliability.success_run_sample_size` (EQ-REL-DATA-004), `core.random_streams`.
 The specification's candidate names (`UncertaintySet`, `SupportResult`, ...)
 were not adopted literally; the names below describe what each object is.
 
 ## Decision
 
-New module `reliability/robust.py` (experimental in `MODULE_STABILITY`):
+New module `engineering/reliability/robust.py` (experimental in `MODULE_STABILITY`):
 
 1. **Ellipsoid** (EQ-REL-ROBUST-001, derived here; classical, not read). For
    `xi = mu + L z`, `||z||_2 <= rho`: `max a + b'xi = a + b'mu + rho ||L'b||_2`,
@@ -46,7 +46,7 @@ New module `reliability/robust.py` (experimental in `MODULE_STABILITY`):
 6. **Relation to the chance margin** (derived here): for `xi ~ N(mu, L L')` the
    counterpart with `rho = Phi^-1(1 - eps)` equals the negative of
    `normal_linear_chance_margin`; this is tested.
-7. `inference.zero_failure_sample_size(confidence, violation_level)`
+7. `stats.inference.zero_failure_sample_size(confidence, violation_level)`
    (EQ-INF-CI-ZERO-001, derived here from the zero-success closed form of
    EQ-INF-CI-CP-002): smallest `n` with `n log1p(-eps) <= log1p(-c)`, found by
    the ceiling and checked against both neighbours. Near-ties (product within

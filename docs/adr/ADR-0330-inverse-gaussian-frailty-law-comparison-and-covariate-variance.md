@@ -21,9 +21,9 @@ independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_frailty_inverse_gaussian` (layer 5)**,
-   standard library only, that imports `measurement.oot_frailty_imperfect`,
-   `measurement.oot_covariates_modes` and `measurement.oot_interval_brownian`
+1. **A new module `measurement.traceability.oot_frailty_inverse_gaussian` (layer 5)**,
+   standard library only, that imports `measurement.traceability.oot_frailty_imperfect`,
+   `measurement.traceability.oot_covariates_modes` and `measurement.traceability.oot_interval_brownian`
    without changing them:
    - `inverse_gaussian_frailty_moment` and
      `inverse_gaussian_frailty_density`: the law of mean one and variance
@@ -78,7 +78,7 @@ independent routes in the tests.
    slope against the common-variance fit (not tested against a chi-square law
    here) and the same convergence rule.
 7. **The shared Newton iteration no longer calls a vanishing step convergence.**
-   `_maximize` of `measurement.oot_covariates_modes` set `converged = True` when a
+   `_maximize` of `measurement.traceability.oot_covariates_modes` set `converged = True` when a
    step fell below `1e-13` of the scale, whatever the score; when the line search
    runs into a region where the likelihood is refused the steps shrink to nothing
    with the score unchanged (a one-dimensional rising function refused from 1 on

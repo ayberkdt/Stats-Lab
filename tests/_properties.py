@@ -39,7 +39,7 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-import uncertis.distributions as dist
+import uncertis.stats.distributions as dist
 
 PROPERTY_SEED = 20261111
 DEFAULT_CASES = 50
@@ -880,7 +880,7 @@ def all_specs() -> list[FamilySpec]:
     return continuous_specs() + discrete_specs() + categorical_specs()
 
 
-# Classes exported from ``uncertis.distributions`` that are not laws.
+# Classes exported from ``uncertis.stats.distributions`` that are not laws.
 NON_LAW_EXPORTS = frozenset(
     {
         "ContinuousDistribution",

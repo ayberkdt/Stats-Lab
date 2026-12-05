@@ -26,24 +26,24 @@ One test class (or two) per row. For every row the module and names found by
 status proposed for the row.
 
 1. **MR-08-06, Laplace approximation.** Four routes are audited. Other Laplace-type functions exist and were not
-   audited: the probabilistic-programming `laplace` (`inference/ppl/_api.py`),
-   `inverse.nonlinear.laplace_posterior`, the Laplace step of
+   audited: the probabilistic-programming `laplace` (`stats/inference/ppl/_api.py`),
+   `inverse.nonlinear.calibration.laplace_posterior`, the Laplace step of
    `workflow.inverse_study`, and domain fits such as `thermal_laplace` and
    `modal_laplace`.
-   - `uncertis.inverse.benchmark_inference.laplace_fit` (record `LaplaceFit`):
-     the function the ledger text calls `inference.laplace_fit`; there is no
-     `laplace_fit` in `uncertis.inference`. It is the benchmark fit of the
+   - `uncertis.inverse.benchmarks.inference_comparison.laplace_fit` (record `LaplaceFit`):
+     the function the ledger text calls `stats.inference.laplace_fit`; there is no
+     `laplace_fit` in `uncertis.stats.inference`. It is the benchmark fit of the
      expansion-history problem: it accepts only an `ExpansionInferenceProblem`
      (anything else raises `TypeError`), forms a dense Gauss-Newton Hessian
      `H = J'J + I` and inverts it. The tests reach it by building that record
      with a stub in its private `_integrator` field and by using the benchmark's
      model-name dimension map (`"cpl"` has two parameters, `"wcdm"` one), so
      they depend on that map.
-   - `design.laplace_information_gain` (`design/bayesian.py`).
+   - `measurement.design.laplace_information_gain` (`measurement/design/bayesian/expected_gain.py`).
    - `uncertis.inverse.laplace_approximation` (`inverse/laplace_nonlinear.py`):
      the matrix-free Gauss-Newton Laplace at the MAP, which matches the
      description of document 08. Audited on a linear Gaussian problem.
-   - `uncertis.inference.laplace_approximation` (`inference/mcmc.py`): the
+   - `uncertis.stats.inference.laplace_approximation` (`stats/inference/mcmc/core.py`): the
      general route (BFGS mode, exact Hessian). Audited on a Gaussian-shaped
      target.
 
@@ -59,7 +59,7 @@ status proposed for the row.
    `inverse.laplace_approximation` (posterior mean, covariance actions, a goal
    variance, evidence, and the hand case `G = I`, prior `diag(4, 9)`, unit
    noise, `y = (1, -2)`); the mode, the covariance and the normalizer of a
-   Gaussian-shaped target for `inference.laplace_approximation`; the mapping
+   Gaussian-shaped target for `stats.inference.laplace_approximation`; the mapping
    `theta = m0 + sd z`; a nonlinear scalar case `G = theta + 0.3 theta^2`
    where the gradient at the returned MAP vanishes in `Fraction` and the
    reported `log det H` is that of the Gauss-Newton Hessian `J^2 + 1`, not of
@@ -73,14 +73,14 @@ status proposed for the row.
    of the module and is not tested (existing tests check one mildly nonlinear
    cosmology case within 0.3 of the log evidence by quadrature). The
    nonlinear cases of `inverse.laplace_approximation` and
-   `inference.laplace_approximation` are covered by their existing test files
+   `stats.inference.laplace_approximation` are covered by their existing test files
    only (run, green). The new tests of the last two routes were not part of the
    mutation run.
 
 2. **MR-08-09, structured Gaussian source model and 4D-Var with Gauss-Newton
    covariances.** Code: `uq.LinearSourceModel` (`posterior`,
    `expected_information_gain`) with `uq.SourceGraph`;
-   `data_assimilation.four_dimensional_variational`,
+   `inverse.assimilation.four_dimensional_variational`,
    `incremental_four_dimensional_variational` and
    `weak_constraint_four_dimensional_variational`
    (`_gauss_newton_covariances`, Householder QR of the whitened Jacobian).
@@ -98,8 +98,8 @@ status proposed for the row.
    Gauss-Newton approximation by construction and is not checked against a
    posterior here.
 
-3. **MR-10-01, Adam.** Code: `optimization.adam_minimize` and `AdamResult`
-   (`optimization/stochastic.py`). New tests (`AdamReplayTests`): the update of
+3. **MR-10-01, Adam.** Code: `numerics.optimize.adam_minimize` and `AdamResult`
+   (`numerics/optimize/stochastic/adam.py`). New tests (`AdamReplayTests`): the update of
    Kingma and Ba, Algorithm 1 (classical, not read; the module docstring states
    it) replayed in `Fraction` with the square root taken to 60 digits by an integer
    root, on the gradients the objective returned, for 1 to 8 steps (iterate
@@ -112,10 +112,10 @@ status proposed for the row.
    Proposed status: **verified** (the update rule and its bookkeeping; no
    convergence claim is made by the module or by the test).
 
-4. **MR-10-07, bounded confidence sequences.** Code: `design.betting_sequences`
+4. **MR-10-07, bounded confidence sequences.** Code: `measurement.design.sequential.betting`
    (`hoeffding_confidence_sequence`, `empirical_bernstein_confidence_sequence`,
-   `hedged_capital_confidence_sequence`; exported from `uncertis.design`). The
-   other `design.betting_*` modules (`betting_wor`, `betting_appendix_b`,
+   `hedged_capital_confidence_sequence`; exported from `uncertis.measurement.design`). The
+   other `measurement.design.betting_*` modules (`betting_wor`, `betting_appendix_b`,
    `betting_rebalanced`, `betting_protocol`) were run but not given new tests.
    Evidence for the formulas is the existing
    `tests/test_design_betting_sequences.py`: `BetsTests` and `ClosedFormTests`
@@ -160,9 +160,9 @@ status proposed for the row.
    not show the sequences are tight: conservatism is visible (at most 2 per
    cent of the paths miss at `alpha = 10` per cent).
 
-5. **MR-11-05, scenario approach.** Code: `reliability.scenario_confidence`,
+5. **MR-11-05, scenario approach.** Code: `engineering.reliability.scenario_confidence`,
    `scenario_sample_size`, `scenario_violation_bound`,
-   `scenario_posterior_violation_bound` (`reliability/chance_constraints.py`).
+   `scenario_posterior_violation_bound` (`engineering/reliability/chance_constraints.py`).
    New tests (`ScenarioApproachTests`): `1 - sum_{i<d} C(N,i) eps^i (1-eps)^(N-i)`
    in `Fraction` on the exact value of the float `eps` (six `(N, d, eps)`
    cases, difference below 1e-12); the smallest `N` with tail at most `beta`
@@ -216,7 +216,7 @@ status proposed for the row.
    `workflow.ExperimentCampaign` (hash-chained events, `to_json`, `from_json`,
    `ingest_manifest`), `measurement.DatasetManifest` (`RawFile`, `verify`,
    `read_verified`, `derived_cache_key`, `ManifestVerificationError`), and
-   `foundations.run_blocks` (`BlockRun`, `CancelToken`, `CheckpointError`,
+   `core.run_blocks` (`BlockRun`, `CancelToken`, `CheckpointError`,
    `BlockRunCancelled`). New tests (`CampaignLedgerTests`, `DatasetManifestTests`,
    `CheckpointExecutorTests`): the chain, the configuration hash, the evidence
    hash and the raw-content hash recomputed with `json` and `hashlib`; byte-identical
@@ -244,9 +244,9 @@ status proposed for the row.
 ## Defects
 
 None found in `src/`. Two findings that are not defects of the code:
-the ledger text of MR-08-06 names `inference.laplace_fit`, which does not exist
-(the function audited is `inverse.benchmark_inference.laplace_fit`; the general
-routes `inference.laplace_approximation` and `inverse.laplace_approximation`
+the ledger text of MR-08-06 names `stats.inference.laplace_fit`, which does not exist
+(the function audited is `inverse.benchmarks.inference_comparison.laplace_fit`; the general
+routes `stats.inference.laplace_approximation` and `inverse.laplace_approximation`
 exist and are audited too);
 the campaign record is a hash chain, so a record whose author recomputes every
 hash (and does not touch the raw-data hashes or the derived states that

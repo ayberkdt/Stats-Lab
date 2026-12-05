@@ -17,7 +17,7 @@ from fractions import Fraction
 
 from linalg_helpers import no_dense_guard
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CallbackOperator,
     DenseOperator,
     DiagonalOperator,

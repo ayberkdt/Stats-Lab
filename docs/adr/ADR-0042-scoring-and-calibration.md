@@ -9,27 +9,27 @@ The roadmap item "Conformal prediction, distribution shift, uncertainty
 calibration" had only its conformal part. The library had no CRPS, no
 interval or quantile scores, no PIT histogram for distribution objects or
 ensembles, no Brier decomposition, and no two-sample shift test. The
-one-sample KS test (`inference.goodness_of_fit`), the Clopper-Pearson and
-Wilson intervals (`inference.confidence`), Pearson's chi-square test
-(`inference.hypothesis_tests`), and the area metric and u-pooling
-(`validation.metrics`) already existed. `conformal` is at layer 6 and
-`validation` at layer 5.
+one-sample KS test (`stats.inference.testing.edf`), the Clopper-Pearson and
+Wilson intervals (`stats.inference.testing.confidence`), Pearson's chi-square test
+(`stats.inference.testing.parametric`), and the area metric and u-pooling
+(`uq.validation.metrics`) already existed. `stats.conformal` is at layer 6 and
+`uq.validation` at layer 5.
 
 ## Decision
 
-1. **Three new modules in `validation` (layer 5).**
+1. **Three new modules in `uq.validation` (layer 5).**
    - `scoring.py` holds the proper scores.
    - `calibration.py` holds PIT, histogram, coverage, reliability, and
      sharpness diagnostics.
    - `shift.py` holds energy distance, MMD, and Wasserstein distances.
-   - The modules import only layers 0 to 2: `foundations`, `distributions`,
-     `statistics`, and `inference`. They could also sit at layer 2.
-   - They belong to `validation` because they compare predictions with
-     observations, which is that package's job. `validation` already hosts
+   - The modules import only layers 0 to 2: `core`, `stats.distributions`,
+     `stats.descriptive`, and `stats.inference`. They could also sit at layer 2.
+   - They belong to `uq.validation` because they compare predictions with
+     observations, which is that package's job. `uq.validation` already hosts
      PIT-based u-pooling and the area metric. Placing them at layer 5
-     still lets `conformal` (layer 6), `workflow`, and `timeseries` use
+     still lets `stats.conformal` (layer 6), `workflow`, and `stats.timeseries` use
      them.
-2. **The two-sample KS test goes into `inference.goodness_of_fit`.**
+2. **The two-sample KS test goes into `stats.inference.testing.edf`.**
    It sits next to the one-sample test and reuses its limiting-law tail.
    - The exact p-value counts lattice paths with exact integers. It
      compares only at ends of tied blocks, so with ties it is exact for the
@@ -44,7 +44,7 @@ Wilson intervals (`inference.confidence`), Pearson's chi-square test
      checked against Simpson integration of the definition and against the
      fallback.
    - The fallback integrates the quantile-score representation, split at
-     `F(y)`, with a private tanh-sinh rule (`validation._quadrature`).
+     `F(y)`, with a private tanh-sinh rule (`uq.validation._quadrature`).
      Quantile integrands are unbounded at `u -> 0, 1`. The existing
      `numerics` rules (trapezoid, Simpson) assume a finite smooth integrand
      and would lose accuracy there.
@@ -72,7 +72,7 @@ Wilson intervals (`inference.confidence`), Pearson's chi-square test
      instead of `O(N^2)`.
    - For 1-D energy tests, the sorted pooled sample gives `O(N)` per
      relabeling.
-   - The p-value is `(1 + b)/(1 + B)`, as in `inference.permutation_test`.
+   - The p-value is `(1 + b)/(1 + B)`, as in `stats.inference.permutation_test`.
    - The MMD bandwidth is computed once from the pooled sample, which is
      invariant under relabeling, so the test keeps its exact size.
 8. **Light integration with the existing assessment.**

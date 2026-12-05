@@ -6,7 +6,7 @@ import math
 import unittest
 from collections.abc import Callable
 
-from uncertis.inference.delayed_acceptance import (
+from uncertis.stats.inference.mcmc.delayed_acceptance import (
     DelayedAcceptanceResult,
     delayed_acceptance_metropolis,
 )

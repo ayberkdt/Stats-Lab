@@ -5,12 +5,12 @@
 
 ## Context
 
-`filtering.StateSpaceObservationModel` (ADR-0278, ADR-0356, ADR-0370) gives the
+`inverse.filtering.StateSpaceObservationModel` (ADR-0278, ADR-0356, ADR-0370) gives the
 exact score and information of the Kalman innovation likelihood of a *linear*
 model whose parameters sit in `F`, `Q`, `H`, `R`, `m_0`, `P_0`, `B`, with the
 derivatives of those objects from central differences or from dual numbers
-(`filtering.dual_matrix_derivatives`, EQ-FILT-KF-006). Its docstring lists
-"nonlinear filters" as not covered. `filtering.extended_kalman_filter` returns
+(`inverse.filtering.dual_matrix_derivatives`, EQ-FILT-KF-006). Its docstring lists
+"nonlinear filters" as not covered. `inverse.filtering.extended_kalman_filter` returns
 `log_likelihood`, the sum of the Gaussian innovation terms of the linearized
 recursion, but nothing differentiates it: a user who maximises it must use
 finite differences.
@@ -18,7 +18,7 @@ finite differences.
 A search of `src/` found no derivative of the extended filter
 (`git grep -n "extended_kalman_filter" -- src` lists the filter, its smoothers
 and ensemble cross-checks only). The dual-number machinery is
-`numerics.autodiff` (`Dual`, `admath`) with `filtering.state_space_dual_derivatives`
+`numerics.autodiff.forward` (`Dual`, `admath`) with `inverse.filtering.state_space_dual_derivatives`
 reusing it per model object; the existing linear tangent recursion
 (`StateSpaceObservationModel.score`) is written for linear maps with a constant
 `H` and is not reused: for a nonlinear model the Jacobian is itself a function
@@ -28,9 +28,9 @@ without further code.
 
 ## Decision
 
-New module `filtering/extended_score.py`; public names
+New module `inverse/filtering/extended_score.py`; public names
 `ExtendedKalmanObjective` (frozen dataclass) and `ExtendedKalmanScoreResult`
-(frozen dataclass), exported from `uncertis.filtering`, registered as
+(frozen dataclass), exported from `uncertis.inverse.filtering`, registered as
 experimental in `MODULE_STABILITY`. Equation record EQ-FILT-EKF-002.
 `extended_kalman_filter`, `StateSpaceObservationModel` and the dual-number
 modules are unchanged.
@@ -164,4 +164,4 @@ Commands run at the repository root (base 88d0ac61), `PYTHONPATH="src;tests"`.
   item 7, and the constructor cases.
 - `python -m ruff check` and `python -m ruff format` on the module, the test and
   `__init__`, `python -m mypy --strict
-  src/uncertis/filtering/extended_score.py`: clean.
+  src/uncertis/inverse/filtering/extended_score.py`: clean.

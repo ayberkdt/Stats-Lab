@@ -16,11 +16,11 @@ import time
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.distributions import IntegerSupport, Normal, RealSupport
-from uncertis.inference import ppl
-from uncertis.inference.ppl import ModelHandle, ModelSpecificationError
-from uncertis.inference.ppl._discrete import MarkovGroup, recover_discrete
 from uncertis.numerics import admath
+from uncertis.stats.distributions import IntegerSupport, Normal, RealSupport
+from uncertis.stats.inference import ppl
+from uncertis.stats.inference.ppl import ModelHandle, ModelSpecificationError
+from uncertis.stats.inference.ppl._discrete import MarkovGroup, recover_discrete
 
 LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 

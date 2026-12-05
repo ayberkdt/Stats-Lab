@@ -101,8 +101,8 @@ contract with a file that carries its text description.
 
 ### 2. A message catalogue with explicit locales
 
-`uncertis.foundations.messages` holds the catalogue API; the entries live in
-`_messages_en.py` and `_messages_tr.py`. It is in `foundations` (layer 0)
+`uncertis.core.messages` holds the catalogue API; the entries live in
+`_messages_en.py` and `_messages_tr.py`. It is in `core` (layer 0)
 because both `workflow` (the Markdown report) and `visualization` (the HTML
 report and the explainers) use it. No package `__all__` changed; the
 modules are imported by their path.

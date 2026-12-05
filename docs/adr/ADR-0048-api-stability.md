@@ -12,7 +12,7 @@ release; users need to know which names they can rely on.
 ## Decision
 
 1. Every top-level package has one label in
-   `uncertis.foundations.stability.PACKAGE_STABILITY`:
+   `uncertis.core.stability.PACKAGE_STABILITY`:
    - **stable**: change only after a deprecation period of at least one minor
      release (foundations, numerics, linalg, probability, statistics,
      distributions, sampling, optimization);

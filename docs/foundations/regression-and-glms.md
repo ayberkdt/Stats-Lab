@@ -1,9 +1,9 @@
 # Regression, Generalized Linear Models, and Regularization
 
-`uncertis.inference` fits multiple linear regression (OLS and WLS),
+`uncertis.stats.inference` fits multiple linear regression (OLS and WLS),
 generalized linear models by IRLS, and ridge, lasso, and elastic-net models
 with K-fold cross-validation. Every solve goes through the Householder QR in
-`uncertis.linalg` (EQ-LINALG-009); the normal equations are never formed.
+`uncertis.numerics.linalg` (EQ-LINALG-009); the normal equations are never formed.
 Results are frozen dataclasses. Failures raise errors instead of being
 patched silently: a rank-deficient design raises `RankDeficientDesignError`,
 and binomial separation raises `SeparationError`.
@@ -28,7 +28,7 @@ mapping of named columns:
   rejects levels that were not seen when the design was built.
 
 ```python
-from uncertis.inference import design_matrix, fit_linear_model
+from uncertis.stats.inference import design_matrix, fit_linear_model
 
 design = design_matrix(
     {"dose": [1, 2, 3, 1, 2, 3], "site": ["b", "a", "c", "a", "c", "b"]},
@@ -119,7 +119,7 @@ battery-life experiment crosses three materials with three temperatures,
 four batteries per cell [REF-MONTGOMERY-2017, Chapter 5]:
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     breusch_pagan_test, factorial_design, fit_linear_model, linear_model_anova,
     nested_f_test,
 )
@@ -178,7 +178,7 @@ pair with the studentized range, the Tukey-Kramer procedure
 compares the materials at a fixed temperature; `at=` does that:
 
 ```python
-from uncertis.inference import marginal_means
+from uncertis.stats.inference import marginal_means
 
 at70 = marginal_means(
     {"material": material, "temperature": temperature}, life, "material",
@@ -405,7 +405,7 @@ designs and n = 50.
   returned coefficients and standard errors are meaningless.
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     RankDeficientDesignError, SeparationError, fit_elastic_net, fit_glm,
     fit_ridge,
 )

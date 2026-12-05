@@ -18,7 +18,7 @@ import unittest
 from fractions import Fraction
 
 from uncertis.inverse import GaussNewtonOperator
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CallbackOperator,
     CovarianceFactorView,
     DenseCovariance,
@@ -558,7 +558,7 @@ class BackwardErrorTests(unittest.TestCase):
 
     def test_original_tolerance_is_validated_before_the_solve(self):
         """A bad original_tolerance costs no operator product."""
-        from uncertis.linalg import CountingOperator
+        from uncertis.numerics.linalg import CountingOperator
 
         hessian = CountingOperator(IdentityOperator(2))
         for bad in (math.nan, -1.0, math.inf):

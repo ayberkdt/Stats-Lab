@@ -86,8 +86,7 @@ from uncertis.measurement import (
     tilt_uncertainty,
 )
 from uncertis.numerics import integrate_fixed_step
-
-from .campaign import (
+from uncertis.workflow.campaign import (
     TRANSITIONS,
     CampaignEvent,
     CampaignInputError,
@@ -99,7 +98,8 @@ from .campaign import (
     sha256_text,
 )
 
-SCHEMA_VERSION = "uncertis.laboratory-run/1"
+# a file-format identifier, kept from before the rename (ADR-0451)
+SCHEMA_VERSION = "probstat.laboratory-run/1"
 """Schema identifier written to every saved laboratory record."""
 
 LABORATORY_VERSION = "1"

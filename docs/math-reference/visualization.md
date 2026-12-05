@@ -192,8 +192,8 @@ the posterior under the uniform `Beta(1, 1)` prior.
 
 These records also name `uncertis.visualization` in their `- Code:` line.
 
-- [EQ-MC-EFF-001](monte_carlo.md#eq-mc-eff-001--cost-normalized-estimator-efficiency): Cost-normalized estimator efficiency
-- [EQ-STAT-005](statistics.md#eq-stat-005--empirical-cumulative-distribution-function): Empirical cumulative distribution function
-- [EQ-DIST-CAT-001](distributions.md#eq-dist-cat-001--categorical-probability-mass): Categorical probability mass
+- [EQ-MC-EFF-001](uq.monte_carlo.md#eq-mc-eff-001--cost-normalized-estimator-efficiency): Cost-normalized estimator efficiency
+- [EQ-STAT-005](stats.descriptive.md#eq-stat-005--empirical-cumulative-distribution-function): Empirical cumulative distribution function
+- [EQ-DIST-CAT-001](stats.distributions.md#eq-dist-cat-001--categorical-probability-mass): Categorical probability mass
 - [EQ-NUM-PROFILE-002](numerics.md#eq-num-profile-002--performance-profile): Performance profile
-- [EQ-SENS-TORNADO-001](sensitivity.md#eq-sens-tornado-001--one-at-a-time-swing-and-share-of-squared-half-swings): One-at-a-time swing and share of squared half-swings
+- [EQ-SENS-TORNADO-001](uq.sensitivity.md#eq-sens-tornado-001--one-at-a-time-swing-and-share-of-squared-half-swings): One-at-a-time swing and share of squared half-swings

@@ -5,12 +5,20 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.inference import NormalInverseGamma, student_t_cdf, student_t_quantile
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import ModelLimitState, form_hlrf, series_system_bounds
-from uncertis.risk import BasicEvent, FaultTree, and_gate, or_gate
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    form_hlrf,
+    series_system_bounds,
+)
+from uncertis.engineering.risk import BasicEvent, FaultTree, and_gate, or_gate
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import (
+    NormalInverseGamma,
+    student_t_cdf,
+    student_t_quantile,
+)
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 
 class FaultTreeRareEventTests(unittest.TestCase):
@@ -108,8 +116,8 @@ class CalibrationOverflowTests(unittest.TestCase):
 
     def test_huge_log_sigma_gives_minus_infinity(self) -> None:
         """log_posterior at log sigma = 710 returns -inf."""
-        from uncertis.distributions import LogNormal, Uniform
         from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
+        from uncertis.stats.distributions import LogNormal, Uniform
 
         model = ProbabilisticModel(
             JointInput.independent(RandomInput("k", Uniform(0.0, 4.0))),

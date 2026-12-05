@@ -31,14 +31,14 @@ import math
 import random
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fit_linear_mixed_model,
     kenward_roger_covariance,
     kenward_roger_test,
     random_effect,
 )
-from uncertis.inference.mixed_models import _kr_quantities
-from uncertis.inference.sampling_distributions import f_sf
+from uncertis.stats.inference.regression.mixed_models import _kr_quantities
+from uncertis.stats.inference.testing.sampling_distributions import f_sf
 
 HARVEST = [0.0] * 7 + [1.0]
 SOWING = [

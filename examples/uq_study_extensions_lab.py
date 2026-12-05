@@ -102,11 +102,11 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from uncertis.distributions import LogNormal, Normal, Uniform
 from uncertis.inverse import Experiment, NoiseModel
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.sensitivity import ModelSobolResult
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import ModelSobolResult
 from uncertis.workflow import (
     DesignRecommendation,
     InformationSensitivity,

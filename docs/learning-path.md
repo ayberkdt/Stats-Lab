@@ -65,7 +65,7 @@ objects that compute them.
 
 [Linear algebra](prerequisites/linear-algebra.md): Cholesky factors of a
 covariance, LU solves and determinants, conditioning numbers, and symmetric
-eigen-decompositions on the dependency-free `uncertis.linalg` layer.
+eigen-decompositions on the dependency-free `uncertis.numerics.linalg` layer.
 
 - Requires: none
 - Lab: none; snippets run in [`tests/test_documentation_examples.py`](../tests/test_documentation_examples.py)

@@ -13,12 +13,12 @@ Sobol error bars are wrong under quasi-random designs (the row bootstrap of
 a scrambled Sobol design gave coverage 1.00), that second-order indices that
 were never computed were reported as 0.0, that every QoI re-ran a full
 pick-freeze design, and that there was no DGSM or given-data estimator.
-`uncertis.optimization` is not changed by this decision (its numerical core
+`uncertis.numerics.optimize` is not changed by this decision (its numerical core
 is covered by ADR-0059).
 
 ## Decision
 
-1. **`uncertis.numerics.autodiff`** (exported from `uncertis.numerics`):
+1. **`uncertis.numerics.autodiff.forward`** (exported from `uncertis.numerics`):
    `Dual(value, tangent)` with vector tangents and nesting (`order`),
    operators `+ - * / **`, comparisons/`bool`/`hash` on the innermost value,
    `abs`; `admath` (a namespace class mirroring `math`: exp, expm1, log
@@ -41,7 +41,7 @@ is covered by ADR-0059).
    permanently to the consumer's finite-difference callable and records
    `fallback_reason`. Errors that also occur on floats propagate unchanged.
    The finite-difference callable is injected by each consumer
-   (`optimization.central_gradient`), because numerics (layer 0) cannot
+   (`numerics.optimize.central_gradient`), because numerics (layer 0) cannot
    import optimization.
 3. **Wiring.** `hamiltonian_monte_carlo`, `no_u_turn_sampler`, `advi`,
    `laplace_approximation` and `ppl.sample/fit_advi/laplace` take
@@ -74,13 +74,13 @@ is covered by ADR-0059).
    the inlined normal density, non-centred sites, deterministic sites,
    `log_pdf` results are no longer forced to `float`). `ModelIR.gradient`
    gains `method=` and `ModelIR.gradient_evaluator()` is new. *Limit:* the
-   classes of `uncertis.distributions` validate their parameters as reals,
+   classes of `uncertis.stats.distributions` validate their parameters as reals,
    so `Normal(mu, 1.0)` with a latent `mu` rejects duals and the PPL falls
    back to finite differences (recorded, reason "mu must be a real
    number"). Models built from dual-aware duck-typed distributions are
    differentiated exactly. Making the distribution constructors accept
-   duals is future work in `uncertis.distributions`.
-6. **MCMC diagnostics** (`inference.mcmc`): `effective_sample_size` splits
+   duals is future work in `uncertis.stats.distributions`.
+6. **MCMC diagnostics** (`stats.inference.mcmc.core`): `effective_sample_size` splits
    chains by default (`split=False` gives the old whole-chain value);
    new `bulk_effective_sample_size`, `quantile_effective_sample_size`,
    `tail_effective_sample_size`, `mcse_quantile` ([EQ-MCMC-ESS-002],
@@ -102,7 +102,7 @@ is covered by ADR-0059).
    (Betancourt 2017, Appendix A.3). `variant="slice"` keeps the previous
    sampler. Both use the Hoffman-Gelman end-point U-turn criterion, not
    Stan's generalized criterion.
-8. **SBC** (`inference.sbc`): `simulation_based_calibration(prior_sampler,
+8. **SBC** (`stats.inference.bayesian.sbc`): `simulation_based_calibration(prior_sampler,
    simulator, posterior_sampler, replicates=, bins=, seed=)` returns
    `SBCResult` (ranks, histograms with exact expected counts for any bin
    count, Pearson statistics, p-values, `calibrated(level)` with a
@@ -216,7 +216,7 @@ recover the Ishigami first-order indices within 0.02 (n = 20000) and
 ## Not done
 
 - Reverse mode; sparse tangents; `gamma`, `erfinv`, `trigamma` of duals.
-- Dual support in `uncertis.distributions` and `ProbabilisticModel.evaluate`
+- Dual support in `uncertis.stats.distributions` and `ProbabilisticModel.evaluate`
   (both validate reals), which would let the PPL and calibration
   log-densities use autodiff.
 - Stan's generalized (momentum-sum) U-turn criterion; PSIS-LOO/WAIC.

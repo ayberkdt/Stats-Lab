@@ -25,7 +25,8 @@ import statistics
 import unittest
 import warnings
 
-from uncertis.causal import (
+from uncertis.numerics.linalg import lu_solve, matmul, transpose
+from uncertis.stats.causal import (
     PositivityWarning,
     adjust_for_confounder,
     did_two_by_two,
@@ -48,9 +49,8 @@ from uncertis.causal import (
     synthetic_control_weights,
     two_stage_least_squares,
 )
-from uncertis.distributions import StudentT
-from uncertis.inference import RankDeficientDesignError, fit_linear_model
-from uncertis.linalg import lu_solve, matmul, transpose
+from uncertis.stats.distributions import StudentT
+from uncertis.stats.inference import RankDeficientDesignError, fit_linear_model
 
 
 def confounded_regression(

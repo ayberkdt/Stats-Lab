@@ -30,8 +30,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.foundations.random_streams import derive_seed
-from uncertis.linalg import lu_solve
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     BaselineChartStudy,
     EstimatedBaselineLimit,
@@ -44,6 +43,7 @@ from uncertis.measurement import (
     ewma_limit_estimated_baseline,
     ewma_width_for_arl,
 )
+from uncertis.numerics.linalg import lu_solve
 
 NORMAL = NormalDist()
 LAM = 0.2

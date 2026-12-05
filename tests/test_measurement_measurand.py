@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.foundations import (
+from uncertis.core import (
     ScaleType,
     TimeScale,
     TimeStamp,

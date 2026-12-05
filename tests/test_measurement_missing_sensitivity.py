@@ -27,7 +27,6 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import StudentT
 from uncertis.measurement import (
     MeanConclusion,
     delta_adjusted_estimate,
@@ -37,6 +36,7 @@ from uncertis.measurement import (
     rubin_pool,
     tipping_point,
 )
+from uncertis.stats.distributions import StudentT
 
 OBSERVED = [10.2, 9.8, 10.5, 10.1, 9.9, 10.4, 10.0, 10.3, 9.7, 10.6, 10.2, 10.1]
 IMPUTED = [

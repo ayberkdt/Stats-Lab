@@ -1,7 +1,7 @@
 """Plots for contingency tables: residual heatmaps and 2 x 2 effect measures.
 
 The functions take a table of counts or a
-:class:`~uncertis.inference.TwoByTwoMeasures` result and only present them.
+:class:`~uncertis.stats.inference.TwoByTwoMeasures` result and only present them.
 Colour roles (ADR-0024, ADR-0052): adjusted residuals are a polarity, so the
 heatmap uses a diverging scale built from two palette hues around a neutral
 midpoint (:func:`diverging_colormap`): ``series[0]`` for cells holding more
@@ -17,10 +17,13 @@ import math
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from uncertis.inference import TwoByTwoMeasures, chi_square_sf, contingency_residuals
-
-from ._layout import halo, wrapped_title_block
-from .theme import (
+from uncertis.stats.inference import (
+    TwoByTwoMeasures,
+    chi_square_sf,
+    contingency_residuals,
+)
+from uncertis.visualization._layout import halo, wrapped_title_block
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     ChartPalette,
     active_palette,
@@ -299,7 +302,7 @@ def plot_effect_measures(
     effect.
 
     Args:
-        measures: Output of :func:`uncertis.inference.two_by_two_measures`.
+        measures: Output of :func:`uncertis.stats.inference.two_by_two_measures`.
         groups: Names of the first and second row of the table.
         event: Name of the outcome in the first column.
 

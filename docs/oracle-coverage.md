@@ -8,14 +8,14 @@ The registry holds 25 fixtures. This is a list of what is checked against which 
 
 Each cell counts the fixtures that carry the type tag and exercise the package; a fixture with several tags or packages is counted in each. A tag marked optional (skipped when a third-party library is absent) still counts here. An empty row means that no registered fixture has that type.
 
-| Oracle type | aerospace | design | distributions | inference | inverse | linalg | measurement | methodlab | monte_carlo | multivariate | numerics | reliability | statistics | uq | fixtures |
+| Oracle type | engineering.aerospace | engineering.reliability | inverse | measurement | measurement.design | methodlab | numerics | numerics.linalg | stats.descriptive | stats.distributions | stats.inference | stats.multivariate | uq | uq.monte_carlo | fixtures |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `exact_rational` | . | 3 | . | 1 | 1 | 4 | 1 | . | 1 | 2 | 3 | . | 1 | 4 | 14 |
-| `arbitrary_precision` | 1 | 4 | 3 | . | 1 | 4 | 1 | . | . | 3 | . | . | . | 3 | 10 |
+| `exact_rational` | . | . | 1 | 1 | 3 | . | 3 | 4 | 1 | . | 1 | 2 | 4 | 1 | 14 |
+| `arbitrary_precision` | 1 | . | 1 | 1 | 4 | . | . | 4 | . | 3 | . | 3 | 3 | . | 10 |
 | `published_reference` | . | . | . | . | . | . | . | . | . | . | . | . | . | . | 0 |
-| `external_library` | . | . | 1 | 1 | 1 | 2 | . | . | . | 2 | . | . | 1 | 1 | 3 |
-| `statistical` | . | 2 | . | 3 | . | 2 | . | 1 | 4 | . | . | 1 | . | 1 | 8 |
-| `metamorphic` | 1 | . | . | . | . | . | . | . | . | . | 1 | . | 1 | . | 3 |
+| `external_library` | . | . | 1 | . | . | . | . | 2 | 1 | 1 | 1 | 2 | 1 | . | 3 |
+| `statistical` | . | 1 | . | . | 2 | 1 | . | 2 | . | . | 3 | . | 1 | 4 | 8 |
+| `metamorphic` | 1 | . | . | . | . | . | 1 | . | 1 | . | . | . | . | . | 3 |
 
 ## Fixtures and evidence axes
 
@@ -23,31 +23,31 @@ Axes follow the certification ladder of the oracle specification (E1 analytic or
 
 | ID | Estimand | Types | Axes | Packages | Producer | Imports uncertis | ADR |
 |---|---|---|---|---|---|---|---|
-| AF-01 | Cholesky factor, solve, log-determinant and inverse of the SPD matrix [[4,1],[1,3]], and refusal of asymmetric, indefinite and singular input | `exact_rational`, `arbitrary_precision`, `external_library`* | E1 E2 E3* | linalg, multivariate | `tests/engineering_oracles.py::af_01` | False | ADR-0342 |
-| AF-02 | Covariance of four readings that share one campaign offset: determinant, solve, variance of the mean, subset order, sessions | `exact_rational`, `arbitrary_precision`, `statistical` | E1 E2 | uq, linalg | `tests/engineering_oracles.py::af_02` | False | ADR-0342 |
-| AF-03 | Information floor of repeated readings with a shared offset, with and without a calibration reading | `exact_rational`, `arbitrary_precision` | E1 E2 | design, uq | `tests/engineering_oracles.py::af_03` | False | ADR-0342 |
+| AF-01 | Cholesky factor, solve, log-determinant and inverse of the SPD matrix [[4,1],[1,3]], and refusal of asymmetric, indefinite and singular input | `exact_rational`, `arbitrary_precision`, `external_library`* | E1 E2 E3* | numerics.linalg, stats.multivariate | `tests/engineering_oracles.py::af_01` | False | ADR-0342 |
+| AF-02 | Covariance of four readings that share one campaign offset: determinant, solve, variance of the mean, subset order, sessions | `exact_rational`, `arbitrary_precision`, `statistical` | E1 E2 | uq, numerics.linalg | `tests/engineering_oracles.py::af_02` | False | ADR-0342 |
+| AF-03 | Information floor of repeated readings with a shared offset, with and without a calibration reading | `exact_rational`, `arbitrary_precision` | E1 E2 | measurement.design, uq | `tests/engineering_oracles.py::af_03` | False | ADR-0342 |
 | AF-04 | Jacobian-vector, vector-Jacobian and Hessian-vector products of a two-output function | `exact_rational`, `metamorphic` | E1 | numerics | `tests/test_derivative_products.py` | True | ADR-0343 |
-| AF-05 | Exact linear Gaussian posterior with a shared source: mean, covariance, evidence, goal variances, score | `exact_rational`, `arbitrary_precision`, `external_library`* | E1 E2 E3* | inverse, multivariate, uq, linalg | `tests/engineering_oracles.py::af_05` | False | ADR-0342 |
-| AF-06 | Streaming moments of data near 1e12: all partitions, merge orders, empty blocks and frequency weights | `exact_rational`, `metamorphic` | E1 | statistics | `tests/engineering_oracles.py::af_06` | False | ADR-0342 |
+| AF-05 | Exact linear Gaussian posterior with a shared source: mean, covariance, evidence, goal variances, score | `exact_rational`, `arbitrary_precision`, `external_library`* | E1 E2 E3* | inverse, stats.multivariate, uq, numerics.linalg | `tests/engineering_oracles.py::af_05` | False | ADR-0342 |
+| AF-06 | Streaming moments of data near 1e12: all partitions, merge orders, empty blocks and frequency weights | `exact_rational`, `metamorphic` | E1 | stats.descriptive | `tests/engineering_oracles.py::af_06` | False | ADR-0342 |
 | AF-07 | Tangent and adjoint derivatives of an implicit solve, with a backward-error certificate | `exact_rational` | E1 | numerics | `tests/test_implicit_derivatives.py` | True | ADR-0344 |
 | AF-08 | State and event-time sensitivities of fixed-step RK4 | `exact_rational` | E1 | numerics | `tests/test_ode_event_sensitivity.py` | True | ADR-0345 |
 | AF-09 | Exact moments of Gaussian quadratic quantities of interest and the first-order bias | `exact_rational` | E1 | uq | `tests/engineering_oracles.py::af_09` | False | ADR-0342 |
-| AF-10 | Exhaustive allocation of a budget of 4 between readings and calibration, with an exact utility tie | `exact_rational`, `arbitrary_precision` | E1 E2 | design | `tests/engineering_oracles.py::af_10` | False | ADR-0342 |
-| AF-11 | Probability that a centred isotropic Gaussian lies in a disc, with rotation and joint-scaling invariance | `arbitrary_precision`, `metamorphic` | E1 E2 | aerospace | `tests/engineering_oracles.py::af_11` | False | ADR-0342 |
-| AF-12 | One-sided exact binomial bound after zero observed events | `exact_rational` | E1 | inference | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
-| AF-13 | Two-phase importance sampling correction: exact moments by enumeration | `exact_rational`, `statistical` | E1 E4 | monte_carlo | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
-| AF-14 | Gaussian with parameter-dependent variance: Fisher information and score | `exact_rational`, `statistical` | E1 | design | `tests/engineering_oracles.py::af_14` | False | ADR-0342 |
-| AF-15 | Covariance of the valid outputs of a two-tap FIR map, with and without a shared input offset | `exact_rational` | E1 | linalg, measurement | `tests/engineering_oracles.py::af_15` | False | ADR-0342 |
-| TAIL-DIST-01 | Density, distribution, survival, log forms and inverses of nineteen families, in the bulk and in both tails | `arbitrary_precision` | E2 | distributions | `tools/oracles/generate_distribution_tail_oracles.py` | False | ADR-0349 |
-| TAIL-QUANT-01 | Log mass and derivatives with respect to mean and scale of Gaussian bin masses far in the tails | `arbitrary_precision` | E2 | design, distributions, measurement | `tools/oracles/generate_quantized_tail_oracles.py` | False | ADR-0357 |
-| TAIL-DITHER-01 | Mass, log mass and derivatives of the log mass with respect to mean and scale of a Gaussian bin seen through a uniform dither, far in the tails, and the information sums of dithered quantizers | `arbitrary_precision` | E2 | design, distributions | `tools/oracles/generate_dithered_tail_oracles.py` | False | ADR-0375 |
-| BATCH-GAUSS-01 | Log density of a trivariate Gaussian with covariance 1 1' + 2^-40 I (condition number about 3.3e12) | `arbitrary_precision` | E2 | multivariate, linalg | `tools/oracles/generate_batch_gaussian_oracles.py` | False | ADR-0358 |
-| RPARITY-01 | Values of R functions on literal copies of classic R datasets, compared with the uncertis counterparts | `external_library` | E3 | statistics, inference, distributions | `tools/r_oracles/parity.R` | not applicable | not recorded |
-| CALIB-SC-01 | Coverage and bias of interval estimators of the stochastic calibration suite against known truths | `statistical` | E4 | methodlab, inference, monte_carlo | `benchmarks/stochastic_calibration.py` | True | ADR-0351 |
-| CALIB-SEQ-01 | Coverage of confidence-sequence and naive stopping rules under optional stopping | `statistical` | E4 | design, inference | `benchmarks/sequential_stopping.py` | True | ADR-0360 |
-| CALIB-TL-01 | Coverage of estimate +/- 2 SE and error against the number of probes of the Hutchinson trace and the stochastic Lanczos log-determinant | `statistical` | E4 | linalg | `benchmarks/trace_logdet.py` | True | ADR-0363 |
-| CALIB-MM-01 | Coverage of mean +/- 2 SE for the MCMC posterior mean and the multilevel Monte Carlo estimate, simulation-based calibration of the library sampler, and negative controls | `statistical` | E4 | inference, monte_carlo | `benchmarks/mcmc_mlmc_calibration.py` | True | ADR-0368 |
-| CALIB-AI-01 | Coverage of estimate +/- 2 SE for adaptive importance sampling (cross-entropy, improved cross-entropy, sequential) of failure probabilities with closed forms, the effective sample sizes and flags they report, and negative controls | `statistical` | E4 | reliability, monte_carlo | `benchmarks/adaptive_importance_calibration.py` | True | ADR-0380 |
+| AF-10 | Exhaustive allocation of a budget of 4 between readings and calibration, with an exact utility tie | `exact_rational`, `arbitrary_precision` | E1 E2 | measurement.design | `tests/engineering_oracles.py::af_10` | False | ADR-0342 |
+| AF-11 | Probability that a centred isotropic Gaussian lies in a disc, with rotation and joint-scaling invariance | `arbitrary_precision`, `metamorphic` | E1 E2 | engineering.aerospace | `tests/engineering_oracles.py::af_11` | False | ADR-0342 |
+| AF-12 | One-sided exact binomial bound after zero observed events | `exact_rational` | E1 | stats.inference | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
+| AF-13 | Two-phase importance sampling correction: exact moments by enumeration | `exact_rational`, `statistical` | E1 E4 | uq.monte_carlo | `tests/test_rare_event_bounds_two_phase.py` | True | ADR-0346 |
+| AF-14 | Gaussian with parameter-dependent variance: Fisher information and score | `exact_rational`, `statistical` | E1 | measurement.design | `tests/engineering_oracles.py::af_14` | False | ADR-0342 |
+| AF-15 | Covariance of the valid outputs of a two-tap FIR map, with and without a shared input offset | `exact_rational` | E1 | numerics.linalg, measurement | `tests/engineering_oracles.py::af_15` | False | ADR-0342 |
+| TAIL-DIST-01 | Density, distribution, survival, log forms and inverses of nineteen families, in the bulk and in both tails | `arbitrary_precision` | E2 | stats.distributions | `tools/oracles/generate_distribution_tail_oracles.py` | False | ADR-0349 |
+| TAIL-QUANT-01 | Log mass and derivatives with respect to mean and scale of Gaussian bin masses far in the tails | `arbitrary_precision` | E2 | measurement.design, stats.distributions, measurement | `tools/oracles/generate_quantized_tail_oracles.py` | False | ADR-0357 |
+| TAIL-DITHER-01 | Mass, log mass and derivatives of the log mass with respect to mean and scale of a Gaussian bin seen through a uniform dither, far in the tails, and the information sums of dithered quantizers | `arbitrary_precision` | E2 | measurement.design, stats.distributions | `tools/oracles/generate_dithered_tail_oracles.py` | False | ADR-0375 |
+| BATCH-GAUSS-01 | Log density of a trivariate Gaussian with covariance 1 1' + 2^-40 I (condition number about 3.3e12) | `arbitrary_precision` | E2 | stats.multivariate, numerics.linalg | `tools/oracles/generate_batch_gaussian_oracles.py` | False | ADR-0358 |
+| RPARITY-01 | Values of R functions on literal copies of classic R datasets, compared with the uncertis counterparts | `external_library` | E3 | stats.descriptive, stats.inference, stats.distributions | `tools/r_oracles/parity.R` | not applicable | not recorded |
+| CALIB-SC-01 | Coverage and bias of interval estimators of the stochastic calibration suite against known truths | `statistical` | E4 | methodlab, stats.inference, uq.monte_carlo | `benchmarks/stochastic_calibration.py` | True | ADR-0351 |
+| CALIB-SEQ-01 | Coverage of confidence-sequence and naive stopping rules under optional stopping | `statistical` | E4 | measurement.design, stats.inference | `benchmarks/sequential_stopping.py` | True | ADR-0360 |
+| CALIB-TL-01 | Coverage of estimate +/- 2 SE and error against the number of probes of the Hutchinson trace and the stochastic Lanczos log-determinant | `statistical` | E4 | numerics.linalg | `benchmarks/trace_logdet.py` | True | ADR-0363 |
+| CALIB-MM-01 | Coverage of mean +/- 2 SE for the MCMC posterior mean and the multilevel Monte Carlo estimate, simulation-based calibration of the library sampler, and negative controls | `statistical` | E4 | stats.inference, uq.monte_carlo | `benchmarks/mcmc_mlmc_calibration.py` | True | ADR-0368 |
+| CALIB-AI-01 | Coverage of estimate +/- 2 SE for adaptive importance sampling (cross-entropy, improved cross-entropy, sequential) of failure probabilities with closed forms, the effective sample sizes and flags they report, and negative controls | `statistical` | E4 | engineering.reliability, uq.monte_carlo | `benchmarks/adaptive_importance_calibration.py` | True | ADR-0380 |
 
 In the Types column `*` marks an optional tag.
 
@@ -59,7 +59,7 @@ In the Types column `*` marks an optional tag.
 | TAIL-QUANT-01 | `tests/data/quantized_tail_oracles.json` | `7cc855734e77120406bc786ca1f0af529ef4c3916f57cb13dc3ee52b5d22610d` | generator_version=1, mpmath=1.3.0, digits=40 |
 | TAIL-DITHER-01 | `tests/data/dithered_tail_oracles.json` | `8dd1d9d6c99003cd0e187b998fe0a86e35346fa0620831f76d14506c7faccc65` | generator_version=1, mpmath=1.3.0, digits=40 |
 | BATCH-GAUSS-01 | `tests/data/batch_gaussian_oracles.json` | `02acdefaae605f594a6a1c18ae03fa407a31edc0d3c5b3197a3462305d5e6fec` | not recorded |
-| RPARITY-01 | `tests/data/r_parity.json` | `589832f0464ae63d40a257cf3556e60cfda1b075a3a4fca5128f922cfc622502` | r_version=R version 4.6.2 (2026-10-29 ucrt) |
+| RPARITY-01 | `tests/data/r_parity.json` | `820759a464b658c28a82501d0aca2b22c4a4d34c764d64e12a55a539d8d155c2` | r_version=R version 4.6.2 (2026-10-29 ucrt) |
 | CALIB-SC-01 | `benchmarks/results/stochastic-calibration-validation-summary.json` | `dbcf56dfdfe89097fede8f510bf082ce46f23e759ab141957c6c2ba653771745` | protocol_sha256=2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9, python=3.12.1, platform=Windows-11-10.0.26200-SP0 |
 | CALIB-SC-01 | `benchmarks/results/stochastic-calibration-validation-replicates.json` | `bff076d980694cb4393ef5e45af068231308ca38e79e4da7b52ecf7c4b0a2283` | protocol_sha256=2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9 |
 | CALIB-SC-01 | `benchmarks/results/stochastic-calibration-development-summary.json` | `757528499363d1990c16b6267e9e57ed8c2d95c8023e8699a16febfa1a936ee2` | protocol_sha256=2872c5c5400bca3a5f3c69105fa5dcb294f023c3b7534059aa427b20b3dd2ee9 |

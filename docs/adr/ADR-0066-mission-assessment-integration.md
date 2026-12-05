@@ -16,7 +16,7 @@ risk, with one seed and one report.
 
 ## Decision
 
-1. `uncertis.systems.adapters`: `MarkovComponent(model)` and
+1. `uncertis.engineering.systems.adapters`: `MarkovComponent(model)` and
    `SubsystemComponent(system)` implement the `ComponentModel` protocol, so a
    CTMC subsystem or a whole `SystemModel` is one block of a larger system.
    The composition is exact under modular decomposition (subsystems share

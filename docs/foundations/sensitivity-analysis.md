@@ -114,8 +114,8 @@ The Fisher-z interval of `S_3` on the Monte Carlo design is
 from Gaussian, so prefer replicate intervals when that assumption is doubtful.
 
 ```python
-from uncertis.modeling import ishigami_model
-from uncertis.sensitivity import SOBOL_ESTIMATORS, sobol_analysis
+from uncertis.uq.modeling import ishigami_model
+from uncertis.uq.sensitivity import SOBOL_ESTIMATORS, sobol_analysis
 
 ishigami = ishigami_model()
 by_estimator = {
@@ -207,13 +207,13 @@ whose slope vanishes there or changes sign across the input range.
 ```python
 import math
 
-from uncertis.modeling import (
+from uncertis.uq.modeling import (
     FLOOD_NOMINAL,
     FLOOD_NOMINAL_STANDARD_DEVIATIONS,
     flood_model,
     ishigami_model,
 )
-from uncertis.sensitivity import taylor_importance_factors
+from uncertis.uq.sensitivity import taylor_importance_factors
 
 def overflow_gradient(x):
     q, ks, zv, zm, hd, cb, length, width = x
@@ -325,9 +325,9 @@ Shapley effects give a variance budget that sums to one. The estimated rows
 are reproduced by:
 
 ```python
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.sensitivity import linear_gaussian_shapley, shapley_effects
+from uncertis.stats.distributions import Normal
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import linear_gaussian_shapley, shapley_effects
 from uncertis.uq import QuantityOfInterest
 
 sum_qoi = (QuantityOfInterest("y", "sum"),)
@@ -372,7 +372,7 @@ crosses one end of an axis names an input that drives the exceedance, and
 crossing patterns between neighbouring axes hint at interactions, which the
 marginal scatterplots cannot show.
 
-**Linear regression.** `sensitivity.regression_sensitivity` fits
+**Linear regression.** `uq.sensitivity.regression_sensitivity` fits
 `y = b_0 + sum_i b_i x_i + e` by least squares and reports:
 
 - the standardized regression coefficient `SRC_i = b_i s_i / s_y`
@@ -400,7 +400,7 @@ the inputs: with independent inputs this term is noise of order
 A rank `R^2` well above `R^2` signals a monotone nonlinear response, for
 which SRRC and PRCC are the better summaries.
 
-**HSIC.** `sensitivity.hsic_indices` estimates the Hilbert-Schmidt
+**HSIC.** `uq.sensitivity.hsic_indices` estimates the Hilbert-Schmidt
 independence criterion between each input and the output with Gaussian
 kernels `exp(-(x - x')^2 / (2 h^2))`; the default bandwidth `h` is the
 sample standard deviation, and `bandwidth="median"` uses the median
@@ -424,7 +424,7 @@ which keeps the rows i.i.d. as both tests assume).
 
 ### Flood model: numbers computed with this release
 
-`modeling.flood_model()`, 1000 plain Monte Carlo runs, seed 2026 (the
+`uq.modeling.flood_model()`, 1000 plain Monte Carlo runs, seed 2026 (the
 regression and the HSIC wrappers draw their samples from separate child
 streams of the seed). Overflow `S` (m) and maintenance cost `C` (million
 euros); HSIC uses the biased estimator and the standard-deviation
@@ -470,8 +470,8 @@ Reading the table:
   `p > 0.79`.
 
 ```python
-from uncertis.modeling import flood_model
-from uncertis.sensitivity import model_hsic_indices, model_regression_sensitivity
+from uncertis.uq.modeling import flood_model
+from uncertis.uq.sensitivity import model_hsic_indices, model_regression_sensitivity
 
 overflow = model_regression_sensitivity(flood_model(), "overflow", 1000, seed=2026, rank=True)
 round(overflow.r_squared, 3)   # 0.98
@@ -521,9 +521,9 @@ pick-freeze pair of `E[E[Y | X_i]^2]`, and
 `S_i = [(1/n) sum_j y_(j) y_(j+1) - ybar^2] / [(1/n) sum_j y_j^2 - ybar^2]`
 
 with `y_(n+1) = y_(1)` ([EQ-SENS-RANKSOBOL-001]; Gamboa, Gremaud, Klein and
-Lagnoux 2022). `sensitivity.rank_sobol_indices` returns all `d` indices from
+Lagnoux 2022). `uq.sensitivity.rank_sobol_indices` returns all `d` indices from
 the same `n` runs, without a class count or a bandwidth to choose;
-`sensitivity.model_rank_sobol_indices` draws the sample from a model. On the
+`uq.sensitivity.model_rank_sobol_indices` draws the sample from a model. On the
 Ishigami function sixteen replicates give a root-mean-square error of 0.046
 at `n = 500` and 0.017 at `n = 4000`, the `sqrt(n)` rate. Do not bootstrap
 this estimator: a resample repeats rows, repeated rows are neighbours after
@@ -536,7 +536,7 @@ against replicate standard deviations of 0.021, 0.019 and 0.028. It is a
 diagnostic with `B - 1` degrees of freedom; the asymptotic variance of the
 published central limit theorem is not implemented.
 
-**Chatterjee's rank correlation.** `sensitivity.chatterjee_indices` applies
+**Chatterjee's rank correlation.** `uq.sensitivity.chatterjee_indices` applies
 the same neighbour idea to the ranks `r_j` of the output:
 `xi_n = 1 - 3 sum_j |r_(j+1) - r_(j)| / (n^2 - 1)` ([EQ-SENS-XI-001], with
 the tie-aware form [EQ-SENS-XI-002]). Its limit is 0 if and only if `X_i`
@@ -554,8 +554,8 @@ smooth effects.
 total-variation distance between the conditional and the unconditional
 output density; PAWN replaces it by the Kolmogorov-Smirnov distance between
 the two distribution functions, summarized over the conditioning values by
-the median, mean or maximum. `sensitivity.borgonovo_delta` and
-`sensitivity.pawn_indices` cut the sample into equal-count classes of `x_i`
+the median, mean or maximum. `uq.sensitivity.borgonovo_delta` and
+`uq.sensitivity.pawn_indices` cut the sample into equal-count classes of `x_i`
 and compare each class with the whole sample ([EQ-SENS-DELTA-001],
 [EQ-SENS-PAWN-001]). With the default histogram on bins of equal pooled
 frequency, and for PAWN always, the result depends on the output only
@@ -580,7 +580,7 @@ distributions into a comparison of mean embeddings. With `Y^i` sharing only
 
 is the expected squared maximum mean discrepancy between `P_{Y | X_i}` and
 `P_Y`, normalized ([EQ-SENS-KERNEL-001]; da Veiga 2021).
-`sensitivity.kernel_sobol_indices` estimates it from the pick-freeze outputs
+`uq.sensitivity.kernel_sobol_indices` estimates it from the pick-freeze outputs
 `y_B` and `y_i = f(A_B^(i))` with `N (d + 1)` runs ([EQ-SENS-KERNEL-002]).
 `kernel="linear"` reproduces the first-order Sobol estimate of
 `estimate_sobol_indices(..., estimator="janon")` to rounding error (a
@@ -597,11 +597,11 @@ Dow and Wang 2014) shows along which *directions*, not only along which
 coordinates, the function changes: `lambda_j` is the mean squared
 directional derivative along `w_j`. `f = h(a'x)` gives a rank-one `C` with
 `w_1 = a / |a|`, and `f = x'Ax/2` with standard normal inputs gives
-`C = A^2`. `sensitivity.active_subspace` samples a `ProbabilisticModel` in
+`C = A^2`. `uq.sensitivity.active_subspace` samples a `ProbabilisticModel` in
 its standard-normal space, where every coordinate has unit variance
 (gradients by automatic differentiation with the chain rule
 [EQ-SENS-ACTIVE-004], or by central differences at `2 d + 1` runs per
-point); `sensitivity.active_subspace_from_gradients` takes gradients
+point); `uq.sensitivity.active_subspace_from_gradients` takes gradients
 directly. The result reports the eigenvalue gaps, the active dimension (the
 largest gap unless given, a heuristic), activity scores
 `alpha_i = sum_{j <= k} lambda_j w_ij^2` ([EQ-SENS-ACTIVE-002]), bootstrap
@@ -615,8 +615,8 @@ subspace.
 import math
 import random
 
-from uncertis.modeling.benchmarks import ishigami
-from uncertis.sensitivity import (
+from uncertis.uq.modeling.benchmarks import ishigami
+from uncertis.uq.sensitivity import (
     active_subspace_from_gradients,
     borgonovo_delta,
     chatterjee_indices,
@@ -672,8 +672,8 @@ Sources: [REF-GAMBOA-ETAL-2022], [REF-CHATTERJEE-2021], [REF-BORGONOVO-2007],
 
 ## Common pitfalls
 
-- **Dependent inputs.** `sensitivity.sobol_analysis` and
-  `sensitivity.morris_screening` raise `ValueError` for a model with a
+- **Dependent inputs.** `uq.sensitivity.sobol_analysis` and
+  `uq.sensitivity.morris_screening` raise `ValueError` for a model with a
   non-identity copula. Use `shapley_effects` rather than dropping the
   correlation.
 - **No interval by default.** `sobol_analysis` defaults to `bootstrap=0` and
@@ -712,9 +712,9 @@ Sources: [REF-GAMBOA-ETAL-2022], [REF-CHATTERJEE-2021], [REF-BORGONOVO-2007],
 ```python
 import math
 
-from uncertis.distributions import Normal, Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.sensitivity import morris_screening, sobol_analysis
+from uncertis.stats.distributions import Normal, Uniform
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import morris_screening, sobol_analysis
 from uncertis.uq import QuantityOfInterest
 from uncertis.workflow import UQStudy
 
@@ -786,8 +786,8 @@ independent inputs; the plain-callable entries are `tornado_function`,
 `fast_indices` and `rbd_fast_indices`.
 
 ```python
-from uncertis.modeling.benchmarks import ishigami_model
-from uncertis.sensitivity import (
+from uncertis.uq.modeling.benchmarks import ishigami_model
+from uncertis.uq.sensitivity import (
     fast_analysis,
     fast_sample_size,
     rbd_fast_analysis,

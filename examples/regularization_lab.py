@@ -91,7 +91,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     DiscreteIllPosedProblem,
     RegularizationParameterChoice,
@@ -104,7 +104,10 @@ from uncertis.inverse import (
     tikhonov,
     truncated_svd,
 )
-from uncertis.linalg import SingularValueDecomposition, singular_value_decomposition
+from uncertis.numerics.linalg import (
+    SingularValueDecomposition,
+    singular_value_decomposition,
+)
 
 # Root seed of the data noise (child stream "noise") and of the nonlinear
 # example (child stream "decay").

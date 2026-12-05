@@ -5,7 +5,7 @@
 
 ## Context
 
-`risk.conformity_nonnormal` (ADR-0214) gives specific and global risks for
+`engineering.risk.conformity.nonnormal` (ADR-0214) gives specific and global risks for
 symmetric non-normal errors, a vector retest and a stopping rule for a scalar
 normal problem with a known noise variance: the one-step look-ahead rule and
 exhaustive backward induction on a grid of posterior means
@@ -17,9 +17,9 @@ skewed measurement error.
 
 ## Decision
 
-1. **New module `risk.conformity_stopping` (layer 6)**, standard library only,
-   built on `risk.conformity_two_sided`, `risk.conformity_nonnormal` (not
-   edited), `distributions.StudentT` and `reliability.bivariate_normal_cdf`:
+1. **New module `engineering.risk.conformity.stopping` (layer 6)**, standard library only,
+   built on `engineering.risk.conformity.two_sided`, `engineering.risk.conformity.nonnormal` (not
+   edited), `stats.distributions.StudentT` and `engineering.reliability.bivariate_normal_cdf`:
    - `DiscreteConformityProblem`, `optimal_stopping_discrete`,
      `evaluate_discrete_policy`, `simulate_discrete_policy`,
      `DiscreteStoppingPlan`, `SimulatedCost`: a finite true-value set, a

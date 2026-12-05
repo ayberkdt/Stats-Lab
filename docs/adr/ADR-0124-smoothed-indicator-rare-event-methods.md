@@ -3,11 +3,11 @@
 - Status: Accepted
 - Date: 2026-11-21
 - Extends: ADR-0106 (subset-simulation kernels) and the cross-entropy
-  importance sampling of `reliability.adaptive`
+  importance sampling of `engineering.reliability.adaptive`
 
 ## Context
 
-The adaptive rare-event methods of `reliability` approach the failure set
+The adaptive rare-event methods of `engineering.reliability` approach the failure set
 through nested events `G <= b_j` placed at sample quantiles: subset
 simulation, and cross-entropy importance sampling with a Gaussian proposal.
 Two properties limit them. Each level uses only the fraction of its sample
@@ -28,7 +28,7 @@ be the source's, the text says so.
 
 ## Decision
 
-1. **Three new modules in `reliability`** (layer 5, no new layer edges):
+1. **Three new modules in `engineering.reliability`** (layer 5, no new layer edges):
    `improved_cross_entropy.py` (`improved_cross_entropy`,
    `smoothing_scale`, `ImprovedCrossEntropyResult`),
    `sequential_importance.py` (`sequential_importance_sampling`,

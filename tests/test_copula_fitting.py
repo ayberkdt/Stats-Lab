@@ -13,7 +13,7 @@ import math
 import unittest
 import warnings
 
-from uncertis.modeling import (
+from uncertis.uq.modeling import (
     ClaytonCopula,
     GaussianCopula,
     StudentTCopula,

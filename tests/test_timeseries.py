@@ -6,8 +6,8 @@ import cmath
 import math
 import unittest
 
-from uncertis.filtering import KalmanFilterResult, kalman_filter
-from uncertis.timeseries import (
+from uncertis.inverse.filtering import KalmanFilterResult, kalman_filter
+from uncertis.stats.timeseries import (
     ARIMAFit,
     acf,
     ar_root_check,

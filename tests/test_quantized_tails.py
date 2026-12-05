@@ -20,7 +20,7 @@ import math
 import unittest
 from pathlib import Path
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     HeteroscedasticModel,
     Quantizer,
     bin_probabilities,
@@ -30,11 +30,11 @@ from uncertis.design import (
     quantized_score,
     truncated_log_likelihood,
 )
-from uncertis.design.measurement_design_ext import (
+from uncertis.measurement.design.metrology.budgeted_sequential import (
     quantized_gaussian_fisher_information,
 )
-from uncertis.distributions import Normal
-from uncertis.measurement.instruments import Quantizer as InstrumentQuantizer
+from uncertis.measurement.signal.instruments import Quantizer as InstrumentQuantizer
+from uncertis.stats.distributions import Normal
 
 DATA = json.loads(
     (Path(__file__).parent / "data" / "quantized_tail_oracles.json").read_text(

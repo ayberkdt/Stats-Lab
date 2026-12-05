@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.timing_uncertainty` gives the bias and covariance of the samples
+`measurement.dynamics.timing_uncertainty` gives the bias and covariance of the samples
 of a signal whose time base carries a delay or jitter, and
-`measurement.timing_calibration` carries them through a sine fit to a
+`measurement.dynamics.timing_calibration` carries them through a sine fit to a
 first-order calibration at steady state. Two questions remained: what a
 timing error does to the parameters fitted from a sampled *transient* (the
 step response of a first- or second-order system), and how a delay between a
@@ -22,8 +22,8 @@ independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.timing_transient`** (layer 5, standard library
-   only) that imports `measurement.signal` and the foundations without
+1. **A new module `measurement.dynamics.timing_transient`** (layer 5, standard library
+   only) that imports `measurement.signal.signal` and the foundations without
    changing any existing module.
    - `step_response`, `step_response_sensitivities`, `fit_step_response`: the
      first-order response `u g (1 - exp(-t / tau))` and the underdamped

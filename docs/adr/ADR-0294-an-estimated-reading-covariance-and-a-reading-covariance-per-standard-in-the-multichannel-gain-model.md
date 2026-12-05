@@ -5,7 +5,7 @@
 
 ## Context
 
-The matrix-gain model `y = G x + b + e` of `measurement.calibration_matrix_gain`
+The matrix-gain model `y = G x + b + e` of `measurement.calibration.calibration_matrix_gain`
 takes the covariance of the reading errors as stated, or estimates it from the
 residuals of one reading per standard. Two cases of the roadmap's calibration
 package remained: a covariance estimated from replicate readings of each
@@ -14,7 +14,7 @@ different known reading covariance for each standard.
 
 ## Decision
 
-1. **New module `measurement.calibration_gain_readings` (layer 5)**, standard
+1. **New module `measurement.calibration.calibration_gain_readings` (layer 5)**, standard
    library only, formulas derived here:
    - `replicate_gain_fit` and `ReplicateGainFit`: replicate readings with the
      covariance estimated by iterated generalised least squares (`"ml"`,
@@ -44,7 +44,7 @@ different known reading covariance for each standard.
 
 ## Consequences
 
-- The package imports `measurement.calibration_matrix_gain` and adds names to
+- The package imports `measurement.calibration.calibration_matrix_gain` and adds names to
   `measurement.__init__`; no existing function changes.
 - The first-order term and the Hotelling radius are first-order results. With
   few degrees of freedom the corrected region still depends on the

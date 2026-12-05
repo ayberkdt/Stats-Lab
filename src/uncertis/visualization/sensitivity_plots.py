@@ -8,7 +8,7 @@ across the inputs and highlights the runs whose output exceeds a threshold,
 so a region of the input space that leads to the critical event, or a
 combination of inputs (an interaction), shows as a bundle of coloured lines.
 A tornado chart draws the one-at-a-time swings of a
-:class:`~uncertis.sensitivity.TornadoResult` as horizontal bars sorted by
+:class:`~uncertis.uq.sensitivity.TornadoResult` as horizontal bars sorted by
 absolute swing around the baseline output.
 """
 
@@ -18,14 +18,13 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.foundations.validation import require_finite_real
-from uncertis.inference.smoothing import loess
-from uncertis.sensitivity import TornadoResult
-from uncertis.statistics import quantile, ranks
-
-from ._layout import halo
-from .accessibility import legible_colour
-from .theme import (
+from uncertis.core.validation import require_finite_real
+from uncertis.stats.descriptive import quantile, ranks
+from uncertis.stats.inference.smoothing.smoothing import loess
+from uncertis.uq.sensitivity import TornadoResult
+from uncertis.visualization._layout import halo
+from uncertis.visualization.accessibility import legible_colour
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     PATH_WIDTH,
     active_palette,
@@ -520,8 +519,8 @@ def plot_tornado(
     and the bars say nothing about the response between their two ends.
 
     Args:
-        result: Result of :func:`~uncertis.sensitivity.tornado_analysis` or
-            :func:`~uncertis.sensitivity.tornado_function`.
+        result: Result of :func:`~uncertis.uq.sensitivity.tornado_analysis` or
+            :func:`~uncertis.uq.sensitivity.tornado_function`.
         top: Show only the ``top`` largest swings.
         output_name: Axis title (default: the QoI name, or ``"Output"``).
         unit: Optional unit of the output.

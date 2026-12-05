@@ -15,7 +15,7 @@ import math
 import random
 import unittest
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     BettingSequence,
     empirical_bernstein_bets,
     empirical_bernstein_confidence_sequence,

@@ -13,10 +13,9 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from uncertis.causal import BalanceTable, EValue
-
-from ._layout import halo
-from .theme import (
+from uncertis.stats.causal import BalanceTable, EValue
+from uncertis.visualization._layout import halo
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     BAND_ALPHA,
     active_palette,
@@ -29,7 +28,7 @@ from .theme import (
     themed,
     title_block,
 )
-from .uq import plot_method_comparison
+from uncertis.visualization.uq import plot_method_comparison
 
 
 @themed
@@ -261,7 +260,7 @@ def plot_e_value_contour(
     would move the interval to include one.
 
     Args:
-        evalue: Output of :func:`uncertis.causal.e_value`.
+        evalue: Output of :func:`uncertis.stats.causal.e_value`.
         limit_ratio: Optional confidence limit closest to one (risk ratio).
         ax: Optional axes.
 

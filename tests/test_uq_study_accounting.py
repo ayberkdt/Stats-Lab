@@ -18,12 +18,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.information import ksg_mutual_information
+from uncertis.core.random_streams import resolve_stream
 from uncertis.inverse import Experiment, NoiseModel
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.propagation import propagate
+from uncertis.stats.distributions import LogNormal, Normal
+from uncertis.stats.information import ksg_mutual_information
 from uncertis.uq import (
     EvaluationBudgetExceeded,
     QuantityOfInterest,
@@ -31,6 +29,8 @@ from uncertis.uq import (
     UQWorkflowRecord,
     WorkflowStep,
 )
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import propagate
 from uncertis.workflow import (
     EmpiricalMarginal,
     StageRecord,
@@ -355,7 +355,7 @@ class FormFlagTests(unittest.TestCase):
 
     def test_unconverged_form_warns_in_record_and_report(self) -> None:
         """A non-converged search is flagged instead of silently reported."""
-        from uncertis.reliability import form_hlrf
+        from uncertis.engineering.reliability import form_hlrf
 
         def stalled(*args, **kwargs):
             """Run FORM, then mark it as stopped by the iteration limit."""

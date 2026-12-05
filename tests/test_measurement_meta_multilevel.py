@@ -7,7 +7,7 @@ generalized least squares solution computed here by Gaussian elimination,
 central finite differences of that dense likelihood for the analytic scores,
 dense grids and random perturbations around the fitted maxima, the closed
 reduction to the two-level model of
-:mod:`uncertis.measurement.meta_heterogeneity`, the exact expectation of the
+:mod:`uncertis.measurement.comparison.meta_heterogeneity`, the exact expectation of the
 moment statistic by dense matrices, and seeded simulation judged by its Monte
 Carlo standard error.
 """
@@ -30,7 +30,7 @@ from uncertis.measurement import (
     three_level_log_likelihood,
     three_level_score,
 )
-from uncertis.measurement.meta_multilevel import _moment_system
+from uncertis.measurement.comparison.meta_multilevel import _moment_system
 
 LOG2PI = math.log(2.0 * math.pi)
 

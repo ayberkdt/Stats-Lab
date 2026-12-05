@@ -23,10 +23,10 @@ its cost rate are derived here and checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_cure_checked` (layer 5)**, standard library
-   only, that imports `measurement.oot_covariates_modes`,
-   `measurement.oot_interval_brownian` and
-   `measurement.oot_noisy_replacement` without changing them:
+1. **A new module `measurement.traceability.oot_cure_checked` (layer 5)**, standard library
+   only, that imports `measurement.traceability.oot_covariates_modes`,
+   `measurement.traceability.oot_interval_brownian` and
+   `measurement.traceability.oot_noisy_replacement` without changing them:
    - `CovariatePath`, `covariate_path_hazard`,
      `tv_cure_weibull_loglikelihood`, `tv_cure_weibull_scores`,
      `fit_tv_cure_weibull`, `TimeVaryingCureFit`: the Weibull model with

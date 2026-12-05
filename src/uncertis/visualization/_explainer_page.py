@@ -28,10 +28,9 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from uncertis.foundations.messages import format_number
-
-from .accessibility import legible_colour
-from .theme import BAND_ALPHA, GRAPHITE, PORCELAIN, ChartPalette
+from uncertis.core.messages import format_number
+from uncertis.visualization.accessibility import legible_colour
+from uncertis.visualization.theme import BAND_ALPHA, GRAPHITE, PORCELAIN, ChartPalette
 
 Update = dict[str, dict[str, Any]]
 

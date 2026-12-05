@@ -1,9 +1,9 @@
-"""Tests for uncertis.surrogates.gp_bayes (Bayesian GP emulator extensions).
+"""Tests for uncertis.uq.surrogates.gp_bayes (Bayesian GP emulator extensions).
 
 Oracles: the existing exact-gradient marginal likelihood of
-``uncertis.surrogates.gaussian_process``, dense ``uncertis.linalg`` solves, the
-univariate Student-t density, the analytic Ishigami indices, and scalar root
-finding for the Laplace mode. Stochastic tests use fixed seeds.
+``uncertis.uq.surrogates.gaussian_process``, dense ``uncertis.numerics.linalg`` solves,
+the univariate Student-t density, the analytic Ishigami indices, and scalar root finding
+for the Laplace mode. Stochastic tests use fixed seeds.
 """
 
 from __future__ import annotations
@@ -12,16 +12,16 @@ import math
 import os
 import unittest
 
-from uncertis.distributions import ChiSquare, FisherF
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.linalg import solve_spd
-from uncertis.modeling.benchmarks import ishigami
-from uncertis.surrogates import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.numerics.linalg import solve_spd
+from uncertis.stats.distributions import ChiSquare, FisherF
+from uncertis.uq.modeling.benchmarks import ishigami
+from uncertis.uq.surrogates import (
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
     kernel_value,
 )
-from uncertis.surrogates.gp_bayes import (
+from uncertis.uq.surrogates.gp_bayes import (
     GPHyperPrior,
     _cholesky,
     _LogPosterior,

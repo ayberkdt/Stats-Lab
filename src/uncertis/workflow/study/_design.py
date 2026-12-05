@@ -10,17 +10,16 @@ from __future__ import annotations
 from collections.abc import Sequence
 from types import MappingProxyType
 
-from uncertis.design import (
+from uncertis.inverse import Experiment, NoiseModel
+from uncertis.measurement.design import (
     BayesianDesignProblem,
     Condition,
     expected_information_gain,
     greedy_design,
 )
-from uncertis.inverse import Experiment, NoiseModel
-
-from ._base import _stage, _StudyBase
-from ._context import _format_condition
-from ._records import DesignRecommendation
+from uncertis.workflow.study._base import _stage, _StudyBase
+from uncertis.workflow.study._context import _format_condition
+from uncertis.workflow.study._records import DesignRecommendation
 
 
 class _DesignStages(_StudyBase):

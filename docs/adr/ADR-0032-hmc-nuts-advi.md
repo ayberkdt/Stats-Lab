@@ -16,10 +16,10 @@ keep reusing the existing `MCMCResult` diagnostics.
 
 ## Decision
 
-1. New modules `uncertis.inference.hamiltonian` and
-   `uncertis.inference.variational` (layer 2). They depend only on
-   `foundations`, `linalg`, `optimization.central_gradient`, and
-   `inference.mcmc`, so the layer graph is unchanged.
+1. New modules `uncertis.stats.inference.mcmc.hamiltonian` and
+   `uncertis.stats.inference.approximate.gaussian_vi` (layer 2). They depend only on
+   `core`, `numerics.linalg`, `numerics.optimize.central_gradient`, and
+   `stats.inference.mcmc.core`, so the layer graph is unchanged.
 2. **Results reuse `MCMCResult`.** `HamiltonianResult` wraps an `MCMCResult`
    (`.mcmc`) plus one `HamiltonianChainStatistics` per chain. Those records
    hold the step size, `M^-1`, divergent iteration indices, acceptance

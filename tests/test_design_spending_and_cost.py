@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     PlanningAssumption,
     PlanningResult,
     alpha_spending_boundaries,
@@ -40,8 +40,8 @@ from uncertis.design import (
     simulate_variance_component_power,
     variance_component_power,
 )
-from uncertis.distributions import FisherF
-from uncertis.inference import t_test_power
+from uncertis.stats.distributions import FisherF
+from uncertis.stats.inference import t_test_power
 
 N01 = NormalDist()
 LOOKS = [0.2, 0.4, 0.6, 0.8, 1.0]

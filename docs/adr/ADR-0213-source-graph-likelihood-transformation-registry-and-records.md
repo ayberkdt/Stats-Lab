@@ -16,20 +16,20 @@ and a verified, hashed record of a source graph.
 ## Decision
 
 1. **Three modules in `uq` (layer 2)**, standard library only, so that
-   `inverse`, `design`, `measurement` and `workflow` can import them without
+   `inverse`, `measurement.design`, `measurement` and `workflow` can import them without
    breaking the layer map of `tests/test_architecture.py`:
-   - `uq.source_likelihood.SourceLikelihood`: `y ~ N(m(theta), Sigma)` with
+   - `uq.sources.likelihood.SourceLikelihood`: `y ~ N(m(theta), Sigma)` with
      `Sigma = A Sigma_s A^T` of the graph, log-likelihood, gradient
      `J^T Sigma^-1 r`, information `J^T Sigma^-1 J`, and an optional square
      change of variables of the data with its `ln |det dT/dy|`
      [EQ-MEAS-SRC-012]. A singular covariance and a non-normal source are
      refused.
-   - `uq.transformation_registry`: `Transformation`, `TransformationRegistry`
+   - `uq.sources.transformations`: `Transformation`, `TransformationRegistry`
      and `default_transformations` (identity, log, exp, sqrt, reciprocal,
      logit, decibel power, polar to Cartesian), each with its Jacobian;
      duplicate and unknown identifiers are refused and a version is never
      replaced [EQ-MEAS-SRC-013].
-   - `uq.source_records.SourceGraphRecord`: canonical JSON, one SHA-256
+   - `uq.sources.records.SourceGraphRecord`: canonical JSON, one SHA-256
      digest per node and one for the graph, digests verified on reading
      [EQ-MEAS-SRC-014].
 2. **Derived here.** The Gaussian formulas follow from [EQ-MEAS-SRC-001] and

@@ -82,10 +82,10 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from uncertis.foundations import RandomStream
-from uncertis.inference import fit_linear_model
-from uncertis.inference.survival import kaplan_meier, log_rank_test, survival_data
-from uncertis.timeseries import (
+from uncertis.core import RandomStream
+from uncertis.stats.inference import fit_linear_model
+from uncertis.stats.inference.survival import kaplan_meier, log_rank_test, survival_data
+from uncertis.stats.timeseries import (
     acf,
     fit_arima,
     forecast_arima,

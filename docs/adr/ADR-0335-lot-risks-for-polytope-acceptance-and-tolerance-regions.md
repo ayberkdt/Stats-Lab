@@ -5,10 +5,10 @@
 
 ## Context
 
-`risk.conformity_lot` gives the consumer's and producer's risks of a lot of
+`engineering.risk.lot.correlated` gives the consumer's and producer's risks of a lot of
 items whose tolerance and acceptance regions are boxes, and
-`risk.conformity_ellipsoid_lot` those of a lot of items with ellipsoidal
-regions. `risk.conformity_polyhedron` gives the probability that a normal
+`engineering.risk.regions.ellipsoid_lot` those of a lot of items with ellipsoidal
+regions. `engineering.risk.regions.polyhedron` gives the probability that a normal
 vector lies in a polyhedron `{x : A x <= c}` in any number of components, with
 the standard error of a shifted lattice, and the specific and global risks of
 one item with a polyhedral tolerance and acceptance region
@@ -17,7 +17,7 @@ covered: `conformity_lot` declines every region that is not a box and
 `conformity_ellipsoid_lot` every region that is not an ellipsoid.
 
 No source was read for this change. The single-item probabilities are those
-already in `risk.conformity_polyhedron` and are called unchanged. The products
+already in `engineering.risk.regions.polyhedron` and are called unchanged. The products
 over independent items, the propagation of the lattice errors and the test for
 a region with an empty interior are derived here; the linear
 program of the interior test is derived here and its simplex solver (with
@@ -25,9 +25,9 @@ Bland's rule) is classical and was not read.
 
 ## Decision
 
-1. **New module `risk.conformity_polytope_lot` (layer 6)**, standard library
+1. **New module `engineering.risk.regions.polytope_lot` (layer 6)**, standard library
    only, reusing `polyhedron_global_risks` and `Polyhedron`; it changes no
-   existing module. Public names, exported from `uncertis.risk`:
+   existing module. Public names, exported from `uncertis.engineering.risk`:
    `PolytopeLotItem` (a group of `count` identical items with tolerance and
    acceptance polytopes, prior mean, process covariance and reading error
    covariance, the components of an item possibly correlated),
@@ -85,7 +85,7 @@ Bland's rule) is classical and was not read.
    small that its scaled offset overflows is refused with `ValueError`.
    Non-convex regions are not provided.
 5. **No guard band.** A common scale of the acceptance polytopes that meets a
-   target lot risk is not offered here; `risk.conformity_polyhedron_guard`
+   target lot risk is not offered here; `engineering.risk.regions.polyhedron_guard`
    gives the guard band of one item.
 
 ## Consequences

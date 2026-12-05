@@ -11,7 +11,7 @@ append-only hash-chained record, refusal of out-of-order stages, and JSON and
 Markdown outputs (ADR-0161 amendment). Laboratories 2 to 5 (thermal model
 correlation, IMU and attitude, structural vibration, remote sensing) exist as
 standalone example scripts and as the analytic baselines of
-`measurement.laboratories`; none of them could be run as a recorded
+`measurement.data.laboratories`; none of them could be run as a recorded
 workflow, resumed, or compared by a fingerprint.
 
 ## Decision
@@ -51,7 +51,7 @@ workflow, resumed, or compared by a fingerprint.
 ## Consequences
 
 - The workflow wraps the library kernels of the laboratories
-  (`measurement.laboratories` and `numerics.integrate_fixed_step`). The
+  (`measurement.data.laboratories` and `numerics.integrate_fixed_step`). The
   replicated simulations, fits and figures of the example scripts
   (`examples/thermal_correlation_measurement_lab.py`,
   `examples/imu_attitude_measurement_lab.py`,

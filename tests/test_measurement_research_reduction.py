@@ -23,7 +23,9 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.inverse.filtering.particle import effective_sample_size
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     control_variate_normal_mean,
     exact_design_information_gain,
@@ -34,8 +36,6 @@ from uncertis.design import (
     randomized_qmc_normal_mean,
     reduction_error_study,
 )
-from uncertis.filtering.particle import effective_sample_size
-from uncertis.foundations.random_streams import RandomStream
 
 
 class Checks(unittest.TestCase):

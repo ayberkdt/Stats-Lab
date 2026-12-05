@@ -6,8 +6,7 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import Normal
 from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
@@ -17,7 +16,8 @@ from uncertis.uq import (
     grid_convergence_index,
     verify_solution,
 )
-from uncertis.validation import ValidationExperiment
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.validation import ValidationExperiment
 from uncertis.workflow import UQStudy
 
 #: Fine-to-coarse QoI values ``phi(h) = 2 + 0.03 h^2 + 0.004 h^3`` on

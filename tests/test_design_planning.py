@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     anova_power,
     design_effect,
     effective_sample_size,

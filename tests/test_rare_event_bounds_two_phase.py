@@ -21,8 +21,8 @@ import unittest
 from decimal import Decimal, getcontext
 from fractions import Fraction
 
-from uncertis.inference import clopper_pearson_bound, clopper_pearson_interval
-from uncertis.monte_carlo import (
+from uncertis.stats.inference import clopper_pearson_bound, clopper_pearson_interval
+from uncertis.uq.monte_carlo import (
     DefensiveMixture,
     TwoPhaseImportanceResult,
     check_selection_support,

@@ -20,12 +20,12 @@ They must also keep the closed failure convention `g <= 0`.
    standard-normal space through `model.inputs.from_standard_normal`, and it
    charges every call to the model's own evaluation counter.
 2. FORM uses HL-RF in `u`, with the iHL-RF merit-function Armijo search on by
-   default. Gradients are central differences from `uncertis.optimization`
+   default. Gradients are central differences from `uncertis.numerics.optimize`
    unless an analytic gradient is supplied. Reaching the iteration limit
    returns `converged=False` and is never reported as success. A vanishing
    gradient raises an error.
 3. SORM rotates a finite-difference Hessian so that the last axis is `alpha`
-   and diagonalizes the tangent block with `linalg.symmetric_eigen`. It
+   and diagonalizes the tangent block with `numerics.linalg.symmetric_eigen`. It
    reports both the Breitung and the Hohenbichler-Rackwitz corrections. It
    refuses `beta <= 0`, any curvature with `1 + beta kappa <= 0` (or
    `1 + psi kappa <= 0`), and FORM results that did not converge.
@@ -45,9 +45,9 @@ They must also keep the closed failure convention `g <= 0`.
    found by the sphere fixed-point iteration, and one design parameter found
    by Brent's method on `beta(theta)`. General RBDO with several constraints
    and several variables is out of scope.
-7. The new code lives in `reliability.model_based`, `reliability.simulation`,
-   and `reliability.systems`. The original vector-level API in
-   `reliability.analysis` is unchanged.
+7. The new code lives in `engineering.reliability.model_based`, `engineering.reliability.simulation`,
+   and `engineering.reliability.systems`. The original vector-level API in
+   `engineering.reliability.analysis` is unchanged.
 
 ## Consequences
 
@@ -74,4 +74,4 @@ Known limits:
   runtime dependencies, and computing the nodes is auditable through the
   existing Jacobi eigen-solver.
 - Re-implementing a Nataf transform inside reliability: it would duplicate the
-  joint law owned by `uncertis.modeling`.
+  joint law owned by `uncertis.uq.modeling`.

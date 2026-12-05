@@ -27,7 +27,7 @@ from typing import Any
 
 import test_campaign_manifest_ingest as campaign_tests
 
-from uncertis.foundations.evidence_records import canonical_json
+from uncertis.core.evidence_records import canonical_json
 from uncertis.measurement import (
     PARSER_CSV,
     PARSER_JSONL,

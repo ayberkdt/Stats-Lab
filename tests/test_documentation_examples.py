@@ -58,64 +58,70 @@ REPOSITORY_URL = re.compile(
 )
 DOCSTRING_SECTIONS = ("Main entry points:", "Assumptions:", "Common pitfalls:")
 
-# Package -> its foundation (or prerequisite) guide; the package docstring
-# names the same file on its ``Guide:`` line.
+# Package area -> its foundation (or prerequisite) guide; the area's package
+# docstring names the same file on its ``Guide:`` line.
 PACKAGE_GUIDES: dict[str, str] = {
-    "aerospace": "foundations/aerospace-propulsion-uq.md",
-    "causal": "foundations/causal-inference.md",
-    "conformal": "foundations/conformal-prediction.md",
-    "cost": "foundations/cost-analysis.md",
-    "data_assimilation": "foundations/filtering-and-data-assimilation.md",
-    "design": "foundations/experimental-design.md",
-    "distributions": "foundations/continuous-distribution-catalog.md",
-    "filtering": "foundations/filtering-and-data-assimilation.md",
-    "foundations": "foundations/probabilistic-modeling.md",
-    "generative": "foundations/generative-models.md",
-    "inference": "foundations/hypothesis-testing-and-bootstrap.md",
-    "information": "foundations/information-theory.md",
+    "core": "foundations/probabilistic-modeling.md",
+    "engineering.aerospace": "foundations/aerospace-propulsion-uq.md",
+    "engineering.cost": "foundations/cost-analysis.md",
+    "engineering.reliability": "foundations/advanced-reliability.md",
+    "engineering.risk": "foundations/risk-analysis.md",
+    "engineering.systems": "foundations/system-reliability.md",
     "inverse": "foundations/inverse-problems-and-calibration.md",
+    "inverse.assimilation": "foundations/filtering-and-data-assimilation.md",
+    "inverse.filtering": "foundations/filtering-and-data-assimilation.md",
     "measurement": "foundations/measurement-and-calibration.md",
-    "linalg": "prerequisites/linear-algebra.md",
+    "measurement.design": "foundations/experimental-design.md",
     "methodlab": "foundations/method-development.md",
-    "modeling": "foundations/probabilistic-modeling.md",
-    "monte_carlo": "foundations/advanced-monte-carlo.md",
-    "multivariate": "foundations/multivariate-laws.md",
     "numerics": "prerequisites/numerical-integration.md",
-    "optimization": "prerequisites/optimization.md",
-    "probability": "foundations/probability.md",
-    "processes": "foundations/stochastic-processes-and-random-fields.md",
-    "propagation": "foundations/uncertainty-propagation.md",
-    "reliability": "foundations/advanced-reliability.md",
-    "risk": "foundations/risk-analysis.md",
-    "sampling": "foundations/uncertainty-propagation.md",
-    "sensitivity": "foundations/sensitivity-analysis.md",
-    "statistics": "foundations/descriptive-statistics.md",
-    "surrogates": "foundations/surrogate-models.md",
-    "systems": "foundations/system-reliability.md",
-    "timeseries": "foundations/time-series.md",
+    "numerics.linalg": "prerequisites/linear-algebra.md",
+    "numerics.optimize": "prerequisites/optimization.md",
+    "stats.causal": "foundations/causal-inference.md",
+    "stats.conformal": "foundations/conformal-prediction.md",
+    "stats.descriptive": "foundations/descriptive-statistics.md",
+    "stats.distributions": "foundations/continuous-distribution-catalog.md",
+    "stats.generative": "foundations/generative-models.md",
+    "stats.inference": "foundations/hypothesis-testing-and-bootstrap.md",
+    "stats.information": "foundations/information-theory.md",
+    "stats.multivariate": "foundations/multivariate-laws.md",
+    "stats.probability": "foundations/probability.md",
+    "stats.processes": "foundations/stochastic-processes-and-random-fields.md",
+    "stats.timeseries": "foundations/time-series.md",
     "uq": "foundations/vv-uq-foundations.md",
-    "validation": "foundations/model-validation.md",
+    "uq.modeling": "foundations/probabilistic-modeling.md",
+    "uq.monte_carlo": "foundations/advanced-monte-carlo.md",
+    "uq.propagation": "foundations/uncertainty-propagation.md",
+    "uq.sampling": "foundations/uncertainty-propagation.md",
+    "uq.sensitivity": "foundations/sensitivity-analysis.md",
+    "uq.surrogates": "foundations/surrogate-models.md",
+    "uq.validation": "foundations/model-validation.md",
     "visualization": "foundations/visual-language.md",
     "workflow": "foundations/probabilistic-modeling.md",
 }
 
 
 def package_names() -> tuple[str, ...]:
-    """Return the top-level ``uncertis`` packages.
+    """Return the package areas of ``uncertis`` (ADR-0452).
 
     Returns:
-        Sorted names of the public subpackages.
+        Sorted dotted names such as ``core`` and ``stats.inference``: the keys
+        of ``uncertis.core.stability.PACKAGE_STABILITY``.
 
     References:
         [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
     """
-    return tuple(
-        sorted(
-            info.name
-            for info in pkgutil.iter_modules(uncertis.__path__)
-            if info.ispkg and not info.name.startswith("_")
-        )
+    from uncertis.core.stability import PACKAGE_STABILITY
+
+    return tuple(sorted(PACKAGE_STABILITY))
+
+
+def _domains() -> frozenset[str]:
+    """Return the top-level packages, namespaces included."""
+    return frozenset(
+        info.name
+        for info in pkgutil.iter_modules(uncertis.__path__)
+        if info.ispkg and not info.name.startswith("_")
     )
 
 
@@ -163,7 +169,7 @@ def resolve(dotted: str, exported: dict[str, object]) -> bool | None:
     """Resolve a dotted name written in a guide.
 
     Args:
-        dotted: Name such as ``uncertis.reliability.form_hlrf``,
+        dotted: Name such as ``uncertis.engineering.reliability.form_hlrf``,
             ``reliability.form_hlrf``, or ``UQStudy.reliability``.
         exported: Public names of every package.
 
@@ -181,12 +187,20 @@ def resolve(dotted: str, exported: dict[str, object]) -> bool | None:
         parts = parts[1:]
         if not parts:
             return True
-    packages = set(package_names())
+    packages = set(package_names()) | _domains()
     target: object
-    if parts[0] in packages:
-        module_path = f"uncertis.{parts[0]}"
+    prefix = next(
+        (
+            k
+            for k in range(len(parts), 0, -1)
+            if ".".join(parts[:k]) in packages
+        ),
+        0,
+    )
+    if prefix:
+        module_path = "uncertis." + ".".join(parts[:prefix])
         target = importlib.import_module(module_path)
-        for part in parts[1:]:
+        for part in parts[prefix:]:
             if hasattr(target, part):
                 target = getattr(target, part)
                 continue
@@ -213,7 +227,7 @@ def _standard_library_name(parts: list[str]) -> bool:
     """Return whether a dotted name exists in the standard library instead.
 
     ``statistics.NormalDist`` names the standard-library module that shares
-    its name with ``uncertis.statistics``.
+    its name with ``uncertis.stats.descriptive``.
 
     Args:
         parts: Segments of the dotted name.
@@ -350,7 +364,7 @@ class DocumentationContractTests(unittest.TestCase):
         """Dotted library names in prose and imports in code resolve.
 
         Inline code such as ``reliability.form_hlrf``,
-        ``uncertis.modeling.JointInput``, or ``UQStudy.reliability`` must
+        ``uncertis.uq.modeling.JointInput``, or ``UQStudy.reliability`` must
         name an existing module, function, class, or attribute; every
         ``from uncertis... import`` in any fenced block must import.
 
@@ -413,7 +427,8 @@ class DocumentationContractTests(unittest.TestCase):
         """
         self.assertEqual(sorted(PACKAGE_GUIDES), list(package_names()))
         for name, guide in PACKAGE_GUIDES.items():
-            source = (SOURCE / name / "__init__.py").read_text(encoding="utf-8")
+            init = SOURCE.joinpath(*name.split("."), "__init__.py")
+            source = init.read_text(encoding="utf-8")
             docstring = ast.get_docstring(ast.parse(source)) or ""
             with self.subTest(package=name):
                 for section in DOCSTRING_SECTIONS:
@@ -498,10 +513,10 @@ class ReadmeTests(unittest.TestCase):
 
         """
         header = (DOCS / "api-reference.md").read_text(encoding="utf-8")
-        match = re.search(r"(\d+) public names in (\d+) packages", header)
+        match = re.search(r"(\d+) public names in (\d+) package areas", header)
         assert match is not None
-        self.assertEqual(self.number_before("packages and"), len(package_names()))
-        self.assertEqual(self.number_before("packages and"), int(match.group(2)))
+        self.assertEqual(self.number_before("package areas and"), len(package_names()))
+        self.assertEqual(self.number_before("package areas and"), int(match.group(2)))
         self.assertEqual(self.number_before("public names"), int(match.group(1)))
         registry = (DOCS / "equation-registry.md").read_text(encoding="utf-8")
         self.assertEqual(
@@ -528,10 +543,16 @@ class ReadmeTests(unittest.TestCase):
             "empirical",
             "maximum_entropy",
         }
+        # Families are grouped in subpackages by support (ADR-0452).
         families = [
-            info.name
-            for info in pkgutil.iter_modules([str(SOURCE / "distributions")])
-            if not info.name.startswith("_") and info.name not in not_families
+            info.name.rsplit(".", 1)[-1]
+            for info in pkgutil.walk_packages(
+                [str(SOURCE / "stats" / "distributions")],
+                prefix="uncertis.stats.distributions.",
+            )
+            if not info.ispkg
+            and not info.name.rsplit(".", 1)[-1].startswith("_")
+            and info.name.rsplit(".", 1)[-1] not in not_families
         ]
         self.assertEqual(self.number_before("distribution families"), len(families))
 
@@ -571,7 +592,7 @@ class ReadmeTests(unittest.TestCase):
         from uncertis.workflow import UQStudy
 
         section = self.text.split("## One study, every question", 1)[1]
-        rows = section.split("\n## ", 1)[0].splitlines()
+        rows = re.split(r"\n#{2,3} ", section, maxsplit=1)[0].splitlines()
         table = "\n".join(row for row in rows if row.startswith("|"))
         stages = re.findall(r"`(\w+)`", table)
         self.assertGreaterEqual(len(stages), 15)
@@ -591,7 +612,7 @@ class ReadmeTests(unittest.TestCase):
         for row in section.splitlines():
             cells = row.split("|")
             if len(cells) > 3 and cells[2].strip().startswith("`"):
-                listed.update(re.findall(r"`(\w+)`", cells[2]))
+                listed.update(re.findall(r"`([\w.]+)`", cells[2]))
         self.assertEqual(listed, set(package_names()))
 
     def test_verification_floors_match_the_repository(self) -> None:

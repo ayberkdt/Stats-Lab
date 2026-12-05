@@ -21,7 +21,6 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.design import MeasurementAwareDesignProblem
 from uncertis.measurement import (
     AffineResponse,
     ClipStage,
@@ -35,6 +34,7 @@ from uncertis.measurement import (
     WhiteNoise,
     as_extended,
 )
+from uncertis.measurement.design import MeasurementAwareDesignProblem
 from uncertis.workflow import (
     CoverageStudy,
     LikelihoodAdapter,

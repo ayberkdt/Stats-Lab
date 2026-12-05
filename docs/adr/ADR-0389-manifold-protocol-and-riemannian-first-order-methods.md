@@ -8,14 +8,14 @@
 Orthogonality, unit norm and rotation constraints are geometry, not box or
 penalty constraints. A search of `src/` and `tests/` for `manifold`,
 `retraction`, `riemann`, `stiefel` and `grassmann` found no optimizer on a
-manifold; the optimizers of `uncertis.optimization` are Euclidean
+manifold; the optimizers of `uncertis.numerics.optimize` are Euclidean
 (`minimize_bfgs`, `trust_region_newton_cg`, `adam_minimize`). `measurement/
 rotations.py` has `Quaternion`, `skew` and `rotation_to_quaternion` for
 rotations as measurement quantities, but `measurement` is layer 5 and
-`optimization` layer 1 in `tests/test_architecture.py`, so the optimizer cannot
+`numerics.optimize` layer 1 in `tests/test_architecture.py`, so the optimizer cannot
 import it; the Rodrigues formula is therefore written again in
 `manifolds.py` and tested against an independent series. The
-QR factorization is the existing `linalg.householder_qr`.
+QR factorization is the existing `numerics.linalg.householder_qr`.
 
 Boumal's monograph on optimization on smooth manifolds is the reference named
 for the exact geometry; it was not read here and no bibliography key is added.
@@ -24,7 +24,7 @@ records.
 
 ## Decision
 
-`uncertis.optimization.manifolds` and `uncertis.optimization.riemannian`
+`uncertis.numerics.optimize.manifold.embedded` and `uncertis.numerics.optimize.manifold.first_order`
 (both registered as experimental in `MODULE_STABILITY`, exported from the
 package `__init__`).
 
@@ -33,7 +33,7 @@ package `__init__`).
    manifold is a concatenation of blocks. All manifolds here are embedded with
    the metric inherited from the ambient Euclidean space.
 2. **Protocols** (`typing.Protocol`, runtime checkable like those of
-   `foundations.observation_protocols`): `Manifold` (`name`, `ambient_size`,
+   `core.observation_protocols`): `Manifold` (`name`, `ambient_size`,
    `dimension`, `check_point`, `check_tangent`, `inner`, `norm`,
    `project_tangent`, `retract`), `TransportManifold` (adds `transport`),
    `HessianManifold` (adds `riemannian_hvp`). `check_point` and `check_tangent`

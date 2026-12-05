@@ -23,8 +23,6 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from uncertis.distributions import ChiSquare, StudentT
-from uncertis.linalg import inverse_spd
 from uncertis.measurement import (
     c4_constant,
     chart_constants,
@@ -44,6 +42,8 @@ from uncertis.measurement import (
     xbar_r_chart,
     xbar_s_chart,
 )
+from uncertis.numerics.linalg import inverse_spd
+from uncertis.stats.distributions import ChiSquare, StudentT
 
 SQRT_PI = math.sqrt(math.pi)
 

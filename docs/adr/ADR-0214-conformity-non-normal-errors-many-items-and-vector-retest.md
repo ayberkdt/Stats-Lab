@@ -5,7 +5,7 @@
 
 ## Context
 
-`risk.conformity` and `risk.conformity_two_sided` give specific and global
+`engineering.risk.conformity.scalar` and `engineering.risk.conformity.two_sided` give specific and global
 risks for a normal measurement error, an optional retest of a scalar
 two-sided specification and the joint conformance of two items with
 correlated errors. Work package 14 of the measurement roadmap still lacked
@@ -15,10 +15,10 @@ retest value for a vector specification, and a sequential stopping rule.
 
 ## Decision
 
-1. **New module `risk.conformity_nonnormal` (layer 6)**, standard library
-   only, built on `risk.conformity_two_sided`, `distributions.StudentT`,
-   `numerics.integrate`, `optimization.brent_root` and
-   `reliability.bivariate_normal_cdf`; `risk.conformity_two_sided` is not
+1. **New module `engineering.risk.conformity.nonnormal` (layer 6)**, standard library
+   only, built on `engineering.risk.conformity.two_sided`, `stats.distributions.StudentT`,
+   `numerics.integrate`, `numerics.optimize.brent_root` and
+   `engineering.reliability.bivariate_normal_cdf`; `engineering.risk.conformity.two_sided` is not
    edited:
    - `MeasurementErrorLaw` with `normal_error`, `student_t_error`,
      `uniform_error` and `scale_mixture_error`; every law is fixed by its

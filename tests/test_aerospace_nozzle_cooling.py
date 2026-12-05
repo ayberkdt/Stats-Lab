@@ -13,8 +13,8 @@ import statistics
 import unittest
 import warnings
 
-from uncertis.aerospace.liquid_engine import area_ratio_from_mach
-from uncertis.aerospace.nozzle_cooling import (
+from uncertis.engineering.aerospace.liquid_engine import area_ratio_from_mach
+from uncertis.engineering.aerospace.nozzle_cooling import (
     ChannelGeometry,
     CoolantProperties,
     GasProperties,
@@ -32,16 +32,16 @@ from uncertis.aerospace.nozzle_cooling import (
     solve_wall_network,
     station_profile,
 )
-from uncertis.distributions import LogNormal, Normal, TruncatedNormal
-from uncertis.propagation import make_design
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from uncertis.sensitivity import sobol_analysis
-from uncertis.surrogates import fit_gaussian_process_to_model, validate_gp_emulator
+from uncertis.stats.distributions import LogNormal, Normal, TruncatedNormal
+from uncertis.uq.propagation import make_design
+from uncertis.uq.sensitivity import sobol_analysis
+from uncertis.uq.surrogates import fit_gaussian_process_to_model, validate_gp_emulator
 
 GAMMA = 1.2
 RT = 0.05

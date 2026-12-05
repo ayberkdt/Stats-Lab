@@ -1,6 +1,6 @@
 """Bit-for-bit equivalence of the optimized numerical kernels with the originals.
 
-The linear-algebra kernels (``uncertis.linalg``) and the Gaussian-process
+The linear-algebra kernels (``uncertis.numerics.linalg``) and the Gaussian-process
 likelihood were rewritten for speed with the promise that no result changes:
 ``math.fsum`` is exactly rounded, so ``fsum(map(mul, a, b))`` equals the former
 ``fsum(x * y for ...)`` whatever the order, and every other rewrite keeps the
@@ -33,8 +33,8 @@ import unittest
 from collections.abc import Callable
 from typing import Any
 
-from uncertis.foundations.validation import require_finite_real
-from uncertis.linalg import (
+from uncertis.core.validation import require_finite_real
+from uncertis.numerics.linalg import (
     cholesky,
     cholesky_semidefinite,
     cholesky_solve,
@@ -52,14 +52,14 @@ from uncertis.linalg import (
     solve_spd,
     solve_upper,
 )
-from uncertis.linalg import dense as dense_module
-from uncertis.linalg.covariance_operators import (
+from uncertis.numerics.linalg import dense as dense_module
+from uncertis.numerics.linalg.covariance_operators import (
     DenseCovariance,
     DiagonalCovariance,
     _CovarianceBase,
 )
-from uncertis.linalg.dense import as_matrix, as_vector
-from uncertis.linalg.krylov import (
+from uncertis.numerics.linalg.dense import as_matrix, as_vector
+from uncertis.numerics.linalg.krylov import (
     _axpy,
     _finish,
     _norm,
@@ -69,8 +69,8 @@ from uncertis.linalg.krylov import (
     _setup,
     _sym_ortho,
 )
-from uncertis.linalg.krylov import lsqr as new_lsqr
-from uncertis.linalg.operators import (
+from uncertis.numerics.linalg.krylov import lsqr as new_lsqr
+from uncertis.numerics.linalg.operators import (
     _CONVOLUTION_BOUNDARIES,
     AdjointTestResult,
     Convolution1DOperator,
@@ -84,14 +84,17 @@ from uncertis.linalg.operators import (
     adjoint_test,
     require_operator,
 )
-from uncertis.linalg.qr import DEFAULT_RANK_TOLERANCE, HouseholderQR
-from uncertis.linalg.svd import DEFAULT_JACOBI_TOLERANCE, SingularValueDecomposition
-from uncertis.surrogates import (
+from uncertis.numerics.linalg.qr import DEFAULT_RANK_TOLERANCE, HouseholderQR
+from uncertis.numerics.linalg.svd import (
+    DEFAULT_JACOBI_TOLERANCE,
+    SingularValueDecomposition,
+)
+from uncertis.uq.surrogates import (
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
 )
-from uncertis.surrogates import gaussian_process as gp
-from uncertis.surrogates.gaussian_process import (
+from uncertis.uq.surrogates import gaussian_process as gp
+from uncertis.uq.surrogates.gaussian_process import (
     _LOG_TWO_PI,
     _SQRT3,
     _SQRT5,

@@ -22,7 +22,6 @@ import math
 import random
 import unittest
 
-from uncertis.inference import f_sf, student_t_quantile
 from uncertis.measurement import (
     ar_spectrum,
     harmonic_f_critical,
@@ -35,6 +34,7 @@ from uncertis.measurement import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
+from uncertis.stats.inference import f_sf, student_t_quantile
 
 N = 128
 BASIS = slepian_tapers(N, 4.0)

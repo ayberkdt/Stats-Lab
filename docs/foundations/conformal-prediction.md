@@ -1,6 +1,6 @@
 # Conformal Prediction Intervals
 
-`uncertis.conformal` turns any point predictor into prediction intervals with
+`uncertis.stats.conformal` turns any point predictor into prediction intervals with
 a finite-sample coverage guarantee. The predictor can be a callable, a fitted
 PCE or GP surrogate, or a refitting procedure. The guarantee assumes nothing
 about the model and needs only that the data are exchangeable. Every number
@@ -381,7 +381,7 @@ weaker frequency bound.
 
 ```python
 import math
-from uncertis.conformal import (
+from uncertis.stats.conformal import (
     conformal_outlier_detection, conformal_p_values, conformal_risk_control,
     mondrian_conformal_regression, nonexchangeable_conformal_quantile,
     online_quantile_intervals, weighted_conformal_quantile,
@@ -455,7 +455,7 @@ track.long_run_bound                     # 1.25, = (2 + 0.5)/(0.5 * 4)
 
 ```python
 import math
-from uncertis.conformal import (
+from uncertis.stats.conformal import (
     conformal_quantile, conformal_rank, split_conformal_regression,
 )
 

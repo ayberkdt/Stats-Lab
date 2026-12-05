@@ -5,8 +5,8 @@
 
 ## Context
 
-`design.split_plot_optimal` searches D-optimal split-plot designs and
-`design.split_plot_criteria` adds the A and I criteria and, for three error
+`measurement.design.split_plot.d_optimal` searches D-optimal split-plot designs and
+`measurement.design.split_plot.ai_criteria` adds the A and I criteria and, for three error
 strata, the information, the D criterion, the generalized-least-squares fit and
 the expected mean squares of a given layout. Three other criteria of the
 covariance of the fixed effects, the E criterion (the smallest eigenvalue of the
@@ -21,10 +21,10 @@ checked by independent routes in the tests.
 
 ## Decision
 
-1. **New module `design.split_plot_further_criteria`**, standard library only,
-   built on the information of `design.split_plot_optimal` and the three-stratum
-   criterion of `design.split_plot_criteria`, which it does not change. The
-   public names are exported from `uncertis.design`:
+1. **New module `measurement.design.split_plot.egc_criteria`**, standard library only,
+   built on the information of `measurement.design.split_plot.d_optimal` and the three-stratum
+   criterion of `measurement.design.split_plot.ai_criteria`, which it does not change. The
+   public names are exported from `uncertis.measurement.design`:
    - `split_plot_e_criterion`: `lambda_min(M)` of the information at a known
      variance ratio [EQ-MEAS-DOE-110];
    - `split_plot_c_criterion`: `c' M^-1 c` for a stated vector `c` over the

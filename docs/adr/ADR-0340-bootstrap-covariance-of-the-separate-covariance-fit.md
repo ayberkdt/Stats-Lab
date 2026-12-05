@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.calibration_separate_covariance.separate_covariance_fit` weights
+`measurement.calibration.calibration_separate_covariance.separate_covariance_fit` weights
 each standard by `r_j S_j^-1` with `S_j` estimated from its own replicates. The
 covariance it returns treats the weights as known and understates the variance
 of the estimate when the `r_j` are small (ADR-0337, [EQ-MEAS-CAL-114]). The
@@ -20,7 +20,7 @@ read.
 
 ## Decision
 
-1. **A new module `measurement.calibration_separate_bootstrap` (layer 5)**,
+1. **A new module `measurement.calibration.calibration_separate_bootstrap` (layer 5)**,
    standard library only, that calls `separate_covariance_fit` without
    changing it:
    - `separate_covariance_bootstrap` and `SeparateCovarianceBootstrap`: fit

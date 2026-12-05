@@ -1,9 +1,11 @@
-"""Tests for ``uncertis.aerospace.reentry_casualty``: demise, casualty area, risk.
+"""Tests for ``uncertis.engineering.aerospace.reentry_casualty``.
+
+Demise, casualty area, risk.
 
 Verification order: closed forms first (geometry, the casualty-area hand case,
 the temperature-energy map, a constant-density vertical fall against its
 analytic impact speed, the heat-load identity against
-:func:`uncertis.aerospace.entry.simulate_entry`), then an independent
+:func:`uncertis.engineering.aerospace.entry.simulate_entry`), then an independent
 quadrature of the energy balance, then physical monotonicity and the demise of
 a thin plate against the survival of a heavy sphere, then the probabilistic
 model (Sobol ranking, Monte Carlo, subset simulation and FORM, including the
@@ -23,15 +25,15 @@ import statistics
 import unittest
 from dataclasses import replace
 
-from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS
-from uncertis.aerospace.entry import (
+from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
+from uncertis.engineering.aerospace.entry import (
     SUTTON_GRAVES_EARTH_K,
     EntryVehicle,
     ExponentialAtmosphere,
     simulate_entry,
     sutton_graves_heat_flux,
 )
-from uncertis.aerospace.reentry_casualty import (
+from uncertis.engineering.aerospace.reentry_casualty import (
     STEFAN_BOLTZMANN,
     CasualtyAssessment,
     Fragment,
@@ -48,14 +50,14 @@ from uncertis.aerospace.reentry_casualty import (
     simulate_fragment,
     sphere_fragment,
 )
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from uncertis.sensitivity import sobol_analysis
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq.sensitivity import sobol_analysis
 
 _MATS = demonstration_materials()
 _PERSON = 0.36  # m^2, synthetic person area

@@ -9,8 +9,8 @@
 Spacecraft system budgets (a link budget in dB, a pointing budget, a
 perturbation budget, a mass budget) were combined by hand. The library had
 `uq.NumericalErrorBudget`, additive absolute bounds with no sensitivity
-coefficients; `validation.budget_standard_uncertainty`, one rectangular
-conversion; and `multivariate.delta_method`, propagation of a mean and a full
+coefficients; `uq.validation.budget_standard_uncertainty`, one rectangular
+conversion; and `stats.multivariate.delta_method`, propagation of a mean and a full
 covariance through a vector map. None holds a table of contributions with
 evaluation types, degrees of freedom and worst-case half-widths, and none
 names the rule by which lines are added. The failure the design has to
@@ -38,7 +38,7 @@ Welch-Satterthwaite factor applied to correlated inputs.
    inputs. With a correlation matrix the default evaluates it with the
    correlated `u_c` in the numerator, a heuristic with no derivation, and the
    result carries a warning; `correlated="error"` refuses ([EQ-UQ-BUDGET-002]).
-   The Student-t factor comes from `distributions.StudentT` (the normal
+   The Student-t factor comes from `stats.distributions.StudentT` (the normal
    quantile for infinite degrees of freedom); non-integer degrees of freedom
    are used as they are unless `truncate_dof=True` (GUM G.4.1 Note 1).
 4. **Variance share under correlation.** `share_i = c_i u_i (sum_j r_ij c_j
@@ -49,7 +49,7 @@ Welch-Satterthwaite factor applied to correlated inputs.
 5. **Subsets.** `select` and `group_by` restrict the correlation matrix to the
    chosen entries; correlation with entries left out is dropped, so a
    sub-budget is the uncertainty of that subset alone.
-6. **`budget_from_model`.** Coefficients by `optimization.central_gradient`
+6. **`budget_from_model`.** Coefficients by `numerics.optimize.central_gradient`
    (its default step rule), with `central_hessian` for an optional check:
    for Gaussian inputs the mean shift `tr(H S)/2` and extra variance
    `tr(H S H S)/2` relative to `u_c` flag a poor linearisation. The
@@ -63,7 +63,7 @@ Welch-Satterthwaite factor applied to correlated inputs.
    ([EQ-UQ-BUDGET-007]). `compare_with_law_of_propagation` implements Section
    8.1.3 (endpoint differences against the tolerance of Section 7.9.2) and
    reports a proxy for the accuracy requirement of Section 8.2
-   ([EQ-UQ-BUDGET-009]). Seeds go through `foundations.random_streams`: each
+   ([EQ-UQ-BUDGET-009]). Seeds go through `core.random_streams`: each
    input draws from a child stream. (The proxy applies to a result of fixed
    size; see item 12 for an adaptive result.)
 8. **`correlation` means two things, stated each time.** In a budget it is the
@@ -71,8 +71,8 @@ Welch-Satterthwaite factor applied to correlated inputs.
    it is the correlation of a Gaussian copula on normal scores
    ([EQ-UQ-BUDGET-008]); it equals the Pearson correlation only for normal
    marginals.
-9. **Placement.** `uncertis.uq`, layer 2, importing only `distributions`,
-   `optimization`, `linalg` and `foundations`.
+9. **Placement.** `uncertis.uq`, layer 2, importing only `stats.distributions`,
+   `numerics.optimize`, `numerics.linalg` and `core`.
 10. **Adaptive Monte Carlo (JCGM 101, 7.9.4).**
     `adaptive_monte_carlo_budget` runs batches of `M = max(J, 10^4)` trials,
     `J = ceil(100/(1 - p))` (step b; `batch_size=None` means this, an explicit
@@ -149,13 +149,13 @@ mission-standard table of budget terms.
 ## Verification
 
 `tests/test_uncertainty_budget.py`: closed forms for linear models and for the
-two-term correlation formula; `multivariate.delta_method` as an independent
+two-term correlation formula; `stats.multivariate.delta_method` as an independent
 oracle; a hand-computed Welch-Satterthwaite example (`900/73`) with the t
 quantile pinned from R; the exact lognormal law of a product/quotient; the
 Irwin-Hall law of a sum of rectangles (also for the adaptive procedure,
 with the success fraction judged on the binomial scale); the stopping rule
 on hand-built sequences of batch statistics; a replay of the loop with
-`statistics`; scheduling independence of the batch contract; the shortest
+`stats.descriptive`; scheduling independence of the batch contract; the shortest
 interval equal to the
 symmetric one for a symmetric law and strictly shorter for an exponential
 law; copula marginals and variances; the decision rule of the validation.

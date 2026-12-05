@@ -1,4 +1,4 @@
-"""Tests for the generalized Pareto law and ``uncertis.risk.extremes``.
+"""Tests of the generalized Pareto law and of ``engineering.risk.hazard.extremes``.
 
 Closed forms are re-derived inside each test from the textbook formulas
 (Coles 2001, Hosking-Wallis 1987); stochastic checks use fixed seeds and
@@ -10,14 +10,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import (
-    Exponential,
-    GeneralizedExtremeValue,
-    GeneralizedPareto,
-)
-from uncertis.foundations import RandomStream
-from uncertis.modeling import standard_normal_quantile
-from uncertis.risk import (
+from uncertis.core import RandomStream
+from uncertis.engineering.risk import (
     ExceedanceRate,
     block_maxima,
     decluster_runs,
@@ -33,6 +27,12 @@ from uncertis.risk import (
     threshold_excesses,
     threshold_stability,
 )
+from uncertis.stats.distributions import (
+    Exponential,
+    GeneralizedExtremeValue,
+    GeneralizedPareto,
+)
+from uncertis.uq.modeling import standard_normal_quantile
 
 
 class GeneralizedParetoTests(unittest.TestCase):
@@ -407,7 +407,7 @@ class ExtremeValueRegressionTests(unittest.TestCase):
 
     def test_profile_endpoint_never_brackets_non_finite_values(self) -> None:
         """An infeasible outer level is bisected inward before Brent's method."""
-        from uncertis.risk.extremes import _profile_endpoint
+        from uncertis.engineering.risk.hazard.extremes import _profile_endpoint
 
         def excess(z: float) -> float:
             """Return ``z - 1`` up to ``z = 3`` and ``inf`` beyond."""

@@ -35,7 +35,9 @@ import random
 import unittest
 import warnings
 
-from uncertis.inference import (
+from uncertis.numerics import integrate
+from uncertis.numerics.linalg import inverse_spd, log_det_spd, solve_spd
+from uncertis.stats.inference import (
     MixedModelLikelihoodRatioTest,
     fit_generalized_linear_mixed_model,
     fit_glm,
@@ -45,14 +47,12 @@ from uncertis.inference import (
     mixed_model_likelihood_ratio_test,
     random_effect,
 )
-from uncertis.inference.mixed_models import (
+from uncertis.stats.inference.regression.mixed_models import (
     _gauss_hermite,
     _laplace_state,
     _prepare_glmm,
 )
-from uncertis.inference.sampling_distributions import f_sf
-from uncertis.linalg import inverse_spd, log_det_spd, solve_spd
-from uncertis.numerics import integrate
+from uncertis.stats.inference.testing.sampling_distributions import f_sf
 
 
 def one_way(a: int, m: int, sd_group: float, sd_noise: float, seed: int):
@@ -221,7 +221,7 @@ class OneWayClosedFormTests(unittest.TestCase):
         self.assertAlmostEqual(contrast.degrees_of_freedom, self.a - 1, delta=1e-4)
         self.assertAlmostEqual(contrast.estimate, self.reml.coefficients[0])
         low, high = self.reml.coefficient_intervals(0.95)[0]
-        from uncertis.inference import student_t_quantile
+        from uncertis.stats.inference import student_t_quantile
 
         half = student_t_quantile(0.975, self.a - 1) * self.reml.standard_errors[0]
         self.assertAlmostEqual(high - low, 2 * half, delta=1e-5)
@@ -325,7 +325,7 @@ class BoundaryTests(unittest.TestCase):
         groups, y = one_way(5, 4, 1.0, 1.0, seed=8)
         x = [[1.0, float(i % 4)] for i in range(len(y))]
         fit = fit_linear_mixed_model(x, y, [])
-        from uncertis.inference import fit_linear_model
+        from uncertis.stats.inference import fit_linear_model
 
         ols = fit_linear_model(x, y)
         for a, b in zip(fit.coefficients, ols.coefficients, strict=True):
@@ -570,7 +570,7 @@ class LikelihoodRatioTests(unittest.TestCase):
         statistic = 2 * (full.log_likelihood - null.log_likelihood)
         self.assertAlmostEqual(test.statistic, statistic)
         self.assertEqual(test.degrees_of_freedom, 1)
-        from uncertis.inference import chi_square_sf
+        from uncertis.stats.inference import chi_square_sf
 
         self.assertAlmostEqual(test.p_value, chi_square_sf(statistic, 1))
         self.assertAlmostEqual(test.boundary_mixture_p_value, 0.5 * test.p_value)

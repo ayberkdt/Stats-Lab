@@ -12,7 +12,7 @@ Three helpers are checked here:
 * ``tests/linalg_helpers.stale_cache_check`` (MR-12-05): a deliberately stale
   toy cache is caught, the fixed one passes, a mutation that changes nothing
   is refused, and the helper is applied to the real caches found by search.
-* ``uncertis.foundations.resource_records`` (MR-12-07): process memory
+* ``uncertis.core.resource_records`` (MR-12-07): process memory
   (RSS), traced Python memory and wall time with their measuring methods. No
   test asserts a timing beyond "positive and finite".
 """
@@ -40,15 +40,15 @@ from linalg_helpers import (
     stale_cache_check,
 )
 
-from uncertis.foundations import (
+from uncertis.core import (
     ResourceRecord,
     RssSnapshot,
     measure_resources,
     rss_snapshot,
 )
-from uncertis.foundations import resource_records as rr
+from uncertis.core import resource_records as rr
 from uncertis.inverse import EllipticDiffusion1D, EllipticDiffusion2D
-from uncertis.inverse.benchmark_orbit import TwoBodyRangeModel
+from uncertis.inverse.benchmarks.orbit import TwoBodyRangeModel
 from uncertis.numerics import EvaluationContext, EvaluationKey
 
 ROOT = Path(__file__).resolve().parents[1]

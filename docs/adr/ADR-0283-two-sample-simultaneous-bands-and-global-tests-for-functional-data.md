@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.functional_band` gives a simultaneous band for the mean of one
+`measurement.inference.functional_band` gives a simultaneous band for the mean of one
 group of curves on a common grid (ADR-0256) and lists bands for the
 difference of two groups of curves as not implemented. Comparing two groups
 of curves, for example an instrument before and after a repair or two
@@ -20,8 +20,8 @@ checked.
 
 ## Decision
 
-1. **A new module `measurement.functional_two_sample` (layer 5)**, standard
-   library only, importing nothing from `measurement.functional_band`:
+1. **A new module `measurement.inference.functional_two_sample` (layer 5)**, standard
+   library only, importing nothing from `measurement.inference.functional_band`:
    - `mean_difference_band(group1, group2, ...)` returns the band
      `d +- c se` for the difference of the mean curves with the Welch standard
      error, `c` being the seeded simulated quantile of `max_j |T_j|` under a

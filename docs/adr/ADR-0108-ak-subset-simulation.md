@@ -5,7 +5,7 @@
 
 ## Context
 
-`reliability.ak_mcs` classifies a Monte Carlo population with a Gaussian
+`engineering.reliability.ak_mcs` classifies a Monte Carlo population with a Gaussian
 process. Its population must hold enough failures for the target c.o.v.,
 about `(1 - P_f) / (P_f cov^2)` points, so a failure probability of `1e-5`
 or `1e-6` needs `10^7` or more candidates, which a pure-Python GP cannot
@@ -21,7 +21,7 @@ subset kernels of ADR-0106.
 
 ## Decision
 
-1. **New module `reliability.ak_subset`** with `ak_ss(limit_state, ...) ->
+1. **New module `engineering.reliability.ak_subset`** with `ak_ss(limit_state, ...) ->
    AKSSResult` (per-round records `AKSSRound`, default regularization
    `AKSS_GP_REGULARIZATION`). Each round runs subset simulation on the
    surrogate mean (no model calls) with any kernel of `SUBSET_SAMPLERS`; the

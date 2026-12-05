@@ -50,11 +50,11 @@ and the code uses the `O(n)` sum of independent Gaussian terms.
 ```python
 import math
 import random
-from uncertis.distributions import LogNormal
+from uncertis.stats.distributions import LogNormal
 from uncertis.inverse import (
     DiscrepancyCalibration, DiscrepancyProcess, Experiment, KnownNoise,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.uq import QuantityOfInterest
 
 # The worked example of section 4: simulator 4 exp(-k x), biased truth.

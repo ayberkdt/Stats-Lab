@@ -40,7 +40,7 @@ from bisect import bisect_right
 from fractions import Fraction
 from statistics import NormalDist
 
-from uncertis.distributions import Exponential, Normal, Uniform
+from uncertis.stats.distributions import Exponential, Normal, Uniform
 from uncertis.uq import (
     PBox,
     frechet_cdf_bounds,

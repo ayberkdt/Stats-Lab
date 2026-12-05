@@ -3,11 +3,11 @@
 - Status: Accepted
 - Date: 2026-11-21
 - Extends: ADR-0042 (scoring, calibration, and transport) and the
-  descriptive-statistics conventions of `statistics`
+  descriptive-statistics conventions of `stats.descriptive`
 
 ## Context
 
-`statistics` (layer 1) offered the classical summaries: mean, trimmed mean,
+`stats.descriptive` (layer 1) offered the classical summaries: mean, trimmed mean,
 covariance, Pearson and Spearman correlation. Three gaps showed up in
 downstream packages and in the guides:
 
@@ -19,14 +19,14 @@ downstream packages and in the guides:
   add its own jitter;
 - no dependence measure detected non-monotone relations.
 
-`information` (layer 2) had exact and entropic *balanced* transport and
+`stats.information` (layer 2) had exact and entropic *balanced* transport and
 one-dimensional quantile distances for laws with a quantile function, but
 nothing cheap for point clouds in several dimensions and nothing for
 measures of different mass.
 
 ## Decision
 
-1. **`statistics/robust_mean.py`.** `median_of_means` ([EQ-STAT-ROB-001])
+1. **`stats/descriptive/robust_mean.py`.** `median_of_means` ([EQ-STAT-ROB-001])
    with a seeded random or a sequential block assignment, blocks of size
    `floor(n/k)` or `ceil(n/k)`, and `median_of_means_block_count(delta) =
    ceil(8 log(1/delta))`. The deviation bound that the library prints is
@@ -34,43 +34,43 @@ measures of different mass.
    Hoeffding for the number of failing blocks give
    `P(|mu_hat - mu| > 2 sigma/sqrt(floor(n/k))) <= exp(-k/8)`.
    `catoni_mean` ([EQ-STAT-ROB-003]) solves the monotone estimating
-   equation with `optimization.brent_root` on the sample range (the
-   `statistics -> optimization` import already exists for the bandwidth
+   equation with `numerics.optimize.brent_root` on the sample range (the
+   `stats.descriptive -> numerics.optimize` import already exists for the bandwidth
    selectors). Its default scale `sqrt(2 log(1/delta)/(n v))`
    ([EQ-STAT-ROB-004]) is documented as a choice of the order analysed by
    Catoni; no numerical deviation bound is printed for it. Without a
    variance bound the sample variance is plugged in and the result says so
    (`variance_estimated=True`).
-2. **`statistics/shrinkage.py`.** `ledoit_wolf_covariance`
+2. **`stats/descriptive/shrinkage.py`.** `ledoit_wolf_covariance`
    ([EQ-STAT-LW-001]) with divisor `n`. `center=True` (default) subtracts
    the column means; `center=False` is the mean-zero setting of the paper.
    `bbar^2` is evaluated through `sum_k |x_k|^4 - n tr(S^2)`, which the
    tests compare with the literal sum of squared norms. For `d^2 = 0` the
    intensity is 0.
-3. **`statistics/dependence.py`.** `chatterjee_correlation`
+3. **`stats/descriptive/dependence.py`.** `chatterjee_correlation`
    ([EQ-STAT-DEP-001], [EQ-STAT-DEP-002]) for data without ties in `y`:
    ties in `x` are broken with a seeded stream, ties in `y` raise
    `ValueError`. `distance_correlation` ([EQ-STAT-DEP-003],
    [EQ-STAT-DEP-004]) for scalar or vector observations with an optional
    seeded permutation test on `dCov_n^2`, and
    `distance_correlation_bivariate_normal` ([EQ-STAT-DEP-005]), re-derived
-   from `E|UV|` of a bivariate normal pair. `sensitivity` gains its own
+   from `E|UV|` of a bivariate normal pair. `uq.sensitivity` gains its own
    Chatterjee coefficient in a parallel package for given-data sensitivity
-   indices; `statistics` cannot import layer 5 and layer 5 keeps its own
+   indices; `stats.descriptive` cannot import layer 5 and layer 5 keeps its own
    tie handling, so the two are intentionally independent.
-4. **`information/sliced.py`.** `empirical_wasserstein_1d` evaluates the
+4. **`stats/information/sliced.py`.** `empirical_wasserstein_1d` evaluates the
    quantile coupling between discrete laws exactly by sorting and merging
    cumulative weights ([EQ-OT-SW-001]); `sliced_wasserstein`
    ([EQ-OT-SW-002]) averages `W_p^p` over seeded uniform directions and
    reports the standard error over directions and a delta-method error for
    the distance. In one dimension the result is exact and uses no random
    number.
-5. **`information/unbalanced.py`.** `unbalanced_sinkhorn` minimizes
+5. **`stats/information/unbalanced.py`.** `unbalanced_sinkhorn` minimizes
    `<C, P> + eps KL(P | a b') + rho KL(P1 | a) + rho KL(P'1 | b)`
    ([EQ-OT-UB-001]) in the log domain. The update `f = lambda T(g)`,
    `g = lambda T(f)`, `lambda = rho/(rho + eps)` is derived from the
    first-order conditions ([EQ-OT-UB-002]). The reference measure `a b'`
-   is that of `information.sinkhorn`, so the balanced limit is the
+   is that of `stats.information.sinkhorn`, so the balanced limit is the
    library's Sinkhorn plan and zero-weight atoms need no special case; with
    the counting measure the same derivation yields the
    `u = (a/(Kv))^lambda` form. Each iteration ends, by default, with the
@@ -130,7 +130,7 @@ measures of different mass.
   functions by quadrature: slow, and accurate only to about `3e-4` on a
   six-point example. Sorting is exact; the tests compare the two.
 - **Counting-measure entropy in the unbalanced problem.** It would make
-  the objective disagree with `information.sinkhorn` and requires special
+  the objective disagree with `stats.information.sinkhorn` and requires special
   cases for zero weights.
 - **Stopping on the first-order residual.** Its rounding floor grows with
   `rho`, so large penalties would never be reported as converged.

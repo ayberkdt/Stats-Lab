@@ -20,8 +20,8 @@ the references file are named as general references only.
 
 ## Decision
 
-1. **A new module `measurement.instrument_chain_estimation` (layer 5)**,
-   standard library only, that imports `measurement.instrument_chain_inference`
+1. **A new module `measurement.signal.instrument_chain_estimation` (layer 5)**,
+   standard library only, that imports `measurement.signal.instrument_chain_inference`
    without changing it:
    - `aging_smoother`: the fixed-interval Rauch-Tung-Striebel recursion on the
      output of `aging_filter`, with a Moore-Penrose inverse of the predicted

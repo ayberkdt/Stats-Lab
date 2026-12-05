@@ -30,7 +30,7 @@ from uncertis.inverse import (
     gauss_newton_krylov,
     spectral_diagnostics,
 )
-from uncertis.inverse.benchmark_orbit import (
+from uncertis.inverse.benchmarks.orbit import (
     CALIBRATION_SEEDS,
     TwoBodyRangeModel,
     correlation_calibration_study,

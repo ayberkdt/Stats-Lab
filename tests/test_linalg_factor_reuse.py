@@ -46,8 +46,8 @@ import warnings
 from fractions import Fraction
 from typing import cast
 
-from uncertis import linalg
-from uncertis.linalg import (
+from uncertis.numerics import linalg
+from uncertis.numerics.linalg import (
     CholeskyFactorization,
     DenseBackend,
     Matrix,

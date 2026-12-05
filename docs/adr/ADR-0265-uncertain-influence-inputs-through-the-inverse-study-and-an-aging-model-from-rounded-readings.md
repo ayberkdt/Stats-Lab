@@ -39,7 +39,7 @@ the Gaussian posterior are named as the models and were not re-read.
      data again for every draw, and a seeded replication study that draws an
      input for every record and scores the plain, the propagated and the
      marginal intervals [EQ-MEAS-INST-041].
-2. **A new module `measurement.instrument_chain_rounded_aging` (layer 5)**,
+2. **A new module `measurement.signal.instrument_chain_rounded_aging` (layer 5)**,
    standard library only:
    - `rounded_aging_log_likelihood` and `rounded_aging_derivatives`: the
      interval likelihood of codes of a step under the linear aging model

@@ -26,26 +26,16 @@ import statistics
 from typing import Any
 
 from guide_figures import GuideFigure
-from uncertis.causal import (
-    estimate_aipw,
-    estimate_ipw,
-    estimate_regression_adjustment,
-)
-from uncertis.data_assimilation import (
+from uncertis.core import RandomStream
+from uncertis.engineering.risk import fit_gev, gev_return_level
+from uncertis.inverse.assimilation import (
     Localization,
     Relaxation,
     ensemble_kalman_filter,
     four_dimensional_variational,
     four_dimensional_variational_cost,
 )
-from uncertis.design import (
-    ApproximateDesign,
-    d_optimal_design,
-    polynomial_basis,
-    standardized_variances,
-)
-from uncertis.distributions import GeneralizedExtremeValue
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     LinearGaussianStateSpace,
     kalman_filter,
     lorenz63,
@@ -55,8 +45,20 @@ from uncertis.filtering import (
     rts_smoother,
     simulate,
 )
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.measurement.design import (
+    ApproximateDesign,
+    d_optimal_design,
+    polynomial_basis,
+    standardized_variances,
+)
+from uncertis.numerics import integrate_fixed_step
+from uncertis.stats.causal import (
+    estimate_aipw,
+    estimate_ipw,
+    estimate_regression_adjustment,
+)
+from uncertis.stats.distributions import GeneralizedExtremeValue
+from uncertis.stats.inference import (
     complete_cases,
     fit_incomplete_multivariate_normal,
     fit_linear_model,
@@ -65,22 +67,20 @@ from uncertis.inference import (
     pool_estimates,
     student_t_quantile,
 )
-from uncertis.inference.survival import (
+from uncertis.stats.inference.survival import (
     fit_parametric_survival,
     kaplan_meier,
     survival_data,
 )
-from uncertis.multivariate import MultivariateNormal
-from uncertis.numerics import integrate_fixed_step
-from uncertis.processes import (
+from uncertis.stats.multivariate import MultivariateNormal
+from uncertis.stats.processes import (
     CovarianceKernel,
     GeometricBrownianMotion,
     ScalarSDE,
     karhunen_loeve_interval,
     strong_convergence_study,
 )
-from uncertis.risk import fit_gev, gev_return_level
-from uncertis.timeseries import (
+from uncertis.stats.timeseries import (
     fit_arima,
     fit_garch,
     pelt,

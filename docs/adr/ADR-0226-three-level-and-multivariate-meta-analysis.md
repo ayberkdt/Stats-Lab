@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.meta_heterogeneity` (ADR-0209) and `measurement.meta_heterogeneity_ext`
+`measurement.comparison.meta_heterogeneity` (ADR-0209) and `measurement.comparison.meta_heterogeneity_eb`
 (ADR-0216) hold the two-level random-effects model with one effect per study.
 Work package 13 listed multilevel and multivariate meta-analysis as not
 started: estimates nested in studies (two variance components), and studies
@@ -13,7 +13,7 @@ that report several effects with known within-study covariance matrices.
 
 ## Decision
 
-1. **New module `measurement.meta_multilevel` (layer 5)**, standard library
+1. **New module `measurement.comparison.meta_multilevel` (layer 5)**, standard library
    only; the two heterogeneity modules are not changed.
 2. **Three levels** [EQ-MEAS-INT-050]: `y_ij = mu + u_i + w_ij + e_ij` with
    variance components `tau_b^2` (studies) and `tau_w^2` (estimates within a

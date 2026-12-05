@@ -5,7 +5,7 @@
 
 ## Context
 
-ADR-0084 left three items of `uncertis.inference.ppl` open:
+ADR-0084 left three items of `uncertis.stats.inference.ppl` open:
 
 - discrete sites inside plate iterations could not control the site
   structure of the iteration (a branch that declares a further continuous
@@ -18,7 +18,7 @@ ADR-0084 left three items of `uncertis.inference.ppl` open:
 
 No other module of the library implements discrete-state hidden Markov
 models: the filtering package holds Kalman, extended Kalman, and particle
-filters for continuous states, and `processes.MarkovChain` describes an
+filters for continuous states, and `stats.processes.MarkovChain` describes an
 observed chain. The new code is therefore checked against brute-force
 enumeration and an independent scaled forward recursion written in the
 tests.

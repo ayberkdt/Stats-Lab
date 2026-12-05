@@ -5,7 +5,7 @@
 
 ## Context
 
-`optimization.sgd_minimize` (ADR-0390) runs plain, projected and averaged SGD
+`numerics.optimize.sgd_minimize` (ADR-0390) runs plain, projected and averaged SGD
 on a stochastic objective; its estimator variance does not vanish at the
 optimum, so a constant step stalls at a noise floor and a decaying step is
 slow. For a finite sum `f(x) = (1/n) sum_i f_i(x)` two methods remove that
@@ -16,14 +16,14 @@ MR-10-02 listed them as not implemented. A search of `src/uncertis` for
 
 ## Decision
 
-1. **Module** `uncertis.optimization.variance_reduced` (experimental in
-   `MODULE_STABILITY`, exported from `uncertis.optimization`): `svrg_minimize`,
+1. **Module** `uncertis.numerics.optimize.stochastic.variance_reduced` (experimental in
+   `MODULE_STABILITY`, exported from `uncertis.numerics.optimize`): `svrg_minimize`,
    `saga_minimize`, `VarianceReducedResult`, `sample_ids`,
    `uniform_component_objective`.
 2. **Interface.** `component(x, i) -> (loss_i, grad_i)` for `i` in `range(n)`.
    `step_size` has no default (the admissible range depends on the
    smoothness constant). Optional box through `bounds`, applied by
-   `optimization.project_box` after every step; the start must lie in the box.
+   `numerics.optimize.project_box` after every step; the start must lie in the box.
    The stationarity measure is `box_gradient_mapping` of `sgd` (step 1), used
    read-only.
 3. **SVRG** (EQ-OPT-VR-001): `n` evaluations for the snapshot gradient, then

@@ -26,8 +26,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from unittest import mock
 
-import uncertis.measurement.calibration_gain_cubic as cubic_module
-from uncertis.linalg import cholesky_semidefinite
+import uncertis.measurement.calibration.calibration_gain_cubic as cubic_module
 from uncertis.measurement import (
     CubicGainFit,
     CubicGainInverse,
@@ -40,6 +39,7 @@ from uncertis.measurement import (
     quadratic_gain_fit,
     quadratic_gain_inverse_prediction,
 )
+from uncertis.numerics.linalg import cholesky_semidefinite
 
 QTERMS = full_quadratic_terms(2)
 CTERMS = full_cubic_terms(2)

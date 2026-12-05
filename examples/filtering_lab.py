@@ -74,8 +74,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from uncertis.data_assimilation import ensemble_kalman_filter
-from uncertis.filtering import (
+from uncertis.inverse.assimilation import ensemble_kalman_filter
+from uncertis.inverse.filtering import (
     LinearGaussianStateSpace,
     bootstrap_particle_filter,
     kalman_filter,

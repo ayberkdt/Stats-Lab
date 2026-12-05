@@ -19,13 +19,13 @@ from unittest import mock
 
 import math_infra_oracles as oracles
 
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     box_constraint_rows,
     solve_convex_qp,
     verify_infeasibility_certificate,
     verify_recession_direction,
 )
-from uncertis.optimization import qp_active_set as module
+from uncertis.numerics.optimize.convex import inequality_qp as module
 
 F = Fraction
 

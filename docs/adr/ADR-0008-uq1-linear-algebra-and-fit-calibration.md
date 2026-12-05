@@ -14,12 +14,12 @@ fully-specified-null test would also produce statistically invalid p-values.
 ## Decision
 
 The first multivariate Normal implementation uses a small, cited Cholesky
-factorization and forward solve in `uncertis.multivariate`. It accepts only
+factorization and forward solve in `uncertis.stats.multivariate`. It accepts only
 symmetric positive-definite covariance matrices. It does not add jitter,
 pseudoinvert singular matrices, or pretend a singular Gaussian has an ordinary
 ambient density.
 
-`uncertis.inference` owns estimators, confidence procedures, and
+`uncertis.stats.inference` owns estimators, confidence procedures, and
 goodness-of-fit diagnostics. It may depend on distributions and foundations but
 not on UQ workflows or visualization. Generic one-sample KS exposes an
 asymptotic fully-specified-null p-value with a warning in its API contract.

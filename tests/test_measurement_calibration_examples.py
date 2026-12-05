@@ -21,7 +21,11 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import LogNormal
+from uncertis.engineering.risk import (
+    acceptance_limit_for_producer_risk,
+    global_conformity_risks_relative_noise,
+    specific_conformity_risks_relative_noise,
+)
 from uncertis.measurement import (
     CalibrationInversionError,
     PolynomialCalibration,
@@ -49,11 +53,7 @@ from uncertis.measurement import (
     real_polynomial_roots,
 )
 from uncertis.numerics import integrate
-from uncertis.risk import (
-    acceptance_limit_for_producer_risk,
-    global_conformity_risks_relative_noise,
-    specific_conformity_risks_relative_noise,
-)
+from uncertis.stats.distributions import LogNormal
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]

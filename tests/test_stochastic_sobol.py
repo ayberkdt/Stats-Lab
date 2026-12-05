@@ -17,7 +17,7 @@ import random
 import statistics
 import unittest
 
-from uncertis.sensitivity import estimate_sobol_indices, stochastic_sobol_indices
+from uncertis.uq.sensitivity import estimate_sobol_indices, stochastic_sobol_indices
 
 VAR_M = 8.0 / 3.0
 NOISE = 7.0 / 15.0

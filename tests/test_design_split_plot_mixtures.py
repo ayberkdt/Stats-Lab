@@ -15,7 +15,7 @@ import random
 import statistics
 import unittest
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     column_randomization_test,
     effect_column,
     fit_scheffe,
@@ -33,9 +33,12 @@ from uncertis.design import (
     split_plot_randomization_test,
     split_plot_reml,
 )
-from uncertis.design.factorial import aberration_vector, check_estimability
-from uncertis.design.mixtures import check_mixture
-from uncertis.design.split_plot import analyze_split_plot
+from uncertis.measurement.design.factorial.mixtures import check_mixture
+from uncertis.measurement.design.factorial.two_level import (
+    aberration_vector,
+    check_estimability,
+)
+from uncertis.measurement.design.split_plot.layout import analyze_split_plot
 
 
 def close(test: unittest.TestCase, a: float, b: float, rel: float = 1e-12) -> None:

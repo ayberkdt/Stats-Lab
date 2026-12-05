@@ -24,8 +24,7 @@ import random
 import unittest
 from datetime import date
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp
-from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     IANA_LEAP_SECOND_TABLE,
     LEAP_LIST_EXPIRES_NTP,
@@ -50,6 +49,7 @@ from uncertis.measurement import (
     utc_calendar_to_tai,
     utc_text_to_tai,
 )
+from uncertis.numerics.linalg import cholesky, matmul, transpose
 
 # Rows of the printed list: NTP seconds, TAI - UTC, day, month, year.
 PRINTED_ROWS = (

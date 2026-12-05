@@ -16,11 +16,11 @@ independent of the code under test:
 * the Graeco-Latin squares are checked by counting every (Latin, Greek)
   symbol pair with ``collections.Counter``;
 * the crossover identity is compared with the exact rational least-squares
-  fit of :func:`uncertis.design.analyze_crossover_carryover` and with a dense
-  generalized least-squares solve ``(X' V^-1 X)^-1 X' V^-1 y`` built from the
+  fit of :func:`uncertis.measurement.design.analyze_crossover_carryover` and with a
+  dense generalized least-squares solve ``(X' V^-1 X)^-1 X' V^-1 y`` built from the
   fitted variance components; the subject-mean spread of a Williams design with
-  carryover is ``2 / t`` by hand; the type I error is a seeded simulation
-  judged against its Monte Carlo standard error, never an expected value.
+  carryover is ``2 / t`` by hand; the type I error is a seeded simulation judged against
+  its Monte Carlo standard error, never an expected value.
 
 References:
     [EQ-MEAS-DOE-060], [EQ-MEAS-DOE-061], [EQ-MEAS-DOE-062],
@@ -37,7 +37,7 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     CrossoverDesign,
     analyze_crossover_carryover,
     analyze_crossover_random_subjects,
@@ -57,8 +57,10 @@ from uncertis.design import (
     to_pseudo_components,
     williams_design,
 )
-from uncertis.inference.sampling_distributions import student_t_two_sided_p
-from uncertis.linalg import inverse_spd, matmul, transpose
+from uncertis.numerics.linalg import inverse_spd, matmul, transpose
+from uncertis.stats.inference.testing.sampling_distributions import (
+    student_t_two_sided_p,
+)
 
 # ----------------------------------------------------------------- helpers
 

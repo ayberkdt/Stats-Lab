@@ -21,7 +21,7 @@ import math
 import random
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     RankDeficientDesignError,
     check_loss,
     fit_quantile_regression,

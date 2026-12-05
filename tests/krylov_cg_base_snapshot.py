@@ -1,4 +1,4 @@
-"""Frozen excerpt of ``uncertis.linalg.krylov`` at base commit fc630761.
+"""Frozen excerpt of ``uncertis.numerics.linalg.krylov`` at base commit fc630761.
 
 The functions below are copied unchanged from the module as it was before the
 preconditioner keyword of ``conjugate_gradient`` was added, so that a test can
@@ -18,8 +18,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
-from uncertis.linalg.dense import Vector
-from uncertis.linalg.operators import (
+from uncertis.numerics.linalg.dense import Vector
+from uncertis.numerics.linalg.operators import (
     CountingOperator,
     LinearOperator,
     OperatorCounts,

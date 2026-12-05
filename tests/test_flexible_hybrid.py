@@ -12,8 +12,8 @@ from uncertis.inverse import (
     hybrid_lsqr,
     irls_regularized_least_squares,
 )
-from uncertis.inverse.flexible_hybrid import flexible_hybrid_lsqr
-from uncertis.linalg import (
+from uncertis.inverse.linear.flexible_hybrid import flexible_hybrid_lsqr
+from uncertis.numerics.linalg import (
     Convolution1DOperator,
     FirstDifferenceOperator,
     LinearOperator,

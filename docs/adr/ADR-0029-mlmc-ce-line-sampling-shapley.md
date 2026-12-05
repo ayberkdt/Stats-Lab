@@ -9,13 +9,13 @@ The roadmap left four items open: multilevel Monte Carlo and adaptive
 importance sampling (UQ-3), cross-entropy adaptation and line sampling
 (UQ-4), and correlated-input Shapley effects (UQ-5). The library is pure
 Python with no runtime dependencies. Every estimator must report its cost, take
-seeds through `RandomStream`, and keep the layer map: `monte_carlo` is layer 3,
-`reliability` and `sensitivity` are layer 5, and `sensitivity` must not import
-`reliability`.
+seeds through `RandomStream`, and keep the layer map: `uq.monte_carlo` is layer 3,
+`engineering.reliability` and `uq.sensitivity` are layer 5, and `uq.sensitivity` must not import
+`engineering.reliability`.
 
 ## Decision
 
-1. **MLMC lives in `monte_carlo.multilevel` (layer 3) and knows nothing about
+1. **MLMC lives in `uq.monte_carlo.multilevel` (layer 3) and knows nothing about
    models.** The user supplies the hierarchy as
    `level_sampler(level, n, stream) -> (fine, coarse)`. Coupling is the
    sampler's job; the library owns allocation, rates, bias extrapolation, and
@@ -31,7 +31,7 @@ seeds through `RandomStream`, and keep the layer map: `monte_carlo` is layer 3,
    bound of `1/2`, `m_l` and `V_l` are floored from level 2, and the bias is
    extrapolated from the three finest corrections. Reaching `max_level`
    returns `converged=False`; it does not raise.
-4. **CE-IS and line sampling live in a new `reliability.adaptive` module.**
+4. **CE-IS and line sampling live in a new `engineering.reliability.adaptive` module.**
    `simulation` imports it for `compare_reliability_methods`. Both are
    **opt-in** method keys (`"ce"`, `"line"`). `METHODS` stays at the previous
    five, and `AVAILABLE_METHODS = METHODS + OPTIONAL_METHODS` is what the
@@ -47,11 +47,11 @@ seeds through `RandomStream`, and keep the layer map: `monte_carlo` is layer 3,
 6. **Line sampling defaults to the FORM `alpha` and reuses the FORM result**
    when the comparison already ran FORM. Each line brackets the root by
    doubling from the previous root and refines it with the existing
-   `optimization.brent_root`. Values are cached so the bracket ends cost
+   `numerics.optimize.brent_root`. Values are cached so the bracket ends cost
    nothing extra. Lines with no crossing contribute 0 or 1.
 7. **Shapley effects use the Song-Nelson-Staum cost `E[Var(Y | X_-J)]` with
    conditional sampling in the latent Gaussian-copula space** (Schur
-   complements via `linalg.solve_spd` and `cholesky`). Exact subset
+   complements via `numerics.linalg.solve_spd` and `cholesky`). Exact subset
    enumeration is the default for `d <= 6`, and random permutations are used
    otherwise. Using the same `Var Y` estimate for `c(D)` makes the effects sum
    to exactly one. `linear_gaussian_shapley` gives an analytic reference for
@@ -62,7 +62,7 @@ seeds through `RandomStream`, and keep the layer map: `monte_carlo` is layer 3,
 ## Consequences
 
 - MLMC works for any coupled hierarchy (SDEs, PDE meshes, surrogates of
-  increasing fidelity) without importing `processes` or `modeling`.
+  increasing fidelity) without importing `stats.processes` or `uq.modeling`.
 - `compare_reliability_methods` gained two keyword arguments
   (`cross_entropy_samples`, `line_samples`). Existing calls are unaffected.
 - Shapley effects require a Gaussian-copula (or independent) joint law. Other
@@ -80,6 +80,6 @@ seeds through `RandomStream`, and keep the layer map: `monte_carlo` is layer 3,
   comparison and changed published numbers, for no default-path benefit.
 - Pick-freeze Sobol estimators "corrected" for correlation: their indices do
   not form a variance budget under dependence. Shapley effects do.
-- Making `sensitivity` reuse reliability's Nataf helpers: forbidden by the
+- Making `uq.sensitivity` reuse reliability's Nataf helpers: forbidden by the
   layer contract, and unnecessary because `JointInput` exposes everything
   needed.

@@ -18,10 +18,9 @@ import math
 from typing import Any
 
 from uncertis.numerics import PerformanceProfile
-
-from ._layout import wrapped_title_block
-from .contingency_plots import _relative_luminance
-from .theme import (
+from uncertis.visualization._layout import wrapped_title_block
+from uncertis.visualization.contingency_plots import _relative_luminance
+from uncertis.visualization.theme import (
     LABEL_SIZE,
     LINE_WIDTH,
     active_palette,

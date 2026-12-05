@@ -22,9 +22,9 @@ classical and is labelled as not read and checked by simulation.
 
 ## Decision
 
-1. **A new module `measurement.oot_noisy_replacement` (layer 5)**, standard
-   library only, that imports `measurement.oot_interval_brownian` and
-   `measurement.drift_nonlinear` without changing them:
+1. **A new module `measurement.traceability.oot_noisy_replacement` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_interval_brownian` and
+   `measurement.traceability.drift_nonlinear` without changing them:
    - `noisy_brownian_loglikelihood`, `noisy_brownian_filter`: the log-likelihood
      of the increments from the innovations of a Kalman filter started at the
      first reading with variance `r`, and the filtered state at the last

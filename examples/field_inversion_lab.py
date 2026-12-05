@@ -126,14 +126,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
-    ConvergenceWarning,
-    bulk_effective_sample_size,
-    preconditioned_crank_nicolson,
-    random_walk_metropolis,
-    rank_normalized_rhat,
-)
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
@@ -141,16 +134,23 @@ from uncertis.inverse import (
     ensemble_kalman_inversion,
     ensemble_smoother_mda,
 )
-from uncertis.linalg import cholesky, matvec
-from uncertis.modeling import ProbabilisticModel, RandomFieldInput
-from uncertis.processes import (
+from uncertis.numerics.linalg import cholesky, matvec
+from uncertis.stats.descriptive import quantile
+from uncertis.stats.inference import (
+    ConvergenceWarning,
+    bulk_effective_sample_size,
+    preconditioned_crank_nicolson,
+    random_walk_metropolis,
+    rank_normalized_rhat,
+)
+from uncertis.stats.processes import (
     CovarianceKernel,
     KarhunenLoeveExpansion,
     covariance_matrix,
     karhunen_loeve_interval,
 )
-from uncertis.statistics import quantile
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import ProbabilisticModel, RandomFieldInput
 
 # Root seed: child streams "truth" (field), "noise" (data), and the samplers
 # and ensembles use SEED itself or SEED + 1 (truncation study).

@@ -24,7 +24,7 @@ import math
 import random
 import unittest
 
-from uncertis.timeseries import (
+from uncertis.stats.timeseries import (
     acf,
     adf_critical_values,
     adf_simulated_p_value,
@@ -47,8 +47,8 @@ from uncertis.timeseries import (
     simulate_garch,
     simulate_var,
 )
-from uncertis.timeseries._eigen import eigenvalues
-from uncertis.timeseries.unit_root import _simulated_statistics, _tan_fixed_points
+from uncertis.stats.timeseries._eigen import eigenvalues
+from uncertis.stats.timeseries.unit_root import _simulated_statistics, _tan_fixed_points
 
 A1 = ((0.5, 0.1), (0.4, 0.5))
 A2 = ((0.0, 0.0), (0.25, 0.0))

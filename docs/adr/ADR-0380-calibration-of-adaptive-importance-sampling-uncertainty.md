@@ -5,9 +5,9 @@
 
 ## Context
 
-`reliability.cross_entropy_importance_sampling` (EQ-REL-CE-001 to 004),
-`reliability.improved_cross_entropy` (EQ-REL-ICE-001 to 005) and
-`reliability.sequential_importance_sampling` (EQ-REL-SIS-001 to 004) estimate a
+`engineering.reliability.cross_entropy_importance_sampling` (EQ-REL-CE-001 to 004),
+`engineering.reliability.improved_cross_entropy` (EQ-REL-ICE-001 to 005) and
+`engineering.reliability.sequential_importance_sampling` (EQ-REL-SIS-001 to 004) estimate a
 small failure probability and report a standard error. The first two also
 report Kish effective sample sizes (of all weights and of the failure weights)
 and flags (`weights_degenerate`, `weights_heavy_tailed`,
@@ -62,7 +62,7 @@ and are recomputed in the test by a quadrature that does not use `erfc`.
      covariance without the guard that keeps the weights of finite variance,
      on `tail-b4`); `nc-ce-twobranch` and `nc-ice-twobranch` (a single
      Gaussian proposal for two failure regions); `nc-fixed-narrow`
-     (`monte_carlo.estimate_importance_sampling` of `P(Z > 4)` with the fixed
+     (`uq.monte_carlo.estimate_importance_sampling` of `P(Z > 4)` with the fixed
      proposal `N(4, 0.5^2)`, 2000 draws; a proposal variance below 1/2 gives
      weights of infinite variance).
    - Report-only rows (2), outside the calibration count: `ice-mixture2` on

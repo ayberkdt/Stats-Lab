@@ -34,8 +34,8 @@ input law is read as the **prior** on the calibration parameters.
 ```python
 import math
 import random
-from uncertis.distributions import LogNormal, Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Uniform
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.uq import QuantityOfInterest
 from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel, predict
 
@@ -70,7 +70,7 @@ For a residual `r` and total scale `s^2 = sigma_q^2 + sigma_delta_q^2`
   cannot dominate the fit.
 
 `sigma_delta_q^2` is the declared model-discrepancy variance. It has the same
-meaning as `validation.AdditiveGaussianDiscrepancy.variance`, but the inverse
+meaning as `uq.validation.AdditiveGaussianDiscrepancy.variance`, but the inverse
 layer accepts a plain float so it never imports the higher validation layer.
 
 When `sigma_q` is unknown it receives its own prior and is sampled as
@@ -325,8 +325,8 @@ which the tests check to ten decimals.
 
 Random-walk proposals move a distance of order `d^-1/2` per step. Hamiltonian
 Monte Carlo instead uses the gradient of `log p` to travel along the target's
-level sets. `inference.hamiltonian_monte_carlo`, `inference.no_u_turn_sampler`,
-and `inference.advi` need only a log-density (and optionally its gradient), so
+level sets. `stats.inference.hamiltonian_monte_carlo`, `stats.inference.no_u_turn_sampler`,
+and `stats.inference.advi` need only a log-density (and optionally its gradient), so
 they live in layer 2 next to the Metropolis samplers.
 
 ### Hamiltonian dynamics and the leapfrog integrator
@@ -460,7 +460,7 @@ available.
 
 ### Gaussian ADVI
 
-`inference.advi` fits `q = N(mu, L L')` by maximizing the ELBO
+`stats.inference.advi` fits `q = N(mu, L L')` by maximizing the ELBO
 ([EQ-VI-ELBO-001]) with reparameterization gradients ([EQ-VI-REPARAM-001])
 and Adam ([EQ-OPT-ADAM-001]). The mean-field family has diagonal `L`; the
 full-rank family uses a lower-triangular `L` with a log-parameterized
@@ -505,7 +505,7 @@ likelihood cannot be evaluated at all (ADR-0111).
 
 ### Preconditioned Crank-Nicolson
 
-`inference.preconditioned_crank_nicolson` targets `L(u) N(u; 0, I)`, a
+`stats.inference.preconditioned_crank_nicolson` targets `L(u) N(u; 0, I)`, a
 likelihood times a standard-normal prior, such as the Nataf space of
 `CalibrationProblem` or the Karhunen-Loeve coefficients of a random field. It
 proposes `v = sqrt(1 - beta^2) u + beta xi` and accepts with probability
@@ -560,7 +560,7 @@ has the same layout as for the other methods.
 
 ### Sequential Monte Carlo with tempering and the evidence
 
-`inference.sequential_monte_carlo` moves `N` particles from the prior to the
+`stats.inference.sequential_monte_carlo` moves `N` particles from the prior to the
 posterior through `p(x) L(x)^beta_t` with `0 = beta_0 < ... < beta_T = 1`
 ([EQ-SMC-TEMPER-001]). Each stage reweights by `L^(beta_t - beta_{t-1})`,
 chooses `beta_t` by bisection so that the effective sample size stays at
@@ -606,7 +606,7 @@ are valid; R-hat and ESS of a pseudo chain are not.
 ### Approximate Bayesian computation
 
 When the likelihood cannot be evaluated but data can be simulated,
-`inference.abc_rejection` keeps prior draws whose simulated summary lies
+`stats.inference.abc_rejection` keeps prior draws whose simulated summary lies
 within `eps` of the observed one ([EQ-ABC-REJ-001]). The kept draws follow
 the ABC posterior, which equals the posterior given the summary only as
 `eps -> 0`, and the posterior given the data only for a sufficient summary.
@@ -626,7 +626,7 @@ exact uniform-kernel ABC posterior, computed by quadrature:
 | 0.2 | 16818 | 0.6379 (0.6287) | 0.0975 (0.1018) |
 | 0.05 | 65677 | 0.6349 (0.6359) | 0.0914 (0.0916) |
 
-`inference.abc_smc` is the ABC population Monte Carlo algorithm of Beaumont et
+`stats.inference.abc_smc` is the ABC population Monte Carlo algorithm of Beaumont et
 al. (2009) ([EQ-ABC-PMC-001]): each generation perturbs draws of the previous
 weighted population with a Gaussian kernel of twice its weighted covariance,
 keeps proposals within a tolerance set to a quantile (default the median) of
@@ -929,9 +929,9 @@ standard deviation 0.3 and exponential correlation of length 0.6 (simulated
 with seed 5; priors `a ~ N(0, 2^2)`, `b ~ N(1, 1)`):
 
 ```python
-from uncertis.distributions import Normal
+from uncertis.stats.distributions import Normal
 from uncertis.inverse import ErrorCorrelation
-from uncertis.linalg import cholesky, matvec
+from uncertis.numerics.linalg import cholesky, matvec
 
 def line(p):
     return {"y": p["a"] + p["b"] * p["x"]}
@@ -1072,7 +1072,7 @@ Importance sampling reweights draws `x_s` from a proposal `g` by the ratios
 `r_s = p(x_s) / g(x_s)`. The self-normalized estimate is dominated by the
 largest ratios, and when their distribution has a heavy tail the estimate
 converges slowly or not at all, while its usual standard error looks fine.
-`inference.pareto_smooth` fits a generalized Pareto distribution to the
+`stats.inference.pareto_smooth` fits a generalized Pareto distribution to the
 `M = ceil(min(S/5, 3 sqrt(S)))` largest ratios, replaces them by the fitted
 quantiles ([EQ-INF-PSIS-001]), and reports the fitted shape `k-hat`
 ([EQ-INF-PSIS-002]). The tail of the ratios has about `1/k` finite moments;
@@ -1085,7 +1085,7 @@ A case with a known answer: proposal `N(0, 1)`, target `N(0, s^2)` with
 the tail shape is `k = 1 - 1/s^2`. The logarithmic factor makes `k-hat`
 approach this value slowly from below.
 
-`inference.psis_loo` applies the same smoothing to the leave-one-out ratios
+`stats.inference.psis_loo` applies the same smoothing to the leave-one-out ratios
 `1 / p(y_i | theta_s)` of posterior draws and returns `elpd_loo`, its
 standard error over observations, `p_loo`, and one `k-hat` per observation
 ([EQ-INF-PSIS-004]). For a conjugate normal model with 20 observations and
@@ -1098,7 +1098,7 @@ refitting without the observation.
 
 ### Nested R-hat
 
-`inference.nested_rhat` is for runs of many short chains. Chains are grouped
+`stats.inference.nested_rhat` is for runs of many short chains. Chains are grouped
 into superchains that share a starting point; the statistic
 `sqrt(1 + B/W)` compares the variance between superchain means with the
 variance inside superchains ([EQ-INF-NRHAT-001]). For stationary chains
@@ -1109,10 +1109,10 @@ started together, and no universal threshold is built in.
 
 ### Slice sampling
 
-`inference.slice_sampler` updates one coordinate at a time by Neal's
+`stats.inference.slice_sampler` updates one coordinate at a time by Neal's
 stepping-out and shrinkage procedures ([EQ-INF-SLICE-001]). The interval
 width affects only the cost. It is a single-site sampler: strongly
-correlated coordinates mix slowly. `inference.elliptical_slice_sampler`
+correlated coordinates mix slowly. `stats.inference.elliptical_slice_sampler`
 targets a Gaussian prior times a likelihood ([EQ-INF-SLICE-002]); it needs
 only the likelihood and the prior covariance and has no step size. Both
 return an ordinary `MCMCResult` whose `acceptance_rate` is one by
@@ -1120,7 +1120,7 @@ construction; read `evaluations` for the cost.
 
 ### MALA
 
-`inference.metropolis_adjusted_langevin` proposes one Euler step of the
+`stats.inference.metropolis_adjusted_langevin` proposes one Euler step of the
 Langevin diffusion and corrects it by Metropolis-Hastings
 ([EQ-INF-MALA-001]). It costs one gradient per iteration. The step is fixed;
 tune it from the acceptance rate. For targets with tails lighter than
@@ -1129,7 +1129,7 @@ overshoots.
 
 ### The stretch move
 
-`inference.stretch_move_sampler` moves an ensemble of walkers along the
+`stats.inference.stretch_move_sampler` moves an ensemble of walkers along the
 lines that join pairs of them ([EQ-INF-STRETCH-001]). The sampler is affine
 invariant: a rescaled or rotated target is sampled as easily as the
 original one, and nothing is tuned. With the same random numbers the
@@ -1141,7 +1141,7 @@ does not cross between separated modes.
 
 ### Parallel tempering
 
-`inference.parallel_tempering` runs one replica per inverse temperature on
+`stats.inference.parallel_tempering` runs one replica per inverse temperature on
 `p(x) L(x)^beta` and exchanges neighbouring states ([EQ-INF-PT-001]) in the
 deterministic even-odd order. Hot replicas move freely between modes and
 pass their states down the ladder. The result holds the cold chain, the
@@ -1156,7 +1156,7 @@ rejection rates are moderate and compare a few seeds.
 
 ### Stein variational gradient descent
 
-`inference.stein_variational_gradient_descent` moves a set of particles
+`stats.inference.stein_variational_gradient_descent` moves a set of particles
 deterministically: each particle follows the kernel-weighted scores of its
 neighbours and is pushed away from them ([EQ-INF-SVGD-001],
 [EQ-INF-SVGD-002]). With one particle it is gradient ascent to the mode.
@@ -1171,8 +1171,8 @@ spread against a sampler.
 ```python
 import math
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.inference import pareto_smooth, parallel_tempering
+from uncertis.core.random_streams import RandomStream
+from uncertis.stats.inference import pareto_smooth, parallel_tempering
 
 rng = RandomStream(1).generator()
 proposal_draws = [rng.gauss(0.0, 1.0) for _ in range(20000)]

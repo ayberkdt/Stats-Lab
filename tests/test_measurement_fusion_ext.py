@@ -30,7 +30,7 @@ from uncertis.measurement import (
     linear_kalman_filter,
     rts_smoother,
 )
-from uncertis.measurement.spectral import _expm
+from uncertis.measurement.signal.spectral import _expm
 
 
 def max_diff(

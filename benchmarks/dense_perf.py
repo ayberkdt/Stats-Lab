@@ -26,7 +26,7 @@ manufactured from a known ``x`` so that ``b = A x`` is exact in binary64
 ``2^-8``, so every product and partial sum is a multiple of ``2^-20`` below
 ``2^23``), the reference error is ``||x_hat - x||_inf / ||x||_inf``, and the
 residual is the normwise backward error of
-:func:`uncertis.linalg.scaled_residual` (infinity norm) on up to three columns.
+:func:`uncertis.numerics.linalg.scaled_residual` (infinity norm) on up to three columns.
 
 Raw timings and the environment go to JSON (default
 ``benchmarks/results/dense_perf.json``). The pure-Python backend is not run
@@ -177,8 +177,8 @@ def build_system(
 
 
 MEASURED_SOURCES = (
-    "src/uncertis/linalg/dense.py",
-    "src/uncertis/linalg/backend.py",
+    "src/uncertis/numerics/linalg/dense.py",
+    "src/uncertis/numerics/linalg/backend.py",
     "benchmarks/dense_perf.py",
 )
 
@@ -271,7 +271,7 @@ def run_group(
     """Time one (backend, n) group for every right-hand-side count."""
     import gc
 
-    from uncertis.linalg import scaled_residual
+    from uncertis.numerics.linalg import scaled_residual
 
     size = len(matrix)
     factor_box: list[Any] = [None]
@@ -428,7 +428,7 @@ def main(argv: list[str]) -> int:
         sys.path.insert(0, str(ROOT / "src"))
     has_numpy = importlib.util.find_spec("numpy") is not None
 
-    from uncertis.linalg import NumPyBackend, PythonBackend
+    from uncertis.numerics.linalg import NumPyBackend, PythonBackend
 
     available: dict[str, Any] = {"python": PythonBackend()}
     if has_numpy:

@@ -6,21 +6,21 @@
 ## Context
 
 Work package 07 of the measurement roadmap covers classical designs of
-experiments. The split-plot code of `design.split_plot` analyses balanced
+experiments. The split-plot code of `measurement.design.split_plot.layout` analyses balanced
 two-level plans through the two error strata and notes that the
 Kenward-Roger correction is not needed there; the Kenward-Roger test of
-`inference.mixed_models` (ADR-0196) is not yet connected to a split-plot
+`stats.inference.regression.mixed_models` (ADR-0196) is not yet connected to a split-plot
 layout, so an unbalanced layout (unequal numbers of whole plots per level,
 missing sub-plot runs) has no analysis with defensible denominator degrees of
-freedom. The crossover code of `design.crossover` (ADR-0200) estimates direct
+freedom. The crossover code of `measurement.design.blocking.crossover` (ADR-0200) estimates direct
 and first-order carryover effects only, and offers no check of the counts of
 treatments at distance two or any extra-period construction.
 
 ## Decision
 
-1. **New module `design.split_plot_kr`**,
-   standard library only, importing `inference.mixed_models` through
-   `uncertis.inference` and `design.crossover` without editing either:
+1. **New module `measurement.design.blocking.kenward_roger`**,
+   standard library only, importing `stats.inference.regression.mixed_models` through
+   `uncertis.stats.inference` and `measurement.design.blocking.crossover` without editing either:
    - `analyze_split_plot_kr`: REML fit of the cell-means model with a random
      whole-plot intercept and Kenward-Roger tests of the whole-plot factor A,
      the split-plot factor B and A:B on unweighted-mean contrasts, with the

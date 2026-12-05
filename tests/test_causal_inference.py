@@ -15,7 +15,8 @@ import unittest
 import warnings
 from itertools import combinations
 
-from uncertis.causal import (
+from uncertis.core import RandomStream
+from uncertis.stats.causal import (
     CausalGraph,
     CyclicGraphError,
     DiscreteCausalModel,
@@ -38,7 +39,6 @@ from uncertis.causal import (
     satisfies_frontdoor,
     standardized_mean_differences,
 )
-from uncertis.foundations import RandomStream
 
 TRUE_ATE = 2.0
 

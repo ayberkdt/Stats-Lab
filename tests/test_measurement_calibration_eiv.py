@@ -22,7 +22,6 @@ import math
 import random
 import unittest
 
-from uncertis.linalg import cholesky_semidefinite, inverse_spd
 from uncertis.measurement import (
     AffineResponse,
     CalibratedResponseStage,
@@ -42,6 +41,7 @@ from uncertis.measurement import (
     polynomial_model,
     york_line,
 )
+from uncertis.numerics.linalg import cholesky_semidefinite, inverse_spd
 
 
 def half_unit(text: str) -> float:

@@ -18,8 +18,8 @@ the expression is known and the claim can be tested.
 
 ## Decision
 
-1. **New module `measurement.imputation_lr` (layer 5)**, standard library
-   only, importing `measurement.imputation_vector` without editing it:
+1. **New module `measurement.inference.imputation_lr` (layer 5)**, standard library
+   only, importing `measurement.inference.imputation_vector` without editing it:
    - `reiter_df(k, m, r_1, nu_com)` and `multivariate_wald_d1_reiter(pooled,
      nu_com, ...)`: the expression evaluated in `internal-pool.R` lines 69 to
      85 of `mitml` [EQ-MEAS-QC-040], written from the formula. `nu_com =

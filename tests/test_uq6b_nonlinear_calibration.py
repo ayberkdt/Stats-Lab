@@ -6,9 +6,17 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.core import RandomStream
+from uncertis.inverse import (
+    CalibrationProblem,
+    Experiment,
+    NoiseModel,
+    fisher_identifiability,
+    predict,
+)
+from uncertis.numerics.linalg import inverse_spd
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.stats.inference import (
     NormalInverseGamma,
     adaptive_metropolis,
     condition_linear_gaussian,
@@ -24,22 +32,14 @@ from uncertis.inference import (
     student_t_quantile,
     summarize_draws,
 )
-from uncertis.inverse import (
-    CalibrationProblem,
-    Experiment,
-    NoiseModel,
-    fisher_identifiability,
-    predict,
-)
-from uncertis.linalg import inverse_spd
-from uncertis.modeling import (
+from uncertis.stats.multivariate import MultivariateNormal
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     standard_normal_quantile,
 )
-from uncertis.multivariate import MultivariateNormal
-from uncertis.uq import QuantityOfInterest
 
 TARGET_MEAN = (1.0, -2.0)
 TARGET_COVARIANCE = ((1.0, 0.8), (0.8, 2.0))

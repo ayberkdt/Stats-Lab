@@ -1,6 +1,6 @@
 """Distribution log-densities with dual and reverse-mode parameters (ADR-0090).
 
-The families of :mod:`uncertis.distributions` and the multinomial and
+The families of :mod:`uncertis.stats.distributions` and the multinomial and
 multivariate normal laws accept :class:`~uncertis.numerics.Dual` numbers and
 :class:`~uncertis.numerics.ReverseVariable` values in ``log_pdf`` and
 ``log_pmf``. The oracles are central finite differences, closed-form
@@ -15,9 +15,6 @@ import math
 import unittest
 import warnings
 
-from uncertis import distributions as d
-from uncertis.inference import ppl
-from uncertis.multivariate import Dirichlet, Multinomial, MultivariateNormal
 from uncertis.numerics import (
     AutodiffUnsupportedError,
     Dual,
@@ -27,6 +24,9 @@ from uncertis.numerics import (
     reverse_hessian,
     trigamma,
 )
+from uncertis.stats import distributions as d
+from uncertis.stats.inference import ppl
+from uncertis.stats.multivariate import Dirichlet, Multinomial, MultivariateNormal
 
 
 def central(function, point, relative_step=1e-6):

@@ -34,13 +34,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks import sequential_stopping as ss  # noqa: E402
-from uncertis.design import (  # noqa: E402
+from uncertis.measurement.design import (  # noqa: E402
     SequentialStoppingResult,
     empirical_bernstein_confidence_sequence,
     hoeffding_confidence_sequence,
     sequential_bounded_mean,
 )
-from uncertis.design import sequential_stopping as module  # noqa: E402
+from uncertis.measurement.design.sequential import stopping as module  # noqa: E402
 
 RESULTS = ROOT / "benchmarks" / "results"
 

@@ -21,7 +21,6 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from fractions import Fraction
 
-from uncertis.linalg import cholesky
 from uncertis.measurement import (
     SecondOrderSensor,
     SensorResponse,
@@ -34,6 +33,7 @@ from uncertis.measurement import (
     rational_sensor_response,
     second_order_sensor_response,
 )
+from uncertis.numerics.linalg import cholesky
 
 
 def rational_response(

@@ -14,14 +14,14 @@ prediction is.
 
 ## Decision
 
-1. **`measurement.polynomial`** fits `z = sum_k beta_k (x - x_0)^k` by
+1. **`measurement.calibration.polynomial`** fits `z = sum_k beta_k (x - x_0)^k` by
    Householder QR on a column-scaled design [EQ-MEAS-CAL-005], reusing
-   `linalg.householder_qr`. Weights `1/u^2` are optional; the covariance
+   `numerics.linalg.householder_qr`. Weights `1/u^2` are optional; the covariance
    convention (residual scale or stated uncertainties) is named in the
    result. `predict` returns the value, the standard uncertainty of the
    fitted function and an `extrapolated` flag; it never refuses a value
    outside the range, and never hides that it is outside.
-2. **`measurement.detection`**:
+2. **`measurement.calibration.detection`**:
    - `normal_detection_limits` gives the critical value and the minimum
      detectable value for a known blank standard deviation
      [EQ-MEAS-DET-001];
@@ -68,10 +68,10 @@ above are reproduced. Nothing in decisions 1 and 2 changes.
 
 ### Decision
 
-3. **`measurement.calibration_models`** collects the analyses that the
+3. **`measurement.calibration.calibration_models`** collects the analyses that the
    published examples need beyond the straight-line ladder and the
    polynomial fit. It reuses `polynomial_calibration`, `deming_line`,
-   `ols_line`, `fieller_set` and the `optimization` solvers; it adds:
+   `ols_line`, `fieller_set` and the `numerics.optimize` solvers; it adds:
    - `information_criteria`, `chi_square_from_rmsr` [EQ-MEAS-CAL-006]: AIC,
      AICc and BIC with the formulas written out, because published tables
      differ by a factor of two; `polygon_area` and `fourier_curve_area`
@@ -103,7 +103,7 @@ above are reproduced. Nothing in decisions 1 and 2 changes.
      Welch-Satterthwaite degrees of freedom, and the Bayesian marginal
      posterior by quadrature. The weighting is recorded in the result;
    - `bootstrap_pairs`: a seeded pairs bootstrap of any slope statistic.
-4. **`risk.conformity`** gains `global_conformity_risks_relative_noise`,
+4. **`engineering.risk.conformity.scalar`** gains `global_conformity_risks_relative_noise`,
    `specific_conformity_risks_relative_noise` and
    `acceptance_limit_for_producer_risk` [EQ-MEAS-CONF-003] for a positive
    measurand with a population prior and a standard deviation proportional
@@ -206,7 +206,7 @@ References: [REF-JCGM-GUM-5-2026], [REF-POSSOLO-2015], [REF-AKAIKE-1974],
 ## Amendment: nonlinear calibration, correlated standards, multiple-use intervals and design
 
 Date: 2026-12-02. The items that the preceding amendment left open in work
-package 05 are added in `measurement.calibration_nonlinear`; nothing in
+package 05 are added in `measurement.calibration.calibration_nonlinear`; nothing in
 decisions 1 to 3 changes.
 
 ### Decision
@@ -214,8 +214,8 @@ decisions 1 to 3 changes.
 4. **Nonlinear calibration.** `nonlinear_calibration_fit` fits a
    `ResponseModel` (`four_parameter_logistic`, `exponential_response`, or a
    user-built model with value, gradient, slope and optional closed-form
-   inverse) by Levenberg-Marquardt through `optimization.least_squares`, with
-   the Gauss-Newton covariance of `optimization.gauss_newton_covariance`
+   inverse) by Levenberg-Marquardt through `numerics.optimize.least_squares`, with
+   the Gauss-Newton covariance of `numerics.optimize.gauss_newton_covariance`
    under a named convention (`known-sigma` or `residual-scale`).
    `nonlinear_inverse_prediction` inverts by the closed form or a bracketed
    root that must be unique (`CalibrationInversionError` otherwise), gives
@@ -297,12 +297,12 @@ References: [REF-JCGM-100-2008], [REF-JCGM-101-2008], [REF-MORE-1978],
 ## Amendment: value of information beyond the normal case
 
 Status: accepted, 2026-12-02. Conformity decisions and the value of the next
-measurement live in `risk.conformity` (first decision of this record); this
-amendment adds `risk.value_of_information` and changes nothing decided above.
+measurement live in `engineering.risk.conformity.scalar` (first decision of this record); this
+amendment adds `engineering.risk.decision.value_of_information` and changes nothing decided above.
 
 ### Context
 
-`risk.normal_value_of_information` gives EVPI and EVSI in closed form for a
+`engineering.risk.normal_value_of_information` gives EVPI and EVSI in closed form for a
 normal prior, a normal observation and a value linear in the measurand.
 Defect rates, positive quantities with a limit and decisions with a nonlinear
 value need other priors and other observation models, and the roadmap asks
@@ -346,8 +346,8 @@ for the optimal sample size, not only the value of one given sample.
   with its minimization bias, multi-action and sequential (stopping) problems,
   a retest or redesign action and correlated or non-normal observation errors
   are not started.
-- `risk.value_of_information` imports the Gauss-Legendre helper that
-  `risk.conformity` keeps private.
+- `engineering.risk.decision.value_of_information` imports the Gauss-Legendre helper that
+  `engineering.risk.conformity.scalar` keeps private.
 
 ### Verification evidence
 

@@ -1,7 +1,7 @@
 """Tests of the Bayesian thermocouple design for heat-flux inversion.
 
 Oracles: the posterior covariance ``(C0^-1 + A' A / s^2)^-1`` and the goal
-variances from ``uncertis.linalg`` dense routines, the equivalence of halved
+variances from ``uncertis.numerics.linalg`` dense routines, the equivalence of halved
 noise and four replicate readings, a hand-built instance where greedy differs
 from the exhaustive optimum, and a Monte Carlo check of the design variances
 against the error of ``bayesian_flux_posterior`` over data simulated from the
@@ -16,7 +16,11 @@ import os
 import unittest
 from dataclasses import replace
 
-from uncertis.design.ihcp_sensor_design import (
+from uncertis.inverse.identification.heat_flux import (
+    SlabFluxOperator,
+    synthetic_ablator_slab,
+)
+from uncertis.measurement.design.optimal.heat_flux_sensors import (
     IHCPDesignProblem,
     IHCPSensorCandidate,
     build_ihcp_design_problem,
@@ -31,12 +35,8 @@ from uncertis.design.ihcp_sensor_design import (
     second_sensor_value,
     sensor_frequency_profile,
 )
-from uncertis.design.linear_optimal import linear_design_criteria
-from uncertis.inverse.heat_conduction_inverse import (
-    SlabFluxOperator,
-    synthetic_ablator_slab,
-)
-from uncertis.linalg import inverse_spd, log_det_spd, matmul, matvec, transpose
+from uncertis.measurement.design.optimal.linear import linear_design_criteria
+from uncertis.numerics.linalg import inverse_spd, log_det_spd, matmul, matvec, transpose
 
 SLAB = synthetic_ablator_slab()
 DEPTHS = (0.001, 0.002, 0.004, 0.007, 0.010)

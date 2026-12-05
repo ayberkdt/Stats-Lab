@@ -110,23 +110,23 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from uncertis.design import sequential_bounded_mean  # noqa: E402
-from uncertis.foundations import RandomStream, derive_seed  # noqa: E402
-from uncertis.inference import (  # noqa: E402
-    clopper_pearson_bound,
-    wilson_score_interval,
-    zero_failure_sample_size,
-)
-from uncertis.optimization import SampleAverageObjective, ScenarioProvider  # noqa: E402
-from uncertis.reliability import (  # noqa: E402
+from uncertis.core import RandomStream, derive_seed  # noqa: E402
+from uncertis.engineering.reliability import (  # noqa: E402
     BoxUncertainty,
     normal_linear_chance_margin,
     robust_affine_support,
 )
-from uncertis.risk import (  # noqa: E402
+from uncertis.engineering.risk import (  # noqa: E402
     conditional_value_at_risk,
     worst_case_expectation_kl,
     worst_case_expectation_tv,
+)
+from uncertis.measurement.design import sequential_bounded_mean  # noqa: E402
+from uncertis.numerics.optimize import SampleAverageObjective, ScenarioProvider  # noqa: E402
+from uncertis.stats.inference import (  # noqa: E402
+    clopper_pearson_bound,
+    wilson_score_interval,
+    zero_failure_sample_size,
 )
 
 SCHEMA_VERSION = 1

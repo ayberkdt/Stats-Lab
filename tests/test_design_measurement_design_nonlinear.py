@@ -22,7 +22,7 @@ import random
 import unittest
 from itertools import permutations
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ChangeoverCosts,
     LevelChangeoverCosts,
     MeasurementAwareDesignProblem,

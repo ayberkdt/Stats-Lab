@@ -5721,7 +5721,7 @@ Theory and Practice: Applications to Kriging Surfaces." *SIAM Journal on
 Scientific Computing* 36(4), A1500-A1524, 2014. The matrix
 `E[grad f grad f']`, its eigen-decomposition and Monte Carlo estimation.
 (The paper could not be opened during the 0.27 audit; the bootstrap
-diagnostics and the activity scores of `sensitivity.active_subspace` are
+diagnostics and the activity scores of `uq.sensitivity.active_subspace` are
 not attributed to it.)
 DOI: [10.1137/130916138](https://doi.org/10.1137/130916138).
 
@@ -6364,7 +6364,7 @@ Quadratic Functions of Normal Variables." *Annals of Mathematical Statistics*
 DOI: [10.1214/aoms/1177704580](https://doi.org/10.1214/aoms/1177704580).
 Bibliographic details confirmed from the Project Euclid record; the full text
 was not read. The mixture of central chi-square laws, its recursion and the
-truncation bound used by `multivariate.gaussian_ball_probability` were
+truncation bound used by `stats.multivariate.gaussian_ball_probability` were
 re-derived from the Laplace transform, not copied.
 
 ## REF-SHEIL-OMUIRCHEARTAIGH-1977
@@ -6385,7 +6385,7 @@ bibliographic details, and its role as the origin of the conjunction-plane
 method, were confirmed from Appendix N of [REF-NASA-CARA-HANDBOOK], which
 gives the two-dimensional integral of a Gaussian density over the hard-body
 disc (its Eq. N-1) and attributes its quadrature evaluation to this report;
-that integral is what `multivariate.gaussian_disc_probability` evaluates.
+that integral is what `stats.multivariate.gaussian_disc_probability` evaluates.
 
 ## REF-ALFANO-2005
 
@@ -6394,7 +6394,7 @@ Probability." *Journal of the Astronautical Sciences* 53(1), 103-109, 2005.
 The paper was not opened. Appendix N of [REF-NASA-CARA-HANDBOOK] cites it for
 the one-dimensional integral over error functions (its Eq. N-2), which the
 tests use as an independent oracle for
-`multivariate.gaussian_disc_probability`. An earlier version of this entry
+`stats.multivariate.gaussian_disc_probability`. An earlier version of this entry
 cited it for the maximum collision probability over a covariance scale factor;
 that is the subject of Alfano's second 2005 paper, [REF-ALFANO-2005B], and the
 attribution was corrected.
@@ -6434,7 +6434,7 @@ exceeded, with the splitting weights found by minimising an L2 distance, and
 prints its three-component library in its Table 2 (weights 0.2252, 0.5496,
 0.2252, offsets plus or minus 1.0575, standard deviation 0.6716), whose second
 moment as printed is 0.9548, not one. The splitting weights of
-`filtering.univariate_splitting` are computed by L2 minimisation with the
+`inverse.filtering.univariate_splitting` are computed by L2 minimisation with the
 variance condition imposed, not taken from the paper.
 
 ## REF-HUBER-ETAL-2008
@@ -6531,7 +6531,7 @@ The paper was not opened; its bibliographic details are those of the reference
 list of [REF-NASA-CARA-HANDBOOK], whose Section M.4 attributes to it the first
 treatment of probability dilution and the maximum probability obtained by
 manipulating the covariance. Cited for the maximum disc probability over a
-covariance scale (`multivariate.maximum_disc_probability`), which is derived
+covariance scale (`stats.multivariate.maximum_disc_probability`), which is derived
 and tested here independently.
 
 ## REF-ZANETTI-ETAL-PREPRINT
@@ -7182,7 +7182,7 @@ DOI: [10.48550/arXiv.2209.14687](https://doi.org/10.48550/arXiv.2209.14687).
 Maruthi R. Akella and Kyle T. Alfriend. "Probability of Collision Between
 Space Objects." *Journal of Guidance, Control, and Dynamics* 23(5), 769-772,
 2000. Cited for the short-encounter assumptions of
-`uncertis.aerospace.conjunction` (rectilinear relative motion at constant
+`uncertis.engineering.aerospace.conjunction` (rectilinear relative motion at constant
 speed, constant Gaussian position uncertainty, collision probability as the
 integral of the planar density over the combined hard-body disc). The paper
 was not opened; title, authors, journal, volume, issue, pages and year were
@@ -7221,7 +7221,7 @@ Wiley, 2017 (the publisher's page lists December 2016). ISBN
 Cited for ideal-rocket theory (characteristic velocity, thrust coefficient,
 isentropic nozzle flow, nozzle divergence factor, flow separation in
 over-expanded nozzles, turbopump power balance) used throughout
-`uncertis.aerospace`.
+`uncertis.engineering.aerospace`.
 
 ## REF-GORDON-MCBRIDE-1994
 
@@ -7529,7 +7529,7 @@ Michael S. Hamada, Alyson G. Wilson, C. Shane Reese, and Harry F. Martz.
 
 Cited for Beta-binomial reliability demonstration, informative (heritage)
 priors for pass/fail test data, and mixture priors in
-`uncertis.aerospace.engine_reliability`.
+`uncertis.engineering.aerospace.engine_reliability`.
  Metadata checked against Crossref (2026-11-26).
 DOI: [10.1007/978-0-387-77950-8](https://doi.org/10.1007/978-0-387-77950-8).
 
@@ -7539,7 +7539,7 @@ Dimitri Kececioglu. *Reliability and Life Testing Handbook*, Volume 1. PTR
 Prentice Hall, 1993. ISBN 0-13-772377-6 (catalogue record read on 2026-11-27).
 Cited for the Weibull test-time equivalence (a unit tested for `L` mission
 durations has reliability `R^(L^beta)`) used in
-`uncertis.aerospace.engine_reliability.weibull_demonstration_units`; the
+`uncertis.engineering.aerospace.engine_reliability.weibull_demonstration_units`; the
 relation follows from the Weibull survival function and is verified in the
 tests.
 
@@ -7675,7 +7675,7 @@ record read on Open Library on 2026-11-27 (title, author, publishers, ISBN;
 LC classification TL1050 .C87 2014); the record states no edition and lists
 the publication date as 2013.
 
-Cited for the planar two-body relations used by `uncertis.aerospace.ascent`:
+Cited for the planar two-body relations used by `uncertis.engineering.aerospace.ascent`:
 specific energy, angular momentum, eccentricity, perigee and apogee radii from
 a state given by radius, speed and flight-path angle, and the point-mass
 planar equations of motion of a launch vehicle in a central gravity field.
@@ -7695,7 +7695,7 @@ Cited for the layer structure of the standard atmosphere up to 86 km
 (geopotential bases, base temperatures, lapse rates, sea-level pressure
 101325 Pa and density 1.2250 kg/m^3, the hydrostatic and ideal-gas relations
 and the conversion between geometric and geopotential altitude) used by
-`uncertis.aerospace.ascent.atmosphere`.
+`uncertis.engineering.aerospace.ascent.atmosphere`.
 
 ## REF-ARISTOFF-BANGERTH-2023
 
@@ -7723,7 +7723,7 @@ Cavendish, Chin-Hsu Lin, and Jian Tu. "A Framework for Validation of Computer
 Models." *Technometrics* 49(2), 138-154, 2007.
 Cited for the modular treatment of an emulated simulator with a bias
 (discrepancy) function and the validation of computer models against field
-data used by `uncertis.validation.koh_emulator`. Metadata checked against
+data used by `uncertis.uq.validation.koh_emulator`. Metadata checked against
 Crossref (2026-11-27).
 DOI: [10.1198/004017007000000092](https://doi.org/10.1198/004017007000000092).
 
@@ -7758,7 +7758,7 @@ and are verified against quadrature and the integrator in
 Cited for the closed-form ballistic-entry solution in an exponential
 atmosphere: the velocity-altitude relation, the peak deceleration and its
 altitude, and the steep-versus-shallow trade-off used in
-`uncertis.aerospace.entry`.
+`uncertis.engineering.aerospace.entry`.
 
 ## REF-SUTTON-GRAVES-1971
 
@@ -7771,7 +7771,7 @@ November 1971. Report read from the NASA Technical Reports Server copy
 from which the SI constant 1.7483e-4 kg^0.5/m is derived; no DOI.
 
 Cited for the stagnation-point convective heat-flux correlation
-`q = k sqrt(rho/R_n) V^3` used in `uncertis.aerospace.entry`.
+`q = k sqrt(rho/R_n) V^3` used in `uncertis.engineering.aerospace.entry`.
 
 ## REF-CONRAD-MARZOUK-PILLAI-SMITH-2016
 
@@ -7817,7 +7817,7 @@ D. R. Bartz. "A Simple Equation for Rapid Estimation of Rocket Nozzle
 Convective Heat Transfer Coefficients." *Jet Propulsion* 27(1), 1957, in the
 Technical Notes section, pp. 49-53. Cited for the Bartz correlation of the
 gas-side convective heat-transfer coefficient in a rocket nozzle and its
-property-variation factor `sigma` used in `uncertis.aerospace.nozzle_cooling`.
+property-variation factor `sigma` used in `uncertis.engineering.aerospace.nozzle_cooling`.
 The DOI below resolves to that Technical Notes section; its Crossref and
 OpenAlex records (read 2026-11-27) give the journal, volume, issue, pages and
 year but not the note's title or author, and the publisher's page refused
@@ -7831,7 +7831,7 @@ Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P.
 DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN
 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation,
 the series thermal-resistance wall model and the turbulent recovery factor
-`Pr^(1/3)` in `uncertis.aerospace.nozzle_cooling`. Title, edition, publisher,
+`Pr^(1/3)` in `uncertis.engineering.aerospace.nozzle_cooling`. Title, edition, publisher,
 year and ISBN read from the Open Library catalogue record on 2026-11-27, which
 names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited.
 The correlation originates with F. W. Dittus and L. M. K. Boelter (1930),
@@ -7886,7 +7886,7 @@ DOI: [10.1109/PHM.2008.4711414](https://doi.org/10.1109/PHM.2008.4711414).
 D. Brook and D. A. Evans. "An Approach to the Probability Distribution of
 Cusum Run Length." *Biometrika* 59(3), 539-549, 1972. Cited for the integral
 equation of the average run length of a CUSUM scheme, solved numerically in
-`uncertis.aerospace.health_monitoring.cusum_arl_numerical`. Metadata checked against Crossref (2026-11-27).
+`uncertis.engineering.aerospace.health_monitoring.cusum_arl_numerical`. Metadata checked against Crossref (2026-11-27).
 DOI: [10.1093/biomet/59.3.539](https://doi.org/10.1093/biomet/59.3.539).
 
 ## REF-WILLSKY-JONES-1976
@@ -7962,7 +7962,7 @@ Christopher D. Karlgaard, Prasad Kutty, Mark Schoenenberger, and Michael M. Munk
 Reconstruction." Journal of Spacecraft and Rockets 51(4), 1029-1047, 2014.
 Metadata checked against Crossref (2026-11-27). The article itself was not read.
 
-Cited only for the problem setting of `uncertis.aerospace.entry_reconstruction`:
+Cited only for the problem setting of `uncertis.engineering.aerospace.entry_reconstruction`:
 reconstructing the trajectory and the atmosphere of an entry after flight from
 flight data. No formula, algorithm or number of the paper is used; the models,
 filters and numbers in the module are this library's own and synthetic.
@@ -8013,7 +8013,7 @@ DOI: [10.2514/3.55779](https://doi.org/10.2514/3.55779).
 
 Cited for the problem setting: analytic steady-state accuracy of a gyro and
 star-tracker attitude filter. The paper was not read; the steady state
-implemented in `uncertis.aerospace.attitude_estimation` is derived and
+implemented in `uncertis.engineering.aerospace.attitude_estimation` is derived and
 verified numerically in this library, not quoted from it.
 
 ## REF-MARKLEY-CRASSIDIS-2014
@@ -8021,7 +8021,7 @@ verified numerically in this library, not quoted from it.
 F. Landis Markley and John L. Crassidis. *Fundamentals of Spacecraft Attitude
 Determination and Control*. Springer New York, 2014. Cited for Euler's
 equations of a rigid body and the attitude-dynamics setting in which the
-inertia identification of `uncertis.inverse.inertia_identification` is posed;
+inertia identification of `uncertis.inverse.identification.inertia` is posed;
 the book was not read for the implementation, whose relations are derived in
 the equation records. Metadata checked against Crossref (2026-11-27).
 DOI: [10.1007/978-1-4939-0802-8](https://doi.org/10.1007/978-1-4939-0802-8).
@@ -8273,7 +8273,7 @@ B. Jones and C. J. Nachtsheim. "Split-plot designs: What, why, and how."
 structure (hard-to-change factors on whole plots, two error strata). The
 roadmap ledger lists the entry as matching its Crossref record and as
 compared with the abstract only; the paper was not read here, and the strata
-formulas of `design.split_plot` are derived from the model and checked by
+formulas of `measurement.design.split_plot.layout` are derived from the model and checked by
 the tests. DOI:
 [10.1080/00224065.2009.11917790](https://doi.org/10.1080/00224065.2009.11917790).
 
@@ -8301,7 +8301,7 @@ read; no page of the book was consulted here. DOI:
 R. V. Lenth. "Quick and easy analysis of unreplicated factorials."
 *Technometrics* 31(4), 469–473, 1989. Only the abstract was checked; the
 constants 1.5 and 2.5, the `m/3` degrees of freedom and the simultaneous
-level used in `uncertis.design.lenth_test` are the commonly quoted ones and
+level used in `uncertis.measurement.design.lenth_test` are the commonly quoted ones and
 have not been confirmed against the paper. Metadata checked against
 Crossref. DOI:
 [10.1080/00401706.1989.10488595](https://doi.org/10.1080/00401706.1989.10488595).
@@ -8383,7 +8383,7 @@ L. I.-K. Lin. "A concordance correlation coefficient to evaluate
 reproducibility." *Biometrics* 45(1), 255–268, 1989. DOI:
 [10.2307/2532051](https://doi.org/10.2307/2532051). Cited for the moment
 estimator of the concordance correlation (abstract read); the variance and
-interval used by `measurement.proficiency` are recalled and checked against
+interval used by `measurement.comparison.proficiency` are recalled and checked against
 the delta method, not read in the paper. Metadata checked against Crossref.
 
 ## REF-AIAG-MSA-2010
@@ -8620,11 +8620,11 @@ the IEEE* 70(9), 1055–1096, 1982. DOI:
 the multitaper idea of averaging spectra of several orthogonal tapers.
 Metadata matched against Crossref; only the abstract was consulted. The
 Slepian tapers are computed from the Percival-Walden tridiagonal matrix in
-`measurement.spectral_ext`. The adaptive weighting of the tapers in
-`measurement.spectral_adaptive` is the classical form stated from memory and
+`measurement.signal.multitaper`. The adaptive weighting of the tapers in
+`measurement.signal.spectral_adaptive` is the classical form stated from memory and
 not read from the paper; it is checked by exact properties and by simulation,
 and no page or equation number is cited. The harmonic F-test and the delete-one-taper jackknife of the log estimate in
-`measurement.multitaper_line_jackknife` are likewise classical forms derived
+`measurement.signal.multitaper_line_jackknife` are likewise classical forms derived
 and checked there, not read from the paper.
 
 ## REF-PERCIVAL-WALDEN-1993
@@ -8634,7 +8634,7 @@ Applications*. Cambridge University Press, 1993. DOI:
 [10.1017/CBO9780511622762](https://doi.org/10.1017/CBO9780511622762). Cited
 for multitaper spectral estimation. Metadata matched against Crossref; only
 the abstract was consulted. The tridiagonal matrix of the Slepian tapers in
-`measurement.spectral_ext` is written from memory of the book and checked
+`measurement.signal.multitaper` is written from memory of the book and checked
 numerically against the band-limiting matrix; no page or equation number is
 cited.
 
@@ -9067,7 +9067,7 @@ Cited for the evaluation of the uncertainty of a dynamic measurement by a
 linear time-invariant system with an uncertain input signal and uncertain
 filter coefficients. The roadmap ledger lists the entry (R125) as matching its
 Crossref record and as compared with the abstract only; the paper was not
-read here, and the covariance formulas in `measurement.dynamic_calibration`
+read here, and the covariance formulas in `measurement.dynamics.dynamic_calibration`
 are derived independently as first-order propagation.
 
 ## REF-LINK-ELSTER-2009
@@ -9080,7 +9080,7 @@ Cited for the state-space recursion of an IIR filter as the route to the
 output covariance. The roadmap ledger lists the entry (R126) as matching its
 Crossref record and as compared with the abstract only; the paper was not
 read here, and the transposed direct form and the row-wise propagation used in
-`measurement.dynamic_calibration` are written independently.
+`measurement.dynamics.dynamic_calibration` are written independently.
 
 ## REF-EICHSTAEDT-2010
 
@@ -9101,7 +9101,7 @@ posterior estimator of an unknown reference value in a straight-line
 calibration, which depends on a declared prior for that value. The roadmap
 ledger lists the entry (R65) as matching its Crossref record and as compared
 with the abstract only; the paper was not read here, and the posterior in
-`measurement.calibration_bayes` is derived independently under a stated prior.
+`measurement.calibration.calibration_bayes` is derived independently under a stated prior.
 DOI: [10.1080/01621459.1970.10481085](https://doi.org/10.1080/01621459.1970.10481085).
 
 ## REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022
@@ -9111,7 +9111,7 @@ calibration with dark uncertainty." *Metrologia*, 2022. Cited for calibration
 that allows an extra variance when independent evidence disagrees beyond its
 stated uncertainties. The roadmap ledger lists the entry (R13) as matching its
 Crossref record and as compared with the abstract only; the paper was not
-read here, and the dark-uncertainty fit in `measurement.calibration_bayes` is
+read here, and the dark-uncertainty fit in `measurement.calibration.calibration_bayes` is
 derived independently for indications with exact references. DOI:
 [10.1088/1681-7575/ac711c](https://doi.org/10.1088/1681-7575/ac711c). Volume and
 pages are not recorded.
@@ -9262,7 +9262,7 @@ Barnard-Rubin degrees of freedom), lines 51 to 99 (`D1` with Reiter's
 small-sample degrees of freedom, comment citing Li et al., 1991 and Reiter,
 2007) and lines 101 to 118 (`D2`); `testModels.R` lines 138 to 160 (`D3`). The
 expressions were used to write the implementation in
-`measurement.imputation_lr`; no code was copied. The cited papers were not read.
+`measurement.inference.imputation_lr`; no code was copied. The cited papers were not read.
 
 ## REF-MICE-3-20-0
 

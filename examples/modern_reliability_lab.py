@@ -120,9 +120,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import Normal
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.modeling import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    ak_mcs,
+    ak_ss,
+    directional_simulation,
+    form_hlrf,
+    moving_particles,
+    subset_simulation,
+)
+from uncertis.stats.distributions import Normal
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     JointInput,
     ProbabilisticModel,
@@ -132,21 +142,11 @@ from uncertis.modeling import (
     gauss_hermite,
     standard_normal_cdf,
 )
-from uncertis.reliability import (
-    ModelLimitState,
-    ak_mcs,
-    ak_ss,
-    directional_simulation,
-    form_hlrf,
-    moving_particles,
-    subset_simulation,
-)
-from uncertis.surrogates import (
+from uncertis.uq.surrogates import (
     ProbabilisticSurrogate,
     fit_deep_ensemble,
     fit_pc_kriging,
 )
-from uncertis.uq import QuantityOfInterest
 
 # Root seed: run ``i`` of a method uses the seed ``SEED + i``.
 SEED = 2026

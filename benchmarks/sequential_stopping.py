@@ -142,12 +142,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from uncertis.design import sequential_bounded_mean  # noqa: E402
-from uncertis.inference import (  # noqa: E402
+from uncertis.measurement.design import sequential_bounded_mean  # noqa: E402
+from uncertis.stats.descriptive import RunningMoments  # noqa: E402
+from uncertis.stats.inference import (  # noqa: E402
     student_t_quantile,
     wilson_score_interval,
 )
-from uncertis.statistics import RunningMoments  # noqa: E402
 
 #: Two-sided 95 percent normal quantile, written out (its value is the 15
 #: digits printed in the literature) so that the protocol does not depend on

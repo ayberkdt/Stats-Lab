@@ -5,18 +5,18 @@
 
 ## Context
 
-`uncertis.inference` covered two-sample location tests (t, Welch,
+`uncertis.stats.inference` covered two-sample location tests (t, Welch,
 Mann-Whitney, Wilcoxon signed-rank), the one-way ANOVA, count-data tests,
 EDF normality tests, the bootstrap, and multiple-testing adjustment
-(`adjust_p_values`), but an inventory of the `inference` and `statistics`
+(`adjust_p_values`), but an inventory of the `stats.inference` and `stats.descriptive`
 exports found no Kruskal-Wallis, Friedman, sign, Levene, Brown-Forsythe,
 Bartlett, Shapiro-Wilk, Cochran's Q, Tukey HSD, or Dunn test, no
 studentized range distribution, no robust M-estimator of location or
 regression, no Theil-Sen slope, and no quantile regression. The only
 quantile-regression code was the conformal correction in
-`conformal.conformalized_quantile_regression`, which wraps user-supplied
-quantile predictors and does not fit any. `statistics` already provided
-`median_absolute_deviation` and `ranks`, and `inference` the binomial test,
+`stats.conformal.conformalized_quantile_regression`, which wraps user-supplied
+quantile predictors and does not fit any. `stats.descriptive` already provided
+`median_absolute_deviation` and `ranks`, and `stats.inference` the binomial test,
 the one-way ANOVA, and the chi-square, normal, and t tails that the new
 tests reuse.
 
@@ -24,7 +24,7 @@ tests reuse.
 
 Four new modules, each one concept; no existing public name changes.
 
-1. **`inference.robust`** (EQ-INF-ROB-001 to 004). `robust_location` solves
+1. **`stats.inference.regression.robust`** (EQ-INF-ROB-001 to 004). `robust_location` solves
    `sum psi((x - mu)/s) = 0` by IRLS from the median with `s` the normalized
    MAD (fixed); `fit_robust_linear_model` iterates
    `s = 1.4826 median|r|`, weights `psi(u)/u`, and a weighted QR solve (the
@@ -36,7 +36,7 @@ Four new modules, each one concept; no existing public name changes.
    `s^2 n/(n-p) A^-1 B A^-1`. `theil_sen_slope` returns the median of
    pairwise slopes with Sen's interval (Kendall variance corrected for ties
    in `x`). MM- and S-estimators are out of scope.
-2. **`inference.quantile_regression`** (EQ-INF-QR-001, 002). An exact
+2. **`stats.inference.regression.quantile`** (EQ-INF-QR-001, 002). An exact
    simplex walk on elemental bases in the manner of Barrodale and Roberts:
    at basis `h` the `2p` edge derivatives of the check loss are computed
    from `c_i = x_i' X_h^-1`, the steepest descending edge is followed by an
@@ -50,13 +50,13 @@ Four new modules, each one concept; no existing public name changes.
    interior-point method and rank-inversion intervals were not added: the
    simplex is exact and fast enough for a few thousand rows, and the
    bootstrap needs no sparsity estimate.
-3. **`inference.studentized_range`** (EQ-INF-SRANGE-001). The distribution
+3. **`stats.inference.testing.studentized_range`** (EQ-INF-SRANGE-001). The distribution
    function as the double integral `int f_nu(s) P_k(q s) ds`: fixed
    16-point Gauss-Legendre on nine width-two panels of `[-9, 9]` for the
    inner range law (with `Phi(z)` precomputed at the nodes) and adaptive
    Gauss-Kronrod (`numerics.gauss_kronrod`) over the bulk of the law of
    `S`; quantiles by Brent's method.
-4. **`inference.classical_tests`** (EQ-INF-KW-001, FRIEDMAN-001, SIGN-001,
+4. **`stats.inference.testing.ksample`** (EQ-INF-KW-001, FRIEDMAN-001, SIGN-001,
    LEVENE-001, BARTLETT-001, SW-001, COCHRANQ-001, TUKEY-001, DUNN-001).
    Kruskal-Wallis enumerates all `N!/prod n_g!` assignments of the observed
    mid-ranks when there are at most `max_exact = 100000` (exact integer
@@ -73,10 +73,10 @@ document the methods with a which-test-when table and pitfalls.
 
 ## Consequences
 
-- 29 public names are added to `uncertis.inference`; 16 equation records
+- 29 public names are added to `uncertis.stats.inference`; 16 equation records
   and 24 bibliography entries are appended. The README equation count and
   the generated API and mathematical references must be regenerated.
-- `inference.robust` imports `inference.quantile_regression` for the
+- `stats.inference.regression.robust` imports `stats.inference.regression.quantile` for the
   biweight start; the reverse import does not exist.
 - Each studentized-range evaluation costs about 40 ms and a quantile 0.4 to
   0.7 s, so a Tukey HSD with `k` groups costs roughly

@@ -65,7 +65,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    check of `DenseBackend`: `isinstance` accepts it but tests method names
    only, so it returns `True` for an old-style backend too and cannot tell
    whether the keyword is accepted. Only a type checker can.
-3. **Backward-error report.** `linalg.scaled_residual(matrix, solution,
+3. **Backward-error report.** `numerics.linalg.scaled_residual(matrix, solution,
    right_hand_side, *, jitter=0.0, norm="inf")` returns a frozen
    `ScaledResidual` holding `eta = ||b - A x|| / (||A|| ||x|| + ||b||)` and
    its four norms [EQ-LINALG-FACT-001]. The declared norm family is `"inf"`
@@ -79,7 +79,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    value is not a certified zero. When the denominator vanishes the value is
    `0.0` (it vanishes only if `A x = b = 0`).
 4. **Opt-in symmetry guard.** `symmetry_tolerance: float | None = None` on
-   `linalg.cholesky`, `linalg.solve_spd`, and on the methods `cholesky`,
+   `numerics.linalg.cholesky`, `numerics.linalg.solve_spd`, and on the methods `cholesky`,
    `factorize` and `solve_spd` of `PythonBackend` and `NumPyBackend` (and of
    `SymmetryGuardedBackend`, not of `DenseBackend`). When given, a matrix with some
    `|a_ij - a_ji| > tol * max|a|` raises `ValueError` before any
@@ -87,7 +87,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    and the same one on both backends; the diagonal counts in `max|a|`; a negative
    or non-finite tolerance, or a non-square matrix, raises `ValueError`). The
    check runs on the matrix as passed, before the jitter is added. The public
-   helper is `linalg.check_symmetric(matrix, tolerance)`. **The default stays
+   helper is `numerics.linalg.check_symmetric(matrix, tolerance)`. **The default stays
    `None`**: existing callers (the multivariate normal, the Gaussian process,
    the covariance factors and their tests) pass matrices that are symmetric
    only to rounding or that they build from one triangle; a default check
@@ -116,10 +116,10 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    elimination (a GTH-style diagonal built from the row's off-diagonal sum)
    would remove the mechanism; it would change results and is separate work,
    not done here. The callers (seven source files, table below) call a helper
-   `linalg.dense.lu_solve_probability_scale(matrix, rhs)` (its name has no
+   `numerics.linalg.dense.lu_solve_probability_scale(matrix, rhs)` (its name has no
    leading underscore; it is only not re-exported) that applies
    `1e-14 * max(1, max|A|)`, the pre-ADR threshold. It is not exported from
-   `uncertis.linalg`, `lu_solve` has no new keyword, and the two functions
+   `uncertis.numerics.linalg`, `lu_solve` has no new keyword, and the two functions
    share one elimination loop, so the helper refuses exactly what the old
    `lu_solve` refused and returns the same bits otherwise.
    The threshold is relative to the largest entry, so uniform scaling does not
@@ -140,7 +140,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
 - `solve_many` is experimental, like the other names added here
   (`ReusableCholeskyFactorization`, `ScaledResidual`, `scaled_residual`,
   `check_symmetric`, and the `symmetry_tolerance` keyword); the package
-  `linalg` is labelled stable and the labels of the new names are stated here
+  `numerics.linalg` is labelled stable and the labels of the new names are stated here
   and in the package docstring. No existing name changes.
 - For one right-hand side, NumPy `solve_many` is slower than `solve` at the
   sizes where the measured interval excludes 1 (below); callers with one column
@@ -152,7 +152,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
   run depended on the old floor (evidence below). The callers whose matrix is
   built from probabilities or discount factors were the exception in
   principle, and they keep the old refusal: they call
-  `linalg.dense.lu_solve_probability_scale`, which applies the pre-ADR
+  `numerics.linalg.dense.lu_solve_probability_scale`, which applies the pre-ADR
   threshold `1e-14 max(1, max|A|)` (see "Callers of `lu_solve`"). An earlier
   version of this change left them on the scale-free rule and returned invalid
   results for sticky chains: `MarkovChain(((1 - 1.6e-16, 1.6e-16), (0, 1)))`
@@ -218,7 +218,7 @@ Python 3.11.15 has no NumPy, so the NumPy cases skip there.
   for plain `lu_solve` to show that each separates the two rules. No
   separating input was found for `monitor_delay_ar1` (0 of 180 `ewma_arl_ar1`
   and 0 of 144 `cusum_arl_ar1` settings scanned) or for
-  `aerospace.health_monitoring`, so those two sites are not pinned by a test.
+  `engineering.aerospace.health_monitoring`, so those two sites are not pinned by a test.
   The grids of the second part of "Callers of `lu_solve`" (82 and 124 cases)
   come from scripts that are not committed.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
@@ -227,8 +227,8 @@ Python 3.11.15 has no NumPy, so the NumPy cases skip there.
   16 passed.
 - `python -m ruff check` on the changed source, test and benchmark files: all
   checks passed; `python -m ruff format --check`: 11 files already formatted;
-  `python -m mypy --strict` on `linalg/dense.py`, `linalg/backend.py`,
-  `linalg/__init__.py`: no issues found in 3 source files; and on
+  `python -m mypy --strict` on `numerics/linalg/dense.py`, `numerics/linalg/backend.py`,
+  `numerics/linalg/__init__.py`: no issues found in 3 source files; and on
   `tests/test_linalg_factor_reuse.py` (with `--follow-imports=silent`): no issues
   found in 1 source file. That file contains a custom backend with the
   signatures of the protocol before this change, assigned to a `DenseBackend`
@@ -256,7 +256,7 @@ Python 3.11.15 has no NumPy, so the NumPy cases skip there.
 - Non-finite input to the symmetry check: `((1, .5), (.5, nan))`,
   `((nan, .5), (.5, 1))`, `((inf, 1), (1, 2))`, `((1, 1), (1, -inf))` and
   `((1, nan), (nan, 1))` give the same exception type and message on the
-  reference backend, the NumPy backend and `linalg.cholesky`, with warnings
+  reference backend, the NumPy backend and `numerics.linalg.cholesky`, with warnings
   turned into errors; an overflowing difference (`1e308` against `-1e308`) gives
   the same asymmetry message without a warning.
 
@@ -319,23 +319,23 @@ call uses `lu_solve_probability_scale`.
 
 | Caller (site) | Matrix | Scale | Guarded | Reason |
 |---|---|---|---|---|
-| `processes.markov.absorption` | `I - Q` over the transient states | entries in `[-1, 1]`, `max|A|` below 1 possible | yes | probabilities; row sums of `I - Q` and `R` must agree to `u`; run in part 2 |
-| `processes.markov.mean_first_passage_times` | `I - P` without one state | as above | yes | same; run in part 2 |
-| `processes.markov.stationary_distribution` | `P' - I` with the last row replaced by ones | `max|A| >= 1` | no | the row of ones gives `max|A| >= 1`, so the two thresholds coincide (reasoned; the new test only checks that the stationary vector of one chain sums to 1) |
-| `systems.phased_markov.discrete_mission_outcome` | through `absorption` | as above | yes (by `absorption`) | run in part 2 |
-| `risk.markov_decision.policy_evaluation` | `I - gamma P_pi` | entries in `[-1, 1]` | yes | discounted probabilities; run in part 2 (discount `1 - 2^-53` refused again) |
-| `measurement.monitors` (`cusum_arl`, `ewma_arl`) | `I - P` of the Brook-Evans chain | `max|A|` below 1 for few cells | yes | substochastic matrix; run in part 2 |
-| `measurement.monitor_delay_ar1` | `I - P` on node pairs | as above | yes | same |
-| `measurement.monitor_two_sided` | `I - P` of the joint chain | as above | yes | same |
-| `measurement.monitor_two_sided_ar1` | `I - P`, sparse rows | as above | yes | same |
-| `aerospace.health_monitoring.cusum_arl_numerical` | `I - K` of the Nystrom kernel plus the atom | entries bounded by about 1 | yes | a discretized probability kernel; run in part 2 (`cusum_aero`, 0 differences on the grid) |
-| `timeseries.var` (`_process_mean`) | `I - sum A_i` | coefficients | no | coefficient matrix, not a probability; the result is exact for the stored coefficients up to conditioning; run for a 1-D fit (below) |
-| `timeseries.arma` (stationary covariance) | `I - T (x) T` | coefficient products | no | same argument; run for `ar=(phi,)` (see the consequences above) |
+| `stats.processes.markov.absorption` | `I - Q` over the transient states | entries in `[-1, 1]`, `max|A|` below 1 possible | yes | probabilities; row sums of `I - Q` and `R` must agree to `u`; run in part 2 |
+| `stats.processes.markov.mean_first_passage_times` | `I - P` without one state | as above | yes | same; run in part 2 |
+| `stats.processes.markov.stationary_distribution` | `P' - I` with the last row replaced by ones | `max|A| >= 1` | no | the row of ones gives `max|A| >= 1`, so the two thresholds coincide (reasoned; the new test only checks that the stationary vector of one chain sums to 1) |
+| `engineering.systems.phased_markov.discrete_mission_outcome` | through `absorption` | as above | yes (by `absorption`) | run in part 2 |
+| `engineering.risk.sequential.markov_decision.policy_evaluation` | `I - gamma P_pi` | entries in `[-1, 1]` | yes | discounted probabilities; run in part 2 (discount `1 - 2^-53` refused again) |
+| `measurement.quality_control.monitors` (`cusum_arl`, `ewma_arl`) | `I - P` of the Brook-Evans chain | `max|A|` below 1 for few cells | yes | substochastic matrix; run in part 2 |
+| `measurement.quality_control.monitor_delay_ar1` | `I - P` on node pairs | as above | yes | same |
+| `measurement.quality_control.monitor_two_sided` | `I - P` of the joint chain | as above | yes | same |
+| `measurement.quality_control.monitor_two_sided_ar1` | `I - P`, sparse rows | as above | yes | same |
+| `engineering.aerospace.health_monitoring.cusum_arl_numerical` | `I - K` of the Nystrom kernel plus the atom | entries bounded by about 1 | yes | a discretized probability kernel; run in part 2 (`cusum_aero`, 0 differences on the grid) |
+| `stats.timeseries.var` (`_process_mean`) | `I - sum A_i` | coefficients | no | coefficient matrix, not a probability; the result is exact for the stored coefficients up to conditioning; run for a 1-D fit (below) |
+| `stats.timeseries.arma` (stationary covariance) | `I - T (x) T` | coefficient products | no | same argument; run for `ar=(phi,)` (see the consequences above) |
 | `methodlab.combinators.extrapolation_weights` | rows `1` and `h^q` | first row is ones, `max|A| >= 1` | no | thresholds identical |
-| `measurement.spectral_adaptive` (`ar_autocovariance`) | Yule-Walker system with `mat[0][0] = 1` | `max|A| >= 1` | no | thresholds identical (the second review ran `phi = 1 - 2^-52 ... 1 - 1e-14`: same output under base and this commit) |
-| `causal.synthetic_control` | KKT matrix with a row and column of ones | `max|A| >= 1` | no | thresholds identical |
-| `inverse.laplace_nonlinear`, `inverse.thermal_correlation`, `inference.moment_fitting`, `measurement.cubature_ninth_degree` | Jacobians, Gram matrices | physical units | no | where the units make the Jacobian small, the old floor produced spurious singular reports; for a flat Jacobian that is rounding noise a large step is now returned and the callers' own line search and positivity loops must absorb it; reasoned from the code, not run on such inputs |
-| `inference.quantile_regression`, `inference.robust`, `measurement.meta_multilevel`, `measurement.armax`, `measurement.msa_operator_layouts`, `measurement.instrument_chain_rounded_aging` | data-driven normal equations | data scale | no | small-scale data was refused and is now accepted; near-singularity relative to the data scale is still refused |
+| `measurement.signal.spectral_adaptive` (`ar_autocovariance`) | Yule-Walker system with `mat[0][0] = 1` | `max|A| >= 1` | no | thresholds identical (the second review ran `phi = 1 - 2^-52 ... 1 - 1e-14`: same output under base and this commit) |
+| `stats.causal.synthetic_control` | KKT matrix with a row and column of ones | `max|A| >= 1` | no | thresholds identical |
+| `inverse.sampling.laplace`, `inverse.identification.thermal_network`, `stats.inference.estimation.moments`, `measurement.estimation.cubature_ninth_degree` | Jacobians, Gram matrices | physical units | no | where the units make the Jacobian small, the old floor produced spurious singular reports; for a flat Jacobian that is rounding noise a large step is now returned and the callers' own line search and positivity loops must absorb it; reasoned from the code, not run on such inputs |
+| `stats.inference.regression.quantile`, `stats.inference.regression.robust`, `measurement.comparison.meta_multilevel`, `measurement.dynamics.armax`, `measurement.quality_control.msa_operator_layouts`, `measurement.signal.instrument_chain_rounded_aging` | data-driven normal equations | data scale | no | small-scale data was refused and is now accepted; near-singularity relative to the data scale is still refused |
 
 The monitor and Markov callers were run on the grid of part 2; for the other
 rows the reasoning is from the code. Where the table says "not run", that is
@@ -360,7 +360,7 @@ one warm-up in shuffled order; one machine, so the target of two designated
 environments is not met). The raw records are in
 `benchmarks/results/dense_perf.json`. The run was made before the commit, so the
 record names the parent commit 16eaa200 (not the branch base 724d313f) with a dirty tree; it also stores the SHA-256 of
-`linalg/dense.py`, `linalg/backend.py` and `benchmarks/dense_perf.py` (line
+`numerics/linalg/dense.py`, `numerics/linalg/backend.py` and `benchmarks/dense_perf.py` (line
 endings normalized to LF), which tie it to the committed files. Medians in
 milliseconds:
 

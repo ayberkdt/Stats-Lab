@@ -9,41 +9,41 @@ from pathlib import Path
 SOURCE_ROOT = Path(__file__).parents[1] / "src" / "uncertis"
 LAYER = {
     "uncertis": 0,
-    "uncertis.foundations": 0,
+    "uncertis.core": 0,
     "uncertis.numerics": 0,
-    "uncertis.linalg": 0,
-    "uncertis.optimization": 1,
-    "uncertis.sampling": 1,
-    "uncertis.probability": 1,
-    "uncertis.statistics": 1,
-    "uncertis.distributions": 1,
-    "uncertis.inference": 2,
-    "uncertis.multivariate": 2,
+    "uncertis.numerics.linalg": 0,
+    "uncertis.numerics.optimize": 1,
+    "uncertis.uq.sampling": 1,
+    "uncertis.stats.probability": 1,
+    "uncertis.stats.descriptive": 1,
+    "uncertis.stats.distributions": 1,
+    "uncertis.stats.inference": 2,
+    "uncertis.stats.multivariate": 2,
     "uncertis.uq": 2,
-    "uncertis.processes": 2,
-    "uncertis.information": 2,
-    "uncertis.monte_carlo": 3,
-    "uncertis.modeling": 3,
-    "uncertis.propagation": 4,
+    "uncertis.stats.processes": 2,
+    "uncertis.stats.information": 2,
+    "uncertis.uq.monte_carlo": 3,
+    "uncertis.uq.modeling": 3,
+    "uncertis.uq.propagation": 4,
     "uncertis.inverse": 4,
-    "uncertis.design": 5,
-    "uncertis.reliability": 5,
-    "uncertis.sensitivity": 5,
-    "uncertis.validation": 5,
+    "uncertis.measurement.design": 5,
+    "uncertis.engineering.reliability": 5,
+    "uncertis.uq.sensitivity": 5,
+    "uncertis.uq.validation": 5,
     "uncertis.measurement": 5,
-    "uncertis.risk": 6,
-    "uncertis.systems": 6,
-    "uncertis.cost": 6,
-    "uncertis.surrogates": 5,
-    "uncertis.filtering": 6,
-    "uncertis.data_assimilation": 6,
-    "uncertis.conformal": 6,
-    "uncertis.causal": 3,
-    "uncertis.generative": 3,
+    "uncertis.engineering.risk": 6,
+    "uncertis.engineering.systems": 6,
+    "uncertis.engineering.cost": 6,
+    "uncertis.uq.surrogates": 5,
+    "uncertis.inverse.filtering": 6,
+    "uncertis.inverse.assimilation": 6,
+    "uncertis.stats.conformal": 6,
+    "uncertis.stats.causal": 3,
+    "uncertis.stats.generative": 3,
     "uncertis.workflow": 7,
-    "uncertis.timeseries": 7,
+    "uncertis.stats.timeseries": 7,
     "uncertis.methodlab": 7,
-    "uncertis.aerospace": 7,
+    "uncertis.engineering.aerospace": 7,
     "uncertis.visualization": 9,
 }
 
@@ -92,8 +92,31 @@ def imported_uncertis_modules(path: Path) -> set[str]:
             )
         elif isinstance(node, ast.ImportFrom) and node.module:
             if node.module.startswith("uncertis"):
-                imports.add(node.module)
+                # ``from package import submodule`` depends on the submodule
+                for alias in node.names:
+                    target = f"{node.module}.{alias.name}"
+                    if is_module(target):
+                        imports.add(target)
+                    else:
+                        imports.add(node.module)
     return imports
+
+
+def is_module(name: str) -> bool:
+    """Tell whether a dotted name is a module or package below ``src``.
+
+    Args:
+        name: Fully qualified dotted name.
+
+    Returns:
+        True when a matching ``.py`` file or package directory exists.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    path = SOURCE_ROOT.parent.joinpath(*name.split("."))
+    return path.with_suffix(".py").is_file() or (path / "__init__.py").is_file()
 
 
 def package_layer(module: str) -> int:

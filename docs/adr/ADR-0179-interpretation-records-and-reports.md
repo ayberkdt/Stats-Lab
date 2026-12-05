@@ -17,7 +17,7 @@ report, and a place for the exploratory label were missing.
 
 ## Decision
 
-1. **New module `measurement.interpretation_ext` (layer 5)**, standard
+1. **New module `measurement.data.interpretation_reports` (layer 5)**, standard
    library only:
    - `ScientificObjective`: estimand, population, response and contrast,
      units, design with the experimental unit (randomized) or the causal
@@ -29,7 +29,7 @@ report, and a place for the exploratory label were missing.
      further exact numbers, p-value, validation label, run-level leakage
      report and alternative analyses; assumptions, valid scope, warnings, data
      identifiers and hash and references are carried by the existing
-     `foundations.ResultEvidence`, not duplicated. Canonical JSON with a
+     `core.ResultEvidence`, not duplicated. Canonical JSON with a
      schema version, SHA-256 digest, `from_json` refusing unknown kinds and
      versions [EQ-MEAS-INT-009];
    - `interpretation_from_equivalence` and
@@ -54,7 +54,7 @@ report, and a place for the exploratory label were missing.
   meta-regression with moderators and the Knapp-Hartung adjustment (the
   intercept-only report of EQ-MEAS-INT-008 exists); a
   calibration-versus-validation leakage test beyond the run-level check of
-  `measurement.run_leakage`, which the record uses as the gate for
+  `measurement.data.run_leakage`, which the record uses as the gate for
   `validated`. Functional analysis and Kenward-Roger degrees of freedom stay
   open.
 - The decision mapping, including `not-supported` for an interval wholly

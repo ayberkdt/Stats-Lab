@@ -13,9 +13,9 @@ simulators also require explicit accounting of model calls.
 ## Decision
 
 `uncertis.numerics` owns domain-neutral deterministic integration rules and
-their evaluation counts. `uncertis.monte_carlo` owns sample-mean,
+their evaluation counts. `uncertis.uq.monte_carlo` owns sample-mean,
 event-probability, integration, confidence, convergence, and cost metadata but
-does not know about forward models or QoIs. `uncertis.propagation` combines
+does not know about forward models or QoIs. `uncertis.uq.propagation` combines
 explicit parameter samples with the lower-level forward-model/QoI contract and
 Monte Carlo estimators.
 

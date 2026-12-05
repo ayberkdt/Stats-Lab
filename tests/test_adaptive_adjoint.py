@@ -18,7 +18,7 @@ from fractions import Fraction
 from unittest import mock
 
 from uncertis import inverse
-from uncertis.foundations.stability import MODULE_STABILITY
+from uncertis.core.stability import MODULE_STABILITY
 from uncertis.inverse import (
     BOGACKI_SHAMPINE_32,
     DORMAND_PRINCE_54,
@@ -35,7 +35,7 @@ from uncertis.inverse import (
     order_condition_residuals,
     verified_order,
 )
-from uncertis.inverse import adaptive_adjoint as module
+from uncertis.inverse.adjoint import adaptive as module
 from uncertis.numerics import (
     ApproximateGradientError,
     ExactOnlyProvider,
@@ -1031,7 +1031,7 @@ class RegistryTests(unittest.TestCase):
 
     def test_registered_experimental_and_exported(self):
         """The module is experimental and its names are exported."""
-        self.assertEqual(MODULE_STABILITY["inverse.adaptive_adjoint"], "experimental")
+        self.assertEqual(MODULE_STABILITY["inverse.adjoint.adaptive"], "experimental")
         for name in module.__all__:
             self.assertTrue(hasattr(inverse, name), name)
             self.assertIn(name, inverse.__all__)

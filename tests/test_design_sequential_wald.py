@@ -24,7 +24,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     binomial_sequential_decide,
     binomial_sequential_exact,
     binomial_sequential_plan,

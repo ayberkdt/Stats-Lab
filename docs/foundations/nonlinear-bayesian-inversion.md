@@ -50,7 +50,7 @@ from uncertis.inverse import (
     laplace_approximation,
     quadrature_reference,
 )
-from uncertis.linalg import DenseOperator, DiagonalCovariance
+from uncertis.numerics.linalg import DenseOperator, DiagonalCovariance
 
 
 class Curved:
@@ -422,7 +422,7 @@ evaluation per iteration.
 import math
 import random
 
-from uncertis.inference import effective_sample_size
+from uncertis.stats.inference import effective_sample_size
 from uncertis.inverse import (
     local_approximation_delayed_acceptance,
     local_approximation_metropolis,
@@ -538,12 +538,12 @@ linear-Gaussian model is `N(y; 0, sigma^2 I + tau^2 X X')`, so the exact
 log evidence is available as an oracle.
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     decompose_log_evidence,
     model_class_selection,
     transitional_mcmc,
 )
-from uncertis.linalg import log_det_spd, solve_spd
+from uncertis.numerics.linalg import log_det_spd, solve_spd
 
 xs = [-1.0 + 2.0 * i / 11 for i in range(12)]
 errors = (0.3, -0.5, 0.2, 0.6, -0.4, -0.1, 0.5, -0.3, 0.1, -0.6, 0.4, -0.2)
@@ -631,7 +631,7 @@ For a linear model the expected information gain (EIG) of a design is
 `EIG(d) = E_{theta, y}[log p(y | theta, d) - log p(y | d)]`
 
 must be estimated, and the estimators have a stated bias
-(`design.nonlinear_optimal`):
+(`measurement.design.bayesian.nonlinear`):
 
 - `nested_monte_carlo_eig`: outer draws `(theta, y)` and fresh inner draws
   for the evidence; the log of the inner mean is biased low, so the
@@ -650,7 +650,7 @@ search is the reference for the myopic greedy one. The standard errors are
 Monte Carlo errors and omit the bias.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     contrastive_lower_bound_eig,
     exhaustive_nonlinear_design,
     exponential_decay_model,
@@ -745,7 +745,7 @@ from uncertis.inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from uncertis.inverse.parameter_selection import logarithmic_grid
+from uncertis.inverse.linear.parameter_selection import logarithmic_grid
 
 slab = synthetic_ablator_slab()
 rows = sensitivity_summary(
@@ -882,9 +882,7 @@ likelihood the target is the prior alone, `ln theta ~ N(4, 4)`, whose mean of
 `ln theta` is 4; without the factor the chain would centre at 0.
 
 ```python
-from uncertis.inverse import benchmark_aristoff_bangerth as benchmark
-
-
+from uncertis.inverse.benchmarks import aristoff_bangerth as benchmark
 class FlatLikelihood:
     """Returns the data itself, so the likelihood is constant."""
 

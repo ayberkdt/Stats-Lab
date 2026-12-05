@@ -20,7 +20,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare
 from uncertis.measurement import (
     destructive_operator_intervals,
     destructive_operator_study,
@@ -28,6 +27,7 @@ from uncertis.measurement import (
     satterthwaite_interval,
     simulate_destructive_interval_coverage,
 )
+from uncertis.stats.distributions import ChiSquare
 
 REPORT: dict[str, object] = {}  # numbers of the last run, read by the report script
 

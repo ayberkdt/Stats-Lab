@@ -52,10 +52,10 @@ PACKAGES_PER_ROW = 6
 
 # Classes drawn in the workflow diagram, with the package that exports them.
 WORKFLOW_CLASSES = {
-    "JointInput": "modeling",
-    "ProbabilisticModel": "modeling",
+    "JointInput": "uq.modeling",
+    "ProbabilisticModel": "uq.modeling",
     "UQStudy": "workflow",
-    "SystemModel": "systems",
+    "SystemModel": "engineering.systems",
     "MissionAssessment": "workflow",
 }
 # UQStudy stages drawn in the workflow diagram, with a two-word answer each.
@@ -194,7 +194,8 @@ def layer_diagram(layers: dict[int, list[str]], dark: bool) -> Any:
     diagram = _diagram_class()(
         "Packages form layers; imports point down only",
         alt="Read from the layer map that tests/test_architecture.py enforces; "
-        "filled block: modeling, home of ProbabilisticModel",
+        "each block names a package over its domain; filled block: uq.modeling, "
+        "home of ProbabilisticModel",
         tema=THEME,
         koyu=dark,
         blok_genislik_mm=30,
@@ -207,12 +208,14 @@ def layer_diagram(layers: dict[int, list[str]], dark: bool) -> Any:
         names = layers[layer]
         diagram.not_(f"layer{layer}", f"Layer {layer}", row, 0)
         for index, name in enumerate(names):
+            domain, _, leaf = name.rpartition(".")
             diagram.blok(
-                name,
-                name,
+                name.replace(".", "_"),
+                leaf,
                 row + index // PACKAGES_PER_ROW,
                 index % PACKAGES_PER_ROW + 1,
-                vurgu=name == "modeling",
+                alt=domain,
+                vurgu=name == "uq.modeling",
             )
         row += (len(names) - 1) // PACKAGES_PER_ROW + 1
     return diagram

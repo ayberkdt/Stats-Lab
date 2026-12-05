@@ -5,12 +5,12 @@
 
 ## Context
 
-`measurement.spectral_ext` gives the Slepian tapers and a multitaper density
+`measurement.signal.multitaper` gives the Slepian tapers and a multitaper density
 whose weights are fixed (equal or proportional to the concentration
 eigenvalue). The higher tapers leak, so at a frequency far below the level of
 the rest of the record their eigenspectra are biased upward; the adaptive
 weighting that lets the weights follow the local level was not available.
-`measurement.timing_uncertainty` gives the bias and covariance of the samples
+`measurement.dynamics.timing_uncertainty` gives the bias and covariance of the samples
 of a signal whose time base carries a delay or jitter, but not what that does
 to the parameters fitted from the records: the amplitude and phase of a sine
 fit and the gain, phase, static gain and time constant of a first-order
@@ -23,7 +23,7 @@ Each is checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.spectral_adaptive`** (layer 5, standard library
+1. **A new module `measurement.signal.spectral_adaptive`** (layer 5, standard library
    only). It changes no existing module.
    - `adaptive_weight_squares`, `adaptive_combine`: the squared weights
      `d_k^2 = lambda_k S^2 / (lambda_k S + (1 - lambda_k) sigma^2)^2` and the
@@ -37,7 +37,7 @@ Each is checked by independent routes in the tests.
      exact expected eigenspectrum of a stationary process and the
      autocovariance and spectrum of an autoregression, which give the
      population value of the iteration without simulation [EQ-MEAS-SIG-092].
-2. **A new module `measurement.timing_calibration`** (layer 5, standard
+2. **A new module `measurement.dynamics.timing_calibration`** (layer 5, standard
    library only), built on `timing_uncertainty`.
    - `sine_fit`, `sine_fit_gain`, `sine_fit_timing_effect`: least-squares fit
      of sines with known frequencies, and the bias and covariance of the
@@ -98,7 +98,7 @@ roadmap fixture used; the other oracles are named in the test modules.
   `3.3e-16`; every bin satisfies the fixed-point equation recomputed with its
   own formula to `1e-10`; a plain iteration on a direct-sum transform equals
   the estimate to `1e-9`.
-- AR spectra: Yule-Walker equals `timeseries.arma_autocovariance` to
+- AR spectra: Yule-Walker equals `stats.timeseries.arma_autocovariance` to
   `2.0e-16`, `1.5e-16` and `1.4e-14` for `(0.9)`, `(0.75, -0.5)` and
   `(1.8, -0.95)`; the AR spectrum integrates to `gamma(0)` to `4.8e-16`; the
   expected eigenspectrum equals the explicit double sum to `2.1e-16`.

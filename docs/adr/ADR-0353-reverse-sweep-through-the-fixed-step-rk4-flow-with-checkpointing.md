@@ -11,7 +11,7 @@ forward tangent carries an `n x p` sensitivity matrix through every stage, so
 the cost of the gradient of a scalar objective grows with the number of
 parameters `p`. For a scalar objective of a flow with many parameters (a
 10 x 10 system matrix has 100) the reverse mode is the cheaper route
-(ADR-0343 added the tape in `numerics.reverse_autodiff`). What was missing is
+(ADR-0343 added the tape in `numerics.autodiff.reverse`). What was missing is
 a reverse sweep that is the exact derivative of the discrete RK4 objective,
 not a discretisation of the continuous adjoint equation: the two differ by the
 global error of the method and the second one is not the gradient of the
@@ -52,7 +52,7 @@ this work package came from is a proposal and is not cited as a source.
    for a state-only sweep, so the state-only step and the stage points are
    written once in the new module.
 3. **Vector-Jacobian products.** By default the right-hand side is recorded
-   on the tape of `numerics.reverse_autodiff` (`vector_jacobian_product` on
+   on the tape of `numerics.autodiff.reverse` (`vector_jacobian_product` on
    the concatenation `(x, theta)`); one recording and sweep per stage. A
    right-hand side that converts a variable to `float` raises
    `AutodiffUnsupportedError` with a message naming the two remedies
@@ -84,9 +84,9 @@ this work package came from is a proposal and is not cited as a source.
    mode), adaptive steps and the derivative of a step controller, methods other
    than RK4, a parameter that varies in time, the derivative of the observation
    times, a second-order (Hessian) sweep, and optimal checkpoint schedules.
-7. **Stability.** The module `numerics.ode_adjoint` lives in a stable package;
+7. **Stability.** The module `numerics.ode.adjoint` lives in a stable package;
    it must be registered as experimental in
-   `uncertis.foundations.stability.MODULE_STABILITY` (done at integration; the
+   `uncertis.core.stability.MODULE_STABILITY` (done at integration; the
    file is not touched by this change).
 8. **No existing behaviour changes.** Public signatures, defaults, numerical
    output and seed streams of every existing routine are unchanged; the only
@@ -142,7 +142,7 @@ All commands from the repository root, with
   passed.
 - `python -m ruff check` and `python -m ruff format` on the three Python files
   of this change: clean; `python -m mypy --strict
-  src/uncertis/numerics/ode_adjoint.py`: no issues found in 1 source file.
+  src/uncertis/numerics/ode/adjoint.py`: no issues found in 1 source file.
 - A first run of `tests/test_documentation_contract.py` failed because four
   `References:` sections of private helpers had no citation key; they were
   fixed before the commit (the contract needs a key even when no equation is

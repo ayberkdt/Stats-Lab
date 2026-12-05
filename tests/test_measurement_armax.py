@@ -17,7 +17,6 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.linalg import inverse_spd
 from uncertis.measurement import (
     ArmaxFit,
     CascadeResponse,
@@ -32,6 +31,7 @@ from uncertis.measurement import (
     output_error_fit,
     sections_from_zpk,
 )
+from uncertis.numerics.linalg import inverse_spd
 
 
 def close(case: unittest.TestCase, got: float, want: float, rel: float) -> None:

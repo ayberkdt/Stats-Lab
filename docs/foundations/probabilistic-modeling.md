@@ -6,13 +6,13 @@ quantities of interest (QoIs) that carry decisions. Before this layer existed,
 propagation took named mappings, reliability took vectors in a
 limit-state function, sensitivity took a bare callable, and calibration only
 knew a straight line. A study therefore had to restate its model for every
-method. `uncertis.modeling.ProbabilisticModel` removes that duplication.
+method. `uncertis.uq.modeling.ProbabilisticModel` removes that duplication.
 
 ```python
 import math
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.uq import QuantityOfInterest
 
 inputs = JointInput.from_pearson(
@@ -32,8 +32,8 @@ model = ProbabilisticModel(
 )
 ```
 
-The same `model` is now accepted by `propagation.propagate`,
-`sensitivity.sobol_analysis`, `sensitivity.morris_screening`, the model-based
+The same `model` is now accepted by `uq.propagation.propagate`,
+`uq.sensitivity.sobol_analysis`, `uq.sensitivity.morris_screening`, the model-based
 reliability methods, the risk layer, nonlinear calibration (as a prior and a
 forward map), and surrogate fitting.
 
@@ -85,7 +85,7 @@ are conditional distribution functions, computed from the previous tree by
 *h-functions*, the partial derivatives of a bivariate copula CDF
 [EQ-MOD-VINE-002].
 
-`uncertis.modeling.vines` provides two vine classes:
+`uncertis.uq.modeling.vines` provides two vine classes:
 
 - `CVineCopula` (canonical vine): each tree is a star around one root, so
   tree `t` conditions on the first `t - 1` roots [EQ-MOD-VINE-003]. It suits
@@ -106,8 +106,8 @@ sampling, first-tree Kendall's tau and tail dependence, and margins that are
 sub-vines. It is therefore a valid dependence law for `JointInput`:
 
 ```python
-from uncertis.distributions import LogNormal, Normal
-from uncertis.modeling import (
+from uncertis.stats.distributions import LogNormal, Normal
+from uncertis.uq.modeling import (
     CVineCopula,
     JointInput,
     PairCopula,
@@ -192,7 +192,7 @@ D-vine density over an end variable returns the remaining pair copula to
 
 ## Designs: how inputs are sampled
 
-`uncertis.sampling` produces points in the open unit cube `(0,1)^d`:
+`uncertis.uq.sampling` produces points in the open unit cube `(0,1)^d`:
 
 | Design | Function | Property |
 |---|---|---|
@@ -207,7 +207,7 @@ so independent replicates give an honest error estimate.
 
 For the Ishigami function (three uniform inputs on `[-pi, pi]`, exact mean
 3.5) and 256 points per estimate, eight independent replicates gave these
-standard deviations of the mean estimate (`propagation.compare_designs`,
+standard deviations of the mean estimate (`uq.propagation.compare_designs`,
 seed 1):
 
 | Design | Spread of the mean |
@@ -228,7 +228,7 @@ why the design is a parameter and not a hidden default.
 ## Forward propagation on the model
 
 ```python
-from uncertis.propagation import propagate
+from uncertis.uq.propagation import propagate
 
 study = propagate(model, 4096, design="sobol", seed=7)
 margin = study["margin"]
@@ -288,11 +288,11 @@ spring validation of `tests/test_workflow_verify.py` (seed 6, 400 samples),
 `u_val` grows from 0.1024 to 0.1046 at load 1 and from 0.2958 to 0.2966 at
 load 3. Input uncertainty dominates there. `predict` does not add `u_num`;
 pass the `SolutionVerification` that `verify` returns as `numerical=` to
-`uncertis.validation.predict_with_uncertainty_components` explicitly.
+`uncertis.uq.validation.predict_with_uncertainty_components` explicitly.
 
 ## Seeds and streams
 
-`foundations.RandomStream` derives independent child seeds by SplitMix64
+`core.RandomStream` derives independent child seeds by SplitMix64
 mixing [EQ-RNG-SPLITMIX-001]. Workflows ask for named children
 (`"propagation"`, `"sobol-design"`, `"sobol-bootstrap"`, ...), so one root seed
 reproduces an entire study while different stages never share a stream by
@@ -351,9 +351,9 @@ from its own child stream `root.child(stage, k)`.
 
 | Stage method | Stage kind | Delegates to | New runs |
 |---|---|---|---|
-| `extremes(q, tail=..., level=..., return_periods=...)` | `extremes` | `risk.fit_pot`, `PeaksOverThresholdFit.return_level` | `size` (default 4096) fresh Monte Carlo runs; 0 with `reuse=True` after a plain Monte Carlo propagation |
-| `information_sensitivity(q, max_points=512)` | `information` | `information.ksg_mutual_information` per input | `size` (default `max_points`) fresh Monte Carlo runs; 0 with `reuse=True` after a plain Monte Carlo propagation |
-| `design(candidates, size, noise=None)` | `design` | `design.greedy_design`, `design.expected_information_gain` | EIG cost |
+| `extremes(q, tail=..., level=..., return_periods=...)` | `extremes` | `engineering.risk.fit_pot`, `PeaksOverThresholdFit.return_level` | `size` (default 4096) fresh Monte Carlo runs; 0 with `reuse=True` after a plain Monte Carlo propagation |
+| `information_sensitivity(q, max_points=512)` | `stats.information` | `stats.information.ksg_mutual_information` per input | `size` (default `max_points`) fresh Monte Carlo runs; 0 with `reuse=True` after a plain Monte Carlo propagation |
+| `design(candidates, size, noise=None)` | `measurement.design` | `measurement.design.greedy_design`, `measurement.design.expected_information_gain` | EIG cost |
 
 - **`extremes`** fits a peaks-over-threshold (POT) model to the propagated
   sample [EQ-EVA-GPD-001] [EQ-EVA-POT-001].
@@ -380,7 +380,7 @@ from its own child stream `root.child(stage, k)`.
     report gives the EIG with a standard error.
   - The EIG is a preposterior quantity under the prior. It does not
     condition on the values that were observed.
-  - With no calibration, `design` needs `noise=`; otherwise it raises
+  - With no calibration, `measurement.design` needs `noise=`; otherwise it raises
     `ValueError`.
 
 Results from `examples/uq_study_extensions_lab.py` (seed 2026, about 12 s):
@@ -424,8 +424,8 @@ from one `UQStudy` and appears in one report.
 | `TailAnalysis.exceedances`, `DesignRecommendation.candidates` | the data the tail and greedy-design figures need |
 
 The plain `calibrate` is unchanged and bit-identical. The study uses the
-latest calibration of either kind for `predict` and `design`. After a
-discrepancy calibration, `design` needs explicit `noise=` models, because the
+latest calibration of either kind for `predict` and `measurement.design`. After a
+discrepancy calibration, `measurement.design` needs explicit `noise=` models, because the
 Bayesian design problem has no discrepancy term.
 
 Results from `examples/uq_study_complete_lab.py` (seed 2026, 17 s,
@@ -471,7 +471,7 @@ Results from `examples/uq_study_complete_lab.py` (seed 2026, 17 s,
 ## What the model does not decide
 
 - It does not validate the forward model. Validation remains a separate
-  evidence question (`uncertis.validation`).
+  evidence question (`uncertis.uq.validation`).
 - A Gaussian copula cannot represent tail dependence. If joint extremes
   matter, record that limitation.
 - Variance-based Sobol indices are refused for dependent inputs, because the
@@ -485,14 +485,14 @@ Results from `examples/uq_study_complete_lab.py` (seed 2026, 17 s,
   `from_spearman` or `from_kendall`).
 - **Failure side.** `UQStudy.limit_state`, `reliability`, `form`,
   `design_points`, and `active_reliability` default to `failure="below"`;
-  `UQStudy.propagate_until` and `reliability.ModelLimitState` default to
+  `UQStudy.propagate_until` and `engineering.reliability.ModelLimitState` default to
   `failure="above"`. Pass `failure=` whenever one threshold feeds several
   stages.
 - **Seeds and streams.** `UQStudy(model)` uses `seed=0` by default, and the
   `k`-th run of a stage draws from the child stream `(stage, k)`, so running
   a stage twice gives two different samples. A child stream depends only on
   its root seed and key path. Domain functions called directly, such as
-  `propagation.propagate`, default to `seed=None`, which draws fresh
+  `uq.propagation.propagate`, default to `seed=None`, which draws fresh
   operating-system entropy and is not reproducible.
 - **Cost.** `model.evaluations` accumulates over every workflow that used the
   object. Read it before and after a stage instead of assuming it starts at
@@ -502,9 +502,9 @@ Results from `examples/uq_study_complete_lab.py` (seed 2026, 17 s,
   input order, so FORM results can depend on that order.
 
 ```python
-from uncertis.foundations import RandomStream
-from uncertis.modeling import nataf_correlation
-from uncertis.reliability import ModelLimitState
+from uncertis.core import RandomStream
+from uncertis.uq.modeling import nataf_correlation
+from uncertis.engineering.reliability import ModelLimitState
 from uncertis.workflow import UQStudy
 
 nataf_correlation(LogNormal(0.0, 0.5), LogNormal(0.0, 0.8), 0.6)  # 0.6612
@@ -523,26 +523,26 @@ UQStudy(model, seed=2026).propagate(64, design="mc")["margin"].mean == first  # 
 
 A simulator that advances thousands of trajectories per call, runs on a
 cluster, or lives in another process cannot be handed to an algorithm as a
-function of one point. `uncertis.foundations` therefore defines a small
+function of one point. `uncertis.core` therefore defines a small
 contract ([ADR-0132](../adr/ADR-0132-batch-evaluation-contract.md)): an
 algorithm is a *procedure*, a generator that yields
-`uncertis.foundations.EvaluationRequest` objects (many points and the label
+`uncertis.core.EvaluationRequest` objects (many points and the label
 of the model that must evaluate them) and receives the outputs in the same
 order. The caller decides how a request is evaluated:
 
-- `uncertis.foundations.run_procedure` runs a procedure with one batch
+- `uncertis.core.run_procedure` runs a procedure with one batch
   callable, or with a mapping from label to batch callable;
-- `uncertis.foundations.AskTellSession` drives it by hand when the batch is
+- `uncertis.core.AskTellSession` drives it by hand when the batch is
   evaluated elsewhere: `ask()` returns the pending request, `tell(values)`
   answers it;
-- `uncertis.foundations.batch_from_pointwise` wraps an ordinary function.
+- `uncertis.core.batch_from_pointwise` wraps an ordinary function.
 
 The three routes give identical results, because a procedure sees only the
 responses. Outputs may be any iterable with one entry per point, so an
 array returned by a vectorised simulator is accepted as it is.
 
 ```python
-from uncertis.foundations import (
+from uncertis.core import (
     AskTellSession,
     request,
     run_procedure,

@@ -126,7 +126,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.aerospace.attitude_estimation import (
+from uncertis.core import RandomStream
+from uncertis.engineering.aerospace.attitude_estimation import (
     GyroStarTrackerModel,
     allan_model_variance,
     attitude_state_space,
@@ -136,8 +137,6 @@ from uncertis.aerospace.attitude_estimation import (
     simulate_gyro_rate,
     steady_state_attitude_closed_form,
 )
-from uncertis.foundations import RandomStream
-from uncertis.linalg import symmetric_eigen
 from uncertis.measurement import (
     Quantizer,
     RandomWalk,
@@ -152,6 +151,7 @@ from uncertis.measurement import (
     tilt_from_gravity,
     tilt_uncertainty,
 )
+from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.uq import (
     EvaluationType,
     MeasurementSource,

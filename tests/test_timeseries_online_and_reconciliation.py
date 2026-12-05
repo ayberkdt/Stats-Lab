@@ -7,8 +7,8 @@ import math
 import random
 import unittest
 
-from uncertis.linalg import cholesky, householder_qr, matmul, matvec
-from uncertis.timeseries import (
+from uncertis.numerics.linalg import cholesky, householder_qr, matmul, matvec
+from uncertis.stats.timeseries import (
     GammaPoissonPrior,
     HierarchyStructure,
     NormalInverseGammaPrior,

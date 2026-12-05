@@ -5,7 +5,7 @@
 
 ## Context
 
-`uq.sparse_grid_posteriors` (ADR-0279) and `uq.sparse_grid_extended`
+`uq.sparse_grid.posteriors` (ADR-0279) and `uq.sparse_grid.correlated`
 (ADR-0293) propagate independent normal, uniform, gamma and Student t input
 posteriors through a model on a Smolyak sparse grid. The posterior of a
 fraction or a proportion known to lie in a range (a beta law on `[a, b]`) and
@@ -21,8 +21,8 @@ the tests.
 
 ## Decision
 
-1. **New module `uq.sparse_grid_beta_lognormal` (layer 2)**, standard library
-   only, built on `uq.sparse_grid_posteriors` and `uq.sparse_grid_extended`
+1. **New module `uq.sparse_grid.beta_lognormal` (layer 2)**, standard library
+   only, built on `uq.sparse_grid.posteriors` and `uq.sparse_grid.correlated`
    without changing them, and exported from `uncertis.uq`:
    - `beta_recurrence`, `beta_gauss_rule`, `BetaPosterior`: the Gauss rule of
      the `Beta(alpha, beta)` law as the eigenvalues of the Jacobi matrix of its
@@ -45,8 +45,8 @@ the tests.
    `SparseGridOutput`; a negative weighted variance is reported with a NaN
    standard deviation, as before. The module imports the private helpers
    `_output`, `_hermite`, `_legendre`, `_indices` and `_check_level` of the
-   two existing modules, as `uq.sparse_grid_extended` already imports those
-   of `uq.sparse_grid_posteriors`.
+   two existing modules, as `uq.sparse_grid.correlated` already imports those
+   of `uq.sparse_grid.posteriors`.
 3. **What the lognormal rule is exact for.** The Gauss-Hermite rule in the log
    is exact for every polynomial of total degree at most `2 L + 1` in the
    **logs** of the inputs, not in the inputs: `x^r = exp(r m + r s z)` is not a

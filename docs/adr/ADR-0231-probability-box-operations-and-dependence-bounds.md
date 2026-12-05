@@ -5,7 +5,7 @@
 
 ## Context
 
-`uq.interval_pbox` (ADR-0215) bounds the sum and the product of two
+`uq.pbox.intervals` (ADR-0215) bounds the sum and the product of two
 probability boxes for independent inputs, and under any dependence through the
 Frechet inequalities. A measurement function also contains quotients,
 minima and maxima, and many functions that are monotone in each input without
@@ -16,8 +16,8 @@ is tighter than the dependence-free bounds for a product.
 
 ## Decision
 
-1. **New module `uq.pbox_operations` (layer 2)**, standard library only. It
-   imports `uq.interval_pbox` and edits none of the existing modules.
+1. **New module `uq.pbox.operations` (layer 2)**, standard library only. It
+   imports `uq.pbox.intervals` and edits none of the existing modules.
 2. **Independent inputs** [EQ-MEAS-GUM-050]. `pbox_monotone` maps every pair of
    cells to the interval between the values of the function at the two
    corners given by the direction of each argument; `pbox_quotient`,

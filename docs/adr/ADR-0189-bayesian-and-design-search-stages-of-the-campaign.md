@@ -22,7 +22,7 @@ calibration level.
 1. **`ExperimentCampaign.infer_bayesian` (event kind `bayes`).** For the
    calibration-role records of the campaign it computes the
    normal-inverse-gamma posterior of `(intercept, slope)` and `sigma^2` with
-   `inference.condition_linear_normal_inverse_gamma`, which the library
+   `stats.inference.condition_linear_normal_inverse_gamma`, which the library
    already had, so no new conjugate code is written [EQ-WF-CAMPAIGN-001].
    - The prior (mean, 2 by 2 scale matrix, shape, rate) is an argument and is
      stored in the event with the run identifiers used; there is no default
@@ -43,10 +43,10 @@ calibration level.
    ranks a finite set of candidate next calibration levels on top of a stored
    posterior [EQ-WF-CAMPAIGN-002]:
    - `d_optimal` by `1/2 log(1 + phi' V_n phi)` through
-     `design.linear_gaussian_information_gain`;
+     `measurement.design.linear_gaussian_information_gain`;
    - `goal_variance` by the posterior variance of a stated contrast of
      `(intercept, slope)` after the run, through
-     `design.goal_oriented_variance` with the earlier runs and the prior.
+     `measurement.design.goal_oriented_variance` with the earlier runs and the prior.
    - Both use one plug-in noise variance, recorded (posterior mean of
      `sigma^2` unless given). The ranking, the information gain and goal
      variance of every candidate, the baseline goal variance and the chosen

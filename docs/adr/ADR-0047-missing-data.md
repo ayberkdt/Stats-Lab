@@ -13,11 +13,11 @@ no pooling rules.
 
 ## Decision
 
-1. **One new layer-2 module, `uncertis.inference.missing`.**
-   - It imports from `foundations`, `linalg`, `distributions` and
-     `optimization` (layers 0 and 1).
-   - It imports `multivariate.MultivariateNormal`, from layer 2. That module
-     does not import `inference`.
+1. **One new layer-2 module, `uncertis.stats.inference.multivariate.missing`.**
+   - It imports from `core`, `numerics.linalg`, `stats.distributions` and
+     `numerics.optimize` (layers 0 and 1).
+   - It imports `stats.multivariate.MultivariateNormal`, from layer 2. That module
+     does not import `stats.inference`.
    - It also uses the sibling modules `em`, `bayesian.student_t_quantile`
      and `sampling_distributions.chi_square_sf`.
 

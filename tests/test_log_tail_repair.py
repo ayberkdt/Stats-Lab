@@ -41,8 +41,8 @@ from collections.abc import Callable
 from typing import Any
 from unittest import mock
 
-from uncertis import distributions as d
-from uncertis.distributions import _log_tails
+from uncertis.stats import distributions as d
+from uncertis.stats.distributions import _log_tails
 
 SWITCH = _log_tails.LOG_TAIL_SWITCH
 
@@ -655,7 +655,7 @@ class TailSumTests(unittest.TestCase):
         )
         names = ("log_gamma_lower_tail", "log_gamma_upper_tail", "log_beta_tail")
         modules = [
-            importlib.import_module(f"uncertis.distributions.{module}")
+            importlib.import_module(f"uncertis.stats.distributions.{module}")
             for module in (
                 "poisson",
                 "binomial",

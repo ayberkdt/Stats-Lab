@@ -6,10 +6,10 @@
       "readme-one-model-workflow-dark.png"
     ],
     "classes": {
-      "JointInput": "modeling",
-      "ProbabilisticModel": "modeling",
+      "JointInput": "uq.modeling",
+      "ProbabilisticModel": "uq.modeling",
       "UQStudy": "workflow",
-      "SystemModel": "systems",
+      "SystemModel": "engineering.systems",
       "MissionAssessment": "workflow"
     },
     "stages": [
@@ -30,55 +30,55 @@
     "from": "tests/test_architecture.py",
     "packages": {
       "0": [
-        "foundations",
+        "core",
         "numerics",
-        "linalg"
+        "numerics.linalg"
       ],
       "1": [
-        "optimization",
-        "sampling",
-        "probability",
-        "statistics",
-        "distributions"
+        "numerics.optimize",
+        "uq.sampling",
+        "stats.probability",
+        "stats.descriptive",
+        "stats.distributions"
       ],
       "2": [
-        "inference",
-        "multivariate",
+        "stats.inference",
+        "stats.multivariate",
         "uq",
-        "processes",
-        "information"
+        "stats.processes",
+        "stats.information"
       ],
       "3": [
-        "monte_carlo",
-        "modeling",
-        "causal",
-        "generative"
+        "uq.monte_carlo",
+        "uq.modeling",
+        "stats.causal",
+        "stats.generative"
       ],
       "4": [
-        "propagation",
+        "uq.propagation",
         "inverse"
       ],
       "5": [
-        "design",
-        "reliability",
-        "sensitivity",
-        "validation",
+        "measurement.design",
+        "engineering.reliability",
+        "uq.sensitivity",
+        "uq.validation",
         "measurement",
-        "surrogates"
+        "uq.surrogates"
       ],
       "6": [
-        "risk",
-        "systems",
-        "cost",
-        "filtering",
-        "data_assimilation",
-        "conformal"
+        "engineering.risk",
+        "engineering.systems",
+        "engineering.cost",
+        "inverse.filtering",
+        "inverse.assimilation",
+        "stats.conformal"
       ],
       "7": [
         "workflow",
-        "timeseries",
+        "stats.timeseries",
         "methodlab",
-        "aerospace"
+        "engineering.aerospace"
       ],
       "9": [
         "visualization"

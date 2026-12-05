@@ -15,9 +15,9 @@ were open. Each is quoted here with its decision.
 2. "`cusum_arl_ar1(0.5, 12.0, phi=0.3, n_states=2, n_z=2, quad=8)` returns a
    negative run length (-57.73) on a coarse grid it accepts".
 3. "`standardized_double_double` returns NaN when `(x - mu) / sigma` overflows".
-4. "`design.design_information` refuses zero readings while
+4. "`measurement.design.design_information` refuses zero readings while
    `calibration_information_gain` accepts them".
-5. "The module docstring of `linalg/krylov.py` says "Experimental (added in
+5. "The module docstring of `numerics/linalg/krylov.py` says "Experimental (added in
    0.28)" while its names carry the stable label".
 
 No equation is added. The closed forms used for item 1 are classical and were
@@ -102,10 +102,10 @@ an unmodified copy of the source at the base commit `fc630761`.
    for documented behaviour, both are kept and the docstrings of the two
    functions now state the difference and that they agree for `n >= 1`. This
    row is closed as "documented, not a defect"; no code changes.
-5. **Krylov label.** `package_stability("uncertis.linalg.krylov")` is
-   `"stable"` (the `linalg` package; the module has no entry in
+5. **Krylov label.** `package_stability("uncertis.numerics.linalg.krylov")` is
+   `"stable"` (the `numerics.linalg` package; the module has no entry in
    `MODULE_STABILITY`). The module docstring now says so. The sibling modules
-   `linalg/operators.py` and `linalg/covariance_operators.py` carry the same
+   `numerics/linalg/operators.py` and `numerics/linalg/covariance_operators.py` carry the same
    "Experimental (added in 0.28)" text against the same stable label; they were
    not in the recorded row and are left for a separate text change.
 

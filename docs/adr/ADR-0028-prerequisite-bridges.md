@@ -13,7 +13,7 @@ method, and there was no route for readers coming from R.
 
 ## Decision
 
-1. `linalg` gains `determinant` and `log_abs_determinant` from a
+1. `numerics.linalg` gains `determinant` and `log_abs_determinant` from a
    partial-pivot LU factorization [EQ-LINALG-008]. Only an exactly zero pivot
    column is singular, unlike `lu_solve`'s relative threshold, so uniformly
    small non-singular matrices keep their determinant.
@@ -25,10 +25,10 @@ method, and there was no route for readers coming from R.
 3. Change of variables (`transformed_density`, `TransformedDensity`
    [EQ-MVN-JAC-001]) and the delta method (`delta_method`,
    `DeltaMethodResult` [EQ-MVN-DELTA-001]) live in a new module
-   `uncertis.multivariate.transforms` (layer 2). They need
-   `optimization.central_jacobian` (layer 1), which rules out `numerics`
+   `uncertis.stats.multivariate.transforms` (layer 2). They need
+   `numerics.optimize.central_jacobian` (layer 1), which rules out `numerics`
    (layer 0), and they are statements about random vectors, which rules out
-   `optimization`.
+   `numerics.optimize`.
 4. Five guides under `docs/prerequisites/` follow one contract: every
    ```` ```python ```` block is immediately followed by a ```` ```text ````
    block with its exact output, and `tests/test_prerequisite_guides.py`

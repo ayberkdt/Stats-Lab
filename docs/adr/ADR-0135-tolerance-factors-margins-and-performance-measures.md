@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-24
-- Extends: the Wilks order-statistic bounds of `uncertis.propagation.wilks`.
+- Extends: the Wilks order-statistic bounds of `uncertis.uq.propagation.wilks`.
 
 ## Context
 
@@ -16,15 +16,15 @@ often ambiguous and whose probabilistic content is unstated.
 
 ## Decision
 
-1. **Tolerance factors in `propagation/tolerance.py`.**
+1. **Tolerance factors in `uq/propagation/tolerance.py`.**
    - One-sided exact factor `k = t'(gamma; n-1, z_p sqrt(n)) / sqrt(n)`
      ([EQ-PROP-TOL-001]). The library has no noncentral `t` and none is added
-     to `uncertis.distributions`: the distribution function is a private
+     to `uncertis.stats.distributions`: the distribution function is a private
      integral of `Phi(t s - delta)` against the chi density of
      `S = sqrt(V / nu)` ([EQ-PROP-TOL-002]), evaluated by the adaptive
      Gauss-Kronrod rule of `uncertis.numerics` over the range holding all but
      `2e-17` of the mass, and inverted by Brent's method from
-     `uncertis.optimization`.
+     `uncertis.numerics.optimize`.
    - Two-sided exact factor: the integral equation over the standardized
      sample-mean deviation `z` with the chi-square survival function
      ([EQ-PROP-TOL-003]). The half-width `r(z)` does not depend on `k`, so it
@@ -40,7 +40,7 @@ often ambiguous and whose probabilistic content is unstated.
      the normal and the Wilks bound of one sample together with the Wilks
      sample-size requirement. Normality is stated as an assumption in the
      module and every docstring that depends on it.
-2. **Margins in `propagation/margins.py`.**
+2. **Margins in `uq/propagation/margins.py`.**
    - `Requirement` is an upper limit, a lower limit, or a band.
      `quantify_margin` returns `M`, `U` and `M/U` per side
      ([EQ-PROP-MARGIN-001]) with `U` from Wilks, normal tolerance, or given
@@ -55,7 +55,7 @@ often ambiguous and whose probabilistic content is unstated.
      QMU literature; the inner-loop sampling error and the coverage of the
      epistemic region by the outer points are not accounted for.
    - `compliance_probability` reuses
-     `uncertis.inference.clopper_pearson_interval` and adds the one-sided
+     `uncertis.stats.inference.clopper_pearson_interval` and adds the one-sided
      exact lower bound (the two-sided interval at level `2 conf - 1`).
    - Contingency arithmetic is explicit ([EQ-PROP-MARGIN-002]):
      `predicted = basic (1 + g)`, margin relative to the estimate or to the
@@ -71,9 +71,9 @@ often ambiguous and whose probabilistic content is unstated.
      `below-plan`, `low-ratio`) with a plain-text table. A milestone may carry
      samples or a standard uncertainty, not both; a compliance probability
      from a standard uncertainty assumes a normal law centred at the estimate.
-3. **Layering.** Both modules live in `propagation` (layer 4) and import only
-   `foundations`, `numerics`, `optimization`, `statistics`, `distributions`
-   and `inference` (layers 0-2) plus the sibling `wilks` and `mixed` modules.
+3. **Layering.** Both modules live in `uq.propagation` (layer 4) and import only
+   `core`, `numerics`, `numerics.optimize`, `stats.descriptive`, `stats.distributions`
+   and `stats.inference` (layers 0-2) plus the sibling `wilks` and `mixed` modules.
 
 ## Sources and verification
 

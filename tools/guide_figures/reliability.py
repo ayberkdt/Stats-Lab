@@ -26,25 +26,14 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from guide_figures import GuideFigure
-from uncertis.cost import (
+from uncertis.engineering.cost import (
     CostElement,
     LifeCycleCostModel,
     age_replacement_cost_rate,
     life_cycle_cost_risk,
     optimize_age_replacement,
 )
-from uncertis.distributions import LogNormal, Normal, Weibull
-from uncertis.inference.confidence import wilson_score_interval
-from uncertis.modeling import (
-    FOUR_BRANCH_REFERENCE_PROBABILITY,
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    four_branch_model,
-    gauss_hermite,
-    standard_normal_cdf,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     LimitState,
     ModelLimitState,
     ak_mcs,
@@ -63,7 +52,7 @@ from uncertis.reliability import (
     sorm,
     subset_simulation,
 )
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     DiscreteImpact,
     FailureMode,
     Fmeca,
@@ -71,7 +60,7 @@ from uncertis.risk import (
     RiskRegister,
     assess_risk,
 )
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     BetaFactorGroup,
     ExponentialComponent,
     Phase,
@@ -84,7 +73,18 @@ from uncertis.systems import (
     single_repairable_unit,
     standby_system,
 )
+from uncertis.stats.distributions import LogNormal, Normal, Weibull
+from uncertis.stats.inference.testing.confidence import wilson_score_interval
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    FOUR_BRANCH_REFERENCE_PROBABILITY,
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    four_branch_model,
+    gauss_hermite,
+    standard_normal_cdf,
+)
 from uncertis.visualization import theme
 from uncertis.visualization.reliability_plots import (
     plot_ak_mcs_convergence,

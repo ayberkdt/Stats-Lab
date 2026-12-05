@@ -1,8 +1,8 @@
 """Plots for incomplete data: missingness patterns, imputations, Rubin's rules.
 
-The functions take result objects of :mod:`uncertis.inference.missing`
-(ADR-0047) and only present them; they never refit EM or rerun data
-augmentation. Colour roles (ADR-0024, ADR-0052):
+The functions take result objects of
+:mod:`uncertis.stats.inference.multivariate.missing` (ADR-0047) and only present them;
+they never refit EM or rerun data augmentation. Colour roles (ADR-0024, ADR-0052):
 
 * Pattern matrix: missing cells carry the observed hue, because the missing
   entries are the data property the figure is about; observed cells are
@@ -19,11 +19,10 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from uncertis.inference import MissingPattern, MultipleImputation, PooledEstimate
-from uncertis.statistics import quantiles
-
-from ._layout import halo, wrapped_title_block
-from .theme import (
+from uncertis.stats.descriptive import quantiles
+from uncertis.stats.inference import MissingPattern, MultipleImputation, PooledEstimate
+from uncertis.visualization._layout import halo, wrapped_title_block
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     active_palette,
     axis_labels,
@@ -62,14 +61,14 @@ def plot_missing_pattern(
     """Draw the missingness patterns as a matrix of observed and missing cells.
 
     One row per distinct pattern (the most common twelve, most observed
-    variables first, as :func:`uncertis.inference.missing_pattern` sorts
+    variables first, as :func:`uncertis.stats.inference.missing_pattern` sorts
     them), one column per variable. Missing cells are filled in the observed
     hue and observed cells are muted; each row carries its row count and
     share as a direct label, and each column label states the variable's
     missing fraction.
 
     Args:
-        pattern: Output of :func:`uncertis.inference.missing_pattern` (also
+        pattern: Output of :func:`uncertis.stats.inference.missing_pattern` (also
             stored on EM and imputation results).
         names: Optional variable names (default ``x0, x1, ...``).
         ax: Optional axes.
@@ -224,7 +223,8 @@ def plot_imputation_diagnostic(
     Args:
         rows: The incomplete rows that were imputed (``None``/``nan`` for
             missing entries).
-        imputation: Output of :func:`uncertis.inference.impute_multivariate_normal`
+        imputation: Output of
+        :func:`uncertis.stats.inference.impute_multivariate_normal`
             for these rows.
         names: Optional variable names.
         max_variables: Largest number of panels (at least one).
@@ -406,7 +406,7 @@ def plot_rubin_summary(
     accent reference and the title counts the intervals that cover it.
 
     Args:
-        pooled: Output of :func:`uncertis.inference.pool_estimates`.
+        pooled: Output of :func:`uncertis.stats.inference.pool_estimates`.
         others: Further analyses as ``{label: (estimate, lower, upper)}``,
             for example complete cases, mean imputation, or EM.
         truth: Optional true value of the estimand.

@@ -16,18 +16,18 @@ Background reading: [REF-CASELLA-BERGER-2002], [REF-WASSERMAN-2004],
 
 | Concept | Where it lives | Deeper guide |
 |---|---|---|
-| Sample space, events, axioms | `probability.FiniteSampleSpace`, `FiniteEvent`, `FiniteProbabilityMeasure` | [probability](../foundations/probability.md) |
-| Counting | `probability.factorial`, `permutations`, `combinations`, `multiplication_rule` | [probability](../foundations/probability.md) |
+| Sample space, events, axioms | `stats.probability.FiniteSampleSpace`, `FiniteEvent`, `FiniteProbabilityMeasure` | [probability](../foundations/probability.md) |
+| Counting | `stats.probability.factorial`, `permutations`, `combinations`, `multiplication_rule` | [probability](../foundations/probability.md) |
 | Conditional probability, independence, Bayes | `FiniteProbabilityMeasure.conditional_probability`, `are_independent`, `total_probability`, `bayes_probability` | [probability](../foundations/probability.md) |
-| Random variable, PMF, CDF, moments | `probability.FiniteRandomVariable` | [random variables](../foundations/random-variables.md) |
-| Joint, marginal, conditional PMF, covariance | `probability.FiniteJointDistribution` | [random variables](../foundations/random-variables.md) |
-| Parametric families (PMF/PDF, CDF, survival, quantile, sampling) | `distributions.*` (Normal, StudentT, ChiSquare, FisherF, Gamma, Beta, Binomial, Poisson, ...) | [continuous catalog](../foundations/continuous-distribution-catalog.md), [discrete families](../foundations/discrete-distributions.md) |
-| Multivariate normal, marginals, conditionals | `multivariate.MultivariateNormal` | [multivariable calculus and conditioning](multivariable-calculus-and-conditioning.md) |
-| Sample summaries | `statistics.mean`, `variance(ddof=)`, `quantile(method=7)`, `empirical_cdf`, `pearson_correlation`, `spearman_correlation` | [descriptive statistics](../foundations/descriptive-statistics.md) |
-| Estimation (MLE), confidence intervals | `inference.fit_normal_mle`, `fit_gamma_mle`, `student_t_mean_confidence_interval`, `wilson_score_interval` | [uncertainty modeling and fitting](../foundations/uncertainty-modeling-and-fitting.md) |
-| Hypothesis tests, multiple testing, bootstrap | `inference.one_sample_t_test`, `chi_square_independence_test`, `adjust_p_values`, `bootstrap_confidence_interval` | [hypothesis testing and bootstrap](../foundations/hypothesis-testing-and-bootstrap.md) |
-| Law of large numbers, Monte Carlo error | `monte_carlo.estimate_mean`, `convergence_trace` | [uncertainty propagation](../foundations/uncertainty-propagation.md) |
-| Reproducible randomness | `foundations.RandomStream`, `seed=` arguments | [probabilistic modeling](../foundations/probabilistic-modeling.md) |
+| Random variable, PMF, CDF, moments | `stats.probability.FiniteRandomVariable` | [random variables](../foundations/random-variables.md) |
+| Joint, marginal, conditional PMF, covariance | `stats.probability.FiniteJointDistribution` | [random variables](../foundations/random-variables.md) |
+| Parametric families (PMF/PDF, CDF, survival, quantile, sampling) | `stats.distributions.*` (Normal, StudentT, ChiSquare, FisherF, Gamma, Beta, Binomial, Poisson, ...) | [continuous catalog](../foundations/continuous-distribution-catalog.md), [discrete families](../foundations/discrete-distributions.md) |
+| Multivariate normal, marginals, conditionals | `stats.multivariate.MultivariateNormal` | [multivariable calculus and conditioning](multivariable-calculus-and-conditioning.md) |
+| Sample summaries | `stats.descriptive.mean`, `variance(ddof=)`, `quantile(method=7)`, `empirical_cdf`, `pearson_correlation`, `spearman_correlation` | [descriptive statistics](../foundations/descriptive-statistics.md) |
+| Estimation (MLE), confidence intervals | `stats.inference.fit_normal_mle`, `fit_gamma_mle`, `student_t_mean_confidence_interval`, `wilson_score_interval` | [uncertainty modeling and fitting](../foundations/uncertainty-modeling-and-fitting.md) |
+| Hypothesis tests, multiple testing, bootstrap | `stats.inference.one_sample_t_test`, `chi_square_independence_test`, `adjust_p_values`, `bootstrap_confidence_interval` | [hypothesis testing and bootstrap](../foundations/hypothesis-testing-and-bootstrap.md) |
+| Law of large numbers, Monte Carlo error | `uq.monte_carlo.estimate_mean`, `convergence_trace` | [uncertainty propagation](../foundations/uncertainty-propagation.md) |
+| Reproducible randomness | `core.RandomStream`, `seed=` arguments | [probabilistic modeling](../foundations/probabilistic-modeling.md) |
 
 ## 1. Events, conditioning, and Bayes' rule
 
@@ -35,7 +35,7 @@ A diagnostic test with 1 % prevalence, 95 % sensitivity, and 90 % specificity
 is the standard reminder that `P(disease | positive)` is not the sensitivity.
 
 ```python
-from uncertis.probability import FiniteProbabilityMeasure, FiniteSampleSpace
+from uncertis.stats.probability import FiniteProbabilityMeasure, FiniteSampleSpace
 
 outcomes = (("ill", "+"), ("ill", "-"), ("well", "+"), ("well", "-"))
 space = FiniteSampleSpace(outcomes)
@@ -65,11 +65,11 @@ A random variable is a function on outcomes; its PMF, CDF, and moments are
 induced by the measure.
 
 ```python
-from uncertis.probability import combinations
+from uncertis.stats.probability import combinations
 
 die = FiniteSampleSpace(range(1, 7))
 fair = FiniteProbabilityMeasure.uniform(die)
-from uncertis.probability import FiniteRandomVariable
+from uncertis.stats.probability import FiniteRandomVariable
 X = FiniteRandomVariable.from_function(fair, lambda face: face, name="X")
 Y = X.transform(lambda value: (value - 3.5) ** 2, name="Y")
 print(f"E[X]={X.mean:.4f} Var[X]={X.variance:.4f} E[Y]={Y.mean:.4f}")
@@ -95,7 +95,7 @@ out in each class docstring; the [R bridge](r-bridge.md) lists them next to
 R's.
 
 ```python
-from uncertis.distributions import Normal, StudentT, Gamma, Binomial, Poisson
+from uncertis.stats.distributions import Normal, StudentT, Gamma, Binomial, Poisson
 
 z = Normal(0.0, 1.0)
 print(f"{z.cdf(1.96):.7f} {z.quantile(0.975):.6f} {z.sf(6.0):.6e}")
@@ -114,12 +114,12 @@ print(f"{Binomial(10, 0.5).pmf(3):.7f} {Poisson(3.0).cdf(2):.7f}")
 
 ## 4. Sample statistics and the empirical distribution
 
-`statistics.variance` defaults to `ddof=0` (the variance of the finite values
+`stats.descriptive.variance` defaults to `ddof=0` (the variance of the finite values
 themselves); pass `ddof=1` for the unbiased sample variance. Quantiles default
 to Hyndman-Fan type 7 [REF-HYNDMAN-FAN-1996].
 
 ```python
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     mean, variance, standard_deviation, quantile, median, empirical_cdf,
     pearson_correlation, spearman_correlation,
 )
@@ -150,7 +150,7 @@ The sample mean of `n` draws has standard error `sigma / sqrt(n)`, so the
 error shrinks by a factor of ten for every hundredfold increase in `n`.
 
 ```python
-from uncertis.distributions import Exponential
+from uncertis.stats.distributions import Exponential
 
 law = Exponential(rate=2.0)  # mean 0.5, sd 0.5
 for n in (100, 10_000):
@@ -175,7 +175,7 @@ Even for a skewed exponential law, means of 30 draws fall within the normal
 ## 6. From statistics to inference
 
 ```python
-from uncertis.inference import one_sample_t_test, student_t_mean_confidence_interval
+from uncertis.stats.inference import one_sample_t_test, student_t_mean_confidence_interval
 
 test = one_sample_t_test(data, null_mean=3.0)
 print(f"t={test.statistic:.4f} df={test.df:.0f} p={test.p_value:.4f}")
@@ -196,19 +196,19 @@ guide continues from here.
 
 - **Weights are probabilities.** `FiniteProbabilityMeasure` rejects weights
   that do not sum to one (within `1e-12`) instead of normalizing counts.
-- **`ddof` defaults to 0.** `statistics.variance` and its relatives divide
+- **`ddof` defaults to 0.** `stats.descriptive.variance` and its relatives divide
   by `n` unless `ddof=1` is passed (section 4).
 - **Moments are properties on laws, functions on data.**
-  `X.mean` and `z.variance` take no parentheses; `statistics.mean(data)` is
+  `X.mean` and `z.variance` take no parentheses; `stats.descriptive.mean(data)` is
   a function of a sample.
 - **Use `sf` for upper tails.** At `x = 9` the standard normal `1 - cdf(x)`
   is exactly `0.0` in floating point, while `sf(x)` is positive.
 - **Derive seeds instead of inventing them.** Hand-picked seeds such as
-  `1000 + k` in section 5 work, but `foundations.RandomStream(root).spawn(n)`
+  `1000 + k` in section 5 work, but `core.RandomStream(root).spawn(n)`
   gives `n` distinct, reproducible child streams without bookkeeping.
 
 ```python
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 
 try:
     FiniteProbabilityMeasure(space, {outcome: 1 for outcome in outcomes})

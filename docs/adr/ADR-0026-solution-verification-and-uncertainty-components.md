@@ -13,7 +13,7 @@ prose. ATHENS rows 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, and 1.9 were Partial.
 
 ## Decision
 
-1. **Solution verification lives in `uq.verification` (layer 2).**
+1. **Solution verification lives in `uq.verification.solution` (layer 2).**
    `grid_convergence_index` follows the three-grid procedure of Celik et al.
    (2008): convergence classification from `R = eps32/eps21`, observed order
    by fixed-point iteration for non-uniform ratios with a Brent fallback on
@@ -40,9 +40,9 @@ prose. ATHENS rows 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, and 1.9 were Partial.
    `ComputationalExperiment` separates physical parameters from numerical
    settings; `refinement_study` varies one setting and calls
    `verify_solution`.
-6. **Component predictions live in `validation` (layer 5).** The model-form
+6. **Component predictions live in `uq.validation` (layer 5).** The model-form
    component needs `ValidationDomain`, the ASME comparisons, and the
-   discrepancy record, which layer-4 `propagation` may not import.
+   discrepancy record, which layer-4 `uq.propagation` may not import.
    `predict_with_uncertainty_components` returns parametric, numerical, and
    model-form parts separately, plus a combined interval and the exact rule.
    Numerical uncertainty defaults to an epistemic interval that widens the
@@ -68,7 +68,7 @@ prose. ATHENS rows 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, and 1.9 were Partial.
 
 ## Rejected alternatives
 
-- Placing component prediction in `propagation`: would need an upward import
+- Placing component prediction in `uq.propagation`: would need an upward import
   of the validation domain.
 - A Gaussian-process discrepancy (Kennedy-O'Hagan): heavier, confounded with
   calibration parameters without extra structure; left for later work.

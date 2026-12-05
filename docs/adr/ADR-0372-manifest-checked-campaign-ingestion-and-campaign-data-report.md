@@ -140,7 +140,7 @@ and is an integrity check, not authenticity.
    `CAMPAIGN_DATA_REPORT_SCHEMA`. `workflow.campaign_data` must be registered
    as experimental (the package is provisional); that file is outside this
    work package and is listed for integration. Layers: the new module imports
-   `foundations` and `measurement`; `campaign.py` imports the new module.
+   `core` and `measurement`; `campaign.py` imports the new module.
 
 ## Consequences
 

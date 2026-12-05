@@ -3,7 +3,7 @@
 Uncertainty quantification is linear algebra on covariance matrices. This
 guide covers the four operations the rest of the library leans on: Cholesky
 factors, general (LU) solves and determinants, conditioning, and symmetric
-eigen-decompositions. Everything runs on `uncertis.linalg`, a dependency-free
+eigen-decompositions. Everything runs on `uncertis.numerics.linalg`, a dependency-free
 dense layer whose matrices are tuples of row tuples.
 
 Every snippet below was executed; the block after it is its exact output, and
@@ -16,7 +16,7 @@ Background reading: [REF-STRANG-2016, Chapters 2, 5, 6] for the concepts and
 ## 1. Matrices as tuples and the basic products
 
 ```python
-from uncertis.linalg import matmul, matvec, transpose, sandwich, identity
+from uncertis.numerics.linalg import matmul, matvec, transpose, sandwich, identity
 
 A = ((4.0, 2.0, 0.6), (2.0, 5.0, 1.0), (0.6, 1.0, 3.0))
 x = (1.0, -1.0, 2.0)
@@ -46,7 +46,7 @@ substitutions [EQ-LINALG-002, EQ-LINALG-003], the log-determinant
 [EQ-DIST-MVN-005].
 
 ```python
-from uncertis.linalg import cholesky, cholesky_solve, solve_spd, log_det_spd
+from uncertis.numerics.linalg import cholesky, cholesky_solve, solve_spd, log_det_spd
 import math
 
 L = cholesky(A)
@@ -92,7 +92,7 @@ determinant `det A = (-1)^s prod U_ii` and the scale-free `log|det A|`
 [EQ-LINALG-008], which is the Jacobian term of a change of variables.
 
 ```python
-from uncertis.linalg import lu_solve, determinant, log_abs_determinant
+from uncertis.numerics.linalg import lu_solve, determinant, log_abs_determinant
 
 M = ((0.0, 2.0, 1.0), (1.0, 1.0, 0.0), (3.0, 0.0, 1.0))
 print(tuple(round(v, 6) for v in lu_solve(M, (3.0, 2.0, 4.0))))
@@ -119,7 +119,7 @@ of the ~16 significant digits available. The Hilbert matrix `H_ij = 1/(i+j+1)`
 is the classic ill-conditioned example.
 
 ```python
-from uncertis.linalg import symmetric_eigen
+from uncertis.numerics.linalg import symmetric_eigen
 
 def hilbert(n):
     return tuple(tuple(1.0 / (i + j + 1) for j in range(n)) for i in range(n))
@@ -201,7 +201,7 @@ Trace equals the sum of eigenvalues and the determinant equals their product
   and returns the previous backend; `use_backend` restores it on exit.
 
 ```python
-from uncertis.linalg import cholesky_semidefinite, get_backend, symmetrize, use_backend
+from uncertis.numerics.linalg import cholesky_semidefinite, get_backend, symmetrize, use_backend
 
 lopsided = ((4.0, 100.0), (1.0, 4.0))
 print(cholesky(lopsided) == cholesky(((4.0, 1.0), (1.0, 4.0))))
@@ -236,12 +236,12 @@ python
 
 ## Where this is used
 
-- `multivariate.MultivariateNormal` stores a Cholesky factor for densities,
+- `stats.multivariate.MultivariateNormal` stores a Cholesky factor for densities,
   Mahalanobis distances, sampling, and Schur-complement conditioning.
-- `optimization.least_squares` solves damped normal equations with
+- `numerics.optimize.least_squares` solves damped normal equations with
   `solve_spd`; `gauss_newton_covariance` inverts `J'J`.
-- `multivariate.transformed_density` uses `log_abs_determinant` for Jacobians.
-- `reliability` (SORM curvatures) and `processes` (Karhunen-Loeve modes) use
+- `stats.multivariate.transformed_density` uses `log_abs_determinant` for Jacobians.
+- `engineering.reliability` (SORM curvatures) and `stats.processes` (Karhunen-Loeve modes) use
   `symmetric_eigen`.
 
 Next: [optimization](optimization.md) and

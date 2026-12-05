@@ -23,8 +23,8 @@ a smoothed-aggregation method in the sense of its own definitions
 
 ## Decision
 
-New module `uncertis.linalg.amg` (experimental, exported from
-`uncertis.linalg`): `smoothed_aggregation_amg`, `AMGPreconditioner`,
+New module `uncertis.numerics.linalg.amg` (experimental, exported from
+`uncertis.numerics.linalg`): `smoothed_aggregation_amg`, `AMGPreconditioner`,
 `AMGLevel`, `AMGSetupCost`, `amg_strength_of_connection`, `amg_aggregate`.
 
 ### Setup (EQ-LINALG-AMG-001, EQ-LINALG-AMG-002)
@@ -67,7 +67,7 @@ New module `uncertis.linalg.amg` (experimental, exported from
 `matvec(r)` is one symmetric V-cycle from a zero guess: `sweeps` forward
 Gauss-Seidel sweeps, the coarse correction `x += P B_{l+1} P'(r - A x)`, then
 `sweeps` backward sweeps. The coarsest level uses the dense Cholesky factor of
-`A_c` (the existing `linalg.cholesky`) when its order is at most
+`A_c` (the existing `numerics.linalg.cholesky`) when its order is at most
 `max_coarse_size`; if coarsening stopped earlier (stalled aggregation or
 `max_levels`) one forward and one backward sweep are used instead and
 `coarse_solver` says `"symmetric_gauss_seidel"`. The only dense matrix of the
@@ -163,10 +163,10 @@ the tests). The counts are operation counts, not timings.
 
 ## Consequences
 
-New names in `uncertis.linalg`: `smoothed_aggregation_amg`,
+New names in `uncertis.numerics.linalg`: `smoothed_aggregation_amg`,
 `AMGPreconditioner`, `AMGLevel`, `AMGSetupCost`, `amg_strength_of_connection`,
-`amg_aggregate` (and `linalg.amg.MAX_COARSE_LIMIT`), registered as
-`linalg.amg: experimental`. The preconditioner works with `preconditioned_cg`,
+`amg_aggregate` (and `numerics.linalg.amg.MAX_COARSE_LIMIT`), registered as
+`numerics.linalg.amg: experimental`. The preconditioner works with `preconditioned_cg`,
 `preconditioned_minres` (both check the declaration), `preconditioned_gmres`
 and `preconditioner_study`.
 

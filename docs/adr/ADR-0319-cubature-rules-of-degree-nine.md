@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.cubature_fifth_degree` and `measurement.cubature_seventh_degree`
+`measurement.estimation.cubature_fifth_degree` and `measurement.estimation.cubature_seventh_degree`
 provide fully symmetric rules for Gaussian integrals that are exact for every
 monomial of total degree at most five and seven, and a filter and smoother on
 the degree-seven rule. Rules of degree nine or more were listed as not
@@ -20,7 +20,7 @@ rules are derived here.
 
 ## Decision
 
-1. **New module `measurement.cubature_ninth_degree` (layer 5)**, standard
+1. **New module `measurement.estimation.cubature_ninth_degree` (layer 5)**, standard
    library only, changing no existing module; the public names are exported
    from `uncertis.measurement`:
    - `ninth_degree_rule(n)` and `NinthDegreeRule`: the stored rule for
@@ -121,7 +121,7 @@ named without the `FX-` prefix, `wp11p`):
   same weight at the image point, rounded to ten digits) by every adjacent
   transposition, the cyclic shift and every single sign change.
 - Solver: in one dimension it returns the nodes and weights of the
-  five-point Gauss-Hermite rule of `uq.gum_bayes_correlated.gauss_hermite_rule`
+  five-point Gauss-Hermite rule of `uq.bayesian.correlated.gauss_hermite_rule`
   at `1e-12`; in two dimensions seed 2 with 10 restarts returns a 20-point rule
   with all weights positive and the sorted weights and radii equal to the
   stored ones at `1e-12` and `1e-10` (seeds 1 to 8, 10 restarts: 6 converged

@@ -21,8 +21,7 @@ import unittest
 from fractions import Fraction
 from itertools import product
 
-from uncertis.numerics import integrate
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     LotInspectionModel,
     LotStoppingPlan,
     lot_conformance_probability,
@@ -30,6 +29,7 @@ from uncertis.risk import (
     lot_stopping_operating_characteristic,
     lot_stopping_table,
 )
+from uncertis.numerics import integrate
 
 
 def prior_weight(n: int, d: int, a: int, b: int) -> Fraction:

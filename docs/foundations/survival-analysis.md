@@ -1,6 +1,6 @@
 # Survival Analysis for Right-Censored Data
 
-`uncertis.inference.survival` estimates time-to-event distributions when some
+`uncertis.stats.inference.survival` estimates time-to-event distributions when some
 subjects leave follow-up before the event. Every number below was computed
 with the library in this repository, and the same values are recomputed from
 the defining formulas in `tests/test_survival_analysis.py`.
@@ -229,7 +229,7 @@ In the example relapse and death have exponential latent times with rates
 ```python
 import random
 
-from uncertis.inference.survival import (
+from uncertis.stats.inference.survival import (
     compare_restricted_means,
     cumulative_incidence_curves,
     kaplan_meier,
@@ -317,7 +317,7 @@ difference interval excludes zero while the ratio interval includes one.
   in the table of section 7.
 
 ```python
-from uncertis.inference.survival import (
+from uncertis.stats.inference.survival import (
     fit_cox_model, kaplan_meier, survival_data,
 )
 import inspect

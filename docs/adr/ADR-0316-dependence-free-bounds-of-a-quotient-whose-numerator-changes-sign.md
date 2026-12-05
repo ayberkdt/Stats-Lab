@@ -5,12 +5,12 @@
 
 ## Context
 
-`uq.pbox_operations.quotient_dependency_bounds` and
-`uq.pbox_infinite.quotient_dependency_free_bounds` bound the distribution
+`uq.pbox.operations.quotient_dependency_bounds` and
+`uq.pbox.infinite.quotient_dependency_free_bounds` bound the distribution
 function of `X / Y` under any dependence, but they refuse a numerator whose
 support contains both signs: their route needs `X / Y` to be monotone in `Y`,
 which fails then. The independent quotient of such a numerator
-(`uq.pbox_infinite.pbox_quotient_infinite`) exists. What was open is a bound
+(`uq.pbox.infinite.pbox_quotient_infinite`) exists. What was open is a bound
 that holds for every joint law with the given marginals, for a divisor above
 zero and a numerator of any sign, with infinite cell ends allowed.
 
@@ -23,7 +23,7 @@ and not read, and is not asserted.
 
 ## Decision
 
-1. **New module `uq.pbox_signed_quotient` (layer 2)**, standard library only,
+1. **New module `uq.pbox.signed_quotient` (layer 2)**, standard library only,
    changing no existing module:
    - `signed_quotient_cdf_bounds` [EQ-MEAS-GUM-120]. For `Y > 0`,
      `{X / Y <= z} = {X - z Y <= 0}`. At `z = 0` this is `{X <= 0}` and the
@@ -31,7 +31,7 @@ and not read, and is not asserted.
      `{X + V <= 0}` with `V = -z Y`, and at `z < 0` with `V = |z| Y`. The
      Frechet bounds of a sum at the threshold 0 (the supremum and the
      infimum over the constant pieces of the step functions, as in
-     `uq.interval_pbox.frechet_cdf_bounds`, EQ-MEAS-GUM-045) are evaluated
+     `uq.pbox.intervals.frechet_cdf_bounds`, EQ-MEAS-GUM-045) are evaluated
      with every comparison decided exactly in rational arithmetic on the
      float values of the ends and of `z`. That routine is not called: it
      compares floats, and an outward-rounded product `z y` widened the bounds
@@ -46,7 +46,7 @@ and not read, and is not asserted.
    at `+inf` and a non-finite threshold. The reduction to a sum holds for any
    `Y > 0`, but a box whose left end is at or below zero admits `Y = 0` or a
    negative divisor, where the quotient is undefined; the refusal also matches
-   `uq.pbox_infinite`.
+   `uq.pbox.infinite`.
 3. **The numerator may be unbounded**; the divisor's right ends may be
    `+inf`. At `z = 0` the new upper bound is the exact bound of `P(X <= 0)`
    and is therefore smaller than the infinite-end quotient bounds, which
@@ -79,7 +79,7 @@ and not read, and is not asserted.
 - Quadrant dependence (`"pqd"`, `"nqd"`) with a sign-changing numerator,
   partial dependence information (a correlation bound), a divisor whose
   support contains zero and a product with a sign-changing factor are not
-  provided. The docstrings of `uq.pbox_infinite` that say a dependence-free
+  provided. The docstrings of `uq.pbox.infinite` that say a dependence-free
   quotient needs a numerator of one sign remain true of those functions.
 
 ## Verification evidence

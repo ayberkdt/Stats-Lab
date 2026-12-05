@@ -11,7 +11,7 @@ Read these sources:
 - the AIAG MSA manual for industrial gauge conventions (R181);
 - the confidence-interval monograph of Burdick, Borror and Montgomery (R95).
 
-Licensed texts are required for specific normative claims. Reuse `inference/mixed_models.py`, ANOVA and regression, bootstrap and hierarchical inference.
+Licensed texts are required for specific normative claims. Reuse `stats/inference/regression/mixed_models.py`, ANOVA and regression, bootstrap and hierarchical inference.
 
 ## A. Experimental design for a measurement system study
 
@@ -173,7 +173,7 @@ Here the result is acceptable by z but the claimed uncertainty is too small. The
 
 ### E2. Robust statistics
 
-The standard's robust Algorithm A (Annex C) gives a robust mean and standard deviation. Take its cutoff and consistency constants from the licensed text, not from memory. Reuse `inference.robust_location` only if it reproduces the iteration exactly. The Analytical Methods Committee note (R79) motivates robust estimates, which keep outlying results but give them less weight, in this setting. Never present a robust consensus as the true value.
+The standard's robust Algorithm A (Annex C) gives a robust mean and standard deviation. Take its cutoff and consistency constants from the licensed text, not from memory. Reuse `stats.inference.robust_location` only if it reproduces the iteration exactly. The Analytical Methods Committee note (R79) motivates robust estimates, which keep outlying results but give them less weight, in this setting. Never present a robust consensus as the true value.
 
 ### E3. Consensus with dark uncertainty
 
@@ -253,7 +253,7 @@ Fixtures:
 - **Standard error of measurement** `sigma sqrt(1 - R)`.
 - **Spearman-Brown projection** (R90, R91).
 - **Cronbach's alpha** (R47). With judges as items it equals ICC(3,k) exactly (FX-06-ICC-SF1979: 0.909316).
-- **McDonald's omega** from the existing `inference.factor_analysis` loadings (R48). Alpha is a lower bound to reliability when item errors are uncorrelated. It equals reliability only under essential tau-equivalence, which rarely holds. It can overestimate reliability when errors are correlated (R93, R92); four items on one factor with loadings 0.7 and two error pairs with error covariance 0.3 (error correlation 0.59) give alpha 0.852 against a true reliability of 0.708. Report alpha together with omega, not alone.
+- **McDonald's omega** from the existing `stats.inference.factor_analysis` loadings (R48). Alpha is a lower bound to reliability when item errors are uncorrelated. It equals reliability only under essential tau-equivalence, which rarely holds. It can overestimate reliability when errors are correlated (R93, R92); four items on one factor with loadings 0.7 and two error pairs with error covariance 0.3 (error correlation 0.59) give alpha 0.852 against a true reliability of 0.708. Report alpha together with omega, not alone.
 - **Lin's CCC** with its corrected interval (R49, R88).
 
 The existing bibliography key `REF-LIN-1991` is a different paper (Shannon divergence); add a new key.

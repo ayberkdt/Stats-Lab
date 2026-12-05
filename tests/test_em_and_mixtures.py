@@ -7,8 +7,9 @@ import random
 import unittest
 import warnings
 
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.core import RandomStream
+from uncertis.numerics.optimize import minimize_nelder_mead
+from uncertis.stats.inference import (
     EMMonotonicityWarning,
     GaussianMixture,
     censored_normal_log_likelihood,
@@ -18,7 +19,6 @@ from uncertis.inference import (
     kmeans_plus_plus,
     select_gaussian_mixture,
 )
-from uncertis.optimization import minimize_nelder_mead
 
 TRUE_MIXTURE = GaussianMixture(
     (0.3, 0.5, 0.2),

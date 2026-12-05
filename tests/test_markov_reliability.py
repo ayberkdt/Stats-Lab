@@ -13,8 +13,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.processes import ContinuousTimeMarkovChain, MarkovChain
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     MarkovPhasedMission,
     MarkovReliabilityModel,
     MissionPhase,
@@ -28,6 +27,7 @@ from uncertis.systems import (
     single_repairable_unit,
     standby_system,
 )
+from uncertis.stats.processes import ContinuousTimeMarkovChain, MarkovChain
 
 
 def binomial_at_least(n: int, k: int, p: float) -> float:

@@ -13,7 +13,7 @@ import unittest
 import warnings
 
 import uncertis
-import uncertis.linalg.krylov
+import uncertis.numerics.linalg.krylov
 
 
 def _import_alias() -> object:
@@ -32,8 +32,8 @@ class AliasIdentityTests(unittest.TestCase):
     def test_submodule_is_the_same_object(self) -> None:
         """A submodule imported by its old name is the new module."""
         old = importlib.import_module("probstat.linalg.krylov")
-        self.assertIs(old, uncertis.linalg.krylov)
-        self.assertEqual(old.__name__, "uncertis.linalg.krylov")
+        self.assertIs(old, uncertis.numerics.linalg.krylov)
+        self.assertEqual(old.__name__, "uncertis.numerics.linalg.krylov")
 
     def test_names_imported_through_the_alias_are_identical(self) -> None:
         """A class imported through the alias is the new class."""
@@ -48,11 +48,11 @@ class AliasIdentityTests(unittest.TestCase):
         copies = [
             name
             for name, module in sys.modules.items()
-            if module is sys.modules["uncertis.distributions"]
+            if module is sys.modules["uncertis.stats.distributions"]
         ]
-        self.assertIn("uncertis.distributions", copies)
+        self.assertIn("uncertis.stats.distributions", copies)
         self.assertLessEqual(
-            set(copies), {"uncertis.distributions", "probstat.distributions"}
+            set(copies), {"uncertis.stats.distributions", "probstat.distributions"}
         )
 
     def test_version_is_forwarded(self) -> None:

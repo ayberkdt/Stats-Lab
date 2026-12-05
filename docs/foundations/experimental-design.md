@@ -1,8 +1,8 @@
 # Optimal and Bayesian Experimental Design
 
-`uncertis.design` chooses *where to measure*. The classical half
-(`design.classical`) optimizes the information matrix of a linear or locally
-linearized regression model. The Bayesian half (`design.bayesian`) scores
+`uncertis.measurement.design` chooses *where to measure*. The classical half
+(`measurement.design.optimal.classical`) optimizes the information matrix of a linear or locally
+linearized regression model. The Bayesian half (`measurement.design.bayesian.expected_gain`) scores
 experimental conditions of a calibration-style problem by their expected
 information gain (EIG). Every number below was computed with the library and
 is asserted, or recomputed, in `tests/test_experimental_design.py`.
@@ -16,7 +16,7 @@ has `w_i = n_i / n`. Working with weights turns a combinatorial problem into a
 concave optimization over the probability simplex.
 
 ```python
-from uncertis.design import ApproximateDesign, information_matrix, polynomial_basis
+from uncertis.measurement.design import ApproximateDesign, information_matrix, polynomial_basis
 
 xi = ApproximateDesign.uniform((-1.0, 0.0, 1.0))
 information_matrix(xi, polynomial_basis(2))
@@ -232,7 +232,7 @@ Every function takes `maximize`; the default is minimization.
 ```python
 import math
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     bayesian_optimization,
     expected_improvement,
     log_expected_improvement,
@@ -303,7 +303,7 @@ starts with a classical design whose structure is known in advance:
   with the day it was run.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     check_estimability,
     definitive_screening,
     fractional_factorial,
@@ -370,7 +370,7 @@ test permutes the effect column the way the assignment was randomized (all
 runs, within blocks, or across whole plots) and is exact for small designs.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     analyze_split_plot,
     fit_scheffe,
     foldover_design,
@@ -428,7 +428,7 @@ aberration), [REF-SCHEFFE-1958] and [REF-CORNELL-2002] (mixtures),
 ## 12. Planning before the data (EQ-MEAS-PLAN-001 to EQ-MEAS-PLAN-011)
 
 A plan states what the study must detect or how precisely it must measure,
-then sizes it. `uncertis.design.planning` keeps every approximation next to
+then sizes it. `uncertis.measurement.design.power.sample_size` keeps every approximation next to
 an exact check:
 
 - **ANOVA power.** `anova_power` evaluates the noncentral F distribution
@@ -450,7 +450,7 @@ an exact check:
   the chosen size (EQ-MEAS-PLAN-006).
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     anova_power,
     group_sequential_boundaries,
     proportion_sample_size,
@@ -512,7 +512,7 @@ search, and a shared bias sets a floor that no cost can cross.
 the stop reason into JSON or Markdown.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     PlanningAssumption,
     alpha_spending_boundaries,
     build_planning_report,
@@ -578,7 +578,7 @@ the squares isotopic to it; it is a valid randomization of that design, not a
 uniform draw from all Latin squares.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ExperimentProtocol,
     ProtocolFactor,
     analyze_latin_square,
@@ -654,7 +654,7 @@ fingerprint on every row, after auditing the record. The formulas are recorded a
 The responses below are illustrative numbers, not data from a source.
 
 ```python
-from uncertis.design import (
+from uncertis.measurement.design import (
     ExperimentProtocol,
     ProtocolFactor,
     all_subsets_bibd,
@@ -783,7 +783,7 @@ has little power.
 import inspect
 import math
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     design_criterion,
     expected_information_gain,
     nested_monte_carlo_information_gain,

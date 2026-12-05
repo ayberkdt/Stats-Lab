@@ -25,7 +25,6 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.linalg import cholesky, inverse_spd, symmetric_eigen
 from uncertis.measurement import (
     ar1_correlation,
     ar1_index_covariance,
@@ -42,6 +41,7 @@ from uncertis.measurement import (
     rts_smoother,
     unscented_rts_smoother,
 )
+from uncertis.numerics.linalg import cholesky, inverse_spd, symmetric_eigen
 
 REL = 1e-12
 Mat = list[list[float]]

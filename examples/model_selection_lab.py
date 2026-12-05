@@ -66,8 +66,8 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from uncertis.distributions import Weibull
-from uncertis.inference import select_distribution
+from uncertis.stats.distributions import Weibull
+from uncertis.stats.inference import select_distribution
 from uncertis.visualization import plot_fitted_cdf, save_figure
 
 CANDIDATES = ("Weibull", "Gamma", "LogNormal", "Gumbel", "Normal", "Exponential")

@@ -3,7 +3,7 @@
 A systems engineer usually knows a mission system as a set of subsystems and
 components and the logic that connects them. Examples are "two pumps, either
 one is enough", "two of three sensors must agree", and "the valve and the
-controller are both needed". `uncertis.systems` turns that description into
+controller are both needed". `uncertis.engineering.systems` turns that description into
 the **exact** probability that the system works, together with the usual
 diagnostics: minimal cut sets, bounds, importance measures, common-cause
 failures, MTTF, availability, phased missions, and the epistemic uncertainty
@@ -26,7 +26,7 @@ structure expression combines them:
 | `parallel(a, b, ...)` | at least one item works | [EQ-SYS-STRUCT-001] |
 | `k_out_of_n(k, a, b, ...)` | at least `k` items work (items may differ and may be sub-structures) | [EQ-SYS-STRUCT-002] |
 | `bridge(a, b, c, d, e)` | a path `{a,d}`, `{b,e}`, `{a,c,e}` or `{b,c,d}` works | [EQ-SYS-STRUCT-003] |
-| `from_fault_tree(tree)` | the top event of a `risk.FaultTree` does not occur | [EQ-SYS-STRUCT-004] |
+| `from_fault_tree(tree)` | the top event of a `engineering.risk.FaultTree` does not occur | [EQ-SYS-STRUCT-004] |
 
 A name may appear in several branches. Every occurrence is the same physical
 component, called a *repeated* or *shared* event. Repeated events are the
@@ -34,7 +34,7 @@ reason why series-parallel reduction formulas are not enough in practice. The
 BDD handles them exactly.
 
 ```python
-from uncertis.systems import SystemStructure, series, parallel, k_out_of_n
+from uncertis.engineering.systems import SystemStructure, series, parallel, k_out_of_n
 
 structure = SystemStructure(
     series(parallel("P1", "P2"), "V", k_out_of_n(2, "S1", "S2", "S3"), "C")
@@ -106,7 +106,7 @@ function in the variables "component failed". The family diagram counts the
 sets without listing them (`count_minimal_cut_sets`). It also gives the
 exact probability of any union of cut sets, which the Fussell-Vesely measure
 needs. For risk-style fault trees the result equals MOCUS
-(`risk.FaultTree.minimal_cut_sets`); the tests check this on trees with
+(`engineering.risk.FaultTree.minimal_cut_sets`); the tests check this on trees with
 shared events.
 
 `SystemStructure.bounds` returns the exact value together with two pairs of
@@ -322,7 +322,7 @@ hour):
 | `lambda` | `1e-4` | `2e-5` | `5e-5` | `1e-5` |
 
 ```python
-from uncertis.systems import (BetaFactorGroup, ExponentialComponent,
+from uncertis.engineering.systems import (BetaFactorGroup, ExponentialComponent,
                               SystemModel, series, parallel, k_out_of_n)
 
 structure = series(parallel("P1", "P2"), "V", k_out_of_n(2, "S1", "S2", "S3"), "C")
@@ -376,7 +376,7 @@ Every method is tested against an independent oracle (`tests/test_systems_*.py`)
   k-out-of-n, and the consecutive-2-out-of-60:F recursion
   `R(n) = p R(n-1) + q p R(n-2)`. That system has 60 components and every
   inner component is repeated, and it is evaluated in milliseconds;
-- `risk.FaultTree`, using both its Shannon method and inclusion-exclusion,
+- `engineering.risk.FaultTree`, using both its Shannon method and inclusion-exclusion,
   and its importance measures, on trees with shared events;
 - exact rational double enumeration for the epistemic moments, with and
   without shared groups, and a 4-million-draw numpy Monte Carlo run in the
@@ -478,7 +478,7 @@ renewal equation [EQ-SYS-SMP-001] (Limnios and Oprişan 2001, Chapter 5
   for availability (Section 7).
 
 ```python
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     DemandComponent, FixedProbability, SystemModel, SystemStructure, parallel,
 )
 

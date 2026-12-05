@@ -27,8 +27,8 @@ independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.imputation_stacked_lr` (layer 5)**, standard
-   library only, that imports nothing from `measurement.imputation_lr` and
+1. **A new module `measurement.inference.imputation_stacked_lr` (layer 5)**, standard
+   library only, that imports nothing from `measurement.inference.imputation_lr` and
    changes none of its names:
    - `stacked_lr_test` and `stacked_lr_test_from_data` with
      `StackedLikelihoodRatioTest`: Algorithm 1 from the three maximised

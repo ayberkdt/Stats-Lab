@@ -1,6 +1,6 @@
 # ADR-0449: Regularized bilevel approximation and an operator route for the solution-derivative certificate
 
-- Status: Accepted (additive: new experimental names in `uncertis.numerics.solution_derivatives`; no existing function changes)
+- Status: Accepted (additive: new experimental names in `uncertis.numerics.implicit.kkt`; no existing function changes)
 - Date: 2026-12-05
 
 ## Context
@@ -78,7 +78,7 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
    matrices or operators; `operator_problem_from_dense` adapts a dense
    `KKTProblem`). `K` is a matrix-free symmetric operator built from
    `VStackOperator`, `SelectionOperator` and `ComposedOperator`; tangent and
-   adjoint come from MINRES (`uncertis.linalg.minres`). No dense `K` is formed.
+   adjoint come from MINRES (`uncertis.numerics.linalg.minres`). No dense `K` is formed.
    The tests forbid the dense entry points of the module (`_block_kkt`, dense
    LU and QR, the stacked ridge builder) while the operator route runs, and
    also run under `no_dense_guard`, which sees only calls of `materialize`.
@@ -118,7 +118,7 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
    `|Kv|/|v| <= |K|_2` and `|Ku|/|u| >= sigma_min` hold for any vectors, the
    ratio is a lower bound of `cond_2` in exact arithmetic and a witness
    (`sigma_min_upper <= singular_tolerance * sigma_max_lower`) proves numerical
-   singularity. The probe now calls `uncertis.linalg.lanczos_eigenpairs` on
+   singularity. The probe now calls `uncertis.numerics.linalg.lanczos_eigenpairs` on
    `ComposedOperator([K, K])` (the first version had its own recurrence). That
    routine returns every Ritz vector with full reorthogonalization, which costs
    `O(k^2 n)`; it gives what the probe needs and the cost is accepted (the

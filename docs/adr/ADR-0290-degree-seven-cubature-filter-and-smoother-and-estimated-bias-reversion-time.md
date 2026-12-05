@@ -5,14 +5,14 @@
 
 ## Context
 
-`measurement.cubature_seventh_degree` provides a fully symmetric rule that is
+`measurement.estimation.cubature_seventh_degree` provides a fully symmetric rule that is
 exact for every polynomial of total degree at most seven, but the additive-noise
-cubature filter and Rauch-Tung-Striebel smoother of `measurement.cubature_smoother`
-(third degree) and `measurement.cubature_fifth_degree` (fifth degree) had no
+cubature filter and Rauch-Tung-Striebel smoother of `measurement.estimation.cubature_smoother`
+(third degree) and `measurement.estimation.cubature_fifth_degree` (fifth degree) had no
 counterpart on it; "a filter and smoother on the degree-seven rule" was listed as
 not started.
 
-`measurement.bias_dynamics` fuses a fast sensor with a mean-reverting bias, but
+`measurement.estimation.bias_dynamics` fuses a fast sensor with a mean-reverting bias, but
 the reversion time is an input. Its estimation from readings of a known reference
 was listed as not started.
 
@@ -24,10 +24,10 @@ the course booklet already cited in the repository.
 
 ## Decision
 
-1. **New module `measurement.cubature_seventh_filter` (layer 5)**, standard
-   library only, using `measurement.cubature_seventh_degree`,
-   `measurement.cubature_smoother` (its result types and validation) and
-   `measurement.unscented_smoother` (moment helpers). It changes no existing
+1. **New module `measurement.estimation.cubature_seventh_filter` (layer 5)**, standard
+   library only, using `measurement.estimation.cubature_seventh_degree`,
+   `measurement.estimation.cubature_smoother` (its result types and validation) and
+   `measurement.estimation.unscented_smoother` (moment helpers). It changes no existing
    module. The public names are exported from `uncertis.measurement`:
    - `cubature7_kalman_filter`: the moment-matching prediction and update with
      the points and weights of the degree-seven rule [EQ-MEAS-FUS-100];
@@ -38,8 +38,8 @@ the course booklet already cited in the repository.
    from six dimensions the pair weight is negative and a computed covariance
    that loses positive semidefiniteness is refused by the Cholesky factorization,
    as for the fifth-degree filter.
-2. **New module `measurement.bias_reversion_estimate` (layer 5)**, standard
-   library only, using `measurement.bias_dynamics` for the comparison model:
+2. **New module `measurement.estimation.bias_reversion_estimate` (layer 5)**, standard
+   library only, using `measurement.estimation.bias_dynamics` for the comparison model:
    - `reversion_log_likelihood`: the log density of readings minus a known
      reference when the bias is a stationary Ornstein-Uhlenbeck process, by the
      scalar Kalman recursion on an irregular time grid [EQ-MEAS-FUS-102];

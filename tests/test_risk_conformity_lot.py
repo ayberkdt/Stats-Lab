@@ -27,8 +27,8 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.reliability import bivariate_normal_cdf
-from uncertis.risk import (
+from uncertis.engineering.reliability import bivariate_normal_cdf
+from uncertis.engineering.risk import (
     LotModel,
     PairModel,
     RequirementReport,
@@ -695,7 +695,7 @@ class LotModelValidationTests(unittest.TestCase):
 
 
 EXPECTED_TEXT = (
-    "uncertis requirement report v1\n"
+    "probstat requirement report v1\n"
     "identifier: resistor-17\n"
     "quantity: resistance\n"
     "unit: ohm\n"

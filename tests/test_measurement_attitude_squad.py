@@ -41,7 +41,6 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.linalg import cholesky, matmul, transpose
 from uncertis.measurement import (
     FramedVector,
     Quaternion,
@@ -55,6 +54,7 @@ from uncertis.measurement import (
     squad_control_point,
     squad_control_points,
 )
+from uncertis.numerics.linalg import cholesky, matmul, transpose
 
 Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]

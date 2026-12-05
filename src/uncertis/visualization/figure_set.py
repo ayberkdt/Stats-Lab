@@ -21,7 +21,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .theme import (
+from uncertis.visualization.theme import (
     CATEGORY_ORDERS,
     ENTITY_STYLES,
     GRAPHITE,

@@ -11,14 +11,14 @@ and Ramdas (arXiv:2010.09686v7) had every bet of Appendix B except the
 sequentially rebalanced portfolio of Appendix B.8, the most general capital
 process of the paper: the capital is split at every step among portions with
 predictable weights and each portion is bet separately. Separately, the
-simulated power of random-intercept designs in `design.spending_cost` was
+simulated power of random-intercept designs in `measurement.design.power.spending_cost` was
 limited to balanced layouts without loss of data, while measurement
 campaigns have unequal numbers of runs per setup and lose runs to dropout
 that depends on what was seen before.
 
 ## Decision
 
-1. **New module `design.betting_rebalanced` (`uncertis.design`, layer 5,
+1. **New module `measurement.design.sequential.betting_rebalanced` (`uncertis.measurement.design`, layer 5,
    standard library only)** with equation (48) of Appendix B.8 as printed on
    pages 44 and 45 (read from the page images) [EQ-MEAS-PLAN-070]:
    - `srp_log_capital` for portions given by `BetSpec` strategies with fixed
@@ -37,7 +37,7 @@ that depends on what was seen before.
    `[-1/(1 - m), 1/m]`, which is used. Sampling without replacement puts the
    conditional mean of equation (33) in place of `m` (Remark 4, derived here
    for SRP).
-2. **New module `design.mixed_power_unbalanced`** for the treatment contrast
+2. **New module `measurement.design.power.mixed_unbalanced`** for the treatment contrast
    of a two-arm design with a random intercept, unequal planned numbers of
    visits per cluster and a monotone dropout whose logit is
    `a + b y_j + c arm` (missing at random; `MarDropout`) [EQ-MEAS-PLAN-072,
@@ -49,10 +49,10 @@ that depends on what was seen before.
    - `simulate_unbalanced_mixed_power`: the simulated power with its binomial
      Monte Carlo standard error, Wilson interval and failure counts, the mean
      estimate of the contrast and the retained sample size, analysed by the
-     existing `inference.fit_linear_mixed_model` (REML, normal or
+     existing `stats.inference.fit_linear_mixed_model` (REML, normal or
      Satterthwaite reference) or, with `analysis="known"`, by the GLS z test
      with the true variances.
-3. **No change to existing modules.** `design.betting_appendix_b` still says
+3. **No change to existing modules.** `measurement.design.sequential.betting_variants` still says
    that the rebalanced portfolio is not implemented in its module docstring
    (line 44); that sentence is now out of date and is left for a later edit.
 
@@ -111,7 +111,7 @@ that depends on what was seen before.
   positive rate 0.064 (MCSE 0.0055) against 0.05.
 - Balanced REML with Satterthwaite t, 200 data sets: 0.44 (MCSE 0.0351)
   against the exact cluster-mean t power 0.4902 of
-  `design.cluster_treatment_power`.
+  `measurement.design.cluster_treatment_power`.
 - Dropout `expit(-1.2 + 0.6 y + 0.3 arm)`: 29.4 of 50 planned observations
   kept, power 0.5985 (MCSE 0.0110), mean estimate 1.4883 (MCSE 0.0154),
   unbiased within 4 MCSE; a data-independent dropout keeps 29.5625 observations

@@ -83,8 +83,8 @@
         }
       ],
       "packages": [
-        "linalg",
-        "multivariate"
+        "numerics.linalg",
+        "stats.multivariate"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -177,7 +177,7 @@
       ],
       "packages": [
         "uq",
-        "linalg"
+        "numerics.linalg"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -262,7 +262,7 @@
         }
       ],
       "packages": [
-        "design",
+        "measurement.design",
         "uq"
       ],
       "adr": "ADR-0342",
@@ -427,9 +427,9 @@
       ],
       "packages": [
         "inverse",
-        "multivariate",
+        "stats.multivariate",
         "uq",
-        "linalg"
+        "numerics.linalg"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -502,7 +502,7 @@
         }
       ],
       "packages": [
-        "statistics"
+        "stats.descriptive"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -753,7 +753,7 @@
         }
       ],
       "packages": [
-        "design"
+        "measurement.design"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -832,7 +832,7 @@
         }
       ],
       "packages": [
-        "aerospace"
+        "engineering.aerospace"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -893,7 +893,7 @@
         }
       ],
       "packages": [
-        "inference"
+        "stats.inference"
       ],
       "adr": "ADR-0346",
       "regenerate": "none: values are written in the consumer test module",
@@ -981,7 +981,7 @@
         }
       ],
       "packages": [
-        "monte_carlo"
+        "uq.monte_carlo"
       ],
       "adr": "ADR-0346",
       "regenerate": "none: values are written in the consumer test module",
@@ -1060,7 +1060,7 @@
         }
       ],
       "packages": [
-        "design"
+        "measurement.design"
       ],
       "adr": "ADR-0342",
       "regenerate": "none: values are computed when the producer is imported",
@@ -1112,7 +1112,7 @@
         }
       ],
       "packages": [
-        "linalg",
+        "numerics.linalg",
         "measurement"
       ],
       "adr": "ADR-0342",
@@ -1185,7 +1185,7 @@
         }
       ],
       "packages": [
-        "distributions"
+        "stats.distributions"
       ],
       "adr": "ADR-0349",
       "regenerate": "python tools/oracles/generate_distribution_tail_oracles.py",
@@ -1251,8 +1251,8 @@
         }
       ],
       "packages": [
-        "design",
-        "distributions",
+        "measurement.design",
+        "stats.distributions",
         "measurement"
       ],
       "adr": "ADR-0357",
@@ -1326,8 +1326,8 @@
         }
       ],
       "packages": [
-        "design",
-        "distributions"
+        "measurement.design",
+        "stats.distributions"
       ],
       "adr": "ADR-0375",
       "regenerate": "python tools/oracles/generate_dithered_tail_oracles.py",
@@ -1389,8 +1389,8 @@
         }
       ],
       "packages": [
-        "multivariate",
-        "linalg"
+        "stats.multivariate",
+        "numerics.linalg"
       ],
       "adr": "ADR-0358",
       "regenerate": "python tools/oracles/generate_batch_gaussian_oracles.py",
@@ -1430,8 +1430,8 @@
         {
           "path": "tests/data/r_parity.json",
           "role": "cases",
-          "sha256_lf": "589832f0464ae63d40a257cf3556e60cfda1b075a3a4fca5128f922cfc622502",
-          "bytes_lf": 139505,
+          "sha256_lf": "820759a464b658c28a82501d0aca2b22c4a4d34c764d64e12a55a539d8d155c2",
+          "bytes_lf": 140463,
           "counts": {
             "cases": 155,
             "case_count": 155
@@ -1447,7 +1447,13 @@
               "ismev": "1.43",
               "e1071": "1.7.17"
             }
-          }
+          },
+          "history": [
+            {
+              "sha256_lf": "589832f0464ae63d40a257cf3556e60cfda1b075a3a4fca5128f922cfc622502",
+              "reason": "library renamed from probstat to uncertis (ADR-0451) and moved to domain subpackages (ADR-0452): target paths and the comparison note in r_parity.json name the new modules; no R value changed"
+            }
+          ]
         }
       ],
       "tolerances": [
@@ -1459,9 +1465,9 @@
         }
       ],
       "packages": [
-        "statistics",
-        "inference",
-        "distributions"
+        "stats.descriptive",
+        "stats.inference",
+        "stats.distributions"
       ],
       "adr": "not recorded",
       "regenerate": "Rscript tools/r_oracles/parity.R",
@@ -1548,8 +1554,8 @@
       ],
       "packages": [
         "methodlab",
-        "inference",
-        "monte_carlo"
+        "stats.inference",
+        "uq.monte_carlo"
       ],
       "adr": "ADR-0351",
       "regenerate": "validation files: python benchmarks/stochastic_calibration.py --partition validation; development summary: python benchmarks/stochastic_calibration.py --partition development --replicates 200",
@@ -1621,8 +1627,8 @@
         }
       ],
       "packages": [
-        "design",
-        "inference"
+        "measurement.design",
+        "stats.inference"
       ],
       "adr": "ADR-0360",
       "regenerate": "python benchmarks/sequential_stopping.py --partition validation",
@@ -1694,7 +1700,7 @@
         }
       ],
       "packages": [
-        "linalg"
+        "numerics.linalg"
       ],
       "adr": "ADR-0363",
       "regenerate": "python benchmarks/trace_logdet.py --partition validation",
@@ -1778,8 +1784,8 @@
         }
       ],
       "packages": [
-        "inference",
-        "monte_carlo"
+        "stats.inference",
+        "uq.monte_carlo"
       ],
       "adr": "ADR-0368",
       "regenerate": "python benchmarks/mcmc_mlmc_calibration.py --partition validation; development summary: python benchmarks/mcmc_mlmc_calibration.py --partition development --scale 0.25",
@@ -1863,8 +1869,8 @@
         }
       ],
       "packages": [
-        "reliability",
-        "monte_carlo"
+        "engineering.reliability",
+        "uq.monte_carlo"
       ],
       "adr": "ADR-0380",
       "regenerate": "python benchmarks/adaptive_importance_calibration.py --partition validation --workers 8; development summary: python benchmarks/adaptive_importance_calibration.py --partition development --scale 0.25 --workers 8",

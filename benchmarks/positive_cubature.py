@@ -70,13 +70,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from uncertis.measurement import (  # noqa: E402
-    cubature_ninth_degree,
     fifth_degree_rule,
     ninth_degree_rule,
-    positive_cubature,
     positive_gaussian_rule,
     seventh_degree_rule,
 )
+from uncertis.measurement.estimation import cubature_ninth_degree, positive_cubature  # noqa: E402
 from uncertis.uq import NormalPosterior, sparse_grid_rule  # noqa: E402
 
 DIMENSIONS = (6, 9, 12, 20)

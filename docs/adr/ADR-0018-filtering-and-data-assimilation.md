@@ -9,16 +9,16 @@ UQ-7 (ATHENS-8.1 to 8.15) needs dynamic state estimation: state-space models,
 prediction and update steps, process versus measurement noise, sequential
 Bayesian updating, filtering versus smoothing, the Kalman, extended, ensemble,
 and particle filters, and data assimilation. The library must stay pure
-Python, reuse the shared `linalg` and `optimization` layers, and keep the
+Python, reuse the shared `numerics.linalg` and `numerics.optimize` layers, and keep the
 package graph acyclic.
 
 ## Decision
 
-1. Two new layer-6 packages: `uncertis.filtering` (state-space models, KF,
+1. Two new layer-6 packages: `uncertis.inverse.filtering` (state-space models, KF,
    RTS, steady-state Riccati, EKF, UKF, bootstrap particle filter) and
-   `uncertis.data_assimilation` (stochastic EnKF, 3D-Var). Both depend only on
-   `foundations`, `linalg`, and `optimization`. Neither imports the other:
-   `data_assimilation` consumes models through the structural protocol
+   `uncertis.inverse.assimilation` (stochastic EnKF, 3D-Var). Both depend only on
+   `core`, `numerics.linalg`, and `numerics.optimize`. Neither imports the other:
+   `inverse.assimilation` consumes models through the structural protocol
    `AdditiveGaussianModel`, which `LinearGaussianStateSpace` and
    `NonlinearStateSpace` satisfy. `visualization` moves to layer 9 so the gap
    above leaves room for later layers.
@@ -44,7 +44,7 @@ package graph acyclic.
    resampling, and the log-likelihood increment uses normalized previous
    weights, so adaptive resampling stays correct.
 8. Seeds are `int | RandomStream | None`, and every stochastic source uses a
-   named child stream (`initial`, `process`/`propagation`, `measurement`,
+   named child stream (`initial`, `process`/`uq.propagation`, `measurement`,
    `resampling`, `forecast`/`analysis` per step).
 9. Inner sampling loops (particles, ensemble members) use private
    plain-summation helpers and skip per-component validation of internally
@@ -61,7 +61,7 @@ assimilation.
 
 ## Rejected alternatives
 
-- Having `data_assimilation` import `filtering`: this violates the "import
+- Having `inverse.assimilation` import `inverse.filtering`: this violates the "import
   from layers <= 5" rule for UQ-7 packages and couples two siblings.
 - The standard `(I - K H) P` covariance update: it is cheaper but can lose
   symmetry and definiteness under rounding.

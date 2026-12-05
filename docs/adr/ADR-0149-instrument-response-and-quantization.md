@@ -14,7 +14,7 @@ reducing the uncertainty of a steady quantized reading by `s / sqrt(n)`.
 
 ## Decision
 
-1. **New module `measurement.instruments` (layer 5)**, with no new
+1. **New module `measurement.signal.instruments` (layer 5)**, with no new
    dependencies:
    - `Quantizer`: round-to-nearest codes with optional clipping, raw codes
      and saturation status, exact code probabilities by stable tail
@@ -83,7 +83,7 @@ FX-04-QUANT-AVERAGING.
 
 ### Decision
 
-1. **New module `measurement.noise_models` (layer 5)**, standard library
+1. **New module `measurement.signal.noise_models` (layer 5)**, standard library
    only:
    - `WhiteNoise` and `GaussMarkov` with autocovariance and sampled and
      continuous one-sided PSD [EQ-MEAS-NOISE-001];
@@ -97,7 +97,7 @@ FX-04-QUANT-AVERAGING.
    - `Dither`, `dithered_reading` and `dither_moments` (exact moments of the
      error, conditions stated, a clipping quantizer refused)
      [EQ-MEAS-NOISE-005].
-2. **New module `measurement.instrument_chain` (layer 5)**:
+2. **New module `measurement.signal.instrument_chain` (layer 5)**:
    `AccuracyStatement` and `InstrumentSpec`; stage operators
    (`ResponseStage`, `DriftStage`, `NoiseStage`, `ClipStage`,
    `QuantizeStage`) and `MeasurementChain` with `simulate`,
@@ -131,7 +131,7 @@ FX-04-QUANT-AVERAGING.
   `log_likelihood` and `linearize` for a higher layer to wrap.
 - Heteroscedastic noise, outlier mixtures, cross-channel noise, temperature
   dependence, cross-axis coupling and hysteresis inside the chain are not
-  added; `Backlash`, `dead_band` and the rotations of `measurement.instruments`
+  added; `Backlash`, `dead_band` and the rotations of `measurement.signal.instruments`
   remain separate operators.
 - A sampled `FlickerApproximation` aliases when a corner lies above the
   Nyquist frequency; the band must lie well below `1 / (2 dt)`.

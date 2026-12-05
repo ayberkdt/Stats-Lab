@@ -40,7 +40,7 @@ lost from about 20 standard deviations, not from 15.
    derived here (EQ-MEAS-DES-142); the density of the sum of two uniform
    variables is classical, not read.
 2. **Evaluation.** `log_dithered_interval_mass` (module
-   `distributions/_interval_mass.py`, next to the ADR-0357 kernel) accepts
+   `stats/distributions/_interval_mass.py`, next to the ADR-0357 kernel) accepts
    every corner. From `alpha = 4` it integrates over `u = alpha c` with the
    trapezoid density of `c`, in composite Kronrod 15-point panels of at most
    three units (the nodes and weights of `numerics.gauss_kronrod`; the seven
@@ -80,7 +80,7 @@ lost from about 20 standard deviations, not from 15.
    mass is bounded by `1e-300` (`p <= phi(alpha) / alpha`, derived here: every
    `phi(x1 - a - b)` is at most `phi(x1) exp(-alpha a)`). New public function
    `quantizer_log_bin_mass(code, mu, sigma, quantizer)` in
-   `design/quantized_tails.py` returns a `LogBinMass` for the undithered and the
+   `measurement/design/information/quantized_tails.py` returns a `LogBinMass` for the undithered and the
    non-subtractive quantizer (the subtractive one is refused; an undithered
    code is `code_log_bin_mass`). It is experimental. `quantized_tails` now
    imports `quantized_information`; the layer map is unchanged.

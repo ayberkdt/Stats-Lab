@@ -5,12 +5,12 @@
 
 ## Context
 
-`design.split_plot_further_criteria` evaluates the E criterion (the smallest
+`measurement.design.split_plot.egc_criteria` evaluates the E criterion (the smallest
 eigenvalue of the information), the G criterion (the largest prediction
 variance over a finite candidate set) and the c criterion (the variance of a
 stated linear combination) of a split-plot design at a known variance ratio,
-but only evaluates them; the coordinate exchange of `design.split_plot_optimal`
-improves the D criterion and `design.split_plot_criteria` improves A, I and D.
+but only evaluates them; the coordinate exchange of `measurement.design.split_plot.d_optimal`
+improves the D criterion and `measurement.design.split_plot.ai_criteria` improves A, I and D.
 No routine searched for E-, G- or c-optimal designs, and the G value was a
 maximum over the points supplied, never over a continuous region. Both were
 listed as not started in work package 07.
@@ -27,10 +27,10 @@ split-plot designs searched.
 
 ## Decision
 
-1. **New module `design.split_plot_exchange_criteria`**, standard library
-   only, built on `design.split_plot_optimal.split_plot_information` and the
-   criteria of `design.split_plot_further_criteria`, which it does not change.
-   The public names are exported from `uncertis.design`:
+1. **New module `measurement.design.split_plot.egc_exchange`**, standard library
+   only, built on `measurement.design.split_plot.d_optimal.split_plot_information` and the
+   criteria of `measurement.design.split_plot.egc_criteria`, which it does not change.
+   The public names are exported from `uncertis.measurement.design`:
    - `split_plot_egc_exchange` and `SplitPlotEGCResult`: random restarts
      from a seed, then a coordinate exchange over the hard-to-change settings
      of a whole plot and the easy-to-change settings of a run, for
@@ -40,7 +40,7 @@ split-plot designs searched.
      prediction variance over a box or a ball by a multistart compass search
      [EQ-MEAS-DOE-131].
    The names carry `egc` because `split_plot_criterion_exchange` already
-   exists in `design.split_plot_criteria` for the A, I and D criteria.
+   exists in `measurement.design.split_plot.ai_criteria` for the A, I and D criteria.
 2. **The exchange compares criterion values only.** No gradient, no
    derivative of an eigenvalue and no subgradient of a maximum is used, so a
    tie of eigenvalues (E) or a maximum that moves between region points (G)
@@ -55,7 +55,7 @@ split-plot designs searched.
    every rank-deficient design, so such a start cannot move), and calling a
    design singular only when the Cholesky factorization fails does not suffice
    either: a rank-deficient design with smallest eigenvalue `5.7e-16` (12 runs,
-   3 factors, `eta = 0`, seed 2) was factorized by the Cholesky solve of `uncertis.linalg`
+   3 factors, `eta = 0`, seed 2) was factorized by the Cholesky solve of `uncertis.numerics.linalg`
    and gave a finite, rounding-dependent value. The eigenvalue
    threshold is used for all three criteria. As a consequence a design whose
    information is singular is never returned as c-optimal even when `c'
@@ -107,7 +107,7 @@ change):
   equals the criterion computed from `X' V^-1 X` with the dense `n x n`
   covariance `I + eta Z Z'` inverted by elimination, relative gap at most
   `9.3e-16`, required below `1e-10`; against the evaluation functions of
-  `design.split_plot_further_criteria` at `eta = 0` and `1.5` the gap is at
+  `measurement.design.split_plot.egc_criteria` at `eta = 0` and `1.5` the gap is at
   most `2.2e-16`.
 - Never worse: on 8 starts of each criterion (seed 3, `eta = 1`) every start
   ends no worse than it began (E start values 0 to 1.3333 end at 1.0572 to

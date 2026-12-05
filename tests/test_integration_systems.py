@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.modeling import ClaytonCopula, JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import ModelLimitState, form_hlrf
-from uncertis.sensitivity import sobol_analysis
+from uncertis.engineering.reliability import ModelLimitState, form_hlrf
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    ClaytonCopula,
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+)
+from uncertis.uq.sensitivity import sobol_analysis
 
 
 def _margin(point):

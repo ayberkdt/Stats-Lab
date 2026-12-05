@@ -4,8 +4,8 @@
 
 The existing code already covers two kinds of design:
 
-- `design/classical.py`: information-matrix criteria, and approximate and exact designs;
-- `sampling`: space-filling designs.
+- `measurement/design/optimal/classical.py`: information-matrix criteria, and approximate and exact designs;
+- `uq.sampling`: space-filling designs.
 
 This package adds physical experiment designs with factor semantics, run constraints and the analysis that matches each design. Use these sources, reading the relevant chapters where accessible:
 

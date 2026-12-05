@@ -145,13 +145,13 @@ now supports. *Speculation* marks conjectures of this survey.
    for multifidelity estimation covers the high-fidelity mean (Dixon et
    al., arXiv:2505.09828); multifidelity Sobol estimation assumes pilot
    statistics (Qian et al. 2018, doi:10.1137/17M1151006). *Experiment:*
-   `monte_carlo.pilot_statistics` with varying pilot sizes, certified by
+   `uq.monte_carlo.pilot_statistics` with varying pilot sizes, certified by
    `methodlab.check_variance` against the predicted variance.
 2. **Confidence intervals for median quasi-Monte Carlo.** The median of
    randomizations has no accompanying interval with guaranteed coverage
    (*speculation*, from reading Pan-Owen and Jain et al.). *Experiment:*
-   replicates of `sampling.rqmc_median` fed to
-   `inference.betting_confidence_sequence` on bounded integrands, checked
+   replicates of `uq.sampling.rqmc_median` fed to
+   `stats.inference.betting_confidence_sequence` on bounded integrands, checked
    with `methodlab.check_coverage`.
 3. **Inference for total-order indices from one sample.** A central limit
    theorem exists for the rank-based first-order estimator only
@@ -160,29 +160,29 @@ now supports. *Speculation* marks conjectures of this survey.
 4. **Conformal guarantees propagated to derived quantities.** Coverage of a
    surrogate's predictions is marginal; bounds on a failure probability or
    a Sobol index computed from the surrogate do not follow (*speculation*).
-   *Experiment:* `conformal.conformalize_surrogate` inside
-   `reliability.ak_mcs`, certified against the exact benchmark values.
+   *Experiment:* `stats.conformal.conformalize_surrogate` inside
+   `engineering.reliability.ak_mcs`, certified against the exact benchmark values.
 5. **Stopping rules in active-learning reliability.** The stopping
    criterion is treated as a heuristic module in the benchmark of
    Moustapha, Marelli and Sudret (2022, arXiv:2106.01713). *Experiment:*
-   anytime-valid stopping with `inference.betting_mean_test` on the
+   anytime-valid stopping with `stats.inference.betting_mean_test` on the
    misclassification indicator of fresh samples.
 6. **Multifidelity estimators for rare events.** Combining MLBLUE-type
    allocation with adaptive importance densities, whose covariances change
    with the proposal, appears unexplored (*speculation*). *Experiment:*
-   `monte_carlo.mlblue_allocation` with the improved cross-entropy
-   densities of `reliability`.
+   `uq.monte_carlo.mlblue_allocation` with the improved cross-entropy
+   densities of `engineering.reliability`.
 7. **Overconfident amortized posteriors.** Hermans et al. (2022,
    arXiv:2110.06581) show that neural simulation-based inference can be
    overconfident, and the library's own flow-matching posterior showed
    intervals about 6 % too narrow on a linear-Gaussian problem (ADR-0129). *Experiment:* simulation-based calibration
-   (`inference` SBC) and `inference.pareto_smooth` k-hat as a per-data-set
+   (`stats.inference` SBC) and `stats.inference.pareto_smooth` k-hat as a per-data-set
    diagnostic where the likelihood is tractable (*speculation* that this
    diagnostic has not been studied for amortized estimators).
 8. **Bootstrap failure for Chatterjee's coefficient away from
    independence.** Lin and Han (2024, doi:10.1093/biomet/asae004).
    *Experiment:* `methodlab.check_coverage` on bootstrap and
-   subsampling intervals for `statistics.chatterjee_correlation`.
+   subsampling intervals for `stats.descriptive.chatterjee_correlation`.
 9. **Prediction-powered inference outside its assumptions.** Validity needs
    labelled and unlabelled data from one law and a predictor fitted
    independently; finite-sample or anytime-valid versions look
@@ -197,7 +197,7 @@ now supports. *Speculation* marks conjectures of this survey.
     interval that remains valid when the variance is barely finite needs
     robust mean estimation (median-of-means, Catoni) (*speculation* about
     the combination). *Experiment:* `methodlab.single_term_estimator`
-    summarized by `statistics.median_of_means`, with
+    summarized by `stats.descriptive.median_of_means`, with
     `methodlab.check_coverage`.
 
 ## 4. Verified sources not yet implemented

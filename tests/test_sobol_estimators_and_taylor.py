@@ -6,8 +6,9 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal, Uniform
-from uncertis.modeling import (
+from uncertis.stats.distributions import Normal, Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     FLOOD_INPUT_NAMES,
     FLOOD_NOMINAL,
     FLOOD_NOMINAL_STANDARD_DEVIATIONS,
@@ -20,7 +21,7 @@ from uncertis.modeling import (
     ishigami,
     ishigami_model,
 )
-from uncertis.sensitivity import (
+from uncertis.uq.sensitivity import (
     SOBOL_ESTIMATORS,
     estimate_sobol_indices,
     morris_screening,
@@ -29,7 +30,6 @@ from uncertis.sensitivity import (
     sobol_analysis_all,
     taylor_importance_factors,
 )
-from uncertis.uq import QuantityOfInterest
 
 ALTERNATIVES = tuple(name for name in SOBOL_ESTIMATORS if name != "saltelli2010")
 

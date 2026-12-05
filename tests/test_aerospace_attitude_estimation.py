@@ -14,7 +14,7 @@ import os
 import unittest
 from fractions import Fraction
 
-from uncertis.aerospace.attitude_estimation import (
+from uncertis.engineering.aerospace.attitude_estimation import (
     ARCSEC,
     POINTING_SOURCES,
     GyroStarTrackerModel,
@@ -32,7 +32,7 @@ from uncertis.aerospace.attitude_estimation import (
     steady_state_attitude_closed_form,
     steady_state_attitude_riccati,
 )
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     kalman_filter,
     nees_test_from_filters,
     nis_test_from_filter,

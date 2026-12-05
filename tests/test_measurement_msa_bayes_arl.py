@@ -39,7 +39,10 @@ from uncertis.measurement import (
     shewhart_arl_estimated,
     shewhart_conditional_arl,
 )
-from uncertis.measurement.msa_bayes_arl import _crossed_components, _finite_condition
+from uncertis.measurement.quality_control.msa_bayes_arl import (
+    _crossed_components,
+    _finite_condition,
+)
 
 REPORT: dict[str, object] = {}  # numbers of the last run, read by the report script
 

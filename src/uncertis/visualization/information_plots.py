@@ -13,7 +13,7 @@ import statistics
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from uncertis.information import (
+from uncertis.stats.information import (
     InformationUnit,
     conditional_entropy,
     entropy,
@@ -21,8 +21,7 @@ from uncertis.information import (
     marginals,
     mutual_information,
 )
-
-from .theme import (
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     active_palette,
     axis_labels,

@@ -21,7 +21,6 @@ import math
 import random
 import unittest
 
-from uncertis.linalg import cholesky
 from uncertis.measurement import (
     asymptotic_overfit_probability,
     known_reference_response,
@@ -33,6 +32,7 @@ from uncertis.measurement import (
     sine_fit_gain,
     sine_reference_response,
 )
+from uncertis.numerics.linalg import cholesky
 
 N = 64
 DT = 0.01

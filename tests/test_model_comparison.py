@@ -32,7 +32,7 @@ import math
 import random
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     breusch_pagan_test,
     durbin_watson,
     factorial_design,

@@ -6,7 +6,10 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import (
+from uncertis.numerics import admath, gauss_kronrod
+from uncertis.numerics.linalg import log_abs_determinant
+from uncertis.numerics.optimize import central_jacobian
+from uncertis.stats.distributions import (
     Bernoulli,
     Beta,
     Binomial,
@@ -16,15 +19,14 @@ from uncertis.distributions import (
     RealSupport,
     Uniform,
 )
-from uncertis.inference import ppl
-from uncertis.inference.ppl import (
+from uncertis.stats.inference import ppl
+from uncertis.stats.inference.ppl import (
     ModelHandle,
     ModelSpecificationError,
     OrderedVector,
     StructuredSupport,
 )
-from uncertis.linalg import log_abs_determinant
-from uncertis.multivariate import (
+from uncertis.stats.multivariate import (
     Dirichlet,
     InverseWishart,
     LKJCholesky,
@@ -35,8 +37,6 @@ from uncertis.multivariate import (
     dirichlet_posterior,
     lkj_log_normalizer,
 )
-from uncertis.numerics import admath, gauss_kronrod
-from uncertis.optimization import central_jacobian
 
 LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 
@@ -713,7 +713,7 @@ class DiscreteSiteTests(unittest.TestCase):
 
     def test_categorical_labels_and_terms(self) -> None:
         """A global Categorical site with string labels and ``terms``."""
-        from uncertis.distributions import Categorical
+        from uncertis.stats.distributions import Categorical
 
         data = (0.4, 1.9, 2.2)
 

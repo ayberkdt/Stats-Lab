@@ -23,9 +23,9 @@ and was not read.
 
 ## Decision
 
-1. **A new module `measurement.deconvolution_filter_design` (layer 5)**, standard
-   library only, importing `measurement.dynamic_calibration` and
-   `measurement.spectral` without changing them:
+1. **A new module `measurement.dynamics.deconvolution_filter_design` (layer 5)**, standard
+   library only, importing `measurement.dynamics.dynamic_calibration` and
+   `measurement.signal.spectral` without changing them:
    - `design_deconvolution_filter` and `DeconvolutionFilterDesign`: the real taps
      `g_0 .. g_N` minimizing `sum q_i |G(w_i) - D(w_i)|^2` with the target
      `D = L e^{-j w d} / H`, from the normal equations

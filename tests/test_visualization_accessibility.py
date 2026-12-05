@@ -259,9 +259,9 @@ class StudyReportAccessibilityTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from uncertis.distributions import LogNormal, Normal
-        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.stats.distributions import LogNormal, Normal
         from uncertis.uq import QuantityOfInterest
+        from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
         from uncertis.visualization.study import study_html
         from uncertis.workflow import UQStudy
 

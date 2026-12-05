@@ -9,15 +9,15 @@ Work package 14 (conformity risk and value of information) and work package
 15 (traceability and recalibration) each had an estimator or a fit that
 stopped one step short of the decision it is meant to support.
 
-- `risk.value_of_information_ext.regression_partial_evpi` estimates a
+- `engineering.risk.decision.partial_evpi.regression_partial_evpi` estimates a
   partial EVPI for one parameter. A decision usually depends on several
   uncertain inputs that are learned together, and the net benefit may hold
   an interaction. Nothing estimated the EVSI from simulated draws without
   the nested inner loop, and the conformity decision of
-  `risk.value_of_information_ext.three_action_decision` was not expressed as
-  the finite `risk.DecisionProblem` that the roadmap names as the decision
+  `engineering.risk.decision.partial_evpi.three_action_decision` was not expressed as
+  the finite `engineering.risk.DecisionProblem` that the roadmap names as the decision
   class to extend.
-- `measurement.traceability_ext.fit_linear_drift` returns the maximum
+- `measurement.traceability.multi_parent_chains.fit_linear_drift` returns the maximum
   likelihood drift of a history with interval-censored entries and its
   covariance, but `measurement.recalibration_interval` accepts only a
   `LinearDriftModel` whose bias and rate are independent, so the fit did not
@@ -26,8 +26,8 @@ stopped one step short of the decision it is meant to support.
 
 ## Decision
 
-1. **New module `risk.value_of_information_multi` (layer 6)**, standard
-   library only, importing `risk`, `reliability` (the bivariate normal
+1. **New module `engineering.risk.decision.multi_parameter` (layer 6)**, standard
+   library only, importing `engineering.risk`, `engineering.reliability` (the bivariate normal
    distribution function) and lower layers:
    - `multi_parameter_partial_evpi` regresses the net benefit of every
      decision on the orthonormalized monomials of several standardized
@@ -44,13 +44,13 @@ stopped one step short of the decision it is meant to support.
      closed forms for a linear accept value with independent normal
      parameters, used as the exact reference of both estimators
      [EQ-MEAS-VOI-012];
-   - `conformity_decision_problem` builds a `risk.DecisionProblem` with the
+   - `conformity_decision_problem` builds a `engineering.risk.DecisionProblem` with the
      states conforming and nonconforming and the loss matrix of the
      accept-or-reject decision, and `conformity_retest_value` values a retest
      whose reading is recorded in classes through
      `DecisionProblem.preposterior`, with exact class likelihoods from the
      bivariate normal distribution function [EQ-MEAS-VOI-013].
-2. **New module `measurement.drift_models` (layer 5)**, standard library
+2. **New module `measurement.traceability.drift_models` (layer 5)**, standard library
    only:
    - `fitted_drift_risks` and `recalibration_interval_from_fit` evaluate the
      out-of-tolerance probability from the fitted line and its covariance,

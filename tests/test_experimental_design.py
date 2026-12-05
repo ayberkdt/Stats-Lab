@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.design import (
+from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
+from uncertis.measurement.design import (
     ApproximateDesign,
     BayesianDesignProblem,
     ExactDesign,
@@ -26,11 +27,10 @@ from uncertis.design import (
     polynomial_basis,
     standardized_variances,
 )
-from uncertis.distributions import LogNormal, Normal
-from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
-from uncertis.linalg import determinant, matmul, transpose
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.numerics.linalg import determinant, matmul, transpose
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 QUADRATIC_GRID = tuple(round(-1.0 + 0.1 * i, 10) for i in range(21))
 DECAY_RATE = 0.5

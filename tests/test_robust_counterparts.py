@@ -26,8 +26,7 @@ import unittest
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
-from uncertis.inference import clopper_pearson_bound, zero_failure_sample_size
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     BoxUncertainty,
     EllipsoidalUncertainty,
     minimize_constrained,
@@ -39,6 +38,7 @@ from uncertis.reliability import (
     sampled_worst_case,
     success_run_sample_size,
 )
+from uncertis.stats.inference import clopper_pearson_bound, zero_failure_sample_size
 
 
 def _phi(z: float) -> float:

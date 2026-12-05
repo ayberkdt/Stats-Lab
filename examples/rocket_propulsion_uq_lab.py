@@ -3,7 +3,7 @@
 Run with ``PYTHONPATH=src python examples/rocket_propulsion_uq_lab.py``. The
 lab applies the library's propagation, sensitivity, rare-event, Bayesian
 calibration, model-selection and surrogate tools to the physical models of
-``uncertis.aerospace``: (a) a liquid engine (dispersion of vacuum specific
+``uncertis.engineering.aerospace``: (a) a liquid engine (dispersion of vacuum specific
 impulse and thrust, Sobol ranking, probability of missing an impulse
 requirement by FORM, subset simulation and Monte Carlo), (b) a solid motor
 (impulse dispersion, probability that the peak chamber pressure exceeds the
@@ -133,7 +133,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from uncertis.aerospace import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.engineering.aerospace import (
     BatesGrain,
     ChamberConfig,
     ClusterUncertainty,
@@ -149,22 +150,25 @@ from uncertis.aerospace import (
     solid_motor_model,
     thermoacoustic_model,
 )
-from uncertis.distributions import Beta, Normal, TruncatedNormal
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.inference.transitional_mcmc import (
-    TMCMCResult,
-    model_class_selection,
-    transitional_mcmc,
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    model_monte_carlo,
+    subset_simulation,
 )
-from uncertis.reliability import ModelLimitState, model_monte_carlo, subset_simulation
-from uncertis.reliability.reliability_sensitivity import (
+from uncertis.engineering.reliability.reliability_sensitivity import (
     form_sensitivities,
     normal_input_limit_state,
     normal_parameter_names,
 )
-from uncertis.sampling import latin_hypercube
-from uncertis.surrogates.gaussian_process import fit_gaussian_process
-from uncertis.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
+from uncertis.stats.distributions import Beta, Normal, TruncatedNormal
+from uncertis.stats.inference.mcmc.transitional import (
+    TMCMCResult,
+    model_class_selection,
+    transitional_mcmc,
+)
+from uncertis.uq.sampling import latin_hypercube
+from uncertis.uq.surrogates.gaussian_process import fit_gaussian_process
+from uncertis.uq.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
 from uncertis.workflow import UQStudy
 
 # Root seed; every stage below derives its own seeds from it.

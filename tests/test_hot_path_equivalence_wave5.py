@@ -3,14 +3,14 @@
 Covered: the exact-``float`` fast path of ``_vector`` (and so of every
 operator input and output check), the single-validation ``matvec`` /
 ``rmatvec`` of ``CountingOperator`` over a plain ``OperatorBase``, and the lazy
-iterate of ``lsmr`` in ``uncertis.linalg.krylov``; the golden digests also pin
+iterate of ``lsmr`` in ``uncertis.numerics.linalg.krylov``; the golden digests also pin
 whole ``cgls``, ``lsqr``, ``lsmr``, ``conjugate_gradient``,
 ``lanczos_eigenpairs``, ``power_iteration``, ``hutchinson_trace`` and
 ``randomized_svd`` runs.
 
 The ``_ref_*`` code below is the implementation of git revision ``315d501``
-(``uncertis.linalg.operators._vector``, ``CountingOperator`` and
-``uncertis.linalg.krylov.lsmr``), copied verbatim apart from removed
+(``uncertis.numerics.linalg.operators._vector``, ``CountingOperator`` and
+``uncertis.numerics.linalg.krylov.lsmr``), copied verbatim apart from removed
 docstrings, type annotations and the ``_ref_`` prefix. Every test feeds
 fixed-seed and adversarial inputs (NaN, inf, ``-0.0``, ``bool``, ``int`` and
 ``float`` subclasses, huge integers, strings, wrong lengths, overflowing sums,
@@ -19,6 +19,9 @@ reference routine and compares floats by ``float.hex``, and exceptions and
 operator counts by type, message and value. The golden digests at the end were
 produced by the checkout of that revision (``--print-golden`` with its
 ``src`` on ``PYTHONPATH``) for whole solver workloads.
+When the digests moved to type names (ADR-0452) they were recomputed on
+the last revision before the rename, which passed the old digests, and
+on the new layout; the two sets agreed entry for entry.
 
 References:
     [REF-UNCERTIS-VALIDATION]. Equivalence harness only; no equation is
@@ -41,7 +44,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CallbackOperator,
     ComposedOperator,
     Convolution1DOperator,
@@ -62,7 +65,7 @@ from uncertis.linalg import (
     power_iteration,
     randomized_svd,
 )
-from uncertis.linalg.krylov import (
+from uncertis.numerics.linalg.krylov import (
     _axpy,
     _finish,
     _norm,
@@ -72,7 +75,7 @@ from uncertis.linalg.krylov import (
     _setup,
     _sym_ortho,
 )
-from uncertis.linalg.operators import _vector
+from uncertis.numerics.linalg.operators import _vector
 
 # The golden digests hash ``float.hex`` of whole workloads run on Windows
 # (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
@@ -340,18 +343,22 @@ def _hex(value: Any) -> Any:
 
 
 def _run(call: Callable[[], Any]) -> tuple[Any, ...]:
-    """Return ``("ok", type, hex value)`` or ``("error", type, message, cause)``."""
+    """Return ``("ok", type, hex value)`` or ``("error", type, message, cause)``.
+
+    Types are recorded by ``__qualname__`` so that moving a module (ADR-0452)
+    leaves the digest unchanged.
+    """
     try:
         value = call()
     except Exception as error:  # noqa: BLE001 - the error itself is compared
         cause = error.__cause__
         return (
             "error",
-            type(error),
+            type(error).__qualname__,
             str(error),
-            None if cause is None else (type(cause), str(cause)),
+            None if cause is None else (type(cause).__qualname__, str(cause)),
         )
-    return ("ok", type(value), _hex(value))
+    return ("ok", type(value).__qualname__, _hex(value))
 
 
 def _digest(value: Any) -> str:
@@ -934,61 +941,61 @@ def _golden_runs() -> dict[str, str]:
 
 
 GOLDEN: dict[str, str] = {
-    "cgls_dense": "20a4b48fa578516f",
-    "cgls_dense_damped": "c17fe09797302a51",
-    "cgls_dense_short": "b9ff48039157a49a",
-    "cgls_dense_bad": "eff3de9cc47282cd",
-    "cgls_dense_callback": "075764a49d67d9ae",
-    "lsqr_dense": "79e86bfa4f62fe02",
-    "lsqr_dense_damped": "769dfbe48ef72f79",
-    "lsqr_dense_short": "a9647542002db80a",
-    "lsqr_dense_bad": "eff3de9cc47282cd",
-    "lsqr_dense_callback": "a250d536172a76ce",
-    "lsmr_dense": "1be04c663b8041fa",
-    "lsmr_dense_damped": "101a4eb49f9d5ea8",
-    "lsmr_dense_short": "d56cfd9981bd477b",
-    "lsmr_dense_bad": "eff3de9cc47282cd",
-    "lsmr_dense_callback": "7cddf43d81ca023a",
-    "cgls_convolution": "7d5f74a8ad20e486",
-    "cgls_convolution_damped": "52627f39cacab491",
-    "cgls_convolution_short": "02d64a39a7196a48",
-    "cgls_convolution_bad": "eff3de9cc47282cd",
-    "cgls_convolution_callback": "64fa48a267e67411",
-    "lsqr_convolution": "a16de1d02f1c5deb",
-    "lsqr_convolution_damped": "7e8b0ea3cffd7610",
-    "lsqr_convolution_short": "5c7ed07b6e33cdc6",
-    "lsqr_convolution_bad": "eff3de9cc47282cd",
-    "lsqr_convolution_callback": "45543b801db856a0",
-    "lsmr_convolution": "b7fa3d69b0e8d129",
-    "lsmr_convolution_damped": "560b5305a6ea6110",
-    "lsmr_convolution_short": "048a5d1c4b143ff9",
-    "lsmr_convolution_bad": "eff3de9cc47282cd",
-    "lsmr_convolution_callback": "804ef1239fd6a3e8",
-    "cgls_square": "39fcbde46f628f4c",
-    "cgls_square_damped": "0751b9157f9757ec",
-    "cgls_square_short": "c386e4c899be83ea",
-    "cgls_square_bad": "eff3de9cc47282cd",
-    "cgls_square_callback": "34394c41c86e1df9",
-    "lsqr_square": "958f1691509b33a7",
-    "lsqr_square_damped": "1835399b7d4d22db",
-    "lsqr_square_short": "34169567ec461071",
-    "lsqr_square_bad": "eff3de9cc47282cd",
-    "lsqr_square_callback": "77a763026675cf1a",
-    "lsmr_square": "0955862b7630e92d",
-    "lsmr_square_damped": "724282611217ad57",
-    "lsmr_square_short": "b8f2eb8bc24d4805",
-    "lsmr_square_bad": "eff3de9cc47282cd",
-    "lsmr_square_callback": "2229db75ad56e833",
-    "cg": "6c9b5c5cb290fa84",
-    "cg_short": "4a056c57200b7f55",
-    "lanczos": "f8997c3a20bd8594",
-    "lanczos_no_reorth": "e5949cf6ed140e4e",
-    "power": "5e8a4c0ecaf86f42",
-    "hutchinson": "8c3b4e33972809b1",
-    "randomized_svd": "a2a61199379bd011",
-    "overflow_operator": "d3192bba546143c9",
-    "foreign_operator": "7915459486470168",
-    "foreign_bad_output": "77a32e6cff803ea9",
+    "cgls_dense": "dbcf37140eb4c7a9",
+    "cgls_dense_damped": "9424d814a699cb55",
+    "cgls_dense_short": "6b3dea1f8e3bf51d",
+    "cgls_dense_bad": "dae4e6a2de51e168",
+    "cgls_dense_callback": "fe18611b5005f4f5",
+    "lsqr_dense": "721a5e1070f61c56",
+    "lsqr_dense_damped": "56029c685967b368",
+    "lsqr_dense_short": "4bf3e324c52d83f9",
+    "lsqr_dense_bad": "dae4e6a2de51e168",
+    "lsqr_dense_callback": "3fb13a2e77a0fba6",
+    "lsmr_dense": "b50ff94d22b3d7ca",
+    "lsmr_dense_damped": "acc3159744b4301c",
+    "lsmr_dense_short": "8e1e104a8bdadad6",
+    "lsmr_dense_bad": "dae4e6a2de51e168",
+    "lsmr_dense_callback": "cd15025e2acaf7d8",
+    "cgls_convolution": "473e79d9f428d20c",
+    "cgls_convolution_damped": "72ef904466747d05",
+    "cgls_convolution_short": "65acf1ea1e10921d",
+    "cgls_convolution_bad": "dae4e6a2de51e168",
+    "cgls_convolution_callback": "1be1d2e6898df5cf",
+    "lsqr_convolution": "098b457dd590fdd8",
+    "lsqr_convolution_damped": "77f342b01dca7b87",
+    "lsqr_convolution_short": "223ddf2fabec97aa",
+    "lsqr_convolution_bad": "dae4e6a2de51e168",
+    "lsqr_convolution_callback": "f91508d48f042b48",
+    "lsmr_convolution": "66017e1235a9a30a",
+    "lsmr_convolution_damped": "3408d2f1d559b9f2",
+    "lsmr_convolution_short": "463f2cd2ff051db5",
+    "lsmr_convolution_bad": "dae4e6a2de51e168",
+    "lsmr_convolution_callback": "9b130c137f20ff81",
+    "cgls_square": "9c3c2a771e59ea88",
+    "cgls_square_damped": "acce47380d91f301",
+    "cgls_square_short": "7b075af1b4c7438d",
+    "cgls_square_bad": "dae4e6a2de51e168",
+    "cgls_square_callback": "339ab828a298b162",
+    "lsqr_square": "a978072a7a4883bd",
+    "lsqr_square_damped": "951132c02b43c511",
+    "lsqr_square_short": "9ed3912694bd7ed7",
+    "lsqr_square_bad": "dae4e6a2de51e168",
+    "lsqr_square_callback": "37bb062096bd47e3",
+    "lsmr_square": "56a0341ef6abea6b",
+    "lsmr_square_damped": "ace5003dcda32de9",
+    "lsmr_square_short": "502afb97f639e567",
+    "lsmr_square_bad": "dae4e6a2de51e168",
+    "lsmr_square_callback": "a8f8f9595e255e5b",
+    "cg": "5027f193c351c2e5",
+    "cg_short": "639f5a28bc8eff75",
+    "lanczos": "fcee6363529ddccc",
+    "lanczos_no_reorth": "ccebba75fa900c77",
+    "power": "a329c452b5f9b0e0",
+    "hutchinson": "aa62bf9280d59e8a",
+    "randomized_svd": "a86c074bf7129a50",
+    "overflow_operator": "ed1a97ca5f23e461",
+    "foreign_operator": "92f8f4df73ef7d91",
+    "foreign_bad_output": "739c32c62faa41d2",
 }
 
 

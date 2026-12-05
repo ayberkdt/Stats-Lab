@@ -10,7 +10,7 @@
 
 Four gaps showed up in practice.
 
-- `inference.survival` handled one event type only. With several causes of
+- `stats.inference.survival` handled one event type only. With several causes of
   failure the common shortcut, the complement of a Kaplan-Meier curve that
   censors the competing events, overstates the incidence of a cause.
 - The restricted mean survival time existed as a method of
@@ -25,7 +25,7 @@ Four gaps showed up in practice.
 
 ## Decision
 
-1. **`inference/survival/competing_risks.py`**: `cumulative_incidence`
+1. **`stats/inference/survival/competing_risks.py`**: `cumulative_incidence`
    (one cause) and `cumulative_incidence_curves` (all observed causes on a
    shared grid) return the frozen `CumulativeIncidenceEstimate`. Causes are
    non-negative integers and `0` marks censoring. The estimator is
@@ -48,14 +48,14 @@ Four gaps showed up in practice.
    clipped to `[0, 1]`. No bootstrap is offered; the formula checked out
    against replicate simulation with light censoring and `n = 120`, and is
    too small with heavy censoring and small risk sets (see Consequences).
-3. **`inference/survival/restricted_mean.py`**: `restricted_mean_survival`
+3. **`stats/inference/survival/restricted_mean.py`**: `restricted_mean_survival`
    is the function form of the existing method (one implementation, no
    duplicate formula). `compare_restricted_means` returns
    `RestrictedMeanComparison` with the difference (`se = sqrt(V_1 + V_2)`),
    the ratio (log-scale delta method), their normal intervals, and the
    two-sided test of equality [EQ-SURV-RMST-002]. `tau` is a required
    argument; no default horizon is chosen from the data.
-4. **`timeseries/online_changepoint.py`**: `bayesian_online_changepoint`
+4. **`stats/timeseries/online_changepoint.py`**: `bayesian_online_changepoint`
    implements the run-length recursion of Adams and MacKay with a constant
    hazard [EQ-TS-BOCPD-001] in log space. Models are selected by the type
    of the prior: `NormalInverseGammaPrior` (Gaussian, unknown mean and
@@ -75,7 +75,7 @@ Four gaps showed up in practice.
 6. **Truncation.** `max_run_length` drops longer runs after each step. The
    result states `truncated`, the largest `discarded_mass`, and that
    `log_evidence` is then a lower bound.
-7. **`timeseries/reconciliation.py`**: `reconcile_forecasts` with
+7. **`stats/timeseries/reconciliation.py`**: `reconcile_forecasts` with
    `method="ols" | "wls" | "mint" | "bottom_up"` computes
    `G = (S' W^-1 S)^-1 S' W^-1` through a Cholesky factor of `W` and of
    `S' W^-1 S` [EQ-TS-RECON-002], or the bottom-level selection matrix.

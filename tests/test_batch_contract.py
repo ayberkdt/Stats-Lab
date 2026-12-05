@@ -1,4 +1,4 @@
-"""Tests of the batch evaluation contract in ``uncertis.foundations``."""
+"""Tests of the batch evaluation contract in ``uncertis.core``."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import unittest
 from collections.abc import Generator, Sequence
 from typing import Any
 
-from uncertis.foundations import (
+from uncertis.core import (
     AskTellSession,
     EvaluationRequest,
     batch_from_pointwise,

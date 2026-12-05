@@ -17,7 +17,7 @@ mean, nor for an unknown-variance e-process.
 
 ## Decision
 
-1. **New module `design.confidence_sequences` (layer 5)**, standard library
+1. **New module `measurement.design.sequential.confidence_sequences` (layer 5)**, standard library
    only:
    - the closed form of the normal-mixture e-value, `normal_mean_e_process`
      with Ville's stopping index and an anytime-valid p-value, and a seeded

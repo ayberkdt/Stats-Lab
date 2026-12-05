@@ -16,7 +16,11 @@ from uncertis.numerics import (
     sinh_sinh,
     tanh_sinh_interval,
 )
-from uncertis.numerics.gauss_kronrod import G7_WEIGHTS, K15_NODES, K15_WEIGHTS
+from uncertis.numerics.quadrature.gauss_kronrod import (
+    G7_WEIGHTS,
+    K15_NODES,
+    K15_WEIGHTS,
+)
 
 # 33-digit constants of QUADPACK dqk15.f (Netlib), as decimal strings, so the
 # moment identities can be checked in exact rational arithmetic.

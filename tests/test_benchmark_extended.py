@@ -20,7 +20,12 @@ from uncertis.inverse import (
     krylov_regularization,
     spectral_diagnostics,
 )
-from uncertis.inverse.benchmark_extended import (
+from uncertis.inverse.benchmarks.catalog import (
+    INVERSE_BENCHMARK_CATALOG,
+    InverseBenchmark,
+    _gaussian_kernel,
+)
+from uncertis.inverse.benchmarks.imaging_pde import (
     EXTENDED_BENCHMARK_CATALOG,
     GaussianBlur2DOperator,
     NonlinearBenchmark,
@@ -34,13 +39,8 @@ from uncertis.inverse.benchmark_extended import (
     ray_pixel_intersections,
     squared_map_benchmark,
 )
-from uncertis.inverse.benchmark_problems import (
-    INVERSE_BENCHMARK_CATALOG,
-    InverseBenchmark,
-    _gaussian_kernel,
-)
-from uncertis.inverse.iterative import expected_noise_norm
-from uncertis.linalg import Convolution1DOperator, adjoint_test, materialize
+from uncertis.inverse.linear.iterative import expected_noise_norm
+from uncertis.numerics.linalg import Convolution1DOperator, adjoint_test, materialize
 
 
 def distance(left: object, right: object) -> float:

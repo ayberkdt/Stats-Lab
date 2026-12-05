@@ -176,9 +176,9 @@ def draw_fitting_bootstrap_calibration() -> tuple[Any, dict[str, str]]:
         [REF-DAVISON-HINKLEY-1997, Chapter 4].
 
     """
-    from uncertis.distributions import Normal
-    from uncertis.foundations.random_streams import RandomStream
-    from uncertis.inference import (
+    from uncertis.core.random_streams import RandomStream
+    from uncertis.stats.distributions import Normal
+    from uncertis.stats.inference import (
         NORMAL_FAMILY,
         bootstrap_goodness_of_fit,
         fit_normal_mle,
@@ -269,13 +269,13 @@ def draw_fitting_bearing_tails() -> tuple[Any, dict[str, str]]:
         [REF-LIEBLEIN-ZELEN-1956], [REF-BURNHAM-ANDERSON-2002, Chapter 2].
 
     """
-    from uncertis.inference import (
+    from uncertis.stats.descriptive.datasets import LIEBLEIN_ZELEN_BALL_BEARINGS
+    from uncertis.stats.inference import (
         GAMMA_FAMILY,
         LOGNORMAL_FAMILY,
         WEIBULL_FAMILY,
         fit_distribution,
     )
-    from uncertis.statistics.datasets import LIEBLEIN_ZELEN_BALL_BEARINGS
 
     values = tuple(LIEBLEIN_ZELEN_BALL_BEARINGS.values())
     fits = sorted(
@@ -374,8 +374,8 @@ def draw_fitting_parameter_bands() -> tuple[Any, dict[str, str]]:
     """
     from matplotlib.ticker import NullLocator
 
-    from uncertis.distributions import Weibull
-    from uncertis.inference import (
+    from uncertis.stats.distributions import Weibull
+    from uncertis.stats.inference import (
         GEV_FAMILY,
         NORMAL_FAMILY,
         fit_distribution,
@@ -478,7 +478,7 @@ def draw_maximum_entropy_constraints() -> tuple[Any, dict[str, str]]:
         [REF-JAYNES-1957], [REF-MEAD-PAPANICOLAOU-1984].
 
     """
-    from uncertis.distributions import maximum_entropy
+    from uncertis.stats.distributions import maximum_entropy
 
     lower, upper = -5.0, 5.0
     steps = (
@@ -549,7 +549,11 @@ def draw_kde_bandwidth_selection() -> tuple[Any, dict[str, str]]:
         [REF-SILVERMAN-1986], [REF-DUIN-1976].
 
     """
-    from uncertis.statistics import gaussian_kde, kde_bandwidth, select_kde_bandwidth
+    from uncertis.stats.descriptive import (
+        gaussian_kde,
+        kde_bandwidth,
+        select_kde_bandwidth,
+    )
 
     generator = random.Random(2026)
     sample = [
@@ -654,11 +658,11 @@ def draw_propagation_design_convergence() -> tuple[Any, dict[str, str]]:
         [REF-OWEN-2013, Section 17.2], [REF-ROBERT-CASELLA-2004, Chapter 3].
 
     """
-    from uncertis.distributions import Normal, Uniform
-    from uncertis.foundations.random_streams import RandomStream
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-    from uncertis.propagation import compare_designs
+    from uncertis.core.random_streams import RandomStream
+    from uncertis.stats.distributions import Normal, Uniform
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq.propagation import compare_designs
 
     model = ProbabilisticModel(
         JointInput(
@@ -773,7 +777,7 @@ def draw_variance_reduction_budget() -> tuple[Any, dict[str, str]]:
         [REF-OWEN-2013, Chapters 8 and 9].
 
     """
-    from uncertis.monte_carlo import (
+    from uncertis.uq.monte_carlo import (
         allocate_stratified_budget,
         compare_efficiency,
         estimate_antithetic_uniform,
@@ -934,7 +938,7 @@ def draw_mlmc_level_variances() -> tuple[Any, dict[str, str]]:
         [REF-GILES-2008], [REF-GILES-2015].
 
     """
-    from uncertis.monte_carlo import adaptive_multilevel_monte_carlo
+    from uncertis.uq.monte_carlo import adaptive_multilevel_monte_carlo
 
     eps = 0.02
     result = adaptive_multilevel_monte_carlo(
@@ -1035,7 +1039,7 @@ def draw_ishigami_sobol_indices() -> tuple[Any, dict[str, str]]:
         [REF-SALTELLI-2010], [REF-SOBOL-1993].
 
     """
-    from uncertis.sensitivity import estimate_sobol_indices
+    from uncertis.uq.sensitivity import estimate_sobol_indices
     from uncertis.visualization.uq import plot_sobol_indices
 
     generator = random.Random(2026)
@@ -1082,7 +1086,7 @@ def draw_gp_variance_beyond_data() -> tuple[Any, dict[str, str]]:
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
 
     """
-    from uncertis.surrogates import fit_gaussian_process
+    from uncertis.uq.surrogates import fit_gaussian_process
 
     def truth(x: float) -> float:
         """Return the target ``sin(x) + 0.3 x``.
@@ -1185,10 +1189,10 @@ def draw_pce_loo_by_degree() -> tuple[Any, dict[str, str]]:
         [REF-BLATMAN-SUDRET-2011], [REF-SUDRET-2008].
 
     """
-    from uncertis.distributions import Uniform
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-    from uncertis.surrogates import fit_polynomial_chaos
+    from uncertis.stats.distributions import Uniform
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq.surrogates import fit_polynomial_chaos
 
     model = ProbabilisticModel(
         JointInput(
@@ -1281,7 +1285,7 @@ def draw_grid_convergence_order() -> tuple[Any, dict[str, str]]:
         [REF-ECA-HOEKSTRA-2014], [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
 
     """
-    from uncertis.numerics.quadrature import composite_trapezoid
+    from uncertis.numerics.quadrature.composite import composite_trapezoid
     from uncertis.uq import least_squares_convergence
 
     intervals = (8, 12, 16, 24, 32)
@@ -1470,10 +1474,10 @@ def _spring_assessments() -> tuple[Any, Any]:
         [REF-FERSON-OBERKAMPF-GINZBURG-2008].
 
     """
-    from uncertis.distributions import Normal
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.stats.distributions import Normal
     from uncertis.uq import NumericalErrorBudget, QuantityOfInterest
-    from uncertis.validation import ValidationExperiment, assess_validation
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq.validation import ValidationExperiment, assess_validation
 
     model = ProbabilisticModel(
         JointInput.independent(RandomInput("k", Normal(2.0, 0.1))),
@@ -1730,7 +1734,7 @@ def _forecast_cases() -> tuple[dict[str, list[Any]], list[float]]:
         [REF-GNEITING-BALABDAOUI-RAFTERY-2007].
 
     """
-    from uncertis.distributions import Normal
+    from uncertis.stats.distributions import Normal
 
     generator = random.Random(20261012)
     size = 2000
@@ -1759,7 +1763,7 @@ def draw_forecast_pit_histograms() -> tuple[Any, dict[str, str]]:
         [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-DAWID-1984].
 
     """
-    from uncertis.validation import pit_histogram, pit_values
+    from uncertis.uq.validation import pit_histogram, pit_values
     from uncertis.visualization.hierarchical_plots import binomial_band
 
     laws, outcomes = _forecast_cases()
@@ -1864,7 +1868,7 @@ def draw_forecast_reliability() -> tuple[Any, dict[str, str]]:
         [REF-BROCKER-SMITH-2007], [REF-MURPHY-1973].
 
     """
-    from uncertis.validation import reliability_diagram
+    from uncertis.uq.validation import reliability_diagram
 
     laws, outcomes = _forecast_cases()
     events = [y > 0.0 for y in outcomes]
@@ -1981,7 +1985,7 @@ def draw_conformal_coverage_staircase() -> tuple[Any, dict[str, str]]:
         [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018].
 
     """
-    from uncertis.conformal import conformal_rank, split_conformal_regression
+    from uncertis.stats.conformal import conformal_rank, split_conformal_regression
 
     size, test, replicates = 10, 40, 2000
     alphas = [round(0.05 * k, 2) for k in range(1, 11)]
@@ -2081,7 +2085,7 @@ def draw_conformal_normalized_scores() -> tuple[Any, dict[str, str]]:
         [REF-LEI-ETAL-2018].
 
     """
-    from uncertis.conformal import empirical_coverage, split_conformal_regression
+    from uncertis.stats.conformal import empirical_coverage, split_conformal_regression
 
     generator = random.Random(2026)
     x_cal, y_cal = _conformal_draw(generator, 200)

@@ -12,7 +12,7 @@ import textwrap
 from collections.abc import Sequence
 from typing import Any
 
-from .theme import TITLE_SIZE, active_palette, title_block
+from uncertis.visualization.theme import TITLE_SIZE, active_palette, title_block
 
 _TITLE_CHARS_PER_INCH = 10.5
 _SUBTITLE_CHARS_PER_INCH = 14.5

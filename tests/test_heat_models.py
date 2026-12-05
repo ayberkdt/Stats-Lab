@@ -5,17 +5,17 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.inverse.heat_models import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.inverse.forward.heat import (
     HeatEquation1D,
     HeatSource1D,
     heat_amplification,
     heat_semigroup_singular_values,
 )
-from uncertis.inverse.iterative import expected_noise_norm, krylov_regularization
-from uncertis.inverse.linear_problem import LinearInverseProblem
-from uncertis.inverse.test_problems import backward_heat_problem
-from uncertis.linalg import (
+from uncertis.inverse.linear.ill_posed import backward_heat_problem
+from uncertis.inverse.linear.iterative import expected_noise_norm, krylov_regularization
+from uncertis.inverse.linear.problem import LinearInverseProblem
+from uncertis.numerics.linalg import (
     ScaledIdentityCovariance,
     adjoint_test,
     materialize,

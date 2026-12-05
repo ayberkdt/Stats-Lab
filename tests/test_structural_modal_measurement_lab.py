@@ -36,7 +36,7 @@ from types import ModuleType
 from typing import Any
 
 from uncertis.inverse import ModalStructure, ModalUpdatingProblem
-from uncertis.inverse.modal_updating import generalized_eigen
+from uncertis.inverse.identification.modal import generalized_eigen
 from uncertis.measurement import TwoDofChain, welch_psd
 
 ROOT = Path(__file__).resolve().parents[1]

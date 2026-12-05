@@ -5,7 +5,7 @@
 
 ## Context
 
-`risk.dro` (ADR-0391) bounds the worst-case expectation of a finite-scenario
+`engineering.risk.measures.dro` (ADR-0391) bounds the worst-case expectation of a finite-scenario
 loss over total-variation and Kullback-Leibler balls around nominal
 probabilities. Document 11 of the mathematical-infrastructure specification
 defers Wasserstein ambiguity: it must not be offered through a broad dual
@@ -18,16 +18,16 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
 
 ## Decision
 
-1. **Module.** `uncertis.risk.wasserstein_dro` (experimental, exported from
-   `uncertis.risk`): `worst_case_expectation_wasserstein` (losses, distance
+1. **Module.** `uncertis.engineering.risk.measures.wasserstein_dro` (experimental, exported from
+   `uncertis.engineering.risk`): `worst_case_expectation_wasserstein` (losses, distance
    matrix), `worst_case_expectation_wasserstein_points` (points, a loss callable
    or values, a metric), `ground_distance_matrix` (`euclidean`, `l1`, `linf`,
    `discrete`, or a callable), `wasserstein_dual_bound` and the result class
    `WassersteinWorstCase`, plus the constants `WASSERSTEIN_METRICS` and
    `MAX_WASSERSTEIN_ORDER` (64). The existing LP-like code was inspected and not
    reused: `solve_convex_qp` is a strictly convex QP method with active sets,
-   `risk.conformity_polytope_lot._simplex` is a private dense floating-point
-   routine for a Chebyshev-ball program, and `information.transport` solves the
+   `engineering.risk.regions.polytope_lot._simplex` is a private dense floating-point
+   routine for a Chebyshev-ball program, and `stats.information.transport` solves the
    plain transportation problem without a budget row (it is used in the tests as
    an independent check of the transport distance). Its `power_cost_matrix`
    (Euclidean `|x - y|^p`) overlaps `ground_distance_matrix(metric="euclidean")`,
@@ -123,8 +123,8 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
     rounded number. Results are float roundings of the exact optimum, with the
     exact values in `value_exact`, `plan_exact`, `weights_exact`,
     `multiplier_exact`.
-11. **Registration.** `risk.wasserstein_dro` is registered experimental; the
-    seven names are exported from `uncertis.risk`; new equation record
+11. **Registration.** `engineering.risk.measures.wasserstein_dro` is registered experimental; the
+    seven names are exported from `uncertis.engineering.risk`; new equation record
     EQ-RISK-DRO-003.
 
 ## Consequences
@@ -171,7 +171,7 @@ Commands run at the repository root (base 9d3ca1af) with
   to the atoms) agrees with `worst_case_expectation_tv(..., convention="tv")`
   within `1e-10` on 15 random laws and 7 radii each, and the order-3 case
   gives `45/8` on both. The Wasserstein distance of the returned distribution,
-  recomputed by `information.discrete_wasserstein`, is at most the radius (and
+  recomputed by `stats.information.discrete_wasserstein`, is at most the radius (and
   equals it, within `1e-6`, when the budget is spent and the multiplier is
   positive: then the plan minimizes the cost among couplings with the same
   second marginal; with multiplier 0 it need not, and a case with spent budget,

@@ -23,7 +23,7 @@ import math
 import random
 import unittest
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     best_goal_design,
     independent_prior_noise_gain,
@@ -38,7 +38,7 @@ from uncertis.design import (
     wishart_excess_leading_term,
     wishart_noise_information_gain,
 )
-from uncertis.numerics.special import digamma
+from uncertis.numerics.special.polygamma import digamma
 
 SIGMA = ((2.0, 0.3), (0.3, 1.5))
 

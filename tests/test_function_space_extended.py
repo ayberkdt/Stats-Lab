@@ -7,12 +7,12 @@ import math
 import os
 import unittest
 
-from uncertis.inverse.function_space import (
+from uncertis.inverse.function_space.representation import (
     HatBasis,
     PiecewiseConstantBasis,
     SineBasis,
 )
-from uncertis.inverse.function_space_extended import (
+from uncertis.inverse.function_space.subspaces import (
     CosineBasis,
     ShiftedLegendreBasis,
     WhittleMaternPrior1D,
@@ -29,11 +29,11 @@ from uncertis.inverse.function_space_extended import (
     resolution_kernel_surface,
     resolution_operator,
 )
-from uncertis.inverse.linear_gaussian import (
+from uncertis.inverse.gaussian.linear import (
     linear_gaussian_posterior,
     prior_whitened_information,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DenseOperator,
     DiagonalCovariance,

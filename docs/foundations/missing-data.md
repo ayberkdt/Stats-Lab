@@ -1,6 +1,6 @@
 # Missing Data: EM, Multiple Imputation, and Rubin's Rules
 
-This guide covers `uncertis.inference.missing`:
+This guide covers `uncertis.stats.inference.multivariate.missing`:
 
 - representing incomplete rows and summarizing their patterns;
 - Little's test of missing completely at random (MCAR);
@@ -290,7 +290,7 @@ nominal coverage. The test accepts MI coverage in `[0.89, 0.995]`.
 
 ```python
 import math
-from uncertis.inference import missing_pattern, pool_estimates
+from uncertis.stats.inference import missing_pattern, pool_estimates
 
 rubin = pool_estimates((10, 12, 11, 13, 9), (3.5, 4.5, 4, 3, 5))
 rubin.total_variance, rubin.degrees_of_freedom   # (7.0, 21.78)

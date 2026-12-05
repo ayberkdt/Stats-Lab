@@ -5,14 +5,20 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.linalg import symmetric_eigen
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput, gauss_hermite
-from uncertis.optimization import central_gradient
-from uncertis.propagation import propagate
-from uncertis.sampling import monte_carlo_design
-from uncertis.sensitivity import estimate_sobol_indices
-from uncertis.surrogates import (
+from uncertis.numerics.linalg import symmetric_eigen
+from uncertis.numerics.optimize import central_gradient
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    gauss_hermite,
+)
+from uncertis.uq.propagation import propagate
+from uncertis.uq.sampling import monte_carlo_design
+from uncertis.uq.sensitivity import estimate_sobol_indices
+from uncertis.uq.surrogates import (
     SurrogateModel,
     fit_gaussian_process,
     fit_gaussian_process_to_model,
@@ -25,7 +31,6 @@ from uncertis.surrogates import (
     polynomial_chaos_from_samples,
     surrogate_probabilistic_model,
 )
-from uncertis.uq import QuantityOfInterest
 
 ISHIGAMI_A = 7.0
 ISHIGAMI_B = 0.1

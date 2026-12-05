@@ -2,7 +2,7 @@
 
 Oracles: exact recovery of the true position (and clock offset) from
 noise-free readings; the library Gauss-Newton covariance ``s^2 (J'J)^-1``
-(``uncertis.optimization.gauss_newton_covariance``) against the lab's
+(``uncertis.numerics.optimize.gauss_newton_covariance``) against the lab's
 geometry-matrix covariances, known-clock and weighted unknown-clock; the
 linearized covariance against the Monte Carlo covariance of the
 least-squares fix; closed-form source variances; the closed-form pseudorange
@@ -28,8 +28,8 @@ import sys
 import unittest
 from pathlib import Path
 
-from uncertis.optimization import gauss_newton_covariance
-from uncertis.statistics import quantile
+from uncertis.numerics.optimize import gauss_newton_covariance
+from uncertis.stats.descriptive import quantile
 
 LAB_PATH = Path(__file__).parents[1] / "examples" / "gps_positioning_lab.py"
 

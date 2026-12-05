@@ -20,7 +20,6 @@ import unittest
 from collections.abc import Sequence
 from pathlib import Path
 
-from uncertis.distributions import StudentT
 from uncertis.measurement import (
     NestedReading,
     bland_altman,
@@ -33,6 +32,7 @@ from uncertis.measurement import (
     pearson_correlation,
     two_way_components,
 )
+from uncertis.stats.distributions import StudentT
 
 MPC61 = (
     Path(__file__).resolve().parents[1]

@@ -20,9 +20,9 @@ derived here and checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_covariates_modes` (layer 5)**, standard
-   library only, that imports `measurement.oot_interval_brownian`,
-   `measurement.oot_survival` and `measurement.oot_noisy_replacement` without
+1. **A new module `measurement.traceability.oot_covariates_modes` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_interval_brownian`,
+   `measurement.traceability.oot_survival` and `measurement.traceability.oot_noisy_replacement` without
    changing them:
    - `covariate_weibull_loglikelihood`, `fit_covariate_weibull`,
      `CovariateWeibullFit`: the accelerated-failure-time Weibull model with

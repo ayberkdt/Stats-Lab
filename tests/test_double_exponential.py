@@ -7,15 +7,15 @@ import unittest
 import warnings
 from fractions import Fraction
 
-from uncertis.distributions.normal import Normal
-from uncertis.information.wasserstein import quantile_wasserstein
 from uncertis.numerics import tanh_sinh
-from uncertis.numerics.double_exponential import (
+from uncertis.numerics.quadrature.double_exponential import (
     sign_change_points,
     tanh_sinh_pieces,
     warn_if_unreliable,
 )
-from uncertis.validation.shift import distribution_wasserstein_distance
+from uncertis.stats.distributions.location_scale.normal import Normal
+from uncertis.stats.information.wasserstein import quantile_wasserstein
+from uncertis.uq.validation.shift import distribution_wasserstein_distance
 
 
 class TanhSinhReportingTests(unittest.TestCase):
@@ -191,8 +191,8 @@ class EleventhReviewRegressionTests(unittest.TestCase):
 
     def test_discrete_law_without_isf(self) -> None:
         """Poisson laws have no isf; W1 must stay finite (exact 0.5)."""
-        from uncertis.distributions import Poisson
-        from uncertis.information import quantile_wasserstein
+        from uncertis.stats.distributions import Poisson
+        from uncertis.stats.information import quantile_wasserstein
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)

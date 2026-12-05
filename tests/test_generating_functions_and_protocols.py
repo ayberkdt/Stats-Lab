@@ -6,8 +6,7 @@ import cmath
 import math
 import unittest
 
-from uncertis.distributions import Bernoulli, Binomial, Categorical, Normal, Poisson
-from uncertis.foundations import (
+from uncertis.core import (
     ContinuousProbabilityLaw,
     CumulativeDistribution,
     DiscreteProbabilityLaw,
@@ -15,7 +14,14 @@ from uncertis.foundations import (
     LogProbabilityMassFunction,
     ProbabilityMassFunction,
 )
-from uncertis.probability import (
+from uncertis.stats.distributions import (
+    Bernoulli,
+    Binomial,
+    Categorical,
+    Normal,
+    Poisson,
+)
+from uncertis.stats.probability import (
     FiniteProbabilityMeasure,
     FiniteRandomVariable,
     FiniteSampleSpace,

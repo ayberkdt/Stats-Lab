@@ -1,4 +1,4 @@
-"""Tests for the immutable CSR and CSC matrices of ``uncertis.linalg.sparse``.
+"""Tests for the immutable CSR and CSC matrices of ``uncertis.numerics.linalg.sparse``.
 
 Every expected value comes from a route that does not use the module under
 test: exact ``fractions.Fraction`` arithmetic on a dictionary of entries built
@@ -32,7 +32,7 @@ from collections.abc import Iterator, Sequence
 from fractions import Fraction
 from unittest import mock
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     BlockDiagonalOperator,
     COOBuilder,
     CountingOperator,
@@ -222,9 +222,11 @@ def forbid_dense() -> Iterator[None]:
         raise AssertionError("dense materialization on a sparse path")
 
     with (
-        mock.patch("uncertis.linalg.materialize", refuse),
-        mock.patch("uncertis.linalg.operators.materialize", refuse),
-        mock.patch("uncertis.linalg.sparse._CompressedMatrix.to_dense", refuse),
+        mock.patch("uncertis.numerics.linalg.materialize", refuse),
+        mock.patch("uncertis.numerics.linalg.operators.materialize", refuse),
+        mock.patch(
+            "uncertis.numerics.linalg.sparse._CompressedMatrix.to_dense", refuse
+        ),
     ):
         yield
 

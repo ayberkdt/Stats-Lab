@@ -5,16 +5,16 @@
 
 ## Context
 
-`risk.conformity_lot` gives rectangle probabilities and lot risks for boxes,
-`risk.conformity_regions` handles convex polygons and ellipses in the plane,
-and `risk.conformity_ellipsoid_global` handles ellipsoids in any dimension. A
+`engineering.risk.lot.correlated` gives rectangle probabilities and lot risks for boxes,
+`engineering.risk.regions.bivariate` handles convex polygons and ellipses in the plane,
+and `engineering.risk.regions.ellipsoid_global` handles ellipsoids in any dimension. A
 tolerance or acceptance region bounded by oblique planes in three or more
 components (a specification on a sum or a difference of components, a
 tetrahedral or prismatic region) had no routine, and polyhedral regions in
 three or more components were listed as not started.
 
-For a lot of items measured one at a time, `design.sequential_wald` stops a
-simple-against-simple test and `risk.conformity_stopping` stops a cost-based
+For a lot of items measured one at a time, `measurement.design.sequential.wald` stops a
+simple-against-simple test and `engineering.risk.conformity.stopping` stops a cost-based
 decision on a single item. A rule that stops when the posterior probability
 that the lot conforms crosses a bound, with a measurement that flags items
 with error, and that gives the operating characteristic, the expected sample
@@ -27,10 +27,10 @@ Korobov lattice rule are classical and were not read for this work.
 
 ## Decision
 
-1. **New module `risk.conformity_polyhedron` (layer 6)**, standard library
-   only, using `risk.conformity_ellipsoid` for the posterior and
-   `risk.conformity_lot` for the lattice generators. It changes no existing
-   module; the public names are exported from `uncertis.risk`:
+1. **New module `engineering.risk.regions.polyhedron` (layer 6)**, standard library
+   only, using `engineering.risk.regions.ellipsoid` for the posterior and
+   `engineering.risk.lot.correlated` for the lattice generators. It changes no existing
+   module; the public names are exported from `uncertis.engineering.risk`:
    - `Polyhedron`: a set of inequalities `a_i' x <= b_i`, with `box` and
      `scaled` (a guard band about a point) [EQ-MEAS-CONF-080];
    - `polyhedron_probability` and `PolyhedronProbability`: `P(X in P)` for a
@@ -45,7 +45,7 @@ Korobov lattice rule are classical and were not read for this work.
    - `polyhedron_global_risks` and `PolyhedronGlobalRisks`: the risks from
      `P(accept)`, `P(conform)` and the probability of a polyhedron of the
      `2k` vector of reading and true value [EQ-MEAS-CONF-082].
-2. **New module `risk.conformity_lot_sequential` (layer 6)**, standard library
+2. **New module `engineering.risk.lot.sequential` (layer 6)**, standard library
    only, independent of the first:
    - `LotInspectionModel`: a lot of `N` items with a beta prior on the
      nonconforming fraction, conformity meaning at most `c` nonconforming
@@ -64,7 +64,7 @@ Korobov lattice rule are classical and were not read for this work.
    For oblique faces the integrand has kinks along the boundary of the
    projection of the polyhedron, where a tensor Gauss rule converges slowly,
    and for six levels (a reading and a true value in three components) the
-   tensor rule of `risk.normal_box_probability` reports its own error as
+   tensor rule of `engineering.risk.normal_box_probability` reports its own error as
    about 1e-2. A shifted lattice has no such limit. Its accuracy is limited
    (about 1e-5 to 1e-6 for the probability in three components and 1e-4 for
    the joint probability in six levels with 4093 points, about ten times less
@@ -72,8 +72,8 @@ Korobov lattice rule are classical and were not read for this work.
    the result; it is not a bound and for a small number of copies it can
    understate the error.
 4. **A box and a polygon are special cases.** For a box every inequality ends
-   at its own level and the integrand is that of `risk.normal_box_probability`;
-   for two components the result is checked against `risk.region_global_risks`.
+   at its own level and the integrand is that of `engineering.risk.normal_box_probability`;
+   for two components the result is checked against `engineering.risk.region_global_risks`.
 5. **The stopping rule is a Markov chain on `(n, j)`.** The posterior
    probability depends on `(n, j)` only, so the action does too, and the
    probabilities of the stopping states, the expected sample size and the
@@ -119,11 +119,11 @@ Korobov lattice rule are classical and were not read for this work.
   conditional 0.008448312275 (-1.4e-10); acceptance [8.5, 11.5] consumer
   0.0001946147747 (-2.9e-12) and producer 0.1003044463 (-2.8e-11, within half a
   unit of the last stored digit).
-- Two components, two quadrilaterals, against `risk.region_global_risks`:
+- Two components, two quadrilaterals, against `engineering.risk.region_global_risks`:
   `P(accept)` -5.0e-10, `P(conform)` 4.1e-9, consumer's risk 1.9e-6, producer's
   risk 1.9e-6, joint probability -1.9e-6 (standard error 7.6e-5).
 - Boxes: three components against the tensor rule of
-  `risk.normal_box_probability`, four components with open ends, and the
+  `engineering.risk.normal_box_probability`, four components with open ends, and the
   six-vector joint probability against the lattice rule of the same function
   (0.69666 in both with standard error 2.9e-6; it is the same lattice, so this
   checks the assembly of the six-vector and not the rule; the tensor rule of
@@ -134,14 +134,14 @@ Korobov lattice rule are classical and were not read for this work.
   (standard error 1.3e-5). Half space 0.5 to 8.3e-6 and a slab with repeated
   faces, an empty polyhedron 0.
 - Oblique cubes in the acceptance and tolerance regions with isotropic laws
-  against the product of the scalar risks of `risk.global_conformity_risks`
+  against the product of the scalar risks of `engineering.risk.global_conformity_risks`
   of the rotated coordinates; a polyhedron of six oblique faces at `k = 3`
   against 20,000 seeded items: acceptance 0.51527 (simulation 0.51585),
   conformance 0.65320 (0.65360), consumer's risk 0.03180 (0.03275, standard
   error 0.00126), producer's risk 0.16972 (0.17050), all within 0.8 standard
   errors; the consumer's risk falls and the producer's risk rises when the
   acceptance region is shrunk.
-- Specific risk: equal to `risk.region_specific_risk` for a quadrilateral
+- Specific risk: equal to `engineering.risk.region_specific_risk` for a quadrilateral
   (below 1e-7), exact for an oblique cube with a flat prior, within four
   standard errors of 20,000 seeded posterior draws with a prior in three
   components.

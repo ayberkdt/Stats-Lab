@@ -13,14 +13,18 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.conformal import AdaptiveConformalPredictor, conformal_quantile
-from uncertis.design import d_optimal_design, efficient_rounding, polynomial_basis
-from uncertis.inference.goodness_of_fit import (
+from uncertis.measurement.design import (
+    d_optimal_design,
+    efficient_rounding,
+    polynomial_basis,
+)
+from uncertis.stats.conformal import AdaptiveConformalPredictor, conformal_quantile
+from uncertis.stats.descriptive import empirical_cdf, quantile, trimmed_mean
+from uncertis.stats.inference.testing.edf import (
     kolmogorov_exact_sf,
     smirnov_one_sided_sf,
 )
-from uncertis.information import conditional_entropy, entropy, joint_entropy
-from uncertis.statistics import empirical_cdf, quantile, trimmed_mean
+from uncertis.stats.information import conditional_entropy, entropy, joint_entropy
 
 
 class SampleQuantileTypeOneTests(unittest.TestCase):

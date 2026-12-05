@@ -13,11 +13,11 @@ import random
 import statistics
 import unittest
 
-from uncertis.distributions import Normal, Poisson, Uniform
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import ModelLimitState, model_monte_carlo
-from uncertis.sensitivity import dgsm, given_data_first_order, shapley_effects
+from uncertis.engineering.reliability import ModelLimitState, model_monte_carlo
+from uncertis.stats.distributions import Normal, Poisson, Uniform
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.sensitivity import dgsm, given_data_first_order, shapley_effects
 
 
 def _model(inputs: tuple[RandomInput, ...], function: object) -> ProbabilisticModel:
@@ -241,10 +241,10 @@ class CachedSobolTests(unittest.TestCase):
         sample_size`` and rejected the cached repeat with "sample_size and
         evaluations are inconsistent".
         """
-        from uncertis.distributions import Normal
-        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-        from uncertis.sensitivity import sobol_analysis
+        from uncertis.stats.distributions import Normal
         from uncertis.uq import EvaluationCache, QuantityOfInterest
+        from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.uq.sensitivity import sobol_analysis
 
         inputs = JointInput.independent(
             RandomInput("a", Normal(0.0, 1.0)), RandomInput("b", Normal(0.0, 1.0))

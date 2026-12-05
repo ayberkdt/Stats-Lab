@@ -3,7 +3,7 @@
 Oracles are closed forms: the conjugate Gaussian model (evidence, posterior
 moments, relative entropy), a bimodal target with known mass, nested linear
 models whose evidences follow from ``y ~ N(0, sigma^2 I + tau^2 X X')``
-evaluated with the dense routines of :mod:`uncertis.linalg`, and a
+evaluated with the dense routines of :mod:`uncertis.numerics.linalg`, and a
 linear-Gaussian hierarchy with a closed-form evidence and posterior.
 Stochastic results use fixed seeds and bands of several seed-to-seed standard
 deviations measured for these exact settings (recorded next to each band);
@@ -18,8 +18,9 @@ import random
 import statistics
 import unittest
 
-from uncertis.inference import sequential_monte_carlo
-from uncertis.inference.transitional_mcmc import (
+from uncertis.numerics.linalg import log_det_spd, solve_spd
+from uncertis.stats.inference import sequential_monte_carlo
+from uncertis.stats.inference.mcmc.transitional import (
     STOP_REASONS,
     TMCMCResult,
     _coefficient_of_variation,
@@ -30,7 +31,6 @@ from uncertis.inference.transitional_mcmc import (
     model_class_selection,
     transitional_mcmc,
 )
-from uncertis.linalg import log_det_spd, solve_spd
 
 LOG_2PI = math.log(2.0 * math.pi)
 

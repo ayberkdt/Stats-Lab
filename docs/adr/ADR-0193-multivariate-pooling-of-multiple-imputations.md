@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.imputation_vector.rubin_pool_vector` pools a vector estimand
+`measurement.inference.imputation_vector.rubin_pool_vector` pools a vector estimand
 with Rubin's rules [EQ-MEAS-QC-017] but gives no joint test of several
 parameters, such as the dummy variables of one categorical predictor. The
 total covariance `T = U_bar + (1 + 1/m) B` is unreliable for a joint test when
@@ -20,9 +20,9 @@ read; Li, Raghunathan and Rubin (1991), Reiter (2007) and Meng and Rubin
 
 ## Decision
 
-1. **Extend `measurement.imputation_vector`** (layer 5, standard library
+1. **Extend `measurement.inference.imputation_vector`** (layer 5, standard library
    only; the `F` and chi-square tails come from
-   `inference.sampling_distributions`, already used by the layer):
+   `stats.inference.testing.sampling_distributions`, already used by the layer):
    - `multivariate_wald_d1(pooled, null_value, components)` returns a
      `MultivariateWaldTest`: `r_1 = (1 + 1/m) trace(B U_bar^-1) / k`,
      `T~ = (1 + r_1) U_bar`, `D_1` of equation (5.3), `nu_1` and the `p`-value
@@ -52,7 +52,7 @@ read; Li, Raghunathan and Rubin (1991), Reiter (2007) and Meng and Rubin
 - Tests of a block of coefficients on multiply imputed data are available
   with only the pooled output of `rubin_pool_vector`. For small samples
   (`n < 100`) the book recommends the Reiter correction, which is now in
-  `measurement.imputation_lr` (ADR-0211);
+  `measurement.inference.imputation_lr` (ADR-0211);
   the `D_1` `p`-value from `nu_1` is the large-sample one and is liberal
   compared with it. The printed `df2 = 14.4` of the book's `D1()` output
   (`k = 2`, `m = 10`, complete-data degrees of freedom 21, `r_1 = 0.63`) is not

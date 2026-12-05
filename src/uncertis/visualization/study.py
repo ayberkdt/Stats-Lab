@@ -7,23 +7,21 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations.messages import (
+from uncertis.core.messages import (
     check_locale,
     format_number,
     html_message,
     message_or,
 )
-from uncertis.inference import ConfidenceInterval
-from uncertis.validation import CoverageAtLevel
-from uncertis.workflow import UQStudy
-
-from .calibration_plots import (
+from uncertis.stats.inference import ConfidenceInterval
+from uncertis.uq.validation import CoverageAtLevel
+from uncertis.visualization.calibration_plots import (
     plot_discrepancy_estimate,
     plot_discrepancy_predictions,
 )
-from .design_plots import plot_greedy_design
-from .scoring_plots import plot_validation_predictions
-from .stage_plots import (
+from uncertis.visualization.design_plots import plot_greedy_design
+from uncertis.visualization.scoring_plots import plot_validation_predictions
+from uncertis.visualization.stage_plots import (
     plot_active_learning,
     plot_design_path,
     plot_design_points,
@@ -31,14 +29,15 @@ from .stage_plots import (
     plot_posterior_marginals,
     plot_tail_analysis,
 )
-from .theme import axis_title, pyplot, save_figure
-from .uq import (
+from uncertis.visualization.theme import axis_title, pyplot, save_figure
+from uncertis.visualization.uq import (
     plot_loss_exceedance,
     plot_method_comparison,
     plot_output_distribution,
     plot_reliability_comparison,
     plot_sobol_indices,
 )
+from uncertis.workflow import UQStudy
 
 
 def _sobol_for(study: UQStudy | None, quantity: str) -> Any | None:
@@ -423,7 +422,7 @@ def _encode_figure(axes: Any) -> tuple[str, str]:
     import base64
     import io
 
-    from .accessibility import describe_figure, figure_title
+    from uncertis.visualization.accessibility import describe_figure, figure_title
 
     figure = getattr(axes, "figure", axes)
     description = describe_figure(figure)
@@ -581,7 +580,7 @@ def _stage_figures(record: Any, study: UQStudy, locale: str = "en") -> list[str]
     """
     import html
 
-    from .theme import GRAPHITE, PORCELAIN, chart_theme
+    from uncertis.visualization.theme import GRAPHITE, PORCELAIN, chart_theme
 
     with chart_theme(PORCELAIN):
         light = [_encode_figure(axes) for _, axes in _figures_for(record, study)]
@@ -638,7 +637,7 @@ def study_html(study: UQStudy, *, locale: str = "en") -> str:
         [REF-UNICODE-CLDR]. No equation is evaluated.
 
     """
-    from .theme import matplotlib_available
+    from uncertis.visualization.theme import matplotlib_available
 
     code = check_locale(locale)
 

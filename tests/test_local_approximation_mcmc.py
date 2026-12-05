@@ -14,14 +14,14 @@ import os
 import random
 import unittest
 
-from uncertis.inference.mcmc import effective_sample_size
-from uncertis.inverse.local_approximation_mcmc import (
+from uncertis.inverse.sampling.local_approximation import (
     LocalApproximationChainResult,
     LocalDelayedAcceptanceResult,
     local_approximation_delayed_acceptance,
     local_approximation_metropolis,
     local_weighted_fit,
 )
+from uncertis.stats.inference.mcmc.core import effective_sample_size
 
 TIMES = (0.5, 1.0, 1.5, 2.0, 3.0)
 NOISE = (0.03, -0.04, 0.02, -0.01, 0.05)

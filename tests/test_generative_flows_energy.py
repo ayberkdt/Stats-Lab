@@ -7,8 +7,9 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.foundations import RandomStream
-from uncertis.generative import (
+from uncertis.core import RandomStream
+from uncertis.numerics import reverse_value_and_gradient
+from uncertis.stats.generative import (
     ActNorm,
     AffineCoupling,
     EnergyModel,
@@ -28,8 +29,7 @@ from uncertis.generative import (
     sample_langevin,
     score_matching_objective,
 )
-from uncertis.inference import monte_carlo_standard_error
-from uncertis.numerics import reverse_value_and_gradient
+from uncertis.stats.inference import monte_carlo_standard_error
 
 Point = tuple[float, ...]
 BANANA_CURVATURE = 0.5

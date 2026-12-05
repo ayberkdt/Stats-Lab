@@ -5,13 +5,13 @@
 
 ## Context
 
-`measurement.calibration_eiv` calibrates several channels against shared
+`measurement.calibration.calibration_eiv` calibrates several channels against shared
 standards, but each channel has its own scalar slope and offset: the indication
 of a channel depends on one quantity. An instrument whose channels each respond
 to several quantities (`y = G x + b + e` with a gain matrix `G`) had no
 estimator for `G` and `b`, and no inverse prediction of an unknown `x` from a
 new reading that carries the uncertainty of `G` and `b`. The Bayesian line of
-`measurement.calibration_bayes` assumes the straight line is exact; a smooth
+`measurement.calibration.calibration_bayes` assumes the straight line is exact; a smooth
 departure from it was not represented, so its uncertainty did not enter the
 inverse prediction.
 
@@ -20,7 +20,7 @@ by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.calibration_matrix_gain` (layer 5)**, standard
+1. **A new module `measurement.calibration.calibration_matrix_gain` (layer 5)**, standard
    library only:
    - `matrix_gain_fit`: least squares for `G` and `b` from reference
      vectors and readings, with the covariance `Sigma_e kron (X'X)^-1` of the
@@ -34,7 +34,7 @@ by independent routes in the tests.
      sample covariance against the predicted one [EQ-MEAS-CAL-062];
    - the one-channel case equals `ols_line` and `inverse_prediction`
      [EQ-MEAS-CAL-063].
-2. **A new module `measurement.calibration_functional_prior` (layer 5)**,
+2. **A new module `measurement.calibration.calibration_functional_prior` (layer 5)**,
    standard library only:
    - `functional_calibration_posterior`: the line plus a Gaussian-process
      deviation with the squared-exponential covariance of known variance and

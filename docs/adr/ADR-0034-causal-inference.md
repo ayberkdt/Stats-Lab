@@ -9,16 +9,16 @@ Roadmap Phase 6 lists "causal graphs, interventions, identification,
 sensitivity analysis". The library is pure Python with no runtime
 dependencies, and the layer map in `tests/test_architecture.py` is enforced.
 Effect estimation needs logistic regression and least squares
-(`inference.glm`, `inference.linear_models`) and the bootstrap
-(`inference.resampling`). All three live at layer 2.
+(`stats.inference.regression.glm`, `stats.inference.regression.linear_models`) and the bootstrap
+(`stats.inference.testing.resampling`). All three live at layer 2.
 
 ## Decision
 
-1. **New package `uncertis.causal` at layer 3.** It imports `inference`,
-   `linalg`, and `foundations` and nothing above layer 2. Nothing imports
-   it. It is a peer of `modeling` and `monte_carlo` and does not depend on
+1. **New package `uncertis.stats.causal` at layer 3.** It imports `stats.inference`,
+   `numerics.linalg`, and `core` and nothing above layer 2. Nothing imports
+   it. It is a peer of `uq.modeling` and `uq.monte_carlo` and does not depend on
    either. The package has four modules: `graphs`, `discrete`, `effects`,
-   and `sensitivity`.
+   and `uq.sensitivity`.
 2. **One graph type.** `CausalGraph` is a frozen dataclass.
    - Nodes are stored in a canonical topological order: Kahn's algorithm
      with alphabetical tie-breaking. Edges are sorted, so equality does not
@@ -41,7 +41,7 @@ Effect estimation needs logistic regression and least squares
    "cut outgoing edges, then test d-separation" form of the backdoor and
    frontdoor conditions. The guide says so.
 6. **Discrete SCMs keep their own `JointTable`** instead of
-   `probability.FiniteJointDistribution`. That class is bound to a
+   `stats.probability.FiniteJointDistribution`. That class is bound to a
    `FiniteSampleSpace` and covers exactly two variables, while causal
    adjustment needs named n-way tables with marginals and conditionals.
    - Conditioning on a zero-probability event raises an error.
@@ -108,8 +108,8 @@ Effect estimation needs logistic regression and least squares
 
 ## Rejected alternatives
 
-- Putting causal code in `inference` (layer 2): the graph and SCM parts are
-  not inference, and a dedicated package keeps `inference` from growing.
+- Putting causal code in `stats.inference` (layer 2): the graph and SCM parts are
+  not inference, and a dedicated package keeps `stats.inference` from growing.
 - Bayes-ball d-separation: it is equivalent but harder to audit than
   moralization.
 - Silently clipping extreme propensity scores: clipping changes the

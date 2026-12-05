@@ -1,6 +1,6 @@
 # Causal Inference: Graphs, Interventions, and Effect Estimation
 
-`uncertis.causal` (layer 3) covers three steps of a causal analysis:
+`uncertis.stats.causal` (layer 3) covers three steps of a causal analysis:
 
 1. **Graphs.** Encode assumptions as a DAG and decide whether an effect is
    identified.
@@ -9,9 +9,9 @@
 3. **Estimation.** Estimate an average treatment effect (ATE) from data and
    ask how strong unmeasured confounding would have to be to explain it away.
 
-The package is pure Python. It reuses `inference.fit_glm` for logistic
-propensity scores, `inference.fit_linear_model` for outcome models, and
-`inference.bootstrap_confidence_interval` for seeded bootstrap intervals.
+The package is pure Python. It reuses `stats.inference.fit_glm` for logistic
+propensity scores, `stats.inference.fit_linear_model` for outcome models, and
+`stats.inference.bootstrap_confidence_interval` for seeded bootstrap intervals.
 
 Every number below was produced by running the library. The tests in
 `tests/test_causal_inference.py` check the same quantities against
@@ -376,12 +376,12 @@ and an instrument `z`; the true coefficient of `d` is 0.5.
 ```python
 import math
 import random
-from uncertis.causal import (
+from uncertis.stats.causal import (
     adjust_for_confounder, dml_partially_linear, group_time_effects,
     knn_learner, sensitivity_statistics, synthetic_control_placebo,
     two_stage_least_squares,
 )
-from uncertis.inference import fit_linear_model
+from uncertis.stats.inference import fit_linear_model
 
 rng = random.Random(7)
 x = [(rng.uniform(-2, 2),) for _ in range(400)]
@@ -512,7 +512,7 @@ sensitivity analysis cannot tell which strength is the true one.
 
 ```python
 import math
-from uncertis.causal import (
+from uncertis.stats.causal import (
     CausalGraph, e_value, estimate_ipw, estimate_regression_adjustment,
     minimal_adjustment_sets, satisfies_backdoor,
 )

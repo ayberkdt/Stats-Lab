@@ -1,7 +1,7 @@
 """Real-data fitting laboratory: five historical data sets fitted end to end.
 
 Every other fitting laboratory draws seeded synthetic data. This one fits the
-bundled historical records of :mod:`uncertis.statistics.datasets`: deaths by
+bundled historical records of :mod:`uncertis.stats.descriptive.datasets`: deaths by
 horse kick (Bortkiewicz 1898), alpha-particle counts (Rutherford and Geiger
 1910), Newcomb's light passage times (Stigler 1977, Table 5), ball-bearing
 endurance (Lieblein and Zelen 1956), and Student's sleep data (1908). Each
@@ -75,8 +75,22 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations import RandomStream
-from uncertis.inference import (
+from uncertis.core import RandomStream
+from uncertis.stats.descriptive import (
+    BORTKIEWICZ_HORSE_KICKS,
+    LIEBLEIN_ZELEN_BALL_BEARINGS,
+    NEWCOMB_PASSAGE_TIMES,
+    RUTHERFORD_GEIGER_SCINTILLATIONS,
+    STUDENT_SLEEP,
+    DataSet,
+    mean,
+    median,
+    median_absolute_deviation,
+    standard_deviation,
+    trimmed_mean,
+    variance,
+)
+from uncertis.stats.inference import (
     GAMMA_FAMILY,
     LOGNORMAL_FAMILY,
     NORMAL_FAMILY,
@@ -100,20 +114,6 @@ from uncertis.inference import (
     paired_t_test,
     poisson_mean_interval,
     student_t_mean_confidence_interval,
-)
-from uncertis.statistics import (
-    BORTKIEWICZ_HORSE_KICKS,
-    LIEBLEIN_ZELEN_BALL_BEARINGS,
-    NEWCOMB_PASSAGE_TIMES,
-    RUTHERFORD_GEIGER_SCINTILLATIONS,
-    STUDENT_SLEEP,
-    DataSet,
-    mean,
-    median,
-    median_absolute_deviation,
-    standard_deviation,
-    trimmed_mean,
-    variance,
 )
 
 SEED = 20261111

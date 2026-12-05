@@ -26,8 +26,25 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from uncertis import distributions
-from uncertis.inference import (
+from uncertis.engineering.risk import fit_gev
+from uncertis.numerics.optimize import gauss_newton_covariance, least_squares
+from uncertis.stats import distributions
+from uncertis.stats.descriptive import (
+    STUDENT_SLEEP,
+    excess_kurtosis,
+    interquartile_range,
+    kde_bandwidth,
+    median_absolute_deviation,
+    pearson_correlation,
+    quantiles,
+    select_kde_bandwidth,
+    skewness,
+    spearman_correlation,
+    standard_deviation,
+    trimmed_mean,
+    variance,
+)
+from uncertis.stats.inference import (
     GAMMA_FAMILY,
     LOGNORMAL_FAMILY,
     WEIBULL_FAMILY,
@@ -70,31 +87,14 @@ from uncertis.inference import (
     wilcoxon_signed_rank_test,
     wilson_score_interval,
 )
-from uncertis.inference.survival import (
+from uncertis.stats.inference.survival import (
     fit_cox_model,
     kaplan_meier,
     log_rank_test,
     survival_data,
 )
-from uncertis.modeling import kendall_tau
-from uncertis.optimization import gauss_newton_covariance, least_squares
-from uncertis.risk import fit_gev
-from uncertis.statistics import (
-    STUDENT_SLEEP,
-    excess_kurtosis,
-    interquartile_range,
-    kde_bandwidth,
-    median_absolute_deviation,
-    pearson_correlation,
-    quantiles,
-    select_kde_bandwidth,
-    skewness,
-    spearman_correlation,
-    standard_deviation,
-    trimmed_mean,
-    variance,
-)
-from uncertis.timeseries import acf, fit_arima, pacf, yule_walker
+from uncertis.stats.timeseries import acf, fit_arima, pacf, yule_walker
+from uncertis.uq.modeling import kendall_tau
 
 REPOSITORY_ROOT = Path(__file__).parents[1]
 PARITY_FILE = REPOSITORY_ROOT / "tests" / "data" / "r_parity.json"
@@ -1197,7 +1197,7 @@ class RParityTests(unittest.TestCase):
             self.assertGreater(len(entry["reason"]), 20)
 
     def test_embedded_sleep_data_matches_the_library_copy(self) -> None:
-        """R's ``sleep`` equals ``uncertis.statistics.STUDENT_SLEEP``.
+        """R's ``sleep`` equals ``uncertis.stats.descriptive.STUDENT_SLEEP``.
 
         References:
             [REF-R-CORE-TEAM]. No mathematical equation is evaluated.

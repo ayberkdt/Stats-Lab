@@ -15,7 +15,7 @@ import statistics
 import time
 import unittest
 
-from uncertis.aerospace.solid_motor import (
+from uncertis.engineering.aerospace.solid_motor import (
     BatesGrain,
     EndBurningGrain,
     SolidMotorParameters,
@@ -31,9 +31,13 @@ from uncertis.aerospace.solid_motor import (
     simulate_solid_motor,
     solid_motor_model,
 )
-from uncertis.optimization import brent_root
-from uncertis.reliability import ModelLimitState, model_monte_carlo, subset_simulation
-from uncertis.sensitivity import sobol_analysis_all
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    model_monte_carlo,
+    subset_simulation,
+)
+from uncertis.numerics.optimize import brent_root
+from uncertis.uq.sensitivity import sobol_analysis_all
 
 G0 = 9.80665
 

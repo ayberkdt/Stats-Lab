@@ -37,13 +37,6 @@ from test_solution_derivatives import (
     ridge_problem,
 )
 
-from uncertis.linalg import (
-    DenseOperator,
-    ScaledOperator,
-    from_triplets,
-    sparse_cholesky,
-    sparse_poisson_1d,
-)
 from uncertis.numerics import (
     OPERATOR_NOT_ESTABLISHED,
     OPERATOR_SINGULAR_WITNESS,
@@ -63,7 +56,14 @@ from uncertis.numerics import (
     operator_problem_from_dense,
     regularized_kkt_solution_map,
 )
-from uncertis.numerics import solution_derivatives as sd
+from uncertis.numerics.implicit import kkt as sd
+from uncertis.numerics.linalg import (
+    DenseOperator,
+    ScaledOperator,
+    from_triplets,
+    sparse_cholesky,
+    sparse_poisson_1d,
+)
 
 Q = Fraction
 

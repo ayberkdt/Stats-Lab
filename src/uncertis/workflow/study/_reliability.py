@@ -12,8 +12,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Literal
 
-from uncertis.monte_carlo import ProbabilityEstimate, estimate_probability
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     AKMCSResult,
     FORMResult,
     MethodComparison,
@@ -25,13 +24,17 @@ from uncertis.reliability import (
     mixture_importance_sampling,
     multi_point_form,
 )
-from uncertis.risk import LossFunction, RiskAssessment, assess_risk, fit_pot
-from uncertis.statistics import quantile
+from uncertis.engineering.risk import LossFunction, RiskAssessment, assess_risk, fit_pot
+from uncertis.stats.descriptive import quantile
 from uncertis.uq import EvaluationCache
-
-from ._base import _stage, _StudyBase
-from ._context import _converged_text, _orient_return_level, _sized
-from ._records import DesignPointAnalysis, TailAnalysis
+from uncertis.uq.monte_carlo import ProbabilityEstimate, estimate_probability
+from uncertis.workflow.study._base import _stage, _StudyBase
+from uncertis.workflow.study._context import (
+    _converged_text,
+    _orient_return_level,
+    _sized,
+)
+from uncertis.workflow.study._records import DesignPointAnalysis, TailAnalysis
 
 
 class _ReliabilityStages(_StudyBase):

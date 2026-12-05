@@ -8,15 +8,15 @@
 `numerics.kkt_solution_map` (ADR-0422) differentiates a KKT point that the
 caller describes with dense callbacks (`ParametricKKTProblem`) and a record
 (`KKTPoint`); it leaves "an adapter from `NLPResult`" to integration. The
-nonlinear-program model and solver (`optimization.NonlinearProblem`,
+nonlinear-program model and solver (`numerics.optimize.NonlinearProblem`,
 `minimize_interior_point`, `NLPResult`, ADR-0421) carry bounds as separate
 vectors, bound multipliers apart from the user rows, row scales and a scaled
 KKT convention, none of which the solution map knows. This record adds the
 adapter, the refusal gates of document 07 (step 1), batched directions with
 factor reuse and a re-solve check (step 3).
 
-The architecture test puts `numerics` in layer 0 and `optimization` in layer 1,
-so the new module (in `numerics`, as assigned) cannot import `optimization`.
+The architecture test puts `numerics` in layer 0 and `numerics.optimize` in layer 1,
+so the new module (in `numerics`, as assigned) cannot import `numerics.optimize`.
 It reads the problem and the result through structural protocols
 (`NLPProblemLike`, `NLPBlockLike`, `NLPResultLike`: read-only properties); a
 `NonlinearProblem` and an `NLPResult` satisfy them, and so does any other
@@ -28,7 +28,7 @@ imported.
 
 ## Decision
 
-New module `uncertis.numerics.nlp_solution_adapter` (experimental, exported
+New module `uncertis.numerics.implicit.nlp_adapter` (experimental, exported
 from `uncertis.numerics`).
 
 ### 1. The parameter (EQ-IMPL-NLP-001, derived here)
@@ -75,7 +75,7 @@ common list and a `reason_code`:
 5. `nonfinite_products` (`nonfinite`): a callback value is not finite or a
    callback raises `ValueError` or `ArithmeticError`.
 6. `kkt_residual` (`unsupported`): the scaled KKT residual recomputed from
-   fresh evaluations (the components of `optimization.nlp`, with the row
+   fresh evaluations (the components of `numerics.optimize.constrained.nlp`, with the row
    scales stored in the result) exceeds `kkt_threshold` (default `1e-6`). The
    solver's own record is reported next to it, not trusted.
 7. `weakly_active` (`nondifferentiable`): scaled primal margin `-g t` at most

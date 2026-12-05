@@ -89,16 +89,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import Normal
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.modeling import (
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    gauss_hermite,
-    standard_normal_cdf,
-)
-from uncertis.reliability import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.engineering.reliability import (
     ModelLimitState,
     ak_mcs,
     bivariate_normal_cdf,
@@ -110,7 +102,15 @@ from uncertis.reliability import (
     model_monte_carlo,
     multi_point_form,
 )
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    gauss_hermite,
+    standard_normal_cdf,
+)
 
 # Root seed of the AK-MCS runs and of the redrawn AK-MCS population.
 SEED = 1

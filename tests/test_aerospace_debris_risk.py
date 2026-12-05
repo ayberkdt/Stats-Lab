@@ -18,10 +18,14 @@ import os
 import pickle
 import unittest
 
-from uncertis.aerospace import debris_risk as dr
-from uncertis.distributions import Gamma, LogNormal, Normal
-from uncertis.reliability import ModelLimitState, form_hlrf, subset_simulation
-from uncertis.sensitivity import sobol_analysis
+from uncertis.engineering.aerospace import debris_risk as dr
+from uncertis.engineering.reliability import (
+    ModelLimitState,
+    form_hlrf,
+    subset_simulation,
+)
+from uncertis.stats.distributions import Gamma, LogNormal, Normal
+from uncertis.uq.sensitivity import sobol_analysis
 
 RHO_P = 2700.0
 RHO_T = 2800.0

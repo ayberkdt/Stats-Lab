@@ -25,7 +25,6 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from uncertis.linalg import inverse_spd
 from uncertis.measurement import (
     ThreeDofChain,
     TwoDofChain,
@@ -33,6 +32,7 @@ from uncertis.measurement import (
     rayleigh_coefficients,
     rayleigh_damping_ratios,
 )
+from uncertis.numerics.linalg import inverse_spd
 
 FIXTURES = (
     Path(__file__).resolve().parents[1]

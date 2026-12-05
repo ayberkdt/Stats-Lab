@@ -8,7 +8,19 @@ import unittest
 from collections.abc import Callable
 from typing import Any
 
-from uncertis.distributions import (
+from uncertis.core import (
+    ContinuousProbabilityLaw,
+    LogProbabilityDensity,
+    QuantileFunction,
+    SurvivalFunction,
+)
+from uncertis.numerics import (
+    composite_simpson,
+    digamma,
+    log_minus_digamma,
+    trigamma,
+)
+from uncertis.stats.distributions import (
     Beta,
     ChiSquare,
     Exponential,
@@ -24,24 +36,12 @@ from uncertis.distributions import (
     Uniform,
     Weibull,
 )
-from uncertis.distributions._continuous import (
+from uncertis.stats.distributions._continuous import (
     log_normal_interval_mass,
     log_standard_normal_sf,
 )
-from uncertis.foundations import (
-    ContinuousProbabilityLaw,
-    LogProbabilityDensity,
-    QuantileFunction,
-    SurvivalFunction,
-)
-from uncertis.inference import fit_gamma_mle, fit_weibull_mle, student_t_cdf
-from uncertis.modeling import JointInput, RandomInput
-from uncertis.numerics import (
-    composite_simpson,
-    digamma,
-    log_minus_digamma,
-    trigamma,
-)
+from uncertis.stats.inference import fit_gamma_mle, fit_weibull_mle, student_t_cdf
+from uncertis.uq.modeling import JointInput, RandomInput
 
 EULER_GAMMA = 0.5772156649015329
 

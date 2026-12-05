@@ -1,11 +1,11 @@
 # Stochastic Processes and Random Fields
 
-`uncertis.processes` covers random quantities that evolve in time or vary in
+`uncertis.stats.processes` covers random quantities that evolve in time or vary in
 space: finite Markov chains, Poisson and compound Poisson processes, Brownian
 diffusions with exact samplers, discretization schemes for scalar SDEs,
 Gaussian random fields represented by Karhunen-Loeve (KL) expansions,
 score-based diffusion samplers, and neural SDEs.
-`uncertis.modeling.RandomFieldInput` turns a truncated KL expansion into
+`uncertis.uq.modeling.RandomFieldInput` turns a truncated KL expansion into
 ordinary model inputs, so a forward model driven by a random field runs
 through propagation, reliability, and sensitivity like any other
 `ProbabilisticModel`. All numbers below were produced by the library with the
@@ -206,9 +206,9 @@ interpolation [EQ-PROC-KL-005], which reproduces the nodal values exactly.
 
 ```python
 import math
-from uncertis.modeling import ProbabilisticModel, RandomFieldInput
-from uncertis.processes import CovarianceKernel, karhunen_loeve_interval
-from uncertis.propagation import propagate
+from uncertis.uq.modeling import ProbabilisticModel, RandomFieldInput
+from uncertis.stats.processes import CovarianceKernel, karhunen_loeve_interval
+from uncertis.uq.propagation import propagate
 from uncertis.uq import QuantityOfInterest
 
 kl = karhunen_loeve_interval(CovarianceKernel("exponential", 0.3**2, 0.5),
@@ -302,7 +302,7 @@ minimizing `lambda(t) ||s_theta(x_t, t) + z / sqrt(v)||^2` over mini-batches
 [EQ-PROC-DIFF-004] [REF-VINCENT-2011]. The default `lambda(t) = v(t)` turns
 the objective into the noise-prediction loss of DDPM. Gradients come from
 `numerics.reverse_value_and_gradient`, updates from
-`optimization.adam_minimize`. On 300 draws of `N(1, 0.25)` (VP, width 16,
+`numerics.optimize.adam_minimize`. On 300 draws of `N(1, 0.25)` (VP, width 16,
 800 iterations, batch 32, seed 2; about 6 s) the relative grid error of the
 score (nine points within two marginal standard deviations) is:
 
@@ -375,7 +375,7 @@ The fitted drift stays within 0.056 of `-x` on the grid.
   `drift - volatility^2 / 2`.
 
 ```python
-from uncertis.processes import (
+from uncertis.stats.processes import (
     GeometricBrownianMotion, MarkovChain, OrnsteinUhlenbeck,
 )
 

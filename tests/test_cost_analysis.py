@@ -1,4 +1,4 @@
-"""Tests for uncertis.cost against closed forms and SciPy-derived oracles.
+"""Tests for uncertis.engineering.cost against closed forms and SciPy-derived oracles.
 
 Literal reference values marked "scipy" were computed once with SciPy 1.18 in
 a separate verification environment (scipy.integrate.quad,
@@ -12,7 +12,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.cost import (
+from uncertis.engineering.cost import (
     CostElement,
     DesignAlternative,
     FailureCostItem,
@@ -55,8 +55,8 @@ from uncertis.cost import (
     spare_demand_mean,
     spare_plan_cost,
 )
-from uncertis.distributions import Exponential, Gamma, LogNormal, Normal, Weibull
-from uncertis.modeling import RandomInput
+from uncertis.stats.distributions import Exponential, Gamma, LogNormal, Normal, Weibull
+from uncertis.uq.modeling import RandomInput
 
 
 class DiscountingTests(unittest.TestCase):

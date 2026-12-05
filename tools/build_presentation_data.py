@@ -246,7 +246,7 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
             root / "docs" / "architecture.md", "| Question | Call |"
         ),
         "statistics_questions": _question_rows(
-            root / "README.md", "| Question | Tools (`uncertis.inference`"
+            root / "README.md", "| Question | Tools (`uncertis.stats.inference`"
         ),
         "packages": packages,
         "runtime_dependencies": runtime,
@@ -296,11 +296,11 @@ def quick_start_study() -> tuple[dict[str, Any], dict[str, float]]:
         [REF-ROCKAFELLAR-URYASEV-2000].
 
     """
-    from uncertis.distributions import LogNormal, Normal
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.engineering.risk import custom_loss
     from uncertis.numerics import integrate
-    from uncertis.risk import custom_loss
+    from uncertis.stats.distributions import LogNormal, Normal
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
     from uncertis.workflow import UQStudy
 
     load, strength = LogNormal(0.9, 0.25), Normal(4.0, 0.4)
@@ -558,8 +558,8 @@ def input_law_fit() -> tuple[dict[str, Any], dict[str, float]]:
         [REF-DAVISON-HINKLEY-1997, Chapter 4], [REF-COLES-2001, Chapter 3].
 
     """
-    from uncertis.distributions import Weibull
-    from uncertis.inference import (
+    from uncertis.stats.distributions import Weibull
+    from uncertis.stats.inference import (
         GEV_FAMILY,
         NORMAL_FAMILY,
         anderson_darling_test,
@@ -681,8 +681,8 @@ def partial_pooling() -> dict[str, Any]:
         [REF-PATTERSON-THOMPSON-1971], [REF-BATES-ETAL-2015].
 
     """
-    from uncertis.foundations import resolve_stream
-    from uncertis.inference import fit_linear_mixed_model, random_effect
+    from uncertis.core import resolve_stream
+    from uncertis.stats.inference import fit_linear_mixed_model, random_effect
 
     generator = resolve_stream(SEED).child("pooling").generator()
     batch: list[int] = []
@@ -819,7 +819,8 @@ def benchmark_highlights(root: Path = ROOT) -> dict[str, Any]:
         if item["problem"] == "four-branch" and item.get("group") in (None, "Pf")
     }
     return {
-        "uncertis_version": meta["uncertis_version"],
+        # records written before the rename (ADR-0451) keep the old key
+        "uncertis_version": meta.get("uncertis_version", meta.get("probstat_version")),
         "generated": meta["generated_utc"][:10],
         "problems": len(record["problems"]),
         "rows": len(summary),

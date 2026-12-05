@@ -21,7 +21,7 @@ current numbers in an ``aria-live`` region, and use native, labelled
 controls (``input type="range"`` and buttons with ``aria-pressed``) with a
 visible focus ring. Colours are the chart palette tokens of ADR-0024 for the
 light and the dark colour scheme. All prose comes from the message
-catalogue (:mod:`uncertis.foundations.messages`), so ``locale="tr"`` writes
+catalogue (:mod:`uncertis.core.messages`), so ``locale="tr"`` writes
 the Turkish page with decimal commas.
 
 Three explainers are provided:
@@ -49,20 +49,19 @@ from pathlib import Path
 from typing import Any
 
 import uncertis
-from uncertis.distributions import Beta
-from uncertis.foundations.messages import check_locale, html_message, message
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.inference import wilson_score_interval
-from uncertis.monte_carlo import MonteCarloEstimate, convergence_trace
-from uncertis.probability import (
+from uncertis.core.messages import check_locale, html_message, message
+from uncertis.core.random_streams import RandomStream
+from uncertis.engineering.reliability import demand_failure_probability
+from uncertis.stats.distributions import Beta
+from uncertis.stats.inference import wilson_score_interval
+from uncertis.stats.probability import (
     clt_error_profile,
     exponential_summand,
     standardized_mean_cdf,
 )
-from uncertis.probability.limit_theorems import standard_normal_cdf
-from uncertis.reliability import demand_failure_probability
-
-from ._explainer_page import (
+from uncertis.stats.probability.limit_theorems import standard_normal_cdf
+from uncertis.uq.monte_carlo import MonteCarloEstimate, convergence_trace
+from uncertis.visualization._explainer_page import (
     Frame,
     Scale,
     States,
@@ -808,9 +807,9 @@ def bayesian_updating_explainer(
     ``Beta(a, b)`` prior one trial at a time. For each number of observed
     trials ``n`` the page draws the prior, the likelihood scaled to unit
     area, and the posterior ``Beta(a + x, b + n - x)``
-    (:func:`~uncertis.reliability.demand_failure_probability`), and shades
+    (:func:`~uncertis.engineering.reliability.demand_failure_probability`), and shades
     either the equal-tailed credible interval or the Wilson score interval
-    (:func:`~uncertis.inference.wilson_score_interval`), chosen by a button.
+    (:func:`~uncertis.stats.inference.wilson_score_interval`), chosen by a button.
 
     Args:
         probability: True success probability of the simulated trials.
@@ -1142,7 +1141,7 @@ def pi_estimate_traces(
     Run ``k`` (``k = 1, ..., seeds``) draws uniform points from the child
     stream ``("seed", k)`` of ``RandomStream(seed)``; its contributions are
     ``4 I(U1^2 + U2^2 <= 1)`` and its trace is
-    :func:`~uncertis.monte_carlo.convergence_trace` at ``checkpoints``.
+    :func:`~uncertis.uq.monte_carlo.convergence_trace` at ``checkpoints``.
 
     Args:
         seeds: Number of independent runs (1 to 5).

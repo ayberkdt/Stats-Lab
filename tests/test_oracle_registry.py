@@ -290,15 +290,15 @@ class DetectionTest(unittest.TestCase):
         self.assertEqual(self._producer_problems(clean, False), [])
         variants = {
             "plain": "import uncertis\n",
-            "submodule": "import uncertis.linalg as la\n",
-            "from": "from uncertis.linalg import cholesky\n",
+            "submodule": "import uncertis.numerics.linalg as la\n",
+            "from": "from uncertis.numerics.linalg import cholesky\n",
             "nested": "def f():\n    from uncertis import design\n    return design\n",
             "relative": "from . import sibling\n",
             "dynamic": "import importlib\nm = importlib.import_module(name)\n",
             "builtin": "m = __import__(name)\n",
-            "dynamic uncertis": "m = __import__('uncertis.linalg')\n",
+            "dynamic uncertis": "m = __import__('uncertis.numerics.linalg')\n",
             "relative name": "import importlib\nm = importlib.import_module('.x')\n",
-            "string": "NAME = 'uncertis.linalg'\n",
+            "string": "NAME = 'uncertis.numerics.linalg'\n",
         }
         for label, source in variants.items():
             with self.subTest(variant=label):
@@ -437,7 +437,7 @@ class MutationTest(unittest.TestCase):
 
     def test_the_mutation_leaves_no_trace(self) -> None:
         """After a mutation the library behaves as before."""
-        from uncertis import linalg
+        from uncertis.numerics import linalg
 
         before = linalg.log_det_spd(((4.0, 1.0), (1.0, 3.0)))
         with om.omit_log_determinant():
@@ -447,8 +447,8 @@ class MutationTest(unittest.TestCase):
 
     def test_the_measurement_mutations_leave_no_trace(self) -> None:
         """The three fixture mutations change the result inside and not after."""
-        from uncertis.measurement import reliability
-        from uncertis.uq import gum
+        from uncertis.measurement.comparison import reliability
+        from uncertis.uq.gum import propagation as gum
 
         table = [[40.0, 9.0, 1.0], [6.0, 30.0, 4.0], [2.0, 5.0, 23.0]]
 
@@ -474,8 +474,13 @@ class MutationTest(unittest.TestCase):
         sources = {
             path: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in (
-                ROOT / "src" / "uncertis" / "uq" / "gum.py",
-                ROOT / "src" / "uncertis" / "measurement" / "reliability.py",
+                ROOT / "src" / "uncertis" / "uq" / "gum" / "propagation.py",
+                ROOT
+                / "src"
+                / "uncertis"
+                / "measurement"
+                / "comparison"
+                / "reliability.py",
             )
         }
         changed = {
@@ -578,7 +583,9 @@ class FollowUpDetectionTest(unittest.TestCase):
         clean = "import math\n"
         self.assertEqual(self._helper_problems(clean, "import helper_x\n"), [])
         for producer in ("import helper_x\n", "from helper_x import thing\n"):
-            problems = self._helper_problems("import uncertis.linalg\n", producer)
+            problems = self._helper_problems(
+                "import uncertis.numerics.linalg\n", producer
+            )
             self.assertEqual(len(problems), 1, producer)
             self.assertIn("helper_x.py", problems[0])
         with tempfile.TemporaryDirectory() as folder:
@@ -601,7 +608,7 @@ class FollowUpDetectionTest(unittest.TestCase):
 
     def test_a_literal_dynamic_import_of_a_repository_module_is_followed(self) -> None:
         """``__import__("helper_x")`` reaches the module and what it imports."""
-        helper = "import uncertis.linalg\n"
+        helper = "import uncertis.numerics.linalg\n"
         for producer in (
             "m = __import__('helper_x')\n",
             "import importlib\nm = importlib.import_module('helper_x')\n",

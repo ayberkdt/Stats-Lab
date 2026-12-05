@@ -4,7 +4,7 @@ Experimental (added in 0.28).
 
 The oracle is the closed-form linear-Gaussian EIG
 ``1/2 log det(I + L' J' R^-1 J L)``, evaluated with the dense routines of
-``uncertis.linalg``. Estimator bias and spread are measured over replicate
+``uncertis.numerics.linalg``. Estimator bias and spread are measured over replicate
 runs with fixed seeds.
 
 References:
@@ -21,7 +21,7 @@ import os
 import statistics
 import unittest
 
-from uncertis.design.nonlinear_optimal import (
+from uncertis.measurement.design.bayesian.nonlinear import (
     NonlinearExperimentModel,
     contrastive_lower_bound_eig,
     estimate_eig,
@@ -32,7 +32,7 @@ from uncertis.design.nonlinear_optimal import (
     nested_monte_carlo_eig,
     source_location_model,
 )
-from uncertis.linalg import cholesky, log_det_spd
+from uncertis.numerics.linalg import cholesky, log_det_spd
 
 PRIOR = ((1.0, 0.3), (0.3, 0.5))
 SIGMA = 0.5

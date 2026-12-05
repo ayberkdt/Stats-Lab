@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import uncertis.measurement as measurement
-from uncertis.foundations.random_streams import derive_seed
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     ColumnSpec,
     CsvFormat,
@@ -91,7 +91,7 @@ class _Base(unittest.TestCase):
             "source": SourceInfo(),
             "license_note": "synthetic test data, no restriction",
             "files": (RawFile(name, len(data), hashlib.sha256(data).hexdigest()),),
-            "parser": "uncertis.measurement.dataset_csv",
+            "parser": "probstat.measurement.dataset_csv",
             "parser_version": "1",
             "data_schema_version": "1",
             "columns": COLUMNS,
@@ -1068,7 +1068,7 @@ class PublicSurfaceTests(unittest.TestCase):
             "fractions",
         }
         for name in ("dataset_manifest", "dataset_csv", "dataset_splits"):
-            path = Path(measurement.__file__).parent / f"{name}.py"
+            path = Path(measurement.__file__).parent / "data" / f"{name}.py"
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):

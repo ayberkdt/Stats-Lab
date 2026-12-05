@@ -8,8 +8,7 @@ import math
 import tempfile
 import unittest
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.foundations.random_streams import resolve_stream
+from uncertis.core.random_streams import resolve_stream
 from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
@@ -18,7 +17,7 @@ from uncertis.inverse import (
     KnownNoise,
     NoiseModel,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
 from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
@@ -26,7 +25,8 @@ from uncertis.uq import (
     UQWorkflowRecord,
     WorkflowStep,
 )
-from uncertis.validation import (
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.validation import (
     ValidationExperiment,
     assess_validation,
     ensemble_pit,

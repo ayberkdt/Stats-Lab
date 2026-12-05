@@ -5,11 +5,11 @@
 
 ## Context
 
-`measurement.monitor_ewma_baseline` gives the EWMA limit for a baseline whose
+`measurement.quality_control.monitor_ewma_baseline` gives the EWMA limit for a baseline whose
 mean and scale are estimated from `m` independent readings, and
-`measurement.monitor_baseline_ar1` estimates a stationary AR(1) baseline
+`measurement.quality_control.monitor_baseline_ar1` estimates a stationary AR(1) baseline
 jointly (mean, marginal variance, coefficient) and designs a CUSUM limit with
-a parametric-bootstrap multiplier. `measurement.monitor_steady_ar1`
+a parametric-bootstrap multiplier. `measurement.quality_control.monitor_steady_ar1`
 (`ewma_estimated_phi_study`, `ewma_limit_correction`, ADR-0247) already
 designs an EWMA width with an estimated coefficient alone: mean and scale are
 taken as known, the estimate follows the normal law of the lag-one sample
@@ -22,15 +22,15 @@ record, with a false-alarm probability within a horizon as the criterion.
 No source was read for this change. Every formula is derived here and checked
 by an independent route in the tests. The chart is that of Roberts (cited as
 `REF-ROBERTS-1959`, already in the references); the Brook-Evans chain, the
-Nystroem run length of `measurement.monitor_delay_ar1` and `EwmaMonitor` are
+Nystroem run length of `measurement.quality_control.monitor_delay_ar1` and `EwmaMonitor` are
 existing code used only as oracles.
 
 ## Decision
 
-1. **New module `measurement.monitor_ewma_baseline_ar1` (layer 5)**, standard
+1. **New module `measurement.quality_control.monitor_ewma_baseline_ar1` (layer 5)**, standard
    library only. It changes no existing module and reuses the fit, the
-   simulator and the tabulation helpers of `measurement.monitor_baseline_ar1`
-   and the chart `measurement.monitors.EwmaMonitor`:
+   simulator and the tabulation helpers of `measurement.quality_control.monitor_baseline_ar1`
+   and the chart `measurement.quality_control.monitors.EwmaMonitor`:
    - `ewma_ar1_variance`: the variance of the EWMA statistic of a
      unit-variance stationary AR(1) process at a finite number of readings
      (recursion) and its limit in closed form [EQ-MEAS-QC-090];
@@ -69,7 +69,7 @@ existing code used only as oracles.
   tested. With a well-resolved curve it leaves a remainder above `alpha`:
   about +0.006 at `m = 100` (range +0.003 to +0.011 over five runs) and
   +0.043 at `m = 30` (see below). It is not a guarantee for one record.
-- The relation to `measurement.monitor_steady_ar1`: that module corrects the
+- The relation to `measurement.quality_control.monitor_steady_ar1`: that module corrects the
   width for an estimated coefficient alone, by an additive constant under a
   mean run length criterion (negative in some settings), while this module
   inflates the known-parameter limit by a multiplier under a horizon
@@ -80,7 +80,7 @@ existing code used only as oracles.
 - A mean shift, a detection delay with the estimated baseline, an upper
   one-sided EWMA, a sequence of Phase I updates and higher-order AR models are
   not provided. The module imports private helpers of
-  `measurement.monitor_baseline_ar1`.
+  `measurement.quality_control.monitor_baseline_ar1`.
 
 ## Verification evidence
 

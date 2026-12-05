@@ -21,7 +21,7 @@ import unittest
 from dataclasses import replace
 from statistics import NormalDist
 
-from uncertis.distributions import StudentT
+from uncertis.stats.distributions import StudentT
 from uncertis.uq import (
     NormalInverseGamma,
     band_coverage,
@@ -42,7 +42,7 @@ from uncertis.uq import (
     simultaneous_band,
     summarize_draws,
 )
-from uncertis.uq.gum_monte_carlo import draw_multivariate_normal
+from uncertis.uq.gum.monte_carlo import draw_multivariate_normal
 
 READINGS = [10.03, 9.98, 10.05, 10.01, 9.96]  # FX-03-TYPEA-T
 

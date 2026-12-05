@@ -43,7 +43,7 @@ It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
 | `gamma(shape, rate = 1, scale = 1/rate)` | `Gamma(shape, rate)`, `Gamma.from_scale(shape, scale)` | R's third positional argument is `rate`; write `scale =` explicitly when porting |
 | `weibull(shape, scale = 1)` | `Weibull(shape, scale)` | same order and meaning |
 | `beta(shape1, shape2)` | `Beta(alpha, beta)` | no non-centrality |
-| `t(df)` | `StudentT(nu, mu=0, sigma=1)` | adds location and scale; R's `ncp` CDF is `inference.noncentral_t_cdf` |
+| `t(df)` | `StudentT(nu, mu=0, sigma=1)` | adds location and scale; R's `ncp` CDF is `stats.inference.noncentral_t_cdf` |
 | `chisq(df)` | `ChiSquare(nu)` | no non-centrality |
 | `f(df1, df2)` | `FisherF(nu1, nu2)` | no non-centrality |
 | `logis(location, scale)` | `Logistic(mu, s)` | |
@@ -54,7 +54,7 @@ It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
 
 ```python
 import math
-from uncertis.distributions import (
+from uncertis.stats.distributions import (
     Normal, StudentT, ChiSquare, FisherF, Gamma, Exponential, Weibull,
     LogNormal, Beta, Binomial, Poisson, Geometric, NegativeBinomial, Logistic,
 )
@@ -130,7 +130,7 @@ dnbinom(3, 2, 0.4)     0.13824
 
 ## 2. Descriptive statistics
 
-| R | `uncertis.statistics` | Notes |
+| R | `uncertis.stats.descriptive` | Notes |
 |---|---|---|
 | `mean(x)` | `mean(x)` | |
 | `var(x)`, `sd(x)` | `variance(x, ddof=1)`, `standard_deviation(x, ddof=1)` | **default `ddof=0` differs from R's `n - 1`** |
@@ -146,7 +146,7 @@ dnbinom(3, 2, 0.4)     0.13824
 | `ecdf(x)(t)` | `empirical_cdf(x, t)` | right-continuous step function |
 
 ```python
-from uncertis.statistics import (
+from uncertis.stats.descriptive import (
     variance, standard_deviation, quantiles, interquartile_range,
     median_absolute_deviation, empirical_cdf,
 )
@@ -175,7 +175,7 @@ differs from the value above by about `3e-6` because of the rounded constant.
 
 ## 3. Classical tests
 
-| R | `uncertis.inference` | Notes |
+| R | `uncertis.stats.inference` | Notes |
 |---|---|---|
 | `t.test(x, mu = m)` | `one_sample_t_test(x, null_mean=m)` | |
 | `t.test(x, y)` | `two_sample_t_test(x, y)` | Welch is the default in both (`var.equal = FALSE`, `equal_variances=False`) |
@@ -207,7 +207,7 @@ at one, in both (for the signed-rank statistic R picks the tail by comparing
 there are no zeros or ties).
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     one_sample_t_test, two_sample_t_test, chi_square_independence_test,
     fisher_exact_test, binomial_test, wilcoxon_signed_rank_test,
     mann_whitney_u_test, adjust_p_values,
@@ -296,18 +296,18 @@ by (0.057083, 0.114167, 0.114167, 0.057083, 0.456667)
 
 | R | `uncertis` | Notes |
 |---|---|---|
-| `optim(par, fn)` | `optimization.minimize_nelder_mead(fn, par)` | Nelder-Mead is R's default method |
-| `optim(par, fn, gr, method = "BFGS")` | `optimization.minimize_bfgs(fn, par, gradient=gr)` | central differences when no gradient is given, as in R |
+| `optim(par, fn)` | `numerics.optimize.minimize_nelder_mead(fn, par)` | Nelder-Mead is R's default method |
+| `optim(par, fn, gr, method = "BFGS")` | `numerics.optimize.minimize_bfgs(fn, par, gradient=gr)` | central differences when no gradient is given, as in R |
 | `$par`, `$value`, `$counts`, `$convergence == 0` | `.x`, `.value`, `.evaluations`, `.converged` | `uncertis` counts finite-difference calls in `evaluations` |
 | `control = list(fnscale = -1)` | minimize `lambda x: -fn(x)` | |
-| `uniroot(f, c(a, b))` | `optimization.brent_root(f, a, b)` | R's default `tol = .Machine$double.eps^0.25` (about `1.2e-4`); `uncertis` defaults to `1e-12`, so roots agree only to R's tolerance |
-| `nls(...)` | `optimization.least_squares(residual, x0)` | Levenberg-Marquardt (closer to `minpack.lm::nlsLM`); R's `nls` default is Gauss-Newton |
-| `vcov(nls_fit)` | `optimization.gauss_newton_covariance(fit)` | `s^2 (J'J)^-1` |
-| `lm(y ~ x)` | `inference.fit_simple_linear_regression(x, y)` | one predictor; `.intercept`, `.slope`, `.residuals`, `.r_squared`, `.residual_variance` (= `sigma(fit)^2`) |
+| `uniroot(f, c(a, b))` | `numerics.optimize.brent_root(f, a, b)` | R's default `tol = .Machine$double.eps^0.25` (about `1.2e-4`); `uncertis` defaults to `1e-12`, so roots agree only to R's tolerance |
+| `nls(...)` | `numerics.optimize.least_squares(residual, x0)` | Levenberg-Marquardt (closer to `minpack.lm::nlsLM`); R's `nls` default is Gauss-Newton |
+| `vcov(nls_fit)` | `numerics.optimize.gauss_newton_covariance(fit)` | `s^2 (J'J)^-1` |
+| `lm(y ~ x)` | `stats.inference.fit_simple_linear_regression(x, y)` | one predictor; `.intercept`, `.slope`, `.residuals`, `.r_squared`, `.residual_variance` (= `sigma(fit)^2`) |
 
 ```python
-from uncertis.optimization import brent_root, minimize_bfgs, minimize_nelder_mead
-from uncertis.inference import fit_simple_linear_regression
+from uncertis.numerics.optimize import brent_root, minimize_bfgs, minimize_nelder_mead
+from uncertis.stats.inference import fit_simple_linear_regression
 
 root = brent_root(lambda t: t ** 3 - t - 1.0, 1.0, 2.0)
 print(f"uniroot(function(x) x^3 - x - 1, c(1, 2))$root ~ {root.root:.12f}")
@@ -339,17 +339,17 @@ Reproducibility therefore holds within `uncertis`, not across languages; port
 simulation studies by comparing distributions or Monte Carlo summaries, never
 individual draws.
 
-`foundations.RandomStream` gives each component of a study its own
+`core.RandomStream` gives each component of a study its own
 reproducible, named substream (`root.child("inputs")`, `root.spawn(4)`). It
 serves the purpose that `RNGkind("L'Ecuyer-CMRG")` with
 `parallel::nextRNGStream()` serves in R: independent streams without manual
 seed bookkeeping. Distribution `sample` methods accept an integer seed or a
 stream (`stream.integer_seed()` gives the integer for interfaces that take
-only `seed: int`); higher-level functions such as `inference.bootstrap` and
-`sensitivity.sobol_analysis` accept a stream directly.
+only `seed: int`); higher-level functions such as `stats.inference.bootstrap` and
+`uq.sensitivity.sobol_analysis` accept a stream directly.
 
 ```python
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 
 root = RandomStream(42)
 first = Normal().sample(3, seed=root.child("inputs").integer_seed())
@@ -366,7 +366,7 @@ True False
 
 ## 6. Bootstrap: `boot::boot` and `boot::boot.ci`
 
-| R (`boot` package [REF-DAVISON-HINKLEY-1997]) | `uncertis.inference` |
+| R (`boot` package [REF-DAVISON-HINKLEY-1997]) | `uncertis.stats.inference` |
 |---|---|
 | `boot(data, function(d, i) mean(d[i]), R = 2000)` | `bootstrap(lambda sample: mean(sample), data, replicates=2000, seed=...)` |
 | `boot.ci(b, type = "perc" / "basic" / "norm" / "stud" / "bca")` | `bootstrap_confidence_interval(stat, data, method="percentile" / "basic" / "normal" / "studentized" / "bca")` |
@@ -377,8 +377,8 @@ Bootstrap results agree with `boot` only up to Monte Carlo error and each
 package's quantile-interpolation rules, because the random streams differ.
 
 ```python
-from uncertis.inference import bootstrap, bootstrap_confidence_interval
-from uncertis.statistics import mean
+from uncertis.stats.inference import bootstrap, bootstrap_confidence_interval
+from uncertis.stats.descriptive import mean
 
 data = (2.1, 3.4, 1.9, 5.6, 4.4, 3.3, 2.8, 6.1, 3.9, 4.0)
 result = bootstrap(mean, data, replicates=2000, seed=7)
@@ -397,20 +397,20 @@ plug-in se = 0.4102
 
 ## 7. Sobol indices: `sensitivity::sobol`, `soboljansen`
 
-| R (`sensitivity` package) | `uncertis.sensitivity` |
+| R (`uq.sensitivity` package) | `uncertis.uq.sensitivity` |
 |---|---|
 | `soboljansen(model, X1, X2)` with two base samples | `estimate_sobol_indices(model, sample_a, sample_b)` |
-| `sobolSalt`, `sobol2007`, ... on a model with declared input laws | `sobol_analysis(model, quantity, size, seed=...)` on a `modeling.ProbabilisticModel` |
+| `sobolSalt`, `sobol2007`, ... on a model with declared input laws | `sobol_analysis(model, quantity, size, seed=...)` on a `uq.modeling.ProbabilisticModel` |
 
 `estimate_sobol_indices` uses a Saltelli pick-freeze estimator for first-order
 indices and the Jansen estimator for total effects [EQ-SENS-FIRST-001,
-EQ-SENS-TOTAL-001]; R's `sensitivity` package offers several estimators under
+EQ-SENS-TOTAL-001]; R's `uq.sensitivity` package offers several estimators under
 different function names, so match the estimator, not only the function, when
 comparing. Indices are not clipped to `[0, 1]`.
 
 ```python
 import random
-from uncertis.sensitivity import estimate_sobol_indices
+from uncertis.uq.sensitivity import estimate_sobol_indices
 
 def ishigami(v):
     return math.sin(v[0]) + 7.0 * math.sin(v[1]) ** 2 + 0.1 * v[2] ** 4 * math.sin(v[0])
@@ -440,16 +440,16 @@ Monte Carlo error in the second decimal.
 
 | R (`mvtnorm` [REF-GENZ-BRETZ-2009]) | `uncertis` |
 |---|---|
-| `dmvnorm(x, mean, sigma)` | `multivariate.MultivariateNormal(mean, sigma).pdf(x)` (`log_pdf` for `log = TRUE`) |
+| `dmvnorm(x, mean, sigma)` | `stats.multivariate.MultivariateNormal(mean, sigma).pdf(x)` (`log_pdf` for `log = TRUE`) |
 | `rmvnorm(n, mean, sigma)` | `MultivariateNormal(mean, sigma).sample(n, seed=...)` |
-| `pmvnorm(upper = c(h, k), corr = R)` in two dimensions | `reliability.bivariate_normal_cdf(h, k, rho)` (standardized margins) |
+| `pmvnorm(upper = c(h, k), corr = R)` in two dimensions | `engineering.reliability.bivariate_normal_cdf(h, k, rho)` (standardized margins) |
 | `pmvnorm` in three or more dimensions | not available |
 | conditional laws (e.g. `condMVNorm::condMVN`) | `MultivariateNormal.conditional(indices, values)` |
 | marginal of a subset | `MultivariateNormal.marginal_subset(indices)` |
 
 ```python
-from uncertis.multivariate import MultivariateNormal
-from uncertis.reliability import bivariate_normal_cdf
+from uncertis.stats.multivariate import MultivariateNormal
+from uncertis.engineering.reliability import bivariate_normal_cdf
 
 law = MultivariateNormal((0.0, 0.0), ((1.0, 0.5), (0.5, 1.0)))
 print(f"dmvnorm(c(0.5, -0.2), sigma = S) = {law.pdf((0.5, -0.2)):.7f}")
@@ -496,8 +496,8 @@ Beyond the porting traps above:
   `permutations(n, r)` raise `ValueError` for `r > n` instead of returning 0.
 
 ```python
-from uncertis.probability import combinations
-from uncertis.statistics import quantile, trimmed_mean
+from uncertis.stats.probability import combinations
+from uncertis.stats.descriptive import quantile, trimmed_mean
 
 print(Normal().sample(3, seed=root.child("inputs")) == first)
 print(f"{trimmed_mean(data):.4f} {mean(data):.4f}")

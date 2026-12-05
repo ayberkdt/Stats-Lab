@@ -5,9 +5,9 @@
 
 ## Context
 
-`design.bayesian` and `design.nonlinear_optimal` hold nested Monte Carlo,
+`measurement.design.bayesian.expected_gain` and `measurement.design.bayesian.nonlinear` hold nested Monte Carlo,
 contrastive and Laplace estimators of the expected information gain, and
-`design.measurement_design` and `design.measurement_design_ext` hold the
+`measurement.design.metrology.gain` and `measurement.design.metrology.budgeted_sequential` hold the
 measurement-aware problem (candidates, a basis, a condition-dependent noise
 variance) with closed-form gains that include a shared offset. The two sets
 were not connected: no estimator scored a design of the measurement-aware
@@ -20,10 +20,10 @@ design.
 
 ## Decision
 
-1. **New module `design.measurement_design_eig` (layer 5), standard library
-   only.** It imports `design.classical`, `design.bayesian`,
-   `design.measurement_design`, `design.measurement_design_ext`,
-   `design.nonlinear_optimal`, `foundations` and `linalg`; no upward
+1. **New module `measurement.design.metrology.gain_estimators` (layer 5), standard library
+   only.** It imports `measurement.design.optimal.classical`, `measurement.design.bayesian.expected_gain`,
+   `measurement.design.metrology.gain`, `measurement.design.metrology.budgeted_sequential`,
+   `measurement.design.bayesian.nonlinear`, `core` and `numerics.linalg`; no upward
    dependency and no change to the existing modules.
 2. **Adapters to the existing estimators** [EQ-MEAS-DES-012]. A design is a
    list of runs (repeats allowed) with the problem's noise variance, a

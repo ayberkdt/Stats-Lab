@@ -22,10 +22,10 @@ import unittest
 import warnings
 from decimal import Decimal, getcontext
 
-from uncertis.linalg import inverse_spd, log_det_spd, matvec, symmetric_eigen
-from uncertis.surrogates.gaussian_process import GaussianProcessConditioningWarning
-from uncertis.validation import KOHResult, LogNormalPrior
-from uncertis.validation.functional_calibration import (
+from uncertis.numerics.linalg import inverse_spd, log_det_spd, matvec, symmetric_eigen
+from uncertis.uq.surrogates.gaussian_process import GaussianProcessConditioningWarning
+from uncertis.uq.validation import KOHResult, LogNormalPrior
+from uncertis.uq.validation.functional_calibration import (
     EmulatorValidation,
     FieldBasis,
     FieldEmulator,

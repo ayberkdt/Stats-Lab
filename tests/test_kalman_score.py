@@ -36,11 +36,14 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from uncertis.design import LinearStateSpaceModel, state_space_fisher_information
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     StateSpaceObservationModel,
     dual_matrix_derivatives,
     dual_vector_derivatives,
+)
+from uncertis.measurement.design import (
+    LinearStateSpaceModel,
+    state_space_fisher_information,
 )
 from uncertis.numerics import AutodiffUnsupportedError, Dual, admath
 

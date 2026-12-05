@@ -5,13 +5,13 @@
 
 ## Context
 
-`measurement.calibration_gain_eiv` fits the multichannel matrix-gain model
+`measurement.calibration.calibration_gain_eiv` fits the multichannel matrix-gain model
 when the reference vectors of the standards are measured, with one reference
 covariance for each standard and independent errors between standards. A
 reference material shared by several standards, or a common systematic error
 of the reference instrument, makes the errors of different standards
-correlated, and no module let the likelihood see that. `measurement.calibration_matrix_gain`
-and `measurement.calibration_nonlinear` fit a linear gain matrix or a scalar
+correlated, and no module let the likelihood see that. `measurement.calibration.calibration_matrix_gain`
+and `measurement.calibration.calibration_nonlinear` fit a linear gain matrix or a scalar
 response curve; a multichannel response with a quadratic term in each channel
 was not covered.
 
@@ -23,10 +23,10 @@ classical and were not read for this change.
 
 ## Decision
 
-1. **New module `measurement.calibration_gain_extended` (layer 5)**, standard
-   library only, using `measurement.calibration_gain_eiv` and
-   `measurement.calibration_matrix_gain` and the matrix helpers of
-   `uncertis.linalg`. It changes no existing module; the public names are
+1. **New module `measurement.calibration.calibration_gain_quadratic` (layer 5)**, standard
+   library only, using `measurement.calibration.calibration_gain_eiv` and
+   `measurement.calibration.calibration_matrix_gain` and the matrix helpers of
+   `uncertis.numerics.linalg`. It changes no existing module; the public names are
    exported from `uncertis.measurement`.
 2. **Reference errors with a joint covariance.**
    - `joint_reference_covariance` assembles the `n q` by `n q` covariance of

@@ -34,8 +34,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks import trace_logdet as bench  # noqa: E402
-from uncertis.foundations import RandomStream  # noqa: E402
-from uncertis.linalg import (  # noqa: E402
+from uncertis.core import RandomStream  # noqa: E402
+from uncertis.numerics.linalg import (  # noqa: E402
     CallbackOperator,
     LogDetEstimate,
     conjugate_gradient,
@@ -43,7 +43,7 @@ from uncertis.linalg import (  # noqa: E402
     stochastic_lanczos_logdet,
     symmetric_eigen,
 )
-from uncertis.linalg.stochastic_quadrature import _tridiagonal_quadrature  # noqa: E402
+from uncertis.numerics.linalg.stochastic_quadrature import _tridiagonal_quadrature  # noqa: E402
 
 RESULTS = ROOT / "benchmarks" / "results"
 
@@ -165,12 +165,12 @@ class StabilityLabelTests(unittest.TestCase):
 
     def test_labels(self) -> None:
         """Only the quadrature module is registered as experimental."""
-        from uncertis.foundations.stability import package_stability
+        from uncertis.core.stability import package_stability
 
         self.assertEqual(
-            package_stability("linalg.stochastic_quadrature"), "experimental"
+            package_stability("numerics.linalg.stochastic_quadrature"), "experimental"
         )
-        self.assertEqual(package_stability("linalg.krylov"), "stable")
+        self.assertEqual(package_stability("numerics.linalg.krylov"), "stable")
 
 
 class TridiagonalQuadratureTests(unittest.TestCase):

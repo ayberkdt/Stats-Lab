@@ -5,12 +5,12 @@
 
 ## Context
 
-`risk.conformity_regions` (ADR-0248) gives the probability that a bivariate
+`engineering.risk.regions.bivariate` (ADR-0248) gives the probability that a bivariate
 normal true value lies in an ellipse or a polygon, with the specific and
 global risks of such regions. A measurand in three or more components, for
 example a position, an orientation error or a vector of coefficients, has an
 ellipsoidal tolerance region as the natural generalisation, and the plane
-code does not extend to it. Separately, `risk.conformity_two_sided`
+code does not extend to it. Separately, `engineering.risk.conformity.two_sided`
 (ADR-0203) values a retest for a two-sided interval with a bivariate normal
 closed form; an interval open at one end, an informative prior with unequal
 noise levels and the region of first readings in terms of the reading were
@@ -18,8 +18,8 @@ not covered by one routine.
 
 ## Decision
 
-1. **New module `risk.conformity_ellipsoid` (layer 6)**, standard library
-   only, reusing `multivariate.gaussian_ball_probability` (the Ruben series
+1. **New module `engineering.risk.regions.ellipsoid` (layer 6)**, standard library
+   only, reusing `stats.multivariate.gaussian_ball_probability` (the Ruben series
    with a bounded truncation error, [EQ-MVN-BALL-001]):
    - `Ellipsoid` (centre, shape matrix, level; `ball` and `contains`) and
      `ellipsoid_probability`, the probability that `X ~ N(m, S)` in `R^k`
@@ -28,7 +28,7 @@ not covered by one routine.
    - `ellipsoid_specific_risk`, the posterior of the true value for a flat
      or normal prior and the specific consumer's and producer's risks of a
      reading [EQ-MEAS-CONF-061].
-2. **New module `risk.conformity_retest` (layer 6)**:
+2. **New module `engineering.risk.conformity.retest` (layer 6)**:
    - `RetestProblem` and `retest_costs`, the expected cost of deciding now
      against one more reading with the decision taken on the posterior after
      both (the mean of the two readings for a flat prior and equal noise),
@@ -52,8 +52,8 @@ not covered by one routine.
   series is the more general route but costs more terms than the one-
   dimensional integral for an elongated law, so the plane code stays the
   recommended one for two components.
-- `risk.conformity_retest` repeats for a two-sided interval what
-  `risk.conformity_two_sided.two_sided_retest_value` already computes in
+- `engineering.risk.conformity.retest` repeats for a two-sided interval what
+  `engineering.risk.conformity.two_sided.two_sided_retest_value` already computes in
   closed form; the closed form remains the faster and the exact reference,
   and the new routine is the one that also handles an open end.
 - Not started: global risks and a guard band for an ellipsoidal acceptance
@@ -73,7 +73,7 @@ not covered by one routine.
   against 0.98901 (half a unit 5e-6); the oil and zener examples give
   decision costs 1 - 0.66262979 and 1 - 0.91924334 against the printed 0.66263
   and 0.91924, both accepted.
-- Ellipsoid at `k = 2` against `risk.region_probability` for three tilted
+- Ellipsoid at `k = 2` against `engineering.risk.region_probability` for three tilted
   ellipses with correlated laws: largest difference 1.3e-13 (limit 1e-10).
 - A centred sphere with an isotropic law at `k = 3` to `6` against the
   chi-square closed forms: 8.3e-17, and against `ChiSquare`: 0.
@@ -92,7 +92,7 @@ not covered by one routine.
   priors); 100,000 seeded trials at 0.12, 0.31 and 0.53 of the four-standard-
   error limit.
 - Retest value for the two-sided problem against
-  `risk.two_sided_retest_value`: one reading 0.4730238379, optional 0.2854376599,
+  `engineering.risk.two_sided_retest_value`: one reading 0.4730238379, optional 0.2854376599,
   value of the option 0.1875861780, probability 0.92340, region (7.9288,
   11.8934), all within 1.3e-14; policy simulation of 80,000 trials within 0.02
   to 0.35 of four standard errors; for a lower limit the retest pays only for

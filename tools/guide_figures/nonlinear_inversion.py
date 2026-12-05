@@ -30,7 +30,7 @@ from uncertis.inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from uncertis.inverse.parameter_selection import logarithmic_grid
+from uncertis.inverse.linear.parameter_selection import logarithmic_grid
 from uncertis.visualization import theme
 
 from . import GuideFigure

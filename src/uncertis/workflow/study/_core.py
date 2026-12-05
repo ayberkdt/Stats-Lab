@@ -17,21 +17,20 @@ from concurrent.futures import Executor
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.modeling import JointInput, ProbabilisticModel
-from uncertis.modeling.fitting import JointInputFit, fit_joint_input
+from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.uq import EvaluationCache, ForwardModel, QuantityOfInterest
-
-from ..chaining import input_law_hash
-from ._calibration import _CalibrationStages
-from ._context import _setting_value
-from ._design import _DesignStages
-from ._propagation import _PropagationStages
-from ._records import StageRecord
-from ._reliability import _ReliabilityStages
-from ._reporting import _ReportingStages
-from ._sensitivity import _SensitivityStages
-from ._validation import _ValidationStages
+from uncertis.uq.modeling import JointInput, ProbabilisticModel
+from uncertis.uq.modeling.fitting import JointInputFit, fit_joint_input
+from uncertis.workflow.chaining import input_law_hash
+from uncertis.workflow.study._calibration import _CalibrationStages
+from uncertis.workflow.study._context import _setting_value
+from uncertis.workflow.study._design import _DesignStages
+from uncertis.workflow.study._propagation import _PropagationStages
+from uncertis.workflow.study._records import StageRecord
+from uncertis.workflow.study._reliability import _ReliabilityStages
+from uncertis.workflow.study._reporting import _ReportingStages
+from uncertis.workflow.study._sensitivity import _SensitivityStages
+from uncertis.workflow.study._validation import _ValidationStages
 
 
 class UQStudy(

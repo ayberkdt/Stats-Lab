@@ -11,18 +11,18 @@ no runtime dependencies. Seeds go through `RandomStream`, and the layer map
 is enforced by `tests/test_architecture.py`.
 
 - Survival estimators need only the risk-set counts, the chi-square and
-  normal tails in `inference.sampling_distributions`, and the BFGS solver in
-  `optimization`.
+  normal tails in `stats.inference.testing.sampling_distributions`, and the BFGS solver in
+  `numerics.optimize`.
 - Conformal prediction wraps *any* predictor. That includes the layer-5
   surrogates and the layer-3 `ProbabilisticModel` used for calibration runs.
 
 ## Decision
 
-1. **Survival is a subpackage `inference.survival` (layer 2).** It has four
+1. **Survival is a subpackage `stats.inference.survival` (layer 2).** It has four
    modules: `data`, `nonparametric`, `parametric`, and `cox`. It imports only
-   layers 0-1 plus sibling modules in `inference`, through relative imports.
-   It is *not* re-exported from `uncertis.inference` to keep that namespace
-   from growing by 17 names; users import `uncertis.inference.survival`.
+   layers 0-1 plus sibling modules in `stats.inference`, through relative imports.
+   It is *not* re-exported from `uncertis.stats.inference` to keep that namespace
+   from growing by 17 names; users import `uncertis.stats.inference.survival`.
 2. **One censored-data record.** `SurvivalData(times, events)` accepts
    booleans or 0/1 indicators. `risk_table()` applies the standard tie
    convention: a subject censored at `t` is at risk for events at `t`. Every
@@ -51,9 +51,9 @@ is enforced by `tests/test_architecture.py`.
    - A monotone likelihood is reported as `converged=False`, not as an
      exception.
    - The Breslow baseline hazard is included so that `survival(t, x)` works.
-6. **Conformal prediction is a new package `uncertis.conformal` at layer 6.**
-   It imports `surrogates` (5), `modeling` (3), `inference` (2),
-   `foundations`, and `linalg`. Nothing imports it.
+6. **Conformal prediction is a new package `uncertis.stats.conformal` at layer 6.**
+   It imports `uq.surrogates` (5), `uq.modeling` (3), `stats.inference` (2),
+   `core`, and `numerics.linalg`. Nothing imports it.
 7. **Exact conformal index.** `k = ceil((1 - alpha)(n + 1))` is computed from
    `Fraction(str(alpha))`, so decimal levels such as `0.3` cannot be pushed
    across an integer by binary rounding. `k = n + 1` gives `+inf`, not an
@@ -95,11 +95,11 @@ is enforced by `tests/test_architecture.py`.
 
 - Putting survival in a new top-level package: it is inference (estimation
   and testing) and needs nothing above layer 1.
-- Putting conformal prediction in `inference`: the surrogate and
+- Putting conformal prediction in `stats.inference`: the surrogate and
   probabilistic-model wrappers would be upward imports.
 - A full-conformal (refit for every candidate `y`) implementation: it is
   exact but costs one refit per grid value. Jackknife+ covers the no-holdout
   use case.
-- Reusing `inference.fit_distribution` for censored fits: its likelihood has
+- Reusing `stats.inference.fit_distribution` for censored fits: its likelihood has
   no survival-function term, and adding one would complicate the generic
   family contract.

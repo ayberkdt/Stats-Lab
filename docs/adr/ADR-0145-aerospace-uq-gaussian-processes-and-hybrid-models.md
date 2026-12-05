@@ -25,7 +25,7 @@ experimental.
 
 ## Decision
 
-1. **New package `uncertis.aerospace` (layer 7, experimental).** Six modules
+1. **New package `uncertis.engineering.aerospace` (layer 7, experimental).** Six modules
    build `ProbabilisticModel`s or deterministic solvers with explicit units
    and validity ranges: `liquid_engine` (ideal-rocket `c*`, `CF`, `Isp`,
    area-Mach inversion, divergence, the Summerfield separation flag,
@@ -72,57 +72,57 @@ experimental.
    example vehicles
    are synthetic.
 2. **Reliability and inference methods beside the existing ones.**
-   `inference.transitional_mcmc` (TMCMC with the log evidence, model-class
+   `stats.inference.transitional_mcmc` (TMCMC with the log evidence, model-class
    selection, model averaging, hierarchical calibration);
-   `reliability.time_variant` (Rice and PHI2 outcrossing, first passage by
-   Monte Carlo and subset simulation); `reliability.reliability_sensitivity`
+   `engineering.reliability.time_variant` (Rice and PHI2 outcrossing, first passage by
+   Monte Carlo and subset simulation); `engineering.reliability.reliability_sensitivity`
    (FORM and score-function sensitivities, failure-indicator Sobol indices).
-3. **Gaussian processes.** `surrogates.gp_advanced` (kernel algebra,
+3. **Gaussian processes.** `uq.surrogates.gp_advanced` (kernel algebra,
    derivative observations, sparse DTC/FITC/VFE, heteroscedastic,
-   multi-output LMC and operator-constrained GPs) and `surrogates.gp_bayes`
+   multi-output LMC and operator-constrained GPs) and `uq.surrogates.gp_bayes`
    (fully Bayesian hyperparameters, Bastos-O'Hagan diagnostics, GP Sobol
    indices with posterior uncertainty, Laplace classification, Student-t and
-   warped processes), and `surrogates.nonlinear_multifidelity` (NARGP)
-   [EQ-SUR-NARGP-001]-[EQ-SUR-NARGP-007], and `surrogates.gp_anomaly` (GP
+   warped processes), and `uq.surrogates.nonlinear_multifidelity` (NARGP)
+   [EQ-SUR-NARGP-001]-[EQ-SUR-NARGP-007], and `uq.surrogates.gp_anomaly` (GP
    telemetry anomaly detection) [EQ-SUR-GPANOM-001]-[EQ-SUR-GPANOM-008].
-   `validation.koh_emulator` adds Kennedy-O'Hagan
+   `uq.validation.koh_emulator` adds Kennedy-O'Hagan
    calibration of an expensive simulator through a GP emulator in the
    modular form, with the exact block covariance and the predictive
    variance split into emulator, discrepancy, cross, parameter and noise
-   parts [EQ-VAL-KOHEM-001]-[EQ-VAL-KOHEM-007]. `validation.functional_calibration`
+   parts [EQ-VAL-KOHEM-001]-[EQ-VAL-KOHEM-007]. `uq.validation.functional_calibration`
    calibrates a field-valued simulator through a principal-component basis
    with GP emulators of its weights and a basis discrepancy, on the projected
    data [EQ-VAL-FUNCEM-001]-[EQ-VAL-FUNCEM-008].
-4. **Hybrid physics-ML.** `surrogates.reduced_order` (POD, operator
+4. **Hybrid physics-ML.** `uq.surrogates.reduced_order` (POD, operator
    inference, DMD, EDMD, SINDy and ensemble SINDy) and
-   `surrogates.physics_informed` (PINNs with exact jet derivatives, hybrid
+   `uq.surrogates.physics_informed` (PINNs with exact jet derivatives, hybrid
    ODEs, residual hybrids with split-conformal intervals, DeepONet), and
-   `surrogates.latent_force` (a linear ODE driven by a GP force; closed-form
+   `uq.surrogates.latent_force` (a linear ODE driven by a GP force; closed-form
    first-order covariances and an exact Kalman form for second-order
    channels) [EQ-SUR-LFM-001]-[EQ-SUR-LFM-008].
-5. **Research inverse layer.** `inverse.laplace_nonlinear` (Gauss-Newton
+5. **Research inverse layer.** `inverse.sampling.laplace` (Gauss-Newton
    Laplace with a low-rank Hessian, RTO, RML, pCN, gpCN, DILI);
-   `inverse.heat_conduction_inverse` (the inverse heat conduction problem
+   `inverse.identification.heat_flux` (the inverse heat conduction problem
    of a slab with embedded thermocouples, exact discrete adjoint, Beck's
    sequential function specification, Tikhonov, CGLS and a Gaussian-process
    posterior) [EQ-INV-IHCP-001]-[EQ-INV-IHCP-012];
-   `inverse.inertia_identification` (inertia tensor from gyro data)
+   `inverse.identification.inertia` (inertia tensor from gyro data)
    [EQ-INV-INERTIA-001]-[EQ-INV-INERTIA-009];
-   `inverse.thermal_correlation` (thermal model correlation)
+   `inverse.identification.thermal_network` (thermal model correlation)
    [EQ-INV-THERM-001]-[EQ-INV-THERM-008];
-   `inverse.modal_updating` (structural model updating from modal data)
+   `inverse.identification.modal` (structural model updating from modal data)
    [EQ-INV-MODAL-001]-[EQ-INV-MODAL-009];
-   `inverse.local_approximation_mcmc` (Metropolis-Hastings with a local
+   `inverse.sampling.local_approximation` (Metropolis-Hastings with a local
    regression surrogate refined by true runs, asymptotically exact when the
    refinement never stops, and delayed acceptance with it)
    [EQ-INV-LOCAL-001]-[EQ-INV-LOCAL-006];
-   `inverse.transport_maps` (triangular maps from samples or a density,
-   SVGD, comparison with a reference); `inverse.benchmark_aristoff_bangerth`
+   `inverse.sampling.transport_maps` (triangular maps from samples or a density,
+   SVGD, comparison with a reference); `inverse.benchmarks.aristoff_bangerth`
    (the published 64-parameter elliptic benchmark with an exact discrete
    adjoint) [EQ-INV-ABBENCH-001]-[EQ-INV-ABBENCH-005];
-   `design.ihcp_sensor_design` (thermocouple depths for heat-flux
+   `measurement.design.optimal.heat_flux_sensors` (thermocouple depths for heat-flux
    reconstruction) [EQ-DES-IHCPD-001]-[EQ-DES-IHCPD-007];
-   `design.nonlinear_optimal` (nested Monte Carlo, contrastive and Laplace
+   `measurement.design.bayesian.nonlinear` (nested Monte Carlo, contrastive and Laplace
    EIG); `workflow.inverse_study` (`InverseStudy`, one seeded, counted
    report from spectrum to comparison) [EQ-WF-INVSTUDY-001]-[EQ-WF-INVSTUDY-005].
 6. **Hot paths, bit-identical.** Inner loops of dense linear algebra, the GP

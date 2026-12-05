@@ -1,8 +1,8 @@
-"""Tests for latent force models (``uncertis.surrogates.latent_force``).
+"""Tests for latent force models (``uncertis.uq.surrogates.latent_force``).
 
 Oracles: Gauss-Legendre double integration of the Green's function convolution
 (independent of the closed form), Monte Carlo of the ODE driven by sampled
-forces, a dense GP evidence/posterior from ``uncertis.linalg``, and a plain
+forces, a dense GP evidence/posterior from ``uncertis.numerics.linalg``, and a plain
 multi-output GP baseline. No NumPy is used.
 """
 
@@ -12,10 +12,10 @@ import math
 import os
 import unittest
 
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.linalg import cholesky, log_det_spd, solve_spd
-from uncertis.surrogates import StationaryKernel, fit_multi_output_gp
-from uncertis.surrogates.latent_force import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.numerics.linalg import cholesky, log_det_spd, solve_spd
+from uncertis.uq.surrogates import StationaryKernel, fit_multi_output_gp
+from uncertis.uq.surrogates.latent_force import (
     LatentForceChannel,
     _expm,
     _mm,

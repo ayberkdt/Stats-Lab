@@ -1,7 +1,7 @@
 """Tests for Laplace, RTO, RML and Laplace-preconditioned MCMC.
 
 Oracles, in the order used: closed-form dense linear-Gaussian posterior and
-evidence (``uncertis.linalg`` Cholesky/inverse), a two-dimensional quadrature
+evidence (``uncertis.numerics.linalg`` Cholesky/inverse), a two-dimensional quadrature
 grid for a mildly nonlinear two-parameter posterior (moments and evidence), and
 long reference chains (plain pCN) for the 1D finite-volume elliptic problem. The
 slow tier (``UNCERTIS_SLOW=1``) runs the long chains and the dimension sweep.
@@ -15,7 +15,8 @@ import random
 import time
 import unittest
 
-from uncertis.inverse.laplace_nonlinear import (
+from uncertis.inverse.forward.elliptic import EllipticDiffusion1D
+from uncertis.inverse.sampling.laplace import (
     EvaluationCounts,
     NonlinearBayesProblem,
     compute_map,
@@ -27,8 +28,7 @@ from uncertis.inverse.laplace_nonlinear import (
     randomized_maximum_likelihood,
     sample_moments,
 )
-from uncertis.inverse.pde_models import EllipticDiffusion1D
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseOperator,
     DiagonalCovariance,
     inverse_spd,

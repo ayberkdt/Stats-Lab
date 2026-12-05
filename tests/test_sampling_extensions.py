@@ -15,7 +15,7 @@ import statistics
 import unittest
 import warnings
 
-from uncertis.sampling import (
+from uncertis.uq.sampling import (
     SOBOL_MAX_DIMENSION,
     SobolBalanceWarning,
     halton,

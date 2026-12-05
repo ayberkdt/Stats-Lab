@@ -18,13 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from benchmarks import references as ref
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.filtering import (
-    LinearGaussianStateSpace,
-    lorenz96,
-    lorenz96_rhs,
-    simulate,
-)
+from uncertis.engineering.reliability import ModelLimitState
 from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
@@ -39,15 +33,21 @@ from uncertis.inverse import (
     second_derivative_problem,
     squared_map_benchmark,
 )
-from uncertis.modeling import (
+from uncertis.inverse.filtering import (
+    LinearGaussianStateSpace,
+    lorenz96,
+    lorenz96_rhs,
+    simulate,
+)
+from uncertis.numerics import integrate_fixed_step
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     oscillator_model,
 )
-from uncertis.numerics import integrate_fixed_step
-from uncertis.reliability import ModelLimitState
-from uncertis.uq import QuantityOfInterest
 
 CATEGORIES = (
     "reliability",
@@ -71,7 +71,7 @@ FOUR_BRANCH_MC = {
 #: Load of the rare oscillator variant, ``F1 ~ N(0.6, 0.2)``.
 OSCILLATOR_RARE_LOAD = (0.6, 0.2)
 #: FORM design point of that variant in standard-normal space (order m, c1,
-#: c2, r, F1, t1; ``beta = 3.234``, 182 calls of ``uncertis.reliability.
+#: c2, r, F1, t1; ``beta = 3.234``, 182 calls of ``uncertis.engineering.reliability.
 #: form_hlrf``), used only as the centre of the reference importance density.
 OSCILLATOR_RARE_CENTER = (-0.2631, -0.6894, -0.0689, -1.4358, 2.3139, 1.5787)
 #: Importance-sampling reference of the rare oscillator, executed once with
@@ -886,7 +886,7 @@ def registry() -> tuple[Problem, ...]:
             "design points at distance 3 (two) and 3.5 (two).",
             "1-D quadrature in rotated coordinates (Simpson, 4000 panels); "
             "crude Monte Carlo with 2 x 10^8 draws gives 2.2245e-3 +/- 3.3e-6 "
-            "(uncertis.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).",
+            "(uncertis.uq.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).",
             _four_branch(7.0),
             _constant({"Pf": ref.four_branch_failure_probability(7.0)}),
             pf,

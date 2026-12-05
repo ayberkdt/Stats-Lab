@@ -1,14 +1,14 @@
 """Tests for operators crossed with batches in a destructive gauge layout.
 
-No roadmap fixture applies: every expected number is recomputed here by a
-different route. The sums of squares are quadratic forms ``y' M y`` of dense
-projection matrices, the expected mean squares are the exact expectations
-``tr(M Sigma) / df`` of those forms for the dense covariance of the readings
-(trace identities), the moment estimators are checked to be exactly unbiased
-by inserting the expected mean squares, the ANOVA is compared with the
-existing crossed study of :mod:`uncertis.measurement.msa` (batches playing
-the role of parts), and a seeded simulation checks unbiasedness within a few
-Monte Carlo standard errors. Simulation is never an expected value.
+No roadmap fixture applies: every expected number is recomputed here by a different
+route. The sums of squares are quadratic forms ``y' M y`` of dense projection matrices,
+the expected mean squares are the exact expectations ``tr(M Sigma) / df`` of those forms
+for the dense covariance of the readings (trace identities), the moment estimators are
+checked to be exactly unbiased by inserting the expected mean squares, the ANOVA is
+compared with the existing crossed study of
+:mod:`uncertis.measurement.quality_control.msa` (batches playing the role of parts), and
+a seeded simulation checks unbiasedness within a few Monte Carlo standard errors.
+Simulation is never an expected value.
 
 References:
     [EQ-MEAS-MSA-043], [EQ-MEAS-MSA-044].

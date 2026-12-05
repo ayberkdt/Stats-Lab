@@ -24,8 +24,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks import problems, report  # noqa: E402
-from uncertis.distributions import Normal  # noqa: E402
-from uncertis.distributions import _special as special  # noqa: E402
 from uncertis.numerics import (  # noqa: E402
     compare_to_reference,
     data_profile,
@@ -46,7 +44,9 @@ from uncertis.numerics import (  # noqa: E402
     reference_regularized_gamma_q,
     ulp_error,
 )
-from uncertis.numerics import reference as backend  # noqa: E402
+from uncertis.numerics.benchmark import reference as backend  # noqa: E402
+from uncertis.stats.distributions import Normal  # noqa: E402
+from uncertis.stats.distributions import _special as special  # noqa: E402
 
 PI = Decimal(
     "3.14159265358979323846264338327950288419716939937510"

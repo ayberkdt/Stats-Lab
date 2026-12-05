@@ -22,7 +22,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fisher_exact_rxc_test,
     fisher_exact_test,
     fligner_killeen_test,

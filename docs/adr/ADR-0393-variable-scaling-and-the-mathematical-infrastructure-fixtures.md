@@ -14,14 +14,14 @@ measurement benchmark rows.
 
 A search of `src/uncertis/{linalg,numerics,optimization,inverse}` for
 `def .*scal` found no variable-scaling helper. The existing building blocks
-that were reused are `linalg.adjoint_test`, `linalg.materialize`,
-`linalg.CountingOperator`, `numerics.value_and_hvp`, `value_and_vjp`,
+that were reused are `numerics.linalg.adjoint_test`, `numerics.linalg.materialize`,
+`numerics.linalg.CountingOperator`, `numerics.value_and_hvp`, `value_and_vjp`,
 `jacobian_vector_product` and `gradient`. The existing library results that
 the oracles are compared with are listed in the ledger.
 
 ## Decision
 
-1. **Module.** `uncertis.numerics.variable_scaling` (registered experimental in
+1. **Module.** `uncertis.numerics.implicit.scaling` (registered experimental in
    `MODULE_STABILITY`, exported from `uncertis.numerics`):
    `VariableScaling(scales)` and `ConstraintScaling(row_scales,
    objective_scale=1.0)`, both frozen. Scales must be positive and finite; a
@@ -54,7 +54,7 @@ the oracles are compared with are listed in the ledger.
    modules first imported inside the block (they are restored on exit). It
    sees calls of `materialize` only: a dense matrix built through `matvec` or
    `to_dense`, and an aliased import, are not seen; the tests call
-   `uncertis.linalg.materialize` through the package.
+   `uncertis.numerics.linalg.materialize` through the package.
 5. **Oracles** (`tests/math_infra_oracles.py`): one function per fixture,
    standard library only (checked by a syntax-tree test and a clean
    interpreter), with exact `Fraction` values or 60-digit `Decimal`
@@ -79,7 +79,7 @@ the oracles are compared with are listed in the ledger.
    fixture table to real tests and refuses a `pass` whose tests are skipped or
    expected failures.
 7. **Defect found and fixed: stale linearization cache** in
-   `inverse.benchmark_orbit.TwoBodyRangeModel`. `_linearization` returned the
+   `inverse.benchmarks.orbit.TwoBodyRangeModel`. `_linearization` returned the
    cached sensitivities whenever the point was equal, so after
    `model.jvp(x, v)` an assignment of the public attribute `mu`, `stations`,
    `times` or `steps_per_interval` followed by `model.jvp(x, v)` (or `vjp`)

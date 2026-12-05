@@ -4,15 +4,16 @@ The stored values come from the fixture ``FX-14-GLOBAL-RISK`` of the
 measurement roadmap (``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``:
 process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
 acceptance [8.5, 11.5]) and are compared within half a unit of the last stored
-digit: a single item whose reading error is the sum of a common normal error
-and an item normal error with the stored total variance. The lot risks with a
-common error of another law have no stored value; each is checked against a
-formula or an assembly recomputed here by another route (the existing lot of
-``uncertis.risk.lot_risks_nonnormal`` and the normal lots and pairs of
-``uncertis.risk.lot_global_risks`` and ``uncertis.risk.pair_global_risks``, an
-assembly that conditions on the common error and integrates the existing lot
-over it, a closed form for a rectangular item error and a seeded simulation of
-whole lots within four standard errors), never used as an expected value.
+digit: a single item whose reading error is the sum of a common normal error and an item
+normal error with the stored total variance. The lot risks with a common error of
+another law have no stored value; each is checked against a formula or an assembly
+recomputed here by another route (the existing lot of
+``uncertis.engineering.risk.lot_risks_nonnormal`` and the normal lots and pairs of
+``uncertis.engineering.risk.lot_global_risks`` and
+``uncertis.engineering.risk.pair_global_risks``, an assembly that conditions on the
+common error and integrates the existing lot over it, a closed form for a rectangular
+item error and a seeded simulation of whole lots within four standard errors), never
+used as an expected value.
 
 References:
     [EQ-MEAS-CONF-120], [EQ-MEAS-CONF-121], [EQ-MEAS-CONF-122],
@@ -27,8 +28,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.numerics import integrate
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     CommonErrorLotRisks,
     MeasurementErrorLaw,
     PairModel,
@@ -40,7 +40,8 @@ from uncertis.risk import (
     student_t_error,
     uniform_error,
 )
-from uncertis.risk.conformity import _legendre_rule
+from uncertis.engineering.risk.conformity.scalar import _legendre_rule
+from uncertis.numerics import integrate
 
 _STANDARD = NormalDist()
 LIMITS = {"lower": 8.0, "upper": 12.0, "accept_lower": 8.5, "accept_upper": 11.5}

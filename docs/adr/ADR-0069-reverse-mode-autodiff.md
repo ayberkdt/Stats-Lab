@@ -21,7 +21,7 @@ Chapter 5; Pearlmutter 1994).
 
 ## Decision
 
-1. **`uncertis.numerics.reverse_autodiff`** (exported from
+1. **`uncertis.numerics.autodiff.reverse`** (exported from
    `uncertis.numerics`): `ReverseVariable` records each operation on an
    append-only tape as (parent indices, local partials) and supports the
    same programs as forward mode: `+ - * / **`, comparisons, `bool`,
@@ -58,14 +58,14 @@ Chapter 5; Pearlmutter 1994).
    subdifferential, Griewank and Walther 2008, Chapter 14), so forward and
    reverse mode agree everywhere both are defined. `trigamma` of a
    variable and the Hessian of `digamma` raise `AutodiffUnsupportedError`.
-4. **`admath` dispatch without an import cycle.** `numerics.autodiff`
+4. **`admath` dispatch without an import cycle.** `numerics.autodiff.forward`
    defines a private base class `_TapeOperand`; every `admath` function
    hands such an operand to its `_admath` method before falling back to
    `math`, and the `is*` predicates and comparisons unwrap it.
    `ReverseVariable` subclasses it, so `autodiff` never imports the
    reverse-mode module.
-5. **`GradientEvaluator` moved** from `numerics.autodiff` to the new
-   `numerics.gradient_oracle` (it needs both modes; the public name
+5. **`GradientEvaluator` moved** from `numerics.autodiff.forward` to the new
+   `numerics.autodiff.oracle` (it needs both modes; the public name
    `uncertis.numerics.GradientEvaluator` is unchanged). Options
    (`numerics.GRADIENT_OPTIONS`): `"auto"` (forward mode with
    finite-difference fallback, unchanged), `"auto-reverse"` (reverse mode
@@ -89,7 +89,7 @@ Chapter 5; Pearlmutter 1994).
    would change the recorded `gradient_method` and, at rounding level, the
    draws of every seeded run. It is therefore opt-in for direct sampler
    calls.
-8. **PPL.** In `uncertis.inference.ppl` the option `"auto"` (and `None`)
+8. **PPL.** In `uncertis.stats.inference.ppl` the option `"auto"` (and `None`)
    now means `"auto-reverse"` (`ppl_gradient_option`) for `sample`,
    `fit_advi`, `laplace`, `ModelIR.gradient` and
    `ModelIR.gradient_evaluator`: a traceable program (model code and
@@ -99,7 +99,7 @@ Chapter 5; Pearlmutter 1994).
    and `gradient_fallback_reason`. Density mode passes `ReverseVariable`
    values through `log_pdf` results and deterministic sites like duals.
    `"autodiff"`/`"forward"` still select forward mode. The distribution
-   classes of `uncertis.distributions` still validate parameters as reals,
+   classes of `uncertis.stats.distributions` still validate parameters as reals,
    so a latent parameter of a library distribution remains non-traceable
    (ADR-0065, item 5).
 
@@ -111,7 +111,7 @@ Chapter 5; Pearlmutter 1994).
   `gradient_method` reads `"reverse"` instead of `"autodiff"`. One existing
   assertion (`tests/test_mcmc_diagnostics_autodiff.py`, dual-capable PPL
   model) was updated accordingly. Programs that fall back are unaffected.
-- `uncertis.numerics.autodiff.GradientEvaluator` and its private type
+- `uncertis.numerics.autodiff.forward.GradientEvaluator` and its private type
   aliases no longer exist at that module path; the package-level name is
   unchanged.
 - The forward-mode `admath` functions take one extra `isinstance` check for
@@ -160,7 +160,7 @@ best of five timings, two repeated runs; the ranges are the two runs). For each 
 function calls per gradient, and the wall time of one gradient divided by
 the wall time of one float evaluation. "Gaussian" is
 `-sum (x_i / s_i)^2 / 2`; "logistic" is the logit log-likelihood with
-`n = 100` rows. Central differences are `optimization.central_gradient`.
+`n = 100` rows. Central differences are `numerics.optimize.central_gradient`.
 
 - Gaussian, `d = 10`: finite differences 20 calls, ratio 50-55; forward
   1 call, 80-87; reverse 1 call, 56-57.

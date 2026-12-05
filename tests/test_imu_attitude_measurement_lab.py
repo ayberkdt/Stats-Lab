@@ -23,7 +23,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.measurement import (
     WhiteNoise,
     allan_deviation_interval,

@@ -19,9 +19,9 @@ the appendix proofs were not.
 
 ## Decision
 
-1. **A new module `measurement.posterior_mean_lowrank` (layer 5)**, standard
-   library only, that imports `linalg` and `foundations` and leaves
-   `measurement.likelihood_subspace` and `inverse.linear_gaussian` unchanged:
+1. **A new module `measurement.inference.posterior_mean_lowrank` (layer 5)**, standard
+   library only, that imports `numerics.linalg` and `core` and leaves
+   `measurement.inference.likelihood_subspace` and `inverse.gaussian.linear` unchanged:
    - `posterior_mean_low_rank` and `LowRankMeanBasis`: the triplets
      `(delta_i, w_i, v_i)` of Remark 4, the map of Theorem 4.1
      [EQ-MEAS-FUS-140], the covariance `Gamma_r` and the map `Gamma_r G'
@@ -33,7 +33,7 @@ the appendix proofs were not.
      exact posterior-mean map [EQ-MEAS-FUS-142], derived here;
    - the triplets are the singular value decomposition of `B = S^-1 G L`
      itself, as in Remark 4 [EQ-MEAS-FUS-143]; the module uses the one-sided
-     Jacobi routine of `linalg`, which works on the smaller side.
+     Jacobi routine of `numerics.linalg`, which works on the smaller side.
 2. **The two optimality statements are the paper's.** The module implements the
    formulas as printed and the tests check them numerically (below); they are
    not proved here, and the appendix proofs were not read.

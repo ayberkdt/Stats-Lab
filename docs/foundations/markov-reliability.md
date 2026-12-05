@@ -2,8 +2,8 @@
 
 Repairable systems, standby redundancy, and missions with phases can often be
 solved exactly with a continuous-time Markov chain (CTMC). No Monte Carlo is
-needed. `uncertis.processes.ContinuousTimeMarkovChain` solves the chain.
-`uncertis.systems` turns a chain with *up* and *down* states into
+needed. `uncertis.stats.processes.ContinuousTimeMarkovChain` solves the chain.
+`uncertis.engineering.systems` turns a chain with *up* and *down* states into
 reliability measures, and it builds the textbook models for you. Every
 time-dependent number comes with a rigorous error bound. All numbers below
 were produced by the library.
@@ -16,7 +16,7 @@ law solves `pi'(t) = pi(t) Q`, so `pi(t) = pi(0) exp(Q t)`
 [EQ-PROC-CTMC-001].
 
 ```python
-from uncertis.processes import ContinuousTimeMarkovChain
+from uncertis.stats.processes import ContinuousTimeMarkovChain
 
 chain = ContinuousTimeMarkovChain(
     ("up", "down"), {("up", "down"): 0.001, ("down", "up"): 0.1}
@@ -95,7 +95,7 @@ times `N 1`. These are computed by a subtraction-free elimination of the GTH
 type. For the 1-out-of-2 system with `lambda = 1e-6` and `mu = 1e3`, the MTTF
 `(3 lambda + mu)/(2 lambda^2) = 5.000000015e14` is reproduced to `1e-14`
 relative accuracy. The library's dense LU with partial pivoting
-(`linalg.lu_solve`) declares the same 2x2 system singular to working
+(`numerics.linalg.lu_solve`) declares the same 2x2 system singular to working
 precision, because its last pivot `2 lambda^2 / mu` is formed by
 cancellation.
 
@@ -306,7 +306,7 @@ have an atom at zero. ADR-0076 records the design.
 
 ```python
 import inspect
-from uncertis.systems import MissionPhase, repairable_k_out_of_n, single_repairable_unit
+from uncertis.engineering.systems import MissionPhase, repairable_k_out_of_n, single_repairable_unit
 
 unit = single_repairable_unit(0.001, 0.1)          # rates per hour
 type(unit.reliability(1000.0)).__name__            # 'BoundedValue'

@@ -96,7 +96,7 @@ references.
    `Binomial(1e12, 0.3).log_cdf(299983602061)` 14.05 and
    `Binomial(1e11, 0.123).log_cdf(12296283659)` 14.24 (each from the old
    route, against 50-digit sums; the repaired route had 13.7 to 15.9 there).
-2. **Formulas** (module `distributions/_log_tails.py` and the family hooks).
+2. **Formulas** (module `stats/distributions/_log_tails.py` and the family hooks).
    With `H` the cumulative hazard, `log S = -H` and
    `log F = log(-expm1(-H))`, which is `log H` when `H < exp(-700)`; `log H`
    is formed directly so that `H` itself may underflow.

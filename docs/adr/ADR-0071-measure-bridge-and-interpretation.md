@@ -23,8 +23,8 @@ set the two interpretations of the same numbers side by side.
 
 ## Decision
 
-1. **One new layer-1 module, `probability.measure`.** It imports only
-   `probability.finite` and the standard library. No new package or layer.
+1. **One new layer-1 module, `stats.probability.measure`.** It imports only
+   `stats.probability.finite` and the standard library. No new package or layer.
 2. **Sigma-algebras are represented by atoms.** `FiniteMeasurableSpace`
    generates `sigma(G)` from any collection of subsets by grouping outcomes
    with equal generator-membership signatures. Events are unions of atoms,
@@ -77,7 +77,7 @@ set the two interpretations of the same numbers side by side.
 
 ## Consequences
 
-- Seven public names are added to `uncertis.probability`:
+- Seven public names are added to `uncertis.stats.probability`:
   `FiniteMeasurableSpace`, `FiniteMeasure`, `FubiniCheck`,
   `CompletenessCheck`, `check_completeness`, `is_complete_statistic`, and
   `is_sigma_algebra`. The generated API reference is stale until it is

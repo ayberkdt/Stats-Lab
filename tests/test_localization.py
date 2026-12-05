@@ -21,9 +21,9 @@ from collections.abc import Iterator
 from pathlib import Path
 from unittest import mock
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.workflow import UQStudy
 from uncertis.workflow.study import StageRecord
 
@@ -188,7 +188,7 @@ class CatalogueTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Load both catalogues."""
-        from uncertis.foundations.messages import catalogue
+        from uncertis.core.messages import catalogue
 
         self.english = catalogue("en")
         self.turkish = catalogue("tr")
@@ -199,7 +199,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_plural_forms_and_placeholders_match(self) -> None:
         """Each entry has the same plural forms and placeholders in both locales."""
-        from uncertis.foundations.messages import placeholders
+        from uncertis.core.messages import placeholders
 
         for key, english in self.english.items():
             turkish = self.turkish[key]
@@ -247,7 +247,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_turkish_uses_decimal_comma_and_group_dot(self) -> None:
         """CLDR Turkish symbols: decimal ``,`` and group ``.``."""
-        from uncertis.foundations.messages import format_number
+        from uncertis.core.messages import format_number
 
         self.assertEqual(format_number(0.0243, ".3g", "tr"), "0,0243")
         self.assertEqual(format_number(1234567.891, ",.2f", "tr"), "1.234.567,89")
@@ -258,7 +258,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_message_localizes_numbers_but_not_text(self) -> None:
         """Numeric fields get locale separators; string fields stay as given."""
-        from uncertis.foundations.messages import message
+        from uncertis.core.messages import message
 
         self.assertEqual(
             message("report.budget", "tr", budget=50_000, remaining=1_234),
@@ -271,7 +271,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_plural_categories(self) -> None:
         """CLDR plural rules: English ``one`` only for the integer 1."""
-        from uncertis.foundations.messages import message, plural_category
+        from uncertis.core.messages import message, plural_category
 
         self.assertEqual(plural_category(1, "en"), "one")
         self.assertEqual(plural_category(1.0, "en"), "other")
@@ -289,7 +289,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_unknown_locale_is_rejected(self) -> None:
         """Only the shipped catalogues are accepted."""
-        from uncertis.foundations.messages import check_locale, message
+        from uncertis.core.messages import check_locale, message
 
         with self.assertRaises(ValueError):
             message("report.root_seed", "de", seed=1)
@@ -300,7 +300,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_html_message_escapes_fields_and_text(self) -> None:
         """Field values cannot inject markup into an HTML report."""
-        from uncertis.foundations.messages import html_message
+        from uncertis.core.messages import html_message
 
         self.assertEqual(
             html_message("study_html.warning", "en", message="<b>x</b> & y"),

@@ -27,18 +27,18 @@ addition (about 400 lines including tests) and respects the layer map of
 
 | Roadmap item | Evidence found (module / function; test file) | Implemented here | Genuinely remains |
 |---|---|---|---|
-| Phase 2: stream splitting; family-specific goodness-of-fit calibration | `foundations.random_streams`: `RandomStream.child`, `spawn`, `derive_seed`, `splitmix64` (`tests/test_core_modeling.py`: reproducible and distinct child seeds, SplitMix64 reference value); `inference.bootstrap_goodness_of_fit` refits every replicate for every family (`tests/test_generic_fitting_model_selection.py`) | `inference.normality_tests`, `lilliefors_p_value`, `cramer_von_mises_statistic`: closed-form fitted-null p-values for the normal family (Lilliefors/Dallal-Wilkinson KS, Stephens-modified Cramer-von Mises and Anderson-Darling); `tests/test_normality_edf_calibration.py` | Tabulated (closed-form) fitted-null calibration for exponential, Weibull, and extreme-value families; these are served by the parametric bootstrap, which is exact in law for location-scale families |
-| Phase 5: amortized inference | MC and IS (`monte_carlo.estimate_importance_sampling`; `tests/test_uq3_variance_reduction.py`), adaptive MCMC and diagnostics (`inference.adaptive_metropolis`, `split_rhat`; `tests/test_uq6b_nonlinear_calibration.py`; `effective_sample_size`; `tests/test_mcmc_diagnostics_autodiff.py`), Laplace (`inference.laplace_approximation`; `tests/test_mcmc_diagnostics_autodiff.py`), particle filters (`filtering.bootstrap_particle_filter`; `tests/test_uq7_filtering.py`), HMC/NUTS and ADVI (`inference.hamiltonian_monte_carlo`, `no_u_turn_sampler`, `advi`; `tests/test_hmc_nuts_advi.py`) | `inference.fit_amortized_gaussian_posterior`, `AmortizedGaussianPosterior`: neural posterior estimation with `numerics.MLP` and `optimization.adam_minimize`; `tests/test_amortized_inference.py` | Non-Gaussian amortized posteriors (mixture-density or flow-based conditional densities) and sequential (multi-round) proposals |
-| Phase 6: probabilistic programming, static flat-vector sites only | `inference.ppl`: `trace`, `ModelIR`, bijections, `sample`, `fit_advi`, `laplace`, predictive checks (`tests/test_probabilistic_programming.py`); `_program.bijection_for` rejects discrete latent sites and `ModelSpecificationError` rejects site structure that changes between executions | Nothing (not a focused addition) | Discrete latent sites (enumeration or marginalization), stochastic control flow with dynamic site structure, structured supports (simplex, covariance) as latent sites |
-| Phase 6: conformal prediction; robustness and sequential decision systems | Split, normalized, CQR, jackknife+ (`conformal`; `tests/test_conformal_prediction.py`); shift tests and scoring rules (`validation.shift`, `validation.scoring`; `tests/test_forecast_calibration.py`) | `conformal.AdaptiveConformalPredictor`, `adaptive_conformal_intervals` (adaptive conformal inference under distribution shift; `tests/test_adaptive_conformal.py`); `risk.bernoulli_bandit`, `BanditRun` (Beta-Bernoulli Thompson sampling and the greedy baseline; `tests/test_thompson_sampling.py`) | Contextual bandits and Markov decision processes; weighted conformal prediction under known covariate shift |
-| UQ-1: Normal/Lognormal MLE, generic KS/AD, z and Wilson intervals, fitted-CDF visualization, seeded lab | `inference.fit_normal_mle`, `fit_lognormal_mle` (`tests/test_uq1_modeling_and_inference.py`, `tests/test_generic_fitting_model_selection.py`); `inference.kolmogorov_smirnov_test`, `anderson_darling_test` (`tests/test_uq1_modeling_and_inference.py`); `inference.normal_mean_confidence_interval`, `wilson_score_interval` (`tests/test_uq1_modeling_and_inference.py`); `visualization.plot_fitted_cdf` (exercised by `examples/statistical_fitting_lab.py` and `examples/model_selection_lab.py`, which CI runs; no unit test); seeded lab `examples/statistical_fitting_lab.py` | Nothing needed | Nothing; a unit test for `plot_fitted_cdf` is advisable but not a capability gap |
-| UQ-1: Nataf; multivariate protocols, Weibull estimation, exact/bootstrapped fitted-null calibration, Student-t intervals, stream splitting, real-data case studies | Nataf and correlated inputs (`modeling.JointInput`; `tests/test_core_modeling.py`, `tests/test_copulas.py`); Weibull MLE (`inference.fit_weibull_mle`, `WEIBULL_FAMILY`; `tests/test_generic_fitting_model_selection.py`, `tests/test_survival_analysis.py`); bootstrapped fitted-null calibration (`inference.bootstrap_goodness_of_fit`); Student-t intervals (`inference.student_t_mean_confidence_interval`; `tests/test_classical_resampling_inference.py`); stream splitting (`foundations.RandomStream`) | `foundations.HasDimension`, `MultivariateLogDensity`, `MultivariateLogMass`, `MultivariateMoments`, `MultivariateSampler` (`tests/test_multivariate_protocols.py`); exact (tabulated) fitted-null calibration for the normal family (`inference.normality_tests`) | Real-data fitting case studies: every fitting lab uses seeded synthetic data |
-| UQ-2: model-form uncertainty beyond the discrepancy term | Unbounded-domain quadrature (`numerics.exp_sinh`, `sinh_sinh`, `tanh_sinh_interval`; `tests/test_adaptive_quadrature.py`), streaming accumulation (`statistics.RunningMoments`; `tests/test_streaming_statistics.py`), numerical uncertainty into validation (`validation.predict_with_uncertainty_components`; `tests/test_uq0_prediction_workflow.py`); model form there is only an additive Gaussian discrepancy | `validation.stacking_weights`, `pseudo_bma_weights`, `model_averaged_prediction`, `ModelWeights`, `ModelAveragedPrediction`: model-form uncertainty across competing models with the between-model variance component (`tests/test_model_averaging.py`) | Nothing at the level of this item; hierarchical (input-dependent) stacking is a possible extension |
-| UQ-5: Shapley, DGSM, given-data; replicated stochastic simulators | `sensitivity.shapley_effects` (`tests/test_mlmc_ce_line_shapley.py`), `dgsm`, `given_data_first_order` (`tests/test_sensitivity_estimators.py`) | `sensitivity.stochastic_sobol_indices`, `StochasticSobolResult`: Sobol indices of the mean response, output-variance shares, and the intrinsic-noise index from replicated runs (`tests/test_stochastic_sobol.py`) | Indices of the full output law of a stochastic simulator (for example indices of the conditional variance or quantile-oriented indices) |
+| Phase 2: stream splitting; family-specific goodness-of-fit calibration | `core.random_streams`: `RandomStream.child`, `spawn`, `derive_seed`, `splitmix64` (`tests/test_core_modeling.py`: reproducible and distinct child seeds, SplitMix64 reference value); `stats.inference.bootstrap_goodness_of_fit` refits every replicate for every family (`tests/test_generic_fitting_model_selection.py`) | `stats.inference.normality_tests`, `lilliefors_p_value`, `cramer_von_mises_statistic`: closed-form fitted-null p-values for the normal family (Lilliefors/Dallal-Wilkinson KS, Stephens-modified Cramer-von Mises and Anderson-Darling); `tests/test_normality_edf_calibration.py` | Tabulated (closed-form) fitted-null calibration for exponential, Weibull, and extreme-value families; these are served by the parametric bootstrap, which is exact in law for location-scale families |
+| Phase 5: amortized inference | MC and IS (`uq.monte_carlo.estimate_importance_sampling`; `tests/test_uq3_variance_reduction.py`), adaptive MCMC and diagnostics (`stats.inference.adaptive_metropolis`, `split_rhat`; `tests/test_uq6b_nonlinear_calibration.py`; `effective_sample_size`; `tests/test_mcmc_diagnostics_autodiff.py`), Laplace (`stats.inference.laplace_approximation`; `tests/test_mcmc_diagnostics_autodiff.py`), particle filters (`inverse.filtering.bootstrap_particle_filter`; `tests/test_uq7_filtering.py`), HMC/NUTS and ADVI (`stats.inference.hamiltonian_monte_carlo`, `no_u_turn_sampler`, `advi`; `tests/test_hmc_nuts_advi.py`) | `stats.inference.fit_amortized_gaussian_posterior`, `AmortizedGaussianPosterior`: neural posterior estimation with `numerics.MLP` and `numerics.optimize.adam_minimize`; `tests/test_amortized_inference.py` | Non-Gaussian amortized posteriors (mixture-density or flow-based conditional densities) and sequential (multi-round) proposals |
+| Phase 6: probabilistic programming, static flat-vector sites only | `stats.inference.ppl`: `trace`, `ModelIR`, bijections, `sample`, `fit_advi`, `laplace`, predictive checks (`tests/test_probabilistic_programming.py`); `_program.bijection_for` rejects discrete latent sites and `ModelSpecificationError` rejects site structure that changes between executions | Nothing (not a focused addition) | Discrete latent sites (enumeration or marginalization), stochastic control flow with dynamic site structure, structured supports (simplex, covariance) as latent sites |
+| Phase 6: conformal prediction; robustness and sequential decision systems | Split, normalized, CQR, jackknife+ (`stats.conformal`; `tests/test_conformal_prediction.py`); shift tests and scoring rules (`uq.validation.shift`, `uq.validation.scoring`; `tests/test_forecast_calibration.py`) | `stats.conformal.AdaptiveConformalPredictor`, `adaptive_conformal_intervals` (adaptive conformal inference under distribution shift; `tests/test_adaptive_conformal.py`); `engineering.risk.bernoulli_bandit`, `BanditRun` (Beta-Bernoulli Thompson sampling and the greedy baseline; `tests/test_thompson_sampling.py`) | Contextual bandits and Markov decision processes; weighted conformal prediction under known covariate shift |
+| UQ-1: Normal/Lognormal MLE, generic KS/AD, z and Wilson intervals, fitted-CDF visualization, seeded lab | `stats.inference.fit_normal_mle`, `fit_lognormal_mle` (`tests/test_uq1_modeling_and_inference.py`, `tests/test_generic_fitting_model_selection.py`); `stats.inference.kolmogorov_smirnov_test`, `anderson_darling_test` (`tests/test_uq1_modeling_and_inference.py`); `stats.inference.normal_mean_confidence_interval`, `wilson_score_interval` (`tests/test_uq1_modeling_and_inference.py`); `visualization.plot_fitted_cdf` (exercised by `examples/statistical_fitting_lab.py` and `examples/model_selection_lab.py`, which CI runs; no unit test); seeded lab `examples/statistical_fitting_lab.py` | Nothing needed | Nothing; a unit test for `plot_fitted_cdf` is advisable but not a capability gap |
+| UQ-1: Nataf; multivariate protocols, Weibull estimation, exact/bootstrapped fitted-null calibration, Student-t intervals, stream splitting, real-data case studies | Nataf and correlated inputs (`uq.modeling.JointInput`; `tests/test_core_modeling.py`, `tests/test_copulas.py`); Weibull MLE (`stats.inference.fit_weibull_mle`, `WEIBULL_FAMILY`; `tests/test_generic_fitting_model_selection.py`, `tests/test_survival_analysis.py`); bootstrapped fitted-null calibration (`stats.inference.bootstrap_goodness_of_fit`); Student-t intervals (`stats.inference.student_t_mean_confidence_interval`; `tests/test_classical_resampling_inference.py`); stream splitting (`core.RandomStream`) | `core.HasDimension`, `MultivariateLogDensity`, `MultivariateLogMass`, `MultivariateMoments`, `MultivariateSampler` (`tests/test_multivariate_protocols.py`); exact (tabulated) fitted-null calibration for the normal family (`stats.inference.normality_tests`) | Real-data fitting case studies: every fitting lab uses seeded synthetic data |
+| UQ-2: model-form uncertainty beyond the discrepancy term | Unbounded-domain quadrature (`numerics.exp_sinh`, `sinh_sinh`, `tanh_sinh_interval`; `tests/test_adaptive_quadrature.py`), streaming accumulation (`stats.descriptive.RunningMoments`; `tests/test_streaming_statistics.py`), numerical uncertainty into validation (`uq.validation.predict_with_uncertainty_components`; `tests/test_uq0_prediction_workflow.py`); model form there is only an additive Gaussian discrepancy | `uq.validation.stacking_weights`, `pseudo_bma_weights`, `model_averaged_prediction`, `ModelWeights`, `ModelAveragedPrediction`: model-form uncertainty across competing models with the between-model variance component (`tests/test_model_averaging.py`) | Nothing at the level of this item; hierarchical (input-dependent) stacking is a possible extension |
+| UQ-5: Shapley, DGSM, given-data; replicated stochastic simulators | `uq.sensitivity.shapley_effects` (`tests/test_mlmc_ce_line_shapley.py`), `dgsm`, `given_data_first_order` (`tests/test_sensitivity_estimators.py`) | `uq.sensitivity.stochastic_sobol_indices`, `StochasticSobolResult`: Sobol indices of the mean response, output-variance shares, and the intrinsic-noise index from replicated runs (`tests/test_stochastic_sobol.py`) | Indices of the full output law of a stochastic simulator (for example indices of the conditional variance or quantile-oriented indices) |
 
 ### Added capabilities and their verification
 
-1. **Fitted-null normality calibration** (`inference/normality.py`). The
+1. **Fitted-null normality calibration** (`stats/inference/testing/normality.py`). The
    null laws of the KS, CvM, and AD statistics with estimated mean and
    variance are parameter-free for the normal family, so published
    approximations apply: Dallal and Wilkinson (1986) for the Lilliefors
@@ -51,7 +51,7 @@ addition (about 400 lines including tests) and respects the layer map of
    checks `n = 20` with 4,000 simulations and compares individual p-values
    with the simulated tail. Equations [EQ-INF-GOF-CVM-001] and
    [EQ-INF-GOF-NORM-001] to [EQ-INF-GOF-NORM-003].
-2. **Adaptive conformal inference** (`conformal/adaptive.py`). The update
+2. **Adaptive conformal inference** (`stats/conformal/adaptive.py`). The update
    `alpha_(t+1) = alpha_t + gamma (alpha - err_t)` with infinite thresholds
    at `alpha_t <= 0` and empty sets at `alpha_t >= 1` gives the
    deterministic bound of Gibbs and Candès (2021, Proposition 4.1), which
@@ -62,7 +62,7 @@ addition (about 400 lines including tests) and respects the layer map of
    online conformal (target 0.10). `gamma = 0` reproduces the split
    conformal quantile exactly. Equations [EQ-CONF-ACI-001] to
    [EQ-CONF-ACI-003].
-3. **Thompson sampling for the Beta-Bernoulli bandit** (`risk/bandits.py`,
+3. **Thompson sampling for the Beta-Bernoulli bandit** (`engineering/risk/sequential/bandits.py`,
    layer 6 next to decision analysis). Oracle: the first-period choice
    frequency over 4,000 seeded runs matches `P(Beta(3,1) > Beta(1,2))`
    computed by quadrature of a binomial-tail CDF; posterior pseudo-counts
@@ -71,7 +71,7 @@ addition (about 400 lines including tests) and respects the layer map of
    second half of the horizon than in the first; the greedy rule (Russo et al. 2018,
    Algorithm 3.1) incurs more than twice the regret. Equations
    [EQ-RISK-BANDIT-001] to [EQ-RISK-BANDIT-003].
-4. **Sobol indices for stochastic simulators** (`sensitivity/stochastic.py`).
+4. **Sobol indices for stochastic simulators** (`uq/sensitivity/stochastic.py`).
    The law of total variance and the indices of Iooss, Ribatet, and Marrel
    (2009, Equations 15 and 19-21) are estimated from a pick-freeze design
    with `R >= 2` independent runs per point; within-point variances remove
@@ -84,7 +84,7 @@ addition (about 400 lines including tests) and respects the layer map of
    estimator would carry. With zero noise the numerators equal those of
    `estimate_sobol_indices` to ten decimals. Equations [EQ-SENS-STOCH-001]
    to [EQ-SENS-STOCH-003].
-5. **Stacking and pseudo-BMA** (`validation/model_averaging.py`). Weights
+5. **Stacking and pseudo-BMA** (`uq/validation/model_averaging.py`). Weights
    maximize the mean log score of the mixture of predictive distributions
    (Yao et al. 2018, Equation 2.2) by the EM update for mixing proportions,
    stopped by the concavity bound `max_k g_k - 1` on the log-score
@@ -93,11 +93,11 @@ addition (about 400 lines including tests) and respects the layer map of
    Karush-Kuhn-Tucker conditions on a random problem, dominance, and the law
    of total variance for the averaged prediction. On data from an equal
    two-component mixture, stacking weights were 0.528 and 0.472 while
-   pseudo-BMA put weight 1 on one model. The module lives in `validation`
+   pseudo-BMA put weight 1 on one model. The module lives in `uq.validation`
    because model-form uncertainty is assessed against validation data, next
    to `predict_with_uncertainty_components`. Equations [EQ-VAL-STACK-001] to
    [EQ-VAL-STACK-003].
-6. **Amortized Gaussian posterior** (`inference/amortized.py`). A diagonal
+6. **Amortized Gaussian posterior** (`stats/inference/approximate/amortized.py`). A diagonal
    Gaussian conditional density whose means and log standard deviations are
    MLP outputs is fitted by maximum likelihood to prior-predictive
    simulations; by Papamakarios and Murray (2016, Proposition 1) the
@@ -108,7 +108,7 @@ addition (about 400 lines including tests) and respects the layer map of
    two-parameter model with different noise levels recovers both
    closed-form posteriors. Training uses reverse-mode gradients and Adam;
    the test file runs in about 20 seconds. Equation [EQ-INF-NPE-001].
-7. **Multivariate protocols** (`foundations/protocols.py`).
+7. **Multivariate protocols** (`core/protocols.py`).
    `MultivariateLogDensity`, `MultivariateLogMass`, `MultivariateMoments`,
    and `MultivariateSampler` (all extending `HasDimension`) describe the
    vector-valued families structurally, like the univariate protocols. The
@@ -189,20 +189,20 @@ UQ-5:
 
 ## Consequences
 
-- New public names: `inference.EDFNormalityTest`, `NormalityTests`,
+- New public names: `stats.inference.EDFNormalityTest`, `NormalityTests`,
   `normality_tests`, `lilliefors_p_value`, `cramer_von_mises_statistic`,
   `AmortizedGaussianPosterior`, `fit_amortized_gaussian_posterior`;
-  `conformal.AdaptiveConformalPredictor`, `AdaptiveConformalResult`,
-  `adaptive_conformal_intervals`; `risk.BanditRun`, `bernoulli_bandit`;
-  `sensitivity.StochasticSobolResult`, `stochastic_sobol_indices`;
-  `validation.ModelWeights`, `ModelAveragedPrediction`, `stacking_weights`,
+  `stats.conformal.AdaptiveConformalPredictor`, `AdaptiveConformalResult`,
+  `adaptive_conformal_intervals`; `engineering.risk.BanditRun`, `bernoulli_bandit`;
+  `uq.sensitivity.StochasticSobolResult`, `stochastic_sobol_indices`;
+  `uq.validation.ModelWeights`, `ModelAveragedPrediction`, `stacking_weights`,
   `pseudo_bma_weights`, `model_averaged_prediction`;
-  `foundations.HasDimension`, `MultivariateLogDensity`,
+  `core.HasDimension`, `MultivariateLogDensity`,
   `MultivariateLogMass`, `MultivariateMoments`, `MultivariateSampler`.
   `docs/api-reference.md` must be regenerated.
-- No new cross-layer imports: `inference.amortized` uses `numerics` and
-  `optimization` (layers 0 and 1); `risk.bandits` uses `foundations` only;
-  every other module imports within its own package or from `foundations`.
+- No new cross-layer imports: `stats.inference.approximate.amortized` uses `numerics` and
+  `numerics.optimize` (layers 0 and 1); `engineering.risk.sequential.bandits` uses `core` only;
+  every other module imports within its own package or from `core`.
 - The closed-form normality p-values are approximations; outside the normal
   family, or when another estimator than the sample mean and `n - 1`
   standard deviation is used, `bootstrap_goodness_of_fit` is the calibrated

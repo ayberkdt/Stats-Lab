@@ -122,23 +122,13 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.foundations import RandomStream
-from uncertis.inverse.thermal_correlation import (
+from uncertis.core import RandomStream
+from uncertis.inverse.identification.thermal_network import (
     ThermalLink,
     ThermalNetwork,
     TransientTest,
     simulate_transient,
     step_power,
-)
-from uncertis.linalg import (
-    Matrix,
-    Vector,
-    cholesky,
-    inverse_spd,
-    matvec,
-    solve_lower,
-    symmetric_eigen,
-    transpose,
 )
 from uncertis.measurement import (
     FirstOrderSensor,
@@ -150,6 +140,16 @@ from uncertis.measurement import (
     zoh_first_order,
 )
 from uncertis.numerics import integrate_fixed_step
+from uncertis.numerics.linalg import (
+    Matrix,
+    Vector,
+    cholesky,
+    inverse_spd,
+    matvec,
+    solve_lower,
+    symmetric_eigen,
+    transpose,
+)
 from uncertis.uq import (
     EvaluationType,
     MeasurementSource,

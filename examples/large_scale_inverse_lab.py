@@ -107,7 +107,7 @@ from uncertis.inverse import (
     select_regularization,
     total_variation_regularized_least_squares,
 )
-from uncertis.linalg import CountingOperator
+from uncertis.numerics.linalg import CountingOperator
 
 # Root seed of the benchmark noise (L04) and of the truth and noise of L06.
 SEED = 2026

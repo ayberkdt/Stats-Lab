@@ -1,7 +1,7 @@
 """Mission assessment: one object for reliability, uncertainty, cost and risk.
 
 A systems engineer describes a mission once — its structure over
-subsystems and components (:class:`~uncertis.systems.SystemModel`, where a
+subsystems and components (:class:`~uncertis.engineering.systems.SystemModel`, where a
 block may itself be a Markov model or a subsystem), the mission time, the
 epistemic uncertainty of component parameters, the life-cycle cost model,
 and the project risk register — and :class:`MissionAssessment` answers the
@@ -13,7 +13,7 @@ in one consistent pass:
 2. **Importance**: Birnbaum, criticality, Fussell–Vesely, RAW, RRW.
 3. **Epistemic uncertainty**: the distribution of ``R(T)`` induced by
    uncertain component parameters (for example posteriors from
-   :mod:`uncertis.reliability.data`), with order-statistic percentile
+   :mod:`uncertis.engineering.reliability.data`), with order-statistic percentile
    intervals, and Sobol indices that rank which component's data most
    reduce that uncertainty.
 4. **Cost**: life-cycle cost, the expected (discounted) cost of mission
@@ -31,7 +31,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from uncertis.cost import (
+from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.engineering.cost import (
     CostRiskResult,
     FailureCostItem,
     LifeCycleCostModel,
@@ -39,12 +40,10 @@ from uncertis.cost import (
     cost_of_unreliability,
     life_cycle_cost_risk,
 )
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.modeling import RandomInput
-from uncertis.risk import Risk, RiskRegister
-from uncertis.systems import ImportanceMeasures, MTTFResult, SystemModel
-
-from .study import UQStudy
+from uncertis.engineering.risk import Risk, RiskRegister
+from uncertis.engineering.systems import ImportanceMeasures, MTTFResult, SystemModel
+from uncertis.uq.modeling import RandomInput
+from uncertis.workflow.study import UQStudy
 
 
 def _positive(value: object, *, name: str) -> float:
@@ -213,14 +212,14 @@ class MissionAssessment:
 
     Args:
         system: Mission system (blocks may be Markov models or subsystems
-            through :class:`~uncertis.systems.MarkovComponent` and
-            :class:`~uncertis.systems.SubsystemComponent`).
+            through :class:`~uncertis.engineering.systems.MarkovComponent` and
+            :class:`~uncertis.engineering.systems.SubsystemComponent`).
         mission_time: Mission duration ``T`` (same time unit as the rates).
         name: Mission label.
         seed: Root seed (integer or :class:`RandomStream`).
         uncertain: Optional component -> random input of one of its
             parameters (epistemic uncertainty, e.g. a Beta or Gamma posterior
-            from :mod:`uncertis.reliability.data`); inputs sharing a name
+            from :mod:`uncertis.engineering.reliability.data`); inputs sharing a name
             share one value (state-of-knowledge correlation).
         missions_per_year: Mission rate for the cost and risk analysis.
         horizon: Programme horizon in years.
@@ -460,13 +459,13 @@ class MissionAssessment:
     ) -> MissionCost:
         """Return life-cycle and mission-loss costs.
 
-        Mission losses occur at the expected frequency ``nu = n Q(T)`` per
-        year for ``n`` missions per year ([EQ-WF-MISSION-001]); their
-        expected discounted cost over the horizon comes from
-        :func:`uncertis.cost.cost_of_unreliability`. The life-cycle cost model
-        is evaluated at its element means (exact expectation, since totals are
-        linear in the elements) and, when it has random elements, an S-curve
-        cost-risk analysis is attached ([EQ-WF-MISSION-003]).
+        Mission losses occur at the expected frequency ``nu = n Q(T)`` per year for
+        ``n`` missions per year ([EQ-WF-MISSION-001]); their expected discounted cost
+        over the horizon comes from
+        :func:`uncertis.engineering.cost.cost_of_unreliability`. The life-cycle cost
+        model is evaluated at its element means (exact expectation, since totals are
+        linear in the elements) and, when it has random elements, an S-curve cost-risk
+        analysis is attached ([EQ-WF-MISSION-003]).
 
         Args:
             unreliability: Optional override of ``Q(T)`` (for example the
@@ -524,7 +523,7 @@ class MissionAssessment:
         equal to the mission-loss cost; other risks are taken unchanged.
 
         Returns:
-            :class:`~uncertis.risk.RiskRegister`.
+            :class:`~uncertis.engineering.risk.RiskRegister`.
 
         Equation:
             [EQ-WF-MISSION-001].

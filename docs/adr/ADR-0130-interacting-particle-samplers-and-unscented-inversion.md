@@ -33,9 +33,9 @@ is not claimed.
    `unscented_inversion.py` (`unscented_kalman_inversion`,
    `UnscentedInversionResult`), `consensus_sampling.py`
    (`consensus_based_sampling`, `ConsensusSamplingResult`). They import
-   `foundations`, `linalg`, `inverse.nonlinear`, and the private ensemble
-   statistics and `Gamma` validation of `inverse.ensemble_inversion`. The
-   unscented transform is written locally because `filtering` is layer 6.
+   `core`, `numerics.linalg`, `inverse.nonlinear.calibration`, and the private ensemble
+   statistics and `Gamma` validation of `inverse.ensemble.kalman`. The
+   unscented transform is written locally because `inverse.filtering` is layer 6.
 2. **Conventions of ADR-0115 are kept**: coordinates `u` with prior
    `N(0, I)` mapped by `model.inputs.from_standard_normal`; whitening by the
    diagonal `Gamma`; known-scale Gaussian noise only, with the same error
@@ -205,8 +205,8 @@ No existing behaviour changes.
 
 ## Rejected alternatives
 
-- **Importing `filtering.unscented_transform`.** Forbidden by the layer map
-  (`filtering` is layer 6).
+- **Importing `inverse.filtering.unscented_transform`.** Forbidden by the layer map
+  (`inverse.filtering` is layer 6).
 - **Exposing `alpha`, `r_0`, `Sigma_w`, `Sigma_nu` of unscented Kalman
   inversion.** Only one combination has the posterior as its linear fixed
   point (item 9); the others would silently return a different Gaussian.

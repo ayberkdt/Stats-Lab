@@ -29,7 +29,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal
 from uncertis.measurement import (
     ratio_interval_coverage,
     ratio_noninferiority_test,
@@ -37,6 +36,7 @@ from uncertis.measurement import (
     ratio_score_statistic,
     simultaneous_mean_band,
 )
+from uncertis.stats.distributions import Normal
 
 NORMAL = Normal(0.0, 1.0)
 Z975 = float(NORMAL.quantile(0.975))

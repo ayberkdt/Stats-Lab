@@ -15,14 +15,14 @@ existed at the base:
   `unittest.mock` for the oracle registry. It cannot express a flipped sign
   inside a function body, which is what earlier reviews used as negative
   controls (kept in notes, run by hand).
-- `numerics.evaluation_cache.EvaluationContext` and the cached linearization
-  of `inverse.benchmark_orbit` (one real defect fixed with
+- `numerics.autodiff.cache.EvaluationContext` and the cached linearization
+  of `inverse.benchmarks.orbit` (one real defect fixed with
   `LinearizationCacheTest`); other caches found by search:
-  `inverse.pde_models.EllipticDiffusion1D`, `pde_models_2d`, `ode_models`.
+  `inverse.forward.elliptic.EllipticDiffusion1D`, `pde_models_2d`, `ode_models`.
 - `tracemalloc` is used ad hoc in several test files; no module reads process
-  RSS, and `numerics.profiles` holds performance profiles only (no
+  RSS, and `numerics.benchmark.profiles` holds performance profiles only (no
   measurement).
-- `foundations.evidence_records` offers `canonical_json` and `sha256_digest`.
+- `core.evidence_records` offers `canonical_json` and `sha256_digest`.
 
 ## Decision
 
@@ -56,7 +56,7 @@ existed at the base:
    raises on a stale result. It is applied to the evaluation context (state
    outside the key is invisible by design: reported, not hidden), to the orbit
    model (four public attributes) and to `EllipticDiffusion1D` (finding below).
-3. **`uncertis.foundations.resource_records`** (experimental): `rss_snapshot`
+3. **`uncertis.core.resource_records`** (experimental): `rss_snapshot`
    (Windows `K32GetProcessMemoryInfo` through `ctypes`: working set and peak
    working set; Linux `VmRSS` and `VmHWM`, fallback `getrusage` peak; `None`
    with method `unavailable` otherwise, never zero), `measure_resources`
@@ -82,7 +82,7 @@ tests).
   resident, and the peak never decreases. The record says so.
 - Cost: each mutant run is a subprocess (seconds on the reference machine);
   the full list runs in the slow tier (`UNCERTIS_SLOW=1`).
-- Defect fixed in existing code, `inverse.pde_models.EllipticDiffusion1D`
+- Defect fixed in existing code, `inverse.forward.elliptic.EllipticDiffusion1D`
   (found by the stale-cache check, reproduced with a linearity oracle
   `u_(a,b) = a + (b - a) u_(0,1)` for no source). Two causes: the cached
   evaluation was keyed on `x` alone, and the boundary term of the sensor
@@ -97,7 +97,7 @@ tests).
   (assignment raises `AttributeError`). No code in `src/` or `tests/` assigned
   any of them. The numbers for an unchanged boundary are unchanged. The
   regression tests fail on the earlier module (15 failures).
-- Same defect fixed in `inverse.pde_models_2d.EllipticDiffusion2D`. The grid,
+- Same defect fixed in `inverse.forward.elliptic_2d.EllipticDiffusion2D`. The grid,
   the sensor operator and the right-hand side are built in `__init__`, and the
   cached evaluation holds the factorization of the chosen solver, yet `nx`,
   `ny`, `lengths`, `sensors`, `average_radius`, `solver` and `tolerance` were

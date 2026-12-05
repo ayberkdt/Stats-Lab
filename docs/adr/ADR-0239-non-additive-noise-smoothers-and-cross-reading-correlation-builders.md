@@ -10,13 +10,13 @@ the measurement slice assume noise that enters additively,
 `x_k = f(x_(k-1)) + q_k` and `y_k = h(x_k) + r_k`. Many measurement models
 have noise inside the map (a gain that fluctuates, a scale that grows with the
 state). The fusion code also offers one correlation structure across
-sensors, the common-mode model of `measurement.fusion_correlated`; readings
+sensors, the common-mode model of `measurement.estimation.fusion_correlated`; readings
 taken along a line, a plane or a time axis need a correlation that decays with
 distance or with the index. Work package 11 lists both as not started.
 
 ## Decision
 
-1. **New module `measurement.augmented_smoother` (layer 5)**, standard
+1. **New module `measurement.estimation.augmented_smoother` (layer 5)**, standard
    library only, importing the additive modules without editing them:
    - `gaussian_rule` and `GaussianRule`: unit points and weights of the
      third-degree cubature, unscented and fifth-degree rules
@@ -33,7 +33,7 @@ distance or with the index. Work package 11 lists both as not started.
    and the noise a rule each and uses all pairs, with the covariance weight
    `Wc_i V_j + W_i Vc_j - s W_i V_j`. It reproduces the additive filters and
    smoothers exactly for every nonlinear drift, which the joint form cannot.
-3. **New module `measurement.correlation_builders` (layer 5)**:
+3. **New module `measurement.inference.correlation_builders` (layer 5)**:
    `exponential_decay_covariance` and `exponential_correlation`
    [EQ-MEAS-FUS-062], `ar1_index_covariance` and `ar1_correlation`
    [EQ-MEAS-FUS-063]. The joint covariance is `D C D + diag(v)` in the

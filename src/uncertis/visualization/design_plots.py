@@ -12,15 +12,14 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ApproximateDesign,
     Basis,
     GreedyDesignResult,
     standardized_variances,
 )
-
-from .profile_plots import _legible
-from .theme import (
+from uncertis.visualization.profile_plots import _legible
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     CONTEXT_WIDTH,
     active_palette,
@@ -196,7 +195,7 @@ def plot_greedy_design(
     grows. Steps are shaded light to dark on the sequential ramp.
 
     Args:
-        result: Output of :func:`uncertis.design.greedy_design`.
+        result: Output of :func:`uncertis.measurement.design.greedy_design`.
         candidates: Scalar value of each candidate condition, in the order
             passed to ``greedy_design``.
         factor: Name of the candidate variable.

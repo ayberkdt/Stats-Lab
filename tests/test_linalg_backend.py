@@ -7,7 +7,7 @@ Three groups:
   path when NumPy is absent (simulated by blocking the import, in-process
   and in a fresh interpreter);
 * the reference backend: every :class:`PythonBackend` method is
-  bit-identical to the :mod:`uncertis.linalg` routine it wraps, and the
+  bit-identical to the :mod:`uncertis.numerics.linalg` routine it wraps, and the
   explicit jitter policy;
 * reference comparisons, run when NumPy is importable: the NumPy backend
   against the reference backend on random SPD matrices up to ``n = 200``,
@@ -35,9 +35,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from uncertis import linalg
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.linalg import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.numerics import linalg
+from uncertis.numerics.linalg import (
     CholeskyFactorization,
     DenseBackend,
     Matrix,
@@ -48,8 +48,8 @@ from uncertis.linalg import (
     set_backend,
     use_backend,
 )
-from uncertis.multivariate import MultivariateNormal
-from uncertis.surrogates import (
+from uncertis.stats.multivariate import MultivariateNormal
+from uncertis.uq.surrogates import (
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
     kernel_value,
@@ -362,8 +362,8 @@ class BackendSelectionTests(unittest.TestCase):
                 "        return None",
                 "sys.meta_path.insert(0, Block())",
                 "from uncertis import linalg",
-                "from uncertis.multivariate import MultivariateNormal",
-                "from uncertis.surrogates import fit_gaussian_process",
+                "from uncertis.stats.multivariate import MultivariateNormal",
+                "from uncertis.uq.surrogates import fit_gaussian_process",
                 "law = MultivariateNormal((0.0, 0.0), ((2.0, 0.5), (0.5, 1.0)))",
                 "law.log_pdf((0.1, 0.2)); law.sample(3, seed=1)",
                 "fit_gaussian_process([(0.0,), (0.5,), (1.0,)], [0.0, 1.0, 0.5],",

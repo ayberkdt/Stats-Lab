@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 
 import uncertis
-from uncertis.foundations import solver_status as ss
-from uncertis.linalg import DenseOperator, conjugate_gradient
+from uncertis.core import solver_status as ss
+from uncertis.numerics.linalg import DenseOperator, conjugate_gradient
 
 SPEC_LIST = (
     "converged",
@@ -33,50 +33,53 @@ SPEC_LIST = (
 # solver or result class. It is not every file with a status literal; a scan of
 # the whole tree (test_full_tree_scan_finds_the_other_status_files) finds more.
 AUDITED = (
-    "foundations/evidence_records.py",
-    "inverse/goal_posterior.py",
-    "inverse/linear_problem.py",
-    "inverse/reduced_functional.py",
-    "linalg/gmres.py",
-    "linalg/incomplete_factorization.py",
-    "linalg/kkt.py",
-    "linalg/krylov.py",
-    "linalg/sparse_factorization.py",
-    "numerics/solution_derivatives.py",
-    "optimization/box_active_set.py",
-    "optimization/interior_point.py",
-    "optimization/lbfgs.py",
-    "optimization/operator_least_squares.py",
-    "optimization/qp.py",
-    "optimization/qp_active_set.py",
-    "optimization/riemannian.py",
-    "optimization/saa.py",
-    "optimization/sgd.py",
+    "core/evidence_records.py",
+    "inverse/gaussian/goal_oriented.py",
+    "inverse/linear/problem.py",
+    "inverse/adjoint/reduced.py",
+    "numerics/linalg/gmres.py",
+    "numerics/linalg/incomplete_factorization.py",
+    "numerics/linalg/kkt.py",
+    "numerics/linalg/krylov.py",
+    "numerics/linalg/sparse_factorization.py",
+    "numerics/implicit/kkt.py",
+    "numerics/optimize/unconstrained/box_projected.py",
+    "numerics/optimize/constrained/interior_point.py",
+    "numerics/optimize/unconstrained/lbfgs.py",
+    "numerics/optimize/least_squares/operator_least_squares.py",
+    "numerics/optimize/convex/equality_qp.py",
+    "numerics/optimize/convex/inequality_qp.py",
+    "numerics/optimize/manifold/first_order.py",
+    "numerics/optimize/stochastic/sample_average.py",
+    "numerics/optimize/stochastic/sgd.py",
 )
 
 # The discrepancies between those modules and the vocabulary at the base
 # commit: findings for the ledger, not fixes. A change here is a decision.
 EXPECTED_OUTSIDE = {
-    "": ("linalg/gmres.py",),
+    "": ("numerics/linalg/gmres.py",),
     "ambiguous": (
-        "linalg/kkt.py",
-        "optimization/qp.py",
-        "optimization/qp_active_set.py",
+        "numerics/linalg/kkt.py",
+        "numerics/optimize/convex/equality_qp.py",
+        "numerics/optimize/convex/inequality_qp.py",
     ),
-    "early_stop": ("optimization/qp_active_set.py",),
-    "full_row_rank": ("linalg/kkt.py",),
+    "early_stop": ("numerics/optimize/convex/inequality_qp.py",),
+    "full_row_rank": ("numerics/linalg/kkt.py",),
     "inconsistent": (
-        "linalg/kkt.py",
-        "optimization/qp.py",
-        "optimization/qp_active_set.py",
+        "numerics/linalg/kkt.py",
+        "numerics/optimize/convex/equality_qp.py",
+        "numerics/optimize/convex/inequality_qp.py",
     ),
-    "iterative": ("inverse/linear_problem.py",),
-    "minimum_norm": ("inverse/linear_problem.py",),
-    "not_converged": ("inverse/linear_problem.py",),
-    "optimal": ("inverse/linear_problem.py", "optimization/qp_active_set.py"),
-    "redundant_consistent": ("linalg/kkt.py",),
-    "unbounded": ("optimization/qp_active_set.py",),
-    "unique": ("inverse/linear_problem.py",),
+    "iterative": ("inverse/linear/problem.py",),
+    "minimum_norm": ("inverse/linear/problem.py",),
+    "not_converged": ("inverse/linear/problem.py",),
+    "optimal": (
+        "inverse/linear/problem.py",
+        "numerics/optimize/convex/inequality_qp.py",
+    ),
+    "redundant_consistent": ("numerics/linalg/kkt.py",),
+    "unbounded": ("numerics/optimize/convex/inequality_qp.py",),
+    "unique": ("inverse/linear/problem.py",),
 }
 
 
@@ -253,12 +256,12 @@ class S:
     def test_missing_module_raises(self) -> None:
         """A named module that does not exist is an error, not an empty audit."""
         with self.assertRaises(FileNotFoundError):
-            ss.audit_status_strings(modules=("linalg/no_such_module.py",))
+            ss.audit_status_strings(modules=("numerics/linalg/no_such_module.py",))
 
     def test_recorded_discrepancies_of_the_base_modules(self) -> None:
         """The literals outside the vocabulary are exactly the recorded list."""
         root = Path(uncertis.__file__).parent
-        if not (root / "linalg" / "gmres.py").is_file():
+        if not (root / "numerics" / "linalg" / "gmres.py").is_file():
             self.skipTest("source files are not installed")
         audit = ss.audit_status_strings(modules=AUDITED)
         self.assertEqual(audit.outside_vocabulary(), EXPECTED_OUTSIDE)
@@ -268,7 +271,7 @@ class S:
     def test_full_tree_scan_finds_the_other_status_files(self) -> None:
         """The whole tree has many more files with status literals than the pin."""
         root = Path(uncertis.__file__).parent
-        if not (root / "linalg" / "gmres.py").is_file():
+        if not (root / "numerics" / "linalg" / "gmres.py").is_file():
             self.skipTest("source files are not installed")
         audit = ss.audit_status_strings()
         by_module = audit.strings_by_module()
@@ -277,11 +280,13 @@ class S:
         # literals of solvers and workflows that the pinned sample leaves out
         self.assertIn(
             "maximum iterations reached",
-            by_module["aerospace/combustion_instability.py"],
+            by_module["engineering/aerospace/combustion_instability.py"],
         )
-        self.assertIn("not_converged", by_module["inverse/profile_extended.py"])
-        self.assertIn("nonfinite_loss", by_module["inverse/sbi_workflow.py"])
-        self.assertIn("numerical_failure", by_module["aerospace/entry.py"])
+        self.assertIn(
+            "not_converged", by_module["inverse/identification/profile_2d.py"]
+        )
+        self.assertIn("nonfinite_loss", by_module["inverse/sampling/sbi.py"])
+        self.assertIn("numerical_failure", by_module["engineering/aerospace/entry.py"])
         outside = audit.outside_vocabulary()
         self.assertIn("overflow", outside)
         self.assertIn("singular derivative", outside)
@@ -289,7 +294,7 @@ class S:
     def test_vocabulary_literals_used_are_all_valid_statuses(self) -> None:
         """Literals inside the vocabulary are spelled as in the list."""
         root = Path(uncertis.__file__).parent
-        if not (root / "linalg" / "gmres.py").is_file():
+        if not (root / "numerics" / "linalg" / "gmres.py").is_file():
             self.skipTest("source files are not installed")
         audit = ss.audit_status_strings(modules=AUDITED)
         inside = {o.value for o in audit.occurrences} - set(EXPECTED_OUTSIDE)

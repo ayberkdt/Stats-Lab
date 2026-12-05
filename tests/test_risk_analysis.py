@@ -6,9 +6,7 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     BasicEvent,
     Branch,
     DecisionProblem,
@@ -46,7 +44,9 @@ from uncertis.risk import (
     step_loss,
     value_at_risk,
 )
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 
 def _textbook_tree() -> FaultTree:

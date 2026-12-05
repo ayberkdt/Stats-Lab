@@ -17,13 +17,13 @@ copula with a correlation matrix `R`.
 
 ## Decision
 
-1. **New module `uq.sparse_grid_copula` (layer 2)**, standard library only,
+1. **New module `uq.sparse_grid.copula` (layer 2)**, standard library only,
    reusing and leaving unchanged the three sparse-grid modules:
    - `copula_input_value` and `correlation_cholesky_factor` [EQ-MEAS-GUM-140]:
      `w ~ N(0, I)`, `z = L w` with `L L' = R`, `x_i = F_i^-1(Phi(z_i))`. A
      normal input is `m + s z` and a lognormal input `exp(m + s z)`; the uniform,
      gamma, beta and Student t inputs use `quantile` of the existing
-     `uncertis.distributions` classes for `z <= 0` and `isf` at `Phi(-z)` for
+     `uncertis.stats.distributions` classes for `z <= 0` and `isf` at `Phi(-z)` for
      `z > 0`, so no new inverse CDF and no new inversion is written. A matrix is
      refused if it is not of the size of the inputs and square, has a NaN or
      infinity, a diagonal entry farther than `1e-12` from one, an asymmetry above
@@ -94,8 +94,8 @@ copula with a correlation matrix `R`.
   the distribution classes, asserted in the tests). The rank correlation is the
   quantity the matrix controls.
 - `copula_spearman_rho` and `copula_correlation_from_spearman` duplicate
-  `modeling.spearman_to_latent_correlation` (EQ-MOD-COPULA-FIT-001): `uq` is
-  layer 2 and `modeling` layer 3, so `uq` cannot import it, and a test checks
+  `uq.modeling.spearman_to_latent_correlation` (EQ-MOD-COPULA-FIT-001): `uq` is
+  layer 2 and `uq.modeling` layer 3, so `uq` cannot import it, and a test checks
   that the two agree to 1e-15.
 - A hybrid construction (native one-dimensional rules for inputs with a zero row
   of `R`, Hermite scores for the correlated ones) would meet the `R = I`

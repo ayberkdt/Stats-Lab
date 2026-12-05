@@ -1,14 +1,13 @@
 """Tests for the unscented RTS smoother and robust fusion with estimated dof.
 
-Work package 11 of the measurement roadmap has no stored fixture for these
-two additions (the stored FX-11 fixtures are covered by
-``tests/test_measurement_fusion.py``). Every expected number is therefore a
-closed form recomputed in the test or an independent route: the linear
-Rauch-Tung-Striebel smoother of ``uncertis.measurement.fusion_ext``, the
-unscented filter and RTS smoother of ``uncertis.filtering``, brute-force
-maximisation of an independently coded likelihood on a grid, and simulation
-within a few Monte Carlo standard errors with a fixed seed. Test names start
-with ``wp11f``.
+Work package 11 of the measurement roadmap has no stored fixture for these two additions
+(the stored FX-11 fixtures are covered by ``tests/test_measurement_fusion.py``). Every
+expected number is therefore a closed form recomputed in the test or an independent
+route: the linear Rauch-Tung-Striebel smoother of
+``uncertis.measurement.estimation.multirate_fusion``, the unscented filter and RTS
+smoother of ``uncertis.inverse.filtering``, brute-force maximisation of an independently
+coded likelihood on a grid, and simulation within a few Monte Carlo standard errors with
+a fixed seed. Test names start with ``wp11f``.
 
 References:
     [EQ-MEAS-FUS-030], [EQ-MEAS-FUS-031], [EQ-MEAS-FUS-032],
@@ -22,14 +21,13 @@ import math
 import random
 import unittest
 
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     NonlinearStateSpace,
     unscented_kalman_filter,
 )
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     rts_smoother as filtering_rts_smoother,
 )
-from uncertis.linalg import cholesky, inverse_spd, log_det_spd
 from uncertis.measurement import (
     StudentTFusion,
     UnscentedSmoothed,
@@ -45,6 +43,7 @@ from uncertis.measurement import (
     unscented_weights,
 )
 from uncertis.numerics import digamma
+from uncertis.numerics.linalg import cholesky, inverse_spd, log_det_spd
 
 REL = 1e-12
 
@@ -247,7 +246,7 @@ class UnscentedSmootherTests(unittest.TestCase):
                     )
 
     def test_wp11f_urts_matches_filtering_package_on_nonlinear_model(self) -> None:
-        """Same smoothed moments as ``uncertis.filtering`` (UKF plus RTS)."""
+        """Same smoothed moments as ``uncertis.inverse.filtering`` (UKF plus RTS)."""
         _, ys = simulate_pendulum(5, 30)
         ours = unscented_rts_smoother(
             pendulum, sine_observation, Q_PEND, R_PEND, M_PEND, P_PEND, ys

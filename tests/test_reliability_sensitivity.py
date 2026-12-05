@@ -7,8 +7,7 @@ import random
 import statistics
 import unittest
 
-from uncertis.modeling import gauss_hermite
-from uncertis.reliability.reliability_sensitivity import (
+from uncertis.engineering.reliability.reliability_sensitivity import (
     failure_indicator_sobol,
     form_sensitivities,
     form_sensitivities_finite_difference,
@@ -19,6 +18,7 @@ from uncertis.reliability.reliability_sensitivity import (
     score_function_monte_carlo,
     score_function_subset,
 )
+from uncertis.uq.modeling import gauss_hermite
 
 
 def pdf(x: float) -> float:

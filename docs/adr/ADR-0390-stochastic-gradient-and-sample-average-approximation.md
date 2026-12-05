@@ -5,19 +5,19 @@
 
 ## Context
 
-`optimization.adam_minimize` (ADR-0096 family, `optimization/stochastic.py`)
+`numerics.optimize.adam_minimize` (ADR-0096 family, `numerics/optimize/stochastic/adam.py`)
 is the only stochastic first-order method. It has no plain SGD step, no
 projection, no step schedule other than a constant rate, and an average of the
 tail iterates only as an option of Adam. A search of the base commit for
 `sgd`, `stochastic_gradient`, `svrg`, `saga`, `sample average` and `saa` over
 `src`, `tests` and `docs/api-reference.md` found no SGD and no
 sample-average-approximation (SAA) module; the only hit of the last kind is
-`reliability.solve_chance_constrained`, a sample-average chance-constrained
+`engineering.reliability.solve_chance_constrained`, a sample-average chance-constrained
 program (ADR-0142), which is a different problem. The projection
-`optimization.project_box` exists but no stochastic loop uses it.
+`numerics.optimize.project_box` exists but no stochastic loop uses it.
 
-The pieces for reproducible scenario batches exist: `foundations.RandomStream`
-(SplitMix64 path derivation), `foundations.block_ranges`, `block_stream` and
+The pieces for reproducible scenario batches exist: `core.RandomStream`
+(SplitMix64 path derivation), `core.block_ranges`, `block_stream` and
 `run_blocks` (ADR-0350, ADR-0359, ADR-0374; blocks cut by sample count and
 block size only, results in block order, optional checkpoint). They are not
 documented as a contract for scenarios, which need an identifier, a seed and a
@@ -26,9 +26,9 @@ declared treatment of a failed sample. The deterministic solvers
 
 ## Decision
 
-Two new modules, `optimization/sgd.py` and `optimization/saa.py`, both
+Two new modules, `numerics/optimize/stochastic/sgd.py` and `numerics/optimize/stochastic/sample_average.py`, both
 registered experimental in `MODULE_STABILITY` and exported from
-`uncertis.optimization`. `stochastic.py`, `quasi_newton.py`, `proximal.py` and
+`uncertis.numerics.optimize`. `stochastic.py`, `quasi_newton.py`, `proximal.py` and
 the executor are not edited.
 
 ### SGD (`sgd.py`)
@@ -86,7 +86,7 @@ choice of the code and no convergence statement is made for it.
   config_digest).draw(n, partition, replicate, executor, workers, checkpoint)`.
   Scenario `i` of block `b` in partition `q`, replicate `r` draws from
   `block_stream(derive_seed(root, "scenarios", q, r), b).child("scenario", i)`
-  [EQ-OPT-SAA-002]. The partitions are `optimization`, `tuning` and `holdout`;
+  [EQ-OPT-SAA-002]. The partitions are `numerics.optimize`, `tuning` and `holdout`;
   they use unrelated seeds (distinct with overwhelming probability: each seed
   is the end of a 64-bit hash chain, not distinct by construction), so scenarios
   used to fit, to tune and to validate do not coincide in practice. Blocks come from `block_ranges` and run through
@@ -127,7 +127,7 @@ choice of the code and no convergence statement is made for it.
   (`converged`, `max_iterations` or `stagnation`), the batch digest and all
   counts. It is a conditional answer for one fixed batch.
 - `replicated_saa(loss, provider, x0, n_scenarios, n_replicates, n_holdout,
-  ...)` solves `n_replicates` independent batches (`optimization`, replicate
+  ...)` solves `n_replicates` independent batches (`numerics.optimize`, replicate
   `r`) and evaluates every decision on one `holdout` batch. The report
   (`SAAValidationReport`) holds the optimal values, `L`, the mean of the
   optimal values, and its standard error; the holdout mean and standard error
@@ -209,7 +209,7 @@ Commands run at the repository root (base 63c6e0a5), with
   tests/test_oracle_registry.py -q -p no:cacheprovider`: 83 passed, 7745
   subtests passed (518.8 s), after `tools/generate_api_reference.py`,
   `tools/generate_api_signatures.py` and `tools/generate_math_reference.py`
-  (only `docs/math-reference/optimization.md` and `index.md` changed in content).
+  (only `docs/math-reference/numerics.optimize.md` and `index.md` changed in content).
 - `python -m ruff check` and `python -m ruff format --check` on the two modules
   and the test file: all checks passed, 3 files formatted;
   `python -m mypy --strict` on the two modules: no issues.

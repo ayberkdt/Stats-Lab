@@ -23,7 +23,7 @@ from typing import Any
 
 from matplotlib import ticker
 
-from uncertis.linalg import from_triplets, gmres
+from uncertis.numerics.linalg import from_triplets, gmres
 from uncertis.visualization import theme
 
 from . import GuideFigure

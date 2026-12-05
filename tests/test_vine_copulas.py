@@ -1,6 +1,6 @@
 """Vine copulas: pair copulas, C- and D-vines, and sequential fitting.
 
-Every oracle is independent of :mod:`uncertis.modeling.vines`:
+Every oracle is independent of :mod:`uncertis.uq.modeling.vines`:
 
 - h-functions are checked against central differences of the closed-form
   copula CDF and against the textbook Clayton h-function
@@ -23,9 +23,11 @@ import math
 import unittest
 from statistics import NormalDist
 
-from uncertis.distributions import LogNormal, Normal, Uniform
-from uncertis.linalg import inverse_spd
-from uncertis.modeling import (
+from uncertis.numerics import gauss_kronrod
+from uncertis.numerics.linalg import inverse_spd
+from uncertis.stats.distributions import LogNormal, Normal, Uniform
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
     PAIR_COPULA_FAMILIES,
     ClaytonCopula,
     CVineCopula,
@@ -43,8 +45,6 @@ from uncertis.modeling import (
     kendall_independence_p_value,
     kendall_tau,
 )
-from uncertis.numerics import gauss_kronrod
-from uncertis.uq import QuantityOfInterest
 
 _PHI = NormalDist()
 _ONE_MINUS = 1.0 - 2.0**-53

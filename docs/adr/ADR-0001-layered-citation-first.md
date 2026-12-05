@@ -11,7 +11,7 @@ material without reducing mathematical scope.
 
 ## Decision
 
-Use strict downward dependency layers rooted in a small `foundations` package.
+Use strict downward dependency layers rooted in a small `core` package.
 Keep visualization optional and above mathematical domains. Give every
 implemented equation a permanent registry ID and require source keys in
 callable docstrings. Maintain long-horizon state in versioned memory files.

@@ -18,7 +18,7 @@ from fractions import Fraction
 from typing import Any
 
 from guide_figures import GuideFigure
-from uncertis.distributions import (
+from uncertis.stats.distributions import (
     Binomial,
     Exponential,
     Gumbel,
@@ -28,20 +28,20 @@ from uncertis.distributions import (
     StudentT,
     Weibull,
 )
-from uncertis.inference.estimator_properties import (
+from uncertis.stats.inference.estimation.estimator_properties import (
     minimum_mse_variance_divisor,
     normal_variance_estimator_risk,
 )
-from uncertis.information import entropy as shannon_entropy
-from uncertis.information import (
+from uncertis.stats.information import entropy as shannon_entropy
+from uncertis.stats.information import (
     jensen_shannon_divergence,
     kl_divergence,
     marginals,
     mutual_information,
     total_variation_distance,
 )
-from uncertis.multivariate import Dirichlet, dirichlet_posterior
-from uncertis.probability import (
+from uncertis.stats.multivariate import Dirichlet, dirichlet_posterior
+from uncertis.stats.probability import (
     FiniteMeasurableSpace,
     FiniteMeasure,
     FiniteProbabilityMeasure,

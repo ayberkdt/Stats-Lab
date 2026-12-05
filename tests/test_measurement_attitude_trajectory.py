@@ -34,7 +34,6 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.linalg import cholesky, matmul, transpose
 from uncertis.measurement import (
     AttitudePolynomial,
     FramedVector,
@@ -46,7 +45,8 @@ from uncertis.measurement import (
     rotate_with_attitude_uncertainty,
     rotation_zyx,
 )
-from uncertis.modeling.inputs import gauss_hermite
+from uncertis.numerics.linalg import cholesky, matmul, transpose
+from uncertis.uq.modeling.inputs import gauss_hermite
 
 Matrix = tuple[tuple[float, ...], ...]
 

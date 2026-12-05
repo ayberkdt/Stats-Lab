@@ -7,8 +7,8 @@
 
 A model output is often defined by a solve, either a linear system
 `A(theta) u = b(theta)` or a root of a residual `F(u, theta) = 0`. The library
-had the pieces around it (`linalg.lu_solve`, forward and reverse automatic
-differentiation, `inverse.pde_models.adjoint_gradient` for a specific model
+had the pieces around it (`numerics.linalg.lu_solve`, forward and reverse automatic
+differentiation, `inverse.forward.elliptic.adjoint_gradient` for a specific model
 class) but no function that differentiates a generic solve without
 differentiating the solver, and none that refused to return a derivative at a
 singular system or at an unconverged point. The wrong transpose in the adjoint
@@ -21,8 +21,8 @@ general key `REF-GRIEWANK-WALTHER-2008` (not read for this change).
 
 ## Decision
 
-1. **New module `numerics.implicit_derivatives`** (layer 0; imports only
-   `foundations`, `numerics.autodiff` and `linalg.dense`), standard library
+1. **New module `numerics.implicit.tangent_adjoint`** (layer 0; imports only
+   `core`, `numerics.autodiff.forward` and `numerics.linalg.dense`), standard library
    only. Public names, exported from `uncertis.numerics`:
    `linear_implicit_tangent`, `linear_implicit_adjoint`,
    `residual_implicit_tangent`, `residual_implicit_adjoint`,
@@ -40,7 +40,7 @@ general key `REF-GRIEWANK-WALTHER-2008` (not read for this change).
    For `F(u(theta), theta) = 0` the chain rule gives `F_u du = -F_theta d`,
    and the same transposition gives `F_u' lambda = q_u` and
    `dq/dtheta = q_theta - F_theta' lambda`. The adjoint solve uses the
-   transposed matrix explicitly (`linalg.transpose`), never a symmetry
+   transposed matrix explicitly (`numerics.linalg.transpose`), never a symmetry
    assumption.
 3. **Inputs.** `A`, `b` and their parameter derivatives are matrices/vectors or
    callables of `theta`; a missing derivative means no dependence. For the
@@ -97,7 +97,7 @@ general key `REF-GRIEWANK-WALTHER-2008` (not read for this change).
    forward-mode function in the goal or residual raises the autodiff error
    unchanged.
 6. **Stability label.** Because `numerics` is a stable package and this module
-   is new, `foundations.stability` gains `MODULE_STABILITY`, a mapping of
+   is new, `core.stability` gains `MODULE_STABILITY`, a mapping of
    module names to labels; `package_stability` returns the module label for the
    listed module (or a name below it) and the package label otherwise. The
    mapping `PACKAGE_STABILITY` and its test are unchanged. The module is

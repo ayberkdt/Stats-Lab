@@ -5,9 +5,9 @@
 
 ## Context
 
-`uncertis.inference` (without `inference.ppl`), `uncertis.statistics`,
-`uncertis.information`, `uncertis.causal`, `uncertis.design`, and
-`uncertis.conformal` hold about 40,000 lines and several hundred public
+`uncertis.stats.inference` (without `stats.inference.ppl`), `uncertis.stats.descriptive`,
+`uncertis.stats.information`, `uncertis.stats.causal`, `uncertis.measurement.design`, and
+`uncertis.stats.conformal` hold about 40,000 lines and several hundred public
 callables. This review checked the public functions module by module
 against independent oracles: SciPy 1.14 and mpmath 1.3 evaluated offline
 (never imported by the tests), closed forms, exact rational arithmetic,
@@ -24,7 +24,7 @@ documentation gap. The regression tests are in
 `tests/test_review_inference_statistics.py`.
 
 1. **Type-1 sample quantile overshoots by one order statistic**
-   (`statistics.quantile(..., method=1)`, `quantiles`). The index
+   (`stats.descriptive.quantile(..., method=1)`, `quantiles`). The index
    `ceil(n p)` was computed in floating point: `100 * 0.07` is
    `7.000000000000001`, so `Q(0.07)` of `1..100` returned 8 although
    `F_n(7) = 0.07` already reaches `p` ([REF-HYNDMAN-FAN-1996], type 1 is
@@ -32,13 +32,13 @@ documentation gap. The regression tests are in
    22 pairs were affected. The index is now corrected against `j / n >= p`
    evaluated on the same floats as `empirical_cdf`, and agrees with
    `ceil(n Fraction(p))` on all 30,300 pairs with `n <= 300` and `p = k/100`.
-2. **Trimmed mean trims one value too few** (`statistics.trimmed_mean`).
+2. **Trimmed mean trims one value too few** (`stats.descriptive.trimmed_mean`).
    `floor(proportion n)` in floating point gave 28 for `0.29 * 100 =
    28.999999999999996` (also `n = 180, 0.35` and `n = 200, 0.29`). The count
    is now the largest `g` with `g / n <= proportion`, which equals
    `floor(n Fraction(proportion))` on every case tested ([EQ-STAT-TRIM-001]).
 3. **Exact one-sample Kolmogorov tail loses probability for larger `n`**
-   (`inference.goodness_of_fit.kolmogorov_exact_sf`, `_kolmogorov_noe_cdf`).
+   (`stats.inference.testing.edf.kolmogorov_exact_sf`, `_kolmogorov_noe_cdf`).
    The Noé recursion propagated `Q_m(c)`, proportional to `t^c / c!`, which
    falls by hundreds of orders of magnitude across the admissible band
    `n t +/- n d`. Counts above the lower boundary underflowed to zero and
@@ -53,20 +53,20 @@ documentation gap. The regression tests are in
    time that were measured instead of "about `1e-14`, practical up to a few
    hundred".
 4. **Adaptive conformal rank differs from split conformal**
-   (`conformal.AdaptiveConformalPredictor.radius`). It computed
+   (`stats.conformal.AdaptiveConformalPredictor.radius`). It computed
    `ceil((1 - alpha_t)(m + 1))` in binary floating point, while
    `conformal_rank` uses exact rational arithmetic on the decimal level
    ([REF-GIBBS-CANDES-2021]). With `gamma = 0`, which is documented to
    reproduce split conformal prediction, `alpha = 0.7` and nine scores gave
    rank 4 instead of 3; 61 of the `(alpha, n)` pairs scanned disagreed.
    `radius` now calls `conformal_rank`.
-5. **Entropy of a point mass is `-0.0`** (`information.entropy`,
+5. **Entropy of a point mass is `-0.0`** (`stats.information.entropy`,
    `joint_entropy`, `conditional_entropy`). `-(1 log 1)` is `-0.0`, and the
    clamp `max(-0.0, 0.0)` keeps the negative zero, so reports printed
    `-0.0 bits`. The sums now add `0.0`, which maps `-0.0` to `+0.0` and
    leaves every other value unchanged.
 6. **Efficient rounding of a raw grid design wastes runs**
-   (`design.efficient_rounding`, documentation). Pukelsheim-Rieder rounding
+   (`measurement.design.efficient_rounding`, documentation). Pukelsheim-Rieder rounding
    gives each support point at least one run ([REF-PUKELSHEIM-RIEDER-1992]);
    the grid algorithms of `d_optimal_design` leave weights of `4e-5` next to
    the optimum, so seven runs of the quadratic D-optimal design gave counts

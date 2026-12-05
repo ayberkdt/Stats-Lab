@@ -13,7 +13,7 @@ the test or an independent route:
   quadrature of sixteen nodes per dimension, and seeded Monte Carlo within a few
   Monte Carlo standard errors;
 * the stationary squared-exponential matrix of
-  :class:`uncertis.processes.CovarianceKernel`, a Hadamard product of
+  :class:`uncertis.stats.processes.CovarianceKernel`, a Hadamard product of
   one-dimensional Gibbs matrices, a hand-evaluated Gibbs value and a
   trapezoidal integral of the product of two normal densities for the Gibbs
   correlation, a closed-form periodic kernel and ``x -> x^3`` warp for the
@@ -34,7 +34,6 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.linalg import cholesky, symmetric_eigen
 from uncertis.measurement import (
     cubature5_expectation,
     cubature7_expectation,
@@ -48,8 +47,9 @@ from uncertis.measurement import (
     warped_correlation,
     warped_covariance,
 )
-from uncertis.processes import CovarianceKernel
-from uncertis.uq.gum_bayes_correlated import gauss_hermite_rule
+from uncertis.numerics.linalg import cholesky, symmetric_eigen
+from uncertis.stats.processes import CovarianceKernel
+from uncertis.uq.bayesian.correlated import gauss_hermite_rule
 
 REL = 1e-12
 

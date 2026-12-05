@@ -18,7 +18,7 @@ covariance are computed with:
   429 points);
 * ``directional-m-k``: ``uncertis.measurement.directional_gaussian_rule`` along
   the whitened semi-major-axis gradient
-  (``uncertis.aerospace.semi_major_axis_gradient``) with ``m`` Gauss-Hermite
+  (``uncertis.engineering.aerospace.semi_major_axis_gradient``) with ``m`` Gauss-Hermite
   points and a positive degree-``k`` rule on the complement.
 
 Errors are measured against a reference, ``directional-91-7`` (two-body) or
@@ -37,7 +37,7 @@ nominal time of closest approach with a chosen crossing angle and zero miss;
 the hard-body radius is set so that the linear estimate is about 2e-3.
 Compared: Monte Carlo (each sample's closest approach refined by Newton
 steps on ``r.v = 0``), the linearized covariance (finite-difference state
-transition matrix) in ``uncertis.aerospace.collision_probability``, and the
+transition matrix) in ``uncertis.engineering.aerospace.collision_probability``, and the
 same Gaussian formula fed with the exactly propagated mean and covariance.
 
 Nothing here is part of ``benchmarks/run.py``; timings describe one machine
@@ -63,7 +63,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from uncertis.aerospace import (  # noqa: E402
+from uncertis.engineering.aerospace import (  # noqa: E402
     collision_probability,
     plane_encounter,
     semi_major_axis_gradient,

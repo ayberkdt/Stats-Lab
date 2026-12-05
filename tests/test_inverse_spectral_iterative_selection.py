@@ -16,11 +16,11 @@ import random
 import unittest
 
 from uncertis.inverse import backward_heat_problem, second_derivative_problem, tikhonov
-from uncertis.inverse.benchmark_problems import (
+from uncertis.inverse.benchmarks.catalog import (
     deconvolution_benchmark,
     diagonal_spectrum_benchmark,
 )
-from uncertis.inverse.iterative import (
+from uncertis.inverse.linear.iterative import (
     _adaptive_gcv_weight,
     _projected_tikhonov,
     expected_noise_norm,
@@ -28,20 +28,20 @@ from uncertis.inverse.iterative import (
     krylov_regularization,
     landweber,
 )
-from uncertis.inverse.linear_problem import LinearInverseProblem, solve_regularized
-from uncertis.inverse.parameter_selection import (
+from uncertis.inverse.linear.parameter_selection import (
     grouped_cross_validation,
     logarithmic_grid,
     regularization_path,
     select_regularization,
     selection_rule_study,
 )
-from uncertis.inverse.spectral import (
+from uncertis.inverse.linear.problem import LinearInverseProblem, solve_regularized
+from uncertis.inverse.linear.spectral import (
     generalized_svd,
     gsvd_tikhonov,
     spectral_diagnostics,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DiagonalCovariance,
     ScaledIdentityCovariance,
@@ -349,7 +349,7 @@ class IterativeRegularizationTests(unittest.TestCase):
 
     def test_hybrid_general_penalty_equals_affine_tikhonov(self) -> None:
         """A first-difference penalty and a reference are honoured exactly."""
-        from uncertis.linalg import FirstDifferenceOperator
+        from uncertis.numerics.linalg import FirstDifferenceOperator
 
         base = second_derivative_problem(16)
         y, sigma = noisy(base.exact_data, 0.01, SEED + 9)
@@ -422,7 +422,7 @@ class WeightedGCVTests(unittest.TestCase):
         beta = 2.3
         omega_hat = _adaptive_gcv_weight(bidiagonal, beta)
         assert omega_hat is not None
-        from uncertis.linalg import singular_value_decomposition
+        from uncertis.numerics.linalg import singular_value_decomposition
 
         svd = singular_value_decomposition(tuple(tuple(r) for r in bidiagonal))
         cache = (

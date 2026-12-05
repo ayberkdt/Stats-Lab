@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.msa_intervals` gives modified large-sample intervals only for
+`measurement.quality_control.msa_intervals` gives modified large-sample intervals only for
 non-negative combinations of mean squares (the repeatability, the gauge
 variance and the total variance of a balanced crossed gauge study), and a
 percentile parametric bootstrap whose simulated coverage is 0.82 to 0.87. The
@@ -17,7 +17,7 @@ it is not implemented under that name.
 
 ## Decision
 
-1. **New module `measurement.msa_pivotal` (layer 5)**, standard library only:
+1. **New module `measurement.quality_control.msa_pivotal` (layer 5)**, standard library only:
    - `pivotal_combination_interval`: the generalized pivotal interval of
      `sum c_i E_i` with coefficients of any sign, from the chi-square laws of
      independent mean squares, `R_i = nu_i ms_i / W_i`, percentiles of a

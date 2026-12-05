@@ -7,13 +7,13 @@
 
 The fusion code of `measurement` combines readings of one quantity, smooths a
 linear-Gaussian state-space model and fuses sensors at their own times
-(`measurement.fusion`, `measurement.consistency`, `measurement.fusion_ext`).
+(`measurement.estimation.fusion`, `measurement.estimation.consistency`, `measurement.estimation.multirate_fusion`).
 Two questions were open. First, for a linear-Gaussian inverse problem with
 a prior, which directions of the parameter vector do the data actually
 inform, how good is a low-rank posterior that keeps only some of them, and
 how well does the posterior mean resolve each parameter? `inverse` has a
 likelihood-informed subspace for nonlinear problems with operators
-(`inverse.function_space_extended`), but `measurement` (layer 5) cannot import
+(`inverse.function_space.subspaces`), but `measurement` (layer 5) cannot import
 it, and it gives no error of the truncated covariance as a function of the
 rank. Second, a fast sensor whose bias drifts slowly, read together with a
 reference that is read only every few fast readings, is a common arrangement
@@ -27,8 +27,8 @@ construction follows them was not re-derived from the printed papers.
 
 ## Decision
 
-1. **New module `measurement.likelihood_subspace` (layer 5)**, standard
-   library only (the Jacobi eigensolver of `linalg`), exported from
+1. **New module `measurement.inference.likelihood_subspace` (layer 5)**, standard
+   library only (the Jacobi eigensolver of `numerics.linalg`), exported from
    `uncertis.measurement`:
    - `likelihood_informed_subspace_linear(forward, noise_covariance,
      prior_covariance, prior_mean)` returns a `LikelihoodInformedSubspace`:
@@ -44,10 +44,10 @@ construction follows them was not re-derived from the printed papers.
      [EQ-MEAS-FUS-071];
    - `averaging_kernel(rank)` and `resolution(rank)` give `I - Gamma_r
      Gamma^-1` and its diagonal [EQ-MEAS-FUS-072].
-2. **New module `measurement.bias_drift` (layer 5)**, exported from
+2. **New module `measurement.estimation.bias_drift` (layer 5)**, exported from
    `uncertis.measurement`: `BiasDriftModel` holds the quantity and bias
    random-walk rates, the two noise variances and the prior;
-   `fuse(...)` runs `measurement.fusion_ext.async_fusion` on the augmented
+   `fuse(...)` runs `measurement.estimation.multirate_fusion.async_fusion` on the augmented
    state `(x, b)` and returns the smoothed and the filtered moments and the
    log likelihood (`BiasDriftFusion`); `simulate(...)` draws a seeded record;
    `ignoring_drift()` is the same model with a constant bias

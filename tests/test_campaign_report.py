@@ -1,6 +1,6 @@
 """Campaign report, preregistration, integration contracts and release checklist.
 
-Tests of ``uncertis.foundations.campaign_report`` (ADR-0450) and of the
+Tests of ``uncertis.core.campaign_report`` (ADR-0450) and of the
 documents under ``docs/research/math-infrastructure-release/``:
 
 - the four stored results of the integrated cases B1 to B4 convert to valid
@@ -38,7 +38,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from uncertis.foundations import (
+from uncertis.core import (
     CAMPAIGN_REPORT_REQUIRED_SECTIONS,
     CampaignReport,
     CampaignReportError,
@@ -51,8 +51,8 @@ from uncertis.foundations import (
     load_stored_campaign_report,
     validate_campaign_report,
 )
-from uncertis.foundations import solver_status as status_module
-from uncertis.foundations.stability import MODULE_STABILITY
+from uncertis.core import solver_status as status_module
+from uncertis.core.stability import MODULE_STABILITY
 
 RUN_STARTED = "2026-12-05T09:00:00+00:00"
 ROOT = Path(__file__).resolve().parents[1]
@@ -674,12 +674,12 @@ def resolve_api(name: str) -> object:
 
     The longest importable package prefix short of the whole name is tried
     first and the remaining parts are looked up as attributes (so
-    ``uncertis.linalg.minres`` is the function that the package exports, not
+    ``uncertis.numerics.linalg.minres`` is the function that the package exports, not
     the submodule of the same name); only when that fails is the whole name
     imported as a module.
 
     Args:
-        name: For example ``"uncertis.linalg.LinearOperator"``.
+        name: For example ``"uncertis.numerics.linalg.LinearOperator"``.
 
     Returns:
         The object.
@@ -743,8 +743,10 @@ class ContractDocumentTests(unittest.TestCase):
 
     def test_a_missing_name_is_caught(self) -> None:
         """Negative control: a made-up name is reported unresolved."""
-        text = _contract_text() + "\nAlso `uncertis.linalg.NoSuchOperator`.\n"
-        self.assertEqual(unresolved_names(text), ["uncertis.linalg.NoSuchOperator"])
+        text = _contract_text() + "\nAlso `uncertis.numerics.linalg.NoSuchOperator`.\n"
+        self.assertEqual(
+            unresolved_names(text), ["uncertis.numerics.linalg.NoSuchOperator"]
+        )
         text = _contract_text() + "\nAlso `uncertis.nosuchpackage.Thing`.\n"
         self.assertEqual(unresolved_names(text), ["uncertis.nosuchpackage.Thing"])
 
@@ -760,12 +762,12 @@ class ContractDocumentTests(unittest.TestCase):
     def test_new_module_is_registered_experimental(self) -> None:
         """The report module carries the experimental label."""
         self.assertEqual(
-            MODULE_STABILITY["foundations.campaign_report"], "experimental"
+            MODULE_STABILITY["core.campaign_report"], "experimental"
         )
 
     def test_stability_labels_in_the_document_match_the_registry(self) -> None:
         """Every label of the table is the registry label of the defining module."""
-        from uncertis.foundations.stability import package_stability
+        from uncertis.core.stability import package_stability
 
         rows = re.findall(
             r"(?m)^\| `(uncertis[\w.]+)` \| (stable|provisional|experimental) \|$",
@@ -837,7 +839,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_structural_protocol_and_adjoint_test(self) -> None:
         """The class is an operator; the dot test passes and flags a bad transpose."""
-        from uncertis.linalg import LinearOperator, adjoint_test
+        from uncertis.numerics.linalg import LinearOperator, adjoint_test
 
         self.assertIsInstance(self.Plain(), LinearOperator)
         good = adjoint_test(self.Plain(), (1.0, -2.0), (0.5, 3.0))
@@ -847,7 +849,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_krylov_solver_accepts_it(self) -> None:
         """MINRES on the user operator gives x = (1/11, 7/11) for b = (1, 2)."""
-        from uncertis.linalg import minres
+        from uncertis.numerics.linalg import minres
 
         result = minres(self.Plain(), (1.0, 2.0), tolerance=1e-12)
         self.assertTrue(result.converged)
@@ -857,7 +859,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_gmres_accepts_it_too(self) -> None:
         """GMRES on the same operator gives x = (1/11, 7/11)."""
-        from uncertis.linalg import gmres
+        from uncertis.numerics.linalg import gmres
 
         result = gmres(self.Plain(), (1.0, 2.0), tolerance=1e-12)
         self.assertTrue(result.converged)
@@ -866,7 +868,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_counting_wrapper_counts_each_direction(self) -> None:
         """Forward and transpose applications are counted separately."""
-        from uncertis.linalg import CountingOperator
+        from uncertis.numerics.linalg import CountingOperator
 
         counted = CountingOperator(self.Plain())
         counted.matvec((1.0, 0.0))
@@ -1036,7 +1038,7 @@ class SolverContractTests(unittest.TestCase):
     @staticmethod
     def _problem() -> Any:
         """Return min (x-2)^2 subject to x - 1 <= 0."""
-        from uncertis.optimization import ConstraintBlock, NonlinearProblem
+        from uncertis.numerics.optimize import ConstraintBlock, NonlinearProblem
 
         block = ConstraintBlock(
             "inequality",
@@ -1056,7 +1058,7 @@ class SolverContractTests(unittest.TestCase):
 
     def test_status_comes_from_the_vocabulary_and_kkt_is_recorded(self) -> None:
         """Closed form: x = 1, nu = 2; kkt equals the residual recomputed here."""
-        from uncertis.optimization import minimize_interior_point
+        from uncertis.numerics.optimize import minimize_interior_point
 
         result = minimize_interior_point(self._problem(), (0.0,))
         self.assertIn(result.status, status_module.STATUSES)
@@ -1068,7 +1070,7 @@ class SolverContractTests(unittest.TestCase):
 
     def test_not_converged_is_not_reported_converged(self) -> None:
         """One iteration is not enough: converged is False, kkt still honest."""
-        from uncertis.optimization import minimize_interior_point
+        from uncertis.numerics.optimize import minimize_interior_point
 
         result = minimize_interior_point(self._problem(), (0.0,), max_iterations=1)
         self.assertEqual(result.status, "max_iterations")

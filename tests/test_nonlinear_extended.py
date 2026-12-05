@@ -2,7 +2,7 @@
 
 Oracles: exhaustive enumeration of the bound-activity patterns of a linear
 box-constrained least-squares problem (dense normal equations from
-``uncertis.linalg.solve_spd``), a golden-section profile search over the one
+``uncertis.numerics.linalg.solve_spd``), a golden-section profile search over the one
 free variable of a nonlinear bounded problem, the closed-form clamp of a
 scalar bounded fit, bisection on the Huber score for the robust location
 problem, central differences of the reduced residual for the variable
@@ -17,8 +17,7 @@ import os
 import random
 import unittest
 
-from uncertis.inverse.gauss_newton import CallbackForward, gauss_newton_krylov
-from uncertis.inverse.nonlinear_extended import (
+from uncertis.inverse.nonlinear.constrained import (
     BoundedGaussNewtonResult,
     bounded_gauss_newton,
     robust_gauss_newton,
@@ -27,7 +26,8 @@ from uncertis.inverse.nonlinear_extended import (
     variable_projection,
     variable_projection_reduced_system,
 )
-from uncertis.linalg import (
+from uncertis.inverse.nonlinear.gauss_newton import CallbackForward, gauss_newton_krylov
+from uncertis.numerics.linalg import (
     ScaledIdentityCovariance,
     dot,
     matvec,

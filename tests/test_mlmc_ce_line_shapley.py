@@ -6,22 +6,8 @@ import functools
 import math
 import unittest
 
-from uncertis.distributions import LogNormal, Normal
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.modeling import (
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    gauss_hermite,
-    standard_normal_cdf,
-)
-from uncertis.monte_carlo import (
-    adaptive_multilevel_monte_carlo,
-    convergence_rates,
-    multilevel_monte_carlo,
-    optimal_level_allocation,
-)
-from uncertis.reliability import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.engineering.reliability import (
     AVAILABLE_METHODS,
     METHODS,
     ModelLimitState,
@@ -30,12 +16,26 @@ from uncertis.reliability import (
     form_hlrf,
     line_sampling,
 )
-from uncertis.sensitivity import (
+from uncertis.stats.distributions import LogNormal, Normal
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    gauss_hermite,
+    standard_normal_cdf,
+)
+from uncertis.uq.monte_carlo import (
+    adaptive_multilevel_monte_carlo,
+    convergence_rates,
+    multilevel_monte_carlo,
+    optimal_level_allocation,
+)
+from uncertis.uq.sensitivity import (
     exact_shapley_values,
     linear_gaussian_shapley,
     shapley_effects,
 )
-from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 

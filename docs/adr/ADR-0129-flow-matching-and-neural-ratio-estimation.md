@@ -3,15 +3,15 @@
 - Status: Accepted
 - Date: 2026-11-21
 - Extends: ADR-0074 (normalizing flows and energy-based models) and the
-  Gaussian amortized posterior of `inference.amortized`
+  Gaussian amortized posterior of `stats.inference.approximate.amortized`
 
 ## Context
 
 The roadmap listed "amortized inference with non-Gaussian conditional
-density estimators" as open. `inference.fit_amortized_gaussian_posterior`
+density estimators" as open. `stats.inference.fit_amortized_gaussian_posterior`
 fits a diagonal Gaussian `q(theta | x)`: it is exact for conjugate normal
 models and silently wrong when the posterior is skewed or multimodal. The
-flows of `generative.flows` are unconditional and are trained by maximum
+flows of `stats.generative.flows` are unconditional and are trained by maximum
 likelihood through an exact Jacobian, which ties the architecture to
 invertible layers.
 
@@ -30,8 +30,8 @@ the package has to make checking them easy and say so.
 
 ## Decision
 
-1. **Three modules in `generative`** (layer 3; imports `foundations`,
-   `numerics`, `optimization`, and `inference`, all lower layers):
+1. **Three modules in `stats.generative`** (layer 3; imports `core`,
+   `numerics`, `numerics.optimize`, and `stats.inference`, all lower layers):
    `flow_matching.py` (`conditional_flow_path`, `GaussianMarginalVelocity`,
    `integrate_flow`, `flow_log_density`, `VelocityNetwork`,
    `flow_matching_loss_and_gradient`, `fit_flow_matching`,
@@ -60,12 +60,12 @@ the package has to make checking them easy and say so.
    function can be supplied. No stochastic trace estimator is used (the
    dimension is one or two).
 6. **Gradients by float backpropagation** ([EQ-GEN-FM-005], private module
-   `generative/_backprop.py`) instead of
+   `stats/generative/_backprop.py`) instead of
    `numerics.reverse_value_and_gradient`. For a `(3, 16, 16, 1)` network
    and a batch of 32 the tape needs 18 ms per gradient and backpropagation
    1.9 ms; the tests compare the two to `1e-12`. The parameter layout is
    that of `numerics.MLP`, the hidden activation is fixed to `tanh`, and
-   the optimizer is `optimization.adam_minimize` with tail averaging, as
+   the optimizer is `numerics.optimize.adam_minimize` with tail averaging, as
    in the other trained models of the library.
 7. **Posterior estimation API** parallel to
    `fit_amortized_gaussian_posterior`: `prior_sampler(rng)`,
@@ -77,7 +77,7 @@ the package has to make checking them easy and say so.
    contrast pair coincides with a joint pair. `posterior_on_grid` (scalar
    parameter) reports `ratio_normalization = int p(theta) r(theta, x) d
    theta`, which is one for the exact ratio; `sample_posterior` calls
-   `inference.random_walk_metropolis` and returns its `MCMCResult` with
+   `stats.inference.random_walk_metropolis` and returns its `MCMCResult` with
    the usual convergence warnings.
 9. **Honest convergence reporting.** Adam has no stopping test. The
    results report the loss trace, the mean loss over the first and last
@@ -146,7 +146,7 @@ Python, one core):
 - **Minibatch optimal-transport pairing** (Tong et al. 2024). It would
   straighten the trajectories, but independent pairing already meets the
   tolerances here; it is left out and not cited.
-- **Training through the tape of `numerics.reverse_autodiff`.** General,
+- **Training through the tape of `numerics.autodiff.reverse`.** General,
   but about ten times slower, which would have pushed the test file past
   its time budget.
 - **A stochastic (Hutchinson) trace estimator** for the divergence. It
@@ -155,8 +155,8 @@ Python, one core):
 - **An adaptive ODE solver.** `numerics` has only fixed-step integration
   over a fixed horizon; the documentation tells users to compare step
   counts.
-- **Putting the estimators in `inference`.** They need the velocity
-  network and ODE code of `generative`, and `inference` (layer 2) may not
+- **Putting the estimators in `stats.inference`.** They need the velocity
+  network and ODE code of `stats.generative`, and `stats.inference` (layer 2) may not
   import layer 3.
 - **Sequential (multi-round) posterior or ratio estimation.** It changes
   the proposal and needs a correction that is not derived here.

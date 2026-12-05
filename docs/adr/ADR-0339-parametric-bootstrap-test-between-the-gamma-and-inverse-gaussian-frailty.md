@@ -25,10 +25,10 @@ implemented or named.
 
 ## Decision
 
-1. **A new module `measurement.oot_frailty_law_bootstrap` (layer 5)**, standard
-   library only, that imports `measurement.oot_frailty_imperfect`,
-   `measurement.oot_frailty_inverse_gaussian` and
-   `measurement.oot_interval_brownian` without changing them:
+1. **A new module `measurement.traceability.oot_frailty_law_bootstrap` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_frailty_imperfect`,
+   `measurement.traceability.oot_frailty_inverse_gaussian` and
+   `measurement.traceability.oot_interval_brownian` without changing them:
    - `frailty_law_bootstrap_test`, `FrailtyLawTest` and `FrailtyLawDirection`:
      the test in both directions [EQ-MEAS-TRC-140];
    - `bootstrap_p_value`: the p-value with the failure rule [EQ-MEAS-TRC-141];
@@ -81,8 +81,8 @@ implemented or named.
    is `eta (E / Z)^(1 / beta)` with `E` standard exponential, turned into the
    interval of the grid that contains it. The inverse Gaussian draw is a
    transformation with two roots derived here (the module docstring gives the
-   Jacobian argument). `aerospace.health_monitoring.sample_inverse_gaussian`
-   exists but is not reused: `aerospace` is a higher layer than `measurement`
+   Jacobian argument). `engineering.aerospace.health_monitoring.sample_inverse_gaussian`
+   exists but is not reused: `engineering.aerospace` is a higher layer than `measurement`
    and it subtracts nearly equal numbers, which loses digits. A first form of the
    root, `(theta / 2) sqrt(nu^2 + 4 nu / theta)`, overflowed to a zero frailty in
    60 of 2000 draws at `theta = 1e-307`; the product form is used and tested.

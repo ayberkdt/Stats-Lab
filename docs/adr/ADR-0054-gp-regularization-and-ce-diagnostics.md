@@ -7,7 +7,7 @@
 
 The benchmark suite (ADR-0049) left two open issues:
 
-1. `surrogates.fit_gaussian_process` maximizes the likelihood over the box
+1. `uq.surrogates.fit_gaussian_process` maximizes the likelihood over the box
    `|theta| <= 25` only. On smooth limit states it ends at near-singular
    hyperparameters. On the parabola `G = 3 + u1^2/4 - u2` the length scales
    were 1e3-2e5, signal/noise about 1e18, and the predictive variance
@@ -70,7 +70,7 @@ The benchmark suite (ADR-0049) left two open issues:
    no longer occurs. Regression users also get a good predictive *mean* from
    the near-singular optimum (parabola: 1.070 vs true 1.0625). The defect only
    bites where the *variance* drives decisions. So regularization is opt-in
-   for regression, and the default of `reliability.ak_mcs`
+   for regression, and the default of `engineering.reliability.ak_mcs`
    (`regularization=AKMCS_GP_REGULARIZATION`) where it does. `None` restores
    the old AK-MCS.
 3. **CE-IS coverage check** [EQ-REL-CE-004]. The first adaptation level is

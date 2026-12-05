@@ -43,7 +43,7 @@ from uncertis.measurement import (
     piecewise_brownian_loglikelihood,
     stay_probability_uncertainty,
 )
-from uncertis.measurement.oot_stay_uncertainty_break import (
+from uncertis.measurement.traceability.oot_stay_uncertainty_break import (
     _hermite_rule,
     _normal_average,
 )

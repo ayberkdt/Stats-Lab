@@ -17,7 +17,7 @@ from decimal import Decimal, getcontext
 from itertools import pairwise
 from typing import Any
 
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     EuclideanSpace,
     HessianManifold,
     Manifold,

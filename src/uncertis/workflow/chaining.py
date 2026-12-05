@@ -1,13 +1,13 @@
 """Stage chaining: turn posterior draws into an input law, and hash input laws.
 
 After a calibration the posterior is known only through MCMC draws, while
-every forward stage needs a :class:`~uncertis.modeling.JointInput` (marginals
+every forward stage needs a :class:`~uncertis.uq.modeling.JointInput` (marginals
 plus a Gaussian copula). :func:`posterior_joint_input` builds one from the
 draws:
 
 - ``method="gaussian_copula"``: each calibrated input gets the parametric
   family with the best AIC among ``candidates``
-  (:func:`~uncertis.modeling.fit_joint_input`), and the dependence is a
+  (:func:`~uncertis.uq.modeling.fit_joint_input`), and the dependence is a
   Gaussian copula fitted from Spearman ranks.
 - ``method="empirical"``: each calibrated input gets the
   :class:`EmpiricalMarginal` of its draws (the continuous law whose quantile
@@ -36,8 +36,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
-from uncertis.foundations.validation import require_finite_real
-from uncertis.modeling import (
+from uncertis.core.validation import require_finite_real
+from uncertis.uq.modeling import (
     ContinuousMarginal,
     DiscreteMarginal,
     JointInput,
@@ -191,7 +191,10 @@ def _stable(value: object) -> object:
 
     Dataclasses are described by their type and init fields, floats by
     ``repr`` (exact round trip), containers recursively; any other object
-    by its type name and its non-callable public attributes.
+    by its type name and its non-callable public attributes. A type of this
+    library is named by its qualified name without the module, so moving a
+    module (ADR-0452) leaves the description unchanged; any other type keeps
+    its module.
 
     References:
         [REF-PYTHON-DATAMODEL]. No equation is evaluated.
@@ -205,7 +208,10 @@ def _stable(value: object) -> object:
         return [_stable(item) for item in value]
     if isinstance(value, Mapping):
         return sorted((str(k), _stable(v)) for k, v in value.items())
-    kind = f"{type(value).__module__}.{type(value).__qualname__}"
+    module = type(value).__module__
+    kind = type(value).__qualname__
+    if not (module == "uncertis" or module.startswith("uncertis.")):
+        kind = f"{module}.{kind}"
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return [
             kind,

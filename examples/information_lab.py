@@ -61,8 +61,8 @@ import math
 import time
 from pathlib import Path
 
-from uncertis.foundations import RandomStream
-from uncertis.information import ksg_mutual_information, mutual_information
+from uncertis.core import RandomStream
+from uncertis.stats.information import ksg_mutual_information, mutual_information
 from uncertis.visualization import save_figure
 from uncertis.visualization.information_plots import (
     plot_entropy_decomposition,

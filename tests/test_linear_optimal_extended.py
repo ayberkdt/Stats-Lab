@@ -8,12 +8,13 @@ import random
 import unittest
 from typing import Any
 
-from uncertis.design.linear_optimal import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.measurement.design.optimal.linear import (
     exhaustive_linear_design,
     greedy_linear_design,
     linear_design_criteria,
 )
-from uncertis.design.linear_optimal_extended import (
+from uncertis.measurement.design.optimal.linear_robust import (
     DesignScenario,
     greedy_operator_a_design,
     jacobian_scenarios,
@@ -22,9 +23,11 @@ from uncertis.design.linear_optimal_extended import (
     robust_linear_design,
     sequential_linear_design,
 )
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.linalg import matmul, matvec, transpose
-from uncertis.linalg.covariance_operators import DenseCovariance, DiagonalCovariance
+from uncertis.numerics.linalg import matmul, matvec, transpose
+from uncertis.numerics.linalg.covariance_operators import (
+    DenseCovariance,
+    DiagonalCovariance,
+)
 
 Matrix = tuple[tuple[float, ...], ...]
 

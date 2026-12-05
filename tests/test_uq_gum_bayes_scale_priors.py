@@ -21,7 +21,7 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import StudentT
+from uncertis.stats.distributions import StudentT
 from uncertis.uq import (
     PiecewiseLinearCdf,
     ScalePrior,

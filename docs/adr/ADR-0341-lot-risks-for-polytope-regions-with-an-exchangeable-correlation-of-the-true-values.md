@@ -5,15 +5,15 @@
 
 ## Context
 
-`risk.conformity_polytope_lot` gives the lot risks of polytope regions for
+`engineering.risk.regions.polytope_lot` gives the lot risks of polytope regions for
 items that are independent of one another, and
-`risk.conformity_polytope_lot_shared` adds one reading error shared by every
+`engineering.risk.regions.polytope_lot_shared` adds one reading error shared by every
 item. A correlation between the true values of the items (a batch effect of
 the process, which moves the tolerance probability as well as the acceptance
 probability) was not covered for polytope regions.
 
 No source was read for this change. The single-item probabilities are those of
-`risk.conformity_polyhedron`, called unchanged. The conditioning on the lot
+`engineering.risk.regions.polyhedron`, called unchanged. The conditioning on the lot
 effect, the tensor Gauss-Hermite evaluation and the two reported errors are
 derived here, and the factorisation and the node rule are those of the
 shared-error module (imported, not changed). The pivoted Cholesky
@@ -21,11 +21,11 @@ factorisation is classical and was not read.
 
 ## Decision
 
-1. **New module `risk.conformity_polytope_lot_exchangeable`**, standard
-   library only. Public names, exported from `uncertis.risk`:
+1. **New module `engineering.risk.regions.polytope_lot_exchangeable`**, standard
+   library only. Public names, exported from `uncertis.engineering.risk`:
    `polytope_lot_risks_exchangeable` and `ExchangeablePolytopeLotRisks`
    [EQ-MEAS-CONF-142]. It imports the private `_factor` and `_nodes` and the
-   limits of `risk.conformity_polytope_lot_shared` and changes no existing
+   limits of `engineering.risk.regions.polytope_lot_shared` and changes no existing
    module.
 2. **Conditioning.** The true value of an item is `x_i = m_j + g + d_i` with
    one `g ~ N(0, Sg)` for the lot. Given `g` the items are independent with
@@ -49,7 +49,7 @@ factorisation is classical and was not read.
   of the true values (other than one common lot effect, for example a
   correlation that differs between groups) and non-convex regions are not
   provided.
-- `risk.conformity_polytope_lot` says that a process correlation between
+- `engineering.risk.regions.polytope_lot` says that a process correlation between
   items is not supported; that sentence holds for that module and a pointer to
   this one is proposed for the next edit of it.
 

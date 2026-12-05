@@ -14,15 +14,15 @@ stop an iteration by the noise level, or to compare parameter-choice rules on
 one path. The roadmap of 2026-11-26 (tasks 03-22) asked for a verifiable
 layer from small parametric calibration to large function reconstruction.
 
-Constraints carried over: no new runtime dependency; `linalg` at layer 0,
-`optimization` at layer 1, `inference` at 2, `inverse` at 4, `design` at 5;
+Constraints carried over: no new runtime dependency; `numerics.linalg` at layer 0,
+`numerics.optimize` at layer 1, `stats.inference` at 2, `inverse` at 4, `measurement.design` at 5;
 no silent jitter, clipping or pseudo-inverse; the `DenseBackend` protocol of
 ADR-0081 must not gain required methods; existing defaults and seeded results
 unchanged.
 
 ## Decision
 
-1. **Operator protocol in `linalg` (layer 0).** `LinearOperator` is a
+1. **Operator protocol in `numerics.linalg` (layer 0).** `LinearOperator` is a
    structural protocol with `shape`, `matvec` and `rmatvec` (the EUCLIDEAN
    transpose) [EQ-LINALG-OP-001]. Concrete classes (dense, identity,
    diagonal, callback, selection with scatter-add transpose, permutation,
@@ -36,17 +36,17 @@ unchanged.
    `CountingOperator` counts forward and transpose applications separately;
    `materialize` is an explicit debug tool with a size guard. The dense
    backend is untouched.
-2. **Covariance factors in `linalg`.** Diagonal, dense (Cholesky) and
+2. **Covariance factors in `numerics.linalg`.** Diagonal, dense (Cholesky) and
    block-diagonal factors expose `whiten`, `whiten_transpose`, `unwhiten`,
    `apply`, `solve` and `log_det` [EQ-LINALG-COV-001]; a non-SPD input raises.
-3. **Krylov kernels in `linalg`.** CG, CGLS, LSQR and LSMR (from the
+3. **Krylov kernels in `numerics.linalg`.** CG, CGLS, LSQR and LSMR (from the
    Paige-Saunders and Fong-Saunders recurrences) with explicit stop reasons,
    a final counted true-residual check and a user callback for external
    stopping rules; power iteration (documented as a lower bound), Lanczos
    with full reorthogonalization, Hutchinson traces with standard errors and
    the randomized SVD with a posteriori residuals
    [EQ-LINALG-KRY-001]-[EQ-LINALG-KRY-009].
-4. **`inverse.linear_problem`.** `LinearInverseProblem` holds `A`, `y`, the
+4. **`inverse.linear.problem`.** `LinearInverseProblem` holds `A`, `y`, the
    noise factor, `L` and an explicit reference `x_ref`; `solve_regularized`
    solves [EQ-INV-LIN-001] by QR (unique solutions only), SVD (explicitly
    minimum-`||x - x_ref||`), LSQR, LSMR or CGLS. The legacy `tikhonov` is the
@@ -69,43 +69,43 @@ unchanged.
    [EQ-INV-SEL-001]-[EQ-INV-SEL-003].
 6. **Non-smooth, nonlinear, Bayesian, PDE and design layers.** Proximal maps,
    ISTA/FISTA with backtracking, PDHG (with a user-certified operator-norm
-   bound) and scaled ADMM live in `optimization.proximal` (layer 1); the `l1`
-   and total-variation inverse wrappers in `inverse.sparse`, with `alpha`
-   multiplying an UNSQUARED penalty. `inverse.gauss_newton` defines the
+   bound) and scaled ADMM live in `numerics.optimize.convex.proximal` (layer 1); the `l1`
+   and total-variation inverse wrappers in `inverse.linear.proximal`, with `alpha`
+   multiplying an UNSQUARED penalty. `inverse.nonlinear.gauss_newton` defines the
    `DifferentiableForward` protocol (`value`, `jvp`, `vjp`), derivative
    checks, matrix-free Gauss-Newton with an inner LSQR/CGLS solve and IRGNM.
-   `inverse.linear_gaussian` gives the exact conjugate posterior in data and
+   `inverse.gaussian.linear` gives the exact conjugate posterior in data and
    whitened-parameter space with evidence and conditional simulation, and the
-   low-rank prior-preconditioned posterior. `inverse.pde_models` is a 1D
+   low-rank prior-preconditioned posterior. `inverse.forward.elliptic` is a 1D
    elliptic log-conductivity prototype with exact discrete tangent and
-   adjoint, and `inverse.heat_models` gives implicit-Euler and
+   adjoint, and `inverse.forward.heat` gives implicit-Euler and
    Crank-Nicolson heat operators whose `rmatvec` is the exact discrete
-   transpose. `optimization.trust_region` (Steihaug CG) and
-   `inverse.newton_trust_region` add Hessian-action Newton steps;
-   `inverse.function_space` adds bases with exact mass matrices and a
+   transpose. `numerics.optimize.unconstrained.trust_region` (Steihaug CG) and
+   `inverse.nonlinear.trust_region` add Hessian-action Newton steps;
+   `inverse.function_space.representation` adds bases with exact mass matrices and a
    spectral Gaussian prior whose coefficient variances do not depend on the
-   truncation level. `inverse.observation_laws` adds normalized Poisson,
+   truncation level. `inverse.forward.laws` adds normalized Poisson,
    binomial, Student-t, censored and masked Gaussian laws with Fisher
-   scoring for linear predictors; `inverse.regularized_ensemble` adds
+   scoring for linear predictors; `inverse.ensemble.regularized_eki` adds
    ensemble Kalman updates with covariance factors (Woodbury in ensemble
    space, square-root transform) and Tikhonov EKI by the augmented system;
-   `inverse.posterior_targets` exposes a prior-whitened posterior target to
+   `inverse.sampling.targets` exposes a prior-whitened posterior target to
    the EXISTING pCN and NUTS samplers and to the existing SBC routine rather
-   than adding samplers; `inverse.approximation_error` estimates the mean
+   than adding samplers; `inverse.nonlinear.approximation_error` estimates the mean
    and covariance of the coarse-model error from paired runs (with optional
    shrinkage and a held-out check). `inverse.profile_likelihood` adds profile intervals that never
-   fabricate an endpoint; `inference.delayed_acceptance` adds exact-target
-   two-stage Metropolis-Hastings; `design.linear_optimal` adds A-, D-, E- and
+   fabricate an endpoint; `stats.inference.mcmc.delayed_acceptance` adds exact-target
+   two-stage Metropolis-Hastings; `measurement.design.optimal.linear` adds A-, D-, E- and
    goal-oriented criteria with greedy and exhaustive selection.
-7. **Benchmarks.** `inverse.benchmark_problems` (L01, L04-L06; L02-L03 are
-   the existing closed-form problems) and `inverse.benchmark_extended`
+7. **Benchmarks.** `inverse.benchmarks.catalog` (L01, L04-L06; L02-L03 are
+   the existing closed-form problems) and `inverse.benchmarks.imaging_pde`
    (L07a, L07b, N01, N02, P01, P02), with the synthetic application cases
-   A01 (`inverse.benchmark_orbit`) and A02 (`inverse.benchmark_cosmology`)
+   A01 (`inverse.benchmarks.orbit`) and A02 (`inverse.benchmarks.cosmology`)
    kept out of the solver modules withholds the truth, separates truth,
    design and noise streams and flags inverse crimes
    [EQ-INV-BENCH-001].
 8. **Stability.** All new names are experimental (module docstrings say so)
-   even inside the stable `linalg` and `optimization` packages; they may
+   even inside the stable `numerics.linalg` and `numerics.optimize` packages; they may
    change before they are promoted.
 
 ## Consequences
@@ -130,7 +130,7 @@ unchanged.
 - The second round adds modules beside the first-round ones rather than
   changing them (`*_extended`, `ode_models`, `multifidelity`,
   `sbi_workflow`, `posterior_sampling`, `benchmark_catalog`,
-  `benchmark_gravity`, `design.linear_optimal_extended`); first-round
+  `benchmark_gravity`, `measurement.design.optimal.linear_robust`); first-round
   signatures gained keyword-only options with defaults that keep their
   results. Learned and simulation-based posteriors are labelled
   approximate; diffusion-based posterior sampling with learned scores is

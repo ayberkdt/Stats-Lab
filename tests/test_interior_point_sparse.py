@@ -23,20 +23,20 @@ from itertools import product
 import math_infra_oracles as oracles
 from linalg_helpers import no_dense_guard
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseOperator,
     from_dense,
     from_triplets,
     sparse_poisson_1d,
 )
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     ConstraintBlock,
     NLPResult,
     NonlinearProblem,
     minimize_interior_point,
     nlp_kkt_residual,
 )
-from uncertis.optimization.interior_point_sparse import (
+from uncertis.numerics.optimize.constrained.interior_point_sparse import (
     SparseConstraintBlock,
     SparseInteriorPointResult,
     SparseNonlinearProblem,

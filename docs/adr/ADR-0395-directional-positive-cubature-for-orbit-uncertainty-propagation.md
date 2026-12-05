@@ -1,7 +1,7 @@
 # ADR-0395: Directional positive cubature for orbit uncertainty propagation
 
 - Status: Accepted (experimental API in `uncertis.measurement` and
-  `uncertis.aerospace`)
+  `uncertis.engineering.aerospace`)
 - Date: 2026-12-04
 
 ## Context

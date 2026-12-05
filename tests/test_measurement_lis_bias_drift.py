@@ -28,7 +28,12 @@ import math
 import random
 import unittest
 
-from uncertis.linalg import (
+from uncertis.measurement import (
+    BiasDriftModel,
+    LikelihoodInformedSubspace,
+    likelihood_informed_subspace_linear,
+)
+from uncertis.numerics.linalg import (
     add,
     cholesky,
     inverse_spd,
@@ -40,12 +45,7 @@ from uncertis.linalg import (
     symmetric_eigen,
     transpose,
 )
-from uncertis.linalg.dense import Matrix, Vector
-from uncertis.measurement import (
-    BiasDriftModel,
-    LikelihoodInformedSubspace,
-    likelihood_informed_subspace_linear,
-)
+from uncertis.numerics.linalg.dense import Matrix, Vector
 
 REL = 1e-10
 Z95 = 1.959963984540054

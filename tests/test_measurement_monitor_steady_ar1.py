@@ -21,8 +21,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.foundations.random_streams import derive_seed
-from uncertis.linalg import lu_solve
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     cusum_arl_ar1,
     cusum_delay_ar1,
@@ -40,6 +39,7 @@ from uncertis.measurement import (
     ewma_steady_delay_ar1,
     lag_one_estimate_law,
 )
+from uncertis.numerics.linalg import lu_solve
 
 NORMAL = NormalDist()
 GRID = {"n_states": 10, "n_z": 8, "quad": 24, "z_span": 6.0}

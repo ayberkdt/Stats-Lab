@@ -20,7 +20,7 @@ from fractions import Fraction
 from typing import Any
 from unittest import mock
 
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     PolarStiefel,
     Sphere,
     Stiefel,
@@ -30,10 +30,10 @@ from uncertis.optimization import (
     riemannian_conjugate_gradient,
     riemannian_lbfgs,
 )
-from uncertis.optimization.lbfgs import two_loop_direction
+from uncertis.numerics.optimize.unconstrained.lbfgs import two_loop_direction
 
 # the package attribute ``riemannian_lbfgs`` is the function; the module is here
-lbfgs_module = sys.modules["uncertis.optimization.riemannian_lbfgs"]
+lbfgs_module = sys.modules["uncertis.numerics.optimize.manifold.lbfgs"]
 
 # --- independent helpers -------------------------------------------------
 

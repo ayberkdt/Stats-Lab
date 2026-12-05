@@ -33,8 +33,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Generic, TypeVar
 
-from uncertis.foundations.random_streams import RandomStream, resolve_stream
-from uncertis.foundations.validation import (
+from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )

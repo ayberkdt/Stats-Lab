@@ -111,7 +111,7 @@ def _gp_predict_workload(
         Zero-argument callable evaluating ``predict_with_variance`` 500 times.
 
     """
-    from uncertis.surrogates import fit_gaussian_process
+    from uncertis.uq.surrogates import fit_gaussian_process
 
     fitted = fit_gaussian_process(
         points,
@@ -131,7 +131,7 @@ def _gp_fit_4d_workload() -> Callable[[], object]:
         Zero-argument callable running ``fit_gaussian_process``.
 
     """
-    from uncertis.surrogates import fit_gaussian_process
+    from uncertis.uq.surrogates import fit_gaussian_process
 
     rng = random.Random(23)
     pts = [[rng.random() for _ in range(4)] for _ in range(120)]
@@ -158,9 +158,9 @@ def build_workloads(only: str | None = None) -> dict[str, Callable[[], object]]:
         Mapping from workload name to a zero-argument callable.
 
     """
-    import uncertis.linalg as la
-    from uncertis.distributions import Normal
-    from uncertis.linalg import (
+    import uncertis.numerics.linalg as la
+    from uncertis.engineering.reliability import ModelLimitState, subset_simulation
+    from uncertis.numerics.linalg import (
         Convolution1DOperator,
         cholesky,
         householder_qr,
@@ -169,13 +169,13 @@ def build_workloads(only: str | None = None) -> dict[str, Callable[[], object]]:
         singular_value_decomposition,
         solve_spd,
     )
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-    from uncertis.reliability import ModelLimitState, subset_simulation
-    from uncertis.surrogates import (
+    from uncertis.stats.distributions import Normal
+    from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq.surrogates import (
         fit_gaussian_process,
         gaussian_process_log_marginal_likelihood,
     )
-    from uncertis.uq import QuantityOfInterest
 
     del la
     rng = random.Random(7)
@@ -238,18 +238,18 @@ def _add_sampling_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from uncertis.distributions import LogNormal, Normal
-    from uncertis.inference.mcmc import random_walk_metropolis
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-    from uncertis.modeling.benchmarks import ishigami
-    from uncertis.reliability import (
+    from uncertis.engineering.reliability import (
         ModelLimitState,
         model_monte_carlo,
         subset_simulation,
     )
-    from uncertis.sampling import latin_hypercube, sobol
-    from uncertis.sensitivity import estimate_sobol_indices
+    from uncertis.stats.distributions import LogNormal, Normal
+    from uncertis.stats.inference.mcmc.core import random_walk_metropolis
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq.modeling.benchmarks import ishigami
+    from uncertis.uq.sampling import latin_hypercube, sobol
+    from uncertis.uq.sensitivity import estimate_sobol_indices
 
     def limit_state(dimension: int, lognormal: bool) -> ModelLimitState:
         """Return a linear limit state on normal or lognormal inputs."""
@@ -307,7 +307,7 @@ def _add_validation_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from uncertis.foundations.validation import (
+    from uncertis.core.validation import (
         coerce_finite_sample,
         require_non_negative_integer,
         require_probability,
@@ -343,13 +343,13 @@ def _add_inverse_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from uncertis.inverse.heat_conduction_inverse import (
+    from uncertis.inverse.forward.elliptic import EllipticDiffusion1D
+    from uncertis.inverse.forward.heat import HeatSource1D
+    from uncertis.inverse.identification.heat_flux import (
         SlabFluxOperator,
         synthetic_ablator_slab,
     )
-    from uncertis.inverse.heat_models import HeatSource1D
-    from uncertis.inverse.pde_models import EllipticDiffusion1D
-    from uncertis.linalg import (
+    from uncertis.numerics.linalg import (
         Convolution1DOperator,
         FirstDifferenceOperator,
         GridGradientOperator,
@@ -423,7 +423,7 @@ def _add_krylov_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from uncertis.linalg import (
+    from uncertis.numerics.linalg import (
         Convolution1DOperator,
         CountingOperator,
         DenseOperator,

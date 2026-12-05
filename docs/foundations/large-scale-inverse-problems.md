@@ -38,7 +38,7 @@ from uncertis.inverse import (
     second_derivative_problem,
     solve_regularized,
 )
-from uncertis.linalg import DenseCovariance
+from uncertis.numerics.linalg import DenseCovariance
 
 base = second_derivative_problem(16)
 Gamma = [[1e-6 * (1.0 if i == j else 0.3) for j in range(16)] for i in range(16)]
@@ -85,7 +85,7 @@ A `LinearOperator` is anything with `shape`, `matvec` (`x -> A x`) and
 ```python
 import random
 
-from uncertis.linalg import Convolution1DOperator, adjoint_test
+from uncertis.numerics.linalg import Convolution1DOperator, adjoint_test
 
 generator = random.Random(1)
 blur = Convolution1DOperator([0.25, 0.5, 0.25], 10_000, boundary="reflect")

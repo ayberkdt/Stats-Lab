@@ -33,17 +33,9 @@ from unittest import mock
 import linalg_helpers as helpers
 import math_infra_oracles as oracles
 
-import uncertis.linalg as linalg
-from uncertis.inference import clopper_pearson_bound
-from uncertis.linalg import (
-    CallbackOperator,
-    Convolution1DOperator,
-    DenseOperator,
-    adjoint_test,
-    conjugate_gradient,
-    lsqr,
-    minres,
-)
+import uncertis.numerics.linalg as linalg
+from uncertis.engineering.reliability import normal_linear_chance_margin
+from uncertis.engineering.risk import conditional_value_at_risk
 from uncertis.numerics import (
     ConstraintScaling,
     VariableScaling,
@@ -52,8 +44,16 @@ from uncertis.numerics import (
     value_and_hvp,
     value_and_vjp,
 )
-from uncertis.reliability import normal_linear_chance_margin
-from uncertis.risk import conditional_value_at_risk
+from uncertis.numerics.linalg import (
+    CallbackOperator,
+    Convolution1DOperator,
+    DenseOperator,
+    adjoint_test,
+    conjugate_gradient,
+    lsqr,
+    minres,
+)
+from uncertis.stats.inference import clopper_pearson_bound
 
 ROOT = Path(__file__).resolve().parent.parent
 ORACLE_PATH = Path(oracles.__file__).resolve()
@@ -926,14 +926,14 @@ class DenseGuardTest(unittest.TestCase):
     def test_a_real_module_imported_inside_the_block_in_a_fresh_interpreter(
         self,
     ) -> None:
-        """``uncertis.inverse.linear_problem`` imported inside the guard is restored."""
+        """``uncertis.inverse.linear.problem`` imported inside the guard is restored."""
         code = (
             "import sys; sys.path[:0] = sys.argv[1:3];"
-            "import uncertis.linalg as L, linalg_helpers as H;"
-            "assert 'uncertis.inverse.linear_problem' not in sys.modules;"
+            "import uncertis.numerics.linalg as L, linalg_helpers as H;"
+            "assert 'uncertis.inverse.linear.problem' not in sys.modules;"
             "g = H.no_dense_guard();"
             "g.__enter__();"
-            "import uncertis.inverse.linear_problem as lp;"
+            "import uncertis.inverse.linear.problem as lp;"
             "g.__exit__(None, None, None);"
             "assert lp.materialize is L.materialize, lp.materialize;"
             "L.materialize(L.DenseOperator([[1.0, 2.0], [3.0, 4.0]]));"

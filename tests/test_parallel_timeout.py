@@ -31,7 +31,7 @@ from unittest import mock
 import parallel_executor_tasks as tasks
 import parallel_timeout_tasks as slow_tasks
 
-from uncertis.foundations import (
+from uncertis.core import (
     THREAD_CAP_VARIABLES,
     BlockAttempt,
     BlockExecutionError,

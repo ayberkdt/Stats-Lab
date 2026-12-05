@@ -97,7 +97,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     evaluate_estimator,
     mle_efficiency,
     normal_variance_estimator_risk,
@@ -106,12 +106,7 @@ from uncertis.inference import (
     poisson_zero_rao_blackwell,
     uniform_maximum_risks,
 )
-from uncertis.monte_carlo import (
-    simulate_clt_distance,
-    simulate_running_means,
-    simulate_weak_law,
-)
-from uncertis.probability import (
+from uncertis.stats.probability import (
     bernoulli_summand,
     clt_error_profile,
     compare_tail_bounds,
@@ -120,6 +115,11 @@ from uncertis.probability import (
     exponential_summand,
     kolmogorov_distance_to_normal,
     sample_mean_two_sided_tail,
+)
+from uncertis.uq.monte_carlo import (
+    simulate_clt_distance,
+    simulate_running_means,
+    simulate_weak_law,
 )
 from uncertis.visualization import active_palette, chart_theme, save_figure
 from uncertis.visualization.theme import (

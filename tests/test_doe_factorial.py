@@ -15,7 +15,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     Factor,
     box_behnken,
     central_composite,

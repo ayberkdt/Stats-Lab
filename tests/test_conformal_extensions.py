@@ -17,7 +17,8 @@ from collections import Counter
 from collections.abc import Sequence
 from fractions import Fraction
 
-from uncertis.conformal import (
+from uncertis.core import RandomStream
+from uncertis.stats.conformal import (
     OnlineQuantileTracker,
     conformal_outlier_detection,
     conformal_p_values,
@@ -35,8 +36,7 @@ from uncertis.conformal import (
     weighted_conformal_quantile,
     weighted_split_conformal_regression,
 )
-from uncertis.foundations import RandomStream
-from uncertis.inference import adjust_p_values
+from uncertis.stats.inference import adjust_p_values
 
 
 def _identity(x: Sequence[float]) -> float:

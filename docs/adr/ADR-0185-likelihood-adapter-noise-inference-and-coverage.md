@@ -9,7 +9,7 @@ Work packages 01, 04 and 11 ask that the observation model used to simulate
 data, to run an inverse study and to score a measurement-aware design is one
 object, so that the three cannot drift apart. `workflow.chain_inverse`
 ([EQ-WF-CHAININV-001]) turns a parameterized `MeasurementChain` into the
-problem `InverseStudy` consumes, and `design.MeasurementAwareDesignProblem`
+problem `InverseStudy` consumes, and `measurement.design.MeasurementAwareDesignProblem`
 ([EQ-MEAS-DES-003]) takes a basis and a noise variance per candidate, but
 nothing connected the two and nothing showed that the Jacobian, the
 covariance and the expected information gain they imply are the same numbers.
@@ -26,7 +26,7 @@ Three gaps remained from ADR-0171:
 ## Decision
 
 1. **New module `workflow.likelihood_adapter` (layer 7)**, standard library
-   only; `workflow` may import `design` (5), `measurement` (5) and `linalg`,
+   only; `workflow` may import `measurement.design` (5), `measurement` (5) and `numerics.linalg`,
    and `tests/test_architecture.py` still passes.
    - `LikelihoodAdapter` holds the forward model, the dense noise covariance
      and the Gaussian prior of one chain builder. `inverse_problem(data)` is
@@ -34,8 +34,8 @@ Three gaps remained from ADR-0171:
      `MeasurementAwareDesignProblem` whose candidates are the samples of the
      record, whose basis rows are the rows of the Jacobian at `theta0` and
      whose variances are the diagonal of `Gamma`; `design_information_gain`
-     scores all samples with `design.exact_design_information_gain`,
-     `expected_information_gain` with `design.linear_gaussian_information_gain`
+     scores all samples with `measurement.design.exact_design_information_gain`,
+     `expected_information_gain` with `measurement.design.linear_gaussian_information_gain`
      and the full covariance (also for cross-channel noise), and
      `laplace_information_gain(study)` reads `1/2 (log det Sigma0 - log det
      Sigma_post)` from the Laplace covariance of a study

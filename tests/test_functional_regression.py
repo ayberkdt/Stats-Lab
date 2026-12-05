@@ -35,13 +35,13 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import Normal
-from uncertis.linalg import symmetric_eigen
 from uncertis.measurement import (
     concurrent_functional_band,
     functional_pca,
     simultaneous_mean_band,
 )
+from uncertis.numerics.linalg import symmetric_eigen
+from uncertis.stats.distributions import Normal
 
 _NORMAL = Normal(0.0, 1.0)
 

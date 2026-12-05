@@ -5,8 +5,8 @@
 
 ## Context
 
-`design.measurement_design_goal` scores a design by the information gain about
-a smooth function of the parameters, and `design.measurement_design_eig`
+`measurement.design.metrology.goal_gain` scores a design by the information gain about
+a smooth function of the parameters, and `measurement.design.metrology.gain_estimators`
 searches designs by exchange for readings that are linear in the parameters.
 Two cases of work package 12 were left open: a mission question that is a
 yes-or-no event, "does the quantity exceed a threshold?", whose information
@@ -16,7 +16,7 @@ parameters and the exchange search needs a criterion that does not.
 
 ## Decision
 
-New module `design.measurement_design_tail` (layer 5, standard library only):
+New module `measurement.design.metrology.tail_gain` (layer 5, standard library only):
 
 1. **Tail event of a linear quantity.** `tail_event_information_gain` gives
    `I(y; 1{a' theta + b > c}) = H(p0) - E H(Phi((mu - c) / s))` as a
@@ -37,8 +37,8 @@ New module `design.measurement_design_tail` (layer 5, standard library only):
    equal the posterior log-determinant criterion and the search returns the
    design of `goal_oriented_exchange_design` with the D criterion.
 
-The exchange helpers of `design.measurement_design_eig` and the model checks
-of `design.measurement_design_goal` are reused, not copied.
+The exchange helpers of `measurement.design.metrology.gain_estimators` and the model checks
+of `measurement.design.metrology.goal_gain` are reused, not copied.
 
 ## Consequences
 

@@ -24,7 +24,7 @@ independent of the code under test:
   incomplete block design viewed on a scheme) is compared with the classical
   values ``lambda v / (r k)`` and ``2 k / (lambda v)``;
 * the intrablock analysis is the one of
-  :func:`uncertis.design.analyze_ibd_intrablock`, called through the design;
+  :func:`uncertis.measurement.design.analyze_ibd_intrablock`, called through the design;
 * a design that is not partially balanced is refused with the offending pair,
   which the test recomputes from a count of the concurrences.
 
@@ -42,7 +42,7 @@ import unittest
 from collections import Counter
 from functools import cache
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     AssociationScheme,
     SchemeEigenspace,
     ThreeClassDesign,
@@ -57,7 +57,7 @@ from uncertis.design import (
     rectangular_scheme,
     scheme_axioms,
 )
-from uncertis.linalg import symmetric_eigen
+from uncertis.numerics.linalg import symmetric_eigen
 
 # A decomposition of the complete graph on 7 vertices into three 2-regular
 # graphs that is not an association scheme (the matrices do not commute).

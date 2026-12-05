@@ -14,16 +14,15 @@ from pathlib import Path
 from typing import Self
 
 import uncertis
-from uncertis.foundations.messages import (
+from uncertis.core.messages import (
     check_locale,
     format_number,
     message,
     message_or,
 )
 from uncertis.uq import json_safe
-
-from ._base import _StudyBase
-from ._context import _format_settings
+from uncertis.workflow.study._base import _StudyBase
+from uncertis.workflow.study._context import _format_settings
 
 
 class _ReportingStages(_StudyBase):
@@ -65,7 +64,8 @@ class _ReportingStages(_StudyBase):
         """
         model = self._model
         return {
-            "format": "uncertis.UQStudy/1",
+            # a file-format identifier, kept from before the rename (ADR-0451)
+            "format": "probstat.UQStudy/1",
             "name": self._name,
             "evaluation_kind": self._kind,
             "provenance": self.provenance(),
@@ -146,7 +146,7 @@ class _ReportingStages(_StudyBase):
         stage, with surrogate evaluations labelled as such.
 
         Every sentence comes from the message catalogue
-        (:mod:`uncertis.foundations.messages`, ADR-0085). The English report
+        (:mod:`uncertis.core.messages`, ADR-0085). The English report
         is unchanged byte for byte; ``locale="tr"`` gives the Turkish report
         with decimal commas. Stage kinds, labels, summary keys, settings,
         warnings, and error texts are data recorded by the stages and are

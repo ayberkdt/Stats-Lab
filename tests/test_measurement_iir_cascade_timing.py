@@ -20,7 +20,6 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.linalg import cholesky, matmul, transpose
 from uncertis.measurement import (
     SecondOrderSection,
     Sinusoid,
@@ -39,6 +38,7 @@ from uncertis.measurement import (
     spectral_derivative,
     timing_error_moments,
 )
+from uncertis.numerics.linalg import cholesky, matmul, transpose
 
 
 def direct_form_one(

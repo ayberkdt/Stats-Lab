@@ -17,15 +17,15 @@ from uncertis.inverse import (
     linear_gaussian_posterior,
     spectral_diagnostics,
 )
-from uncertis.inverse.benchmark_problems import (
+from uncertis.inverse.benchmarks.catalog import (
     INVERSE_BENCHMARK_CATALOG,
     correlated_gaussian_benchmark,
     deconvolution_benchmark,
     diagonal_spectrum_benchmark,
     sparse_sensing_benchmark,
 )
-from uncertis.inverse.iterative import expected_noise_norm
-from uncertis.linalg import adjoint_test
+from uncertis.inverse.linear.iterative import expected_noise_norm
+from uncertis.numerics.linalg import adjoint_test
 
 
 def distance(left: object, right: object) -> float:

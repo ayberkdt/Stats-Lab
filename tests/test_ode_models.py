@@ -1,11 +1,11 @@
-"""Tests for ``uncertis.inverse.ode_models`` (ODE adjoints, adapter, heat, N03).
+"""Tests for ``uncertis.inverse.adjoint.ode`` (ODE adjoints, adapter, heat, N03).
 
 Covers the ODE tangent/adjoint models, the simulator adapter, the heat
 coefficient inversion and the N03 damped-oscillator benchmark.
 
 Order: closed-form RK4 (exponential decay has a polynomial one-step map, so the
 discrete value and both discrete derivatives are known exactly), independent
-oracles (central differences, normal equations through ``uncertis.linalg``),
+oracles (central differences, normal equations through ``uncertis.numerics.linalg``),
 checkpointing, then adversarial inputs.
 
 Tolerances. The tangent is the derivative of the discrete map, so the adjoint
@@ -25,11 +25,9 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from uncertis.foundations.random_streams import resolve_stream
+from uncertis.core.random_streams import resolve_stream
 from uncertis.inverse import check_derivatives, gauss_newton_krylov
-from uncertis.inverse.benchmark_extended import NonlinearBenchmark
-from uncertis.inverse.gauss_newton import DifferentiableForward
-from uncertis.inverse.ode_models import (
+from uncertis.inverse.adjoint.ode import (
     HeatCoefficientModel,
     ODEForwardModel,
     ODESystem,
@@ -40,7 +38,9 @@ from uncertis.inverse.ode_models import (
     exponential_decay_system,
     heat_coefficient_benchmark,
 )
-from uncertis.linalg import (
+from uncertis.inverse.benchmarks.imaging_pde import NonlinearBenchmark
+from uncertis.inverse.nonlinear.gauss_newton import DifferentiableForward
+from uncertis.numerics.linalg import (
     DenseCovariance,
     inverse_spd,
     singular_value_decomposition,

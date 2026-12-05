@@ -5,10 +5,10 @@
 
 ## Context
 
-`risk.conformity_two_sided` (ADR-0203) gives the consumer's and producer's
+`engineering.risk.conformity.two_sided` (ADR-0203) gives the consumer's and producer's
 risks of a lot of two items with correlated true values and correlated
 measurement errors, by a tensor Gauss-Legendre rule over the readings and
-bivariate normal rectangle probabilities. `risk.conformity_nonnormal`
+bivariate normal rectangle probabilities. `engineering.risk.conformity.nonnormal`
 (ADR-0214) gives the probability that `k` items conform for an exchangeable
 posterior correlation, but not the risks of accepting a lot of `k` items by
 their readings. Work package 14 of the measurement roadmap also lacked a
@@ -18,8 +18,8 @@ hashable form.
 
 ## Decision
 
-1. **New module `risk.conformity_lot` (layer 6)**, standard library only,
-   built on `risk.conformity` and `risk.conformity_nonnormal` (not edited):
+1. **New module `engineering.risk.lot.correlated` (layer 6)**, standard library only,
+   built on `engineering.risk.conformity.scalar` and `engineering.risk.conformity.nonnormal` (not edited):
    - `normal_box_probability`, `BoxProbability`: the probability that a normal
      vector lies in a rectangle, by separation of variables along the Cholesky
      factor [EQ-MEAS-CONF-040]. The last level is exact. The outer levels use
@@ -37,7 +37,7 @@ hashable form.
      dimension `k_b`, `k_b` and `2 k_b`; items with no process or error
      correlation to the others form independent blocks and the probabilities
      are products over the blocks [EQ-MEAS-CONF-041].
-2. **New module `risk.conformity_report` (layer 6)**: `RequirementReport` and
+2. **New module `engineering.risk.lot.report` (layer 6)**: `RequirementReport` and
    `requirement_report`, a frozen record of a decision with a fixed text
    rendering and its SHA-256 digest [EQ-MEAS-CONF-042].
 3. **Overlap with ADR-0203 is stated, not hidden.** At `k = 2` the lot risks

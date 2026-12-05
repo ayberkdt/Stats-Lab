@@ -18,7 +18,7 @@ the exact mutual information, EQ-INV-LG-009), `inverse.laplace_approximation`
 `whitened_precision_action`, samples and the Laplace evidence; EQ-INV-LAPX-003,
 -004, and it accepts a precomputed MAP), `goal_posterior_covariance(method="cg")`
 (a CG solve of `H x = c` with a recomputed residual, one vector, solver status),
-`inverse.benchmark_inference.laplace_fit` and `design.laplace_information_gain`
+`inverse.benchmarks.inference_comparison.laplace_fit` and `measurement.design.laplace_information_gain`
 (prior-averaged EIG). What was missing: a CG covariance action with a
 recomputed-residual status, a preconditioner and an error bound; an exactness
 label on the information gain and the truncation coefficient only where its
@@ -28,7 +28,7 @@ callable (no `NonlinearBayesProblem`).
 
 ## Decision
 
-`uncertis.inverse.laplace_posterior` (experimental, exported from
+`uncertis.inverse.gaussian.laplace` (experimental, exported from
 `uncertis.inverse`), a thin layer over the code above:
 
 1. `posterior_covariance_action(hessian, v)` (EQ-INV-LAPPOST-001): after
@@ -88,7 +88,7 @@ callable (no `NonlinearBayesProblem`).
    proposal (sd about 1.03) covers both modes.
 
 Not provided: a MAP search (use `compute_map`), a posterior trace estimator
-(use `linalg.hutchinson_trace` on the covariance action), stochastic
+(use `numerics.linalg.hutchinson_trace` on the covariance action), stochastic
 log-determinant estimators, a proposal heavier than Gaussian.
 
 Sources. The low-rank update of the prior covariance by the leading eigenpairs
@@ -120,8 +120,8 @@ the finite termination of conjugate gradients are classical, not read.
   with standard error `0.008` and ESS fraction 0.76, the true value is `0`: the
   documented limit, asserted in a test.
 - Comparisons with `goal_posterior_covariance`, `low_rank_posterior`, `laplace_approximation` (a 2-D nonlinear problem with a non-diagonal prior factor: eigenpairs, covariance and whitened precision actions, evidence up to a stated constant),
-  `inverse.benchmark_inference.laplace_fit` (covariance and `log det H` of the CPL expansion problem),
-  `design.linear_gaussian_information_gain` and `design.laplace_information_gain`.
+  `inverse.benchmarks.inference_comparison.laplace_fit` (covariance and `log det H` of the CPL expansion problem),
+  `measurement.design.linear_gaussian_information_gain` and `measurement.design.laplace_information_gain`.
 - `n = 10^4` under the no-dense guard against Sherman-Morrison.
 
 ## Consequences

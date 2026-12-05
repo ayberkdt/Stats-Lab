@@ -6,19 +6,19 @@
 ## Context
 
 `inverse.CalibrationProblem` treats model inadequacy as an independent scalar
-variance (`NoiseModel.discrepancy_variance`). `validation.AdditiveGaussianDiscrepancy`
+variance (`NoiseModel.discrepancy_variance`). `uq.validation.AdditiveGaussianDiscrepancy`
 only records that assumption. The roadmap lists "Heteroscedastic noise,
 correlated discrepancy processes" as open. Gaussian-process regression lives
-in `surrogates` (layer 5). `inverse` is layer 4, so it cannot import
-`surrogates`; `surrogates` itself imports `propagation` (layer 4).
+in `uq.surrogates` (layer 5). `inverse` is layer 4, so it cannot import
+`uq.surrogates`; `uq.surrogates` itself imports `uq.propagation` (layer 4).
 
 ## Decision
 
-1. **New module `inverse.discrepancy` (layer 4).** It imports `linalg`,
-   `optimization`, `inference` (MCMC, Laplace, HMC/NUTS), `modeling`,
-   `statistics`, and `foundations`, plus `inverse.nonlinear.Experiment`. It
+1. **New module `inverse.nonlinear.discrepancy` (layer 4).** It imports `numerics.linalg`,
+   `numerics.optimize`, `stats.inference` (MCMC, Laplace, HMC/NUTS), `uq.modeling`,
+   `stats.descriptive`, and `core`, plus `inverse.nonlinear.calibration.Experiment`. It
    implements its own small kernel (`discrepancy_kernel`, squared exponential
-   and Matern 5/2) instead of importing `surrogates.kernel_value`. That
+   and Matern 5/2) instead of importing `uq.surrogates.kernel_value`. That
    import would point upward, and the duplicated part is two closed-form
    expressions.
 2. **A separate problem class, not an extension of `CalibrationProblem`.**

@@ -34,7 +34,7 @@ from unittest import mock
 from linalg_helpers import no_dense_guard
 from math_infra_oracles import saddle_system
 
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     CSCMatrix,
     CSRMatrix,
     from_dense,
@@ -42,8 +42,8 @@ from uncertis.linalg import (
     sparse_poisson_1d,
     sparse_poisson_2d,
 )
-from uncertis.linalg import sparse as sparse_module
-from uncertis.linalg.sparse_factorization import (
+from uncertis.numerics.linalg import sparse as sparse_module
+from uncertis.numerics.linalg.sparse_factorization import (
     SparseFactorizationError,
     elimination_tree,
     matrix_bandwidth,

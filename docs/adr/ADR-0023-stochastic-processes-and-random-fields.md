@@ -15,9 +15,9 @@ serve as references for filtering and MCMC.
 
 ## Decision
 
-1. New layer-2 package `uncertis.processes`. It may import `foundations`,
-   `linalg`, and `optimization` (Brent roots). It does not import `uq`,
-   `inference`, `multivariate`, or any layer of 3 or higher. Modules:
+1. New layer-2 package `uncertis.stats.processes`. It may import `core`,
+   `numerics.linalg`, and `numerics.optimize` (Brent roots). It does not import `uq`,
+   `stats.inference`, `stats.multivariate`, or any layer of 3 or higher. Modules:
    - `markov`: finite discrete-time chains.
    - `continuous`: Poisson and compound Poisson processes, Brownian motion,
      GBM, and OU, all with exact samplers.
@@ -28,7 +28,7 @@ serve as references for filtering and MCMC.
    - Classification uses the exact zero pattern of `P`: an entry is an edge
      iff it is `> 0`.
    - The stationary distribution, fundamental matrix, and first-passage times
-     come from direct Gaussian elimination (`linalg.lu_solve`). No power
+     come from direct Gaussian elimination (`numerics.linalg.lu_solve`). No power
      iteration is used.
    - The stationary distribution raises unless there is exactly one closed
      class.
@@ -44,7 +44,7 @@ serve as references for filtering and MCMC.
    errors, and the fitted order is a plain log-log least-squares slope.
 5. KL expansion:
    - Nystrom discretization with explicit quadrature weights, symmetrized as
-     `W^(1/2) C W^(1/2)` and solved by `linalg.symmetric_eigen` (Jacobi).
+     `W^(1/2) C W^(1/2)` and solved by `numerics.linalg.symmetric_eigen` (Jacobi).
      Unit weights give the plain covariance-matrix PCA on a grid.
    - Truncation keeps the smallest `M` that reaches a target fraction of the
      discrete integrated variance, optionally capped by `max_terms`.
@@ -53,7 +53,7 @@ serve as references for filtering and MCMC.
    - Eigenvector signs are fixed so that the component of largest magnitude
      is positive. Results are therefore reproducible, but signs can differ
      from textbook conventions.
-6. Random-field adapter in `uncertis.modeling.random_field`. Layer 3 may
+6. Random-field adapter in `uncertis.uq.modeling.random_field`. Layer 3 may
    import layer 2.
    - `RandomFieldInput` exposes `<prefix>_1..<prefix>_M` as independent
      `Normal(0, 1)` `RandomInput`s.
@@ -90,9 +90,9 @@ serve as references for filtering and MCMC.
   non-uniqueness.
 - Silently lumping recurrent classes in absorption analysis: it changes the
   question the user asked.
-- Putting the random-field adapter inside `processes`: it would need
-  `modeling` (layer 3) from layer 2, an upward import.
-- Embedding the KL basis into `surrogates`: random-field discretization is
+- Putting the random-field adapter inside `stats.processes`: it would need
+  `uq.modeling` (layer 3) from layer 2, an upward import.
+- Embedding the KL basis into `uq.surrogates`: random-field discretization is
   input modeling, not emulation.
 
 ## Unverified details

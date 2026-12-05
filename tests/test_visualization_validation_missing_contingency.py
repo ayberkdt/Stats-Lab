@@ -7,8 +7,8 @@ import random
 import unittest
 from typing import Any
 
-from uncertis.distributions import Normal
-from uncertis.inference import (
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import (
     ConfidenceInterval,
     TwoByTwoMeasures,
     fit_incomplete_multivariate_normal,
@@ -17,10 +17,10 @@ from uncertis.inference import (
     pool_estimates,
     two_by_two_measures,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.multivariate import MultivariateNormal
+from uncertis.stats.multivariate import MultivariateNormal
 from uncertis.uq import QuantityOfInterest
-from uncertis.validation import ValidationExperiment
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.validation import ValidationExperiment
 from uncertis.workflow import UQStudy
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
@@ -376,7 +376,7 @@ class ContingencyFigureTests(unittest.TestCase):
 
     def test_heatmap_titles_and_annotations(self) -> None:
         """Strong association names the largest cell; flagged cells are labelled."""
-        from uncertis.inference import contingency_residuals
+        from uncertis.stats.inference import contingency_residuals
         from uncertis.visualization.contingency_plots import plot_adjusted_residuals
 
         table = [[56, 71, 12, 8], [40, 52, 30, 22], [18, 30, 41, 47]]

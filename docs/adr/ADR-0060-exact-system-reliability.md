@@ -1,13 +1,13 @@
-# ADR-0060: Exact system reliability engine `uncertis.systems`
+# ADR-0060: Exact system reliability engine `uncertis.engineering.systems`
 
 - Status: Accepted
 - Date: 2026-10-16
 
 ## Context
 
-`risk.FaultTree` quantifies static fault trees exactly. It uses Shannon
+`engineering.risk.FaultTree` quantifies static fault trees exactly. It uses Shannon
 decomposition on the repeated events, so the cost is `2^r` with a guard of
-16. Its minimal cut sets come from MOCUS. `reliability.systems` brackets and
+16. Its minimal cut sets come from MOCUS. `engineering.reliability.systems` brackets and
 samples series and parallel systems of *limit states*. Neither gives a
 systems engineer what they need for a mission system: the exact
 probability that a system described by its components works, with large
@@ -17,10 +17,10 @@ missions, and the epistemic uncertainty of the answer.
 
 ## Decision
 
-1. **New package `uncertis.systems`, layer 6, experimental.** It may import
-   lower layers and `risk.fault_tree` (for `from_fault_tree`); `risk` never
+1. **New package `uncertis.engineering.systems`, layer 6, experimental.** It may import
+   lower layers and `engineering.risk.safety.fault_tree` (for `from_fault_tree`); `engineering.risk` never
    imports it. It is registered in `tests/test_architecture.py` `LAYER`,
-   `foundations.stability.PACKAGE_STABILITY` and the API-reference
+   `core.stability.PACKAGE_STABILITY` and the API-reference
    `GROUPS` ("Reliability and risk").
 2. **BDD engine (`bdd.py`).** A reduced ordered BDD after Bryant (1986), with
    a unique table, a computed cache and an iterative memoized post-order
@@ -80,7 +80,7 @@ missions, and the epistemic uncertainty of the answer.
    in `beta_assumed_groups`. This is an assumption, not
    `NotImplementedError`, and it is visible in the result.
 6. **Component models (`components.py`).** These are the `ComponentModel`
-   protocol (`reliability`, `unreliability`, `availability`,
+   protocol (`engineering.reliability`, `unreliability`, `availability`,
    `unavailability`; each complement computed directly) and its
    implementations `FixedProbability(p)` (where `p` is the probability of
    *working*), `DemandComponent(q)`, `ExponentialComponent`,
@@ -163,7 +163,7 @@ missions, and the epistemic uncertainty of the answer.
   match `0.97848^20`.
 - Importance: every measure matches enumeration on the bridge and 25
   random structures. Structural importance of the bridge is 3/8 and 1/8.
-  Birnbaum, FV, RAW and RRW equal `risk.FaultTree.importance`.
+  Birnbaum, FV, RAW and RRW equal `engineering.risk.FaultTree.importance`.
 - Components: `A(t)` of the repairable component equals
   `scipy.linalg.expm` to 2e-16 and satisfies the Markov ODE. The
   periodic-test average equals `mpmath` (50 digits) to 1e-14 relative for

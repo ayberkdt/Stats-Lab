@@ -27,8 +27,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from uncertis.aerospace import simulate_solid_motor, thermoacoustic_model
-from uncertis.reliability import ModelLimitState, subset_simulation
+from uncertis.engineering.aerospace import simulate_solid_motor, thermoacoustic_model
+from uncertis.engineering.reliability import ModelLimitState, subset_simulation
 from uncertis.visualization import theme
 
 from . import GuideFigure
@@ -65,7 +65,7 @@ def _motor_band() -> dict[str, Any]:
 
     """
     lab = _lab()
-    from uncertis.aerospace import solid_motor_model
+    from uncertis.engineering.aerospace import solid_motor_model
 
     model = solid_motor_model(lab.GRAIN, lab.MOTOR, lab.BURST_MEDIAN, steps=40)
     draws = model.inputs.sample(150, seed=SEED)
@@ -250,9 +250,9 @@ def _gp_indices() -> dict[str, Any]:
         [EQ-SUR-GPB-004], [EQ-SUR-GPB-006].
 
     """
-    from uncertis.sampling import latin_hypercube
-    from uncertis.surrogates.gaussian_process import fit_gaussian_process
-    from uncertis.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
+    from uncertis.uq.sampling import latin_hypercube
+    from uncertis.uq.surrogates.gaussian_process import fit_gaussian_process
+    from uncertis.uq.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
 
     lab = _lab()
     model = thermoacoustic_model(lab.CHAMBER)

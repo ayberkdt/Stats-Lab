@@ -5,14 +5,14 @@
 
 ## Context
 
-`uncertis.inference.ppl` (ADR-0053, ADR-0069) accepted only scalar and flat
+`uncertis.stats.inference.ppl` (ADR-0053, ADR-0069) accepted only scalar and flat
 vector latent sites of continuous laws on intervals. The roadmap (Phase 6)
 and the evidence audit of ADR-0079 list what remained: structured latent
 supports (simplex, correlation and covariance matrices), discrete latent
 sites, and dynamic site structure. Without the first two, a mixture model,
 a multinomial model with a Dirichlet prior, or a model with an unknown
 covariance matrix had to be marginalized and transformed by hand, which is
-what the interface exists to avoid. `uncertis.multivariate` already provides
+what the interface exists to avoid. `uncertis.stats.multivariate` already provides
 the Dirichlet, Wishart, and inverse-Wishart laws (ADR-0067) but no law on
 correlation matrices.
 
@@ -34,8 +34,8 @@ correlation matrices.
    Cholesky diagonal). Every operation uses operators and `admath`, so the
    maps are transparent to forward and reverse mode.
 2. **Laws on structured supports.** `m.sample` recognizes
-   `multivariate.Dirichlet` (simplex), `multivariate.LKJCholesky` and
-   `multivariate.LKJCorrelation` (new), `multivariate.Wishart` and
+   `stats.multivariate.Dirichlet` (simplex), `stats.multivariate.LKJCholesky` and
+   `stats.multivariate.LKJCorrelation` (new), `stats.multivariate.Wishart` and
    `InverseWishart` (covariance), and `ppl.OrderedVector(base, n)` (new; the
    law of the sorted vector of `n` i.i.d. draws, density `n! prod f(x_i)`).
    A user law opts in by setting `support` to a `StructuredSupport`. The
@@ -44,15 +44,15 @@ correlation matrices.
    parameters are traceable; other laws are evaluated by their own
    `log_pdf`. `m.observe` with a law that has a `dimension` attribute adds one
    joint term for a vector or matrix observation.
-3. **The LKJ law.** `multivariate.LKJCorrelation(d, eta)` and
-   `multivariate.LKJCholesky(d, eta)` implement the density
+3. **The LKJ law.** `stats.multivariate.LKJCorrelation(d, eta)` and
+   `stats.multivariate.LKJCholesky(d, eta)` implement the density
    `det(Omega)^(eta - 1) / c_d(eta)` and its Cholesky form
    `prod_k L_kk^(d - k + 2 eta - 2) / c_d(eta)` ([EQ-DIST-LKJ-001],
    [EQ-DIST-LKJ-002]; [REF-LEWANDOWSKI-KUROWICKA-JOE-2009],
    [REF-STAN-FUNCTIONS-REFERENCE-2-36]), with
-   `multivariate.lkj_log_normalizer` for `log c_d`, and draw by independent
+   `stats.multivariate.lkj_log_normalizer` for `log c_d`, and draw by independent
    Beta partial correlations ([EQ-DIST-LKJ-003]). They are laws, so they live
-   in `multivariate` beside the Wishart family.
+   in `stats.multivariate` beside the Wishart family.
 4. **Discrete sites.** `m.sample(name, law, marginalize=True)` declares a
    scalar discrete site with a finite support. It has no unconstrained
    coordinate; the density handed to the engines is the marginal over the
@@ -89,10 +89,10 @@ correlation matrices.
 7. **Engines unchanged.** NUTS, HMC, adaptive Metropolis, ADVI, and Laplace
    receive the marginal density on `R^d` as before; results report
    constrained values (vectors and matrices) by site name.
-8. **Layering.** `inference.ppl` imports `multivariate` (both layer 2).
-   `multivariate` imports nothing from `inference` (ADR-0067), and
-   `inference.bayesian` and `inference.estimation` already import
-   `multivariate`, so the graph stays acyclic and no code moves to a lower
+8. **Layering.** `stats.inference.ppl` imports `stats.multivariate` (both layer 2).
+   `stats.multivariate` imports nothing from `stats.inference` (ADR-0067), and
+   `stats.inference.bayesian.conjugate` and `stats.inference.estimation.continuous_mle` already import
+   `stats.multivariate`, so the graph stays acyclic and no code moves to a lower
    layer. Inside the subpackage, `ModelSpecificationError` moved to a private
    `_errors` module so that the new `_structured` and `_discrete` modules
    and `_program` do not import each other in a cycle; the public name is
@@ -120,8 +120,8 @@ correlation matrices.
   gained `discrete`. Existing models follow the previous code paths; the
   fixed-seed results of `tests/test_probabilistic_programming.py` and
   `tests/test_mcmc_diagnostics_autodiff.py` are unchanged.
-- New public names: `inference.ppl.StructuredSupport`, `OrderedVector`,
-  `TruncatedDiscrete`, `DiscreteDraws`; `multivariate.LKJCholesky`,
+- New public names: `stats.inference.ppl.StructuredSupport`, `OrderedVector`,
+  `TruncatedDiscrete`, `DiscreteDraws`; `stats.multivariate.LKJCholesky`,
   `LKJCorrelation`, `lkj_log_normalizer`. `docs/api-reference.md` must be
   regenerated.
 
@@ -158,7 +158,7 @@ development machine):
   (12, 5, 3); NUTS (seed 3, two chains of 300 + 400 draws, finite-difference
   gradient because `Multinomial` validates float parameters): 0.5766,
   0.2579, 0.1655 (MCSE 0.0034, 0.0033, 0.0025) against the conjugate means
-  0.5714, 0.2653, 0.1633 from `multivariate.dirichlet_posterior`; Laplace and
+  0.5714, 0.2653, 0.1633 from `stats.multivariate.dirichlet_posterior`; Laplace and
   ADVI means within 0.05.
 - **Inverse-Wishart covariance.** Twelve bivariate observations,
   IW(Psi, 6) prior, NUTS (seed 4): 1.2458, 0.8585, 0.9645 (MCSE 0.043,

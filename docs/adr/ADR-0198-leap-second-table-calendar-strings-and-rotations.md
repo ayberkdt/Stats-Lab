@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.time_frames` converts UTC only through a leap-second table the
+`measurement.frames.time_frames` converts UTC only through a leap-second table the
 caller supplies, refuses negative leap seconds, and parses no calendar
 strings; its frame labels carry a caller-supplied rotation matrix and no
 parameterisation, path composition or uncertain attitude (ADR-0183). Work
@@ -15,7 +15,7 @@ quaternion, Euler-angle and frame-graph support with attitude uncertainty.
 
 ## Decision
 
-1. **New module `measurement.leap_seconds` (layer 5)**, standard library
+1. **New module `measurement.frames.leap_seconds` (layer 5)**, standard library
    only:
    - `IANA_LEAP_SECOND_TABLE` and `IANA_LEAP_SECOND_ROWS`: the 28 rows of
      the IANA copy of the IERS list (NTP seconds, `TAI - UTC`, date), the
@@ -36,7 +36,7 @@ quaternion, Euler-angle and frame-graph support with attitude uncertainty.
    UTC readings removed by a decrease are refused and TAI stays continuous
    [EQ-MEAS-TIME-011]. No negative leap second has occurred; only synthetic
    tables are tested.
-3. **New module `measurement.rotations` (layer 5)**: `Quaternion`
+3. **New module `measurement.frames.rotations` (layer 5)**: `Quaternion`
    (product, conjugate, inverse, rotation of a vector, matrix, axis-angle,
    rotation vector, Z-Y-X Euler angles with a gimbal-lock refusal),
    `rotation_to_quaternion`, `FrameGraph` (composition along a path, inverse

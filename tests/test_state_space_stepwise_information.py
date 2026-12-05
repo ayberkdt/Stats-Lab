@@ -2,8 +2,8 @@
 
 Package e30 of the engineering roadmap (ADR-0370): the matrices ``F_k``,
 ``Q_k``, ``H_k``, ``R_k`` and ``B_k`` of
-:class:`~uncertis.filtering.StateSpaceObservationModel` may depend on the step
-(:class:`~uncertis.filtering.PerStep`) and known controls ``u_k`` may enter
+:class:`~uncertis.inverse.filtering.StateSpaceObservationModel` may depend on the step
+(:class:`~uncertis.inverse.filtering.PerStep`) and known controls ``u_k`` may enter
 the likelihood, the score and the information. The oracles are named here:
 
 - ``dense_exact``: the readings of a small series are one Gaussian vector.
@@ -17,7 +17,7 @@ the likelihood, the score and the information. The oracles are named here:
   dS_j)`` are exact rationals. No filter step and no gain is used;
 - ``frozen_base``: the module as of commit fc630761
   (``tests/frozen_state_space_observation_base.py``); a model without a
-  :class:`~uncertis.filtering.PerStep` and without controls must give its
+  :class:`~uncertis.inverse.filtering.PerStep` and without controls must give its
   results bit for bit (compared by ``float.hex``);
 - ``kalman_filter``: the controlled filter of the package, with the same
   controls, for the likelihood and for the innovations;
@@ -40,13 +40,13 @@ from typing import Any
 
 import frozen_state_space_observation_base as base
 
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     PerStep,
     StateSpaceObservationModel,
     kalman_filter,
     simulate,
 )
-from uncertis.linalg import cholesky
+from uncertis.numerics.linalg import cholesky
 
 Q = Fraction
 Number = Any

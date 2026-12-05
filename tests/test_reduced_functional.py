@@ -18,9 +18,9 @@ from unittest import mock
 
 import math_infra_oracles as oracles
 
-import uncertis.inverse.reduced_functional as rf
+import uncertis.inverse.adjoint.reduced as rf
 from uncertis import inverse
-from uncertis.foundations.stability import MODULE_STABILITY
+from uncertis.core.stability import MODULE_STABILITY
 from uncertis.inverse import (
     EllipticDiffusion1D,
     ForwardMapFunctional,
@@ -35,7 +35,7 @@ from uncertis.inverse import (
     misfit_objective,
     taylor_test,
 )
-from uncertis.linalg import assemble_bar_stiffness, lu_solve
+from uncertis.numerics.linalg import assemble_bar_stiffness, lu_solve
 
 Q = Fraction
 
@@ -1611,7 +1611,7 @@ class RegistrationTests(unittest.TestCase):
 
     def test_stability_and_exports(self):
         """The module is experimental and its names are exported."""
-        self.assertEqual(MODULE_STABILITY["inverse.reduced_functional"], "experimental")
+        self.assertEqual(MODULE_STABILITY["inverse.adjoint.reduced"], "experimental")
         for name in (
             "ResidualModel",
             "StateSolveResult",

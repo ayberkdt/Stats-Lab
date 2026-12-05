@@ -25,9 +25,7 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     ModelLimitState,
     certify_design,
     certify_violation_frequency,
@@ -44,7 +42,9 @@ from uncertis.reliability import (
     solve_chance_constrained,
     verify_design_reliability,
 )
+from uncertis.stats.distributions import Normal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 Y = (QuantityOfInterest("y", "response"),)
 NORMAL = NormalDist()
@@ -194,7 +194,7 @@ class ScenarioGuaranteeTests(unittest.TestCase):
             [EQ-REL-SCENARIO-001].
 
         """
-        from uncertis.distributions import Binomial
+        from uncertis.stats.distributions import Binomial
 
         for n, d, eps in ((50, 3, 0.1), (400, 8, 0.03), (12, 12, 0.5)):
             value = scenario_confidence(n, d, eps)
@@ -386,7 +386,7 @@ class ScenarioCoverageTests(unittest.TestCase):
             seed=seed,
             count_support_constraints=True,
         )
-        from uncertis.foundations.random_streams import resolve_stream
+        from uncertis.core.random_streams import resolve_stream
 
         rng = resolve_stream(seed).child("optimise").generator()
         (cost, vertex, _), _ = corner_program(rng, n, mu, sigma)

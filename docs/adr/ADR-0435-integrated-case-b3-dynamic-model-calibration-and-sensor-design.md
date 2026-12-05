@@ -15,12 +15,12 @@ Laplace approximation compared with an exact synthetic benchmark, and
 measurement times chosen by Fisher or goal-oriented information under a
 budget and checked on out-of-sample prediction. No digital-twin claim.
 
-Reused, read-only: `filtering.StateSpaceParameterModel` (`log_likelihood`,
-`score`, `information`), `filtering.kalman_filter`,
-`filtering.rank_state_space_designs`, `inverse.Rk4ReducedFunctional` and
+Reused, read-only: `inverse.filtering.StateSpaceParameterModel` (`log_likelihood`,
+`score`, `stats.information`), `inverse.filtering.kalman_filter`,
+`inverse.filtering.rank_state_space_designs`, `inverse.Rk4ReducedFunctional` and
 `inverse.taylor_test`, `numerics.rk4_state_sensitivity`,
-`numerics.integrate_fixed_step`, `optimization.minimize_box_projected`,
-`foundations.RandomStream`. The study code lives in
+`numerics.integrate_fixed_step`, `numerics.optimize.minimize_box_projected`,
+`core.RandomStream`. The study code lives in
 `benchmarks/case_b3_dynamic_calibration.py`, imports only these public names
 and defines no library API.
 

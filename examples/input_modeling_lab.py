@@ -139,8 +139,29 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uncertis.distributions import Gumbel, MaximumEntropy, Weibull, maximum_entropy
-from uncertis.inference import (
+from uncertis.engineering.risk import block_maxima
+from uncertis.numerics import gauss_kronrod
+from uncertis.stats.descriptive import (
+    excess_kurtosis,
+    gaussian_kde,
+    gaussian_kde_multivariate,
+    kde_bandwidth,
+    mean,
+    median,
+    oversmoothed_bandwidth,
+    pearson_correlation,
+    quantile,
+    select_kde_bandwidth,
+    skewness,
+    standard_deviation,
+)
+from uncertis.stats.distributions import (
+    Gumbel,
+    MaximumEntropy,
+    Weibull,
+    maximum_entropy,
+)
+from uncertis.stats.inference import (
     GAMMA_FAMILY,
     GEV_FAMILY,
     LOGNORMAL_FAMILY,
@@ -157,22 +178,6 @@ from uncertis.inference import (
     fit_distribution_moments,
     kolmogorov_smirnov_test,
     parameter_uncertainty_band,
-)
-from uncertis.numerics import gauss_kronrod
-from uncertis.risk import block_maxima
-from uncertis.statistics import (
-    excess_kurtosis,
-    gaussian_kde,
-    gaussian_kde_multivariate,
-    kde_bandwidth,
-    mean,
-    median,
-    oversmoothed_bandwidth,
-    pearson_correlation,
-    quantile,
-    select_kde_bandwidth,
-    skewness,
-    standard_deviation,
 )
 from uncertis.visualization import save_figure, theme
 

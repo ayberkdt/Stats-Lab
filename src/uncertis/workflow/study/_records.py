@@ -18,21 +18,25 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
-from uncertis.design import Condition, GreedyDesignResult, InformationGainEstimate
+from uncertis.engineering.reliability import (
+    MixtureImportanceResult,
+    MultipleDesignPointsResult,
+    MultiPointFORMResult,
+)
+from uncertis.engineering.risk import PeaksOverThresholdFit, ReturnLevel
 from uncertis.inverse import (
     DiscrepancyCalibration,
     DiscrepancyIdentifiability,
     DiscrepancyPosterior,
     DiscrepancyPrediction,
 )
-from uncertis.monte_carlo import ProbabilityEstimate
-from uncertis.reliability import (
-    MixtureImportanceResult,
-    MultipleDesignPointsResult,
-    MultiPointFORMResult,
+from uncertis.measurement.design import (
+    Condition,
+    GreedyDesignResult,
+    InformationGainEstimate,
 )
-from uncertis.risk import PeaksOverThresholdFit, ReturnLevel
 from uncertis.uq import FrozenMapping, json_safe
+from uncertis.uq.monte_carlo import ProbabilityEstimate
 
 STAGE_STATUSES = ("complete", "aborted", "budget-exceeded")
 
@@ -170,7 +174,7 @@ class TargetedPropagation:
             (approximate; exact type-7 quantiles for ``n <= 5``).
         threshold: Failure threshold, or ``None`` in mean mode.
         failure: ``"above"`` (event ``Y > t``, as in
-            :meth:`~uncertis.propagation.OutputDistribution.exceedance`) or
+            :meth:`~uncertis.uq.propagation.OutputDistribution.exceedance`) or
             ``"below"`` (event ``Y <= t``, its complement).
         probability: Event-probability estimate (``None`` without a
             threshold).

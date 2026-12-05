@@ -6,7 +6,7 @@
 ## Context
 
 `src/uncertis/workflow/study.py` had grown to 3,853 lines, about 1,500 more
-than the next-largest module (`modeling/copulas.py`, 2,306 lines). It held
+than the next-largest module (`uq/modeling/copulas.py`, 2,306 lines). It held
 eight result records, the stage bookkeeping (`_StageContext`, the `_stage`
 decorator, `_Accumulators`), six private helpers, and the `UQStudy` class
 with 54 members: 20 for construction, properties, and stage bookkeeping,
@@ -16,7 +16,7 @@ validation, experimental design, and reporting.
 Unrelated stages shared one file, so reviews and concurrent changes to
 different stages touched the same module.
 
-`uncertis.distributions` keeps one family per module (`normal.py`,
+`uncertis.stats.distributions` keeps one family per module (`normal.py`,
 `gumbel.py`, ...), with two exceptions: `simple_families.py` (Cauchy,
 Laplace, Rayleigh, Pareto) and `more_families.py` (PERT, DiscreteUniform,
 Hypergeometric). Their names describe neither the families they contain nor
@@ -81,13 +81,13 @@ and `hypergeometric.py`. Class bodies and docstrings moved verbatim. The
 module-level helpers each have a single user and move with it:
 `EULER_GAMMA` to `rayleigh.py`, `_EXACT_POPULATION` and `_log_comb` to
 `hypergeometric.py`. Moving them to the private `_special.py` would add an
-import without sharing anything. `uncertis.distributions.__all__` is
+import without sharing anything. `uncertis.stats.distributions.__all__` is
 unchanged.
 
 The two old modules are removed without compatibility shims. Neither module
 path was part of the documented API: both were absent from every `__all__`
 and from the API reference, and no code in the repository imported them
-other than `uncertis.distributions.__init__`. `distributions` carries the
+other than `uncertis.stats.distributions.__init__`. `stats.distributions` carries the
 *stable* label (ADR-0048), which governs public names; none changes. Code
 that imported the module paths directly breaks, and the release notes of the
 next version should list the removal.
@@ -108,7 +108,7 @@ point at the new layout; no assertion changed.
 as evidence for ATHENS-1.4, and `docs/architecture.md` gains a
 module-layout section. The equation registry needed no change: its `- Code:`
 entries name public dotted paths (`workflow.UQStudy.propagate_until`,
-`distributions.Cauchy`, ...), which still resolve.
+`stats.distributions.Cauchy`, ...), which still resolve.
 
 ## Consequences
 
@@ -120,7 +120,7 @@ entries name public dotted paths (`workflow.UQStudy.propagate_until`,
   such as `_PropagationStages.propagate` (visible in bound-method `repr` and
   in Python's argument-error messages for undecorated methods), and the
   annotation of `emulate` reads `Self` instead of `UQStudy`. Each family
-  class reports its own module, for example `uncertis.distributions.cauchy`.
+  class reports its own module, for example `uncertis.stats.distributions.location_scale.cauchy`.
 - Pickles written from now on reference the defining modules. Study and
   record pickles written by earlier versions still load, because every
   pickled name is re-exported at `uncertis.workflow.study`. Pickles of the
@@ -146,18 +146,18 @@ candidates for later, separately reviewed changes:
    BFGS, Nelder-Mead, Levenberg-Marquardt, Brent, and finite differences;
    splitting by solver family would mirror the package description.
 3. The Euler-Mascheroni constant is defined four times
-   (`distributions/gumbel.py`, `distributions/rayleigh.py`,
-   `inference/fitting.py`, `information/differential.py`). All four literals
+   (`stats/distributions/extreme/gumbel.py`, `stats/distributions/positive/rayleigh.py`,
+   `stats/inference/estimation/fitting.py`, `stats/information/differential.py`). All four literals
    round to the same double, so one shared definition in
-   `numerics.special` would be numerically neutral.
+   `numerics.special.polygamma` would be numerically neutral.
 4. Three modules approach the 2,500-line threshold:
-   `modeling/copulas.py` (2,306), `processes/ctmc.py` (2,273), and
-   `inference/hamiltonian.py` (2,043).
+   `uq/modeling/copulas.py` (2,306), `stats/processes/ctmc.py` (2,273), and
+   `stats/inference/mcmc/hamiltonian.py` (2,043).
 5. Several module names describe a style rather than their content:
    `visualization/foundations.py` (1,145 lines, which also shares its name
-   with the `foundations` package), `reliability/analysis.py`,
-   `sensitivity/analysis.py`, `reliability/model_based.py`, and
-   `sensitivity/model_based.py`.
+   with the `core` package), `engineering/reliability/analysis.py`,
+   `uq/sensitivity/analysis.py`, `engineering/reliability/model_based.py`, and
+   `uq/sensitivity/model_based.py`.
 
 None of these was changed here: items 1, 2, and 5 rename modules of stable or
 provisional packages, item 3 touches packages outside this change, and

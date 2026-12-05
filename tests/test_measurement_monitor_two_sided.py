@@ -29,7 +29,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.foundations.random_streams import derive_seed
+from uncertis.core.random_streams import derive_seed
 from uncertis.measurement import (
     CusumMonitor,
     combine_one_sided_arls,

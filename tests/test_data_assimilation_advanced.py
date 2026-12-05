@@ -6,7 +6,7 @@ import math
 import random
 import unittest
 
-from uncertis.data_assimilation import (
+from uncertis.inverse.assimilation import (
     Ensemble,
     Localization,
     Relaxation,
@@ -22,7 +22,7 @@ from uncertis.data_assimilation import (
     relax_to_prior_perturbations,
     relax_to_prior_spread,
 )
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     GaussianState,
     LinearGaussianStateSpace,
     kalman_filter,

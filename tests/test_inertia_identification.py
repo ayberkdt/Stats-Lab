@@ -16,7 +16,7 @@ import os
 import statistics
 import unittest
 
-from uncertis.inverse.inertia_identification import (
+from uncertis.inverse.identification.inertia import (
     EXCITATION_KINDS,
     InertiaData,
     InertiaLaplace,
@@ -37,7 +37,7 @@ from uncertis.inverse.inertia_identification import (
     theta_from_inertia,
     weak_prior,
 )
-from uncertis.optimization import central_jacobian
+from uncertis.numerics.optimize import central_jacobian
 
 TRUTH = ((10.0, 0.4, -0.3), (0.4, 12.0, 0.5), (-0.3, 0.5, 15.0))
 TRUE_ENTRIES = inertia_entries(TRUTH)

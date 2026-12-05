@@ -35,7 +35,7 @@ import math
 import random
 import unittest
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     balanced_three_stratum_mean_squares,
     model_term_exponents,
     region_moment_matrix,

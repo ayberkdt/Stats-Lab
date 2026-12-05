@@ -17,7 +17,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from uncertis.distributions import (
+from uncertis.numerics.quadrature.composite import composite_simpson
+from uncertis.stats.distributions import (
     Exponential,
     Gamma,
     Logistic,
@@ -27,13 +28,12 @@ from uncertis.distributions import (
     Uniform,
     Weibull,
 )
-from uncertis.inference import (
+from uncertis.stats.inference import (
     SmallExpectedCountWarning,
     kolmogorov_smirnov_test,
     kolmogorov_smirnov_two_sample_test,
 )
-from uncertis.numerics.quadrature import composite_simpson
-from uncertis.validation import (
+from uncertis.uq.validation import (
     ValidationExperiment,
     area_metric,
     assess_predictions,
@@ -536,7 +536,7 @@ class EnergyOffsetRegressionTests(unittest.TestCase):
 
     def test_offset_does_not_cost_digits(self) -> None:
         """Shifting both samples by 1e9 leaves the statistic unchanged."""
-        from uncertis.validation import energy_distance
+        from uncertis.uq.validation import energy_distance
 
         rng = random.Random(4)
         first = [rng.gauss(0.0, 1.0) for _ in range(200)]

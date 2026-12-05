@@ -21,7 +21,8 @@ import itertools
 import math
 import unittest
 
-from uncertis.design import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.measurement.design import (
     ExactDesign,
     MeasurementAwareDesignProblem,
     NonlinearForwardProblem,
@@ -34,8 +35,7 @@ from uncertis.design import (
     pseudo_bayesian_design_criterion,
     tail_event_information_gain,
 )
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.linalg import log_det_spd
+from uncertis.numerics.linalg import log_det_spd
 
 
 def half_unit(text: str) -> float:

@@ -31,7 +31,7 @@ from uncertis.uq import (
     rectangular_posterior,
     student_t_errors,
 )
-from uncertis.uq.gum_bayes_reading_laws import (
+from uncertis.uq.bayesian.reading_laws import (
     ReadingLaw,
     arcsine_posterior,
     arcsine_reading_law,

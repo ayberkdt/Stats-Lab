@@ -5,10 +5,10 @@
 
 ## Context
 
-`measurement.arx` fits equation-error models, `measurement.armax` fits ARMAX
+`measurement.dynamics.arx` fits equation-error models, `measurement.dynamics.armax` fits ARMAX
 models (one denominator `A` shared by the transfer function and the noise)
 and output-error models (white noise at the output), and
-`measurement.output_error_order` selects the orders of the latter. A record
+`measurement.dynamics.output_error_order` selects the orders of the latter. A record
 whose transfer function and noise have different dynamics, `y = q^-k B / F u
 + C / D e`, was not covered: ARMAX forces `F = D`, and an output-error fit
 treats a coloured disturbance as white and loses the efficiency and the
@@ -23,10 +23,10 @@ and checked by independent routes in the tests.
 
 ## Decision
 
-1. **New module `measurement.box_jenkins` (layer 5)**, standard library only,
+1. **New module `measurement.dynamics.box_jenkins` (layer 5)**, standard library only,
    reusing the output-error simulation, the QR conventions and the stability
-   test of `measurement.armax` and the criteria of
-   `measurement.output_error_order`. It changes no existing module; the
+   test of `measurement.dynamics.armax` and the criteria of
+   `measurement.dynamics.output_error_order`. It changes no existing module; the
    public names are exported from `uncertis.measurement`:
    - `box_jenkins_prediction_errors`: `e = (D / C) (y - q^-k B / F u)` from
      zero initial states, by recursion [EQ-MEAS-SIG-140];

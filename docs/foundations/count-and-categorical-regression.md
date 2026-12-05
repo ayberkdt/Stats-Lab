@@ -1,6 +1,6 @@
 # Count and Categorical Regression
 
-`uncertis.inference` fits regression models for counts (Poisson and
+`uncertis.stats.inference` fits regression models for counts (Poisson and
 negative binomial regression with exposures, zero-inflated and hurdle
 models) and for categorical responses (the proportional-odds model for
 ordered categories and the baseline-category multinomial logit). Every model
@@ -37,7 +37,7 @@ Sixteen production batches from two lines were inspected for different
 numbers of hours:
 
 ```python
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fit_negative_binomial_regression,
     fit_poisson_regression,
     poisson_overdispersion_test,
@@ -131,7 +131,7 @@ part uses the count design.
 ```python
 import math
 
-from uncertis.inference import fit_hurdle, fit_zero_inflated, vuong_test
+from uncertis.stats.inference import fit_hurdle, fit_zero_inflated, vuong_test
 
 x = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0] * 4
 y = [0, 0, 1, 0, 3, 0, 6, 0, 2, 0, 2, 0, 5, 4,
@@ -199,7 +199,7 @@ the odds of `Y > k` for every `k`. The thresholds take the place of the
 intercept, so the design must not contain a constant column.
 
 ```python
-from uncertis.inference import brant_test, fit_multinomial_logit, fit_ordinal_logistic
+from uncertis.stats.inference import brant_test, fit_multinomial_logit, fit_ordinal_logistic
 
 dose = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1,
         2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3] * 2

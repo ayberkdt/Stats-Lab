@@ -5,11 +5,11 @@
 
 ## Context
 
-`measurement.noninferiority_ratio` tests a ratio of two proportions against a
+`measurement.comparison.noninferiority_ratio` tests a ratio of two proportions against a
 margin with the score statistic and the constrained maximum-likelihood
 estimates of ADR-0241, but it gives no confidence interval for the ratio
 (its module text lists the interval as not implemented). For
-functional data, `measurement.interpretation` calibrates a max-statistic
+functional data, `measurement.data.interpretation` calibrates a max-statistic
 constant from a known covariance (`simultaneous_constant`); a band for the
 mean of curves observed on a common grid, with the constant estimated from the
 curves themselves, was not available.
@@ -20,9 +20,9 @@ is not cited, only checked.
 
 ## Decision
 
-1. **A new module `measurement.ratio_interval` (layer 5)**, standard library
-   only, importing `measurement.noninferiority_ratio` and
-   `measurement.noninferiority_ext` without editing them:
+1. **A new module `measurement.comparison.ratio_interval` (layer 5)**, standard library
+   only, importing `measurement.comparison.noninferiority_ratio` and
+   `measurement.comparison.noninferiority` without editing them:
    - `ratio_score_interval(x1, n1, x2, n2, level)`: the set of ratios not
      rejected by the two-sided score test, its two ends found by bracketing
      and bisection on `log theta` [EQ-MEAS-INT-070]; `ratio_score_statistic`
@@ -33,7 +33,7 @@ is not cited, only checked.
    - `ratio_interval_coverage(n1, n2, p1_grid, p2_grid, level)`: exact
      coverage by enumeration of all tables, with the minimum and the mean over
      the grid [EQ-MEAS-INT-071].
-2. **A new module `measurement.functional_band` (layer 5)**:
+2. **A new module `measurement.inference.functional_band` (layer 5)**:
    `simultaneous_mean_band(curves, ...)` returns the band `ybar +- c se` with
    `c` the seeded simulated quantile of the maximum of studentized deviations
    [EQ-MEAS-INT-072], by a studentized wild bootstrap (default, Rademacher or
@@ -69,7 +69,7 @@ oracles are named in the test module.
   1.959964 to 1e-9; a geometric grid of 181 ratios (level 0.9) is inside the
   interval exactly when `|z| <= z_crit`; the statistic decreases on 60 random
   tables.
-- One-sided test of `measurement.noninferiority_ratio`: `p = 0.025` at the
+- One-sided test of `measurement.comparison.noninferiority_ratio`: `p = 0.025` at the
   lower end (higher is better) and at the upper end (lower is better) to 1e-9,
   and the decision flips within a relative step of 1e-6.
 - Swapping the groups gives `[1 / U, 1 / L]` to 1e-12, with zero counts.

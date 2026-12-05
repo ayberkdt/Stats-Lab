@@ -16,13 +16,20 @@ from typing import Any
 
 from benchmarks.problems import L96_BURN, L96_CYCLES, Instance, Problem
 from benchmarks.references import normal_quantile
-from uncertis.data_assimilation import (
-    Localization,
-    Relaxation,
-    ensemble_kalman_filter,
+from uncertis.engineering.reliability import (
+    ak_mcs,
+    ak_ss,
+    compare_reliability_methods,
+    directional_simulation,
+    find_design_points,
+    form_hlrf,
+    mixture_importance_sampling,
+    model_monte_carlo,
+    moving_particles,
+    multi_point_form,
+    series_system_bounds,
+    system_failure_probability,
 )
-from uncertis.filtering import kalman_filter
-from uncertis.inference import advi
 from uncertis.inverse import (
     LinearInverseProblem,
     discrepancy_principle,
@@ -39,28 +46,21 @@ from uncertis.inverse import (
     total_variation_regularized_least_squares,
     truncated_svd,
 )
-from uncertis.linalg import CountingOperator, singular_value_decomposition
-from uncertis.propagation import propagate
-from uncertis.reliability import (
-    ak_mcs,
-    ak_ss,
-    compare_reliability_methods,
-    directional_simulation,
-    find_design_points,
-    form_hlrf,
-    mixture_importance_sampling,
-    model_monte_carlo,
-    moving_particles,
-    multi_point_form,
-    series_system_bounds,
-    system_failure_probability,
+from uncertis.inverse.assimilation import (
+    Localization,
+    Relaxation,
+    ensemble_kalman_filter,
 )
-from uncertis.sensitivity import (
+from uncertis.inverse.filtering import kalman_filter
+from uncertis.numerics.linalg import CountingOperator, singular_value_decomposition
+from uncertis.stats.inference import advi
+from uncertis.uq.propagation import propagate
+from uncertis.uq.sensitivity import (
     linear_gaussian_shapley,
     shapley_effects,
     sobol_analysis,
 )
-from uncertis.surrogates import fit_polynomial_chaos
+from uncertis.uq.surrogates import fit_polynomial_chaos
 
 #: Run sizes per mode. ``seeds`` is the number of seeds per category;
 #: deterministic methods run once regardless.

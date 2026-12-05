@@ -4,7 +4,7 @@ No roadmap fixture prints a number for this structure, so every expected value
 is one of four things: a hand recursion, an independent route (a simulator
 written here, central finite differences, a scalar profile minimization by
 golden section, a dense inverse of the information matrix), the output-error
-fit of ``uncertis.measurement.armax`` for the reduction ``nc = nd = 0``, or a
+fit of ``uncertis.measurement.dynamics.armax`` for the reduction ``nc = nd = 0``, or a
 seeded simulation within Monte Carlo standard errors. Nothing here claims a
 rate of convergence or a proof of consistency.
 """
@@ -16,7 +16,6 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.linalg import inverse_spd
 from uncertis.measurement import (
     BoxJenkinsFit,
     armax_fit,
@@ -27,6 +26,7 @@ from uncertis.measurement import (
     select_box_jenkins_order,
     select_output_error_order,
 )
+from uncertis.numerics.linalg import inverse_spd
 
 
 def simulate_bj(

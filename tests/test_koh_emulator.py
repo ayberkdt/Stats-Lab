@@ -20,10 +20,10 @@ import random
 import unittest
 import warnings
 
-from uncertis.linalg import cholesky, inverse_spd, matvec
-from uncertis.surrogates import GaussianProcessRegularization
-from uncertis.surrogates.gaussian_process import kernel_value
-from uncertis.validation.koh_emulator import (
+from uncertis.numerics.linalg import cholesky, inverse_spd, matvec
+from uncertis.uq.surrogates import GaussianProcessRegularization
+from uncertis.uq.surrogates.gaussian_process import kernel_value
+from uncertis.uq.validation.koh_emulator import (
     SAMPLERS,
     IdentifiabilityReport,
     KOHEmulatorCalibration,

@@ -7,12 +7,12 @@ import os
 import random
 import unittest
 
-from uncertis.inverse import sparse_extended as sparse_module
-from uncertis.inverse.sparse import (
+from uncertis.inverse.linear import sparse_penalties as sparse_module
+from uncertis.inverse.linear.proximal import (
     l1_regularized_least_squares,
     total_variation_regularized_least_squares,
 )
-from uncertis.inverse.sparse_extended import (
+from uncertis.inverse.linear.sparse_penalties import (
     huber_total_variation_least_squares,
     huber_total_variation_value,
     irls_regularized_least_squares,
@@ -24,7 +24,7 @@ from uncertis.inverse.sparse_extended import (
     tgv2_least_squares_1d,
     tgv2_least_squares_2d,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseOperator,
     DiagonalCovariance,
     FirstDifferenceOperator,

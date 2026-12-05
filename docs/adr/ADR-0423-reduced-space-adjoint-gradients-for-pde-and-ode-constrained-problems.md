@@ -20,9 +20,9 @@ that were reused are `inverse.TridiagonalFactorization` (factor once, solve
 with `A` and `A'`; used for the Poisson fixture), `inverse.EllipticDiffusion1D`
 (forward model with `value` and `vjp`, wrapped by `ForwardMapFunctional`),
 `numerics.rk4_adjoint_gradient` (wrapped by `Rk4ReducedFunctional`),
-`linalg.assemble_bar_stiffness` (stiffness of the MI-39 test model) and the
-operator convention `shape`, `matvec`, `rmatvec` of `linalg.LinearOperator`.
-`inverse.heat_models` was read: its operators are linear maps with an exact
+`numerics.linalg.assemble_bar_stiffness` (stiffness of the MI-39 test model) and the
+operator convention `shape`, `matvec`, `rmatvec` of `numerics.linalg.LinearOperator`.
+`inverse.forward.heat` was read: its operators are linear maps with an exact
 transpose and need no adapter beyond `misfit_objective` plus
 `affine_residual_model`; no wrapper was added for them.
 `numerics.ImplicitCertificate` was not reused: its `primal_residual` is

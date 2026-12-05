@@ -14,7 +14,16 @@ import statistics
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import (
+from uncertis.engineering.reliability import bivariate_normal_cdf
+from uncertis.numerics.optimize import brent_root
+from uncertis.stats.descriptive import (
+    empirical_cdf,
+    interquartile_range,
+    median_absolute_deviation,
+    quantiles,
+    variance,
+)
+from uncertis.stats.distributions import (
     Beta,
     Binomial,
     ChiSquare,
@@ -30,7 +39,7 @@ from uncertis.distributions import (
     StudentT,
     Weibull,
 )
-from uncertis.inference import (
+from uncertis.stats.inference import (
     adjust_p_values,
     binomial_test,
     chi_square_independence_test,
@@ -41,16 +50,7 @@ from uncertis.inference import (
     two_sample_t_test,
     wilcoxon_signed_rank_test,
 )
-from uncertis.multivariate import MultivariateNormal
-from uncertis.optimization import brent_root
-from uncertis.reliability import bivariate_normal_cdf
-from uncertis.statistics import (
-    empirical_cdf,
-    interquartile_range,
-    median_absolute_deviation,
-    quantiles,
-    variance,
-)
+from uncertis.stats.multivariate import MultivariateNormal
 
 STANDARD_NORMAL = statistics.NormalDist()
 

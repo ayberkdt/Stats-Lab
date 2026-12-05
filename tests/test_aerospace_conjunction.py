@@ -13,8 +13,8 @@ import os
 import random
 import unittest
 
-from uncertis.aerospace import conjunction as cj
-from uncertis.multivariate import isotropic_gaussian_ball_probability
+from uncertis.engineering.aerospace import conjunction as cj
+from uncertis.stats.multivariate import isotropic_gaussian_ball_probability
 
 DIAG = ((1.0e4, 0.0, 0.0), (0.0, 4.0e4, 0.0), (0.0, 0.0, 9.0e4))  # m^2
 SMALL = ((25.0, 0.0, 0.0), (0.0, 25.0, 0.0), (0.0, 0.0, 25.0))

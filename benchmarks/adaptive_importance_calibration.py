@@ -1,6 +1,6 @@
 """Calibration of the uncertainty that adaptive importance sampling reports.
 
-The adaptive importance-sampling estimators of ``uncertis.reliability``
+The adaptive importance-sampling estimators of ``uncertis.engineering.reliability``
 (``cross_entropy_importance_sampling``, ``improved_cross_entropy`` and
 ``sequential_importance_sampling``) return a failure probability with a
 standard error, and the first two also return Kish effective sample sizes and
@@ -210,21 +210,21 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from uncertis.distributions import Normal  # noqa: E402
-from uncertis.inference import wilson_score_interval  # noqa: E402
-from uncertis.modeling import (  # noqa: E402
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-)
-from uncertis.monte_carlo import estimate_importance_sampling  # noqa: E402
-from uncertis.reliability import (  # noqa: E402
+from uncertis.engineering.reliability import (  # noqa: E402
     ModelLimitState,
     cross_entropy_importance_sampling,
     improved_cross_entropy,
     sequential_importance_sampling,
 )
+from uncertis.stats.distributions import Normal  # noqa: E402
+from uncertis.stats.inference import wilson_score_interval  # noqa: E402
 from uncertis.uq import QuantityOfInterest  # noqa: E402
+from uncertis.uq.modeling import (  # noqa: E402
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+)
+from uncertis.uq.monte_carlo import estimate_importance_sampling  # noqa: E402
 
 #: Replicate seeds of one unit occupy a block of this size.
 BLOCK = 10_000

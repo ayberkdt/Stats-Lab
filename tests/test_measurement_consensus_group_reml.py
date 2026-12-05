@@ -23,7 +23,6 @@ import random
 import unittest
 from collections.abc import Hashable, Sequence
 
-from uncertis.linalg import log_det_spd, solve_spd
 from uncertis.measurement import (
     consensus_value,
     correlated_consensus,
@@ -31,6 +30,7 @@ from uncertis.measurement import (
     group_effect_covariance,
     group_restricted_loglikelihood,
 )
+from uncertis.numerics.linalg import log_det_spd, solve_spd
 
 REPORT: dict[str, object] = {}  # numbers of the last run, read by the report script
 

@@ -2,12 +2,12 @@
 
 - Status: Accepted
 - Date: 2026-11-21
-- Extends: the Beta-Bernoulli bandit of `risk.bandits` and the one-shot
-  decision analysis of `risk.decision`
+- Extends: the Beta-Bernoulli bandit of `engineering.risk.sequential.bandits` and the one-shot
+  decision analysis of `engineering.risk.decision.analysis`
 
 ## Context
 
-`uncertis.risk` could analyse one decision under uncertainty
+`uncertis.engineering.risk` could analyse one decision under uncertainty
 (`DecisionProblem`, EVPI, EVSI) and one kind of repeated decision, the
 Beta-Bernoulli bandit with Thompson sampling. The roadmap listed
 "Contextual bandits and Markov decision processes" as not implemented. Three
@@ -24,8 +24,8 @@ with a fixed number of trials, where rewards during the search do not count.
 
 ## Decision
 
-1. **Four new modules in `risk`** (layer 6), depending only on
-   `foundations` and `linalg`: `contextual_bandits.py`, `off_policy.py`,
+1. **Four new modules in `engineering.risk`** (layer 6), depending only on
+   `core` and `numerics.linalg`: `contextual_bandits.py`, `off_policy.py`,
    `markov_decision.py`, and `best_arm.py`. The layer map is unchanged.
 2. **LinUCB with disjoint linear models** (`LinUCB`, [EQ-RISK-LINUCB-001]):
    per arm `A = I + sum x x'`, `b = sum r x`, `theta = A^-1 b`, score
@@ -59,7 +59,7 @@ with a fixed number of trials, where rewards during the search do not count.
 6. **Finite discounted MDPs** (`FiniteMDP`): `P[a][s][s']`, rewards
    `R[a][s]` or `R[a][s][s']` (reduced to expected rewards), `0 <= gamma <
    1`, every action available in every state. `policy_evaluation` solves
-   `(I - gamma P_pi) V = r_pi` with `linalg.lu_solve` for deterministic or
+   `(I - gamma P_pi) V = r_pi` with `numerics.linalg.lu_solve` for deterministic or
    randomized policies ([EQ-RISK-MDP-001]); `policy_iteration` changes an
    action only when it is better by more than `1e-12` relative, so ties and
    rounding cannot cycle ([EQ-RISK-MDP-004]); `value_iteration` stops when
@@ -130,7 +130,7 @@ with a fixed number of trials, where rewards during the search do not count.
   infinite-horizon criteria.** They need different existence conditions;
   only the discounted and the finite-horizon problems are implemented.
 - **Q-learning without a registered source.** See Decision 9.
-- **Reusing `processes` Markov-chain classes.** `risk` (layer 6) may import
+- **Reusing `stats.processes` Markov-chain classes.** `engineering.risk` (layer 6) may import
   layer 2, but the solvers need only a transition tensor and a linear
   solve; a plain validated tensor keeps the module self-contained.
 
@@ -149,7 +149,7 @@ terms for deterministic rewards with the true model; shift equivariance of
 self-normalized IPS; the standard-error formulas and the effective sample
 size; the scalar LinUCB closed form; the rank-one inverse against direct
 inversion; the linear Thompson posterior against
-`inference.condition_linear_gaussian` and the moments of 6000 draws;
+`stats.inference.condition_linear_gaussian` and the moments of 6000 draws;
 decreasing regret per round and the comparison with uniform play; the
 halving schedule, deterministic arms, the budget constraint, and a
 decreasing Monte Carlo error rate; reproducibility; and input validation.

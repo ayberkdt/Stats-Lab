@@ -20,12 +20,7 @@ import math
 import unittest
 from statistics import NormalDist
 
-from uncertis.design import (
-    order_level_correlation,
-    randomized_run_order,
-    standard_run_order,
-)
-from uncertis.foundations import (
+from uncertis.core import (
     QuantityValue,
     ScaleType,
     check_compatible,
@@ -36,6 +31,13 @@ from uncertis.foundations import (
     quantity_difference,
     quantity_sum,
     unit,
+)
+from uncertis.engineering.risk import (
+    ConformityDecision,
+    conformance_probability,
+    decide_conformity,
+    effective_noise_variance,
+    normal_value_of_information,
 )
 from uncertis.measurement import (
     deming_line,
@@ -48,12 +50,10 @@ from uncertis.measurement import (
     split_holdout,
     york_line,
 )
-from uncertis.risk import (
-    ConformityDecision,
-    conformance_probability,
-    decide_conformity,
-    effective_noise_variance,
-    normal_value_of_information,
+from uncertis.measurement.design import (
+    order_level_correlation,
+    randomized_run_order,
+    standard_run_order,
 )
 from uncertis.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
 from uncertis.workflow import calibration_report, round_to_uncertainty

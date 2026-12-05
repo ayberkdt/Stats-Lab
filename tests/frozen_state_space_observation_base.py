@@ -2,7 +2,7 @@
 
 Frozen copy of the observation-information model before ADR-0370.
 
-This is ``uncertis.filtering.state_space_observation_information`` as of
+This is ``uncertis.inverse.filtering.state_space_observation_information`` as of
 commit fc630761, with the relative imports made absolute and this paragraph
 added. Nothing else is changed. ``tests/test_state_space_stepwise_information.py``
 compares the current model, bit for bit, against the model defined here, so
@@ -11,7 +11,7 @@ It is a test fixture, not part of the package.
 
 Experimental.
 
-:mod:`uncertis.filtering.state_space_information` treats a linear Gaussian
+:mod:`uncertis.inverse.filtering.state_space_information` treats a linear Gaussian
 state-space model whose parameters ``theta`` enter the transition ``F``, the
 process covariance ``Q`` and the noise covariance ``R`` while the observation
 matrix ``H`` and the prior ``x_0 ~ N(m_0, P_0)`` are known. This module lets
@@ -40,7 +40,7 @@ stacked Gaussian information:
   information at the true parameter.
 
 When ``H``, ``m_0`` and ``P_0`` are constants the model is the one of
-:class:`~uncertis.filtering.StateSpaceParameterModel` and every quantity equals
+:class:`~uncertis.inverse.filtering.StateSpaceParameterModel` and every quantity equals
 its result; constants are given as plain matrices and vectors.
 
 Common pitfalls:
@@ -60,7 +60,7 @@ Common pitfalls:
 
 Layer: ``filtering`` (6); it uses the public Kalman filter of this package and
 the private matrix helpers of
-:mod:`uncertis.filtering.state_space_information`.
+:mod:`uncertis.inverse.filtering.state_space_information`.
 
 Guide: docs/foundations/measurement-and-calibration.md
 
@@ -75,9 +75,14 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from uncertis.filtering.kalman import KalmanFilterResult, Observation, kalman_filter
-from uncertis.filtering.state_space import LinearGaussianStateSpace, simulate
-from uncertis.filtering.state_space_information import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.inverse.filtering.kalman import (
+    KalmanFilterResult,
+    Observation,
+    kalman_filter,
+)
+from uncertis.inverse.filtering.state_space import LinearGaussianStateSpace, simulate
+from uncertis.inverse.filtering.state_space_information import (
     _block_get,
     _block_set,
     _central_matrices,
@@ -93,8 +98,7 @@ from uncertis.filtering.state_space_information import (
     _trace_product,
     _zeros,
 )
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     Matrix,
     Vector,
     as_matrix,
@@ -469,7 +473,7 @@ class StateSpaceObservationModel:
             theta: Parameter vector.
 
         Returns:
-            The :class:`~uncertis.filtering.LinearGaussianStateSpace` with
+            The :class:`~uncertis.inverse.filtering.LinearGaussianStateSpace` with
             ``F``, ``Q``, ``H``, ``R``, ``m_0`` and ``P_0`` at ``theta``.
 
         Raises:

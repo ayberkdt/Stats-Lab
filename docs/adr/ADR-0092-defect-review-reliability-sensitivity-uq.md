@@ -5,9 +5,9 @@
 
 ## Context
 
-`uncertis.reliability`, `uncertis.sensitivity`, `uncertis.propagation`,
-`uncertis.uq`, `uncertis.monte_carlo`, `uncertis.modeling`,
-`uncertis.sampling`, `uncertis.inverse` and `uncertis.validation` were
+`uncertis.engineering.reliability`, `uncertis.uq.sensitivity`, `uncertis.uq.propagation`,
+`uncertis.uq`, `uncertis.uq.monte_carlo`, `uncertis.uq.modeling`,
+`uncertis.uq.sampling`, `uncertis.inverse` and `uncertis.uq.validation` were
 reviewed for results that are wrong, misleading, or poorly explained. Each
 public function was checked against its equation record and source
 (conventions such as failure above/below, strict and non-strict thresholds,
@@ -24,7 +24,7 @@ demonstrated it.
 Three defects were fixed and one misleading statement was documented.
 
 1. **Shapley standard errors ignored the estimated variance**
-   (`sensitivity.shapley_effects`, [EQ-SENS-SHAPLEY-005]). Every effect is
+   (`uq.sensitivity.shapley_effects`, [EQ-SENS-SHAPLEY-005]). Every effect is
    normalized by the same estimate `V` of `Var Y`, which also enters
    `c(D)`. The reported errors left the uncertainty of `V` out of the random
    permutation estimator and, for exact enumeration, added it with the
@@ -40,7 +40,7 @@ Three defects were fixed and one misleading statement was documented.
    (random). The ratios become 0.93 and 0.94, the default-setting `z`
    1.05 and 1.12. Effect estimates are unchanged.
 2. **Given-data indices split tied input values across classes**
-   (`sensitivity.given_data_first_order`, [EQ-SENS-GIVEN-001]). Classes
+   (`uq.sensitivity.given_data_first_order`, [EQ-SENS-GIVEN-001]). Classes
    were cut by position with ties in sample order, so a discrete input's
    rows with the same value (and the same `E[Y | X_i]`) landed in different
    classes and the between-class variance lost part of the main effect.
@@ -50,7 +50,7 @@ Three defects were fixed and one misleading statement was documented.
    correction uses the number `M_i` of classes actually formed, reported as
    `GivenDataSensitivityResult.classes_used`. The mean becomes 0.5006;
    results for inputs without ties are unchanged.
-3. **DGSM differentiated discrete inputs** (`sensitivity.dgsm`,
+3. **DGSM differentiated discrete inputs** (`uq.sensitivity.dgsm`,
    [EQ-SENS-DGSM-001]). `nu_i = E[(df/dx_i)^2]` does not exist for an
    integer-valued input, yet autodiff or finite differences returned the
    derivative of an arbitrary real extension of the model (`nu_k = 1` for
@@ -59,7 +59,7 @@ Three defects were fixed and one misleading statement was documented.
    pointing to `sobol_analysis` and `given_data_first_order`, in line with
    `JointInput.require_continuous` for FORM.
 4. **Zero-failure Monte Carlo standard error** (documentation of
-   `reliability.ModelMonteCarloResult`). With no failures the plug-in
+   `engineering.reliability.ModelMonteCarloResult`). With no failures the plug-in
    standard error is zero and the c.o.v. infinite; the result now says that
    the Wilson interval (upper end about `3.8/N` at 95 %) is the honest
    error statement in that case.

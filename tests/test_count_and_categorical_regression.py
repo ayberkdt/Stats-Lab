@@ -35,7 +35,7 @@ import math
 import random
 import unittest
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     CountRegressionResult,
     SeparationError,
     brant_test,
@@ -50,7 +50,7 @@ from uncertis.inference import (
     poisson_overdispersion_test,
     vuong_test,
 )
-from uncertis.inference.sampling_distributions import (
+from uncertis.stats.inference.testing.sampling_distributions import (
     chi_square_sf,
     standard_normal_sf,
 )

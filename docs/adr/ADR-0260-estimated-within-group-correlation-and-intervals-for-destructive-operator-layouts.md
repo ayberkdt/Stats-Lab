@@ -21,8 +21,8 @@ checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.consensus_group_reml` (layer 5)**, standard
-   library only, that does not change `measurement.consensus_correlated`:
+1. **A new module `measurement.comparison.consensus_group_reml` (layer 5)**, standard
+   library only, that does not change `measurement.comparison.consensus_correlated`:
    - `group_restricted_loglikelihood`: the restricted log-likelihood of
      `(tau^2, rho)` written block by block with the Sherman-Morrison identity,
      in `O(n)` with no matrix [EQ-MEAS-MSA-050];
@@ -31,8 +31,8 @@ checked by independent routes in the tests.
      at that pair, its standard uncertainty and weights, the maximum at
      `rho = 0` and twice the log-likelihood gain over it
      [EQ-MEAS-MSA-050], [EQ-MEAS-MSA-051].
-2. **A new module `measurement.msa_destructive_intervals`** that reuses
-   `measurement.msa_nested_destructive.satterthwaite_interval` and
+2. **A new module `measurement.quality_control.msa_destructive_intervals`** that reuses
+   `measurement.quality_control.msa_nested_destructive.satterthwaite_interval` and
    `measurement.mls_interval` without changing them:
    - `destructive_operator_intervals`, `DestructiveOperatorIntervals`:
      Satterthwaite intervals for the operator, batch, interaction and within

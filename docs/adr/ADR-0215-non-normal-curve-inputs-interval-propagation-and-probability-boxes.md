@@ -5,7 +5,7 @@
 
 ## Context
 
-`uq.gum_functional` and `uq.gum_curve_functionals` propagate normal inputs to
+`uq.gum.functional` and `uq.gum.curve_functionals` propagate normal inputs to
 a curve and to its integral and peak. Work package 3 of the measurement
 roadmap still lacked the assigned non-normal laws of JCGM 101 clause 6.4 for
 the curve Monte Carlo, and a route for inputs known only by bounds: the
@@ -15,8 +15,8 @@ without a declaration by the user.
 
 ## Decision
 
-1. **New module `uq.interval_pbox` (layer 2)**, standard library only. It
-   imports `uncertis.distributions` and the existing `uq` modules and edits
+1. **New module `uq.pbox.intervals` (layer 2)**, standard library only. It
+   imports `uncertis.stats.distributions` and the existing `uq` modules and edits
    none of them.
 2. **Non-normal inputs** [EQ-MEAS-GUM-040]. `rectangular_law`,
    `triangular_law` and `student_t_law` build the laws of clauses 6.4.2,

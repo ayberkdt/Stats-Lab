@@ -119,16 +119,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from uncertis.cost import CostElement, LifeCycleCostModel
-from uncertis.distributions import Triangular
-from uncertis.reliability import (
+from uncertis.engineering.cost import CostElement, LifeCycleCostModel
+from uncertis.engineering.reliability import (
     arinc_allocation,
     demand_failure_probability,
     failure_rate_bounds,
     failure_rate_estimate,
 )
-from uncertis.risk import FailureMode, Fmeca, Risk, RiskRegister
-from uncertis.systems import (
+from uncertis.engineering.risk import FailureMode, Fmeca, Risk, RiskRegister
+from uncertis.engineering.systems import (
     BetaFactorGroup,
     DemandComponent,
     ExponentialComponent,
@@ -144,6 +143,7 @@ from uncertis.systems import (
     series,
     standby_system,
 )
+from uncertis.stats.distributions import Triangular
 from uncertis.visualization import save_figure
 from uncertis.visualization.theme import matplotlib_available
 from uncertis.visualization.uq import plot_sobol_indices

@@ -23,7 +23,6 @@ import random
 import unittest
 from statistics import NormalDist
 
-from uncertis.distributions import ChiSquare
 from uncertis.measurement import (
     conjugate_normal_sbc,
     identifiability_report,
@@ -33,6 +32,7 @@ from uncertis.measurement import (
     robust_fusion,
     simulation_based_calibration,
 )
+from uncertis.stats.distributions import ChiSquare
 
 
 def half_unit(text: str) -> float:

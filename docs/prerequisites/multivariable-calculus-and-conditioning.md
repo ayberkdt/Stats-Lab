@@ -23,13 +23,13 @@ Background reading: [REF-CASELLA-BERGER-2002, Sections 2.1, 4.3, 4.6, and
 ## 1. Jacobians
 
 For `g: R^n -> R^m`, the Jacobian `J_ij = d g_i / d x_j` is the best linear
-approximation `g(x + d) ~= g(x) + J d`. `optimization.central_jacobian`
+approximation `g(x + d) ~= g(x) + J d`. `numerics.optimize.central_jacobian`
 approximates it with `2n` evaluations [EQ-OPT-FD-001].
 
 ```python
 import math
-from uncertis.optimization import central_jacobian
-from uncertis.linalg import determinant
+from uncertis.numerics.optimize import central_jacobian
+from uncertis.numerics.linalg import determinant
 
 def polar_to_cartesian(y):
     r, theta = y
@@ -57,17 +57,17 @@ If `Y = g(X)` with `g` a smooth bijection, then [EQ-MVN-JAC-001]
 
 `log p_Y(y) = log p_X(g^-1(y)) + log |det J_(g^-1)(y)|`.
 
-`multivariate.transformed_density(log_pdf, inverse_map, jacobian_of_inverse)`
+`stats.multivariate.transformed_density(log_pdf, inverse_map, jacobian_of_inverse)`
 returns a callable that evaluates exactly this. Omit the Jacobian to use
 central differences; the determinant comes from a partial-pivot LU
-factorization (`linalg.log_abs_determinant`, [EQ-LINALG-008]). Scalars are
+factorization (`numerics.linalg.log_abs_determinant`, [EQ-LINALG-008]). Scalars are
 one-component vectors.
 
 ### Log-normal from normal
 
 ```python
-from uncertis.distributions import Normal, LogNormal
-from uncertis.multivariate import transformed_density
+from uncertis.stats.distributions import Normal, LogNormal
+from uncertis.stats.multivariate import transformed_density
 
 base = Normal(0.5, 0.8)
 log_y = transformed_density(
@@ -93,7 +93,7 @@ map above and `|det J| = r`, so `p(r, theta) = r e^(-r^2/2) / (2 pi)`: a
 Rayleigh radius independent of a uniform angle.
 
 ```python
-from uncertis.multivariate import MultivariateNormal
+from uncertis.stats.multivariate import MultivariateNormal
 
 standard = MultivariateNormal((0.0, 0.0), ((1.0, 0.0), (0.0, 1.0)))
 polar = transformed_density(standard.log_pdf, polar_to_cartesian)
@@ -143,7 +143,7 @@ The finite-difference Jacobian is only valid away from the branch cut of
 For `Y = A X + b`, the rule gives `Normal(A mu + b, A Sigma A')`:
 
 ```python
-from uncertis.linalg import lu_solve, matvec, sandwich
+from uncertis.numerics.linalg import lu_solve, matvec, sandwich
 
 A = ((1.0, 2.0), (-0.5, 1.5))
 b = (1.0, -2.0)
@@ -171,7 +171,7 @@ It is exact for affine maps. For curved maps it ignores the bias
 relative to curvature.
 
 ```python
-from uncertis.multivariate import delta_method
+from uncertis.stats.multivariate import delta_method
 
 law = MultivariateNormal((10.0, 5.0), ((0.04, 0.01), (0.01, 0.09)))
 product_ratio = lambda x: (x[0] * x[1], x[0] / x[1])
@@ -181,7 +181,7 @@ print(tuple(tuple(round(v, 6) for v in row) for row in approx.covariance))
 print(tuple(round(v, 4) for v in approx.standard_errors), approx.evaluations)
 
 draws = [product_ratio(x) for x in law.sample(20_000, seed=11)]
-from uncertis.statistics import mean, variance
+from uncertis.stats.descriptive import mean, variance
 for k, name in enumerate(("product", "ratio")):
     values = [d[k] for d in draws]
     print(f"{name}: MC mean {mean(values):.4f}  MC var {variance(values, ddof=1):.4f}")
@@ -254,7 +254,7 @@ slope's standard error here is about `sqrt(1.36 / 20000) = 0.008`):
 ```python
 pair = MultivariateNormal((0.0, 1.0), ((2.0, 0.8), (0.8, 1.0)))
 sample = pair.sample(20_000, seed=2026)
-from uncertis.inference import fit_simple_linear_regression
+from uncertis.stats.inference import fit_simple_linear_regression
 fit = fit_simple_linear_regression([s[1] for s in sample], [s[0] for s in sample])
 exact = pair.conditional([1], [0.0])
 print(f"slope {fit.slope:.4f} vs {0.8 / 1.0:.4f}")
@@ -305,11 +305,11 @@ tuple 2
 
 ## Where this is used
 
-- `inference.condition_linear_gaussian` and the Kalman filters apply the same
+- `stats.inference.condition_linear_gaussian` and the Kalman filters apply the same
   Schur-complement algebra to observations `y = H x + e`.
-- `modeling.JointInput` and the Nataf transformation are changes of variables
+- `uq.modeling.JointInput` and the Nataf transformation are changes of variables
   between physical and standard-normal spaces.
-- `optimization.gauss_newton_covariance` is the delta method applied to a
+- `numerics.optimize.gauss_newton_covariance` is the delta method applied to a
   least-squares estimator.
 
 Previous: [linear algebra](linear-algebra.md), [optimization](optimization.md).

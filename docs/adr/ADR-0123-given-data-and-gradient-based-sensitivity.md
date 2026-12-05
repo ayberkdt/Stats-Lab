@@ -7,7 +7,7 @@
 
 ## Context
 
-`uncertis.sensitivity` covered variance shares (pick-freeze Sobol, the
+`uncertis.uq.sensitivity` covered variance shares (pick-freeze Sobol, the
 class-partition estimator `given_data_first_order`, Shapley effects),
 screening (Morris, DGSM), regression coefficients, and HSIC. Four gaps
 remained:
@@ -27,10 +27,10 @@ remained:
 
 ## Decision
 
-1. **Four new modules** in `sensitivity` (layer 5): `rank_based.py`,
+1. **Four new modules** in `uq.sensitivity` (layer 5): `rank_based.py`,
    `moment_independent.py`, `kernel_indices.py`, `active_subspace.py`. They
-   import `foundations`, `linalg`, `numerics`, `optimization`, `statistics`,
-   `modeling`, `propagation` and sibling modules of the same package; the
+   import `core`, `numerics.linalg`, `numerics`, `numerics.optimize`, `stats.descriptive`,
+   `uq.modeling`, `uq.propagation` and sibling modules of the same package; the
    layer map is unchanged.
 2. **Rank-based Sobol indices** ([EQ-SENS-RANKSOBOL-001]):
    `rank_sobol_indices` and `model_rank_sobol_indices` implement the
@@ -72,7 +72,7 @@ remained:
    first-order indices are provided.
 7. **Active subspaces** ([EQ-SENS-ACTIVE-001] to [EQ-SENS-ACTIVE-004]):
    `active_subspace_from_gradients` diagonalizes `C_M` with
-   `linalg.symmetric_eigen`; `active_subspace` samples a
+   `numerics.linalg.symmetric_eigen`; `active_subspace` samples a
    `ProbabilisticModel` in standard-normal space, with dual-number
    gradients and the marginal chain rule for independent inputs and central
    differences otherwise (the result records the method, the fallback
@@ -125,8 +125,8 @@ remained:
   below 0.008 from `n = 500` on, while the mean of the block estimates is
   biased by up to -0.16 at a block size of 20 rows (`block_means` shows
   this, as documented).
-- **Chatterjee's xi.** `sensitivity.chatterjee_xi` and
-  `statistics.chatterjee_correlation` agree exactly on 300 random
+- **Chatterjee's xi.** `uq.sensitivity.chatterjee_xi` and
+  `stats.descriptive.chatterjee_correlation` agree exactly on 300 random
   tie-free samples (`n` from 3 to 199); the latter refuses tied outputs.
   The tie-aware value equals a brute-force evaluation of
   `1 - n sum |r_(j+1) - r_(j)| / (2 sum l_j (n - l_j))` on 200 samples

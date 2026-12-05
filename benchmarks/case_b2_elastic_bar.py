@@ -19,7 +19,7 @@ The study has four parts.
    coordinates ``a_i`` proportional to ``1 / sqrt(E_i)``, the lower bound
    active on the stiffest elements) and computed here in exact rational
    arithmetic for moduli that are perfect squares of rationals. The primal-dual
-   interior-point solver ``uncertis.optimization.minimize_interior_point``
+   interior-point solver ``uncertis.numerics.optimize.minimize_interior_point``
    is compared with it: design, multipliers, active bounds, complementarity,
    feasibility. A quadratic-programming model of the problem at the solution,
    solved by ``solve_convex_qp``, returns the zero step and the same
@@ -71,16 +71,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from uncertis.foundations import RandomStream  # noqa: E402
-from uncertis.linalg import assemble_bar_stiffness, sparse_cholesky  # noqa: E402
-from uncertis.optimization import (  # noqa: E402
+from uncertis.core import RandomStream  # noqa: E402
+from uncertis.engineering.risk import cvar_representation  # noqa: E402
+from uncertis.numerics.linalg import assemble_bar_stiffness, sparse_cholesky  # noqa: E402
+from uncertis.numerics.optimize import (  # noqa: E402
     ConstraintBlock,
     NonlinearProblem,
     check_problem_derivatives,
     minimize_interior_point,
     solve_convex_qp,
 )
-from uncertis.risk import cvar_representation  # noqa: E402
 
 SCHEMA_VERSION = 1
 MODEL_VERSION = "b2-serial-bar-v1"
@@ -1540,16 +1540,16 @@ def build_report(*, smoke: bool = False) -> dict[str, object]:
             "optional_packages": "none used",
         },
         "optimizer_settings": {
-            "solver": "uncertis.optimization.minimize_interior_point",
+            "solver": "uncertis.numerics.optimize.minimize_interior_point",
             "tolerance_deterministic": IPM_TOLERANCE,
             "tolerance_cvar": 1e-8,
             "max_iterations": IPM_MAX_ITERATIONS,
-            "qp_model": "uncertis.optimization.solve_convex_qp defaults",
+            "qp_model": "uncertis.numerics.optimize.solve_convex_qp defaults",
         },
         "linear_solver_settings": {
             "kkt_solves": "dense symmetric indefinite factorization of the "
             "interior-point solver (small problems)",
-            "stiffness": "uncertis.linalg.sparse_cholesky, ordering rcm",
+            "stiffness": "uncertis.numerics.linalg.sparse_cholesky, ordering rcm",
         },
         "model_and_mesh_version": {
             "model": "serial bar, element stiffness E a / h (EQ-LINALG-SPARSE-004)",
@@ -1559,7 +1559,7 @@ def build_report(*, smoke: bool = False) -> dict[str, object]:
         },
         "seed_lineage": {
             "root_seed": ROOT_SEED,
-            "stream": "uncertis.foundations.RandomStream",
+            "stream": "uncertis.core.RandomStream",
             "children": {
                 "derivative": "child('derivative', n)",
                 "callbacks": "child('callbacks')",

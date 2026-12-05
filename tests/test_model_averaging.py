@@ -17,7 +17,7 @@ import math
 import random
 import unittest
 
-from uncertis.validation import (
+from uncertis.uq.validation import (
     ModelWeights,
     model_averaged_prediction,
     pseudo_bma_weights,

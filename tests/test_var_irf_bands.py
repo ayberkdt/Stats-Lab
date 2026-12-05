@@ -19,8 +19,8 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from uncertis.linalg import Matrix, cholesky, matmul
-from uncertis.timeseries import ImpulseResponseBands, fit_var, simulate_var
+from uncertis.numerics.linalg import Matrix, cholesky, matmul
+from uncertis.stats.timeseries import ImpulseResponseBands, fit_var, simulate_var
 
 A1 = ((0.5, 0.1), (0.2, 0.3))
 SIGMA = ((1.0, 0.3), (0.3, 0.5))

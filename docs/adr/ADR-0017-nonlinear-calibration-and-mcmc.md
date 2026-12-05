@@ -16,8 +16,8 @@ auditable.
 
 ## Decision
 
-1. `uncertis.inference.mcmc` (layer 2) owns generic samplers and diagnostics.
-   It needs only a log-density callable, so it never imports `modeling`. It
+1. `uncertis.stats.inference.mcmc.core` (layer 2) owns generic samplers and diagnostics.
+   It needs only a log-density callable, so it never imports `uq.modeling`. It
    provides random-walk Metropolis, adaptive Metropolis, split and
    rank-normalized R-hat, Geyer initial-monotone ESS, MCSE, posterior
    summaries, and a BFGS + finite-difference Laplace approximation.
@@ -28,16 +28,16 @@ auditable.
 3. Chains are seeded from `RandomStream.spawn(chains, label="mcmc-chain")`.
    Each chain adapts only from its own history, so chains stay independent
    and R-hat stays meaningful.
-4. `uncertis.inference.bayesian` adds the Normal-inverse-gamma conjugate
+4. `uncertis.stats.inference.bayesian.conjugate` adds the Normal-inverse-gamma conjugate
    update for linear regression with unknown variance. It includes Student-t
    marginals and predictives, with the Student-t CDF built on the existing
    incomplete-beta routine.
-5. `uncertis.inverse.nonlinear` (layer 4) owns `CalibrationProblem`. The
+5. `uncertis.inverse.nonlinear.calibration` (layer 4) owns `CalibrationProblem`. The
    model's `JointInput` is the prior. Experiments carry condition mappings
    that override `model.fixed`. Each `NoiseModel` declares either a known
    sigma or a prior on an unknown sigma, an optional Student-t likelihood,
    and an optional discrepancy variance given as a float. The inverse layer
-   cannot import `validation`.
+   cannot import `uq.validation`.
 6. Unknown noise scales are parameterized as `log sigma`, with the Jacobian
    term written explicitly in the prior.
 7. Posterior sampling runs in the prior's Nataf standard-normal space. The
@@ -74,7 +74,7 @@ auditable.
   diagnostics and reproducibility arguments.
 - Sampling in physical space with reflection or rejection at prior bounds:
   this wastes proposals and conditions badly for skewed priors.
-- Importing `validation.AdditiveGaussianDiscrepancy` into `inverse`: this
+- Importing `uq.validation.AdditiveGaussianDiscrepancy` into `inverse`: this
   would be an upward import. A float variance with the same semantics is
   accepted instead.
 - Silently clipping or regularizing a non-positive-definite Laplace Hessian:

@@ -7,7 +7,7 @@ import os
 import random
 import unittest
 
-from uncertis.inverse.ensemble_extended import (
+from uncertis.inverse.ensemble.localization import (
     adaptive_inflation,
     ensemble_transform_particle_filter,
     estimate_inflation,
@@ -15,8 +15,8 @@ from uncertis.inverse.ensemble_extended import (
     localized_ensemble_kalman_update,
     square_map_reference,
 )
-from uncertis.inverse.regularized_ensemble import ensemble_kalman_update
-from uncertis.linalg import (
+from uncertis.inverse.ensemble.regularized_eki import ensemble_kalman_update
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DiagonalCovariance,
     cholesky,

@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.rotations.rotate_with_attitude_uncertainty` gives the covariance
+`measurement.frames.rotations.rotate_with_attitude_uncertainty` gives the covariance
 of a rotated vector to first order in the angle errors, `[y]x S [y]x^T`. It
 is accurate while the angle standard deviations are small, it does not move the
 mean, and it cannot compose several links, each with an uncertain rotation
@@ -18,7 +18,7 @@ moments of order two and four, and checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.rotation_uncertainty` (layer 5)**, standard
+1. **A new module `measurement.frames.rotation_uncertainty` (layer 5)**, standard
    library only, with no change to an existing module. New public names are
    exported from `uncertis.measurement`:
    - `rotate_with_attitude_uncertainty_second_order`: a closed form for one

@@ -6,10 +6,9 @@ import math
 import os
 import unittest
 
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.inverse.gauss_newton import gauss_newton_krylov
-from uncertis.inverse.pde_models import adjoint_gradient
-from uncertis.inverse.pde_models_2d import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.inverse.forward.elliptic import adjoint_gradient
+from uncertis.inverse.forward.elliptic_2d import (
     EllipticDiffusion2D,
     HeatExplicitEuler1D,
     LinearSolverError,
@@ -21,7 +20,8 @@ from uncertis.inverse.pde_models_2d import (
     explicit_stability_limit,
     synthetic_fine_grid_data,
 )
-from uncertis.linalg import (
+from uncertis.inverse.nonlinear.gauss_newton import gauss_newton_krylov
+from uncertis.numerics.linalg import (
     ScaledIdentityCovariance,
     adjoint_test,
     materialize,

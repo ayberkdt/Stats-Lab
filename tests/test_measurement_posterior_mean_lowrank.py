@@ -31,8 +31,13 @@ import time
 import unittest
 from fractions import Fraction
 
-from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
-from uncertis.linalg import (
+from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
+from uncertis.measurement import (
+    LowRankMeanBasis,
+    likelihood_informed_subspace_linear,
+    posterior_mean_low_rank,
+)
+from uncertis.numerics.linalg import (
     cholesky,
     inverse_spd,
     matmul,
@@ -40,13 +45,8 @@ from uncertis.linalg import (
     symmetric_eigen,
     transpose,
 )
-from uncertis.linalg.covariance_operators import DenseCovariance
-from uncertis.linalg.dense import Matrix, Vector
-from uncertis.measurement import (
-    LowRankMeanBasis,
-    likelihood_informed_subspace_linear,
-    posterior_mean_low_rank,
-)
+from uncertis.numerics.linalg.covariance_operators import DenseCovariance
+from uncertis.numerics.linalg.dense import Matrix, Vector
 
 
 def half_unit(text: str) -> float:
@@ -495,7 +495,7 @@ class FullRankTests(unittest.TestCase):
         """Both approximations at order ``n`` equal the exact mean at 1e-12.
 
         Compared with the data-space mean of
-        :func:`uncertis.inverse.linear_gaussian.linear_gaussian_posterior`
+        :func:`uncertis.inverse.gaussian.linear.linear_gaussian_posterior`
         (a nonzero prior mean, seeded data) and with the normal-equation
         map; also for the order ``triplets``.
         """

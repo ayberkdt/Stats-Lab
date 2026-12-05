@@ -8,13 +8,6 @@ import sys
 import unittest
 import warnings
 
-from uncertis.distributions import Gamma, Normal, RealSupport, Uniform
-from uncertis.inference import (
-    hamiltonian_monte_carlo,
-    laplace_approximation,
-    no_u_turn_sampler,
-    ppl,
-)
 from uncertis.numerics import (
     GRADIENT_OPTIONS,
     AutodiffUnsupportedError,
@@ -36,6 +29,13 @@ from uncertis.numerics import (
     trigamma,
     value_and_gradient,
     vector_jacobian_product,
+)
+from uncertis.stats.distributions import Gamma, Normal, RealSupport, Uniform
+from uncertis.stats.inference import (
+    hamiltonian_monte_carlo,
+    laplace_approximation,
+    no_u_turn_sampler,
+    ppl,
 )
 
 M = admath

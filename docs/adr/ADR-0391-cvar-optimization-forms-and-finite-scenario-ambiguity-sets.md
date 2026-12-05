@@ -5,7 +5,7 @@
 
 ## Context
 
-`risk.conditional_value_at_risk` (EQ-RISK-CVAR-001, `risk/measures.py`) is the
+`engineering.risk.conditional_value_at_risk` (EQ-RISK-CVAR-001, `engineering/risk/measures/loss_measures.py`) is the
 repository's only definition of the conditional value-at-risk: it evaluates
 `VaR + E[(L - VaR)^+] / (1 - alpha)` on a weighted sample and splits an atom at
 the quantile. It gives a number, not what an optimizer needs: the auxiliary
@@ -13,13 +13,13 @@ variable `eta` as a decision variable, the set of minimizers, a subgradient of
 the risk with respect to the scenario losses, a smooth surrogate with a stated
 error, or a mean-variance alternative with its gradient. A search of `src/` for
 `softplus`, `ambigu`, `worst_case`, `distributionally`, `mean_variance` and
-`greedy` in `risk/`, `reliability/` and `optimization/` found nothing of that
-kind. `information.total_variation_distance` and `information.kl_divergence`
-are distances, not ambiguity sets, and `reliability.chance_constraints`
+`greedy` in `engineering/risk/`, `engineering/reliability/` and `numerics/optimize/` found nothing of that
+kind. `stats.information.total_variation_distance` and `stats.information.kl_divergence`
+are distances, not ambiguity sets, and `engineering.reliability.chance_constraints`
 (`solve_chance_constrained`) is a chance-constraint solver; none was changed.
 The risk package may import only from layers below it (`tests/test_architecture.py`),
 so the new modules compute their own divergence and use only
-`foundations` and `risk.measures`.
+`core` and `engineering.risk.measures.loss_measures`.
 
 All results below are for a finite scenario list with probabilities `p_i` and
 losses `L_i` (larger is worse). Proofs marked "derived here" are this ADR's own;
@@ -33,8 +33,8 @@ source is cited.
 
 ## Decision
 
-New modules `uncertis.risk.optimization` (EQ-RISK-CVAROPT-001 to 003) and
-`uncertis.risk.dro` (EQ-RISK-DRO-001 and 002), exported from `uncertis.risk` and
+New modules `uncertis.engineering.risk.measures.cvar_optimization` (EQ-RISK-CVAROPT-001 to 003) and
+`uncertis.engineering.risk.measures.dro` (EQ-RISK-DRO-001 and 002), exported from `uncertis.engineering.risk` and
 listed as experimental in `MODULE_STABILITY`. Tests are in
 `tests/test_risk_cvar_dro.py`. The existing `measures.py` is untouched and every
 value of the new representation is computed next to, and compared with, its
@@ -48,7 +48,7 @@ and `F'(eta+) = 1 - P(L > eta) / (1 - alpha)`. `eta` minimizes `F` iff
 `F'(eta-) <= 0 <= F'(eta+)`, i.e. `P(L > eta) <= 1 - alpha <= P(L >= eta)`. The
 smallest such `eta` is `inf{l : F_L(l) >= alpha} = VaR_alpha`; the largest is
 `inf{l : F_L(l) > alpha}`. They differ when `F_L = alpha` on a plateau, where "equals" is
-within the `1e-10` cumulative tolerance of `risk/measures.py` (a mass of `4e-11`
+within the `1e-10` cumulative tolerance of `engineering/risk/measures/loss_measures.py` (a mass of `4e-11`
 past `alpha` still counts as a plateau, a test pins this) (for losses 0, 1, 2, 3 at `alpha = 0.5` the minimizers are all of `[1, 2]`), and
 `cvar_representation` returns the interval as `eta_interval`; a test compares
 both ends with the exact minimizer set in `Fraction` arithmetic on 2000 random
@@ -193,7 +193,7 @@ divergence in `q`, no dual) and compare.
 
 ## Consequences
 
-- `risk/measures.py` is unchanged. A value from `cvar_representation` equals
+- `engineering/risk/measures/loss_measures.py` is unchanged. A value from `cvar_representation` equals
   `conditional_value_at_risk` within rounding on 300 random weighted cases with
   ties, checked against exact tail filling in `Fraction` arithmetic.
 - The smoothed CVaR is an approximation with the one-sided bound above; do not
@@ -223,7 +223,7 @@ Commands run at the repository root (base 63c6e0a5); `PYTHONPATH="src;tests"`.
   losses, L1 radius used as the mass, KL dual without `eta rho`, wrong sign of the
   log-sum-exp in the divergence; each is caught by at least one test.
 - `python -m ruff check` and `python -m ruff format --check` on the two modules,
-  the test file, `risk/__init__.py` and `foundations/stability.py`: clean;
+  the test file, `engineering/risk/__init__.py` and `core/stability.py`: clean;
   `python -m mypy --strict` on the two modules: no issues.
 - `python tools/generate_api_reference.py`, `tools/generate_api_signatures.py`
   and `tools/generate_math_reference.py` regenerated. `python -m pytest

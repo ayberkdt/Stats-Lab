@@ -8,10 +8,7 @@ import random
 import statistics
 import unittest
 
-from uncertis.inference import condition_linear_gaussian
-from uncertis.linalg import identity, inverse_spd, solve_spd
-from uncertis.multivariate import MultivariateNormal
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     FiniteMDP,
     LinearThompsonSampling,
     LinUCB,
@@ -31,6 +28,9 @@ from uncertis.risk import (
     simulate_linear_bandit,
     value_iteration,
 )
+from uncertis.numerics.linalg import identity, inverse_spd, solve_spd
+from uncertis.stats.inference import condition_linear_gaussian
+from uncertis.stats.multivariate import MultivariateNormal
 
 
 def random_mdp(rng: random.Random, n_states: int, n_actions: int) -> FiniteMDP:

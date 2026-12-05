@@ -8,21 +8,7 @@ import unittest
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 
-from uncertis.distributions import Normal
-from uncertis.modeling import (
-    OSCILLATOR_INPUT_NAMES,
-    OSCILLATOR_REFERENCE_PROBABILITY,
-    RASTRIGIN_REFERENCE_PROBABILITY,
-    JointInput,
-    ProbabilisticModel,
-    RandomInput,
-    four_branch_model,
-    oscillator,
-    oscillator_model,
-    rastrigin,
-    rastrigin_model,
-)
-from uncertis.reliability import (
+from uncertis.engineering.reliability import (
     AKMCS_DESIGNS,
     LEARNING_FUNCTIONS,
     LEARNING_THRESHOLDS,
@@ -39,14 +25,28 @@ from uncertis.reliability import (
     select_learning_point,
     stopping_satisfied,
 )
-from uncertis.surrogates import (
+from uncertis.stats.distributions import Normal
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import (
+    OSCILLATOR_INPUT_NAMES,
+    OSCILLATOR_REFERENCE_PROBABILITY,
+    RASTRIGIN_REFERENCE_PROBABILITY,
+    JointInput,
+    ProbabilisticModel,
+    RandomInput,
+    four_branch_model,
+    oscillator,
+    oscillator_model,
+    rastrigin,
+    rastrigin_model,
+)
+from uncertis.uq.surrogates import (
     GaussianProcessFactory,
     GaussianProcessRegularization,
     ProbabilisticSurrogate,
     SurrogateFactory,
     fit_gaussian_process,
 )
-from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 SQRT2 = math.sqrt(2.0)

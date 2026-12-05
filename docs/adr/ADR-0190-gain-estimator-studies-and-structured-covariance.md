@@ -14,11 +14,11 @@ a linear goal through the structure, and randomized traces with error
 estimates. The roadmap's novelty protocol forbids claiming novelty without an
 extensive literature search, and none was done for this change.
 
-The pieces mostly exist. `design.measurement_design_eig` already has nested,
+The pieces mostly exist. `measurement.design.metrology.gain_estimators` already has nested,
 contrastive and Laplace estimates of a design's gain with the closed form and
-an inner-budget bias study. `linalg.covariance_like` already has a
+an inner-budget bias study. `numerics.linalg.covariance_like` already has a
 diagonal-plus-low-rank covariance with a Woodbury solve and the matrix
-determinant lemma, and `linalg.krylov.hutchinson_trace` the Rademacher trace
+determinant lemma, and `numerics.linalg.krylov.hutchinson_trace` the Rademacher trace
 estimate with a sample standard error. Block and Toeplitz structures with a
 common interface, the Levinson solve, the goal variance and the study
 functions of R-C are new here.
@@ -35,7 +35,7 @@ derived from them.
 
 ## Decision
 
-1. **R-C in `design.measurement_research` (layer 5)**, standard library only,
+1. **R-C in `measurement.design.metrology.joint_calibration` (layer 5)**, standard library only,
    reusing `estimate_design_information_gain`:
    - `eig_budget_study`: bias, MCSE of the bias, sample variance, mean squared
      error about the closed form and the mean squared error times the
@@ -48,8 +48,8 @@ derived from them.
      [EQ-MEAS-DES-025];
    - `log_log_slope`: a least-squares slope of a measured error against a
      budget, with its standard error [EQ-MEAS-DES-026].
-2. **R-E in the new module `measurement.structured_covariance` (layer 5)**:
-   - `diagonal_plus_low_rank` (the existing `linalg` class behind a common
+2. **R-E in the new module `measurement.inference.structured_covariance` (layer 5)**:
+   - `diagonal_plus_low_rank` (the existing `numerics.linalg` class behind a common
      factory), `BlockDiagonalMatrix` (blockwise Cholesky) and
      `SymmetricToeplitz` (Levinson solve and log-determinant from the
      prediction-error variances), each with `apply`, `solve`, `log_det`,

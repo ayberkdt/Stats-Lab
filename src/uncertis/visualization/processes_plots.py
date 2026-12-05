@@ -6,7 +6,7 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from .theme import (
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     active_palette,
     axis_labels,

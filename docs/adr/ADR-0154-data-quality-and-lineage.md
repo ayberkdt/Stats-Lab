@@ -15,7 +15,7 @@ with its inputs and configuration.
 
 ## Decision
 
-1. **New module `measurement.quality` (layer 5)**, standard library only:
+1. **New module `measurement.data.quality` (layer 5)**, standard library only:
    - `interpolate_with_covariance` (no extrapolation, optional maximum gap)
      [EQ-MEAS-QC-001];
    - `fit_clock` and `ClockAlignment.align` [EQ-MEAS-QC-002];
@@ -71,23 +71,23 @@ References: [REF-POSSOLO-2015], [REF-HUBER-1964], [REF-ROUSSEEUW-CROUX-1993],
 Work package 09 continues with these additions, all standard library only
 and in `uncertis.measurement` (layer 5):
 
-1. **`measurement.datasets`**: `ChannelSpec` (unit, scale type, time scale,
+1. **`measurement.data.datasets`**: `ChannelSpec` (unit, scale type, time scale,
    epoch, source IDs), `MeasurementDataset` (unique record IDs, one finite
    column per channel with `None` for a missing value, optional timestamps
-   as `foundations.timescales.TimeStamp` values) with canonical JSON,
+   as `core.timescales.TimeStamp` values) with canonical JSON,
    `DATASET_SCHEMA_VERSION = 1`, a SHA-256 digest, and refusal of unknown
    schema versions [EQ-MEAS-QC-007]; `CovarianceSidecar`, dense or
    `F F^T + diag(d)`, keyed to channel IDs, checked for symmetry and
    positive semidefiniteness with `check_covariance`, with exact
    restriction and reordering [EQ-MEAS-QC-009].
-2. **`measurement.limits`**: `ResourceLimits` (bytes, rows, columns, field
+2. **`measurement.data.limits`**: `ResourceLimits` (bytes, rows, columns, field
    length, nesting depth) and readers for CSV, JSON and JSON Lines that raise
    `ResourceLimitError` at the first violation, test the depth before the
    parser runs and refuse `NaN`, `Infinity` and repeated keys
    [EQ-MEAS-QC-008].
-3. **`measurement.imputation.rubin_pool`**: Rubin's rules with the
+3. **`measurement.inference.imputation.rubin_pool`**: Rubin's rules with the
    Barnard-Rubin degrees of freedom [EQ-MEAS-QC-010].
-4. **`measurement.monitors`**: `CusumMonitor` and `EwmaMonitor` on
+4. **`measurement.quality_control.monitors`**: `CusumMonitor` and `EwmaMonitor` on
    standardized observations and the average run length by the Brook-Evans
    Markov chain, one-sided and two-sided for the CUSUM [EQ-MEAS-QC-011],
    [EQ-MEAS-QC-012].

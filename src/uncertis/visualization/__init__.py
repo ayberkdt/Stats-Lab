@@ -51,7 +51,7 @@ References:
 
 """
 
-from .foundation_plots import (
+from uncertis.visualization.foundation_plots import (
     plot_bernoulli_pmf,
     plot_categorical_pmf,
     plot_characteristic_function,
@@ -68,8 +68,12 @@ from .foundation_plots import (
     plot_refinement_convergence,
     plot_waiting_count_pmfs,
 )
-from .sensitivity_plots import plot_cobweb, plot_input_scatter, plot_tornado
-from .theme import (
+from uncertis.visualization.sensitivity_plots import (
+    plot_cobweb,
+    plot_input_scatter,
+    plot_tornado,
+)
+from uncertis.visualization.theme import (
     GRAPHITE,
     PORCELAIN,
     ChartPalette,

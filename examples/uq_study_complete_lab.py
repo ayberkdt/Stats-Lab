@@ -117,16 +117,16 @@ import time
 from collections.abc import Mapping
 from pathlib import Path
 
-from uncertis.distributions import LogNormal, Normal
 from uncertis.inverse import (
     DiscrepancyProcess,
     Experiment,
     KnownNoise,
     NoiseModel,
 )
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import LogNormal, Normal
 from uncertis.uq import QuantityOfInterest
-from uncertis.validation import ValidationExperiment
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.validation import ValidationExperiment
 from uncertis.workflow import DiscrepancyStudyPrediction, UQStudy
 
 NOMINAL = 4.0 * math.exp(-0.5)

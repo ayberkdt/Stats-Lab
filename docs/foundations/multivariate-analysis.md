@@ -1,6 +1,6 @@
 # Multivariate Analysis
 
-`uncertis.inference` provides the classical tools for a data matrix with
+`uncertis.stats.inference` provides the classical tools for a data matrix with
 several correlated columns: principal component analysis (PCA) to find the
 directions of largest variance, maximum-likelihood factor analysis with
 varimax rotation to explain correlations by a few latent factors, linear
@@ -10,7 +10,7 @@ not known in advance. Every number below was produced by the code shown;
 `tests/test_multivariate_analysis.py` checks the methods against closed
 forms, NumPy 2.2.6 eigenvalues computed offline, exhaustive enumeration of
 partitions, Gaussian posteriors computed with
-`multivariate.MultivariateNormal`, and a seeded simulation of the Bayes
+`stats.multivariate.MultivariateNormal`, and a seeded simulation of the Bayes
 error.
 
 Fisher's iris measurements, the traditional example for these methods, are
@@ -38,8 +38,8 @@ number of factors. Discriminant analysis needs labels; k-means does not.
 `a_k` maximizes the variance `a'Sa` among unit vectors orthogonal to the
 earlier axes; that variance is the eigenvalue `l_k`, and the scores
 `z_ik = a_k'(x_i - x_bar)` are uncorrelated. The eigendecomposition runs
-through `linalg.get_backend().symmetric_eigen`, so selecting the NumPy
-backend with `linalg.use_backend("numpy")` uses LAPACK; the tests check
+through `numerics.linalg.get_backend().symmetric_eigen`, so selecting the NumPy
+backend with `numerics.linalg.use_backend("numpy")` uses LAPACK; the tests check
 that both give the same components.
 
 With `standardize=True` the correlation matrix is analysed instead, which
@@ -48,8 +48,8 @@ is the same as standardizing every column first.
 ```python
 import math
 
-from uncertis.foundations import resolve_stream
-from uncertis.inference import principal_components
+from uncertis.core import resolve_stream
+from uncertis.stats.inference import principal_components
 
 generator = resolve_stream(1936).generator()
 rows = []
@@ -98,7 +98,7 @@ factor so that each variable loads on few factors (EQ-MVA-003; Kaiser
 1958). Rotation does not change the fitted correlations.
 
 ```python
-from uncertis.inference import factor_analysis
+from uncertis.stats.inference import factor_analysis
 
 pattern = [[0.9, 0.0], [0.8, 0.1], [0.7, 0.0], [0.0, 0.8], [0.1, 0.7], [0.0, 0.6]]
 data = []
@@ -142,7 +142,7 @@ canonical directions, the projections that maximize between-class over
 within-class variance (EQ-MVA-007; Fisher 1936), at most `K - 1` of them.
 
 ```python
-from uncertis.inference import fit_linear_discriminant, fit_quadratic_discriminant
+from uncertis.stats.inference import fit_linear_discriminant, fit_quadratic_discriminant
 
 centres = {"a": (0.0, 0.0), "b": (2.5, 0.5), "c": (0.5, 2.5)}
 train, labels = [], []
@@ -165,7 +165,7 @@ qda = fit_quadratic_discriminant(train, labels)
 *With a shared covariance, LDA divides the plane into three regions by straight lines, and because the classes overlap it misclassifies 32 of the 180 training points (17.8%), an optimistic resubstitution error.*
 
 The test suite checks that the LDA and QDA posteriors equal the normalized
-`pi_k N(x; mu_k, Sigma_k)` computed with `multivariate.MultivariateNormal`,
+`pi_k N(x; mu_k, Sigma_k)` computed with `stats.multivariate.MultivariateNormal`,
 that the two-class direction is proportional to `Sigma^-1 (mu_2 - mu_1)`,
 and that with 2000 training points per class the test error is within four
 binomial standard errors of the Bayes error `Phi(-Delta/2)`.
@@ -181,7 +181,7 @@ mean distance to its own cluster, `a`, with that to the nearest other
 cluster, `b` (EQ-MVA-009; Rousseeuw 1987); its average helps choose `k`.
 
 ```python
-from uncertis.inference import kmeans, silhouette_score
+from uncertis.stats.inference import kmeans, silhouette_score
 
 for k in (2, 3, 4, 5):
     result = kmeans(train, k, seed=1)

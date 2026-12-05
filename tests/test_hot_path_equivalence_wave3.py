@@ -1,11 +1,11 @@
 """Bit-for-bit equivalence of the third wave of performance rewrites.
 
-Covered: the Sobol pick-freeze driver of ``uncertis.sensitivity.analysis``
+Covered: the Sobol pick-freeze driver of ``uncertis.uq.sensitivity.analysis``
 (matrix validation, model evaluation, the Saltelli 2010 / alternative
 estimator loops), the fast paths of ``require_non_negative_integer``,
 ``require_probability`` and ``coerce_finite_sample``, ``select_outputs`` of
-``uncertis.uq.taxonomy``, the one-sided Jacobi sweep of
-``uncertis.linalg.svd`` and the ``_axpy`` update of the LSQR driver.
+``uncertis.uq.verification.vocabulary``, the one-sided Jacobi sweep of
+``uncertis.numerics.linalg.svd`` and the ``_axpy`` update of the LSQR driver.
 
 The ``_ref_*`` code below is the implementation of git revision ``315d501``
 (the last commit before the rewrites), copied verbatim apart from removed
@@ -41,30 +41,30 @@ from numbers import Real
 from types import MappingProxyType
 from typing import Any
 
-from uncertis.foundations.validation import (
+from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
     require_non_negative_integer,
     require_probability,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     Convolution1DOperator,
     DenseOperator,
     lsqr,
     singular_value_decomposition,
 )
-from uncertis.modeling.benchmarks import ishigami
-from uncertis.sensitivity import analysis as analysis_module
-from uncertis.sensitivity import estimate_sobol_indices
-from uncertis.sensitivity._sobol_estimators import (
+from uncertis.uq import QuantityOfInterest, select_outputs
+from uncertis.uq.modeling.benchmarks import ishigami
+from uncertis.uq.sensitivity import analysis as analysis_module
+from uncertis.uq.sensitivity import estimate_sobol_indices
+from uncertis.uq.sensitivity._sobol_estimators import (
     SOBOL_ESTIMATORS,
     alternative_indices,
     check_estimator,
     closed_index,
 )
-from uncertis.sensitivity.analysis import SobolResult
-from uncertis.uq import QuantityOfInterest, select_outputs
-from uncertis.uq.evaluation import FrozenMapping
+from uncertis.uq.sensitivity.analysis import SobolResult
+from uncertis.uq.verification.evaluation import FrozenMapping
 
 # The golden digests hash ``float.hex`` of whole workloads run on Windows
 # (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
@@ -76,8 +76,8 @@ recorded_platform_only = unittest.skipUnless(
     "golden digests were recorded with the Windows C runtime",
 )
 
-krylov_module = importlib.import_module("uncertis.linalg.krylov")
-svd_module = importlib.import_module("uncertis.linalg.svd")
+krylov_module = importlib.import_module("uncertis.numerics.linalg.krylov")
+svd_module = importlib.import_module("uncertis.numerics.linalg.svd")
 
 # ---------------------------------------------------------------- references
 

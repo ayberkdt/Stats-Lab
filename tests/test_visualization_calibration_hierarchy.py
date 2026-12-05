@@ -35,15 +35,15 @@ def _text_strings(axes: Any) -> list[str]:
 
 def _decay_calibration() -> tuple[Any, Any]:
     """Return a small discrepancy calibration and two parameter vectors."""
-    from uncertis.distributions import LogNormal
     from uncertis.inverse import (
         DiscrepancyCalibration,
         DiscrepancyProcess,
         Experiment,
         KnownNoise,
     )
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.stats.distributions import LogNormal
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
     def simulator(p):
         """Return ``4 exp(-k x)``."""
@@ -123,7 +123,7 @@ class MixtureIntervalTests(unittest.TestCase):
 
     def test_theta_intervals_bracket_means_and_tau_density_integrates(self) -> None:
         """Exact intervals contain the posterior means; the density has area 1."""
-        from uncertis.inference import hierarchical_normal_posterior
+        from uncertis.stats.inference import hierarchical_normal_posterior
         from uncertis.visualization.hierarchical_plots import (
             tau_density,
             theta_intervals,
@@ -254,7 +254,7 @@ class HierarchyFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from uncertis.inference import hierarchical_normal_posterior
+        from uncertis.stats.inference import hierarchical_normal_posterior
 
         cls.posterior = hierarchical_normal_posterior(
             SCHOOLS_Y, SCHOOLS_S, grid_size=401
@@ -301,7 +301,7 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_mixture_fit_and_selection_titles(self) -> None:
         """Mixture titles name the components and the selected K."""
-        from uncertis.inference import (
+        from uncertis.stats.inference import (
             GaussianMixture,
             fit_gaussian_mixture,
             select_gaussian_mixture,
@@ -332,7 +332,7 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_predictive_check_titles_switch_with_p_value(self) -> None:
         """A tail p-value below 0.025 flips the title; observed is the accent."""
-        from uncertis.inference import PredictiveStatisticCheck
+        from uncertis.stats.inference import PredictiveStatisticCheck
         from uncertis.visualization import active_palette
         from uncertis.visualization.hierarchical_plots import plot_predictive_check
 
@@ -382,10 +382,10 @@ class StudyStageFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from uncertis.distributions import LogNormal, Normal, Uniform
         from uncertis.inverse import NoiseModel
-        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.stats.distributions import LogNormal, Normal, Uniform
         from uncertis.uq import QuantityOfInterest
+        from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
         from uncertis.workflow import UQStudy
 
         def margin(p):

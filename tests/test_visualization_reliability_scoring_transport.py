@@ -41,10 +41,10 @@ def _title(axes: Any) -> str:
 
 def _state(function: Callable[[tuple[float, ...]], float], dimension: int) -> Any:
     """Wrap ``G(u)`` on independent standard normal inputs as a limit state."""
-    from uncertis.distributions import Normal
-    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-    from uncertis.reliability import ModelLimitState
+    from uncertis.engineering.reliability import ModelLimitState
+    from uncertis.stats.distributions import Normal
     from uncertis.uq import QuantityOfInterest
+    from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
     names = tuple(f"u{i + 1}" for i in range(dimension))
     inputs = JointInput.independent(
@@ -96,7 +96,7 @@ class ReliabilityFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from uncertis.reliability import (
+        from uncertis.engineering.reliability import (
             ak_mcs,
             find_design_points,
             mixture_importance_sampling,
@@ -161,7 +161,7 @@ class ReliabilityFigureTests(unittest.TestCase):
 
     def _population(self) -> list[tuple[float, float]]:
         """Redraw the AK-MCS population from the run's seed."""
-        from uncertis.foundations.random_streams import resolve_stream
+        from uncertis.core.random_streams import resolve_stream
 
         generator = resolve_stream(3).child("ak-mcs", "population").generator()
         return [
@@ -233,7 +233,7 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_reliability_diagram_titles_follow_the_bands(self) -> None:
         """Reliable forecasts pass; flattened outcomes read as overconfident."""
-        from uncertis.validation import reliability_diagram
+        from uncertis.uq.validation import reliability_diagram
         from uncertis.visualization import active_palette
         from uncertis.visualization.scoring_plots import plot_reliability_diagram
 
@@ -281,7 +281,7 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_coverage_plot_names_worst_and_consistent(self) -> None:
         """Too-narrow PIT values undercover; uniform ones stay consistent."""
-        from uncertis.validation import pit_coverage
+        from uncertis.uq.validation import pit_coverage
         from uncertis.visualization import active_palette
         from uncertis.visualization.scoring_plots import plot_coverage
 
@@ -306,7 +306,7 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_shift_plot_marks_the_ks_distance(self) -> None:
         """The marked gap equals the test statistic; a foreign result fails."""
-        from uncertis.inference import kolmogorov_smirnov_two_sample_test
+        from uncertis.stats.inference import kolmogorov_smirnov_two_sample_test
         from uncertis.visualization.scoring_plots import ks_gap, plot_distribution_shift
 
         rng = random.Random(2)
@@ -337,7 +337,11 @@ class TransportFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from uncertis.information import exact_transport, power_cost_matrix, sinkhorn
+        from uncertis.stats.information import (
+            exact_transport,
+            power_cost_matrix,
+            sinkhorn,
+        )
 
         cls.xs = [0.0, 1.0, 2.0, 3.0]
         cls.ys = [0.5, 1.5, 3.5]
@@ -408,7 +412,7 @@ class TransportFigureTests(unittest.TestCase):
 
     def test_quantile_area_equals_w1(self) -> None:
         """For two unit normals one apart W1 = 1 and the curves never cross."""
-        from uncertis.distributions import Normal
+        from uncertis.stats.distributions import Normal
         from uncertis.visualization import active_palette
         from uncertis.visualization.transport_plots import plot_quantile_wasserstein
 
@@ -465,9 +469,13 @@ class BothPalettesTests(unittest.TestCase):
 
     def test_figures_render_in_both_palettes(self) -> None:
         """Canvas colours follow the palette and the files are non-trivial."""
-        from uncertis.distributions import Normal
-        from uncertis.information import exact_transport, power_cost_matrix, sinkhorn
-        from uncertis.validation import pit_coverage, reliability_diagram
+        from uncertis.stats.distributions import Normal
+        from uncertis.stats.information import (
+            exact_transport,
+            power_cost_matrix,
+            sinkhorn,
+        )
+        from uncertis.uq.validation import pit_coverage, reliability_diagram
         from uncertis.visualization import GRAPHITE, PORCELAIN, chart_theme, save_figure
         from uncertis.visualization.scoring_plots import (
             plot_coverage,

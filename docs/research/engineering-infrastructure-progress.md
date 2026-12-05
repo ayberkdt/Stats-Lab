@@ -23,7 +23,7 @@ Related records:
 - Acceptance fixtures AF-01 to AF-15 and their status are in
   [engineering-acceptance-fixtures.md](engineering-acceptance-fixtures.md).
 - Guide: [engineering infrastructure](../foundations/engineering-infrastructure.md).
-- All new APIs are experimental. `foundations.MODULE_STABILITY` labels the new
+- All new APIs are experimental. `core.MODULE_STABILITY` labels the new
   modules inside older packages.
 
 A skip is recorded as absence of evidence, not as a pass.
@@ -380,7 +380,7 @@ the dithered quantizer (audited, not repaired).
   before, and `fisher_information` 0.70 s against 0.39 s (one machine).
 - Not covered: the far tails of the dithered quantizer, the 9-sigma cut and
   the narrow-bin derivatives of `bin_probabilities`, the interval masses of
-  `inverse.observation_laws_extended`, and the instrument-chain likelihood on
+  `inverse.forward.non_gaussian_laws`, and the instrument-chain likelihood on
   its own (it inherits the repair).
 
 ### Batch Gaussian log densities (ADR-0358)
@@ -423,7 +423,7 @@ in `F`, `Q`, `H`, `R`, `m_0` and `P_0`, with missing readings.
   - central differences, with a step study and its slope;
   - closed forms;
   - score moments (within 4 Monte Carlo standard errors);
-  - the information against `design.state_space_fisher_information`;
+  - the information against `measurement.design.state_space_fisher_information`;
   - transcendental `admath` functions through the dual adapter;
   - the refusals.
 - An independent review compared the score and the information with its own
@@ -647,7 +647,7 @@ Status: verified (four repaired, one settled as documented). No new API.
     probabilities instead of NaN;
   - the zero-reading difference between `design_information` and
     `calibration_information_gain` is documented and pinned by tests;
-  - the module docstring of `linalg/krylov.py` carries the stable label.
+  - the module docstring of `numerics/linalg/krylov.py` carries the stable label.
 - Evidence: 27 tests with 308 subtests; against the base source the same file
   gives 96 failed counting subtests (twelve tests fail there). Beta against
   mpmath at 50 digits on 64 points (4e-15 relative). Monitor suites unchanged:
@@ -662,8 +662,8 @@ Status: verified (four repaired, one settled as documented). No new API.
   `Beta(1e-20, 2).sf(0.1)` return 0.0 where the value is 1.40259e-20, and their
   quantiles raise); a grid that passes the new check is not certified
   converged, so the refinement sweep remains the evidence; the same wrong
-  docstring text in `linalg/operators.py` and
-  `linalg/covariance_operators.py`.
+  docstring text in `numerics/linalg/operators.py` and
+  `numerics/linalg/covariance_operators.py`.
 
 ### Extremes, call counters and persisted accumulator state (ADR-0366)
 
@@ -1142,10 +1142,10 @@ manifest key and the CI step read by structure. Q24 stays partial.
 
 | Finding | Status |
 |---|---|
-| `design.search_calibration_allocation` enumerated `floor(budget / cost)` while its cost test allows a relative slack of 1e-12, so budget 0.3 with costs 0.1 lost the best allocation | fixed (ADR-0347), regression tests |
-| `linalg.cholesky`, `solve_spd`, `log_det_spd` and the dense backends read only the lower triangle of an asymmetric matrix without an error | opt-in `symmetry_tolerance` added (ADR-0348); the default and `log_det_spd` are unchanged |
-| `linalg.lu_solve` refuses a well-conditioned scaled system (`((1e-20,),)`) because its pivot threshold has an absolute floor | fixed (ADR-0348); the callers that solve probability systems keep the floor, because the scale-free rule gave absorption probabilities above 1 and negative run lengths there |
-| `design.design_information` refuses zero readings while `calibration_information_gain` accepts them | documented, not a defect (ADR-0365); both behaviours are pinned by tests, and the two agree for `n >= 1` |
+| `measurement.design.search_calibration_allocation` enumerated `floor(budget / cost)` while its cost test allows a relative slack of 1e-12, so budget 0.3 with costs 0.1 lost the best allocation | fixed (ADR-0347), regression tests |
+| `numerics.linalg.cholesky`, `solve_spd`, `log_det_spd` and the dense backends read only the lower triangle of an asymmetric matrix without an error | opt-in `symmetry_tolerance` added (ADR-0348); the default and `log_det_spd` are unchanged |
+| `numerics.linalg.lu_solve` refuses a well-conditioned scaled system (`((1e-20,),)`) because its pivot threshold has an absolute floor | fixed (ADR-0348); the callers that solve probability systems keep the floor, because the scale-free rule gave absorption probabilities above 1 and negative run lengths there |
+| `measurement.design.design_information` refuses zero readings while `calibration_information_gain` accepts them | documented, not a defect (ADR-0365); both behaviours are pinned by tests, and the two agree for `n >= 1` |
 | The small-object collision probability is about 0.25 percent above the exact value in AF-11, and its reported error estimate equals that excess | recorded, not a defect of the documented approximation |
 | The Gaussian-process golden test in `tests/test_hot_path_equivalence.py` is pinned to the Windows C runtime of the recording interpreter; it skips on Linux and fails on Windows under the uv build of Python 3.11.15 at `724d313f` | open; GitHub CI (Linux) is unaffected |
 | `log_cdf` and `log_sf` return `-inf`, or lose most digits in the subnormal band, where the probability underflows but its logarithm is an ordinary double (103 records in nine families, the same defect in seven more) | fixed (ADR-0352) except the limits listed under ADR-0352 above |
@@ -1155,11 +1155,11 @@ manifest key and the CI step read by structure. Q24 stays partial.
 | `Exponential.isf(1.0)` and `Rayleigh.isf(1.0)` returned `-0.0` | fixed (ADR-0352) |
 | The documentation checker skipped quoted `inf` and `-inf` values, so three stale `-inf` claims in the engineering guide passed | fixed; the values are now compared |
 | `tools/generate_api_reference.py` gave the names of an experimental module without `__all__` the label of its package, so 15 names such as `AdjointGradient` and `LogWeightAccumulator` lacked the experimental marker | fixed (ADR-0361) |
-| `design.quantized_score` raises `ValueError` ("zero probability") for an undithered bin beyond about 38 standard deviations, whose log mass is an ordinary double | fixed (ADR-0357) |
+| `measurement.design.quantized_score` raises `ValueError` ("zero probability") for an undithered bin beyond about 38 standard deviations, whose log mass is an ordinary double | fixed (ADR-0357) |
 | `Quantizer.log_likelihood` and `code_probabilities` are off by up to 9.8e-12 beyond 25 standard deviations, up to 7.8e-10 in bins across that edge, and up to 3e-6 for steps of 1e-12 sigma | fixed (ADR-0357); the old values are kept bit for bit elsewhere |
 | The non-subtractive dithered quantizer loses five digits from 15 standard deviations on and raises beyond 38 | repaired in the regime of ADR-0375 (a corner at least ten standard deviations out, or a narrow box); the review measured about two and a half digits lost at 15 standard deviations and five from about 20, not from 15; a wide bin between four and ten standard deviations keeps a closed-form error up to 9.3e-13, and the bin law keeps its nine-sigma cut |
 | `standardized_double_double` returns NaN when `(x - mu) / sigma` overflows | fixed (ADR-0365); the workaround inside the log-bin-mass kernel (ADR-0357) stays |
-| `foundations.run_blocks` resumed from a manifest that lists the same block id twice; the last entry won without a word | fixed (ADR-0359); `CheckpointError` names the ids |
+| `core.run_blocks` resumed from a manifest that lists the same block id twice; the last entry won without a word | fixed (ADR-0359); `CheckpointError` names the ids |
 | `StateSpaceObservationModel` raised an internal `zip` error for a derivative function that returns the wrong shape | fixed (ADR-0356); the error names the object and the parameter |
 | `Beta(1, 1e-20).quantile` raised `ValueError: math domain error`, because the start value used `log1p(-center)` with `center` rounded to 1.0 | fixed (ADR-0365); it returns a value, and a pair with a tiny shape and no unit shape still raises, with a message that names the cause |
 | `Beta(2, 1e-20).cdf(0.9)` and `Beta(1e-20, 2).sf(0.1)` return 0.0 where the value is 1.40259e-20, and their quantiles raise (a tiny non-unit shape) | open; recorded in ADR-0365, no closed form exists there |
@@ -1169,8 +1169,8 @@ manifest key and the CI step read by structure. Q24 stays partial.
 | `RunningCovariance.correlation` raised `ZeroDivisionError` when both variances were so small that their product underflowed (three points at the 1e-160 scale), and returned 0 when it overflowed | fixed (ADR-0366); the roots are multiplied where the product is not a normal positive double, and other results are bit-identical |
 | The `bias_estimate` of `multilevel_monte_carlo` is about twice the exact bias on Euler paths of geometric Brownian motion (median ratio 2.21, 2.15 and 2.01 on three allocations; 10th to 90th percentile 1.08 to 5.20 at the smallest) | observation, not changed (ADR-0368): the weak rate fitted to the first levels is 0.50 to 0.69 against the asymptotic 1, so the extrapolation is biased upward; one replicate of 400 has an undefined estimate (rate -0.0077) |
 | `ExperimentCampaign.ingest_manifest` refuses a file with a byte order mark that `read_dataset_csv` accepts, because the unchanged indication reader does not accept it | documented (ADR-0372); not a defect of the existing code, a consequence of replaying the stored text |
-| `linalg.conjugate_gradient` declared convergence from the recursive residual alone, so for `diag((i + 1)^5)`, `i < 40`, tolerance `1e-13` it reported `"residual_tolerance"` with a true relative residual of `1.3e-13` | opt-in `verify_residual` added (ADR-0363); the default is unchanged |
-| The module docstring of `linalg/krylov.py` says "Experimental (added in 0.28)" while its names carry the stable label | fixed (ADR-0365); `linalg/operators.py` and `linalg/covariance_operators.py` carry the same wrong text and are not changed |
+| `numerics.linalg.conjugate_gradient` declared convergence from the recursive residual alone, so for `diag((i + 1)^5)`, `i < 40`, tolerance `1e-13` it reported `"residual_tolerance"` with a true relative residual of `1.3e-13` | opt-in `verify_residual` added (ADR-0363); the default is unchanged |
+| The module docstring of `numerics/linalg/krylov.py` says "Experimental (added in 0.28)" while its names carry the stable label | fixed (ADR-0365); `numerics/linalg/operators.py` and `numerics/linalg/covariance_operators.py` carry the same wrong text and are not changed |
 | The producer import scan of the oracle registry counted `__import__("scipy")` as a possible `uncertis` import | fixed (ADR-0376); a dynamic import with a literal name is read as an import of that module |
 | For 43 of the 65 published `FX-` fixtures the entry of the cited source in `docs/references.md` does not name the location the fixture cites (FX-03-GUM-H1 cites REF-JCGM-100-2008, H.1) | recorded (ADR-0376) as `location_named_in_reference_entry: false`; the reference entries are not changed |
 | 29 `FX-` fixtures carry a printed-value discrepancy flag, and a literal match for one of them can be a printed value (FX-06-NIST-NESTED matches the printed 0.0658 in a test that asserts the computed value differs from it) | recorded, not checked (ADR-0376) |

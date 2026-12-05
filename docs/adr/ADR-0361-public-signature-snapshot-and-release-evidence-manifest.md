@@ -16,7 +16,7 @@ A second gap concerns evidence about a state of the repository. The numbers
 that describe a checkout are spread over several places: the presentation tool
 counts tests, equations, references and ADRs; the progress ledger holds the
 status of each queue item; `benchmarks/results/` holds stored results with the
-environment each was made in; `foundations.stability` holds the labels.
+environment each was made in; `core.stability` holds the labels.
 Nothing collects them for one commit, so a statement such as "this checkout
 was verified" has no single record that names the commit, the interpreter and
 the digests of the stored results.
@@ -71,7 +71,7 @@ and says nothing about who produced them.
    are all experimental: experimental names carry no compatibility promise.
    The message for a removed or changed stable or provisional name quotes the
    deprecation rule (keep the old name working, wrap it with
-   `uncertis.foundations.deprecated(since=..., removal=..., alternative=...)`,
+   `uncertis.core.deprecated(since=..., removal=..., alternative=...)`,
    record it in the changelog, ADR-0048, `CONTRIBUTING.md` section 2) and the
    command that regenerates the file (the message for a removal gives the rule
    first and the command last). A label change in either direction
@@ -106,7 +106,7 @@ and says nothing about who produced them.
      the presentation tool's: test methods defined in classes of
      `tests/test_*.py`, not the cases a runner collects (`count_definitions`
      says so in the file).
-   - `stability`: the package and module tables of `foundations.stability` and
+   - `stability`: the package and module tables of `core.stability` and
      the number of public names per label (read from the snapshot).
    - `benchmark_results`: for each JSON file of `benchmarks/results/` the size,
      the SHA-256 of the bytes in this checkout (`sha256`), the SHA-256 after
@@ -153,11 +153,11 @@ and says nothing about who produced them.
   public surface.
 - Not detected (the file guards the call signature only):
   - the value behind an object default: only its type name is recorded, for
-    example `<GaussianProcessRegularization>` in `reliability.ak_mcs`,
+    example `<GaussianProcessRegularization>` in `engineering.reliability.ak_mcs`,
     `<ChartPalette>` in `visualization.chart_theme`, `<range>` in two
     surrogate functions, and the marker of a dataclass default factory
     (`<_HAS_DEFAULT_FACTORY_CLASS>`, in 38 dataclass signatures such as
-    `foundations.DesignCandidate`); a change to such a default goes unnoticed;
+    `core.DesignCandidate`); a change to such a default goes unnoticed;
   - the value of a constant (only its type is recorded, and for a `typing`
     alias a private class name such as `_CallableGenericAlias`);
   - a float default that changes below ten significant digits;
@@ -197,8 +197,8 @@ and says nothing about who produced them.
 
 `tools/generate_api_reference.py` (`_module_labels`) took the names of a
 `MODULE_STABILITY` module from that module's `__all__`. Four of the eight
-modules (`monte_carlo.two_phase_importance`, `numerics.ode_adjoint`,
-`numerics.ode_event_sensitivity`, `statistics.log_weights`) define none, so
+modules (`uq.monte_carlo.two_phase_importance`, `numerics.ode.adjoint`,
+`numerics.ode.event_sensitivity`, `stats.descriptive.log_weights`) define none, so
 their exports were labelled with the package's label in
 `docs/api-reference.md`: 15 names, 9 shown as stable (`AdjointGradient`,
 `rk4_adjoint_gradient`, `LogWeightAccumulator` and others) and 6 as
@@ -212,7 +212,7 @@ deprecation period.
   `AdjointGradient`, `EventSensitivity`, `FixedTimeSensitivity`,
   `rk4_adjoint_gradient`, `rk4_event_sensitivity`, `rk4_state_sensitivity`,
   `NonTransversalEventError`, `UnresolvedEventError`; for
-  `("uncertis.statistics", "stable")` it returns an empty dict (it should name
+  `("uncertis.stats.descriptive", "stable")` it returns an empty dict (it should name
   `LogWeightAccumulator`).
 - Fix: for a labelled module, besides the names in its `__all__`, every
   exported class or routine whose `__module__` is that module or below it gets
@@ -246,13 +246,13 @@ Commands run in the worktree (based on `dea6915b`) with
   (`python -m unittest test_release_evidence`, repository mounted read-only):
   64 tests, OK (skipped=2) in each; the two skips are the git tests, because
   the image has no git.
-- Detection on real code: with `ddof: int = 0` of `statistics.variance`
+- Detection on real code: with `ddof: int = 0` of `stats.descriptive.variance`
   changed to `1` in the source, `python tools/generate_api_signatures.py
-  --check` printed `uncertis.statistics.variance (stable) changed from
+  --check` printed `uncertis.stats.descriptive.variance (stable) changed from
   (values, *, ddof=0) to (values, *, ddof=1)` followed by the deprecation rule
   and exited 1; with the source restored it exited 0. Two further source
   mutations: changing the `nonfinite` default of
-  `statistics.LogWeightAccumulator` (an experimental module without
+  `stats.descriptive.LogWeightAccumulator` (an experimental module without
   `__all__`) is now tolerated (`--check` exit 0; before the label fix it was
   reported as a stable change), and adding a required parameter to the
   provisional, `functools.cache`-wrapped `uq.gauss_hermite_rule` is reported

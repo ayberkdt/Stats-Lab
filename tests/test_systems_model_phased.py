@@ -14,10 +14,7 @@ import itertools
 import math
 import unittest
 
-from uncertis.distributions import Beta, Gamma
-from uncertis.modeling import ProbabilisticModel, RandomInput
-from uncertis.propagation import propagate
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     BetaFactorGroup,
     Component,
     DemandComponent,
@@ -36,6 +33,9 @@ from uncertis.systems import (
     parallel,
     series,
 )
+from uncertis.stats.distributions import Beta, Gamma
+from uncertis.uq.modeling import ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import propagate
 from uncertis.workflow import UQStudy
 
 

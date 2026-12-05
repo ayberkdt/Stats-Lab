@@ -1,9 +1,9 @@
 """Plots for optimal transport: plans, Sinkhorn, quantiles, and geodesics.
 
-The functions take result objects of :mod:`uncertis.information` (ADR-0043)
+The functions take result objects of :mod:`uncertis.stats.information` (ADR-0043)
 or laws with ``quantile`` methods and only present them; they never re-solve
 a transport problem, except that the ``W_1`` value in the quantile figure is
-computed by :func:`uncertis.information.quantile_wasserstein`.
+computed by :func:`uncertis.stats.information.quantile_wasserstein`.
 
 Colour roles (ADR-0024, ADR-0046): the source measure (first law) takes the
 observed hue and the target measure (second law) the model hue, so a
@@ -23,16 +23,15 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from uncertis.information import (
+from uncertis.stats.information import (
     SinkhornResult,
     TransportPlan,
     normal_wasserstein,
     quantile_wasserstein,
 )
-
-from ._layout import halo, wrapped_title_block
-from .accessibility import legible_colour
-from .theme import (
+from uncertis.visualization._layout import halo, wrapped_title_block
+from uncertis.visualization.accessibility import legible_colour
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     CONTEXT_WIDTH,
     active_palette,
@@ -577,7 +576,7 @@ def plot_quantile_wasserstein(
     two quantile functions are drawn on ``[clip, 1 - clip]`` (first law in
     the observed hue, second in the model hue) with the area between them
     muted; the title's ``W_1`` comes from
-    :func:`uncertis.information.quantile_wasserstein` over the whole unit
+    :func:`uncertis.stats.information.quantile_wasserstein` over the whole unit
     interval, and the subtitle reports the share of it that the drawn range
     holds.
 

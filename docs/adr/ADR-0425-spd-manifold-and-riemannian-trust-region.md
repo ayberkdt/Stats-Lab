@@ -9,9 +9,9 @@ ADR-0389 left three items open for document 09 of the mathematical-infrastructur
 specification: the manifold of symmetric positive-definite matrices (MI-45), a
 Riemannian trust region on the tangent Steihaug operator, and Taylor checks of
 the Hessian along the retraction. The existing pieces reused here are the
-protocols of `optimization/manifolds.py` (`Manifold`, `HessianManifold`),
-`optimization.trust_region.steihaug_cg`, `linalg.symmetric_eigen` (Jacobi),
-`linalg.matmul`, `riemannian.riemannian_hessian_eigenvalues` and the private
+protocols of `numerics/optimize/manifold/embedded.py` (`Manifold`, `HessianManifold`),
+`numerics.optimize.unconstrained.trust_region.steihaug_cg`, `numerics.linalg.symmetric_eigen` (Jacobi),
+`numerics.linalg.matmul`, `riemannian.riemannian_hessian_eigenvalues` and the private
 `riemannian._tangent_basis` (the edits to `riemannian.py` are listed in the
 Amendment).
 
@@ -39,9 +39,9 @@ read for this work and no bibliography key is added. Formulas are labelled
 
 ## Decision
 
-`uncertis.optimization.manifold_spd` and
-`uncertis.optimization.riemannian_trust_region` (registered experimental,
-exported from `uncertis.optimization`; records EQ-OPT-RIEM-009 and
+`uncertis.numerics.optimize.manifold.spd` and
+`uncertis.numerics.optimize.manifold.trust_region` (registered experimental,
+exported from `uncertis.numerics.optimize`; records EQ-OPT-RIEM-009 and
 EQ-OPT-RIEM-010).
 
 1. **`SymmetricPositiveDefinite(n, retraction="exponential")`.** Points and

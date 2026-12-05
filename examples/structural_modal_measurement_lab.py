@@ -123,7 +123,7 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from uncertis.foundations import RandomStream
+from uncertis.core import RandomStream
 from uncertis.inverse import (
     ModalData,
     ModalStructure,
@@ -131,16 +131,16 @@ from uncertis.inverse import (
     modal_laplace,
     simulate_modal_data,
 )
-from uncertis.inverse.modal_updating import ModalLaplace
-from uncertis.linalg import inverse_spd, symmetric_eigen
+from uncertis.inverse.identification.modal import ModalLaplace
 from uncertis.measurement import (
     TwoDofChain,
     cross_spectrum,
     one_way_components,
     welch_psd,
 )
-from uncertis.measurement.signal import dft, idft
-from uncertis.optimization import least_squares
+from uncertis.measurement.signal.signal import dft, idft
+from uncertis.numerics.linalg import inverse_spd, symmetric_eigen
+from uncertis.numerics.optimize import least_squares
 from uncertis.visualization import save_figure, theme
 
 SEED = 2085

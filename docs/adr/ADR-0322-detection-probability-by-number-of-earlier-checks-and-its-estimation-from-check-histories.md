@@ -24,10 +24,10 @@ the tests. No published method is implemented under its name.
 
 ## Decision
 
-1. **A new module `measurement.oot_check_count_detection` (layer 5)**, standard
-   library only, that imports `measurement.oot_frailty_imperfect`,
-   `measurement.oot_cure_checked`, `measurement.oot_covariates_modes` and
-   `measurement.oot_noisy_replacement` without changing them:
+1. **A new module `measurement.traceability.oot_check_count_detection` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_frailty_imperfect`,
+   `measurement.traceability.oot_cure_checked`, `measurement.traceability.oot_covariates_modes` and
+   `measurement.traceability.oot_noisy_replacement` without changing them:
    - `CheckCountDetection`: a table `p_1, ..., p_J` with the last value held,
      the constant table and two stated families, `p_n = 1 - (1 - p_1) rho^(n-1)`
      and `p_n = p_1 rho^(n-1)` for `rho` in `[0, 1]`, truncated at a stated

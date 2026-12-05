@@ -47,7 +47,7 @@ from uncertis.measurement import (
     tv_cure_weibull_scores,
 )
 from uncertis.numerics import integrate
-from uncertis.optimization import minimize_nelder_mead
+from uncertis.numerics.optimize import minimize_nelder_mead
 
 CHECKS = [0.5 * k for k in range(1, 9)]
 

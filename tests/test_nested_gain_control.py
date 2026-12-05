@@ -36,7 +36,8 @@ import statistics
 import unittest
 from collections.abc import Sequence
 
-from uncertis.design import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.measurement.design import (
     NonlinearExperimentModel,
     linear_gaussian_information_gain,
     linearize_experiment,
@@ -44,9 +45,8 @@ from uncertis.design import (
     nested_monte_carlo_eig,
     variance_reduction_study,
 )
-from uncertis.design.nested_gain_control import _normal_points
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.modeling.inputs import gauss_hermite
+from uncertis.measurement.design.bayesian.nested_control import _normal_points
+from uncertis.uq.modeling.inputs import gauss_hermite
 
 PRIOR = ((1.0, 0.3), (0.3, 0.5))
 DESIGN = (0.0, 1.0, 2.0)
@@ -519,7 +519,7 @@ class StudyTests(unittest.TestCase):
 
     def test_log_variance_standard_error_for_normal_samples(self) -> None:
         """For normal data ``se(ln s^2)`` is about ``sqrt(2 / n)``."""
-        from uncertis.design.nested_gain_control import _log_variance_se
+        from uncertis.measurement.design.bayesian.nested_control import _log_variance_se
 
         rng = random.Random(4)
         values = [rng.gauss(0.0, 1.0) for _ in range(4000)]

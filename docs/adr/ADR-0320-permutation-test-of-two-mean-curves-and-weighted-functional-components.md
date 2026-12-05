@@ -5,9 +5,9 @@
 
 ## Context
 
-`measurement.functional_two_sample` (ADR-0283) tests the equality of two mean
+`measurement.inference.functional_two_sample` (ADR-0283) tests the equality of two mean
 curves with studentized statistics (the maximum and the integral of the Welch
-`t`), and `measurement.functional_regression` (ADR-0297) computes functional
+`t`), and `measurement.inference.functional_regression` (ADR-0297) computes functional
 principal components for the trapezoid weights of the grid. Two things were
 missing: a permutation test whose statistics are the raw sup-norm and the
 integrated square of the difference of the group means (no division by a
@@ -28,7 +28,7 @@ iteration on the nonsymmetric matrix, curves of known rank).
 
 ## Decision
 
-1. **A new module `measurement.functional_mean_curves` (layer 5)**, standard
+1. **A new module `measurement.inference.functional_mean_curves` (layer 5)**, standard
    library only, with `mean_curve_permutation_test(group1, group2, grid=,
    permutations=, max_exact=, seed=)`. It returns the difference of the group
    means, the sup-norm statistic `max_j |d_j|` and the integrated statistic

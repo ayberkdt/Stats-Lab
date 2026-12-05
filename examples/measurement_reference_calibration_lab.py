@@ -117,12 +117,8 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from uncertis.design import (
-    shared_bias_sample_size,
-    shared_offset_information_gain,
-    shared_offset_information_limit,
-)
-from uncertis.foundations import resolve_stream
+from uncertis.core import resolve_stream
+from uncertis.engineering.risk import decide_conformity
 from uncertis.measurement import (
     CalibrationCertificate,
     TraceabilityGraph,
@@ -131,7 +127,11 @@ from uncertis.measurement import (
     ols_line,
     york_line,
 )
-from uncertis.risk import decide_conformity
+from uncertis.measurement.design import (
+    shared_bias_sample_size,
+    shared_offset_information_gain,
+    shared_offset_information_limit,
+)
 from uncertis.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
 from uncertis.workflow import (
     CampaignBudget,

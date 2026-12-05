@@ -21,7 +21,7 @@ import random
 import unittest
 from datetime import UTC, date, datetime, timedelta, timezone
 
-from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement import (
     IANA_LEAP_SECOND_ROWS,
     IANA_LEAP_SECOND_TABLE,

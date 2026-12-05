@@ -15,7 +15,7 @@ indication reader. Both accept comma-separated text only.
 
 A search of the repository before this change (`git grep -n -i "jsonl\|json
 lines\|tsv\|tab-separated" -- src`) found one related piece:
-`measurement.limits.load_jsonl_limited` (resource-limited JSON Lines parsing
+`measurement.data.limits.load_jsonl_limited` (resource-limited JSON Lines parsing
 into values, with no columns, no types, no manifest and no `IngestTable`). It
 is reused here. The CSV reader already accepts any one-character delimiter, so
 a tab needs no second parser.
@@ -101,9 +101,9 @@ check, not authenticity.
 3. **The format is declared in the manifest, in its `parser` field.** The
    field is part of the manifest digest and of every derived-cache key, and the
    manifest has no other free field that is hashed and means "reader".
-   `measurement.PARSER_CSV = "uncertis.measurement.dataset_csv"` (the name used
-   by existing manifests), `PARSER_TSV = "uncertis.measurement.dataset_tsv"`
-   and `PARSER_JSONL = "uncertis.measurement.dataset_jsonl"`.
+   `measurement.PARSER_CSV = "probstat.measurement.dataset_csv"` (the name used
+   by existing manifests), `PARSER_TSV = "probstat.measurement.dataset_tsv"`
+   and `PARSER_JSONL = "probstat.measurement.dataset_jsonl"`.
    `read_dataset_table(manifest, root, path=None, *, format=None, ...)` is the
    one entry point: with no `format` the declared parser picks the reader, with
    one it must agree with the declaration. `DatasetFormatError` (a `ValueError`)

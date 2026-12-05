@@ -6,8 +6,10 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal
-from uncertis.inference import (
+from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
+from uncertis.numerics.linalg import inverse_spd, log_det_spd
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference import (
     HamiltonianResult,
     adaptation_windows,
     advi,
@@ -19,11 +21,9 @@ from uncertis.inference import (
     no_u_turn_sampler,
     random_walk_metropolis,
 )
-from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
-from uncertis.linalg import inverse_spd, log_det_spd
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.multivariate import MultivariateNormal
+from uncertis.stats.multivariate import MultivariateNormal
 from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 
 TARGET_MEAN = (1.0, -2.0)
 TARGET_COVARIANCE = ((1.0, 0.8), (0.8, 2.0))

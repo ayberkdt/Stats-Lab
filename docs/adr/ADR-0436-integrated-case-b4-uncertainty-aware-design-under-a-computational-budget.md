@@ -9,7 +9,7 @@ The infrastructure of ADR-0390 (scenario batches, sample-average objective),
 ADR-0391 (CVaR representation, ambiguity sets) and ADR-0392 (robust
 counterparts, zero-failure sample size) is meant to compose. This case
 composes it on a civilian thermal-control design, with the confidence sequence
-of `design.sequential_bounded_mean` for adaptive effort. It imports only public
+of `measurement.design.sequential_bounded_mean` for adaptive effort. It imports only public
 names; nothing in `src/` changes. The case code is
 `benchmarks/case_b4_budgeted_design.py`, the stored report
 `benchmarks/results/case_b4_budgeted_design.json`, the study note
@@ -49,7 +49,7 @@ Phi(t))`.
   optimum at `eps = r (1 - a)` = 1/60.
 * Deterministic (`xi = 0`): `c < w kappa`, so the kink `x = delta / kappa` = 4.
 * Box `|xi| <= rho sigma`: `x = (delta + rho sigma) / kappa` = 8 for `rho = 2`
-  (EQ-REL-ROBUST-002, evaluated through `reliability.robust_affine_support`);
+  (EQ-REL-ROBUST-002, evaluated through `engineering.reliability.robust_affine_support`);
   its failure probability under the assumed law is `1 - Phi(2)` = 0.02275. It is
   a set statement.
 * Gaussian plug-in: the constraint of EQ-REL-CHANCE-NORMAL-001 with the sample
@@ -108,7 +108,7 @@ Student t with five degrees of freedom, lognormal changes). The total-variation
 distance of each alternative from the assumed law is computed by quadrature (error
 about 1e-6), to compare a radius with the misspecification; the L1 radius is
 twice the distance. The worst-case-mean design uses
-`risk.worst_case_expectation_tv` (L1 convention) and `worst_case_expectation_kl`
+`engineering.risk.worst_case_expectation_tv` (L1 convention) and `worst_case_expectation_kl`
 on the batch losses, minimized over `x` (convex: a supremum of functions linear
 in the loss vector, which is convex in `x`). No radius is calibrated.
 
@@ -116,7 +116,7 @@ in the loss vector, which is convex in `x`). No radius is calibrated.
 
 Reliability of a fixed design is verified to a half-width `h` from independent
 indicator draws in `[0, 1]`, which is the declared domain of
-`design.sequential_bounded_mean` (predictable plug-in empirical-Bernstein
+`measurement.design.sequential_bounded_mean` (predictable plug-in empirical-Bernstein
 confidence sequence, EQ-MEAS-PLAN-031, [REF-WAUDBY-SMITH-RAMDAS-2024]; the
 interval holds at the data-dependent stopping time). The comparison is the
 fixed plan `n = ceil(log(2 / alpha) / (2 h^2))` from Hoeffding's inequality

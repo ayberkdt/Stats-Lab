@@ -7,13 +7,13 @@
 
 Work package 10 had the exact output covariance of an FIR filter and of a
 first- or second-order IIR filter with uncertain coefficients
-(`measurement.dynamic_calibration`, ADR-0173) and, separately, the frequency
+(`measurement.dynamics.dynamic_calibration`, ADR-0173) and, separately, the frequency
 response of a cascade of second-order sections with first-order magnitude and
-phase uncertainty (`measurement.armax`, EQ-MEAS-SIG-054). Two parts stayed open:
+phase uncertainty (`measurement.dynamics.armax`, EQ-MEAS-SIG-054). Two parts stayed open:
 the time-domain covariance of the output of a cascade of several sections
 whose coefficients are uncertain, with the cross-covariance between the output
 and the coefficients; and the effect of an uncertain time delay or of timing
-jitter on the samples of a dynamic calibration (`measurement.noise_models`
+jitter on the samples of a dynamic calibration (`measurement.signal.noise_models`
 has only the first-order jitter variance and the phase-averaged mean-square
 error of a sinusoid, EQ-MEAS-NOISE-004).
 
@@ -23,7 +23,7 @@ derived here and checked by an independent route in the tests.
 
 ## Decision
 
-1. **A new module `measurement.iir_cascade_covariance` (layer 5)**, standard
+1. **A new module `measurement.dynamics.iir_cascade_covariance` (layer 5)**, standard
    library only:
    - `cascade_sensitivity(sections, x)` returns the output and the Jacobian
      `J = d y / d theta` of the whole cascade in the coefficients of every
@@ -36,7 +36,7 @@ derived here and checked by an independent route in the tests.
      forming `H`), the cross-covariance `Cov(y, theta) = J U` and the joint
      covariance of `(y, theta)` [EQ-MEAS-SIG-081]. The result is the frozen
      record `CascadeCovariance`.
-2. **A new module `measurement.timing_uncertainty` (layer 5)**:
+2. **A new module `measurement.dynamics.timing_uncertainty` (layer 5)**:
    - `timing_error_moments` gives the bias, covariance and covariance with
      the error of `x(t + e)` from derivatives of `x`, at first order (the
      covariance `s^2 x' x'^T` of a common delay, its diagonal for independent

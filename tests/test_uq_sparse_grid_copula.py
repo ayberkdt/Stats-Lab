@@ -34,8 +34,7 @@ import statistics
 import unittest
 from collections.abc import Callable, Sequence
 
-from uncertis.distributions import Beta, Gamma, Normal, StudentT
-from uncertis.modeling import spearman_to_latent_correlation
+from uncertis.stats.distributions import Beta, Gamma, Normal, StudentT
 from uncertis.uq import (
     BetaPosterior,
     GammaPosterior,
@@ -55,6 +54,7 @@ from uncertis.uq import (
     propagate_correlated_sparse_grid,
     propagate_sparse_grid,
 )
+from uncertis.uq.modeling import spearman_to_latent_correlation
 
 R3 = [[1.0, 0.5, -0.3], [0.5, 1.0, 0.2], [-0.3, 0.2, 1.0]]
 R5 = [

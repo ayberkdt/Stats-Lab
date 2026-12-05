@@ -25,7 +25,6 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import StudentT
 from uncertis.measurement import (
     matrix_gain_fit,
     matrix_gain_inverse_prediction,
@@ -36,6 +35,7 @@ from uncertis.measurement import (
     replicate_gain_inverse_prediction,
     replicate_gain_log_likelihood,
 )
+from uncertis.stats.distributions import StudentT
 
 GAIN = ((1.0, 0.3), (-0.2, 0.9), (0.5, 0.4))
 OFFSET = (0.1, -0.2, 0.3)

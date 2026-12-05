@@ -23,10 +23,10 @@ checked by independent routes in the tests.
 
 ## Decision
 
-1. **A new module `measurement.oot_frailty_imperfect` (layer 5)**, standard
-   library only, that imports `measurement.oot_covariates_modes`,
-   `measurement.oot_cure_checked`, `measurement.oot_interval_brownian` and
-   `measurement.oot_noisy_replacement` without changing them:
+1. **A new module `measurement.traceability.oot_frailty_imperfect` (layer 5)**, standard
+   library only, that imports `measurement.traceability.oot_covariates_modes`,
+   `measurement.traceability.oot_cure_checked`, `measurement.traceability.oot_interval_brownian` and
+   `measurement.traceability.oot_noisy_replacement` without changing them:
    - `frailty_weibull_loglikelihood`, `frailty_weibull_scores`,
      `fit_frailty_weibull`, `FrailtyWeibullFit`: the Weibull model with a
      gamma frailty of mean one and variance `theta` shared by the instruments

@@ -6,7 +6,7 @@
 ## Context
 
 ADR-0082 added structured and discrete latent sites to
-`uncertis.inference.ppl` and left three items open, which the roadmap
+`uncertis.stats.inference.ppl` and left three items open, which the roadmap
 (Phase 6) lists as the last open PPL work: dynamic site structure, nested
 plates, and vector-valued discrete sites. Concretely:
 
@@ -86,7 +86,7 @@ traced.
    reuse the name of an enclosing plate. `SiteInfo.plates` records the plate
    path.
 6. **Vector-valued discrete sites.** `m.sample(name, law, shape=n,
-   marginalize=True)`, a list of laws, or a `multivariate.Multinomial(n, p)`
+   marginalize=True)`, a list of laws, or a `stats.multivariate.Multinomial(n, p)`
    declare one discrete site whose value is a tuple. The joint support is
    the Cartesian product of the element supports or the
    `C(n + K - 1, K - 1)` count vectors, at most 4096 values
@@ -131,7 +131,7 @@ traced.
   run, a truncated-Poisson run, a normal-model run, and a log-density of
   `tests/test_ppl_structured_sites.py` were compared bit for bit with the
   previous sources.
-- New public name: `inference.ppl.TracedStructure`; `docs/api-reference.md`
+- New public name: `stats.inference.ppl.TracedStructure`; `docs/api-reference.md`
   must be regenerated.
 
 ## Verification

@@ -7,7 +7,8 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import (
+from uncertis.numerics import admath
+from uncertis.stats.distributions import (
     Bernoulli,
     Categorical,
     IntegerSupport,
@@ -16,11 +17,10 @@ from uncertis.distributions import (
     RealSupport,
     Uniform,
 )
-from uncertis.inference import effective_sample_size, ppl
-from uncertis.inference.ppl import ModelHandle, ModelSpecificationError
-from uncertis.inference.ppl._discrete import recover_discrete
-from uncertis.multivariate import Multinomial
-from uncertis.numerics import admath
+from uncertis.stats.inference import effective_sample_size, ppl
+from uncertis.stats.inference.ppl import ModelHandle, ModelSpecificationError
+from uncertis.stats.inference.ppl._discrete import recover_discrete
+from uncertis.stats.multivariate import Multinomial
 
 LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 
@@ -439,7 +439,7 @@ class NestedPlateTests(unittest.TestCase):
                     exact = 1.0 / (1.0 + math.exp(local[0] - local[1]))
                     mass = [math.exp(v) for v in child.log_weights]
                     self.assertAlmostEqual(mass[1] / sum(mass), exact, places=12)
-        from uncertis.inference.ppl._discrete import recover_discrete
+        from uncertis.stats.inference.ppl._discrete import recover_discrete
 
         recovered = recover_discrete([conditional] * 4000, 9)
         g, j = 2, 1
@@ -556,7 +556,7 @@ class VectorDiscreteTests(unittest.TestCase):
         )
         self.assertAlmostEqual(program.log_density((mu,)), expected, places=11)
         conditional = program.discrete_conditional((mu,))
-        from uncertis.inference.ppl._discrete import recover_discrete
+        from uncertis.stats.inference.ppl._discrete import recover_discrete
 
         draws = recover_discrete([conditional], 1)
         z_norm = log_sum_exp(list(z_terms.values()))

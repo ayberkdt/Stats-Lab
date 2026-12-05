@@ -5,17 +5,17 @@
 
 ## Context
 
-`linalg.hutchinson_trace` (EQ-LINALG-KRY-003) estimates `tr(M)` from Rademacher
+`numerics.linalg.hutchinson_trace` (EQ-LINALG-KRY-003) estimates `tr(M)` from Rademacher
 probes; its variance `2 (||M||_F^2 - sum_i M_ii^2) / s` does not fall with the
 spectral decay of `M`. ADR-0363 audited it and listed a variance-reduced
 estimator as not covered. A search of `src/`, `docs/` and `tests/` for
 `Hutch++`, `Musco`, `deflat` and `hutchpp` found no such estimator (the hits
 are the unrelated Slepian-taper inverse iteration and the functional PCA power
-iteration). The existing trace consumers are `design.linear_optimal_extended`
-(Hutchinson with an inner CG solve), `design.fisher_trace` (ADR-0367; the
+iteration). The existing trace consumers are `measurement.design.optimal.linear_robust`
+(Hutchinson with an inner CG solve), `measurement.design.information.fisher_trace` (ADR-0367; the
 quantity is `z' R^-1 R_i R^-1 R_j z`, a quadratic form of a solve product, not
-`z'Az` of an operator), `measurement.structured_covariance` and
-`inverse.parameter_selection`; they were not changed.
+`z'Az` of an operator), `measurement.inference.structured_covariance` and
+`inverse.linear.parameter_selection`; they were not changed.
 
 The identity and the variance are derived here. The deflation idea is that of
 Hutch++ [REF-MEYER-MUSCO-MUSCO-WOODRUFF-2021] (Meyer, Musco, Musco and
@@ -27,8 +27,8 @@ of a deflated operator.
 
 ## Decision
 
-`uncertis.linalg.deflated_hutchinson_trace(operator, *, budget, deflation_rank=None,
-exact_when_covered=True, seed=0)` in the new module `linalg/deflated_trace.py`,
+`uncertis.numerics.linalg.deflated_hutchinson_trace(operator, *, budget, deflation_rank=None,
+exact_when_covered=True, seed=0)` in the new module `numerics/linalg/deflated_trace.py`,
 returning the frozen dataclass `DeflatedTraceEstimate`. `hutchinson_trace` and
 `stochastic_lanczos_logdet` are untouched (the module imports private helpers
 of `krylov`, as `minres` does).

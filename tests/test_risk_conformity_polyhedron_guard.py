@@ -1,25 +1,24 @@
 """Tests for the guard bands of a polyhedral acceptance region.
 
-The stored values come from the fixture ``FX-14-GLOBAL-RISK`` of the
-measurement roadmap (``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``:
-process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
-consumer's risk 0.008006084834 for the acceptance [8, 12] and 0.0001946147747
-with producer's risk 0.1003044463 for the acceptance [8.5, 11.5], the guard
-band ``w = 2u``). The other oracles are the polygon integrals of
-``uncertis.risk.region_global_risks`` in the plane (also for a rectangle, which
-gives a value oracle for a box in two components), the scalar closed form of
-the specific risk, the roots of ``uncertis.risk.guard_banded_region``, the
-inradius of a 3-4-5 triangle, exact vertices of cubes, a simplex and an
-octahedron, the invariance of the distance under a change of units, and
-seeded simulations and seeded boundary, edge and face points. The box
-oracles built on ``uncertis.risk.normal_box_probability`` use the same
-lattice, the same shifts and the same integrand as the module: they check the
-assembly of the vector ``(y, q)`` and the offsets, not the numerical value;
-``uncertis.risk.lot_global_risks`` assembles ``(q, y)``, a different lattice,
-and is compared only within the rule error. A root from the lattice rule with
-2 copies has been seen several of its own parameter errors from the root of
-another rule, so the comparisons with other rules use bounds in the risk or
-generous multiples of that error.
+The stored values come from the fixture ``FX-14-GLOBAL-RISK`` of the measurement roadmap
+(``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``: process N(10, 1),
+tolerance [8, 12], measurement standard uncertainty 0.25, consumer's risk 0.008006084834
+for the acceptance [8, 12] and 0.0001946147747 with producer's risk 0.1003044463 for the
+acceptance [8.5, 11.5], the guard band ``w = 2u``). The other oracles are the polygon
+integrals of ``uncertis.engineering.risk.region_global_risks`` in the plane (also for a
+rectangle, which gives a value oracle for a box in two components), the scalar closed
+form of the specific risk, the roots of
+``uncertis.engineering.risk.guard_banded_region``, the inradius of a 3-4-5 triangle,
+exact vertices of cubes, a simplex and an octahedron, the invariance of the distance
+under a change of units, and seeded simulations and seeded boundary, edge and face
+points. The box oracles built on ``uncertis.engineering.risk.normal_box_probability``
+use the same lattice, the same shifts and the same integrand as the module: they check
+the assembly of the vector ``(y, q)`` and the offsets, not the numerical value;
+``uncertis.engineering.risk.lot_global_risks`` assembles ``(q, y)``, a different
+lattice, and is compared only within the rule error. A root from the lattice rule with 2
+copies has been seen several of its own parameter errors from the root of another rule,
+so the comparisons with other rules use bounds in the risk or generous multiples of that
+error.
 
 References:
     [EQ-MEAS-CONF-100], [EQ-MEAS-CONF-101], [EQ-MEAS-CONF-102],
@@ -35,8 +34,7 @@ import unittest
 from itertools import product
 from statistics import NormalDist
 
-from uncertis.optimization import brent_root
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ConvexPolygon,
     LotModel,
     Polyhedron,
@@ -51,6 +49,7 @@ from uncertis.risk import (
     polyhedron_vertices,
     region_global_risks,
 )
+from uncertis.numerics.optimize import brent_root
 
 _PHI = NormalDist().cdf
 

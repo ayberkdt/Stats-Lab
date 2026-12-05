@@ -5,8 +5,8 @@
 
 ## Context
 
-`design.mixed_power_unbalanced`, `design.mixed_power_random_slope` and
-`design.mixed_power_informative` plan Gaussian readings in clusters, with a
+`measurement.design.power.mixed_unbalanced`, `measurement.design.power.mixed_random_slope` and
+`measurement.design.power.mixed_informative_dropout` plan Gaussian readings in clusters, with a
 random intercept, a random slope, unequal clusters and dropout. Many
 measurement campaigns count events or record pass and fail readings per
 cluster (a laboratory, a batch, a device), and the cluster has its own
@@ -22,10 +22,10 @@ independent route in the tests.
 
 ## Decision
 
-1. **New module `design.mixed_power_cluster_response` (layer 5)**, standard
-   library only, using `modeling.gauss_hermite`, `inference.t_test_power`,
-   `distributions.StudentT` and `design.cluster_treatment_power`. It changes
-   no existing module except the exports of `uncertis.design`.
+1. **New module `measurement.design.power.mixed_cluster_response` (layer 5)**, standard
+   library only, using `uq.modeling.gauss_hermite`, `stats.inference.t_test_power`,
+   `stats.distributions.StudentT` and `measurement.design.cluster_treatment_power`. It changes
+   no existing module except the exports of `uncertis.measurement.design`.
    - `cluster_summary_moments` and `ClusterSummaryMoments`: the mean and
      variance of the proportion or rate of a cluster, `E g(eta + u)` and
      `Var g(eta + u) + E v(g(eta + u)) / m`, by Gauss-Hermite quadrature,
@@ -58,7 +58,7 @@ independent route in the tests.
 5. **The Gaussian limit is stated and tested.** For `tau` small and `m`
    large the summary is nearly normal with between-cluster standard
    deviation `g'(eta) tau` and within-cluster variance `v(g(eta))`, and the
-   power tends to `design.cluster_treatment_power` at those inputs
+   power tends to `measurement.design.cluster_treatment_power` at those inputs
    (averaged over the arms); the gap falls like `tau^2` when `m` grows like
    `tau^-2`.
 6. **Exact samplers.** Binomial and Poisson totals are drawn by inversion,
@@ -67,7 +67,7 @@ independent route in the tests.
    visiting order of the support gives an exact draw.
 7. **Failures.** A data set whose standard error is zero (for example all
    summaries equal to zero) is counted as a failure and a non-rejection, as
-   in `design.SimulatedPower`.
+   in `measurement.design.SimulatedPower`.
 
 ## Consequences
 
@@ -79,7 +79,7 @@ independent route in the tests.
   clusters, a covariate, dropout, over-dispersion beyond the cluster effect
   and a random slope are not modelled.
 - The tests act on cluster summaries, not on a generalized linear mixed model
-  fit (`inference.fit_generalized_linear_mixed_model` exists but is not
+  fit (`stats.inference.fit_generalized_linear_mixed_model` exists but is not
   simulated here), so the power is that of the summary-statistic analysis.
 - Binary clusters with `p` near zero or one and counts with a very small
   mean produce many zero-variance data sets; they are counted as failures

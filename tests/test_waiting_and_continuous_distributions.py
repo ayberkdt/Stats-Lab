@@ -6,7 +6,15 @@ import math
 import statistics
 import unittest
 
-from uncertis.distributions import (
+from uncertis.core import (
+    ContinuousProbabilityLaw,
+    DiscreteProbabilityLaw,
+    HazardFunction,
+    LogProbabilityDensity,
+    QuantileFunction,
+    SurvivalFunction,
+)
+from uncertis.stats.distributions import (
     Bernoulli,
     Binomial,
     Exponential,
@@ -16,15 +24,7 @@ from uncertis.distributions import (
     Poisson,
     Uniform,
 )
-from uncertis.distributions._special import regularized_beta
-from uncertis.foundations import (
-    ContinuousProbabilityLaw,
-    DiscreteProbabilityLaw,
-    HazardFunction,
-    LogProbabilityDensity,
-    QuantileFunction,
-    SurvivalFunction,
-)
+from uncertis.stats.distributions._special import regularized_beta
 
 
 class RegularizedBetaTests(unittest.TestCase):

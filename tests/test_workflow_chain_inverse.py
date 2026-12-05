@@ -18,7 +18,6 @@ import unittest
 from collections.abc import Sequence
 
 from uncertis.inverse import LinearInverseProblem
-from uncertis.linalg import DenseOperator, DiagonalCovariance
 from uncertis.measurement import (
     AffineResponse,
     ClipStage,
@@ -34,6 +33,7 @@ from uncertis.measurement import (
     TemperatureResponseStage,
     WhiteNoise,
 )
+from uncertis.numerics.linalg import DenseOperator, DiagonalCovariance
 from uncertis.workflow import (
     ChainForwardModel,
     InverseStudy,

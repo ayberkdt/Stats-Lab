@@ -19,7 +19,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     BetSpec,
     appendix_b_bets,
     appendix_b_confidence_sequence,

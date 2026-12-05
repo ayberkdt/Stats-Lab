@@ -14,8 +14,7 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from uncertis.distributions import Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.stats.distributions import Normal
 from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
@@ -23,6 +22,7 @@ from uncertis.uq import (
     UQWorkflowRecord,
     WorkflowStep,
 )
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
 from uncertis.workflow import TargetedPropagation, UQStudy
 
 #: Exact law of the QoI below: ``Y ~ Normal(10, 2)``, coefficient of variation 0.2.

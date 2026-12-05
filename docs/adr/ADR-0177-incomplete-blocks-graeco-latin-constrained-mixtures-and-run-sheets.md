@@ -7,17 +7,17 @@
 
 Work package 07 of the measurement roadmap lists blocking designs, mixtures
 with component bounds and an exported plan among the physical-experiment
-tools. `design.protocols` has randomized complete blocks, cyclic Latin
+tools. `measurement.design.blocking.protocols` has randomized complete blocks, cyclic Latin
 squares and the protocol and randomization records (ADR-0168), and
-`design.mixtures` has simplex designs with lower bounds only through
+`measurement.design.factorial.mixtures` has simplex designs with lower bounds only through
 pseudo-components. Four items were not started: balanced incomplete block
 designs, Graeco-Latin squares, mixtures with lower and upper bounds, and a
 run sheet a person can fill in. The parity example FX-07-NIST-EDDY was
-already reproduced by `design.factorial.two_level_effects`.
+already reproduced by `measurement.design.factorial.two_level.two_level_effects`.
 
 ## Decision
 
-New module `design.blocks_ext` (layer 5), standard library only:
+New module `measurement.design.blocking.incomplete_blocks` (layer 5), standard library only:
 
 1. **Balanced incomplete block designs** [EQ-MEAS-DOE-015] to
    [EQ-MEAS-DOE-017].
@@ -82,10 +82,10 @@ New module `design.blocks_ext` (layer 5), standard library only:
   reference list.
 - A run sheet records the intended order; it does not show that the
   experiment followed it. The module does not register its methods in
-  `design.protocols.reproduce_randomization`; use
+  `measurement.design.blocking.protocols.reproduce_randomization`; use
   `audit_blocks_ext_randomization`, which delegates the protocol methods.
 - NIST eddy-current parity (FX-07-NIST-EDDY) is covered by
-  `design.factorial.two_level_effects`; no new code was needed.
+  `measurement.design.factorial.two_level.two_level_effects`; no new code was needed.
 
 ## Verification evidence
 

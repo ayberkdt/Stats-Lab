@@ -6,15 +6,15 @@ import math
 import statistics
 import unittest
 
-from uncertis.distributions import Binomial, Categorical, Poisson
-from uncertis.distributions._special import (
-    regularized_gamma_p,
-    regularized_gamma_q,
-)
-from uncertis.foundations import (
+from uncertis.core import (
     DiscreteProbabilityLaw,
     LogProbabilityMassFunction,
     ProbabilityMassFunction,
+)
+from uncertis.stats.distributions import Binomial, Categorical, Poisson
+from uncertis.stats.distributions._special import (
+    regularized_gamma_p,
+    regularized_gamma_q,
 )
 
 

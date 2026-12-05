@@ -10,8 +10,8 @@ import unittest
 from dataclasses import replace
 from functools import cache
 
-from uncertis.distributions import StudentT
-from uncertis.surrogates.gp_anomaly import (
+from uncertis.stats.distributions import StudentT
+from uncertis.uq.surrogates.gp_anomaly import (
     FAULT_KINDS,
     ChannelSpec,
     NominalModel,

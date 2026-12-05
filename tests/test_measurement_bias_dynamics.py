@@ -25,7 +25,14 @@ import unittest
 from collections.abc import Callable, Sequence
 from decimal import Decimal, getcontext
 
-from uncertis.linalg import (
+from uncertis.measurement import (
+    BiasDriftModel,
+    MeanRevertingBiasModel,
+    TrendingBiasModel,
+    bias_misspecification_study,
+)
+from uncertis.measurement.estimation.multirate_fusion import AsyncFusion
+from uncertis.numerics.linalg import (
     add,
     inverse_spd,
     log_det_spd,
@@ -34,14 +41,7 @@ from uncertis.linalg import (
     solve_spd,
     transpose,
 )
-from uncertis.linalg.dense import Matrix, Vector
-from uncertis.measurement import (
-    BiasDriftModel,
-    MeanRevertingBiasModel,
-    TrendingBiasModel,
-    bias_misspecification_study,
-)
-from uncertis.measurement.fusion_ext import AsyncFusion
+from uncertis.numerics.linalg.dense import Matrix, Vector
 
 INF = float("inf")
 

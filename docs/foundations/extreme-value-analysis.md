@@ -1,9 +1,9 @@
 # Extreme Value Analysis
 
-`uncertis.risk.extremes` (re-exported from `uncertis.risk`) estimates the far
+`uncertis.engineering.risk.hazard.extremes` (re-exported from `uncertis.engineering.risk`) estimates the far
 tail of a series: how high the 100-year flood, load, or loss is, and how
 uncertain that number is. The generalized Pareto law it needs lives in
-`uncertis.distributions.GeneralizedPareto`. Every number below was computed
+`uncertis.stats.distributions.GeneralizedPareto`. Every number below was computed
 with the library in this repository; the closed forms are re-derived in
 `tests/test_extreme_value_analysis.py`.
 
@@ -43,7 +43,7 @@ has the full distribution API: `pdf`, `log_pdf`, `cdf`, `sf`, `log_sf`,
 
 `block_maxima(series, b)` keeps the maximum of each complete block of `b`
 observations and drops an incomplete last block. `fit_gev` fits the GEV by
-maximum likelihood through `inference.fit_distribution(…, GEV_FAMILY)`,
+maximum likelihood through `stats.inference.fit_distribution(…, GEV_FAMILY)`,
 which also returns the observed-information covariance.
 
 The `T`-block return level is the level one block maximum exceeds with
@@ -233,7 +233,7 @@ threshold or a shorter run length when exceedances are frequent.
   falls below one for independent data (Section 6).
 
 ```python
-from uncertis.risk import block_maxima, decluster_runs, exceedance_rate, fit_gpd
+from uncertis.engineering.risk import block_maxima, decluster_runs, exceedance_rate, fit_gpd
 
 series = [0, 5, 6, 0, 0, 7, 0, 0, 0, 8, 9, 0]
 round(exceedance_rate(series, 4.0).annual_rate, 4)                    # 0.4167

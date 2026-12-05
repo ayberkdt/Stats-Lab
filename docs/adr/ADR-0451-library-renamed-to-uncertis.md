@@ -28,13 +28,26 @@ statements, documentation, generated references, citation keys of the form
    `probstat` replaced by the matching form of `uncertis`, in that order.
    Citation keys become `REF-UNCERTIS-*` and environment variables
    `UNCERTIS_*`. Both names have eight letters, so no line length changed.
-3. Three areas are excluded and keep the old name:
+3. Three areas and one kind of string are excluded and keep the old name:
    - `formal/` and `docs/research/formal-verification/` are maintained on a
      separate line of work; their scripts keep running through the alias of
      decision 4.
    - `benchmarks/results/` holds stored result records; they are evidence of
      past runs and are not rewritten. Their `probstat_version` field records
-     the name under which they were produced.
+     the name under which they were produced, and
+     `tools/build_presentation_data.py` reads either key.
+   - File-format identifiers written into saved records stay byte for byte:
+     the schema names `probstat.campaign/1`, `probstat.campaign_data_report/1`,
+     `probstat.laboratory-run/1` and `probstat.UQStudy/1`, the dataset parser
+     names `probstat.measurement.dataset_csv`, `probstat.measurement.dataset_tsv`
+     and `probstat.measurement.dataset_jsonl`, and the requirement report
+     header `probstat requirement report v1`. They name a format, not a
+     module; a campaign or laboratory record saved before the rename still
+     loads, and the digests that include an identifier (the campaign
+     configuration, the dataset manifest, the requirement report) are
+     unchanged. (The first pass of the rename changed them; the full test
+     suite caught it through the stored digests of `test_dataset_text_formats`
+     and `test_risk_conformity_lot`, and they were restored.)
 4. A deprecated alias package `probstat` ships for two minor releases (until
    0.30). It installs one meta-path finder at the front of `sys.meta_path`
    that answers every `probstat.<rest>` name with the already imported module

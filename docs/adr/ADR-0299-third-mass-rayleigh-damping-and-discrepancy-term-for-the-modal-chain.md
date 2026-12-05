@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.laboratories.TwoDofChain` is the closed-form fixed-free chain of
+`measurement.data.laboratories.TwoDofChain` is the closed-form fixed-free chain of
 two masses behind laboratory 4. The laboratory fits stiffness scalings to
 identified frequencies, with and without shapes, but its chain has two modes,
 its damping is a fixed modal ratio per mode, and the identified frequencies
@@ -20,9 +20,9 @@ read; it is used only as a check.
 
 ## Decision
 
-1. **New module `measurement.structural_chain` (layer 5)**, standard library
-   only, using `inverse.modal_updating.generalized_eigen` for the eigenproblem
-   and `measurement.laboratories.TwoDofChain` for the limit. It changes no
+1. **New module `measurement.data.structural_chain` (layer 5)**, standard library
+   only, using `inverse.identification.modal.generalized_eigen` for the eigenproblem
+   and `measurement.data.laboratories.TwoDofChain` for the limit. It changes no
    existing module except the exports of `uncertis.measurement`; the
    laboratory 4 script and its outputs are unchanged.
    - `ThreeDofChain` and `ThreeDofModes`: the chain

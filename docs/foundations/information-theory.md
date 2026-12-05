@@ -1,6 +1,6 @@
 # Information Theory
 
-`uncertis.information` (layer 2) measures uncertainty and dependence. It has
+`uncertis.stats.information` (layer 2) measures uncertainty and dependence. It has
 three parts:
 
 - Shannon quantities for finite PMFs;
@@ -99,7 +99,7 @@ Each closed form agrees with Simpson integration of `-f log f` to `2e-6`
 (`1e-5` for the heavy-tailed GPD). The bivariate normal agrees with a
 `0.04`-step grid to `1e-6`.
 
-**Design note.** These are functions in `information`, not new `entropy`
+**Design note.** These are functions in `stats.information`, not new `entropy`
 properties on the existing distribution classes. That keeps the change
 non-invasive: no existing distribution module was edited. The one exception
 is the new `GeneralizedPareto`, which carries an `entropy` property. ADR-0036
@@ -206,8 +206,8 @@ estimates above sit inside them.
   variables; the sample estimators reject duplicated points.
 
 ```python
-from uncertis.distributions import Uniform
-from uncertis.information import (
+from uncertis.stats.distributions import Uniform
+from uncertis.stats.information import (
     conditional_entropy, differential_entropy, entropy, kl_divergence,
     kl_normal,
 )

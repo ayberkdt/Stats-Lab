@@ -1,12 +1,12 @@
 """Regression tests of the rocket-propulsion laboratory and the functions it uses.
 
-The lab (``examples/rocket_propulsion_uq_lab.py``) composes ``uncertis.aerospace``
-models with the propagation, sensitivity, rare-event, calibration and surrogate
-tools. These tests import the lab without running ``main``, check its
-closed-form building blocks against independent formulas, and run each of its
-five parts with the small ``QUICK`` budget. Stochastic assertions use fixed
-seeds and bands of several standard errors of the quick budget; nothing pins a
-printed digit of the full run. Every case is synthetic.
+The lab (``examples/rocket_propulsion_uq_lab.py``) composes
+``uncertis.engineering.aerospace`` models with the propagation, sensitivity, rare-event,
+calibration and surrogate tools. These tests import the lab without running ``main``,
+check its closed-form building blocks against independent formulas, and run each of its
+five parts with the small ``QUICK`` budget. Stochastic assertions use fixed seeds and
+bands of several standard errors of the quick budget; nothing pins a printed digit of
+the full run. Every case is synthetic.
 
 References:
     [REF-SUTTON-BIBLARZ-2017], [REF-MELCHERS-BECK-2018],
@@ -26,15 +26,15 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from types import ModuleType
 
-from uncertis.aerospace import (
+from uncertis.engineering.aerospace import (
     BatesGrain,
     equilibrium_pressure,
     liquid_engine_model,
     simulate_solid_motor,
     solid_motor_model,
 )
-from uncertis.distributions import Normal
-from uncertis.inference.transitional_mcmc import model_class_selection
+from uncertis.stats.distributions import Normal
+from uncertis.stats.inference.mcmc.transitional import model_class_selection
 
 LAB_PATH = Path(__file__).parents[1] / "examples" / "rocket_propulsion_uq_lab.py"
 

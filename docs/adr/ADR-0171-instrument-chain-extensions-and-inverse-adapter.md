@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.instrument_chain` composes a response, a drift, one noise stage,
+`measurement.signal.instrument_chain` composes a response, a drift, one noise stage,
 clipping and a last quantizer, and gives an exact likelihood only for
 deterministic stages, one white Gaussian noise stage and a quantizer. The
 progress ledger of work package 04 lists as not started: heteroscedastic
@@ -16,8 +16,8 @@ consume the chain that simulates the data. The adapter cannot live in
 
 ## Decision
 
-1. **New module `measurement.instrument_chain_ext` (layer 5), standard library
-   plus `foundations` and `linalg`.** The new stages subclass `ChainStage` and
+1. **New module `measurement.signal.chain_stages` (layer 5), standard library
+   plus `core` and `numerics.linalg`.** The new stages subclass `ChainStage` and
    plug into the existing `MeasurementChain`; the chain module changes only in
    one docstring sentence.
 2. **Noise stages with exact likelihoods.** `HeteroscedasticNoiseStage`

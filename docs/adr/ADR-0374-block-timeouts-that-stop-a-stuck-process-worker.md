@@ -5,7 +5,7 @@
 
 ## Context
 
-`foundations.run_blocks` (ADR-0350, ADR-0359) retries and cancels between
+`core.run_blocks` (ADR-0350, ADR-0359) retries and cancels between
 blocks and never interrupts a running one; its docstring said so ("there is no
 timeout and no worker is killed"). A block that hangs (a lock that is never
 released, a read from a dead mount) therefore holds the run for ever, in every
@@ -161,7 +161,7 @@ Commands run in the worktree (`PYTHONPATH="src;tests"`):
   `python -m unittest test_parallel_timeout test_parallel_retry_cancel`: Ran
   56 tests, OK, 48.7 s.
 - `python -m ruff check` and `ruff format` on the changed files, and
-  `python -m mypy --strict src/uncertis/foundations/parallel_executor.py`:
+  `python -m mypy --strict src/uncertis/core/parallel_executor.py`:
   no findings.
 - Per-block overhead: 64 cheap blocks on 2 spawned workers, three runs each:
   pool 0.55, 0.59, 0.58 s; timed 0.64, 0.53, 0.53 s (a scratch script, one

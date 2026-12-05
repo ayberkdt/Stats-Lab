@@ -26,13 +26,17 @@ import unittest
 from itertools import combinations
 from pathlib import Path
 
-from uncertis.design import (
+from uncertis.engineering.risk import (
+    effective_noise_variance,
+    normal_value_of_information,
+)
+from uncertis.measurement.design import (
     MeasurementAwareDesignProblem,
     calibration_information_gain,
     goal_oriented_variance,
     search_calibration_allocation,
 )
-from uncertis.design.measurement_research import (
+from uncertis.measurement.design.metrology.joint_calibration import (
     LinearStateSpaceModel,
     SharedNuisanceModel,
     best_sampling_times,
@@ -55,9 +59,8 @@ from uncertis.design.measurement_research import (
     state_space_negative_log_likelihood,
     with_first_order_sensor,
 )
-from uncertis.linalg import inverse_spd, log_det_spd
-from uncertis.measurement.inference_ext import profile_adapter
-from uncertis.risk import effective_noise_variance, normal_value_of_information
+from uncertis.measurement.inference.profile_likelihood_sbc import profile_adapter
+from uncertis.numerics.linalg import inverse_spd, log_det_spd
 
 FIXTURES = (
     Path(__file__).parents[1]
@@ -572,7 +575,7 @@ class ValueOfInformationTests(Base):
         self.assertGreater(b.evsi, a.evsi)
 
     def test_fx_14_against_the_risk_closed_form(self) -> None:
-        """FX-14-CAL-VS-REPEATS: the same numbers from uncertis.risk."""
+        """FX-14-CAL-VS-REPEATS: the same numbers from uncertis.engineering.risk."""
         for repeats, cals in ((10, 0), (2, 1)):
             r_eff = effective_noise_variance(
                 repeats, 1.0, 0.5, calibrations=cals, calibration_variance=0.05

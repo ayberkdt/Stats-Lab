@@ -5,7 +5,7 @@
 
 ## Context
 
-`design.measurement_design_scale` gives the expected information gain of a
+`measurement.design.metrology.unknown_scale` gives the expected information gain of a
 design when the noise covariance is known up to one scale with an
 inverse-gamma prior. Its documentation lists a Wishart prior for a covariance
 matrix as not covered: a measurement with several responses per run has an
@@ -15,10 +15,10 @@ freedom in a way that the scalar result does not describe. The behaviour of the
 gain as the prior degrees of freedom grow, and its agreement with the scalar
 result, were not stated or tested for matrices.
 
-The gains of `design.bayesian` and `design.measurement_design_eig` are gains
+The gains of `measurement.design.bayesian.expected_gain` and `measurement.design.metrology.gain_estimators` are gains
 about all the parameters. A mission quantity is often a function `g(theta)` of
 them, and the best runs for `g` are not the D-optimal runs for `theta`.
-`design.goal_oriented_variance` covers a linear quantity through the
+`measurement.design.goal_oriented_variance` covers a linear quantity through the
 posterior variance only; a mutual information about a nonlinear target, a
 linearised version and a nested estimate were not available.
 
@@ -31,11 +31,11 @@ difference stencil are classical and were not read for this change.
 
 ## Decision
 
-1. **New module `design.measurement_design_wishart` (layer 5)**, standard
-   library only, using `multivariate.wishart` (the multivariate log-gamma
-   function) and `numerics.special` (the digamma function), both below the
+1. **New module `measurement.design.metrology.unknown_covariance` (layer 5)**, standard
+   library only, using `stats.multivariate.wishart` (the multivariate log-gamma
+   function) and `numerics.special.polygamma` (the digamma function), both below the
    design layer. It changes no existing module; the public names are exported
-   from `uncertis.design`:
+   from `uncertis.measurement.design`:
    - `matrix_t_log_density`: the log density of the matrix-t law obtained by
      integrating an inverse-Wishart covariance out of a matrix-normal law
      [EQ-MEAS-DES-110];
@@ -51,7 +51,7 @@ difference stencil are classical and were not read for this change.
    - `independent_prior_noise_gain`: the simulated gain when the prior of the
      coefficients is independent of the covariance, where the marginal law has
      no closed form [EQ-MEAS-DES-114].
-2. **New module `design.measurement_design_goal` (layer 5)**, standard library
+2. **New module `measurement.design.metrology.goal_gain` (layer 5)**, standard library
    only, independent of the other new module:
    - `linear_target_information_gain`, `linearized_goal_gain`, `GoalGain` and
      `numerical_target_jacobian`: the Gaussian mutual information about a

@@ -242,7 +242,7 @@ def docstring_sections(docstring: str) -> dict[str, str]:
 class ModuleGraph:
     """Import graph of ``uncertis`` that follows names to their definitions.
 
-    ``from uncertis.inference import f`` depends on the module that defines
+    ``from uncertis.stats.inference import f`` depends on the module that defines
     ``f``, not on the whole ``inference`` package: re-exports in package
     ``__init__`` files are followed to the defining module. A module depends
     on every name it imports, at module level or lazily inside a function.

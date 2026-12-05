@@ -77,6 +77,10 @@ ignore = ["D203", "D213"]
 # import it keep their first-party import grouping.
 known-first-party = ["uncertis", "probstat"]
 
+[tool.ruff.lint.per-file-ignores]
+# generated table of old and new module paths, one entry per line (ADR-0452)
+"src/uncertis/_moved.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.11"
 strict = true

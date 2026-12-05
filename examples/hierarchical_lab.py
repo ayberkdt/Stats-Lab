@@ -104,7 +104,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from uncertis.inference import (
+from uncertis.stats.inference import (
     GaussianMixture,
     HierarchicalNormalPosterior,
     HierarchicalNormalSamples,

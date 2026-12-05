@@ -14,8 +14,8 @@ simulators without gradients the common engineering alternative is an
 ensemble Kalman method: a few hundred independent forward runs per
 iteration, a Kalman-type update whose gain is estimated from the ensemble,
 and a handful of iterations. The library had ensemble Kalman *filters* for
-state estimation (`data_assimilation`), but nothing for static parameter
-calibration, and `inverse` (layer 4) may not import `data_assimilation`.
+state estimation (`inverse.assimilation`), but nothing for static parameter
+calibration, and `inverse` (layer 4) may not import `inverse.assimilation`.
 
 Two variants matter in practice and they answer different questions:
 
@@ -31,8 +31,8 @@ Two variants matter in practice and they answer different questions:
 
 1. **New module `inverse/ensemble_inversion.py`** with
    `ensemble_kalman_inversion`, `ensemble_smoother_mda`, and the frozen
-   result `EnsembleInversionResult`. It depends only on `foundations`,
-   `linalg`, and `inverse.nonlinear` (through the public attributes and
+   result `EnsembleInversionResult`. It depends only on `core`,
+   `numerics.linalg`, and `inverse.nonlinear.calibration` (through the public attributes and
    methods of `CalibrationProblem`); the ensemble statistics and the gain
    are written locally, so the layer map is unchanged.
 2. **Coordinates.** The ensemble lives in the Nataf standard-normal space
@@ -100,8 +100,8 @@ Two variants matter in practice and they answer different questions:
 
 ## Rejected alternatives
 
-- **Reusing `data_assimilation.EnsembleKalmanFilter`.** Forbidden by the
-  layer map (`inverse` is layer 4 and may not import `data_assimilation`)
+- **Reusing `inverse.assimilation.EnsembleKalmanFilter`.** Forbidden by the
+  layer map (`inverse` is layer 4 and may not import `inverse.assimilation`)
   and built around state-space models with a forecast step that static
   inversion does not have.
 - **Estimating the noise scale inside the ensemble update.** An unknown

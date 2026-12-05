@@ -65,9 +65,12 @@ import statistics
 from collections.abc import Sequence
 from typing import Any
 
-from uncertis.distributions import Beta, Binomial, Exponential, LogNormal, Poisson
-from uncertis.foundations import resolve_stream
-from uncertis.inference import (
+from uncertis.core import resolve_stream
+from uncertis.stats.descriptive import empirical_cdf
+from uncertis.stats.descriptive import mean as sample_mean
+from uncertis.stats.descriptive import median as sample_median
+from uncertis.stats.distributions import Beta, Binomial, Exponential, LogNormal, Poisson
+from uncertis.stats.inference import (
     bootstrap_confidence_interval,
     clopper_pearson_interval,
     cross_validate_elastic_net,
@@ -91,9 +94,6 @@ from uncertis.inference import (
     theil_sen_slope,
     wilson_score_interval,
 )
-from uncertis.statistics import empirical_cdf
-from uncertis.statistics import mean as sample_mean
-from uncertis.statistics import median as sample_median
 from uncertis.visualization import theme
 from uncertis.visualization.accessibility import legible_colour
 

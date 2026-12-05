@@ -10,7 +10,7 @@ function of one parameter. The parachuted-package example of the ATHENS
 curriculum integrates the equations of motion with explicit Euler until the
 package reaches the ground, and asks how the step `dt` should be chosen. The
 package had Runge-Kutta steps only as a private helper of the
-probability-flow ODE in `processes.score_diffusion`, with a fixed horizon and
+probability-flow ODE in `stats.processes.score_diffusion`, with a fixed horizon and
 no stopping condition. Three needs were not covered:
 
 - integration until an event function `g(t, y)` changes sign, with the state
@@ -44,7 +44,7 @@ no stopping condition. Three needs were not covered:
    rounding drift of order `n` units in the last place to the event time.
 5. **Placement in `numerics`.** The integrator is a numerical building block
    with no probabilistic content; `numerics` imports nothing from the
-   modelling or UQ layers. The private steps in `processes.score_diffusion`
+   modelling or UQ layers. The private steps in `stats.processes.score_diffusion`
    stay as they are: they integrate with a signed step over a fixed horizon
    and are bound to the score-model data structures.
 

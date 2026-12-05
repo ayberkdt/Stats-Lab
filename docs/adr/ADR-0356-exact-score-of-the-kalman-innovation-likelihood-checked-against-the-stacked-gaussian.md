@@ -7,7 +7,7 @@
 
 The log-likelihood of a linear Gaussian state-space model through the filter
 innovations and its exact gradient already exist:
-`filtering.StateSpaceObservationModel` (ADR-0250, ADR-0278) differentiates the
+`inverse.filtering.StateSpaceObservationModel` (ADR-0250, ADR-0278) differentiates the
 covariance recursion, the innovation covariance, the gain and the predicted
 mean along a record, with missing readings, and returns `log_likelihood`,
 `score` and the exact Fisher information ([EQ-MEAS-DES-090], [EQ-MEAS-DES-091],
@@ -40,9 +40,9 @@ cited as a source.
 
 ## Decision
 
-1. **`filtering.dual_matrix_derivatives(function, n_parameters)` and
-   `filtering.dual_vector_derivatives(function, n_parameters)`**, in the new
-   experimental module `filtering.state_space_dual_derivatives`. Each returns a
+1. **`inverse.filtering.dual_matrix_derivatives(function, n_parameters)` and
+   `inverse.filtering.dual_vector_derivatives(function, n_parameters)`**, in the new
+   experimental module `inverse.filtering.state_space_dual_derivatives`. Each returns a
    callable `theta -> derivatives` that the model accepts as its
    `*_derivatives` argument. The model function is called once per evaluation
    with the parameters replaced by `numerics.Dual` numbers that carry one unit
@@ -57,7 +57,7 @@ cited as a source.
    shape of its object, else `ValueError("<object> derivative <i> must have
    shape r by c")` (`"initial_mean derivative must have length n"` for the
    prior mean); and a refused innovation covariance in `log_likelihood`,
-   `score` and `information` names the one-based step,
+   `score` and `stats.information` names the one-based step,
    `"innovation covariance is not positive definite at step k"`. The same message
    covers an overflow that makes the log-density sum non-finite
    (`-inf + inf in fsum`). The step is found by running the filter on the
@@ -78,7 +78,7 @@ cited as a source.
 3. **No new likelihood, score or information routine.** The expected Fisher
    information of the model is `StateSpaceObservationModel.information`
    (sensitivity recursions with exact second-moment propagation); it is
-   compared here with `design.state_space_fisher_information` in the one case
+   compared here with `measurement.design.state_space_fisher_information` in the one case
    where the two models coincide (parameters are the initial state, flat
    prior, `P_0 = 0`, scalar reading, sample `t` of the design is the reading at
    step `t`). The design function is not re-implemented.
@@ -103,13 +103,13 @@ cited as a source.
    factor; the review measured a relative score error of about 4e-9 at
    `cond(S)` near 1e8 (2e-13 at `R = 1e-4`), against about 1e-15 for a well
    conditioned `S`. No change was made here. The module
-   `filtering.state_space_dual_derivatives` is new in a provisional package and
-   must be registered as experimental in `uncertis.foundations.stability`
+   `inverse.filtering.state_space_dual_derivatives` is new in a provisional package and
+   must be registered as experimental in `uncertis.core.stability`
    (done at integration; the file is not touched by this change).
 6. **No other behaviour changes.** Signatures, defaults, numerical output and
    seed streams of the existing routines are unchanged; the only edits outside
    new files are the corrections of item 2, the export in
-   `filtering/__init__.py`, the regenerated API reference and the equation
+   `inverse/filtering/__init__.py`, the regenerated API reference and the equation
    record [EQ-FILT-KF-006].
 
 ## Consequences

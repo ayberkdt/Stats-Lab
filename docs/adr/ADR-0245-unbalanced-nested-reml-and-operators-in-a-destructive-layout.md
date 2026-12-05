@@ -19,8 +19,8 @@ the reference in the references file, which was not read.
 
 ## Decision
 
-1. **A new module `measurement.msa_unbalanced_nested` (layer 5)**, standard
-   library only, that uses `linalg.inverse_spd` and changes nothing existing:
+1. **A new module `measurement.quality_control.msa_unbalanced_nested` (layer 5)**, standard
+   library only, that uses `numerics.linalg.inverse_spd` and changes nothing existing:
    - `nested_restricted_loglik`: the restricted likelihood (integrated over the
      mean with a flat prior) of a two-stage or three-stage layout with any
      numbers of readings and cells, in closed form group by group
@@ -35,7 +35,7 @@ the reference in the references file, which was not read.
      [EQ-MEAS-MSA-042];
    - `nested_reml_study` and `NestedRemlStudy`: a seeded study of bias and
      coverage for a given shape and variances [EQ-MEAS-MSA-042].
-2. **A new module `measurement.msa_destructive_operators` (layer 5)**:
+2. **A new module `measurement.quality_control.msa_destructive_operators` (layer 5)**:
    `destructive_operator_study` and `DestructiveOperatorStudy` for operators
    crossed with batches and parts nested in batches (each part read once), with
    the expected mean squares and the moment estimators of the operator, batch

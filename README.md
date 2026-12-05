@@ -10,6 +10,7 @@ published source.**
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)
 ![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-success)
+![Proofs: Lean 4](https://img.shields.io/badge/proofs-Lean%204-6E4C9E)
 
 uncertis is a Python library for engineers, analysts, and students who need
 to say how uncertain a simulator's answer is, how likely failure is, and what
@@ -28,9 +29,26 @@ standard library alone.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-one-model-workflow-dark.png"><img alt="Block diagram: JointInput and a simulator form one ProbabilisticModel; UQStudy runs propagate, sensitivity, reliability, calibrate, validate, extremes, and design on it and writes one report; SystemModel feeds MissionAssessment, which writes to the same report." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-one-model-workflow.png"></picture>
 
+## Six domains, one model
+
+| Domain | Package | What it answers |
+|---|---|---|
+| Computational mathematics | `uncertis.numerics` | Dense, sparse and matrix-free linear algebra; optimization with bounds, constraints, noise or a manifold; quadrature, automatic differentiation and ODE adjoints |
+| Probability and statistics | `uncertis.stats` | 29 distribution families; frequentist and Bayesian inference with MCMC; regression, time series, survival, causal inference, conformal prediction and generative models |
+| Uncertainty quantification | `uncertis.uq` | The central `ProbabilisticModel`: propagation, sensitivity, surrogates, multifidelity Monte Carlo and validation of the model behind a number |
+| Inverse problems | `uncertis.inverse` | Regularized and Bayesian inversion with adjoints, Kalman, particle and ensemble filters, data assimilation |
+| Measurement science | `uncertis.measurement` | Calibration lines, conformity decisions with guard bands, instrument chains as likelihoods, experimental and sensor design |
+| Engineering optimization | `uncertis.engineering` | Structural and system reliability, reliability-based design, risk, life-cycle cost, launch vehicles and space missions |
+
+`uncertis.core` holds the shared records and units, `uncertis.workflow` runs
+an analysis across the domains as one `UQStudy`, `uncertis.methodlab` is a
+laboratory for new estimators, and `uncertis.visualization` draws every
+figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-7-domains-36-package-areas-in-9-dependency-layers)
+below lists all 36 package areas.
+
 ## Quick start: one model, four answers, one report
 
-Install from a clone (other options are under Installation below):
+Install from a clone (other options follow the example):
 
 ```bash
 git clone https://github.com/ayberkdt/Stats-Lab.git
@@ -43,9 +61,9 @@ python -m pip install -e ".[visualization]"
 One model, every analysis:
 
 ```python
-from uncertis.distributions import LogNormal, Normal
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.risk import custom_loss
+from uncertis.stats.distributions import LogNormal, Normal
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.engineering.risk import custom_loss
 from uncertis.uq import QuantityOfInterest
 from uncertis.workflow import UQStudy
 
@@ -80,7 +98,38 @@ The commented values are not illustrations: the test suite runs every Python
 block of this README and fails if a computed value differs from the quoted
 one at the precision shown.
 
-## Why trust it: the test suite re-checks every number here
+### Installation options: the core needs no dependencies; extras add figures, NumPy, and tools
+
+Python 3.11 or newer. Install straight from the repository, with any extras
+in brackets:
+
+```bash
+python -m pip install "uncertis @ git+https://github.com/ayberkdt/Stats-Lab.git"
+python -m pip install "uncertis[visualization] @ git+https://github.com/ayberkdt/Stats-Lab.git"
+```
+
+| Extra | Installs | Enables |
+|---|---|---|
+| none | nothing beyond the standard library | every analysis, report, and number |
+| `visualization` | Matplotlib | themed light and dark figures and the HTML study report |
+| `numerics` | NumPy | the optional dense linear-algebra backend, selected with `numerics.linalg.set_backend("numpy")` |
+| `dev` | pytest, ruff, mypy | the checks CI runs |
+
+To work on the library itself:
+
+```bash
+python -m pip install -e ".[dev,visualization]"
+python -m unittest discover -s tests -v
+python -m ruff check .
+python -m mypy src/uncertis
+python benchmarks/run.py --quick     # accuracy, error calibration, and cost per method
+```
+
+Before opening a pull request, read the
+[contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md):
+a new public function needs a docstring, an equation record, and a citation.
+
+## Why trust it: tested numbers and machine-checked proofs
 
 | Check | Scale | Enforced by |
 |---|---|---|
@@ -104,7 +153,28 @@ stated:** estimators report their assumptions, model-evaluation cost, and
 convergence; unconverged results are flagged; validation returns a scoped
 verdict, never "validated".
 
-## One study, every question
+### Machine-checked proofs in Lean 4
+
+Some claims are proved, not only tested. [`formal/`](https://github.com/ayberkdt/Stats-Lab/tree/main/formal) holds 25
+Lean 4 files with more than 300 theorems and lemmas, checked against Mathlib
+v4.33.1 with no `sorry`; `AxiomAudit.lean` prints the axioms the main
+theorems rest on. They cover the degree-9 cubature rules for Gaussian
+integrals (exactness, positive weights, the minimal number of nodes), the
+Wishart excess of a noise estimate, the e-BH false-discovery bound, betting
+confidence sequences, the Kalman update and the convergence of the scalar
+Riccati recursion, sampling and sparse recovery, Cantelli's bound on a
+failure probability, and Chebotarev's theorem with Tao's uncertainty
+principle for Fourier matrices of prime order. The
+[formal verification note](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/formal-verification/README.md)
+states for every claim whether it is proved in Lean, proved on paper, or
+checked numerically. The proofs are checked with `formal/check.sh`; they are
+not part of CI.
+
+## A tour of the domains
+
+Each section starts from a question and names the package that answers it.
+
+### One study, every question
 
 Each stage below is a method of `UQStudy`. It reuses the same model, draws
 from its own named child stream of the root seed, counts model evaluations,
@@ -118,12 +188,12 @@ and adds a section (with a figure) to the report.
 | What do the data say about the inputs? | `calibrate`, `calibrate_with_discrepancy` (Kennedy-O'Hagan), `predict` |
 | Can the model be trusted, and what should be measured next? | `verify` (solution verification), `validate` (with CRPS, PIT, and coverage), `design` (Bayesian experimental design) |
 
-## Systems engineering: exact mission reliability, risk, and cost
+### Systems engineering: exact mission reliability, risk, and cost
 
 Describe a mission from its subsystems and get exact answers, not samples:
 
 ```python
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     BetaFactorGroup, ExponentialComponent, MarkovComponent, SystemModel,
     k_out_of_n, series, standby_system,
 )
@@ -146,27 +216,27 @@ print(mission.report())   # exact R(T), MTTF, cut sets, importance, cost, risk
 
 | Question | Tools |
 |---|---|
-| Does the system work for the mission? | Exact reliability on binary decision diagrams (`systems.SystemModel`): series, parallel, k-out-of-n, bridges, fault trees; minimal cut/path sets, bounds, MTTF, availability |
+| Does the system work for the mission? | Exact reliability on binary decision diagrams (`engineering.systems.SystemModel`): series, parallel, k-out-of-n, bridges, fault trees; minimal cut/path sets, bounds, MTTF, availability |
 | Which component matters? | Birnbaum, criticality, Fussell-Vesely, RAW, RRW, improvement potential |
-| Repair, standby, switching, shared crews? | Continuous-time Markov chains solved by uniformization with error bounds (`processes.ContinuousTimeMarkovChain`, `systems.markov`) |
+| Repair, standby, switching, shared crews? | Continuous-time Markov chains solved by uniformization with error bounds (`stats.processes.ContinuousTimeMarkovChain`, `engineering.systems.markov`) |
 | Phases, retries, aborts? | `PhasedMission` (exact, phase-dependent rates), `MarkovPhasedMission`, `MissionStageModel` (absorbing success/abort/loss outcomes) |
 | Redundancy defeated by a shared cause? | Beta-factor, multiple Greek letter, and alpha-factor common-cause groups |
-| What do the test data say, and how uncertain is R? | Beta/Gamma posteriors, chi-square bounds, Crow-AMSAA growth (`reliability.data`); exact epistemic moments and Sobol ranking of which data matter |
-| What does it cost, and what is at risk? | Life-cycle cost, cost-risk S-curves with correlation, maintenance optimisation, spares, cost of unreliability (`cost`); risk register, FMECA, MIL-STD-882E matrix, F-N curves (`risk`); reliability allocation |
+| What do the test data say, and how uncertain is R? | Beta/Gamma posteriors, chi-square bounds, Crow-AMSAA growth (`engineering.reliability.data`); exact epistemic moments and Sobol ranking of which data matter |
+| What does it cost, and what is at risk? | Life-cycle cost, cost-risk S-curves with correlation, maintenance optimisation, spares, cost of unreliability (`engineering.cost`); risk register, FMECA, MIL-STD-882E matrix, F-N curves (`engineering.risk`); reliability allocation |
 
 Read the
 [systems engineering guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/systems-engineering-guide.md)
 and run
 [`examples/mission_systems_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/mission_systems_lab.py).
 
-## Applied statistics: the models an analyst reaches for, with their caveats
+### Applied statistics: the models an analyst reaches for, with their caveats
 
 The same equation-traced discipline covers the statistical core: estimators
 report standard errors, degrees of freedom, and convergence, and each guide
 lists the pitfalls of its methods.
 
 ```python
-from uncertis.inference import fit_linear_mixed_model, random_effect
+from uncertis.stats.inference import fit_linear_mixed_model, random_effect
 
 batch = [b for b in "ABCDEF" for _ in range(4)]
 strength = [41.2, 43.0, 42.1, 40.6, 45.3, 46.1, 44.0, 45.9, 39.8, 38.7, 40.9, 39.5,
@@ -178,9 +248,9 @@ round(fit.residual_sd, 4)                                     # 0.9256, within a
 round(fit.degrees_of_freedom[0], 3)                           # 5.0, Satterthwaite
 ```
 
-| Question | Tools (`uncertis.inference` unless noted) |
+| Question | Tools (`uncertis.stats.inference` unless noted) |
 |---|---|
-| Which law for an uncertain input? | Expert bounds and moments only: `maximum_entropy` (`uncertis.distributions`); some data: `fit_distribution` (likelihood) and `fit_distribution_moments` (moments, matching R's fitdistrplus), Kolmogorov-Smirnov and Anderson-Darling tests with p-values, `bootstrap_goodness_of_fit` when parameters were fitted, `parameter_uncertainty_band`; many data: `select_kde_bandwidth` (leave-one-out, UCV, BCV) and `gaussian_kde_multivariate` (both in `uncertis.statistics`) |
+| Which law for an uncertain input? | Expert bounds and moments only: `maximum_entropy` (`uncertis.stats.distributions`); some data: `fit_distribution` (likelihood) and `fit_distribution_moments` (moments, matching R's fitdistrplus), Kolmogorov-Smirnov and Anderson-Darling tests with p-values, `bootstrap_goodness_of_fit` when parameters were fitted, `parameter_uncertainty_band`; many data: `select_kde_bandwidth` (leave-one-out, UCV, BCV) and `gaussian_kde_multivariate` (both in `uncertis.stats.descriptive`) |
 | Is there an effect, and how sure are we? | t, Welch, paired, sign, Wilcoxon, Mann-Whitney, Fisher exact, permutation tests; bootstrap with BCa intervals; `adjust_p_values` (Holm, Benjamini-Hochberg) |
 | Do groups differ? | Tukey HSD on the exact studentized range, Kruskal-Wallis (exact for small designs), Friedman, Cochran's Q, Dunn; Levene, Brown-Forsythe, Bartlett; Shapiro-Wilk |
 | How does a response depend on predictors? | `fit_linear_model`, `fit_glm` (Gaussian, binomial with logit or probit link, Poisson, Gamma), ridge and cross-validated elastic net, `fit_robust_linear_model` (Huber, biweight), `theil_sen_slope`, exact `fit_quantile_regression` |
@@ -188,14 +258,14 @@ round(fit.degrees_of_freedom[0], 3)                           # 5.0, Satterthwai
 | Grouped or repeated measurements? | `fit_linear_mixed_model` (ML and REML, crossed and nested factors, BLUPs, Satterthwaite tests), `fit_generalized_linear_mixed_model` (Laplace and adaptive Gauss-Hermite) |
 | Smooth, unknown shapes? | B-splines, `fit_pspline` and `fit_smoothing_spline` with REML or GCV, `loess`, `isotonic_regression`, `kernel_regression`, `fit_additive_model` |
 | Many correlated variables? | `principal_components`, `factor_analysis` with varimax, linear and quadratic discriminants, `kmeans` with silhouette scores |
-| Time? | ARIMA, GARCH, VAR with bootstrap impulse-response bands, ADF and KPSS, CUSUM and PELT change points (`uncertis.timeseries`) |
-| Censored, missing, or confounded data? | Kaplan-Meier, Nelson-Aalen, log-rank, Cox and parametric survival models (`inference.survival`); multiple imputation; IPW and doubly robust AIPW (`uncertis.causal`) |
+| Time? | ARIMA, GARCH, VAR with bootstrap impulse-response bands, ADF and KPSS, CUSUM and PELT change points (`uncertis.stats.timeseries`) |
+| Censored, missing, or confounded data? | Kaplan-Meier, Nelson-Aalen, log-rank, Cox and parametric survival models (`stats.inference.survival`); multiple imputation; IPW and doubly robust AIPW (`uncertis.stats.causal`) |
 
 Each row has a guide with worked examples and a figure; start from the
 [Statistics track](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/learning-path.md#track-s--statistics)
 of the learning path.
 
-## Visual tour: every figure states its finding in its title
+### Visual tour: every figure states its finding in its title
 
 Every lab in [`examples/`](https://github.com/ayberkdt/Stats-Lab/tree/main/examples)
 (53 of them) is seeded and reproducible and writes its figures to
@@ -230,7 +300,7 @@ Start with
 [`examples/central_model_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/central_model_lab.py)
 (the same steps with the low-level APIs).
 
-## Recent methods, and a laboratory for deriving new ones
+### Recent methods, and a laboratory for deriving new ones
 
 Release 0.27 adds methods from the last decade to every layer, each
 re-derived and tested against an independent oracle, and a package for
@@ -242,7 +312,7 @@ import statistics
 from uncertis.methodlab import (
     check_unbiasedness, estimator_from_function, jackknife_bias_corrected,
 )
-from uncertis.monte_carlo import compare_multifidelity_estimators
+from uncertis.uq.monte_carlo import compare_multifidelity_estimators
 
 
 def sample(g):
@@ -265,16 +335,16 @@ table = compare_multifidelity_estimators(((1.0, 0.95), (0.95, 1.0)), (1.0, 0.05)
 
 | Question | Tools |
 |---|---|
-| Can cheap models pay for an expensive one? | `monte_carlo`: multifidelity Monte Carlo, approximate control variates, multilevel best linear unbiased estimators with budget allocation |
-| May I look at the data as they arrive? | `inference`: e-values and e-BH, betting tests and confidence sequences, universal inference; prediction-powered inference |
-| What holds without exchangeability, or for a loss other than coverage? | `conformal`: covariate-shift and fixed weights, conformal risk control, conformal p-values, Mondrian, CV+, online tracking |
-| Is the effect causal, and how fragile is it? | `causal`: double machine learning, staggered difference-in-differences, omitted-variable-bias bounds, synthetic control, two-stage least squares |
-| Can I trust these importance weights or this sampler? | `inference`: Pareto-smoothed importance sampling and PSIS-LOO, nested R-hat, slice and elliptical slice sampling, MALA, the stretch move, parallel tempering, SVGD |
-| Which inputs matter, from data I already have? | `sensitivity`: rank-based Sobol indices, Chatterjee's coefficient, moment-independent and kernel indices, active subspaces |
-| How small is this failure probability, or where is the optimum? | `reliability`: improved cross-entropy, sequential importance sampling, BUS; `surrogates` and `design`: co-kriging, stochastic kriging, Bayesian quadrature, Bayesian optimization; `sampling`: lattice rules and median quasi-Monte Carlo |
-| What should I do next, given logged decisions? | `risk`: LinUCB, linear Thompson sampling, off-policy evaluation, finite Markov decision processes |
-| What does the simulator say about its parameters? | `generative`: flow matching, flow-matching posterior estimation, neural ratio estimation; `inverse`: interacting Langevin sampler, unscented Kalman inversion, consensus-based sampling |
-| Can I invert a large or edge-preserving problem, and what did the data resolve? | `linalg`: matrix-free operators, CGLS, LSQR, LSMR, Lanczos, randomized SVD; `inverse` and `design` (experimental): see [Inverse problems](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#inverse-problems-large-non-smooth-and-bayesian-experimental) below |
+| Can cheap models pay for an expensive one? | `uq.monte_carlo`: multifidelity Monte Carlo, approximate control variates, multilevel best linear unbiased estimators with budget allocation |
+| May I look at the data as they arrive? | `stats.inference`: e-values and e-BH, betting tests and confidence sequences, universal inference; prediction-powered inference |
+| What holds without exchangeability, or for a loss other than coverage? | `stats.conformal`: covariate-shift and fixed weights, conformal risk control, conformal p-values, Mondrian, CV+, online tracking |
+| Is the effect causal, and how fragile is it? | `stats.causal`: double machine learning, staggered difference-in-differences, omitted-variable-bias bounds, synthetic control, two-stage least squares |
+| Can I trust these importance weights or this sampler? | `stats.inference`: Pareto-smoothed importance sampling and PSIS-LOO, nested R-hat, slice and elliptical slice sampling, MALA, the stretch move, parallel tempering, SVGD |
+| Which inputs matter, from data I already have? | `uq.sensitivity`: rank-based Sobol indices, Chatterjee's coefficient, moment-independent and kernel indices, active subspaces |
+| How small is this failure probability, or where is the optimum? | `engineering.reliability`: improved cross-entropy, sequential importance sampling, BUS; `uq.surrogates` and `measurement.design`: co-kriging, stochastic kriging, Bayesian quadrature, Bayesian optimization; `uq.sampling`: lattice rules and median quasi-Monte Carlo |
+| What should I do next, given logged decisions? | `engineering.risk`: LinUCB, linear Thompson sampling, off-policy evaluation, finite Markov decision processes |
+| What does the simulator say about its parameters? | `stats.generative`: flow matching, flow-matching posterior estimation, neural ratio estimation; `inverse`: interacting Langevin sampler, unscented Kalman inversion, consensus-based sampling |
+| Can I invert a large or edge-preserving problem, and what did the data resolve? | `numerics.linalg`: matrix-free operators, CGLS, LSQR, LSMR, Lanczos, randomized SVD; `inverse` and `measurement.design` (experimental): see [Inverse problems](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#inverse-problems-large-non-smooth-and-bayesian-experimental) below |
 | Is my new estimator unbiased, and better? | `methodlab`: combinators with a derivation lineage, certification checks with scoped verdicts, pre-specified simulation studies |
 
 The sources of these methods were confirmed by title and identifier but
@@ -287,7 +357,7 @@ which questions look open; the
 [method-development guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/method-development.md)
 shows a derivation from a biased rule to a certified unbiased estimator.
 
-### Budgets, margins, and credibility for system design
+#### Budgets, margins, and credibility for system design
 
 A system design is judged against requirements, so the uncertainty analysis
 has to end in the terms a design review uses: a budget table, a margin with a
@@ -296,15 +366,15 @@ confidence, a credibility statement.
 | Question | Tools |
 |---|---|
 | How do the error sources of a budget combine? | `uq`: `UncertaintyBudget` (law of propagation with correlation, Welch-Satterthwaite, root-sum-square, worst-case and mixed rules kept apart by type), `budget_from_model`, `monte_carlo_budget` with symmetric and shortest coverage intervals and the validation of the linear budget against it |
-| Does the design meet its requirement, and with what confidence? | `propagation`: `normal_tolerance_factor` (exact one- and two-sided), `quantify_margin` (margin over uncertainty), `compliance_probability`, `contingency_for_confidence`, `TechnicalPerformanceMeasure` across milestones |
-| There are no data yet, only engineers' judgement | `inference`: `fit_from_quantiles`, `pert_from_quantiles`, linear and logarithmic opinion pools, `cooke_classical_model` |
-| How far can the model behind the number be trusted? | `validation`: `nasa_std_7009b_scale`, `pcmm_scale`, `CredibilityAssessment`, `level_gaps` against a target profile |
-| Is the filter's covariance realistic, and what after a long nonlinear arc? | `filtering`: `nees_test`, `nis_test`, `covariance_realism`, `propagate_gaussian_mixture`; `multivariate`: `gaussian_disc_probability`, `gaussian_ball_probability` |
-| Which inputs matter, shown the way a review expects? | `sensitivity`: `tornado_analysis`, `fast_analysis`, `rbd_fast_analysis`; `visualization`: `plot_tornado` |
-| Size a design under a probabilistic requirement | `reliability`: `solve_chance_constrained`, `scenario_sample_size`, `certify_design`, `rbdo_sora` |
-| When will it be finished, and at what cost? | `cost`: `critical_path`, `simulate_schedule`, `joint_cost_schedule_confidence`, `cost_schedule_frontier` |
+| Does the design meet its requirement, and with what confidence? | `uq.propagation`: `normal_tolerance_factor` (exact one- and two-sided), `quantify_margin` (margin over uncertainty), `compliance_probability`, `contingency_for_confidence`, `TechnicalPerformanceMeasure` across milestones |
+| There are no data yet, only engineers' judgement | `stats.inference`: `fit_from_quantiles`, `pert_from_quantiles`, linear and logarithmic opinion pools, `cooke_classical_model` |
+| How far can the model behind the number be trusted? | `uq.validation`: `nasa_std_7009b_scale`, `pcmm_scale`, `CredibilityAssessment`, `level_gaps` against a target profile |
+| Is the filter's covariance realistic, and what after a long nonlinear arc? | `inverse.filtering`: `nees_test`, `nis_test`, `covariance_realism`, `propagate_gaussian_mixture`; `stats.multivariate`: `gaussian_disc_probability`, `gaussian_ball_probability` |
+| Which inputs matter, shown the way a review expects? | `uq.sensitivity`: `tornado_analysis`, `fast_analysis`, `rbd_fast_analysis`; `visualization`: `plot_tornado` |
+| Size a design under a probabilistic requirement | `engineering.reliability`: `solve_chance_constrained`, `scenario_sample_size`, `certify_design`, `rbdo_sora` |
+| When will it be finished, and at what cost? | `engineering.cost`: `critical_path`, `simulate_schedule`, `joint_cost_schedule_confidence`, `cost_schedule_frontier` |
 
-## Inverse problems: large, non-smooth, and Bayesian (experimental)
+### Inverse problems: large, non-smooth, and Bayesian (experimental)
 
 The `inverse` package recovers parameters, fields, and sources from indirect,
 noisy data, from a deconvolution with a few dozen unknowns to matrix-free
@@ -343,7 +413,7 @@ round(bands.scaling_factor, 2)           # 2.97, simultaneous band in posterior 
 |---|---|
 | How do I regularize, and where do I stop? | weighted affine Tikhonov by QR, SVD or Krylov with one factorization reused for many data vectors; Landweber, early-stopped CGLS/LSQR/LSMR, hybrid and flexible-hybrid LSQR; GCV, weighted GCV, UPRE, discrepancy, L-curve, evidence and grouped cross-validation on one path, with a predeclared study of the rules against the grid oracle |
 | What can the data resolve at all? | whitened singular spectra with complete nullspaces and Picard coefficients; the generalized SVD (including wide operators and common nullspaces); resolution operators and averaging kernels with mass matrices; likelihood-informed subspaces, dense or matrix-free |
-| The truth has edges or is sparse | `l1`, total variation, Huber-TV, total generalized variation (1D and 2D grids), MCP and SCAD by FISTA, PDHG, ADMM and iteratively reweighted least squares (`optimization` holds the proximal solvers) |
+| The truth has edges or is sparse | `l1`, total variation, Huber-TV, total generalized variation (1D and 2D grids), MCP and SCAD by FISTA, PDHG, ADMM and iteratively reweighted least squares (`numerics.optimize` holds the proximal solvers) |
 | The model is nonlinear or a PDE | Gauss-Newton with inner LSQR, IRGNM, trust-region Newton-CG, bound-constrained and robust Gauss-Newton, variable projection; exact discrete adjoints for 1D and 2D elliptic models, heat equations and Runge-Kutta ODE models; a simulator adapter that records failures |
 | Counts, censoring, outliers, unknown noise | Poisson, binomial, negative binomial, censored and interval-censored Gaussian, Student-t and multivariate t, contaminated normal, Huber; covariances that depend on the prediction; a noise scale profiled or integrated out |
 | What is the posterior, and are the samples right? | exact and low-rank Gaussian posteriors, function-space priors (spectral, Whittle-Matern), pointwise and simultaneous bands; pCN, NUTS and tempered SMC adapters with the log evidence; quadrature references that expose missed modes; ensemble Kalman updates with localization and inflation, and the ensemble transform particle filter |
@@ -352,7 +422,7 @@ round(bands.scaling_factor, 2)           # 2.97, simultaneous band in posterior 
 | What is the spacecraft's inertia tensor? | identification from gyro data during torque manoeuvres: a realizable Cholesky parameterization, regression and output-error estimators (the regression is biased by noisy rates, and more data does not remove it), a Laplace posterior of the principal moments and axes, and excitation design |
 | Is a parameter identified? | profile likelihood with honest open intervals, 2D profiles, bootstrap calibration of the threshold, ODE sensitivity rank |
 | Can a cheap model or a simulator stand in? | approximation-error models, delayed acceptance, active surrogates, multilevel MCMC, coarse-to-fine warm starts, sensitivity-error checks; ABC, synthetic likelihood, neural posterior and ratio estimation, flow matching and diffusion sampling compared on one simulator, each labelled approximate |
-| Where should the next sensor go? | `design`: thermocouple depths for heat-flux reconstruction (A-, D- and goal-oriented criteria on the exact Gaussian posterior, checked by Monte Carlo);  A-, D-, E- and goal-oriented criteria (dense or by Hutchinson and Lanczos), greedy, exhaustive, sequential and robust selection |
+| Where should the next sensor go? | `measurement.design`: thermocouple depths for heat-flux reconstruction (A-, D- and goal-oriented criteria on the exact Gaussian posterior, checked by Monte Carlo);  A-, D-, E- and goal-oriented criteria (dense or by Hutchinson and Lanczos), greedy, exhaustive, sequential and robust selection |
 | Is it tested on something realistic? | a benchmark catalog (deblurring, tomography, decay, PDE, Poisson imaging, model discrepancy, functional inversion) and synthetic orbit-determination, expansion-history (with Bayes factors) and gravity-field cases; seven of them in the benchmark report |
 
 | | |
@@ -378,21 +448,21 @@ Release 0.28 adds the research-grade layer around these tools:
 | One reproducible run from spectrum to posterior | `workflow.InverseStudy`: spectrum, regularization path, MAP, Laplace, sampling, resolution and comparison with an exact or quadrature reference, each stage on its own child stream with evaluation counts, written to one Markdown report |
 | The posterior is non-Gaussian and the parameter is a field | `inverse`: Gauss-Newton Laplace approximation with a low-rank Hessian, randomize-then-optimize, randomized maximum likelihood, pCN, generalized pCN and dimension-independent likelihood-informed (DILI) chains; triangular transport maps from samples or from the density; Stein variational gradient descent |
 | The forward model is too expensive for MCMC | `inverse`: local-approximation Metropolis-Hastings that refines a local regression surrogate with true runs (asymptotically exact), and delayed acceptance with that surrogate as the cheap stage; the evaluation savings are reported |
-| Does my sampler pass a published benchmark? | `inverse.benchmark_aristoff_bangerth`: the 64-parameter elliptic benchmark of Aristoff and Bangerth (SIAM Review, 2023) with an exact discrete adjoint, its published data and reference posterior means |
-| Which experiment is most informative for a nonlinear model? | `design`: expected information gain by nested Monte Carlo, a contrastive lower bound, and the Laplace approximation; exhaustive and greedy nonlinear designs |
-| Which model class do the data support? | `inference`: transitional MCMC with the log evidence, model-class selection, model-averaged predictions and hierarchical calibration |
+| Does my sampler pass a published benchmark? | `inverse.benchmarks.aristoff_bangerth`: the 64-parameter elliptic benchmark of Aristoff and Bangerth (SIAM Review, 2023) with an exact discrete adjoint, its published data and reference posterior means |
+| Which experiment is most informative for a nonlinear model? | `measurement.design`: expected information gain by nested Monte Carlo, a contrastive lower bound, and the Laplace approximation; exhaustive and greedy nonlinear designs |
+| Which model class do the data support? | `stats.inference`: transitional MCMC with the log evidence, model-class selection, model-averaged predictions and hierarchical calibration |
 
-## Aerospace propulsion and space operations (experimental)
+### Aerospace propulsion and space operations (experimental)
 
-The `aerospace` package turns the physics of a launch vehicle into
+The `engineering.aerospace` package turns the physics of a launch vehicle into
 `ProbabilisticModel`s, so every tool above (propagation, Sobol, FORM, subset
 simulation, calibration) runs on an engine, a motor, a chamber or an ascent
 without glue code. The physics is textbook-level and every example vehicle is
 synthetic; the point is the uncertainty workflow, not a design tool.
 
 ```python
-from uncertis.aerospace import liquid_engine_model
-from uncertis.distributions import Normal, TruncatedNormal, Uniform
+from uncertis.engineering.aerospace import liquid_engine_model
+from uncertis.stats.distributions import Normal, TruncatedNormal, Uniform
 from uncertis.workflow import UQStudy
 
 engine = liquid_engine_model(                     # synthetic demonstration engine
@@ -413,7 +483,7 @@ round(methods.row("SORM-Breitung").probability, 4)    # 0.0446, with curvature
 round(methods.row("MC").probability, 4)               # 0.0422, crude Monte Carlo
 ```
 
-| Question | Tools (`uncertis.aerospace` unless noted) |
+| Question | Tools (`uncertis.engineering.aerospace` unless noted) |
 |---|---|
 | How does a liquid engine perform, and how sure are we? | ideal-rocket `c*`, `CF` and `Isp` with the area-Mach inversion, nozzle divergence and the Summerfield separation flag; mixture-ratio tables; the turbine-pump power balance; `liquid_engine_model` |
 | Will a solid motor burst? | zero-dimensional ballistics with the Vieille burn rate and tubular, end-burning and BATES grains; MEOP and burst margin; `solid_motor_model` for subset simulation and FORM; calibration of the burn-rate law by transitional MCMC with model-class evidence |
@@ -434,7 +504,7 @@ round(methods.row("MC").probability, 4)               # 0.0422, crude Monte Carl
 | Will the spacecraft stay power-positive to end of life? | eclipse fraction from altitude and beta angle, solar-array degradation and string failures, battery fade and depth of discharge, the probability of a negative energy balance or an over-deep discharge (with series-system bounds where FORM follows one branch), and the array size for a target reliability |
 | Who is at risk when it falls back uncontrolled? | fragment demise by a lumped heat balance along the entry trajectory, casualty area and casualty expectation against a user-supplied threshold, the probability of exceeding it (FORM fails on the step-valued expectation and works on the continuous demise margin), and design-for-demise levers |
 | Will two objects collide? | conjunction probability on the encounter plane (exact, Foster, Chan, small-object), dilution analysis, the probability under covariance-scale uncertainty, a Monte Carlo check |
-| Is a structure safe over its whole mission? | `reliability`: Rice and PHI2 outcrossing rates, first-passage probabilities by Monte Carlo and subset simulation; FORM and score-function reliability sensitivities, Sobol indices of the failure indicator |
+| Is a structure safe over its whole mission? | `engineering.reliability`: Rice and PHI2 outcrossing rates, first-passage probabilities by Monte Carlo and subset simulation; FORM and score-function reliability sensitivities, Sobol indices of the failure indicator |
 
 Read the
 [aerospace propulsion guide](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/aerospace-propulsion-uq.md)
@@ -448,17 +518,17 @@ thermal correlation and inertia, with where FORM fails), and run
 [`examples/hotfire_test_campaign_lab.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/hotfire_test_campaign_lab.py)
 (calibrating an engine model to test data and choosing the next test).
 
-## Gaussian processes and hybrid physics-ML models (experimental)
+### Gaussian processes and hybrid physics-ML models (experimental)
 
-| Question | Tools (`uncertis.surrogates` unless noted) |
+| Question | Tools (`uncertis.uq.surrogates` unless noted) |
 |---|---|
 | A kernel that fits the physics | kernel algebra (periodic, rational quadratic, linear, white; sums and products), derivative observations and gradient prediction, GPs constrained by linear differential operators, multi-output GPs (linear model of coregionalization), heteroscedastic noise |
 | Thousands of runs, or runs of different fidelity | sparse GPs (DTC, FITC and the variational free energy) with inducing-point selection; nonlinear autoregressive multi-fidelity GPs (NARGP) with Monte Carlo propagation between levels |
-| Is the telemetry anomalous? | `surrogates`: a GP model of nominal telemetry (orbital periodic plus trend kernel, robust Student-t variant), sliding-window scores and CUSUM, thresholds calibrated by the Gaussian quantile or split conformal with measured false-alarm rates, and detection studies by fault type |
+| Is the telemetry anomalous? | `uq.surrogates`: a GP model of nominal telemetry (orbital periodic plus trend kernel, robust Student-t variant), sliding-window scores and CUSUM, thresholds calibrated by the Gaussian quantile or split conformal with measured false-alarm rates, and detection studies by fault type |
 | How sure is the emulator about itself? | fully Bayesian hyperparameters, the Bastos-O'Hagan validation diagnostics (Mahalanobis distance, pivoted-Cholesky errors), GP-based Sobol indices with posterior uncertainty, Laplace GP classification, Student-t processes, warped GPs |
 | Physics plus data | POD and operator inference, DMD and EDMD, SINDy and ensemble SINDy, physics-informed networks with exact jet derivatives, hybrid ODEs (universal differential equations), residual hybrids with split-conformal intervals, DeepONet; latent force models (a linear ODE driven by a GP force, in closed form or as a Kalman smoother) that infer the unknown input with a band |
-| The simulator returns a whole field | `validation`: field-output calibration in the style of Higdon et al. (2008): a principal-component basis of the runs, GP emulators of the basis weights, calibration of the projected data with a basis discrepancy, and field predictions with a six-part variance split |
-| An expensive simulator, field data, and a model that is wrong | `validation`: Kennedy-O'Hagan calibration with a GP emulator and a discrepancy, and the predictive variance split into emulator, parameter, discrepancy and noise parts |
+| The simulator returns a whole field | `uq.validation`: field-output calibration in the style of Higdon et al. (2008): a principal-component basis of the runs, GP emulators of the basis weights, calibration of the projected data with a basis discrepancy, and field predictions with a six-part variance split |
+| An expensive simulator, field data, and a model that is wrong | `uq.validation`: Kennedy-O'Hagan calibration with a GP emulator and a discrepancy, and the predictive variance split into emulator, parameter, discrepancy and noise parts |
 
 The hybrid models report where they fail: in our tests the split-conformal
 interval of the residual hybrid covers 0.07 of the points when it
@@ -466,30 +536,31 @@ extrapolates outside the training range (nominal 0.9), and calibration without
 a discrepancy term covered the true parameter in 0 of 10 synthetic cases
 against 9 of 10 with it.
 
-## What's inside: 36 packages in 9 dependency layers
+## What's inside: 7 domains, 36 package areas in 9 dependency layers
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map: visualization on top; workflow, timeseries, methodlab, and aerospace; risk, systems, cost, filtering, data_assimilation, conformal; design, reliability, sensitivity, validation, measurement, surrogates; propagation, inverse; monte_carlo, modeling, causal, generative; inference, multivariate, uq, processes, information; optimization, sampling, probability, statistics, distributions; foundations, numerics, linalg at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; stats.inference, stats.multivariate, uq, stats.processes, stats.information; numerics.optimize, uq.sampling, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
 
-A package imports only from its own layer or a lower one, and the
-architecture test rejects every upward import and import cycle. The diagram
-is generated from that test's layer map by
+Each domain is a subpackage of `uncertis`, and each package area inside it
+re-exports its public names, so `from uncertis.stats.inference import
+hamiltonian_monte_carlo` works whichever module holds the function. An area
+imports only from its own layer or a lower one, and the architecture test
+rejects every upward import and import cycle. The diagram is generated from
+that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
-36 packages and 6,950 public names, all documented in the
-[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
+36 package areas and 6,950 public names, all documented in the
+[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md). Code written for the old
+`probstat` paths keeps working, with a deprecation warning, until 0.30
+([ADR-0452](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/adr/ADR-0452-domain-subpackages.md)).
 
-| Area | Packages | Highlights |
+| Domain | Package areas | Highlights |
 |---|---|---|
-| Central model and forward | `modeling`, `propagation`, `sampling`, `monte_carlo`, `sensitivity`, `surrogates` | Gaussian, Student-t, Clayton, Gumbel, and Frank copulas, C- and D-vine copulas with sequential fitting, discrete and interval (epistemic) inputs, random fields; nested aleatory-epistemic propagation and p-boxes; Sobol (to 1,024 dimensions, Owen scrambling), Halton, maximin and Iman-Conover LHS; zero-variance control variates, control functionals, and kernel Stein discrepancy; Sobol (six estimators, including stochastic simulators), Shapley, Morris, DGSM, Taylor importance factors, regression (SRC, PRCC) and HSIC indices; polynomial chaos (sparse by LAR or OMP), Gaussian processes (kernel algebra, derivative, sparse, heteroscedastic, multi-output and operator-constrained; fully Bayesian hyperparameters and emulator diagnostics), universal kriging, PC-Kriging, deep ensembles; POD, operator inference, DMD, SINDy, physics-informed networks, hybrid ODEs and DeepONet |
-| Reliability and risk | `reliability`, `risk`, `systems` | FORM/SORM, multiple design points, importance, subset (modified Metropolis, aCS, and HMC kernels), line and directional sampling, moving particles, AK-MCS (U, EFF, H) and AK-SS, Wilks bounds and Monte Carlo certification; exact system reliability on BDDs with sifting, dynamic fault trees (PAND, SPARE, FDEP, SEQ), CCF with epistemic parameters, phased missions, Markov and semi-Markov availability; VaR/CVaR, fault and event trees, fragility, GEV/GPD return levels, risk registers, FMECA, value of information, Beta-Bernoulli and linear Thompson-sampling bandits |
-| Method development | `methodlab` | Estimator combinators with a derivation lineage (randomized truncation, thinning, extrapolation, best linear unbiased combination, control variates, bias corrections, influence functions), certification checks with scoped verdicts and method cards, pre-specified ADEMP simulation studies with a protocol fingerprint, efficiency ranking, sequential halving, anytime-valid comparison |
-| Aerospace engineering | `aerospace` | Liquid-engine performance with the area-Mach inversion and the separation flag, solid-motor ballistics with burst margin, linear thermoacoustic stability with eigenvalue sensitivities, planar ascent through the 1976 standard atmosphere with dispersion budgets, engine and cluster reliability demonstration, atmospheric entry with heat-shield sizing, nozzle wall cooling, debris penetration risk, shell buckling with knockdown factors, engine health monitoring with prognostics, turbopump cavitation, entry reconstruction, orbital lifetime, wind loads, attitude estimation with pointing budgets, power budgets, reentry casualty risk, and conjunction probability with dilution analysis, each as a `ProbabilisticModel` or a function of one |
-| Cost | `cost` | Discounting, life-cycle cost models, cost-risk S-curves and JCL, learning curves, maintenance optimisation, spares, cost of unreliability |
-| Backward and validation | `inverse`, `inference`, `validation`, `measurement` | Physical measurement: units with explicit conversion, scoped measurement sources with shared-reference covariance, OLS, Deming and York calibration lines with both York standard-error conventions, inverse prediction with a Monte Carlo check of the first-order gap, held-out reference levels, conformity decisions with an inconclusive state, the value of a calibration against repeats, staged experiment campaigns kept as a hash-chained record, Bayesian Type A evaluation, value of information beyond the normal case, model discrimination and tests of quantitative structure, orthogonal distance regression and multichannel calibration, unbalanced gauge studies and Shewhart charts, futility boundaries and confidence sequences, Slepian tapers and smoothing, MNAR sensitivity and multi-parent traceability, observation records with provenance and run-level leakage checks, heteroscedastic, mixture and hysteretic instrument chains as `InverseStudy` likelihoods, functional measurands with simultaneous bands, profile likelihood, robust fusion and simulation-based calibration, filter covariance, dynamic calibration and deconvolution, structural errors in variables, Bayesian inverse prediction and dark uncertainty, gauge and consensus intervals with Phase II charts, incomplete blocks and Graeco-Latin squares, e-processes and non-normal assurance, interpretation records, multi-parameter regression EVPI and EVSI, recalibration intervals from a fitted drift, SP 1065 degrees of freedom, time scales and reference frames, joint calibration design and sensor-lag identifiability, one likelihood shared by the inverse study and the design, integrals and peaks of a sampled curve with their covariance, Theo1 with its bias factor and degrees of freedom, ARX identification, vector simulation-based calibration and prior power scaling, Bayesian and design-search campaign stages, gain-estimator studies and structured covariance, assurance under posterior-probability, width and decision-loss criteria, betting and empirical-Bernstein confidence sequences, joint tests on multiply imputed data, Greenhall degrees of freedom, noninferiority for proportions and meta-regression, Kenward-Roger tests, a digital calibration certificate reader with calibration-interval rules, a shipped leap-second table with quaternions and frame graphs, standard errors and a Bayesian posterior for the structural line, Williams crossover designs and orthogonal Latin squares, ARMAX and output-error identification with IIR cascades, the unscented smoother and Student-t fusion, two-sided conformity with a retest and correlated items, quantized chains with mixed noise, hysteresis and influence quantities, the NIST sonoluminescent fraction with fold-over aliasing and inter-block information, regularized deconvolution with an uncertain operator, Wald sequential tests with a futility rule, the cubature smoother with thinned calibration draws and correlated-sensor fusion, heterogeneity estimators and a boundary likelihood-ratio test, TDB, UT1, the Earth rotation angle and sidereal time, Reiter's degrees of freedom and the likelihood-ratio test for multiple imputations, laboratories 2 to 5 as recorded workflows, a likelihood built from a source graph with a transformation registry and hashed records, conformity with non-normal errors, several items and a vector retest, interval propagation and probability boxes, Hunter-Schmidt and empirical-Bayes heterogeneity with a profile-likelihood interval, Bayesian gauge intervals with parts as resampling units and run lengths with an estimated baseline, unbalanced split-plot tests with Kenward-Roger degrees of freedom and second-order carryover, a calibration line with unknown error variances and uncertain or shared references, curved and hierarchical drift with a survival model of in-tolerance time and a cost-based interval, betting while sampling without replacement, pure-error benchmark cases with peak memory, the equation of the equinoxes with apparent and local sidereal time and polar motion, total-variation reconstruction and ARX and ARMAX order selection, Geyer's initial sequence estimators and a fifth-degree cubature rule, three-level and multivariate meta-analysis, cost-based stopping with an unknown noise variance and skew-normal errors, nested and destructive gauge layouts with correlated laboratory effects, quasi-Monte Carlo, control variates and importance sampling for the gain study, bounded mixtures with a Graeco-Latin square of order 12 and crossover trials with random subjects, probability boxes for quotients, minima and maxima under dependence bounds, interval-censored calibration records and a Brownian drift, detection delay of charts under autocorrelation, noise parameters fitted from repeated readings with a stochastic aging rate, lot risks of several items with a requirement report, a design side for a parameter-dependent covariance with a source likelihood as an inverse study, the other betting strategies of the confidence-sequence appendix with and without replacement, the time-domain covariance of an uncertain IIR cascade with timing uncertainty, smoothers for non-additive noise with distance-decay and AR(1) correlation builders, information gain of nonlinear models under correlated noise with level-dependent changeover costs, noninferiority for a ratio of proportions with a leakage permutation test, ISO 8601 week dates, basic format and offsets with a clock model, an aging smoother with fitted process variances and variance fits from quantized codes, scale priors other than the conjugate one with nonlinear propagation of an output posterior, unbalanced nested gauge studies by REML with operators in a destructive layout, group divisible block designs with inter-block recovery, the steady-state delay of charts under autocorrelation with limits designed from an estimated autocorrelation, conformity with elliptical and polygonal regions, a Brownian drift seen through reading noise with age replacement, the Fisher information of state-space parameters as a schedule criterion, second-order rotation uncertainty through chains of uncertain frame links, multichannel calibration with a gain matrix and a Gaussian-process prior for the calibration line, D-optimal split-plot designs with the aberration of non-regular designs, adaptive multitaper weighting with the effect of timing errors on fitted calibrations, likelihood-informed subspaces with a drifting sensor bias, a score interval for a ratio of proportions with simultaneous bands for curves, interval-censored records with covariates and several failure modes, ordinal and reduced-precision dates with clock steps, the posterior of a location from non-normal readings with correlated input posteriors, a consensus with an estimated within-group correlation and intervals for the destructive layout with operators, the sequentially rebalanced betting portfolio with the power of unbalanced mixed-model designs, the harmonic F-test with jackknife intervals of the multitaper estimate, ellipsoidal conformity regions with the value of a retest, finite-horizon information of transfer functions for input design, uncertain influence inputs through the inverse study with an aging model from rounded readings, errors in the reference vectors of a gain matrix with estimated scales of the functional prior, A- and I-optimal split-plot designs with three error strata, the two-sided CUSUM with a baseline estimated with its autocorrelation, posterior sensitivity to the prior and the likelihood with a mean-reverting or trending sensor bias, a design gain with an unknown noise scale and whole-plot changeover costs, a cure fraction and time-varying covariates with replacement found at a check, time-dependent attitudes with POSIX time-zone rules, unbalanced operator layouts of a destructive study with nested layouts of any depth, informative dropout with a universal-inference e-process, the timing effect on fitted transients with an estimated delay, global risks and guard bands of ellipsoidal regions with lot risks for non-normal errors, a degree-seven cubature rule with non-stationary correlation builders, the information of observation and prior parameters of a state-space model with a controlled nested gain estimator, p-boxes with infinite cell ends through quotients, extrema and monotone maps with sparse-grid propagation of independent posteriors, per-standard and correlated reference errors with a quadratic multichannel term, mixed-level generalized aberration with a search for nonregular minimum-aberration designs, a sine fit with an unknown frequency and a coloured clock error, two-sample functional bands with a global permutation test, a shared gamma frailty for interval-censored records with an imperfect check and downtime, importance sampling for the nested inner loop with the information of a heteroscedastic model, attitudes interpolated from sampled quaternions with second-order moments, consensus scores with correlated stated uncertainties and nested REML of any depth, one-sided and Bernoulli universal-inference e-processes with random-slope power, a two-sided CUSUM under AR(1) readings with an EWMA limit for an estimated baseline, a degree-seven cubature filter and smoother with an estimated bias reversion time, an information gain under an inverse-Wishart noise prior with goal-oriented gains, polyhedral acceptance regions in three or more components with a sequential stopping rule for lots, sparse grids for correlated Gaussian, gamma and Student t posteriors, an estimated reading covariance and a reading covariance per standard in the multichannel gain model, split-plot E-, G- and c-criteria with a split-split-plot exchange search, a frequency response against an uncertain reference with output-error order selection, functional principal components with bands for concurrent functional regression, a covariate effect on the Weibull shape with replacement by covariate profile, a three-mass modal chain with Rayleigh damping and a discrepancy term, triangular and arcsine reading laws with a Student t prior of the location, power by simulation for binary and count readings with a random cluster effect, a sensor bias that reverts to an uncertain trend with a Gibbs-Matern correlation, tail-event information gain for a nonlinear forward model, a retest rule for elliptical and polygonal regions with stopping for a non-normal reading error, a detection probability that rises with the age of a failure with a piecewise Brownian drift, the Fisher information of quantized readings with autoregressive noise, squad and quaternion-spline attitude curves, Graeco-Latin squares of order 10 found by a search for an orthogonal mate, universal-inference e-processes for Poisson and exponential readings, an EWMA limit for readings standardized by an estimated AR(1) baseline, Box-Jenkins identification by prediction error, a profile-likelihood interval of the reversion time of a sensor bias, a guard band of a polyhedron that meets a target risk, the parameter uncertainty of a filtered stay probability with an estimated break time of a piecewise drift, the second-order mean and covariance of an interpolated attitude, dependence-free bounds of a quotient whose numerator changes sign, an exchange search for the E, G and c criteria of a split-plot design with a continuous G maximum, prediction-error identification and order selection for state-space models, symmetric cubature rules of degree nine, a permutation test of two mean curves with weighted functional principal components, lot risks for ellipsoidal acceptance regions, a detection probability that depends on the number of checks since a failure and its estimation from check histories, sparse-grid propagation of beta and lognormal posteriors, generalized pivotal intervals for gauge components and ratios, partially balanced designs with three associate classes, a stacked likelihood-ratio test for multiple imputations, least-squares design of a deconvolution filter with its uncertainty, optimal low-rank approximations of the posterior mean, lot risks when the readings share an error, an inverse Gaussian shared frailty, correlated non-Gaussian input posteriors through a Gaussian copula on the sparse grid, a cubic term per channel in the matrix-gain calibration with a search for several roots, universal-inference e-processes for a gamma rate and a negative binomial mean, the posterior sensitivity of quantiles, lot risks for polytope regions, a gamma frailty for groups of narrow intervals by quadrature, a covariance estimated for each standard in the matrix-gain calibration, lot risks for polytope regions with a reading error shared by the items, a parametric bootstrap test between the gamma and the inverse Gaussian frailty laws, a parametric bootstrap covariance for the calibration with a covariance estimated for each standard, lot risks for polytope regions whose true values share a lot effect, and five measurement laboratories (reference calibration, thermal correlation, IMU attitude, structural modal updating, remote sensing); Matrix-free inverse problems (Tikhonov, Krylov and hybrid regularization, TV and TGV, Gauss-Newton with adjoints, function-space, ensemble and SMC posteriors; Laplace, RTO, DILI and transport-map posteriors, local-approximation MCMC, the Aristoff-Bangerth benchmark, the inverse heat conduction problem, and the `InverseStudy` report); nonlinear calibration, model discrepancy (Kennedy-O'Hagan with a GP emulator, and for field outputs), transitional MCMC with model-class evidence, adaptive Metropolis, HMC/NUTS, ADVI, a probabilistic-programming interface with reverse-mode gradients, structured (simplex, correlation, covariance) latent sites, marginalized discrete sites, Markov-chain elimination, and dynamic structure, amortized posteriors; stacking and pseudo-BMA model weights; area metric, ASME V&V 20, CRPS and proper scores, PIT, distribution-shift tests |
-| Statistical modelling | `inference`, `timeseries`, `conformal` | Regression and GLMs, regularization, hierarchical models, EM and mixtures, missing data and multiple imputation, ARIMA, survival, conformal prediction (split and adaptive under shift) |
-| Generative models | `generative` | Planar, radial, and affine-coupling normalizing flows; energy-based models by score matching; Langevin (ULA, MALA) sampling; normalizing-constant and KL diagnostics |
-| Decisions | `causal`, `design` | Back-door and front-door identification, IPW/AIPW, E-values; D-optimal and Bayesian experimental design; linear A-, D- and goal-oriented sensor selection, sequential and robust |
-| Probability and statistics | `probability`, `distributions`, `statistics`, `multivariate`, `processes`, `information` | 29 distribution families plus affine, truncated, mixture, and empirical wrappers and maximum-entropy laws built from moment constraints; Dirichlet, multinomial, Dirichlet-multinomial, multivariate Student-t, Wishart, and inverse-Wishart laws with conjugate updates; LKJ correlation laws; finite measure spaces, Radon-Nikodym derivatives, conditional expectation, and completeness checks; calibrated goodness of fit and count models with five historical real-data case studies; tests and bootstrap, kernel density, streaming summaries, limit theorems, contingency tables, stochastic and semi-Markov processes, score-based diffusion and neural SDEs, entropy, optimal transport |
-| Foundations and dynamics | `foundations`, `linalg`, `optimization`, `numerics`, `filtering`, `data_assimilation`, `uq`, `workflow`, `visualization` | Dense linear algebra, optimizers with bounds and multi-start, forward- and reverse-mode automatic differentiation, adaptive quadrature; an optional NumPy dense backend; a multiple-precision reference backend and performance profiles; Kalman, particle, and ensemble filters; the `UQStudy` workflow and the accessible themed figure library; a batch evaluation contract (`EvaluationRequest`, `run_procedure`, `AskTellSession`) that lets an adaptive algorithm request whole batches of points from a simulator it does not own |
+| Core and computational mathematics | `core`, `numerics`, `numerics.linalg`, `numerics.optimize` | Units and scales as metadata, evidence records and one solver status vocabulary; dense, sparse and matrix-free linear algebra with Krylov solvers and an optional NumPy backend; optimizers with bounds, constraints and multi-start, stochastic and Riemannian methods, proximal solvers; forward- and reverse-mode automatic differentiation, adaptive quadrature, ODE adjoints; a multiple-precision reference backend and performance profiles |
+| Probability and statistics | `stats.probability`, `stats.distributions`, `stats.descriptive`, `stats.multivariate`, `stats.processes`, `stats.information`, `stats.inference`, `stats.timeseries`, `stats.causal`, `stats.conformal`, `stats.generative` | 29 distribution families plus affine, truncated, mixture, and empirical wrappers and maximum-entropy laws built from moment constraints; Dirichlet, Wishart and LKJ laws with conjugate updates; tests and bootstrap, kernel density, contingency tables; regression and GLMs, regularization, hierarchical models, EM and mixtures, multiple imputation; transitional MCMC with model-class evidence, adaptive Metropolis, HMC/NUTS, ADVI and a probabilistic-programming interface; ARIMA, GARCH and VAR; survival models; back-door and front-door identification, IPW/AIPW, E-values; conformal prediction under shift; normalizing flows and score-based models; stochastic processes, entropy and optimal transport |
+| Uncertainty quantification | `uq`, `uq.modeling`, `uq.sampling`, `uq.monte_carlo`, `uq.propagation`, `uq.sensitivity`, `uq.surrogates`, `uq.validation` | Gaussian, Student-t, Clayton, Gumbel, and Frank copulas, C- and D-vine copulas, discrete and interval (epistemic) inputs, random fields; nested aleatory-epistemic propagation and p-boxes; Sobol (to 1,024 dimensions, Owen scrambling), Halton, maximin and Iman-Conover LHS; multifidelity Monte Carlo, control variates and control functionals; Sobol, Shapley, Morris, DGSM and HSIC indices; polynomial chaos, Gaussian processes with full Bayesian hyperparameters, PC-Kriging, deep ensembles, POD, DMD, SINDy, physics-informed networks; area metric, ASME V&V 20, CRPS, PIT and credibility scales |
+| Inverse problems | `inverse`, `inverse.filtering`, `inverse.assimilation` | Matrix-free inversion with Tikhonov, Krylov and hybrid regularization, TV and TGV, Gauss-Newton with adjoints; function-space, ensemble, SMC, Laplace, RTO, DILI and transport-map posteriors; the Aristoff-Bangerth benchmark and the inverse heat conduction problem; Kalman, particle and ensemble filters with covariance-realism tests; the `InverseStudy` report |
+| Measurement science | `measurement`, `measurement.design` | OLS, Deming and York calibration lines, inverse prediction, conformity decisions with guard bands, retests and lot risks, gauge studies and control charts, instrument chains (quantized, heteroscedastic, hysteretic, aging) as likelihoods, time scales and reference frames, consensus and heterogeneity estimators, confidence sequences, five measurement laboratories; optimal, Bayesian and sensor-placement designs, split-plot and block designs (the [feature matrix](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/measurement-feature-matrix.md) lists every capability with its tests) |
+| Engineering | `engineering.reliability`, `engineering.systems`, `engineering.risk`, `engineering.cost`, `engineering.aerospace` | FORM/SORM, subset simulation, AK-MCS, reliability-based design; exact system reliability on BDDs, dynamic fault trees, phased missions, Markov availability; VaR/CVaR, fault and event trees, risk registers, FMECA, value of information; life-cycle cost, cost-risk S-curves and JCL, maintenance and spares; liquid and solid rocket engines, ascent, entry, orbital lifetime, debris and conjunction risk, each as a `ProbabilisticModel` or a function of one |
+| Orchestration and figures | `workflow`, `methodlab`, `visualization` | The `UQStudy` and `MissionAssessment` workflows with one report; a batch evaluation contract (`EvaluationRequest`, `run_procedure`, `AskTellSession`) for simulators the library does not own; estimator combinators with a derivation lineage, certification checks and pre-specified simulation studies; the accessible themed figure library |
 
 The [ATHENS 2026 coverage matrix](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/curriculum/athens-2026-coverage.md)
 tracks all 110 topics of the ATHENS 2026 VV-UQ course; all 110 are
@@ -505,40 +576,12 @@ implemented, each with source, tests, and documentation as evidence.
 | See the library in one sitting | [Overview presentation](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/presentation/README.md): sixteen slides in English and Turkish, every number bound to a fixed-seed run |
 | Build intuition by playing | [Interactive explainers](https://github.com/ayberkdt/Stats-Lab/blob/main/examples/interactive_explainers_lab.py): the central limit theorem, Bayesian updating, and Monte Carlo error as offline pages in English and Turkish |
 | Run a complete analysis | [Labs](https://github.com/ayberkdt/Stats-Lab/tree/main/examples) and [benchmarks](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/benchmarks.md) |
+| Check a proof | [Lean 4 proofs](https://github.com/ayberkdt/Stats-Lab/blob/main/formal/README.md) and the [formal verification note](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/research/formal-verification/README.md) |
 | Follow the design | [Architecture](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/architecture.md), [decision records](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), [visual language](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/foundations/visual-language.md), [roadmap](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/roadmap.md), and [changelog](https://github.com/ayberkdt/Stats-Lab/blob/main/CHANGELOG.md) |
 
-## Installation: the core needs no dependencies; extras add figures, NumPy, and tools
+## Citing and licence
 
-Python 3.11 or newer. Install straight from the repository, with any extras
-in brackets:
-
-```bash
-python -m pip install "uncertis @ git+https://github.com/ayberkdt/Stats-Lab.git"
-python -m pip install "uncertis[visualization] @ git+https://github.com/ayberkdt/Stats-Lab.git"
-```
-
-| Extra | Installs | Enables |
-|---|---|---|
-| none | nothing beyond the standard library | every analysis, report, and number |
-| `visualization` | Matplotlib | themed light and dark figures and the HTML study report |
-| `numerics` | NumPy | the optional dense linear-algebra backend, selected with `linalg.set_backend("numpy")` |
-| `dev` | pytest, ruff, mypy | the checks CI runs |
-
-To work on the library itself:
-
-```bash
-python -m pip install -e ".[dev,visualization]"
-python -m unittest discover -s tests -v
-python -m ruff check .
-python -m mypy src/uncertis
-python benchmarks/run.py --quick     # accuracy, error calibration, and cost per method
-```
-
-Before opening a pull request, read the
-[contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md):
-a new public function needs a docstring, an equation record, and a citation.
-
-## Citing
+### Citing
 
 If you use uncertis in research, cite the repository release
 ([`CITATION.cff`](https://github.com/ayberkdt/Stats-Lab/blob/main/CITATION.cff))
@@ -554,7 +597,7 @@ and the primary sources linked from the equation records you rely on.
 }
 ```
 
-## Licence
+### Licence
 
 Released under the
 [BSD 3-Clause](https://github.com/ayberkdt/Stats-Lab/blob/main/LICENSE)

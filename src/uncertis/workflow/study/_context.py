@@ -16,10 +16,10 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from uncertis.design import Condition
-from uncertis.reliability import FORMResult
-from uncertis.risk import ReturnLevel
-from uncertis.statistics import ExceedanceCounter, P2Quantile, RunningMoments
+from uncertis.engineering.reliability import FORMResult
+from uncertis.engineering.risk import ReturnLevel
+from uncertis.measurement.design import Condition
+from uncertis.stats.descriptive import ExceedanceCounter, P2Quantile, RunningMoments
 
 
 def _orient_return_level(level: ReturnLevel, sign: float) -> ReturnLevel:

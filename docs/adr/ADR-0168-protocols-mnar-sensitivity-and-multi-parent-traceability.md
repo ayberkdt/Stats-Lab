@@ -12,20 +12,20 @@ only as good as the record of how it was obtained.
   randomization: the seed, the generated order and a digest, so that an
   assignment can be audited and reproduced and a later amendment is
   versioned. The library already has restricted randomization for split
-  plots (`design.split_plot`) and seeded run orders (`design.run_order`), but
+  plots (`measurement.design.split_plot.layout`) and seeded run orders (`measurement.design.blocking.run_order`), but
   no record type and no block or Latin-square generator.
 - Work package 09 asks for a sensitivity analysis for missing-not-at-random
-  values. Rubin's rules exist (`measurement.imputation`), but nothing shows
+  values. Rubin's rules exist (`measurement.inference.imputation`), but nothing shows
   how a conclusion depends on the unverifiable missingness assumption.
 - Work package 15 asks for chains in which a calibration derives from
   several parents with correlated certificates, and for drift estimated
   from an inspection history that is often only known as an interval
-  (out of tolerance). `measurement.traceability` models a tree and a drift
+  (out of tolerance). `measurement.traceability.traceability` models a tree and a drift
   model with known parameters.
 
 ## Decision
 
-1. **New module `design.protocols` (layer 5)**, standard library only:
+1. **New module `measurement.design.blocking.protocols` (layer 5)**, standard library only:
    - `randomized_complete_block`: every block holds every treatment `r`
      times; the order inside a block is a seeded Fisher-Yates shuffle from a
      child stream keyed by the block label [EQ-MEAS-DOE-011];
@@ -42,10 +42,10 @@ only as good as the record of how it was obtained.
      `verify`, `reproduce_randomization` and `audit_randomization`
      [EQ-MEAS-DOE-014]. Reproduction runs only registered generators; an
      unknown method is refused and nothing stored in a record is executed.
-2. **New module `measurement.missing_sensitivity` (layer 5)**:
+2. **New module `measurement.inference.missing_sensitivity` (layer 5)**:
    - `delta_adjusted_estimate`, `delta_analysis` and `delta_sensitivity`
      shift the imputed values by `delta`, re-estimate the mean in every
-     completed data set and pool with `measurement.imputation.rubin_pool`
+     completed data set and pool with `measurement.inference.imputation.rubin_pool`
      [EQ-MEAS-QC-013];
    - `tipping_point` finds the `delta` nearest zero at which a declared
      one- or two-sided conclusion changes (scan and bisection), and reports
@@ -53,7 +53,7 @@ only as good as the record of how it was obtained.
      [EQ-MEAS-QC-014];
    - `normal_imputations` is a reference MAR imputer (normal model, flat
      prior) so the analysis can be run without an external imputation.
-3. **New module `measurement.traceability_ext` (layer 5)**:
+3. **New module `measurement.traceability.multi_parent_chains` (layer 5)**:
    - `TraceabilityDag`, `DagNode` and `ParentLink`: a directed acyclic graph
      with link sensitivities; the total sensitivity of a node to each
      ancestor sums over all paths, so a shared ancestor enters once;

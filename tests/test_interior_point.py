@@ -21,15 +21,18 @@ from fractions import Fraction
 
 import math_infra_oracles as oracles
 
-from uncertis.optimization import (
+from uncertis.numerics.optimize import (
     ConstraintBlock,
     NonlinearProblem,
     check_problem_derivatives,
     minimize_interior_point,
     nlp_kkt_residual,
 )
-from uncertis.optimization.interior_point import _verify_certificate
-from uncertis.optimization.nlp import CountedProblem, NLPEvaluationError
+from uncertis.numerics.optimize.constrained.interior_point import _verify_certificate
+from uncertis.numerics.optimize.constrained.nlp import (
+    CountedProblem,
+    NLPEvaluationError,
+)
 
 F = Fraction
 TOL = 1e-8
@@ -1188,7 +1191,7 @@ class ReviewFixTests(unittest.TestCase):
 
     def test_merit_model_is_not_clipped(self) -> None:
         """A negative decrease of the linearised violation raises the model."""
-        from uncertis.optimization.interior_point import _merit_model
+        from uncertis.numerics.optimize.constrained.interior_point import _merit_model
 
         self.assertEqual(_merit_model(-1.0, 2.0, -3.0), 5.0)
         self.assertEqual(_merit_model(-1.0, 2.0, 0.5), -2.0)
@@ -1198,7 +1201,8 @@ class ReviewFixTests(unittest.TestCase):
         from unittest import mock
 
         with mock.patch(
-            "uncertis.optimization.interior_point._merit_model", return_value=1.0
+            "uncertis.numerics.optimize.constrained.interior_point._merit_model",
+            return_value=1.0,
         ):
             r = minimize_interior_point(mi23(), (0.0,), max_iterations=20)
         self.assertEqual(r.status, "stagnation")

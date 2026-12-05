@@ -17,7 +17,7 @@ value, a flux), and the object that is needed is the `q x q` matrix
   eigenpairs of the prior-preconditioned Hessian `K'K`, `K = W A P`, and the
   documentation says only that the smallest retained eigenvalue is "an
   indicator, not a certified error bound";
-- `linalg.conjugate_gradient` solves an SPD system from `matvec` alone, reports
+- `numerics.linalg.conjugate_gradient` solves an SPD system from `matvec` alone, reports
   a recomputed true residual and stops with reason `"breakdown"` on a
   non-positive curvature.
 
@@ -29,7 +29,7 @@ change reuses it (`_whitened_operator`, `_require_noise`,
 
 ## Decision
 
-`uncertis.inverse.qoi_covariance` adds four public names.
+`uncertis.inverse.gaussian.qoi_covariance` adds four public names.
 
 1. **`qoi_posterior_covariance`** (exact route). In whitened coordinates
    `x = mu + P z` the posterior covariance of `z` is `(I + K'K)^-1`
@@ -78,7 +78,7 @@ change reuses it (`_whitened_operator`, `_require_noise`,
    `new_noise` of the wrong size or not positive definite, a CG solve that stops
    on a non-positive curvature (a wrong adjoint can produce this; a transpose scaled by 2 gives an SPD
    precision and a wrong matrix without any error, so check an operator pair
-   with `linalg.adjoint_test`), does
+   with `numerics.linalg.adjoint_test`), does
    not converge, or whose true relative residual exceeds ten times the
    tolerance. A `MatrixFreeLIS` that is not converged, retains no direction or was built
    from more than one Jacobian (`point_count > 1`, an averaged Hessian that is
@@ -103,7 +103,7 @@ posterior at one point), sampling comparisons and differentiable design.
 - `KrylovResult.converged` rests on the recursive residual only. The new
   routine adds the true-residual check itself; `conjugate_gradient` is not
   changed.
-- Register `uncertis.inverse.qoi_covariance` as experimental in
+- Register `uncertis.inverse.gaussian.qoi_covariance` as experimental in
   `MODULE_STABILITY`; `docs/api-signatures.json` then labels the four names
   experimental.
 
@@ -130,7 +130,7 @@ Commands run from the worktree with `PYTHONPATH="src;tests"`:
   the operators are wrapped in a sentinel that raises when a unit vector is
   applied. It catches exact unit-vector probes of `A` and `P` (so of
   `I + K'K`), not scaled or random probes or dense lists built another way; it
-  is shown to fire on `linalg.materialize`. The evidence for memory is the
+  is shown to fire on `numerics.linalg.materialize`. The evidence for memory is the
   `tracemalloc` peak of the benchmark (2.08e6 bytes at `n = 4000` against
   1.28e8 for one `n x n` float array), which is not a test. Four solves took 56, 53, 53 and 51 iterations and
   221 applications of `I + K'K` in the benchmark; ranks 8, 16 and 24 give

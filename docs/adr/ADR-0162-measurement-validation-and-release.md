@@ -187,8 +187,8 @@ New cases (fixture; library entry points):
 - M09: `dft-hann` (FX-10-DFT), `psd-white` (FX-10-PSD-WHITE; `welch_psd`).
 - M11: `covariance-intersection` (FX-11-COV-INTERSECTION), `shared-reference`
   (FX-02-SHARED-REF; `uq.SourceGraph`).
-- M12: `jcgm106` (FX-14-JCGM106; `risk.conformance_probability`,
-  `risk.global_conformity_risks`).
+- M12: `jcgm106` (FX-14-JCGM106; `engineering.risk.conformance_probability`,
+  `engineering.risk.global_conformity_risks`).
 - M17: `normal-limits` (FX-05-LOD-NORMAL), `poisson-critical-count`
   (FX-05-LOD-POISSON), `achieved-alpha-beta` (simulated alpha and beta of the
   normal detection limit with binomial MCSE).
@@ -279,11 +279,11 @@ beyond 2 MCSE in at least one seed for stochastic ones).
 
 M06, no downloads, deterministic, fixture then library entry points:
 
-- `eddy-factorial` (FX-07-NIST-EDDY; `design.two_level_effects`): eight
+- `eddy-factorial` (FX-07-NIST-EDDY; `measurement.design.two_level_effects`): eight
   coefficients, seven high-minus-low effects and seven residual standard
   deviations against the stored five or six digits; `-negative`: the
   coefficient read as the effect (X1 1.55125 against 3.1025).
-- `fraction-2-4-1` (FX-07-FRAC-2-4-1; `design.fractional_factorial`):
+- `fraction-2-4-1` (FX-07-FRAC-2-4-1; `measurement.design.fractional_factorial`):
   I = ABCD, resolution 4, 7 of 7 alias pairs, refusal of A, AB, CD together;
   `-negative`: the 2^(3-1) fraction C = AB reads a planted AB effect as the
   main effect of C (4 against 0).
@@ -302,7 +302,7 @@ M06, no downloads, deterministic, fixture then library entry points:
 
 Not covered in M06: pure error. The two-level design functions have no
 replicate-based error estimate (the only lack-of-fit code is in
-`measurement.calibration_nonlinear`), and none of the six fixtures has
+`measurement.calibration.calibration_nonlinear`), and none of the six fixtures has
 replicates, so there is nothing to score.
 
 M15, no downloads, files already in the repository, each SHA-256 digest

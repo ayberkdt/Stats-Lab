@@ -18,7 +18,6 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Normal
 from uncertis.measurement import (
     log_risk_ratio_effects,
     random_effects_log_likelihood,
@@ -27,6 +26,7 @@ from uncertis.measurement import (
     tau2_hs_eb,
     tau2_profile_likelihood_interval,
 )
+from uncertis.stats.distributions import Normal
 
 TPOS = [4, 6, 3, 62, 33, 180, 8, 505, 29, 17, 186, 5, 27]
 TNEG = [119, 300, 228, 13536, 5036, 1361, 2537, 87886, 7470, 1699, 50448, 2493, 16886]

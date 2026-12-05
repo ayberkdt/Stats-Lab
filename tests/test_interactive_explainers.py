@@ -18,16 +18,16 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from uncertis.distributions import Beta
-from uncertis.inference import wilson_score_interval
-from uncertis.monte_carlo import convergence_trace
-from uncertis.probability import (
+from uncertis.engineering.reliability import demand_failure_probability
+from uncertis.stats.distributions import Beta
+from uncertis.stats.inference import wilson_score_interval
+from uncertis.stats.probability import (
     clt_error_profile,
     exponential_summand,
     standardized_mean_cdf,
 )
-from uncertis.probability.limit_theorems import standard_normal_cdf
-from uncertis.reliability import demand_failure_probability
+from uncertis.stats.probability.limit_theorems import standard_normal_cdf
+from uncertis.uq.monte_carlo import convergence_trace
 from uncertis.visualization import GRAPHITE, PORCELAIN
 from uncertis.visualization.accessibility import contrast_ratio
 from uncertis.visualization.interactive import (

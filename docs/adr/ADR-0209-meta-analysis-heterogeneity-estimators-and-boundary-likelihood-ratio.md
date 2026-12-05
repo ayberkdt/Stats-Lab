@@ -7,7 +7,7 @@
 
 `measurement.meta_regression` fits the mixed-effects model with the moment
 estimator of DerSimonian and Laird, maximum likelihood and restricted maximum
-likelihood, and `measurement.msa_intervals.tau2_q_profile_interval` gives a
+likelihood, and `measurement.quality_control.msa_intervals.tau2_q_profile_interval` gives a
 Q-profile interval of a between-laboratory variance. The metafor paper
 (Viechtbauer 2010) lists more estimators of `tau^2`, prints the BCG vaccine
 results for the REML estimator, an interval for `tau^2`, a leave-one-out
@@ -21,7 +21,7 @@ themselves uncertain.
 
 ## Decision
 
-1. **New module `measurement.meta_heterogeneity` (layer 5)**, standard library
+1. **New module `measurement.comparison.meta_heterogeneity` (layer 5)**, standard library
    only:
    - `tau2_estimate`, `tau2_estimates`, `Tau2Estimate`: the Hedges (HE),
      DerSimonian-Laird (DL), Sidik-Jonkman (SJ), Paule-Mandel (PM), maximum
@@ -36,7 +36,7 @@ themselves uncertain.
    - `sign_permutation_test`, `moderator_permutation_test`,
      `PermutationTest`: exact enumeration (half of the sign vectors suffice;
      all orders of the design rows) or seeded sampling [EQ-MEAS-INT-032].
-2. **New module `measurement.dark_uncertainty_tests` (layer 5)**:
+2. **New module `measurement.calibration.dark_uncertainty_tests` (layer 5)**:
    - `boundary_lr_p_value`, `boundary_lr_critical_value`: the reference law
      `(1/2) chi^2_0 + (1/2) chi^2_1` of the statistic for a variance
      component on the boundary [EQ-MEAS-CAL-040], derived here;

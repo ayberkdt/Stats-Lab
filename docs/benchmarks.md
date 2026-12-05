@@ -148,7 +148,7 @@ min of four branches (Echard et al. 2011, k = 6); two design points on each axis
 
 ### Four-branch system, k = 7
 
-min of four branches with the outer offset k = 7 (Waarts 2000); design points at distance 3 (two) and 3.5 (two). Reference: 1-D quadrature in rotated coordinates (Simpson, 4000 panels); crude Monte Carlo with 2 x 10^8 draws gives 2.2245e-3 +/- 3.3e-6 (uncertis.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).
+min of four branches with the outer offset k = 7 (Waarts 2000); design points at distance 3 (two) and 3.5 (two). Reference: 1-D quadrature in rotated coordinates (Simpson, 4000 panels); crude Monte Carlo with 2 x 10^8 draws gives 2.2245e-3 +/- 3.3e-6 (uncertis.uq.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).
 
 | Method | Estimate (mean) | Rel. error (median) | Median abs z (max) | Coverage | Evals (mean) | Time (mean) |
 |---|---|---|---|---|---|---|

@@ -9,8 +9,8 @@ Several capabilities of this release could not be reached from
 `workflow.UQStudy` (ADR-0025, ADR-0038), or were reachable but had no figure:
 
 - Kennedy-O'Hagan calibration (`inverse.DiscrepancyCalibration`, ADR-0039).
-- Proper scores and PIT/coverage diagnostics (`validation.scoring`,
-  `validation.calibration`, ADR-0042).
+- Proper scores and PIT/coverage diagnostics (`uq.validation.scoring`,
+  `uq.validation.calibration`, ADR-0042).
 - Figures for the `design_points`, `active_reliability`, and `calibrate`
   stages.
 

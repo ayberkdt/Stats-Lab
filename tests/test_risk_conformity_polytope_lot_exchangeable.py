@@ -1,16 +1,15 @@
 """Tests for lot risks of polytope regions with a lot effect on the true values.
 
-No roadmap fixture covers this module, so no test name carries an ``FX-``
-identifier and no expected number is a stored value. Every expected number is
-recomputed here by another route: ``uncertis.risk.polytope_lot_risks`` (no lot
-effect), products of ``statistics.NormalDist`` terms integrated over the lot
-effect by a Simpson rule written in this file, and a seeded simulation of whole
-lots (a check within four Monte Carlo standard errors, never an expected
-value). The lattice uses two copies, so the windows built from the reported
-lattice and quadrature errors are those of two copies. One shared direction
-with a rank above one is not exercised: the components of the lot effect are
-checked only through the one-component oracle and the rank and call-budget
-refusals.
+No roadmap fixture covers this module, so no test name carries an ``FX-`` identifier and
+no expected number is a stored value. Every expected number is recomputed here by
+another route: ``uncertis.engineering.risk.polytope_lot_risks`` (no lot effect),
+products of ``statistics.NormalDist`` terms integrated over the lot effect by a Simpson
+rule written in this file, and a seeded simulation of whole lots (a check within four
+Monte Carlo standard errors, never an expected value). The lattice uses two copies, so
+the windows built from the reported lattice and quadrature errors are those of two
+copies. One shared direction with a rank above one is not exercised: the components of
+the lot effect are checked only through the one-component oracle and the rank and
+call-budget refusals.
 
 References:
     [EQ-MEAS-CONF-142], [EQ-MEAS-CONF-131], [REF-JCGM-106-2012].
@@ -25,7 +24,7 @@ import unittest
 from dataclasses import fields
 from statistics import NormalDist
 
-from uncertis.risk import (
+from uncertis.engineering.risk import (
     ExchangeablePolytopeLotRisks,
     Polyhedron,
     PolytopeLotItem,

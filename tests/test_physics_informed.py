@@ -3,7 +3,7 @@
 Oracles: closed forms (tanh jets, antiderivative, exponential decay, sine
 BVP), the independent nested forward-mode Hessian of ``MLP.forward``, a
 log-linear least-squares estimate of the decay rate, exact rational conformal
-ranks and ``uncertis.conformal.conformal_quantile``. Training tests use fixed
+ranks and ``uncertis.stats.conformal.conformal_quantile``. Training tests use fixed
 seeds and small networks; tolerances come from the measured error with a
 safety factor (stated at each assertion). The larger studies run only with
 ``UNCERTIS_SLOW=1``.
@@ -17,7 +17,6 @@ import random
 import unittest
 from typing import Any
 
-from uncertis.conformal import conformal_quantile
 from uncertis.numerics import (
     MLP,
     admath,
@@ -25,7 +24,8 @@ from uncertis.numerics import (
     reverse_gradient,
     value_gradient_and_hessian,
 )
-from uncertis.surrogates.physics_informed import (
+from uncertis.stats.conformal import conformal_quantile
+from uncertis.uq.surrogates.physics_informed import (
     DeepONet,
     PINNCondition,
     PINNLossWeights,
@@ -462,7 +462,7 @@ class ConformalTests(unittest.TestCase):
         self.assertEqual(math.ceil((1 - 0.7) * 10), 4)  # the float pitfall
 
     def test_matches_conformal_package_and_infinite_case(self) -> None:
-        """Agree with ``uncertis.conformal`` and return inf when ``k = n+1``."""
+        """Agree with ``uncertis.stats.conformal`` and return inf when ``k = n+1``."""
         generator = random.Random(1)
         scores = [abs(generator.gauss(0.0, 1.0)) for _ in range(23)]
         for alpha in (0.05, 0.1, 0.2, 0.5):

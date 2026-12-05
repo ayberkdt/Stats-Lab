@@ -1,7 +1,7 @@
 # Multivariate Laws and Conjugate Updates
 
 This guide covers the vector- and matrix-valued laws in
-`uncertis.multivariate` beyond the multivariate normal, and the two
+`uncertis.stats.multivariate` beyond the multivariate normal, and the two
 conjugate families built on them:
 
 - `Dirichlet` on the probability simplex;
@@ -98,7 +98,7 @@ Section 3.4]). The next category has posterior predictive probability
 `DirichletMultinomial(m, alpha + x)` ([EQ-CONJ-DIR-002]).
 
 ```python
-from uncertis.multivariate import Dirichlet, dirichlet_posterior
+from uncertis.stats.multivariate import Dirichlet, dirichlet_posterior
 
 result = dirichlet_posterior(Dirichlet((1.0, 1.0, 1.0)), (12, 5, 3))
 result.posterior.alpha             # (13.0, 6.0, 4.0)
@@ -143,7 +143,7 @@ marginal likelihood is
 ([EQ-CONJ-NIW-004]; [REF-MURPHY-2012, Section 4.6.3]).
 
 ```python
-from uncertis.multivariate import NormalInverseWishart, normal_inverse_wishart_posterior
+from uncertis.stats.multivariate import NormalInverseWishart, normal_inverse_wishart_posterior
 
 prior = NormalInverseWishart((0.0, 0.0), 1.0, ((1.0, 0.0), (0.0, 1.0)), 4.0)
 data = ((1.0, -0.5), (0.2, -1.4), (1.6, 0.1), (0.9, -0.8))
@@ -159,9 +159,9 @@ Two checks that the tests run: for `n = 1` the log marginal likelihood
 equals the prior predictive log-density at the observation, and for any `n`
 it equals the sum of the sequential one-step predictive log-densities.
 
-`inference.NormalInverseWishartPrior` (missing-data augmentation, ADR-0047)
+`stats.inference.NormalInverseWishartPrior` (missing-data augmentation, ADR-0047)
 holds hyperparameters for a sampler and allows an improper default;
-`multivariate.NormalInverseWishart` is a proper law with a density and a
+`stats.multivariate.NormalInverseWishart` is a proper law with a density and a
 closed-form update.
 
 ## Common pitfalls
@@ -180,13 +180,13 @@ closed-form update.
   `dirichlet_posterior` is the probability of one ordered sequence; add
   `log(n!/prod x_i!)` to compare it with the Dirichlet-multinomial mass of
   the counts.
-- **Two normal-inverse-Wishart classes.** `inference.NormalInverseWishartPrior`
+- **Two normal-inverse-Wishart classes.** `stats.inference.NormalInverseWishartPrior`
   is a sampler setting that allows an improper default;
-  `multivariate.NormalInverseWishart` is a proper law with a density.
+  `stats.multivariate.NormalInverseWishart` is a proper law with a density.
 
 ```python
 import math
-from uncertis.multivariate import (
+from uncertis.stats.multivariate import (
     DirichletMultinomial, InverseWishart, MultivariateStudentT, Wishart,
 )
 

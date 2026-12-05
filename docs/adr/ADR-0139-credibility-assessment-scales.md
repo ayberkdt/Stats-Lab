@@ -8,7 +8,7 @@
 
 Space agencies ask that the results of models and simulations used for
 decisions be reported together with a structured credibility assessment.
-`validation.credibility.CredibilityRecord` keeps verification, validation, and
+`uq.validation.credibility.CredibilityRecord` keeps verification, validation, and
 prediction evidence apart and states its gaps, but it scores nothing against a
 published scale. Teams that must report a NASA-STD-7009B assessment or a
 Predictive Capability Maturity Model (PCMM) table keep it in a spreadsheet next
@@ -82,9 +82,9 @@ elements "apples and oranges" and recommends against aggregation.
    `render_improvement_plan` produce aligned text or Markdown tables;
    `to_dict` / `from_dict` on scale, assessment, and profile are
    JSON-compatible and validated again on load.
-9. **Placement.** `validation/credibility_scale.py`, layer 5, imports only
-   `foundations` and its sibling `validation.credibility`. It is added to the
-   `validation` exports.
+9. **Placement.** `uq/validation/credibility_scale.py`, layer 5, imports only
+   `core` and its sibling `uq.validation.credibility`. It is added to the
+   `uq.validation` exports.
 
 ## Sources read, and what was not
 

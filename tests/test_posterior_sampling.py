@@ -16,7 +16,7 @@ import unittest
 from statistics import NormalDist
 
 from uncertis.inverse import CallbackForward, linear_gaussian_posterior
-from uncertis.inverse.posterior_sampling import (
+from uncertis.inverse.sampling.reference_samplers import (
     TemperedSMCPosterior,
     banana_target,
     chain_region_fractions,
@@ -29,12 +29,12 @@ from uncertis.inverse.posterior_sampling import (
     tempered_smc_from_target,
     tempered_smc_posterior,
 )
-from uncertis.inverse.posterior_targets import (
+from uncertis.inverse.sampling.targets import (
     WhitenedGaussianPriorTarget,
     sample_hmc,
     sample_pcn,
 )
-from uncertis.linalg import DenseOperator, DiagonalCovariance, Vector
+from uncertis.numerics.linalg import DenseOperator, DiagonalCovariance, Vector
 
 _A = ((1.0, 0.5, -0.3), (0.2, -1.0, 0.4), (0.7, 0.1, 0.9), (-0.4, 0.6, 0.3))
 _P = ((1.0, 0.0, 0.0), (0.4, 0.8, 0.0), (-0.2, 0.3, 0.6))
@@ -76,7 +76,7 @@ class SMCAdapterTests(unittest.TestCase):
 
     def test_linear_gaussian_evidence_mean_and_variance(self) -> None:
         """Evidence, mean and variance match the closed form within MCSE bands."""
-        from uncertis.linalg import DenseCovariance
+        from uncertis.numerics.linalg import DenseCovariance
 
         target = _linear_target()
         exact = linear_gaussian_posterior(
@@ -114,7 +114,7 @@ class SMCAdapterTests(unittest.TestCase):
 
     def test_rwm_mutation_gives_the_same_evidence(self) -> None:
         """The random-walk mutation estimates the same evidence."""
-        from uncertis.linalg import DenseCovariance
+        from uncertis.numerics.linalg import DenseCovariance
 
         target = _linear_target()
         exact = linear_gaussian_posterior(

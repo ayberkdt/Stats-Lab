@@ -5,11 +5,11 @@
 
 ## Context
 
-`measurement.armax` fits ARMAX and output-error models, `measurement.box_jenkins`
-fits Box-Jenkins models and `measurement.output_error_order` selects the
+`measurement.dynamics.armax` fits ARMAX and output-error models, `measurement.dynamics.box_jenkins`
+fits Box-Jenkins models and `measurement.dynamics.output_error_order` selects the
 orders of output-error models. A linear time-invariant model in state-space
 form (innovations form `x+ = A x + B u + K e`, `y = C x + D u + e`) was not
-covered: `measurement.arx` and the ARMAX module both state that state-space
+covered: `measurement.dynamics.arx` and the ARMAX module both state that state-space
 identification is not provided.
 
 No source was read for this change. The innovations form, the observable
@@ -21,10 +21,10 @@ checked by independent routes in the tests.
 
 ## Decision
 
-1. **New module `measurement.state_space_id` (layer 5)**, standard library
-   only, reusing the checks, intervals and rank test of `measurement.armax`,
-   the ARX fit as a start, the criteria of `measurement.output_error_order`
-   and the stability test of `measurement.signal`. It changes no existing
+1. **New module `measurement.dynamics.state_space_id` (layer 5)**, standard library
+   only, reusing the checks, intervals and rank test of `measurement.dynamics.armax`,
+   the ARX fit as a start, the criteria of `measurement.dynamics.output_error_order`
+   and the stability test of `measurement.signal.signal`. It changes no existing
    module; the public names are exported from `uncertis.measurement`:
    - `canonical_state_space`, `state_space_to_armax`, `armax_to_state_space`,
      `state_space_predictor_stable`: the observer canonical form (first column
@@ -54,7 +54,7 @@ checked by independent routes in the tests.
    c_i z^(n-i)` with `c = a + K`, tested by the Schur-Cohn recursion); `A`
    itself may be unstable. An unstable predictor is refused, never evaluated,
    up to rounding (the Schur-Cohn test acts on floating-point coefficients).
-4. **Acceptance and convergence** follow `measurement.box_jenkins`: a step is
+4. **Acceptance and convergence** follow `measurement.dynamics.box_jenkins`: a step is
    accepted when the criterion does not increase (no relative slack). Unlike
    the first version of both modules, convergence is tested on the full,
    undamped Gauss-Newton step (largest component at most `tolerance`), not on
@@ -63,7 +63,7 @@ checked by independent routes in the tests.
    boundary, is not stationary and has no valid covariance, and the fit is
    refused with a message that says so (found by review: seeds 106 and 117 of
    the order-3 candidates below returned a fit with a relative score of about
-   `2e-2`). The same rule is applied to `measurement.box_jenkins`, whose
+   `2e-2`). The same rule is applied to `measurement.dynamics.box_jenkins`, whose
    earlier rule returned a fit with a relative score of 0.119 for seed 23,
    orders `(1, 1, 2, 1)`. A second stopping case was added after the
    continuous-integration runs on Linux: when the decrease predicted by the
@@ -186,7 +186,7 @@ without the `FX-` prefix):
 - `boundary`: seed 106 fitted with `n = 3` is refused with a message that names
   the stability boundary, the selection lists order 3 in `failures` with that
   message, and the order-2 fit of the same record has a relative score below
-  `1e-9`. `measurement.box_jenkins` has the same test (seed 23, 200 samples,
+  `1e-9`. `measurement.dynamics.box_jenkins` has the same test (seed 23, 200 samples,
   orders `(1, 1, 2, 1)`, `tolerance = 1e-8`), where the earlier rule returned a
   fit with a root of `D` at modulus `0.9999999996` and a relative score of
   0.119.

@@ -30,7 +30,7 @@ import math
 import random
 import unittest
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     bernoulli_e_process,
     bernoulli_exact_crossing,
     bernoulli_log_e_process,

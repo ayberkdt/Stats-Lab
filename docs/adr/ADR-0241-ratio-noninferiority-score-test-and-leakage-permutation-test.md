@@ -5,7 +5,7 @@
 
 ## Context
 
-`measurement.noninferiority_ext` (ADR-0195) tests a difference of two
+`measurement.comparison.noninferiority` (ADR-0195) tests a difference of two
 proportions against a margin; its module notes say that no source read prints
 a ratio test. A noninferiority claim on a risk ratio or a response ratio is
 common, and the constrained maximum-likelihood estimate that the score
@@ -21,7 +21,7 @@ the score statistic.
 
 ## Decision
 
-1. **A new module `measurement.noninferiority_ratio` (layer 5)**, standard
+1. **A new module `measurement.comparison.noninferiority_ratio` (layer 5)**, standard
    library only:
    - `restricted_ratio_proportions` solves the constrained likelihood
      equation for `p1 = theta p2`; it is the quadratic
@@ -38,7 +38,7 @@ the score statistic.
      and reports the largest rejection probability, its location, the region
      and the smallest distance of a statistic from the critical value
      [EQ-MEAS-INT-062].
-2. **A new module `measurement.leakage_permutation` (layer 5)**:
+2. **A new module `measurement.data.leakage_permutation` (layer 5)**:
    `leakage_permutation_test` reduces the test records to group means, labels
    groups seen or unseen in training, and compares the mean error of seen
    groups with that of unseen groups by the exact permutation distribution of
@@ -65,7 +65,7 @@ the score statistic.
 - Not done: a confidence interval for the ratio, a stratified analysis, a
   continuity-corrected statistic, a test with a model-based adjustment for
   group difficulty, and a link of the permutation test to the record types of
-  `measurement.interpretation_ext`.
+  `measurement.data.interpretation_reports`.
 
 ## Verification evidence
 

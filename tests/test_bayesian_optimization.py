@@ -16,7 +16,7 @@ import random
 import unittest
 from decimal import Decimal
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     ACQUISITIONS,
     BayesianOptimizationResult,
     ThompsonDraw,
@@ -33,14 +33,14 @@ from uncertis.design import (
     probability_of_feasibility,
     thompson_sample,
 )
-from uncertis.modeling.benchmarks import rastrigin
 from uncertis.numerics import (
     integrate,
     reference_exp,
     reference_normal_cdf,
     reference_pi,
 )
-from uncertis.surrogates import gaussian_process_from_hyperparameters
+from uncertis.uq.modeling.benchmarks import rastrigin
+from uncertis.uq.surrogates import gaussian_process_from_hyperparameters
 
 
 def wavy(x: tuple[float, ...]) -> float:
@@ -422,7 +422,7 @@ class JointPosteriorAndThompsonTests(unittest.TestCase):
 
     def test_joint_posterior_of_a_fitted_gp_uses_original_units(self) -> None:
         """A standardized, fitted GP gives the same agreement."""
-        from uncertis.surrogates import fit_gaussian_process
+        from uncertis.uq.surrogates import fit_gaussian_process
 
         fitted = fit_gaussian_process(
             self.points, [100.0 + 5.0 * wavy(p) for p in self.points], seed=2

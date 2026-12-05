@@ -11,9 +11,9 @@ nonparametric regression, no additive models, and none of the classical
 multivariate methods: principal components, factor analysis, discriminant
 analysis, and clustering with a quality measure. The pieces they need
 already existed: dense Cholesky, triangular solves, and the Jacobi
-`symmetric_eigen` in `linalg`, the `DenseBackend` boundary (ADR-0081), BFGS
-and Nelder-Mead in `optimization`, the Silverman bandwidth `kde_bandwidth`
-in `statistics`, and `kmeans_plus_plus` in `inference.mixtures`.
+`symmetric_eigen` in `numerics.linalg`, the `DenseBackend` boundary (ADR-0081), BFGS
+and Nelder-Mead in `numerics.optimize`, the Silverman bandwidth `kde_bandwidth`
+in `stats.descriptive`, and `kmeans_plus_plus` in `stats.inference.multivariate.mixtures`.
 
 Constraints: standard library only at runtime, strict mypy, the layer map of
 `docs/architecture.md`, documented and cited definitions, and executable
@@ -21,13 +21,13 @@ guides whose quoted numbers are checked (ADR-0095).
 
 ## Decision
 
-1. **Placement.** All new code lives in `uncertis.inference` (layer 2), in
+1. **Placement.** All new code lives in `uncertis.stats.inference` (layer 2), in
    new modules: `splines`, `smoothing`, `additive_models`,
    `multivariate_analysis`, `discriminant`, `clustering`, and the private
-   engine `_penalized`. `inference` owns estimation and regression;
-   `multivariate` owns vector-valued distributions and must not own
+   engine `_penalized`. `stats.inference` owns estimation and regression;
+   `stats.multivariate` owns vector-valued distributions and must not own
    inference workflows, and placing k-means there would have required a
-   sibling import of `inference.mixtures` for the k-means++ seeding. No
+   sibling import of `stats.inference.multivariate.mixtures` for the k-means++ seeding. No
    package boundary or layer changes.
 2. **One penalized least-squares engine.** `_penalized.PenalizedProblem`
    solves `(X'WX + sum_j lambda_j S_j) beta = X'Wy` by Cholesky and
@@ -71,7 +71,7 @@ guides whose quoted numbers are checked (ADR-0095).
    or Epanechnikov kernels; the bandwidth minimizes the leave-one-out score
    computed by explicit exclusion, over multiples of `kde_bandwidth`.
 8. **Multivariate analysis.** `principal_components` calls
-   `linalg.get_backend().symmetric_eigen`, so the NumPy backend applies; it
+   `numerics.linalg.get_backend().symmetric_eigen`, so the NumPy backend applies; it
    offers covariance or correlation scale and signs each axis so its largest
    entry is positive. `factor_analysis` works on the correlation matrix,
    minimizes the concentrated discrepancy over uniquenesses in
@@ -90,7 +90,7 @@ guides whose quoted numbers are checked (ADR-0095).
 
 ## Consequences
 
-- 36 public names are added to `uncertis.inference.__all__`, with 25
+- 36 public names are added to `uncertis.stats.inference.__all__`, with 25
   equation records (`EQ-SMOOTH-001` to `-013`, `EQ-GAM-001` to `-003`,
   `EQ-MVA-001` to `-009`) and 27 bibliography entries, all DOIs checked
   through Crossref except Lawley and Maxwell (1971), which has none and was
@@ -127,5 +127,5 @@ guides whose quoted numbers are checked (ADR-0095).
 | PCA | closed-form eigenvalues `4s^2/3`, `4t^2/3` and diagonal axes; `numpy.linalg.eigh(numpy.cov(D.T))` offline; uncorrelated scores and exact reconstruction; NumPy backend agreement |
 | Factor analysis | exact recovery of a population two-factor structure (`F = 0`, p-value 1); Jöreskog's identity with the full ML discrepancy; unit fitted diagonal; Bartlett statistic; rotation invariance of `Lambda Lambda'` |
 | Varimax | perfect simple structure rotated back for three angles; the same criterion from rotated inputs; orthogonal `T` with `L T` equal to the output |
-| LDA, QDA | posteriors equal normalized `pi_k N(x; mu_k, Sigma_k)` from `multivariate.MultivariateNormal`; two-class direction proportional to `Sigma^-1 (mu_2 - mu_1)`; `W`-orthonormal canonical directions with ratios `a'Ba`; seeded test error within 4 binomial SE of `Phi(-Delta/2)` |
+| LDA, QDA | posteriors equal normalized `pi_k N(x; mu_k, Sigma_k)` from `stats.multivariate.MultivariateNormal`; two-class direction proportional to `Sigma^-1 (mu_2 - mu_1)`; `W`-orthonormal canonical directions with ratios `a'Ba`; seeded test error within 4 binomial SE of `Phi(-Delta/2)` |
 | k-means, silhouette | inertia equals the optimum over every partition of nine points for `K = 2, 3`; silhouettes `4/5, 3/4, 3/7, 7/11` by exact arithmetic |

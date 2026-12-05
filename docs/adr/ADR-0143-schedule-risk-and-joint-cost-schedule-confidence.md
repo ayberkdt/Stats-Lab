@@ -6,7 +6,7 @@
 
 ## Context
 
-`uncertis.cost.cost_risk` computes a cost S-curve and a joint confidence level
+`uncertis.engineering.cost.cost_risk` computes a cost S-curve and a joint confidence level
 (JCL) from paired cost and schedule samples, but nothing in the library
 produced the schedule samples: there was no activity network, no critical
 path, and no link between duration and cost. A cost estimate whose schedule
@@ -16,10 +16,10 @@ dependent.
 
 ## Decision
 
-1. **Layer-6 module in `uncertis.cost`**: `schedule_risk.py`. It imports
-   `modeling` (Gaussian copula via `JointInput`), `propagation`
-   (`QuantileInterval`), `inference` (Clopper-Pearson), `risk` (`Risk`),
-   `statistics`, and `cost.cost_risk`; no new import cycle.
+1. **Layer-6 module in `uncertis.engineering.cost`**: `schedule_risk.py`. It imports
+   `uq.modeling` (Gaussian copula via `JointInput`), `uq.propagation`
+   (`QuantileInterval`), `stats.inference` (Clopper-Pearson), `engineering.risk` (`Risk`),
+   `stats.descriptive`, and `engineering.cost.cost_risk`; no new import cycle.
 2. **Network.** `Activity(name, duration, predecessors)` with a number or a
    law; predecessors are names (finish-to-start) or `Precedence(activity,
    kind, lag)` with kind `FS`, `SS`, `FF`. Start-to-finish is left out: it is
@@ -44,7 +44,7 @@ dependent.
    stated Pearson correlations (Nataf). Only random activities enter the
    copula; a fixed activity named in a correlation is an error. A negative
    draw raises an error naming the activity rather than being clipped, which
-   would silently change the law. Risk events wrap `risk.Risk` (probability
+   would silently change the law. Risk events wrap `engineering.risk.Risk` (probability
    and impact are the record's; the affected activity is the only addition),
    so no second risk type exists; impacts are added to the activity duration
    and therefore reach the critical path and the burn cost. Each event has
@@ -56,13 +56,13 @@ dependent.
    defined as criticality times `sd(duration) / sd(completion)`, a
    convention of schedule risk software that is stated, not attributed to a
    source. Deadline probability with an exact Clopper-Pearson interval.
-7. **Quantile intervals.** The result type is `propagation.QuantileInterval`
+7. **Quantile intervals.** The result type is `uq.propagation.QuantileInterval`
    and the ranks are those of `order_statistic_interval`. The ranks are found
    by bisection on the `Binomial` distribution function instead of calling
    that function, because its table construction is quadratic in the sample
    size (about 20 s for 8 000 draws); a test checks both give identical
    ranks. The cure for the duplication is to make the table linear in
-   `propagation`, which is outside this change.
+   `uq.propagation`, which is outside this change.
 8. **Cost loading** ([EQ-COST-LOAD-001]): time-independent cost per
    activity, burn rate times sampled duration per activity, project rate times
    the sampled completion, and a constant; costs and rates given as laws are

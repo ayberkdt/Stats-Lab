@@ -12,14 +12,14 @@ import math
 import random
 import unittest
 
-from uncertis.modeling import flood_model
-from uncertis.sensitivity import (
+from uncertis.stats.descriptive import pearson_correlation
+from uncertis.uq.modeling import flood_model
+from uncertis.uq.sensitivity import (
     hsic_indices,
     model_hsic_indices,
     model_regression_sensitivity,
     regression_sensitivity,
 )
-from uncertis.statistics import pearson_correlation
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 
@@ -459,7 +459,7 @@ class SensitivityPlotTests(unittest.TestCase):
             [EQ-SENS-TORNADO-001]. No equation is evaluated.
 
         """
-        from uncertis.sensitivity import tornado_function
+        from uncertis.uq.sensitivity import tornado_function
 
         return tornado_function(
             lambda x: 2.0 * x[0] - x[1] + x[2] ** 2,
@@ -550,7 +550,7 @@ class SensitivityPlotTests(unittest.TestCase):
             plot_tornado("not a result")
         with self.assertRaises(ValueError):
             plot_tornado(self._tornado(), top=0)
-        from uncertis.sensitivity import tornado_function
+        from uncertis.uq.sensitivity import tornado_function
 
         flat = tornado_function(
             lambda x: 1.0, low=(0.0,), base=(1.0,), high=(2.0,), names=("a",)

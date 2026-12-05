@@ -18,7 +18,7 @@ from uncertis.inverse import (
     correlated_gaussian_benchmark,
     linear_gaussian_posterior,
 )
-from uncertis.inverse.posterior_targets import (
+from uncertis.inverse.sampling.targets import (
     SBC_CAVEAT,
     WhitenedGaussianPriorTarget,
     physical_posterior,
@@ -26,13 +26,13 @@ from uncertis.inverse.posterior_targets import (
     sample_pcn,
     simulation_based_calibration_linear_gaussian,
 )
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     DenseCovariance,
     DenseOperator,
     DiagonalCovariance,
     Vector,
 )
-from uncertis.optimization import minimize_bfgs
+from uncertis.numerics.optimize import minimize_bfgs
 
 _A = (
     (1.0, 0.5, -0.3),

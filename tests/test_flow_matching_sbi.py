@@ -13,7 +13,7 @@ Oracles:
   (mode masses), the linear-Gaussian simulator ``x = 2 theta + e`` with
   exact posterior ``N(2 x / 5, 1 / 5)`` and exact log-ratio, and
   ``x = theta^2 + e`` whose posterior is bimodal, where the Gaussian
-  amortized estimator of ``uncertis.inference`` must fail.
+  amortized estimator of ``uncertis.stats.inference`` must fail.
 
 Tolerances for trained networks are about twice the largest error seen over
 six seeds at the same settings (ADR-0129 lists the spread).
@@ -27,8 +27,9 @@ import statistics
 import unittest
 from collections.abc import Sequence
 
-from uncertis.foundations.random_streams import RandomStream
-from uncertis.generative import (
+from uncertis.core.random_streams import RandomStream
+from uncertis.numerics import MLP, admath, reverse_value_and_gradient
+from uncertis.stats.generative import (
     FlowMatchingFit,
     FlowMatchingPosterior,
     GaussianMarginalVelocity,
@@ -44,11 +45,10 @@ from uncertis.generative import (
     integrate_flow,
     ratio_loss_and_gradient,
 )
-from uncertis.inference import (
+from uncertis.stats.inference import (
     fit_amortized_gaussian_posterior,
     simulation_based_calibration,
 )
-from uncertis.numerics import MLP, admath, reverse_value_and_gradient
 
 LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 POSTERIOR_SD = math.sqrt(0.2)

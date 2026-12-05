@@ -5,9 +5,9 @@
 
 ## Context
 
-The packages `uncertis.systems`, `uncertis.processes`, `uncertis.risk`,
-`uncertis.cost`, `uncertis.surrogates`, `uncertis.filtering`,
-`uncertis.data_assimilation`, and `uncertis.timeseries` (about 40 000 lines)
+The packages `uncertis.engineering.systems`, `uncertis.stats.processes`, `uncertis.engineering.risk`,
+`uncertis.engineering.cost`, `uncertis.uq.surrogates`, `uncertis.inverse.filtering`,
+`uncertis.inverse.assimilation`, and `uncertis.stats.timeseries` (about 40 000 lines)
 were reviewed for results that are wrong, misleading, or poorly explained.
 Each public function was checked against its cited formula and convention,
 at edge cases, against exact answers, and for the honesty of its reported
@@ -18,7 +18,7 @@ form, enumeration, quadrature, or a published value) demonstrates it.
 
 Two defects were found and fixed.
 
-1. **`filtering.steady_state_kalman` declared convergence by an absolute
+1. **`inverse.filtering.steady_state_kalman` declared convergence by an absolute
    test.** The stopping rule compared the change of `P^-` with
    `tolerance * max(1, max|P^-|)`, so for covariances far below one the
    test was absolute. For a scalar random walk with `q = r = 1e-12` the
@@ -46,7 +46,7 @@ Two defects were found and fixed.
 
 Examined and rejected (behaviour agrees with the oracle or is documented):
 
-- `timeseries`: ARMA(1,1)/MA(2) autocovariances, psi weights, root and
+- `stats.timeseries`: ARMA(1,1)/MA(2) autocovariances, psi weights, root and
   reflection-coefficient checks, ACF/PACF/Durbin-Levinson, Bartlett and
   white-noise bands, Ljung-Box degrees of freedom, differencing and
   undifferencing, exact AR(1) and MA(1) likelihoods against the dense
@@ -54,12 +54,12 @@ Examined and rejected (behaviour agrees with the oracle or is documented):
   and standard errors, simple and Holt smoothing recursions, classical
   decomposition; the frozen steady state of the unit-variance ARMA filter
   is safe because its innovation variance is at least one.
-- `filtering`, `data_assimilation`: Kalman filter and log-likelihood on a
+- `inverse.filtering`, `inverse.assimilation`: Kalman filter and log-likelihood on a
   scalar random walk, RTS smoother gain, Joseph update, unscented weights
   and sigma points, EKF cross covariances, bootstrap particle filter
   increments and resampling rule, stochastic EnKF gain and inflation,
   3D-Var gradient and Gauss-Newton covariance.
-- `systems`: series, parallel, 2-out-of-3 and bridge reliabilities,
+- `engineering.systems`: series, parallel, 2-out-of-3 and bridge reliabilities,
   Birnbaum, criticality, Fussell-Vesely, RAW and RRW against brute force;
   beta-factor, MGL, and alpha-factor coefficients (NUREG/CR-5485 forms,
   including staggered testing) and their normalisation; repairable unit
@@ -71,7 +71,7 @@ Examined and rejected (behaviour agrees with the oracle or is documented):
   enumeration; epistemic CCF moments (beta and MGL) against quadrature;
   PAND, cold and warm spare, FDEP, and SEQ gates of dynamic fault trees
   against closed forms; phased-mission error accumulation.
-- `processes`: uniformization windows and Chernoff tail bounds, series and
+- `stats.processes`: uniformization windows and Chernoff tail bounds, series and
   squaring paths on stiff two-state chains (`q t` up to `5e4`) with every
   reported bound containing the exact error, occupancy bounds,
   hypoexponential absorption, Markov-chain period, absorption and mean
@@ -81,19 +81,19 @@ Examined and rejected (behaviour agrees with the oracle or is documented):
   about 15 % when a sojourn CDF has a kink inside the horizon (for example
   `Uniform(1, 2)`); it is documented as an estimate, not a bound, so it was
   left unchanged.
-- `risk`: lower-quantile VaR and Rockafellar-Uryasev CVaR with ties,
+- `engineering.risk`: lower-quantile VaR and Rockafellar-Uryasev CVaR with ties,
   normal and lognormal VaR/CVaR, GEV and POT return levels and gradients,
   GPD maximum-likelihood standard errors against the asymptotic
   covariance, L-moments, runs declustering, hazard convolution and its
   power-law oracle, fault-tree bounds, F-N curve step convention, EVPI and
   EVSI, MIL-STD-882E Table III, Thompson sampling.
-- `cost`: discounting, annuity and capital recovery factors, Fisher
+- `engineering.cost`: discounting, annuity and capital recovery factors, Fisher
   relation, escalation, learning curves (unit and cumulative average),
   age replacement against a fine grid, block replacement, renewal
   function for exponential and gamma lifetimes with its error estimate,
   power-law overhaul optimum, spare provisioning and expected backorders,
   lognormal moment matching, joint confidence level.
-- `surrogates`: SE and Matérn 5/2 kernels and their length-scale
+- `uq.surrogates`: SE and Matérn 5/2 kernels and their length-scale
   derivatives, GP prediction and closed-form LOO, orthonormal Hermite and
   Legendre recursions, PCE moments and Sobol indices.
 

@@ -12,7 +12,7 @@ different things:
   `(value, gradient)`, keeps the method that ran as mutable state
   (`method`, `requested`, `fallback_reason`) and does not count function
   calls;
-- the derivative products of `numerics.derivative_products` (ADR-0343) return
+- the derivative products of `numerics.autodiff.products` (ADR-0343) return
   a `DerivativeProduct` with a free-text `method` and the counts;
 - `rk4_adjoint_gradient` (ADR-0353) and `rk4_event_adjoint_gradient`
   (ADR-0369) return their own records, whose gradient is with respect to the
@@ -24,15 +24,15 @@ it cost had to know the route in advance. ADR-0343 listed "a derivative-provider
 protocol for `GradientEvaluator`" under *Not provided*. A search of `src` for
 `Protocol` in `numerics` found no protocol there. Protocol classes exist
 elsewhere: an AST walk over `src` (run for this change, before the new module)
-found 65 classes with `Protocol` among their bases, in `foundations/protocols.py`
-(16, `runtime_checkable`), `foundations/observation_protocols.py` (11, all
-`runtime_checkable`), `linalg` (7, 5 decorated), `surrogates`, `modeling`,
-`reliability`, `risk`, `systems`, `conformal` and `aerospace` (decorated),
-`inverse` and `uq` (partly decorated), and in `cost/maintenance.py`,
-`data_assimilation/enkf.py`, `measurement`, `processes`, `generative`,
-`inference/fitting.py`, `monte_carlo` and `workflow/study` (not decorated); 46 of the 65 are
+found 65 classes with `Protocol` among their bases, in `core/protocols.py`
+(16, `runtime_checkable`), `core/observation_protocols.py` (11, all
+`runtime_checkable`), `numerics.linalg` (7, 5 decorated), `uq.surrogates`, `uq.modeling`,
+`engineering.reliability`, `engineering.risk`, `engineering.systems`, `stats.conformal` and `engineering.aerospace` (decorated),
+`inverse` and `uq` (partly decorated), and in `engineering/cost/maintenance.py`,
+`inverse/assimilation/enkf.py`, `measurement`, `stats.processes`, `stats.generative`,
+`stats/inference/estimation/fitting.py`, `uq.monte_carlo` and `workflow/study` (not decorated); 46 of the 65 are
 `runtime_checkable`. The practice is therefore mixed; this protocol follows the
-`foundations` ones and is `runtime_checkable`.
+`core` ones and is `runtime_checkable`.
 
 No source was read for this change. It is infrastructure: no equation is
 evaluated, no equation record or reference key was added, and the relative
@@ -130,7 +130,7 @@ exported from `uncertis.numerics`:
   that is not done.
 - **Not unified** (stated as not covered): second derivatives (a Hessian-vector
   product keeps its `DerivativeProduct`), vector-valued functions, the
-  implicit-function adjoints of `numerics.implicit_derivatives`, JAX and
+  implicit-function adjoints of `numerics.implicit.tangent_adjoint`, JAX and
   complex-step routes (none exists in the library), an error estimate for
   finite differences, and the engines (HMC, NUTS, ADVI, MAP, design), which
   still take the options of `GradientEvaluator`; accepting a provider there is

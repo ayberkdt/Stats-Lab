@@ -6,21 +6,21 @@ import math
 import os
 import unittest
 
-from uncertis.inverse.function_space import HatBasis
-from uncertis.inverse.function_space_extended import (
+from uncertis.inverse.function_space.matrix_free import (
+    jvp_vjp_operator,
+    matrix_free_lis,
+    probe_resolution,
+    subspace_angles,
+)
+from uncertis.inverse.function_space.representation import HatBasis
+from uncertis.inverse.function_space.subspaces import (
     averaging_kernel,
     likelihood_informed_subspace,
     local_average_functional,
     point_functional,
     resolution_operator,
 )
-from uncertis.inverse.function_space_matrix_free import (
-    jvp_vjp_operator,
-    matrix_free_lis,
-    probe_resolution,
-    subspace_angles,
-)
-from uncertis.linalg import (
+from uncertis.numerics.linalg import (
     ComposedOperator,
     Convolution1DOperator,
     DenseCovariance,

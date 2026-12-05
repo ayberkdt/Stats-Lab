@@ -11,14 +11,14 @@ window constants, a power spectral density in physical units, the exact
 discrete form of a first-order sensor, the frequency-stability estimators
 that NIST SP 1065 validates, and the standard uncertainty of the mean of an
 autocorrelated record (NIST TN 1900 example E20). The Allan routine that
-exists is in `aerospace` (layer 7) and the ARMA code is in `timeseries`
+exists is in `engineering.aerospace` (layer 7) and the ARMA code is in `stats.timeseries`
 (layer 7); `measurement` is layer 5 and may not import either. The roadmap
 text proposes a layer-1 `signal` package; that move is not part of this
 change.
 
 ## Decision
 
-1. **New module `measurement.signal` (layer 5)**, standard library only:
+1. **New module `measurement.signal.signal` (layer 5)**, standard library only:
    - `dft`, `idft`, `rfft`, `parseval_residual`: forward transform
      `X_k = sum x_n exp(-2 pi i k n / N)` without a scale factor, the inverse
      divided by `N`; a radix-2 FFT for powers of two, the direct sum with
@@ -42,7 +42,7 @@ change.
      profiled out, Nelder-Mead over the coefficients, and
      `u(mu) = sigma / sqrt(1' R^-1 1)` [EQ-MEAS-SIG-007],
      [EQ-MEAS-SIG-008].
-2. **No import from `aerospace` or `timeseries`.** The aerospace
+2. **No import from `engineering.aerospace` or `stats.timeseries`.** The aerospace
    `overlapping_allan_deviation` stays where it is; `oavar` here is the same
    estimator on frequency data, and the two are not yet merged (see
    Consequences).
@@ -109,7 +109,7 @@ change.
 ### Context
 
 Several items listed as not started above are addressed by a second module,
-`measurement.spectral`, which leaves `measurement.signal` unchanged and reuses
+`measurement.signal.spectral`, which leaves `measurement.signal.signal` unchanged and reuses
 its `dft`, `idft`, `hann_window` and `stability_estimate`.
 
 ### Decision

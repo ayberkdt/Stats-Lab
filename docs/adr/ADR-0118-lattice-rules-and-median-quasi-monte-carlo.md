@@ -2,15 +2,15 @@
 
 - Status: Accepted
 - Date: 2026-11-21
-- Extends: the sampling designs of `uncertis.sampling` (Halton and Sobol
+- Extends: the sampling designs of `uncertis.uq.sampling` (Halton and Sobol
   points with their randomizations, [EQ-SAMP-RQMC-001])
 
 ## Context
 
-`sampling` offered digital nets and Halton points but no lattice rules, and
+`uq.sampling` offered digital nets and Halton points but no lattice rules, and
 no estimator that turns a randomized design into an integral estimate with an
 error statement: replicate-based intervals existed only inside
-`propagation`, three layers up. Two things were missing.
+`uq.propagation`, three layers up. Two things were missing.
 
 - **Lattice rules.** A rank-1 lattice needs a generating vector, and a
   generating vector needs a quality criterion and a search.
@@ -23,14 +23,14 @@ error statement: replicate-based intervals existed only inside
 
 ## Decision
 
-1. **New module `sampling/lattice.py`**: `rank1_lattice`,
+1. **New module `uq/sampling/lattice.py`**: `rank1_lattice`,
    `lattice_squared_error`, `cbc_generating_vector`,
    `korobov_generating_vector`, `korobov_vector`, and the frozen result
-   `LatticeRule`. **New module `sampling/randomized_integration.py`**:
+   `LatticeRule`. **New module `uq/sampling/randomized_integration.py`**:
    `rqmc_mean`, `rqmc_median`, `median_random_lattice`, the frozen result
    `RQMCResult`, and the tuple `RQMC_METHODS`. Imports stay within layers
-   0-1 (`foundations`, and `distributions.student_t` for the t quantile, as
-   `designs.py` already imports `distributions.normal`).
+   0-1 (`core`, and `stats.distributions.location_scale.student_t` for the t quantile, as
+   `designs.py` already imports `stats.distributions.location_scale.normal`).
 2. **Points** ([EQ-SAMP-LATTICE-001]). Unshifted points are the exact
    floats of `(k z_j mod n) / n` and include the origin; the shifted points
    use one `Delta` from the stream's generator and are clamped into

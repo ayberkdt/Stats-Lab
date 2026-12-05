@@ -5,12 +5,13 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.cost import CostElement, LifeCycleCostModel
-from uncertis.distributions import Beta, Gamma, Triangular
-from uncertis.modeling import RandomInput
-from uncertis.reliability import demand_failure_probability, failure_rate_estimate
-from uncertis.risk import Risk, RiskRegister
-from uncertis.systems import (
+from uncertis.engineering.cost import CostElement, LifeCycleCostModel
+from uncertis.engineering.reliability import (
+    demand_failure_probability,
+    failure_rate_estimate,
+)
+from uncertis.engineering.risk import Risk, RiskRegister
+from uncertis.engineering.systems import (
     DemandComponent,
     ExponentialComponent,
     FixedProbability,
@@ -20,6 +21,8 @@ from uncertis.systems import (
     series,
     standby_system,
 )
+from uncertis.stats.distributions import Beta, Gamma, Triangular
+from uncertis.uq.modeling import RandomInput
 from uncertis.workflow import MissionAssessment, MissionAssessmentResult
 
 LAM_A, LAM_B, LAM_C = 2e-4, 3e-4, 1e-4

@@ -15,25 +15,25 @@ import unittest
 import warnings
 from collections.abc import Callable, Mapping
 
-from uncertis.distributions import Normal
-from uncertis.foundations.random_streams import resolve_stream
-from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
-from uncertis.optimization import central_gradient
-from uncertis.propagation import make_design
-from uncertis.reliability import (
+from uncertis.core.random_streams import resolve_stream
+from uncertis.engineering.reliability import (
     AKMCS_GP_REGULARIZATION,
     CE_MAX_UNCOVERED_ELITE_FRACTION,
     ModelLimitState,
     ak_mcs,
     cross_entropy_importance_sampling,
 )
-from uncertis.surrogates import (
+from uncertis.numerics.optimize import central_gradient
+from uncertis.stats.distributions import Normal
+from uncertis.uq import QuantityOfInterest
+from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq.propagation import make_design
+from uncertis.uq.surrogates import (
     GaussianProcessRegularization,
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
     gaussian_process_log_parameter_bounds,
 )
-from uncertis.uq import QuantityOfInterest
 
 SQRT2 = math.sqrt(2.0)
 

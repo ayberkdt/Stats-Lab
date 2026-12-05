@@ -33,12 +33,12 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.distributions import Normal, StudentT
 from uncertis.measurement import (
     functional_permutation_test,
     mean_difference_band,
     simultaneous_mean_band,
 )
+from uncertis.stats.distributions import Normal, StudentT
 
 NORMAL = Normal(0.0, 1.0)
 

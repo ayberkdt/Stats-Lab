@@ -31,7 +31,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.design import (
+from uncertis.measurement.design import (
     affine_plane_bibd,
     alias_effect_table,
     all_subsets_bibd,
@@ -789,7 +789,7 @@ class InterblockTests(unittest.TestCase):
 
     def test_intra_block_equals_the_existing_fixed_block_analysis(self) -> None:
         """Intra-block effects equal ``analyze_bibd`` and its error variance."""
-        from uncertis.design.blocks_ext import analyze_bibd
+        from uncertis.measurement.design.blocking.incomplete_blocks import analyze_bibd
 
         blocks = blocks_of(all_subsets_bibd(5, 3))
         y = simulate(blocks, TAU5, 1.0, 0.5, random.Random(1))

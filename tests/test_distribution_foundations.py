@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from uncertis.distributions import FiniteSupport, IntegerSupport, RealSupport
-from uncertis.distributions.constraints import (
+from uncertis.stats.distributions import FiniteSupport, IntegerSupport, RealSupport
+from uncertis.stats.distributions.constraints import (
     IntegerIntervalConstraint,
     ProbabilitySimplexConstraint,
     RealIntervalConstraint,

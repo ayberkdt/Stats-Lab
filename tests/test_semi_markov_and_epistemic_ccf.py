@@ -12,11 +12,7 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import Beta, Gamma, LogNormal, Truncated, Uniform, Weibull
-from uncertis.modeling import IntervalInput, RandomInput
-from uncertis.numerics import integrate
-from uncertis.processes import ContinuousTimeMarkovChain, SemiMarkovProcess
-from uncertis.systems import (
+from uncertis.engineering.systems import (
     AlphaFactorGroup,
     BetaFactorGroup,
     ExponentialComponent,
@@ -34,6 +30,17 @@ from uncertis.systems import (
     series,
     single_repairable_unit,
 )
+from uncertis.numerics import integrate
+from uncertis.stats.distributions import (
+    Beta,
+    Gamma,
+    LogNormal,
+    Truncated,
+    Uniform,
+    Weibull,
+)
+from uncertis.stats.processes import ContinuousTimeMarkovChain, SemiMarkovProcess
+from uncertis.uq.modeling import IntervalInput, RandomInput
 from uncertis.workflow import MissionAssessment
 
 FOUR_RATES = {

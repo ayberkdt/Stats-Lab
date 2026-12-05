@@ -2,7 +2,7 @@
 
 State estimation asks what a dynamical system is doing *now* (filtering) or
 *was doing* (smoothing) given noisy, indirect observations. This guide covers
-`uncertis.filtering` and `uncertis.data_assimilation`. All numbers below were
+`uncertis.inverse.filtering` and `uncertis.inverse.assimilation`. All numbers below were
 produced by the library itself with the seeds stated; re-running the calls
 reproduces them.
 
@@ -73,7 +73,7 @@ term is zero.
 
 `tests/test_uq7_filtering.py` checks the filter against batch Gaussian
 conditioning: stacking `x_0..x_4` of a constant-velocity model into one
-Gaussian vector and conditioning it with `inference.condition_linear_gaussian`
+Gaussian vector and conditioning it with `stats.inference.condition_linear_gaussian`
 gives the same last filtered state, the same smoothed marginals, and the same
 log-likelihood to nine decimals.
 
@@ -213,7 +213,7 @@ compare means and variances with the RTS values within four standard errors.
 
 ## Parameter estimation in state-space models
 
-The filters above assume known `F, Q, H, R`. `uncertis.filtering` estimates
+The filters above assume known `F, Q, H, R`. `uncertis.inverse.filtering` estimates
 static parameters `theta` three ways, all built on the filter likelihood
 `l(theta) = log p(y_1:T | theta)`.
 
@@ -268,7 +268,7 @@ the current state is stored and reused, never recomputed; with an unbiased
 `p_hat` this makes the chain target the exact posterior for any particle count
 (Andrieu, Doucet, and Holenstein). Fewer particles make the estimate noisier,
 which shows up as a lower acceptance rate and stickier chains, not as bias.
-The result is an `inference.MCMCResult`, so `summary()` and the convergence
+The result is an `stats.inference.MCMCResult`, so `summary()` and the convergence
 diagnostics apply. `tests/test_filtering_parameter_estimation.py` samples the
 AR coefficient of a 12-step AR(1) plus noise with a uniform prior, 20
 particles, and the optimal proposal, and compares the posterior mean and
@@ -284,8 +284,8 @@ that split, so this would need a new model class (ADR-0113).
 ## 6. Data assimilation
 
 Data assimilation combines a model forecast with observations to estimate the
-state of a large system. `uncertis.data_assimilation` consumes the same model
-objects structurally (it does not import `uncertis.filtering`).
+state of a large system. `uncertis.inverse.assimilation` consumes the same model
+objects structurally (it does not import `uncertis.inverse.filtering`).
 `ensemble_kalman_filter` runs every ensemble method of the package through
 one forecast-analysis cycle: forecast each member with its own process noise,
 apply the declared multiplicative inflation to the forecast anomalies,
@@ -328,7 +328,7 @@ a linear `h`, not only in expectation.
   `wbar = Ptilde Y' R^-1 (y - ybar)`, `W = (a Ptilde)^(1/2)`, and
   `x_i^a = xbar + X (wbar + W_i)`. The symmetric root keeps the anomalies
   centred. `R^-1` is applied through its Cholesky factor, and the
-  eigen-decomposition (`linalg.symmetric_eigen`) is done in the smaller of
+  eigen-decomposition (`numerics.linalg.symmetric_eigen`) is done in the smaller of
   the ensemble space and the observation space.
 - `analysis="eakf"` is the serial ensemble adjustment Kalman filter of
   Anderson in its two-step form [EQ-DA-EAKF-001]: each scalar observation
@@ -407,7 +407,7 @@ RTS smoother; with `lag = 2` only the first two do.
 
 ### The Lorenz test systems
 
-`filtering.lorenz63` and `filtering.lorenz96` return `NonlinearStateSpace`
+`inverse.filtering.lorenz63` and `inverse.filtering.lorenz96` return `NonlinearStateSpace`
 models whose transition is `substeps` classical Runge-Kutta steps of size
 `step` over one assimilation interval, built on
 `numerics.integrate_fixed_step` [EQ-NUM-ODE-003]. The defaults are the
@@ -490,7 +490,7 @@ transition must therefore be plain arithmetic or `admath`: pass a model's
 raw `transition_function` (the Lorenz factories qualify), not its
 validating `transition` method. A model written with `math.sin` raises
 `AutodiffUnsupportedError`. Central differences are used only when
-`gradient="central"` is passed. BFGS (`optimization.minimize_bfgs`)
+`gradient="central"` is passed. BFGS (`numerics.optimize.minimize_bfgs`)
 minimizes the cost from `x_b` (strong) or from the background trajectory
 (weak). The analysis covariance is the inverse Gauss-Newton Hessian
 `(B^-1 + sum_k G_k' R^-1 G_k)^-1`, formed from a QR factorization of the
@@ -574,7 +574,7 @@ bound too large (`"pessimistic"`). `nees_test_from_filters` and
 `nis_test_from_filter` read a `KalmanFilterResult` directly. For a set of
 (error, covariance) pairs, `covariance_realism` tests the squared Mahalanobis
 distances against `chi2(n)` with the Kolmogorov-Smirnov, Cramer-von Mises and
-Anderson-Darling tests of `uncertis.inference` (all three p-values are in the
+Anderson-Darling tests of `uncertis.stats.inference` (all three p-values are in the
 result; `test=` chooses the one behind `p_value`, Anderson-Darling by default,
 `"cramer-von-mises"` for the choice of the NASA conjunction-assessment
 handbook, which finds it less sensitive to outliers) and estimates the scale
@@ -607,14 +607,14 @@ probability over a covariance scale factor [EQ-MVN-DILUTION-001]. The disc is
 centred at the origin: subtract its centre from the mean first.
 
 ```python
-from uncertis.filtering import (
+from uncertis.inverse.filtering import (
     propagate_gaussian_mixture,
     split_gaussian,
     unscented_transform,
     univariate_splitting,
 )
-from uncertis.filtering import nees_test
-from uncertis.multivariate import (
+from uncertis.inverse.filtering import nees_test
+from uncertis.stats.multivariate import (
     gaussian_ball_probability,
     gaussian_disc_probability,
     isotropic_gaussian_ball_probability,
@@ -692,8 +692,8 @@ The random walk of Section 2:
 
 ```python
 import inspect
-from uncertis.data_assimilation import ensemble_kalman_filter
-from uncertis.filtering import LinearGaussianStateSpace, kalman_filter
+from uncertis.inverse.assimilation import ensemble_kalman_filter
+from uncertis.inverse.filtering import LinearGaussianStateSpace, kalman_filter
 
 walk = LinearGaussianStateSpace(((1.0,),), ((0.5,),), ((1.0,),), ((2.0,),), (0.0,), ((10.0,),))
 full = kalman_filter(walk, [(1.0,), (2.0,), (1.5,)])

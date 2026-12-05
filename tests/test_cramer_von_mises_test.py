@@ -34,8 +34,8 @@ import math
 import random
 import unittest
 
-from uncertis.distributions import ChiSquare, Normal, Uniform
-from uncertis.inference import (
+from uncertis.stats.distributions import ChiSquare, Normal, Uniform
+from uncertis.stats.inference import (
     CramerVonMisesResult,
     cramer_von_mises_asymptotic_cdf,
     cramer_von_mises_asymptotic_sf,
@@ -44,7 +44,7 @@ from uncertis.inference import (
     cramer_von_mises_statistic,
     cramer_von_mises_test,
 )
-from uncertis.inference.cramer_von_mises import _lower_series, _upper_tail
+from uncertis.stats.inference.testing.cramer_von_mises import _lower_series, _upper_tail
 
 GOLDEN = 0.6180339887498949
 
