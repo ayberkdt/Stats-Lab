@@ -24604,6 +24604,125 @@ solves `(D + w U)' s = w (2 - w) r`, then `(D + w L)' z = D s`.
   the SPD claim is derived above. Checked against the dense matrix `M` built
   in exact `Fraction` arithmetic from the definition. Experimental.
 
+### EQ-LINALG-AMG-001 — Strength of connection and greedy aggregation
+
+For a symmetric `A` with a positive diagonal and `0 <= theta < 1`, the node
+`j != i` is a strong neighbour of `i` when `a_ij != 0` and
+`|a_ij| >= theta sqrt(a_ii a_jj)`. Aggregation partitions the nodes: phase 1
+visits the nodes in order, and a free node whose strong neighbours are all free
+becomes the root of a new aggregate holding itself and those neighbours; phase 2
+attaches each node still free to the phase-1 aggregate of the strong neighbour
+with the largest `|a_ij|` (the first on ties); phase 3 makes the rest into
+aggregates of their own (a node with its free strong neighbours). A node without
+a strong neighbour is a singleton aggregate.
+
+- Domain: square sparse `A` with a stored positive diagonal; for a symmetric
+  `A` the strong relation is symmetric. Every node lands in exactly one
+  aggregate and every aggregate number is used.
+- Meaning: the strength test is the scale-free (diagonally scaled) size of
+  the coupling; the aggregates are the groups that the piecewise-constant
+  tentative prolongator [EQ-LINALG-AMG-002] maps to one coarse unknown.
+  Aggregates of phase 1 are connected through their root (a star of strong
+  neighbours), a node added in phase 2 is joined to a strong neighbour, and
+  a phase-3 aggregate is again a star, so every aggregate is connected in
+  the strong graph. The result depends on the node numbering.
+- Code: `linalg.amg_strength_of_connection`, `linalg.amg_aggregate`.
+- Source: the definitions here are those of an aggregation-based smoothed
+  aggregation method (Vanek, Mandel and Brezina 1996); the paper was not
+  read, so the details (threshold form, tie rules, handling of leftovers) are
+  this module's own choices and are not claimed to reproduce the paper.
+  Checked on a hand-derived 1D case. Experimental.
+
+### EQ-LINALG-AMG-002 — Smoothed prolongator and Galerkin coarse operator
+
+Let `P0` be the `n x n_c` tentative prolongator with `P0[i, g(i)] = 1` (`g(i)`
+the aggregate of node `i`), `A_F` the matrix `A` with every weak off-diagonal
+entry added to the diagonal of its row, `D_F = diag(A_F)`, and
+`rho >= max_i sum_j |A_F_ij| / (D_F)_ii` (the row-sum bound of the spectral
+radius of `D_F^-1 A_F`). The smoothed prolongator is
+`P = (I - omega D_F^-1 A_F) P0` with `omega = 4 / (3 rho)`, except that a row
+of a node without strong neighbour stays `e_g(i)`. The coarse operator is
+`A_c = P' A P`, symmetrized and with entries `|v| <= tol sqrt(a_cc a_dd)`
+dropped (`tol = 1e-14` by default).
+
+- Domain: symmetric `A` with a positive diagonal and positive filtered
+  diagonal. `A_c` is symmetric positive definite when `A` is and `P` has full
+  column rank; the dense Cholesky of the coarsest level reports a failure.
+- Meaning: filtering keeps the row sums, `A_F 1 = A 1`, so
+  `(P 1)_i = 1 - omega (A 1)_i / (D_F)_ii` for a smoothed row: the constant
+  vector is reproduced exactly (up to rounding) at the nodes where the row sum
+  of `A` is zero, as in the interior of a Dirichlet Laplacian, and only
+  there. For the five-point Laplacian (`rho = 2`, `omega = 2/3`) an edge node
+  gets `5/6` and a corner node `2/3`. The factor `4/3` in `omega` is the
+  customary choice and is not derived here; the symmetry and positive
+  definiteness of the V-cycle [EQ-LINALG-AMG-003] do not depend on `omega`.
+- Code: `linalg.smoothed_aggregation_amg`, `linalg.AMGPreconditioner`
+  (`prolongator_at`, `operator_at`, `AMGLevel`).
+- Source: derived here (the row-sum identity and the Laplacian values); the
+  smoothed-aggregation idea is that of Vanek, Mandel and Brezina (1996), not
+  read. Checked against `P` and `P' A P` recomputed in exact `Fraction`
+  arithmetic on a 1D hand case (`P = [[2/3, 0], [2/3, 1/3], [1/3, 2/3], [0, 1],
+  [0, 1], [0, 2/3]]`, `A_c = [[2/3, -2/9], [-2/9, 8/9]]`) and on the 2D
+  five-point matrix. Experimental.
+
+### EQ-LINALG-AMG-003 — Symmetric V-cycle as an SPD preconditioner
+
+With `A = L + D + U`, `U = L'`, the forward sweep from zero is
+`S = (D + L)^-1` and the backward sweep `S' = (D + U)^-1`. For levels
+`l = 0, ..., c` the cycle `B_l r` for `A_l x = r` from `x = 0` is: `x1 = S r`
+(repeated `nu` times, each time on the residual form `x += S (r - A x)`);
+`x2 = x1 + P B_{l+1} P' (r - A x1)`; `x3 = x2 + S' (r - A x2)` (`nu` times);
+`B_c` solves the coarsest system by the dense Cholesky factor, or by one forward
+and one backward sweep when the hierarchy stopped before `max_coarse_size` was
+reached. The preconditioner is `M^-1 = B_0`.
+
+- Domain: every level matrix exactly symmetric with a positive diagonal; the
+  same number of forward and backward sweeps `nu` on both sides; a coarsest
+  solve that is symmetric positive definite (the dense Cholesky factor, or the
+  Gauss-Seidel pair, which needs only a positive diagonal). The code declares
+  the result SPD from these structural facts; it does not test positive
+  definiteness of `A`.
+- Meaning: symmetric positive definiteness (derived here). With `H = (I - A S)^nu`,
+  `G = I - S' A` and `X_1 = S + S' - S' A S = (D + U)^-1 D (D + L)^-1`
+  (positive definite for `D > 0`, since `A = L + D + U`), one cycle is
+  `B = X_nu + H' P B_c P' H` with `X_nu = sum_{k<nu} G^k X_1 (G^k)'` and
+  `H' = G^nu` (checked numerically on a random indefinite `9 x 9` matrix, error
+  `4e-12` at `nu = 3`). `X_nu` is symmetric positive definite and `H' P B_c P' H`
+  is symmetric positive semidefinite when `B_c` is, so by induction over the
+  levels `B_l` is symmetric positive definite, with no assumption that `A_l`
+  is positive definite. The symmetry is exact in the code: the Galerkin product
+  is averaged into an exactly symmetric matrix, the drop test is symmetric in
+  the pair and never removes a diagonal entry, and restriction uses the
+  prolongation rows. Failure modes of the setup are therefore the ones that
+  break the hypotheses: a non-symmetric matrix, a non-positive diagonal on
+  some level (`ValueError` naming the level; also reachable for an indefinite
+  `A`), a coarsest matrix that is not positive definite (Cholesky), and a
+  stalled hierarchy (reported by `stalled` and a warning). For an indefinite
+  `A` the operator is SPD but can be extremely ill-conditioned (condition
+  numbers beyond `1e20` were seen), so it is useless as a preconditioner.
+  The bound: `B_l <= A_l^-1`, i.e. the eigenvalues of `B_l A_l` lie
+  in `(0, 1]`, if `A_l` is symmetric positive definite, `A_{l+1} >= P' A_l P`
+  (equality, or the compensated drop of the code, which adds `|v|` to both
+  diagonal entries of a dropped pair so that `A_{l+1} - P' A_l P` is positive
+  semidefinite) and `B_{l+1} <= A_{l+1}^-1`. Derivation in the ADR: the error
+  propagation is `E = Q* C Q` in the `A_l`-inner product with `Q = I - S A_l`,
+  whose adjoint is `I - S' A_l`, and `C = I - P B_{l+1} P' A_l` satisfies
+  `0 <= <C z, z>_A <= <z, z>_A`; the Gauss-Seidel sweep is a strict
+  contraction in the `A`-norm for SPD `A` (classical, not read). Without the
+  compensation the bound fails for a large `drop_tolerance` (on the 5-point
+  Laplacian `16 x 16` the largest eigenvalue of `B A` was 1.114 at tolerance
+  0.2 and is below 1 with the compensation). The cost of one cycle, in
+  multiplications, is `sum_{l<c} (2 nu (nnz(A_l) + n_l) + nnz(A_l) + 2 nnz(P_l))`
+  plus `n_c (n_c + 1)` for the dense solves of the coarsest level (or
+  `2 (nnz(A_c) + n_c)` if it is smoothed).
+- Code: `linalg.AMGPreconditioner` (`matvec`, `rmatvec`),
+  `linalg.smoothed_aggregation_amg`.
+- Source: derived here; the multigrid framework is classical, not read.
+  Checked by symmetry and positivity on random vectors, by the exact `L D L'`
+  pivots of the dense operator of a small grid, by the inequality
+  `<A v, B A v> <= <v, A v>`, and against a dense `Fraction` evaluation of the
+  two-level formula. Experimental.
+
 ### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
 
 For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:

@@ -347,6 +347,11 @@ Dependency-free dense linear algebra shared by every higher layer.
 | `add` | function | Return ``left + scale * right`` for equally shaped matrices. |
 | `adjoint_test` | function | Run the adjoint (dot-product) test of an operator. |
 | `AdjointTestResult` | class | Outcome of the dot-product test ``y'(A x) = (A'y)'x``. |
+| `amg_aggregate` | function | *experimental.* Partition the nodes into aggregates by the greedy rule. |
+| `amg_strength_of_connection` | function | *experimental.* Return the strong off-diagonal neighbours of every node. |
+| `AMGLevel` | class | *experimental.* Facts about one level of the hierarchy. |
+| `AMGPreconditioner` | class | *experimental.* Operator ``M^-1`` of one symmetric V-cycle of a smoothed-aggregation AMG. |
+| `AMGSetupCost` | class | *experimental.* Operation counts of building and applying the AMG preconditioner. |
 | `analyze_equality_constraints` | function | *experimental.* Rank, redundancy and inconsistency of ``A x = b`` on a small dense problem. |
 | `apply` | function | Return ``A x`` for any :class:`LinearOperator`, validating the result. |
 | `apply_transpose` | function | Return ``A'y`` for any :class:`LinearOperator`, validating the result. |
@@ -487,6 +492,7 @@ Dependency-free dense linear algebra shared by every higher layer.
 | `ShiftAttempt` | class | *experimental.* One factorization attempt of :func:`ic0`. |
 | `singular_value_decomposition` | function | Return the thin SVD ``A = U diag(sigma) V'`` by one-sided Jacobi. |
 | `SingularValueDecomposition` | class | Immutable thin singular value decomposition ``A = U diag(sigma) V'``. |
+| `smoothed_aggregation_amg` | function | *experimental.* Build the smoothed-aggregation AMG preconditioner of an SPD CSR matrix. |
 | `solve_lower` | function | Solve ``L x = b`` by forward substitution. |
 | `solve_prior_preconditioned` | function | *experimental.* Solve ``H x = b`` by conjugate gradients with a prior preconditioner. |
 | `solve_saddle_point_minres` | function | *experimental.* Solve ``K z = rhs`` by MINRES, optionally with a symmetric split preconditioner. |

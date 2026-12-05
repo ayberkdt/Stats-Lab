@@ -113,6 +113,14 @@ References:
 
 """
 
+from .amg import (
+    AMGLevel,
+    AMGPreconditioner,
+    AMGSetupCost,
+    amg_aggregate,
+    amg_strength_of_connection,
+    smoothed_aggregation_amg,
+)
 from .backend import (
     CholeskyFactorization,
     DenseBackend,
@@ -444,6 +452,12 @@ __all__ = [
     "preconditioner_study",
     "sparse_convection_diffusion_2d",
     "ssor",
+    "AMGLevel",
+    "AMGPreconditioner",
+    "AMGSetupCost",
+    "amg_aggregate",
+    "amg_strength_of_connection",
+    "smoothed_aggregation_amg",
     "SparseCholeskyFactorization",
     "SparseFactorizationError",
     "SparseLDLFactorization",
