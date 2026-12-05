@@ -820,6 +820,31 @@ class LowRankTests(unittest.TestCase):
                         )
                         self.assertAlmostEqual(rr, float(want[i][j]), places=9)
 
+    def test_foreign_noise_is_refused_on_every_route(self) -> None:
+        """A noise object with whiten methods that is not a library covariance."""
+
+        class Foreign:
+            """Duck-typed noise that the library covariance check refuses."""
+
+            dimension = 2
+
+            def whiten(self, v):  # type: ignore[no-untyped-def]
+                return v
+
+            def whiten_transpose(self, v):  # type: ignore[no-untyped-def]
+                return v
+
+        jacobian = DenseOperator([[1.0, 0.0], [0.0, 1.0]])
+        for method in ("dense", "randomized", "lanczos"):
+            with self.assertRaises(TypeError, msg=method):
+                low_rank_laplace_posterior(
+                    jacobian,
+                    noise=Foreign(),
+                    prior_factor=DiagonalCovariance([1.0, 1.0]),
+                    rank=1,
+                    method=method,  # type: ignore[arg-type]
+                )
+
     def test_refusals(self) -> None:
         """Invalid arguments are rejected, not repaired."""
         jacobian = DenseOperator([[1.0, 0.0], [0.0, 1.0]])
@@ -918,7 +943,7 @@ class InformationGainComparisonTests(unittest.TestCase):
 
 
 class LaplaceFitComparisonTests(unittest.TestCase):
-    """The Laplace covariance of inference.laplace_fit from the same Jacobian."""
+    """Covariance of inverse.benchmark_inference.laplace_fit from the same Jacobian."""
 
     def test_cpl_expansion_problem(self) -> None:
         """Covariance and log det H at the fitted MAP agree with laplace_fit."""

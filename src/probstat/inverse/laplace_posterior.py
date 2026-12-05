@@ -88,6 +88,7 @@ from probstat.linalg import (
 from .goal_posterior import LABEL_LINEAR, LABEL_LINEARIZED, GaussNewtonOperator
 from .linear_gaussian import (
     LowRankGaussianPosterior,
+    _require_noise,
     _whitened_operator,
     low_rank_posterior,
 )
@@ -728,15 +729,12 @@ def low_rank_laplace_posterior(
         raise ValueError("forward_model must be 'linear' or 'linearized'")
     jac = require_operator(jacobian, name="jacobian")
     factor = _prior_factor_operator(prior_factor)
-    if not (hasattr(noise, "whiten") and hasattr(noise, "whiten_transpose")):
-        raise TypeError("noise must provide whiten and whiten_transpose")
     m, n = jac.shape
+    checked_noise = _require_noise(noise, m)
     if factor.shape[0] != n:
         raise ValueError(
             f"prior factor has {factor.shape[0]} rows, jacobian has {n} columns"
         )
-    if noise.dimension != m:  # type: ignore[attr-defined]
-        raise ValueError(f"noise has dimension {noise.dimension}, expected {m}")  # type: ignore[attr-defined]
     r = factor.shape[1]
     k_count = _positive_int(rank, "rank")
     full = min(m, r)
@@ -756,7 +754,7 @@ def low_rank_laplace_posterior(
     if method == "dense":
         if r > _DENSE_LIMIT:
             raise ValueError(f"dense route needs r <= {_DENSE_LIMIT}, got {r}")
-        k = _whitened_operator(jac, noise, factor)  # type: ignore[arg-type]
+        k = _whitened_operator(jac, checked_noise, factor)
         columns = []
         for j in range(r):
             unit = tuple(1.0 if i == j else 0.0 for i in range(r))
@@ -803,7 +801,7 @@ def low_rank_laplace_posterior(
         gaussian = low_rank_posterior(
             jac,
             tuple(jac.matvec(centre)),
-            noise=noise,
+            noise=checked_noise,
             prior_factor=factor,
             prior_mean=centre,
             rank=k_count,
