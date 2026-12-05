@@ -33,10 +33,14 @@ out of scope here.
    the 17 rooted-tree conditions to order 5 and the row-sum condition in
    `Fraction` arithmetic, and `verified_order` returns the order actually
    reached (3 and 2, 5 and 4). A mistyped coefficient lowers it (tested). The
-   tree-condition right sides `1/gamma(t)` are classical, not read; they are
-   confirmed here by the fact that the Dormand-Prince weights satisfy all 17,
-   and independently by the stability-polynomial coefficients `b A^k 1 =
-   1/(k+1)!` for `k < order` (a different computation, in the test).
+   tree-condition right sides `1/gamma(t)` are classical, not read. The
+   conditions are checked against an independent rooted-tree count: the test
+   file generates all rooted trees to order 6 itself (1, 1, 2, 4, 9, 20 trees,
+   so 17 conditions to order 5), computes `gamma` and the elementary weights
+   from `A` alone in `Fraction`, and finds that `b` and `b_hat` reach exactly
+   orders 3 and 2 (Bogacki-Shampine) and 5 and 4 (Dormand-Prince). The
+   stability-polynomial coefficients `b A^k 1 = 1/(k+1)!` for `k < order` are a
+   further, partial check (the tall trees only).
 3. **Controller (derived here from the standard step-size rule; classical, not
    read).** The propagated solution is the higher-order one. The error vector is
    `h sum_i (b_i - b_hat_i) k_i`; the weighted norm is the RMS of
@@ -46,8 +50,11 @@ out of scope here.
    `max_step`. A non-finite stage or error is a rejection with the smallest
    factor. Observation times are landed on exactly by shortening the step, so
    every observation is a mesh node. The pass raises `AdaptiveStepError` if a
-   step falls below `min_step` (default 64 eps) or the budget of tries is
-   spent; it never returns an unfinished trajectory. Rejected steps are counted
+   step falls below `min_step` (default `64 eps max(|t0|, |t_end|, 1)`) or the budget of tries is
+   spent; it never returns an unfinished trajectory. A step that would leave a
+   remainder of at most `min_step` before a landing time is stretched to land
+   (so a rounding sliver of distance, for example from ten sums of 0.1, is not
+   left as a step of its own and does not raise). Rejected steps are counted
    and their sizes recorded. The first-same-as-last stage is not reused (the
    count of right-hand-side evaluations is the plain one, `s` per try).
 4. **Frozen-mesh discrete adjoint (derived here).** For an accepted mesh
@@ -61,8 +68,12 @@ out of scope here.
    map; it generalizes the RK4 sweep of EQ-NUM-ODE-007 to an arbitrary explicit
    tableau and variable steps. Only the stages the propagated solution depends
    on are evaluated and differentiated (the unused seventh Dormand-Prince stage
-   and the fourth Bogacki-Shampine stage are not). Uniform checkpointing and its
-   counts follow EQ-NUM-ODE-008, and the gradient is bitwise independent of the
+   and the fourth Bogacki-Shampine stage are not). Uniform checkpointing: the stored, recomputed and peak
+   state counts follow EQ-NUM-ODE-008; the right-hand-side count is
+   `(N + recomputed) s_b + N (s_b - 1)` with `s_b` the needed stages (the
+   backward recomputation evaluates the stage states but the slope of a stage
+   only where a later stage uses it, so one slope per step is not evaluated),
+   which differs from the RK4 pattern of that equation, and the gradient is bitwise independent of the
    interval because a segment is recomputed with the same arithmetic. The
    objective is a terminal cost plus weighted least squares at observation
    nodes, differentiated on the reverse tape.
@@ -83,7 +94,9 @@ out of scope here.
    `GradientResult` with `method="adjoint"`, `exact=False` and `exact_note =
    GRADIENT_MEANING`, one backward sweep, and the counts of accepted and
    rejected steps, vector-Jacobian products, recomputed steps and stored
-   checkpoints. `exact=False` is deliberate: `exact` means the derivative of the
+   checkpoints. When the caller supplies `vjp_y` or `vjp_theta`, the note also
+   names them, as `Rk4AdjointProvider` does. `frozen_vs_adaptive_gap` refuses
+   `initial_sensitivity` (its finite differences keep `y0` fixed). `exact=False` is deliberate: `exact` means the derivative of the
    program that ran, and the program that ran is the adaptive one. A consumer
    wrapped in `ExactOnlyProvider` therefore refuses this route.
 7. **Out of scope, stated.** Events and resets (the existing fixed-step event
@@ -109,8 +122,8 @@ out of scope here.
 
 Commands run at the repository root (base 9d3ca1af):
 
-- `PYTHONPATH="src;tests" python -m pytest tests/test_adaptive_adjoint.py -q -p no:cacheprovider`: 30 passed. The same file under the uv-managed Python 3.11:
-  `python -m unittest tests.test_adaptive_adjoint`: 30 tests, OK.
+- `PYTHONPATH="src;tests" python -m pytest tests/test_adaptive_adjoint.py -q -p no:cacheprovider`: 37 passed. The same file under the uv-managed Python 3.11:
+  `python -m unittest tests.test_adaptive_adjoint`: 37 tests, OK.
 - Order conditions in `Fraction`: verified orders 3 and 2 (Bogacki-Shampine) and
   5 and 4 (Dormand-Prince); a weight changed by 1/1000 or a coefficient `a_42`
   changed by 1/1000 gives verified order 0.
@@ -124,7 +137,8 @@ Commands run at the repository root (base 9d3ca1af):
 - Checkpointing: `c` in 1, 2, 3, 5, 14, 40 on 14 steps: bitwise equal gradients;
   stored, recomputed and peak counts equal `ceil(N/c)`, `N - ceil(N/c)` and
   `ceil(N/c) + min(c, N) - 1`; vector-Jacobian products `N` times the needed
-  stages (6 for Dormand-Prince, 3 for Bogacki-Shampine).
+  stages (6 for Dormand-Prince, 3 for Bogacki-Shampine); right-hand-side
+  evaluations `(N + recomputed) s_b + N (s_b - 1)`.
 - Frozen versus adaptive, `x' = -2 x` on `[0, 2]`, `Q = x(2)`, Dormand-Prince,
   `atol = 1e-9`, fd step `1e-6`: the adjoint agrees with the central difference of
   the frozen map to relative `2.4e-10` (rtol `1e-2`) and `3.3e-11` (rtol `1e-6`);

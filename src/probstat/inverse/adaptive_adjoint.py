@@ -46,8 +46,9 @@ What the gradient means
     rejected pattern) the adaptive map is, up to the dependence of the step
     sizes on ``theta``, close to the frozen map but still not identical to it:
     the step sizes are themselves smooth functions of ``theta``, so the
-    derivative of the adaptive map carries extra terms of the order of the
-    local error tolerance relative to the step. Across a change of the step
+    derivative of the adaptive map carries extra terms from them (not derived
+    here; in the measured examples of ADR-0443 the gap shrinks roughly in
+    proportion to the relative tolerance). Across a change of the step
     count the adaptive map is discontinuous in ``theta`` and no derivative
     exists. :func:`frozen_vs_adaptive_gap` measures the difference to a
     central difference of the full adaptive map and reports it; it is not
@@ -556,12 +557,14 @@ def _stage_values(
     theta: list[float],
     *,
     check: bool = True,
+    slope_mask: Sequence[bool] | None = None,
 ) -> tuple[list[list[float] | None], list[list[float] | None]]:
     """Return the stage states ``Y_i`` and slopes ``k_i`` of one step.
 
     Only the stages flagged in ``need`` are evaluated (the others are
-    ``None``). The expressions are the same for the adaptive pass and the
-    frozen sweep, so the two produce bitwise equal states.
+    ``None``); the slope of a stage is evaluated only if ``slope_mask`` (by
+    default ``need``) flags it. The expressions are the same for the adaptive
+    pass and the frozen sweep, so the two produce bitwise equal states.
 
     Args:
         rhs: Right-hand side.
@@ -574,6 +577,8 @@ def _stage_values(
         theta: Parameters.
         check: Whether a non-finite slope raises (the controller turns it
             into a rejection and passes ``False``).
+        slope_mask: Stages whose slope is evaluated (default ``need``); the
+            backward sweep needs a slope only where a later stage uses it.
 
     Returns:
         ``(Y, k)`` lists of length ``s``.
@@ -598,6 +603,8 @@ def _stage_values(
                 assert kj is not None
                 y = [yy + (h * aij) * kk for yy, kk in zip(y, kj, strict=True)]
         ys[i] = y
+        if slope_mask is not None and not slope_mask[i]:
+            continue
         if check:
             ks[i] = _slope(rhs, work, t + c[i] * h, y, theta)
         else:
@@ -608,6 +615,20 @@ def _stage_values(
             except ValueError:
                 ks[i] = [math.nan] * len(x)
     return ys, ks
+
+
+def _slopes_used(tableau: ButcherTableau, need: Sequence[bool]) -> tuple[bool, ...]:
+    """Return which stage slopes a later needed stage state depends on.
+
+    References:
+        [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]. No mathematical
+        equation is evaluated.
+
+    """
+    s = tableau.stages
+    return tuple(
+        any(need[i] and tableau.a[i][j] != 0 for i in range(j + 1, s)) for j in range(s)
+    )
 
 
 def _combine(
@@ -834,9 +855,10 @@ def adaptive_integrate(
     max_factor)`` with ``q`` the lower order of the pair (the factor is capped
     at one right after a rejection, and a step is never larger than
     ``max_step``). A non-finite stage or error counts as a rejection. Times in
-    ``land_on`` and ``t_end`` are met exactly by shortening the step; after a
-    shortened accepted step the proposal of the controller before the
-    shortening is kept.
+    ``land_on`` and ``t_end`` are met exactly by shortening the step (or
+    stretching it by at most ``min_step``, so that a rounding sliver of
+    distance is never left as a step of its own); after an accepted landing
+    step the proposal of the controller before the landing is kept.
 
     Args:
         rhs: ``f(t, x, theta)``.
@@ -921,7 +943,7 @@ def adaptive_integrate(
             raise AdaptiveStepError(f"step budget {budget} spent at t = {t!r}")
         tries += 1
         proposal = h
-        landing = t + h >= target
+        landing = t + h >= target or target - (t + h) <= hmin
         nxt = target if landing else t + h
         step = nxt - t
         if step <= hmin or nxt <= t:
@@ -1151,7 +1173,17 @@ def _backward_step(
     """
     c, a, b, _ = _floats(tableau)
     s = tableau.stages
-    ys, _ = _stage_values(rhs, work, tableau, need_b, t, h, x, vjp.theta)
+    ys, _ = _stage_values(
+        rhs,
+        work,
+        tableau,
+        need_b,
+        t,
+        h,
+        x,
+        vjp.theta,
+        slope_mask=_slopes_used(tableau, need_b),
+    )
     kbar: list[list[float]] = [[h * b[i] * wi for wi in w] for i in range(s)]
     xbar = list(w)
     thbar = [0.0] * len(vjp.theta)
@@ -1621,10 +1653,8 @@ class FrozenAdaptiveGap:
             mesh of the run at ``theta`` held fixed). Agreement with the
             adjoint checks the adjoint.
         adaptive_fd_gradient: Central difference of the full adaptive map (the
-            controller re-run at ``theta +- eps``), or ``None`` where the mesh
-            changed across the stencil in a way that makes the difference
-            meaningless is *not* decided here: the values are always returned
-            and ``mesh_sizes`` shows whether the step count changed.
+            controller re-run at ``theta +- eps``); always returned, and
+            ``mesh_sizes`` shows whether the step count changed.
         frozen_error: ``max_j |adjoint_j - frozen_fd_j| / max(|adjoint_j|,
             |frozen_fd_j|, floor)``.
         adaptive_gap: Same relative measure between the adjoint gradient and
@@ -1684,7 +1714,8 @@ def frozen_vs_adaptive_gap(
         The gap record.
 
     Raises:
-        ValueError: If ``fd_step`` or ``floor`` is not positive and finite.
+        ValueError: If ``fd_step`` or ``floor`` is not positive and finite, or
+            ``initial_sensitivity`` is given.
 
     Equation:
         Central difference ``(Q(theta + e) - Q(theta - e)) / (2 e)``;
@@ -1694,6 +1725,11 @@ def frozen_vs_adaptive_gap(
         [EQ-NUM-ODE-007].
 
     """
+    if options.get("initial_sensitivity") is not None:
+        raise ValueError(
+            "frozen_vs_adaptive_gap does not support initial_sensitivity: the "
+            "finite differences would keep y0 fixed and disagree with the adjoint"
+        )
     step = _positive_float(fd_step, "fd_step")
     small = _positive_float(floor, "floor")
     th = _finite_vector(theta, None, "theta")
@@ -1852,6 +1888,14 @@ class AdaptiveAdjointProvider:
             [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
+        note = GRADIENT_MEANING
+        given = [n for n in ("vjp_y", "vjp_theta") if self._options.get(n) is not None]
+        if given:
+            note += (
+                "; the vector-Jacobian products "
+                + " and ".join(given)
+                + " are caller-supplied and are not checked by the library"
+            )
         record = adaptive_adjoint_gradient(
             self._rhs, x, self._y0, self._t_end, self._objective, **self._options
         )
@@ -1865,7 +1909,7 @@ class AdaptiveAdjointProvider:
             function_evaluations=record.total_rhs_evaluations + frozen.cost_evaluations,
             backward_sweeps=1,
             requested="adjoint",
-            exact_note=GRADIENT_MEANING,
+            exact_note=note,
             counts=(
                 ("accepted_steps", record.adaptive.accepted_steps),
                 ("rejected_steps", record.adaptive.rejected_steps),

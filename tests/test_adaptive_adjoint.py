@@ -79,7 +79,7 @@ def amplification(tab, z):
     return r, dr
 
 
-def exact_discrete_linear(tab, theta, mesh, x0, observed, target):
+def exact_discrete_linear(tab, theta, mesh, x0, observed, target, dx0=0):
     """Return the exact ``Q`` and ``dQ/dtheta`` of ``x' = -theta x`` on a mesh.
 
     ``Q = (1/2)(x_N - target)^2 + (1/2) sum_k (x_k - y_k)^2`` over the nodes in
@@ -89,7 +89,7 @@ def exact_discrete_linear(tab, theta, mesh, x0, observed, target):
     """
     th = Q(theta)
     x = Q(x0)
-    dx = Q(0)
+    dx = Q(dx0)
     nodes = {0: (x, dx)}
     for k in range(len(mesh) - 1):
         h = Q(mesh[k + 1]) - Q(mesh[k])
@@ -190,6 +190,77 @@ def central(function, theta, j, eps):
     return (function(plus) - function(minus)) / (plus[j] - minus[j])
 
 
+def tree_order(tree):
+    """Return the number of vertices of a rooted tree."""
+    return 1 + sum(tree_order(c) for c in tree)
+
+
+def rooted_trees(max_order):
+    """Return ``{order: [tree, ...]}`` of all rooted trees to ``max_order``.
+
+    A tree is the tuple of its child trees (a leaf is ``()``); the children
+    form a multiset, generated in nondecreasing pool order, so each tree
+    appears once.
+    """
+    pool = [((), 1)]
+    by_order = {1: [()]}
+
+    def forests(total, start, snapshot):
+        if total == 0:
+            yield ()
+            return
+        for idx in range(start, len(snapshot)):
+            tree, order = snapshot[idx]
+            if order <= total:
+                for rest in forests(total - order, idx, snapshot):
+                    yield (tree, *rest)
+
+    for n in range(2, max_order + 1):
+        snapshot = list(pool)
+        by_order[n] = [tuple(f) for f in forests(n - 1, 0, snapshot)]
+        pool.extend((t, n) for t in by_order[n])
+    return by_order
+
+
+def tree_gamma(tree):
+    """Return the density ``gamma`` of a rooted tree."""
+    out = tree_order(tree)
+    for child in tree:
+        out *= tree_gamma(child)
+    return out
+
+
+def tree_phi(tree, a):
+    """Return the elementary weight vector of a tree (built from ``A`` alone)."""
+    s = len(a)
+    out = [Q(1)] * s
+    for child in tree:
+        sub = tree_phi(child, a)
+        av = [sum(a[i][j] * sub[j] for j in range(s)) for i in range(s)]
+        out = [o * v for o, v in zip(out, av, strict=True)]
+    return out
+
+
+def order_reached(weights, a, max_order=6):
+    """Return the order reached by ``weights`` and the tree counts per order.
+
+    The order is the largest ``p`` with ``b . Phi(t) = 1/gamma(t)`` for every
+    tree of order ``<= p``.
+    """
+    trees = rooted_trees(max_order)
+    reached = 0
+    for order in range(1, max_order + 1):
+        ok = all(
+            sum(w * v for w, v in zip(weights, tree_phi(t, a), strict=True))
+            == Q(1, tree_gamma(t))
+            for t in trees[order]
+        )
+        if not ok:
+            break
+        reached = order
+    return reached, [len(trees[o]) for o in range(1, max_order + 1)]
+
+
 # ---------------------------------------------------------------------------
 # Tableaus
 # ---------------------------------------------------------------------------
@@ -234,6 +305,27 @@ class TableauTests(unittest.TestCase):
                 Q(1, 24),
             )
             self.assertEqual(sum(b[i] * c[i] ** 4 for i in range(s)), Q(1, 5))
+
+    def test_orders_from_independently_generated_rooted_trees(self):
+        """All trees to order 6 (1, 1, 2, 4, 9, 20), for ``b`` and ``b_hat``.
+
+        The reference generates the trees and ``gamma`` itself and builds the
+        elementary weights from ``A`` alone; it does not use the module's
+        condition list. Each weight vector reaches exactly its declared order
+        (the conditions of the next order fail).
+        """
+        expected = (
+            (BOGACKI_SHAMPINE_32, "b", 3),
+            (BOGACKI_SHAMPINE_32, "b_hat", 2),
+            (DORMAND_PRINCE_54, "b", 5),
+            (DORMAND_PRINCE_54, "b_hat", 4),
+        )
+        for tab, which, order in expected:
+            weights = tab.b if which == "b" else tab.b_hat
+            reached, counts = order_reached(weights, tab.a)
+            self.assertEqual(counts, [1, 1, 2, 4, 9, 20])
+            self.assertEqual(reached, order, (tab.name, which))
+            self.assertEqual(verified_order(tab, which), order)
 
     def test_verified_orders_of_both_pairs(self):
         """Propagated and embedded orders are those declared, and no higher."""
@@ -372,9 +464,72 @@ class AdaptiveIntegrationTests(unittest.TestCase):
             self.assertEqual(len(s.rejected_sizes), s.rejected_steps)
             self.assertEqual(s.rejected_sizes[0], 1.0)
             self.assertLess(abs(s.final_state[0] - exact), 1e-4)
-            self.assertGreaterEqual(
+            self.assertEqual(
                 s.rhs_evaluations, tab.stages * (s.accepted_steps + s.rejected_steps)
             )
+
+    def test_rounding_sliver_before_a_landing_time_is_not_a_failure(self):
+        """Ten steps of 0.1 reach 1.0 (``t + h`` falls an ulp short)."""
+
+        def constant(t, x, th):
+            return [1.0 + 0.0 * x[0]]
+
+        s = adaptive_integrate(
+            constant, [0.0], [1.0], 1.0, initial_step=0.1, max_step=0.1
+        )
+        self.assertEqual(s.times[-1], 1.0)
+        self.assertAlmostEqual(s.final_state[0], 2.0, delta=1e-12)
+        self.assertEqual(s.rejected_steps, 0)
+        t = adaptive_integrate(
+            linear_rhs, [2.0], [1.0], 1.0, rtol=1e-3, initial_step=0.1, max_step=0.1
+        )
+        self.assertEqual(t.times[-1], 1.0)
+        self.assertLess(abs(t.final_state[0] - math.exp(-2.0)), 1e-3)
+        objective = TrajectoryObjective(
+            terminal_cost=lambda x, th: x[0], observations={0.7: [1.5]}
+        )
+        r = adaptive_adjoint_gradient(
+            constant, [0.0], [1.0], 1.0, objective, max_step=0.1, initial_step=0.1
+        )
+        self.assertIn(0.7, r.adaptive.times)
+
+    def test_no_try_is_hidden_from_the_counts(self):
+        """Logged right-hand-side calls, grouped by tries of ``s``, rebuild the run.
+
+        A try is accepted when the next try starts later; the accepted starts
+        must be the mesh nodes (so no rejected try leaks into the mesh) and
+        the number of tries is ``accepted + rejected``.
+        """
+        lam = 50.0
+        for tab in PAIRS:
+            log = []
+
+            def rhs(t, x, th, log=log):
+                log.append(t)
+                return [-th[0] * (x[0] - math.cos(t))]
+
+            sol = adaptive_integrate(
+                rhs,
+                [lam],
+                [0.0],
+                2.0,
+                tableau=tab,
+                rtol=1e-6,
+                atol=1e-9,
+                initial_step=1.0,
+                land_on=[0.3, 1.5],
+            )
+            s = tab.stages
+            self.assertEqual(len(log) % s, 0)
+            starts = log[0::s]
+            self.assertEqual(len(starts), sol.accepted_steps + sol.rejected_steps)
+            accepted = [
+                t0
+                for t0, t1 in zip(starts, [*starts[1:], math.inf], strict=True)
+                if t1 > t0
+            ]
+            self.assertEqual(accepted, list(sol.times[:-1]), tab.name)
+            self.assertGreater(sol.rejected_steps, 0)
 
     def test_controller_gives_up_honestly(self):
         """Finite-time blow-up ends in ``AdaptiveStepError``; a spent budget too."""
@@ -499,6 +654,54 @@ class FrozenMeshAdjointTests(unittest.TestCase):
                 )
                 self.assertAlmostEqual(r.gradient[q], fd, delta=1e-6 * (1 + abs(fd)))
 
+    def test_observation_at_node_zero_with_parameter_dependent_start(self):
+        """Observations at nodes 0 and N, a terminal cost and ``x_0 = theta``.
+
+        Exact rational map with ``dx_0 = 1``; the misfit at node 0 contributes
+        ``(x_0 - y_0) dx_0`` through ``S_0' lambda_0``.
+        """
+        theta, target = 0.9, 0.2
+        mesh = self.MESH
+        last = len(mesh) - 1
+        obs = {0: 1.3, last: 0.1}
+        objective = TrajectoryObjective(
+            terminal_cost=lambda x, th: 0.5 * (x[0] - target) ** 2,
+            observations={mesh[0]: [obs[0]], mesh[-1]: [obs[last]]},
+        )
+        for tab in PAIRS:
+            value, grad = exact_discrete_linear(
+                tab, theta, mesh, theta, obs, target, dx0=1
+            )
+            r = frozen_mesh_adjoint(
+                linear_rhs,
+                [theta],
+                [theta],
+                mesh,
+                objective,
+                tableau=tab,
+                initial_sensitivity=[[1.0]],
+            )
+            self.assertAlmostEqual(r.objective, float(value), delta=1e-14)
+            self.assertAlmostEqual(r.gradient[0], float(grad), delta=1e-13)
+
+    def test_parameter_dependent_observation_map_and_terminal_cost(self):
+        """Central difference of the frozen map with ``theta`` in ``h`` and ``psi``."""
+        mesh = self.MESH
+        objective = TrajectoryObjective(
+            terminal_cost=lambda x, th: x[0] * th[0] + th[0] ** 2,
+            observations={mesh[2]: [0.3], mesh[4]: [0.2]},
+            observation_map=lambda t, x, th: [th[0] * x[0] + t],
+        )
+        theta = [1.1]
+        r = frozen_mesh_adjoint(linear_rhs, theta, [1.0], mesh, objective)
+        fd = central(
+            lambda th: frozen_mesh_objective(linear_rhs, th, [1.0], mesh, objective),
+            theta,
+            0,
+            1e-6,
+        )
+        self.assertAlmostEqual(r.gradient[0], fd, delta=1e-7 * (1 + abs(fd)))
+
     def test_user_supplied_products_match_the_tape(self):
         """``vjp_y`` and ``vjp_theta`` from the hand Jacobians equal the tape."""
         objective, theta, y0 = self._lv_problem()
@@ -543,7 +746,7 @@ class FrozenMeshAdjointTests(unittest.TestCase):
             self.assertEqual(r.vjp_evaluations, n_steps * needed, c)
             self.assertEqual(
                 r.rhs_evaluations,
-                (n_steps + r.recomputed_steps + n_steps) * needed,
+                (n_steps + r.recomputed_steps) * needed + n_steps * (needed - 1),
                 c,
             )
         with self.assertRaises(ValueError):
@@ -559,7 +762,9 @@ class FrozenMeshAdjointTests(unittest.TestCase):
             linear_rhs, [1.0], [1.0], mesh, objective, tableau=BOGACKI_SHAMPINE_32
         )
         self.assertEqual(r.vjp_evaluations, 2 * 3)
-        self.assertEqual(r.rhs_evaluations, (2 + 2) * 3)
+        # forward 2 steps x 3 slopes; backward 2 steps x 2 slopes (the last
+        # needed stage's slope is not used by the backward sweep)
+        self.assertEqual(r.rhs_evaluations, 2 * 3 + 2 * 2)
 
     def test_wrong_adjoint_variants_fail_the_comparison(self):
         """Mutants: a flipped parameter product and a dropped stage coupling."""
@@ -681,6 +886,18 @@ class FrozenVersusAdaptiveTests(unittest.TestCase):
         self.assertTrue(sizes[0] < sizes[1] < sizes[2], sizes)
         self.assertGreater(g.adaptive_gap, 1e-3)
 
+    def test_gap_refuses_initial_sensitivity(self):
+        """The finite differences keep ``y0`` fixed, so the option is refused."""
+        with self.assertRaises(ValueError):
+            frozen_vs_adaptive_gap(
+                linear_rhs,
+                [2.0],
+                [2.0],
+                2.0,
+                self.OBJECTIVE,
+                initial_sensitivity=[[1.0]],
+            )
+
     def test_gap_validation(self):
         """A bad finite-difference step is refused."""
         with self.assertRaises(ValueError):
@@ -720,7 +937,7 @@ class FrozenVersusAdaptiveTests(unittest.TestCase):
             rhs, [lam], [0.0], 2.0, objective, rtol=1e-6, atol=1e-9, initial_step=1.0
         )
         self.assertGreater(r.adaptive.rejected_steps, 0)
-        self.assertEqual(len(r.adaptive.times) - 1, r.adaptive.accepted_steps)
+        self.assertEqual(r.frozen.times, r.adaptive.times)
         fd = central(
             lambda th: frozen_mesh_objective(
                 rhs, th, [0.0], r.adaptive.times, objective
@@ -777,6 +994,22 @@ class ProviderTests(unittest.TestCase):
         self.assertAlmostEqual(result.value, value, delta=1e-6)
         assert result.gradient is not None
         self.assertAlmostEqual(result.gradient[0], grad, delta=1e-5)
+
+    def test_note_names_caller_supplied_products(self):
+        """``vjp_y`` and ``vjp_theta`` are named in the note, as for RK4."""
+        objective = TrajectoryObjective(terminal_cost=lambda x, th: x[0])
+        provider = AdaptiveAdjointProvider(
+            linear_rhs,
+            [1.0],
+            1.0,
+            objective,
+            vjp_y=lambda t, x, th, w: [-th[0] * w[0]],
+            vjp_theta=lambda t, x, th, w: [-x[0] * w[0]],
+        )
+        result = provider.value_and_grad([1.0])
+        self.assertFalse(result.exact)
+        self.assertIn(GRADIENT_MEANING, result.exact_note)
+        self.assertIn("vjp_y and vjp_theta", result.exact_note)
 
     def test_exact_only_wrapper_refuses_the_route(self):
         """A consumer that needs the derivative of the program that ran is refused."""
