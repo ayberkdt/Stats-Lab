@@ -4616,6 +4616,7 @@
    "IC0Preconditioner": {"kind": "class", "signature": "(pointer, columns, values, diagonal, shift, attempts, cost)", "stability": "experimental"},
    "ILU0Preconditioner": {"kind": "class", "signature": "(indptr, indices, values, diagonal, pivot_tolerance, cost)", "stability": "experimental"},
    "IdentityOperator": {"kind": "class", "signature": "(size)", "stability": "stable"},
+   "IdentityPreconditioner": {"kind": "class", "signature": "(size)", "stability": "experimental"},
    "IncompleteFactorizationError": {"kind": "class", "signature": "(message, attempts)", "stability": "experimental"},
    "IncompleteSetupCost": {"kind": "class", "signature": "(stored_entries, multiply_adds, divisions, square_roots, attempts, apply_multiply_adds, index_probes=0)", "stability": "experimental"},
    "IndefiniteSolve": {"kind": "class", "signature": "(solution, inertia, residual_norm, backward_error, refinement_steps, factorization)", "stability": "experimental"},
@@ -4707,6 +4708,7 @@
    "hutchinson_trace": {"kind": "function", "signature": "(operator, *, probes=30, seed=0)", "stability": "stable"},
    "ic0": {"kind": "function", "signature": "(matrix, *, shift='manteuffel', symmetry_tolerance=0.0, pivot_floor=1e-12, initial_shift=0.001, growth=2.0, max_attempts=40)", "stability": "experimental"},
    "identity": {"kind": "function", "signature": "(size)", "stability": "stable"},
+   "identity_preconditioner": {"kind": "function", "signature": "(size)", "stability": "experimental"},
    "ilu0": {"kind": "function", "signature": "(matrix, *, pivot_tolerance=1.776356839e-15)", "stability": "experimental"},
    "inverse_spd": {"kind": "function", "signature": "(matrix)", "stability": "stable"},
    "is_covariance_factor": {"kind": "function", "signature": "(value)", "stability": "stable"},
@@ -7027,6 +7029,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6950,
+ "public_names": 6952,
  "schema": 1
 }

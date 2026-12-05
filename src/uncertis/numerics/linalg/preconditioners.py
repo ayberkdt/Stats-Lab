@@ -2,15 +2,28 @@
 
 A preconditioner for :func:`uncertis.numerics.linalg.conjugate_gradient` is a symmetric
 positive-definite operator ``P ~ M^-1`` applied to a residual
-[EQ-LINALG-KRY-011]. Two classical choices are built here, each as an operator
-with an explicit, counted setup cost:
+[EQ-LINALG-KRY-011]. Two classical choices and the identity are built here,
+each as an operator with an explicit, counted setup cost:
 
 - :func:`jacobi_preconditioner`: ``P = diag(d)^-1`` from the diagonal ``d`` of
   ``M``, given by the caller or read from an operator that exposes it (for
   example :class:`~uncertis.numerics.linalg.DiagonalOperator`);
 - :func:`block_jacobi_preconditioner`: ``P = blockdiag(B_1, ..., B_k)^-1`` from
   dense symmetric positive-definite diagonal blocks ``B_i`` of ``M`` given by
-  the caller, each factorized once by a dense Cholesky factorization.
+  the caller, each factorized once by a dense Cholesky factorization;
+- :func:`identity_preconditioner`: ``P = I``, the unpreconditioned reference
+  with the same record as the others.
+
+All three follow the conventions of
+:mod:`uncertis.numerics.linalg.incomplete_factorization` and
+:mod:`uncertis.numerics.linalg.amg`: ``declared_property`` is ``"spd"``,
+``applications`` counts the forward applications ``matvec`` and
+``transpose_applications`` the transposed ones ``rmatvec`` made so far (also
+those made by a Krylov solver that takes the operator as ``preconditioner``;
+the solvers call the operator through ``matvec``, so a solver run adds exactly
+its own ``preconditioner_applications``), and ``setup_cost`` is the
+:class:`PreconditionerSetupCost`. The counters start at zero, are never reset
+by the library, and do not change any value an application returns.
 
 A non-positive or non-finite diagonal entry, and a block that is not symmetric
 positive definite, are refused when the preconditioner is built. The setup
@@ -28,8 +41,8 @@ Common pitfalls:
       (badly scaled unknowns); it does nothing for a constant diagonal such as
       a plain Laplacian.
 
-Experimental: the module is a new one and is meant to be registered as
-experimental in ``uncertis.core.stability.MODULE_STABILITY``.
+Experimental: the module is registered as experimental in
+``uncertis.core.stability.MODULE_STABILITY``.
 
 References:
     [EQ-LINALG-KRY-011], [REF-GOLUB-VANLOAN-2013],
@@ -54,9 +67,11 @@ from uncertis.numerics.linalg.operators import LinearOperator, OperatorBase, _ve
 
 __all__ = [
     "BlockJacobiPreconditioner",
+    "IdentityPreconditioner",
     "JacobiPreconditioner",
     "PreconditionerSetupCost",
     "block_jacobi_preconditioner",
+    "identity_preconditioner",
     "jacobi_preconditioner",
 ]
 
@@ -91,14 +106,23 @@ class JacobiPreconditioner(OperatorBase):
 
     Attributes:
         diagonal: The positive diagonal ``d`` of ``M``.
+        declared_property: ``"spd"``.
         setup_cost: :class:`PreconditionerSetupCost` of the construction.
+        applications: Number of ``matvec`` applications made so far.
+        transpose_applications: Number of ``rmatvec`` applications made so far.
 
     References:
         [EQ-LINALG-KRY-011].
 
     """
 
-    __slots__ = ("diagonal", "setup_cost")
+    __slots__ = (
+        "applications",
+        "declared_property",
+        "diagonal",
+        "setup_cost",
+        "transpose_applications",
+    )
 
     def __init__(self, diagonal: Sequence[float]) -> None:
         """Validate and store the diagonal.
@@ -134,9 +158,12 @@ class JacobiPreconditioner(OperatorBase):
             factor_terms=0,
             apply_terms=len(checked),
         )
+        self.declared_property = "spd"
+        self.applications = 0
+        self.transpose_applications = 0
 
-    def _forward(self, vector: Vector) -> Sequence[float]:
-        """Return ``r_i / d_i``.
+    def _solve(self, vector: Vector) -> Sequence[float]:
+        """Return ``r_i / d_i`` without counting.
 
         References:
             [EQ-LINALG-KRY-011].
@@ -144,14 +171,25 @@ class JacobiPreconditioner(OperatorBase):
         """
         return tuple(r / d for r, d in zip(vector, self.diagonal, strict=True))
 
-    def _transpose(self, vector: Vector) -> Sequence[float]:
-        """Return the same map (a diagonal operator is symmetric).
+    def _forward(self, vector: Vector) -> Sequence[float]:
+        """Count the application and return ``r_i / d_i``.
 
         References:
             [EQ-LINALG-KRY-011].
 
         """
-        return self._forward(vector)
+        self.applications += 1
+        return self._solve(vector)
+
+    def _transpose(self, vector: Vector) -> Sequence[float]:
+        """Count the application and return the same map (symmetric).
+
+        References:
+            [EQ-LINALG-KRY-011].
+
+        """
+        self.transpose_applications += 1
+        return self._solve(vector)
 
 
 class BlockJacobiPreconditioner(OperatorBase):
@@ -159,14 +197,24 @@ class BlockJacobiPreconditioner(OperatorBase):
 
     Attributes:
         block_sizes: Sizes of the contiguous blocks.
+        declared_property: ``"spd"``.
         setup_cost: :class:`PreconditionerSetupCost` of the construction.
+        applications: Number of ``matvec`` applications made so far.
+        transpose_applications: Number of ``rmatvec`` applications made so far.
 
     References:
         [EQ-LINALG-KRY-011].
 
     """
 
-    __slots__ = ("_factors", "block_sizes", "setup_cost")
+    __slots__ = (
+        "_factors",
+        "applications",
+        "block_sizes",
+        "declared_property",
+        "setup_cost",
+        "transpose_applications",
+    )
 
     def __init__(
         self,
@@ -216,9 +264,12 @@ class BlockJacobiPreconditioner(OperatorBase):
             factor_terms=sum((s - 1) * s * (s + 1) // 6 for s in sizes),
             apply_terms=sum(s * (s + 1) for s in sizes),
         )
+        self.declared_property = "spd"
+        self.applications = 0
+        self.transpose_applications = 0
 
-    def _forward(self, vector: Vector) -> Sequence[float]:
-        """Solve ``B_i y_i = r_i`` on every block.
+    def _solve(self, vector: Vector) -> Sequence[float]:
+        """Solve ``B_i y_i = r_i`` on every block without counting.
 
         References:
             [EQ-LINALG-KRY-011].
@@ -231,14 +282,99 @@ class BlockJacobiPreconditioner(OperatorBase):
             start += size
         return tuple(out)
 
-    def _transpose(self, vector: Vector) -> Sequence[float]:
-        """Return the same map (each block inverse is symmetric).
+    def _forward(self, vector: Vector) -> Sequence[float]:
+        """Count the application and solve on every block.
 
         References:
             [EQ-LINALG-KRY-011].
 
         """
-        return self._forward(vector)
+        self.applications += 1
+        return self._solve(vector)
+
+    def _transpose(self, vector: Vector) -> Sequence[float]:
+        """Count the application and return the same map (symmetric blocks).
+
+        References:
+            [EQ-LINALG-KRY-011].
+
+        """
+        self.transpose_applications += 1
+        return self._solve(vector)
+
+
+class IdentityPreconditioner(OperatorBase):
+    """Operator ``P = I``: the unpreconditioned reference with counters.
+
+    Unlike :class:`~uncertis.numerics.linalg.IdentityOperator` it carries
+    ``declared_property``, the application counters and a ``setup_cost``, so
+    a preconditioned solve with it is comparable with the other
+    preconditioners.
+
+    Attributes:
+        declared_property: ``"spd"``.
+        setup_cost: :class:`PreconditionerSetupCost` with every count zero
+            (nothing is inspected, factorized or multiplied).
+        applications: Number of ``matvec`` applications made so far.
+        transpose_applications: Number of ``rmatvec`` applications made so far.
+
+    References:
+        [EQ-LINALG-KRY-011].
+
+    """
+
+    __slots__ = (
+        "applications",
+        "declared_property",
+        "setup_cost",
+        "transpose_applications",
+    )
+
+    def __init__(self, size: int) -> None:
+        """Store the size.
+
+        Args:
+            size: Positive integer dimension ``n``.
+
+        Raises:
+            TypeError: If ``size`` is not an integer.
+            ValueError: If ``size`` is below 1.
+
+        References:
+            [EQ-LINALG-KRY-011]. No equation is evaluated here.
+
+        """
+        if isinstance(size, bool) or not isinstance(size, int):
+            raise TypeError("size must be an integer")
+        if size < 1:
+            raise ValueError("size must be at least 1")
+        super().__init__(size, size, name="identity preconditioner")
+        self.declared_property = "spd"
+        self.setup_cost = PreconditionerSetupCost(
+            entries_checked=0, blocks_factored=0, factor_terms=0, apply_terms=0
+        )
+        self.applications = 0
+        self.transpose_applications = 0
+
+    def _forward(self, vector: Vector) -> Sequence[float]:
+        """Count the application and return ``r``.
+
+        References:
+            [EQ-LINALG-KRY-011].
+
+        """
+        self.applications += 1
+        return vector
+
+    def _transpose(self, vector: Vector) -> Sequence[float]:
+        """Count the application and return ``r``.
+
+        References:
+            [EQ-LINALG-KRY-011].
+
+        """
+        self.transpose_applications += 1
+        return vector
 
 
 def _exposed_diagonal(operator: LinearOperator) -> Sequence[float]:
@@ -335,3 +471,27 @@ def block_jacobi_preconditioner(
 
     """
     return BlockJacobiPreconditioner(blocks, symmetry_tolerance=symmetry_tolerance)
+
+
+def identity_preconditioner(size: int) -> IdentityPreconditioner:
+    """Build ``P = I`` of order ``size`` with the preconditioner record.
+
+    Args:
+        size: Positive dimension.
+
+    Returns:
+        An :class:`IdentityPreconditioner` (an operator with
+        ``declared_property``, counters and ``setup_cost``).
+
+    Raises:
+        TypeError: If ``size`` is not an integer.
+        ValueError: If ``size`` is below 1.
+
+    Equation:
+        [EQ-LINALG-KRY-011].
+
+    References:
+        [REF-GOLUB-VANLOAN-2013].
+
+    """
+    return IdentityPreconditioner(size)

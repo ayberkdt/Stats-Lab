@@ -282,9 +282,11 @@ from uncertis.numerics.linalg.operators import (
 )
 from uncertis.numerics.linalg.preconditioners import (
     BlockJacobiPreconditioner,
+    IdentityPreconditioner,
     JacobiPreconditioner,
     PreconditionerSetupCost,
     block_jacobi_preconditioner,
+    identity_preconditioner,
     jacobi_preconditioner,
 )
 from uncertis.numerics.linalg.qr import (
@@ -395,6 +397,7 @@ __all__ = [
     "symmetric_indefinite_factorization",
     "LogDetEstimate",
     "BlockJacobiPreconditioner",
+    "IdentityPreconditioner",
     "JacobiPreconditioner",
     "PreconditionerSetupCost",
     "TraceEstimate",
@@ -416,6 +419,7 @@ __all__ = [
     "deflated_hutchinson_trace",
     "check_operator_symmetry",
     "block_jacobi_preconditioner",
+    "identity_preconditioner",
     "jacobi_preconditioner",
     "hutchinson_trace",
     "stochastic_lanczos_logdet",
