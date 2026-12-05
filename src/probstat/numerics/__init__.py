@@ -49,6 +49,13 @@ Main entry points:
         singular KKT matrix as ``singular``; ``finite_difference_study``
         compares with re-solves on a step grid and ``BilevelObjective``
         differentiates only converged inner solves.
+    ``nlp_solution_map``: builds the solution derivative of a nonlinear
+        program from a ``ParametricNLP`` (the problem at ``theta`` and the
+        parameter derivatives) and the ``NLPResult`` of a solver, and
+        refuses an unconverged, mis-signed, weakly active or non-finite
+        result with a named reason (experimental; ADR-0429). ``jvp_many``
+        and ``vjp_many`` reuse one factorization and ``resolve_check``
+        compares with cold-start re-solves.
     ``rk4_state_sensitivity``: the same fixed-step RK4 with the exact
         derivative of the discrete step map (state sensitivity to the
         parameters) carried along.
@@ -176,6 +183,30 @@ from .ode import (
     FixedStepTrajectory,
     integrate_fixed_step,
     integrate_to_event,
+)
+from .nlp_solution_adapter import (
+    NLP_KKT_THRESHOLD,
+    NLP_MARGIN_TOLERANCE,
+    NLP_SIGN_TOLERANCE,
+    AdapterCounts,
+    BatchedAdjoints,
+    BatchedTangents,
+    NLPBlockLike,
+    NLPGateReport,
+    NLPGoal,
+    NLPProblemLike,
+    NLPResultLike,
+    NLPSolutionAdjoint,
+    NLPSolutionMap,
+    NLPSolutionTangent,
+    ParameterDerivativeCheck,
+    ParametricNLP,
+    PrimalJacobian,
+    ResolveCheck,
+    ScaledKKTRecord,
+    check_parameter_derivatives,
+    nlp_solution_map,
+    resolve_check,
 )
 from .ode_adjoint import AdjointGradient, rk4_adjoint_gradient
 from .ode_event_adjoint import EventAdjointGradient, rk4_event_adjoint_gradient
@@ -397,4 +428,26 @@ __all__ = [
     "classify_active_set",
     "finite_difference_study",
     "kkt_solution_map",
+    "NLP_KKT_THRESHOLD",
+    "NLP_MARGIN_TOLERANCE",
+    "NLP_SIGN_TOLERANCE",
+    "AdapterCounts",
+    "BatchedAdjoints",
+    "BatchedTangents",
+    "NLPBlockLike",
+    "NLPGateReport",
+    "NLPGoal",
+    "NLPProblemLike",
+    "NLPResultLike",
+    "NLPSolutionAdjoint",
+    "NLPSolutionMap",
+    "NLPSolutionTangent",
+    "ParameterDerivativeCheck",
+    "ParametricNLP",
+    "PrimalJacobian",
+    "ResolveCheck",
+    "ScaledKKTRecord",
+    "check_parameter_derivatives",
+    "nlp_solution_map",
+    "resolve_check",
 ]

@@ -897,6 +897,60 @@ derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
 - Source: derived here (the Newton step of `R = 0`; the same device as
   [EQ-IMPL-CERT-001] for the residual routes).
 
+### EQ-IMPL-NLP-001 — Parameter derivative of the Lagrangian gradient of a nonlinear program
+
+`d (grad_x L) / d theta = d (grad_x f) / d theta + d (Jc' lambda) / d theta +
+d (Jg' nu) / d theta` at fixed `x`, `lambda`, `nu`, with the bounds `x_j <= u_j`
+and `l_j <= x_j` stacked after the user inequality rows as the rows
+`x_j - u_j` and `l_j - x_j` (constant Jacobians, no `theta` dependence).
+
+- Domain: a problem family `theta -> problem` with exact Hessian callbacks and
+  differentiable data; callbacks that return `None` declare a zero block.
+- Meaning: the mixed block `R_theta` of the solution map of
+  [EQ-IMPL-KKT-001] built from user callbacks; forgetting the two weighted
+  Jacobian terms differentiates another problem.
+- Code: `numerics.nlp_solution_adapter.ParametricNLP`,
+  `numerics.nlp_solution_adapter.nlp_solution_map`,
+  `numerics.nlp_solution_adapter.check_parameter_derivatives`.
+- Source: derived here (product rule on `grad f + Jc' lambda + Jg' nu`,
+  ADR-0429).
+
+### EQ-IMPL-NLP-002 — Gates and margin classification of a solver result
+
+Scaled margins of a stacked inequality row: primal `-g t` and dual
+`omega nu / t` (row scale `t`, objective scale `omega`); active if
+`-g t <= tau_p` and `omega nu / t > tau_d`, inactive in the converse case,
+weakly active if both are at most their thresholds, unresolved if both are
+above while the KKT product is small. The KKT residual is recomputed from
+fresh evaluations with the scaled components of the optimization package.
+
+- Domain: finite result, positive scales and thresholds.
+- Meaning: a derivative is returned only for a converged solver status, a
+  recomputed scaled KKT residual at most the threshold, nonnegative scaled
+  multipliers and a strictly complementary classification; every other case
+  is a refusal with a reason code.
+- Code: `numerics.nlp_solution_adapter.nlp_solution_map`,
+  `numerics.nlp_solution_adapter.NLPGateReport`,
+  `numerics.nlp_solution_adapter.ScaledKKTRecord`.
+- Source: derived here; the scaled residual follows the convention of
+  `optimization.nlp` (ADR-0421), the thresholds are conventions (ADR-0429).
+
+### EQ-IMPL-NLP-003 — Batched directions and the two assemblies of dx/dtheta
+
+`dx/dtheta = [dx(e_1) ... dx(e_p)]` by `p` tangents (columns) and
+`dx/dtheta = [grad_theta x_1; ...; grad_theta x_n]` by `n` adjoints with goals
+`e_i` on `x` (rows); both use one factorization of `K`.
+
+- Domain: a converged solution map.
+- Meaning: the two assemblies must agree (a transposition error in either is
+  a dot-test failure of the map); factorizations and solves are counted apart
+  from evaluations of the problem callbacks.
+- Code: `numerics.nlp_solution_adapter.NLPSolutionMap`,
+  `numerics.nlp_solution_adapter.AdapterCounts`,
+  `numerics.nlp_solution_adapter.PrimalJacobian`.
+- Source: derived here (definition of tangent and adjoint, [EQ-IMPL-KKT-001],
+  [EQ-IMPL-KKT-002], ADR-0429).
+
 ## UQ-1 estimation and goodness of fit
 
 ### EQ-INF-MLE-NORM-001 — Normal maximum-likelihood estimators
