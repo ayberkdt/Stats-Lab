@@ -28,8 +28,8 @@ import Mathlib.Data.Matrix.Mul
   of coherence `μ`, a kernel vector with `s` non-zero entries and `(s - 1) μ < 1` is zero,
   so `k`-sparse solutions are unique when `(2k - 1) μ < 1`.
 
-Not formalised here: Tao's sharper bound `|supp f| + |supp f̂| ≥ p + 1` for prime `p`,
-which rests on Chebotarev's theorem on the minors of the DFT matrix.
+Tao's sharper bound `|supp f| + |supp f̂| ≥ p + 1` for prime `p`, which rests on
+Chebotarev's theorem on the minors of the DFT matrix, is in `ChebotarevUncertainty.lean`.
 -/
 
 open Matrix Finset Complex

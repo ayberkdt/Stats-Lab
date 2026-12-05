@@ -25,6 +25,7 @@ import StatsLabFormal.MaterialsBounds
 import StatsLabFormal.ReliabilityCantelli
 import StatsLabFormal.OrbitMeanMotion
 import StatsLabFormal.EntryBallistic
+import StatsLabFormal.ChebotarevUncertainty
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -113,3 +114,13 @@ import StatsLabFormal.EntryBallistic
 #print axioms StatsLab.Entry.peakAltitude_sub
 #print axioms StatsLab.Entry.heatFlux_le
 #print axioms StatsLab.Entry.heatFlux_peak
+#print axioms StatsLab.Chebotarev.det_ne_zero_of_residue
+#print axioms StatsLab.Chebotarev.lacunary_eq_zero
+#print axioms StatsLab.Chebotarev.det_pow_mul_ne_zero
+#print axioms StatsLab.Chebotarev.chebotarev
+#print axioms StatsLab.Chebotarev.chebotarev_finset
+#print axioms StatsLab.Chebotarev.card_add_card_supp_le
+#print axioms StatsLab.Chebotarev.exists_supp_eq
+#print axioms StatsLab.Chebotarev.tao_uncertainty
+#print axioms StatsLab.Chebotarev.tao_uncertainty_sharp
+#print axioms StatsLab.Chebotarev.tao_uncertainty_dft

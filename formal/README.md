@@ -1,7 +1,7 @@
 # StatsLabFormal
 
-Lean 4 proofs of claims made in ADR-0119, ADR-0140, ADR-0291, ADR-0319, ADR-0334 and
-ADR-0396.
+Lean 4 proofs of claims made in ADR-0119, ADR-0140, ADR-0291, ADR-0319, ADR-0334,
+ADR-0396 and ADR-0397.
 What each file proves, under which hypotheses, and what remains a paper proof or a
 numerical check: `docs/research/formal-verification/README.md`.
 
@@ -23,6 +23,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/SamplingTrig.lean`, `SparseRecovery.lean` | 0396 | `2d + 1` samples determine harmonics `-d..d` (sharp); aliasing; coherence uncertainty principle, DFT Parseval, Donoho–Stark; sparse uniqueness from spark and coherence |
 | `StatsLabFormal/MaterialsBounds.lean`, `ReliabilityCantelli.lean` | 0396 | Reuss ≤ Voigt, interval bounds; Weibull weakest-link size effect; Cantelli and `P_f ≤ 1/(1 + β²)` |
 | `StatsLabFormal/OrbitMeanMotion.lean`, `EntryBallistic.lean` | 0396 | mean-motion derivative, convexity and Jensen bias; vis-viva derivatives; Kepler equation; Allen–Eggers peak deceleration independent of `β`, peak shift, heat-flux peak (note: `docs/research/formal-engineering-theorems/README.md`) |
+| `StatsLabFormal/ChebotarevUncertainty.lean` | 0397 | Chebotarev: every square minor of the prime-order Fourier matrix is non-zero; Tao's `\|supp f\| + \|supp f̂\| ≥ p + 1` and its sharpness, also for the unitary DFT of `SparseRecovery` (note §8) |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking

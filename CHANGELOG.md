@@ -2439,6 +2439,26 @@ the mathematics re-derived.
   hypotheses, literature and earlier formalisations. Cantelli's inequality is
   already in the Isabelle AFP.
 
+### Added (Lean proofs of Chebotarev's theorem and Tao's uncertainty principle, ADR-0397)
+
+- `formal/StatsLabFormal/ChebotarevUncertainty.lean` proves, with no `sorry`:
+  - Chebotarev's theorem: for `p` prime and any primitive `p`-th root of unity
+    `omega`, every square minor of the Fourier matrix `(omega^(j k))` is
+    non-zero;
+  - Tao's uncertainty principle for `Z/p`: `|supp f| + |supp f^| >= p + 1` for
+    `f != 0`, and every pair of supports with `|A| + |B| = p + 1` occurs;
+  - the same bound for the unitary DFT of `SparseRecovery.lean`, next to
+    Donoho-Stark;
+  - the bound and its sharpness for any matrix whose square minors are all
+    non-zero.
+- The proof follows Frenkel's descent modulo `zeta - 1` in `Z[X]/(Phi_p)`,
+  with Tao's operator `x d/dx` and a Vandermonde system in place of
+  Frenkel's degree induction. It does not depend on the open Mathlib PR
+  #41258 (Donoho-Stark on finite abelian groups).
+- Section 8 of `docs/research/formal-engineering-theorems/README.md` records
+  the statements, the route and the literature. No formalisation of either
+  result was found in a limited search; no novelty is claimed.
+
 ### Added (engineering infrastructure, ADR-0342 to ADR-0382)
 
 - **Independent acceptance fixtures** (ADR-0342).
