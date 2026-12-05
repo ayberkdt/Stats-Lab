@@ -138,7 +138,7 @@ from .interior_point import (
     _norm1,
     _norm_inf,
     _State,
-    _violation_is_stationary,
+    _violation_evidence,
 )
 from .nlp import (
     BudgetExhaustedError,
@@ -560,54 +560,6 @@ def _is_positive_definite(b: Matrix) -> bool:
     except ValueError:
         return False
     return values[-1] > 0.0 and values[0] > 1e-10 * values[-1]
-
-
-def _no_probe_decreases(
-    counted: CountedProblem, x: Vector, te: Vector, ti: Vector
-) -> bool:
-    """Return whether no probed step decreases the scaled violation at ``x``.
-
-    The value is ``1/2 ||(T c, [T g]_+)||^2``; the probes are ``+-h e_j`` and
-    ``+-h (1, ..., 1) / sqrt(n)`` with ``h = 1e-3 (1 + ||x||_inf)``. A probe
-    outside the domain is skipped. ``True`` is evidence that ``x`` is not a
-    maximum or saddle of the violation along those directions, not a proof of
-    a local minimum.
-
-    References:
-        [EQ-OPT-SQP-001]. No named equation is evaluated.
-
-    """
-    n = len(x)
-
-    def value(point: Vector) -> float:
-        """Return the scaled violation.
-
-        References:
-            [EQ-OPT-SQP-001]. No named equation is evaluated.
-
-        """
-        c = tuple(
-            t * v for t, v in zip(te, counted.equality_values(point), strict=True)
-        )
-        g = tuple(
-            t * max(v, 0.0)
-            for t, v in zip(ti, counted.inequality_values(point), strict=True)
-        )
-        return 0.5 * math.fsum(v * v for v in (*c, *g))
-
-    base = value(x)
-    h = 1e-3 * (1.0 + _norm_inf(x))
-    directions = [tuple(1.0 if i == j else 0.0 for i in range(n)) for j in range(n)]
-    directions.append(tuple(1.0 / math.sqrt(n) for _ in range(n)))
-    for d in directions:
-        for sign in (1.0, -1.0):
-            trial = tuple(a + sign * h * b for a, b in zip(x, d, strict=True))
-            try:
-                if value(trial) < base * (1.0 - 1e-9):
-                    return False
-            except NLPEvaluationError:
-                continue
-    return True
 
 
 def _bfgs_update(b: Matrix, s: Vector, y: Vector) -> tuple[Matrix, bool, bool]:
@@ -1460,25 +1412,25 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
             )
         elif infeasibility > 100.0 * tolerance:
             try:
-                stationary = _violation_is_stationary(
+                point, minimizer = _violation_evidence(
                     counted, state.x, te, ti, max(start_norms, default=1.0)
                 )
-                minimizer = stationary and _no_probe_decreases(counted, state.x, te, ti)
             except (NLPEvaluationError, BudgetExhaustedError):
-                stationary = minimizer = False
+                point, minimizer = None, False
             if minimizer:
                 reason = (
                     f"{status} ({reason}); the violation is stationary at a "
-                    "positive value and no probed direction decreases it "
-                    "(evidence of a local minimizer, not a proof); no "
-                    "certificate"
+                    f"positive value at x = {point} (the end point of the "
+                    "Levenberg-Marquardt steps) and no probed direction "
+                    "decreases it there (evidence of a local minimizer, not a "
+                    "proof); no certificate"
                 )
                 status = "suspected_infeasible"
-            elif stationary:
+            elif point is not None:
                 reason += (
-                    "; the violation has a stationary point at a positive value "
-                    "here, but a probed direction decreases it (not a local "
-                    "minimizer): infeasibility is not suspected"
+                    f"; the violation is stationary at a positive value at x = "
+                    f"{point}, but a probed direction decreases it there (not a "
+                    "local minimizer): infeasibility is not suspected"
                 )
     upper = [0.0] * n
     lower = [0.0] * n

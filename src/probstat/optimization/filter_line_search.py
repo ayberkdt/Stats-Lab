@@ -32,8 +32,8 @@ filter line-search methods of the literature (Fletcher and Leyffer; Waechter
 and Biegler 2006). Those papers were NOT read for this work: nothing here
 claims to reproduce their algorithm, their constants or their convergence
 theory. Every acceptance formula is written out in EQ-OPT-FILTER-001, the
-minimal step length and the restoration exit rule are derived there from the
-linearised conditions, and the default margins are choices made here.
+minimal step length is derived there from the linear model, and the
+restoration exit rule and the default margins are design choices made here.
 
 Not implemented (no claim beyond this): a second-order correction of the
 trial point, a restoration phase that solves its own barrier problem with a

@@ -24,6 +24,7 @@ from probstat.optimization import (
     NLPResult,
     NonlinearProblem,
     minimize_interior_point,
+    minimize_sqp,
 )
 from probstat.optimization.filter_line_search import (
     FeasibilityFilter,
@@ -31,20 +32,25 @@ from probstat.optimization.filter_line_search import (
     FilterOptions,
     restore_feasibility,
 )
-from probstat.optimization.interior_point import _restore_from
+from probstat.optimization.interior_point import (
+    _least_squares_multipliers,
+    _restore_from,
+    _State,
+    _violation_stationary_point,
+)
 from probstat.optimization.nlp import CountedProblem
 
 F = Fraction
 INF = math.inf
 
 
-def waechter_biegler() -> NonlinearProblem:
+def three_variable_problem() -> NonlinearProblem:
     """Three variables: min x1 s.t. x1^2 - x2 - 1 = 0, x1 - x3 - 1/2 = 0, x2, x3 >= 0.
 
-    The problem as recalled for the example of Waechter and Biegler (2000), who
-    show that a line-search interior-point method can fail on it from an
-    infeasible start; the paper was not read for this work, so the statement
-    is not verified against it. Everything the tests rely on is derived here:
+    The statement is recalled as that of an example of Waechter and Biegler
+    (2000) for a failing line-search interior-point method; the paper was not
+    read for this work, so it is NOT verified against it, and no claim here
+    depends on its being that example. Everything the tests rely on is derived:
     the feasible set is ``x1 >= 1`` (``x2 = x1^2 - 1 >= 0`` needs ``|x1| >= 1``,
     ``x3 = x1 - 1/2 >= 0`` needs ``x1 >= 1/2``), so the minimizer is
     ``(1, 0, 1/2)``.
@@ -69,7 +75,12 @@ def waechter_biegler() -> NonlinearProblem:
     )
 
 
-WB_STARTS = ((-2.0, 3.0, 1.0), (-2.0, 3.0, 0.5), (-2.0, 3.0, 3.0), (-3.0, 2.0, 2.0))
+THREE_VAR_STARTS = (
+    (-2.0, 3.0, 1.0),
+    (-2.0, 3.0, 0.5),
+    (-2.0, 3.0, 3.0),
+    (-3.0, 2.0, 2.0),
+)
 
 
 def feasible_circle() -> NonlinearProblem:
@@ -413,7 +424,7 @@ class RestorationExitTests(unittest.TestCase):
         self.assertEqual(outcome.steps, 2)
 
 
-def kkt_of_waechter(result) -> tuple[Fraction, ...]:
+def kkt_of_three_variable(result) -> tuple[Fraction, ...]:
     """Recompute the five KKT maxima of the three-variable problem exactly.
 
     The rows of the inequality block are the two lower bounds
@@ -430,7 +441,7 @@ def kkt_of_waechter(result) -> tuple[Fraction, ...]:
     return base.exact_residual(grad, jac_eq, lam, c, jac_in, lo[1:], g)
 
 
-class WaechterBieglerTests(unittest.TestCase):
+class ThreeVariableProblemTests(unittest.TestCase):
     """The three-variable problem from infeasible starts."""
 
     def test_problem_data_and_exact_solution(self) -> None:
@@ -460,13 +471,15 @@ class WaechterBieglerTests(unittest.TestCase):
     def test_default_route_outcome_is_recorded_as_it_is(self) -> None:
         """The merit route does not reach the solution from these starts.
 
-        The recorded outcome (Windows run, see the ADR): status stagnation at
+        The recorded outcome (see the ADR): status stagnation at
         about x = (-1.03, 5e-10, 2.5e-10) with scaled infeasibility about 1.53.
         The assertion keeps a wide margin: not converged, infeasibility above
         1/2, the first coordinate still negative.
         """
-        for start in WB_STARTS[:3]:
-            r = minimize_interior_point(waechter_biegler(), start, max_iterations=300)
+        for start in THREE_VAR_STARTS[:3]:
+            r = minimize_interior_point(
+                three_variable_problem(), start, max_iterations=300
+            )
             self.assertFalse(r.converged, start)
             self.assertGreater(r.infeasibility, 0.5, start)
             self.assertLess(r.x[0], 0.0, start)
@@ -475,9 +488,12 @@ class WaechterBieglerTests(unittest.TestCase):
 
     def test_filter_route_converges_with_restoration(self) -> None:
         """All starts: the exact KKT point, restoration entered and left."""
-        for start in WB_STARTS:
+        for start in THREE_VAR_STARTS:
             r = minimize_interior_point(
-                waechter_biegler(), start, max_iterations=300, globalization="filter"
+                three_variable_problem(),
+                start,
+                max_iterations=300,
+                globalization="filter",
             )
             self.assertEqual(r.status, "converged", start)
             self.assertIsInstance(r, FilterNLPResult)
@@ -489,7 +505,7 @@ class WaechterBieglerTests(unittest.TestCase):
             self.assertAlmostEqual(r.lower_multipliers[1], 0.5, delta=1e-6)
             self.assertAlmostEqual(r.lower_multipliers[2], 0.0, delta=1e-6)
             self.assertAlmostEqual(r.value, 1.0, delta=1e-6)
-            for value in kkt_of_waechter(r):
+            for value in kkt_of_three_variable(r):
                 self.assertLessEqual(value, F(5, 10**8), start)
             st = r.filter_stats
             self.assertGreaterEqual(st.restoration_entries, 1, start)
@@ -510,10 +526,10 @@ class WaechterBieglerTests(unittest.TestCase):
     def test_filter_run_is_deterministic(self) -> None:
         """Two runs give the same record."""
         a = minimize_interior_point(
-            waechter_biegler(), WB_STARTS[0], globalization="filter"
+            three_variable_problem(), THREE_VAR_STARTS[0], globalization="filter"
         )
         b = minimize_interior_point(
-            waechter_biegler(), WB_STARTS[0], globalization="filter"
+            three_variable_problem(), THREE_VAR_STARTS[0], globalization="filter"
         )
         self.assertEqual(repr(a), repr(b))
 
@@ -521,14 +537,16 @@ class WaechterBieglerTests(unittest.TestCase):
         """A small evaluation budget ends in budget_exhausted with a finite iterate."""
         limited = NonlinearProblem(
             3,
-            waechter_biegler().objective,
-            waechter_biegler().gradient,
-            hessian=waechter_biegler().hessian,
-            equality=waechter_biegler().equality,
+            three_variable_problem().objective,
+            three_variable_problem().gradient,
+            hessian=three_variable_problem().hessian,
+            equality=three_variable_problem().equality,
             lower=(-INF, 0.0, 0.0),
             max_evaluations=40,
         )
-        r = minimize_interior_point(limited, WB_STARTS[0], globalization="filter")
+        r = minimize_interior_point(
+            limited, THREE_VAR_STARTS[0], globalization="filter"
+        )
         self.assertEqual(r.status, "budget_exhausted")
         self.assertFalse(r.converged)
         self.assertTrue(all(math.isfinite(v) for v in r.x))
@@ -592,7 +610,7 @@ class SameFixturesTests(unittest.TestCase):
             self.assertAlmostEqual(f.x[1], 1.0, delta=1e-3)
             self.assertEqual(f.diagnostics.weakly_active, ("lower[0]",))
 
-    def test_filter_is_stricter_than_nothing_but_not_looser_on_a_box(self) -> None:
+    def test_bound_only_problem(self) -> None:
         """A bound-only problem (min (x - 2)^2, x <= 1 as a bound) gives x = 1."""
         problem = NonlinearProblem(
             1,
@@ -664,7 +682,7 @@ class FailureLabelTests(unittest.TestCase):
         problems = (
             (feasible_circle(), (0.0,)),
             (infeasible_equality(), (2.0,)),
-            (waechter_biegler(), WB_STARTS[0]),
+            (three_variable_problem(), THREE_VAR_STARTS[0]),
             (base.mi27(), (0.5,)),
         )
         for problem, start in problems:
@@ -720,6 +738,184 @@ class ArgumentTests(unittest.TestCase):
         self.assertEqual(r.status, "nonfinite")
         self.assertEqual(r.filter_stats.restoration_entries, 0)
         self.assertEqual(r.globalization, "filter")
+
+
+def stationary_violation_problem() -> NonlinearProblem:
+    """Min x^2 s.t. x + 1 <= 0 (not declared linear) and the bound x >= 0.
+
+    Infeasible. The violation 1/2 [(x + 1)_+^2 + (-x)_+^2] equals
+    1/2 [(x + 1)^2 + x^2] on (-1, 0), a convex parabola with its minimum 1/4 at
+    x = -1/2 (derivative 2 x + 1 = 0); that is its only stationary point. From a
+    start at 0.5 or 2 the last iterate of the barrier method sits near 0 while
+    the Levenberg-Marquardt steps of the label test move to -1/2.
+    """
+    return NonlinearProblem(
+        1,
+        lambda x: x[0] ** 2,
+        lambda x: (2.0 * x[0],),
+        hessian=lambda x: ((2.0,),),
+        inequality=ConstraintBlock(
+            "inequality",
+            1,
+            lambda x: (x[0] + 1.0,),
+            jacobian=lambda x: ((1.0,),),
+            hessian=lambda x, w: ((0.0,),),
+        ),
+        lower=(0.0,),
+    )
+
+
+class EvidencePointTests(unittest.TestCase):
+    """The probe runs at the stationary point of the violation, not at the iterate."""
+
+    def test_stationary_point_is_the_end_of_the_steps(self) -> None:
+        """Hand: from 0.5 the helper returns -1/2, where the violation is 1/4."""
+        counted = CountedProblem(stationary_violation_problem())
+        for start in (0.5, 2.0):
+            point = _violation_stationary_point(counted, (start,), (), (1.0, 1.0), 1.0)
+            self.assertIsNotNone(point)
+            self.assertAlmostEqual(point[0], -0.5, delta=1e-5)
+            psi = 0.5 * ((point[0] + 1.0) ** 2 + point[0] ** 2)
+            self.assertAlmostEqual(psi, 0.25, delta=1e-9)
+
+    def test_genuine_infeasibility_is_suspected_on_every_route(self) -> None:
+        """Default, filter and SQP routes all give suspected_infeasible."""
+        for start in (0.5, 2.0):
+            for mode in ("merit", "filter"):
+                r = minimize_interior_point(
+                    stationary_violation_problem(), (start,), globalization=mode
+                )
+                self.assertEqual(r.status, "suspected_infeasible", (start, mode))
+                self.assertIn("no probed direction decreases it there", r.message)
+                self.assertIn("x = (-0.5000", r.message)  # the point is named
+            q = minimize_sqp(stationary_violation_problem(), (start,))
+            self.assertEqual(q.status, "suspected_infeasible", start)
+            self.assertIn("no probed direction decreases it there", q.message)
+
+    def test_feasible_circle_is_still_not_infeasible(self) -> None:
+        """At x = 0 the violation gradient is exactly 0: the point does not move."""
+        point = _violation_stationary_point(
+            CountedProblem(feasible_circle()), (0.0,), (1.0,), (), 1.0
+        )
+        self.assertEqual(point, (0.0,))
+        q = minimize_sqp(feasible_circle(), (0.0,))
+        self.assertNotEqual(q.status, "suspected_infeasible")
+
+
+class MultiplierEstimateTests(unittest.TestCase):
+    """The least-squares multiplier re-estimate after a restoration."""
+
+    def test_hand_computed_estimate(self) -> None:
+        """With grad = (1, 2), Jc = I, one inequality row (1, 1) with nu = 1/2.
+
+        min_lambda ||grad + Jc' lambda + Jg' nu||: Jc Jc' = I, so lambda =
+        -(grad + Jg' nu) = -(3/2, 5/2) up to the 1e-10 regularisation.
+        """
+        state = _State(
+            (0.0, 0.0),
+            0.0,
+            (1.0, 2.0),
+            (0.0, 0.0),
+            ((1.0, 0.0), (0.0, 1.0)),
+            (-1.0,),
+            ((1.0, 1.0),),
+        )
+        lam = _least_squares_multipliers(
+            state, (1.0, 1.0), (1.0,), 1.0, (0.5,), (9.0, 9.0)
+        )
+        self.assertAlmostEqual(lam[0], -1.5, delta=1e-8)
+        self.assertAlmostEqual(lam[1], -2.5, delta=1e-8)
+        # objective scale 2 doubles the gradient part: lambda = -(2 grad + Jg' nu)
+        lam2 = _least_squares_multipliers(
+            state, (1.0, 1.0), (1.0,), 2.0, (0.5,), (9.0, 9.0)
+        )
+        self.assertAlmostEqual(lam2[0], -2.5, delta=1e-8)
+        self.assertAlmostEqual(lam2[1], -4.5, delta=1e-8)
+
+    def test_estimate_is_the_old_value_without_equality_rows(self) -> None:
+        """No equality row: the given lambda comes back unchanged."""
+        state = _State((0.0,), 0.0, (1.0,), (), (), (-1.0,), ((1.0,),))
+        self.assertEqual(
+            _least_squares_multipliers(state, (), (1.0,), 1.0, (1.0,), ()), ()
+        )
+
+
+class DefaultRoutePinTests(unittest.TestCase):
+    """The default route is pinned on fixtures: counts exactly, values to 1e-12.
+
+    The numbers are those of the route before ADR-0445 (checked on the base
+    tree). Floats are compared with a tolerance because the barrier update
+    uses a power function whose last bit can differ between C libraries.
+    """
+
+    def check(self, problem, start, status, counts, x_hex, value_hex, **kwargs):
+        """Compare status, counts and values with the pinned ones."""
+        r = minimize_interior_point(problem, start, **kwargs)
+        self.assertEqual(r.status, status)
+        self.assertEqual(
+            (
+                r.iterations,
+                r.accepted_steps,
+                r.rejected_steps,
+                r.dual_resets,
+                r.evaluations,
+            ),
+            counts,
+        )
+        for got, want in zip(r.x, x_hex, strict=True):
+            self.assertAlmostEqual(got, float.fromhex(want), delta=1e-12)
+        self.assertAlmostEqual(r.value, float.fromhex(value_hex), delta=1e-12)
+        self.assertIs(type(r), NLPResult)
+
+    def test_pinned_fixtures(self) -> None:
+        """MI-23, MI-24, MI-25, MI-29 and the three-variable problem."""
+        self.check(
+            base.mi23(),
+            (0.0,),
+            "converged",
+            (5, 5, 0, 0, 34),
+            ("0x1.fffffff53abf6p-1",),
+            "0x1.0000000ac540ap+0",
+        )
+        self.check(
+            base.mi24(),
+            (3.0, -2.0),
+            "converged",
+            (1, 1, 0, 0, 10),
+            ("0x1.0000000000000p-1", "0x1.0000000000000p-1"),
+            "0x1.0000000000000p-1",
+        )
+        self.check(
+            base.mi25(),
+            (0.0, 0.5),
+            "converged",
+            (7, 7, 1, 0, 48),
+            ("0x1.fffffff539e3cp-1", "-0x1.5fe6dde400000p-57"),
+            "0x1.0000000ac61c4p+0",
+        )
+        self.check(
+            base.mi29(),
+            (1.99,),
+            "converged",
+            (5, 5, 7, 0, 46),
+            ("0x1.fffffff7679f2p+0",),
+            "-0x1.62e42fe70b3e1p-1",
+            inequality_multipliers0=(1e-6,),
+            mu0=10.0,
+        )
+        self.check(
+            three_variable_problem(),
+            THREE_VAR_STARTS[0],
+            "stagnation",
+            (78, 78, 155, 1, 858),
+            (
+                "-0x1.091741ea9397dp+0",
+                "0x1.1e2a7ed72d55dp-31",
+                "0x1.145a3799ff4e7p-32",
+            ),
+            "-0x1.091741ea9397dp+0",
+            max_iterations=300,
+        )
 
 
 if __name__ == "__main__":

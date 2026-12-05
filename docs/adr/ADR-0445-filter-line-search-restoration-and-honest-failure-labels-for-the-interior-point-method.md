@@ -63,13 +63,15 @@ labelled `suspected_infeasible`.
    status. It becomes `infeasible_certified` (an exactly verified Farkas
    vector, unchanged) or `suspected_infeasible` only on evidence: a compensated
    Farkas vector (unchanged), or a violation that is stationary at a positive
-   value AND that no probed direction decreases. The probe is the test of
-   `minimize_sqp` (`sqp._no_probe_decreases`), imported when needed (`sqp`
-   imports this module) so that there is one implementation. In the filter
-   route the probes are applied at the stationary point where the restoration
-   phase ended, not at the (possibly farther) last iterate. A stationary
+   value AND that no probed direction decreases at that stationary point. The
+   stationary point is the END POINT of up to 200 Levenberg-Marquardt steps on
+   the violation (`_violation_stationary_point`), not the last iterate, which
+   can be far from it; the probes (the test that `minimize_sqp` also uses, now
+   `_no_probe_decreases` in `interior_point.py`, imported by `sqp`) run there,
+   and the message names the point. In the filter route a restoration that
+   ends stationary supplies the starting point of those steps. A stationary
    violation that a probe decreases is written into the message and does not
-   change the status. `singular` keeps its name (the factorization found no
+   change the status. The same wiring is used by `minimize_sqp`. `singular` keeps its name (the factorization found no
    shift that gives the inertia): it is in the vocabulary of
    `foundations.solver_status` and in the documented statuses of `NLPResult`;
    `breakdown` stays the name used by `minimize_sqp`.
@@ -79,8 +81,8 @@ labelled `suspected_infeasible`.
    theory. The structure of a filter line search (corners, switching
    condition, restoration) is classical, not read. Every formula used is
    written out in EQ-OPT-FILTER-001 and EQ-OPT-FILTER-002; the minimal step
-   length and the restoration exit rule are derived there from the linearised
-   conditions ("derived here"); the default margins are choices made here. The
+   length is derived there from the linear model ("derived here"); the
+   restoration exit rule and the default margins are design choices made here. The
    problem of Waechter and Biegler (2000) used as the main fixture is stated
    as recalled, NOT verified against the paper; the tests rely only on
    properties derived from the statement itself (below), so a misremembered
@@ -96,17 +98,40 @@ labelled `suspected_infeasible`.
 - The default route's outcome on the three-variable problem is recorded, not
   fixed: it stagnates (see Verification). The filter route solves it from the
   four starts tried; this is not a statement about all starts.
-- Evaluation counts of a default run that ended in a stationary positive
-  violation change (the probes add evaluations): `circle_inf` below went from
-  538 to 543 evaluations, and its message and status differ only through the
-  label rule.
+- Runs that end in a failure status and have an infeasibility above the
+  threshold now run the probes (extra evaluations) and carry the new message.
+  Over 90 default-route runs (23 fixture and hand-built problems and 60 random
+  ones) the base tree and this tree agree exactly on 62; 28 differ only in the
+  label path (evaluations and message), and in one of them the status changes:
+  the feasible circle from `x = 0`, `suspected_infeasible` to
+  `max_iterations`. Iterates, step counts and multipliers are the same in all
+  90.
 - The previously mislabelled feasible problem now ends as `max_iterations`
   (default; the iteration does not move from `x = 0`, a defect of the
   iteration that this change does not touch) or `stagnation` (filter).
-- The probe test inherits its weakness: with the probe length
-  `h = 1e-3 (1 + ||x||_inf)` a point farther than `h / 2` from a stationary
-  point of the violation can be judged "a probe decreases it". The filter route
-  therefore probes the restoration end point.
+- The first version of this change probed the last iterate while the
+  stationarity was decided at the end of the Levenberg-Marquardt steps. At an
+  iterate that those steps move away from, a probe in the descent direction
+  always decreases the violation, so genuine evidence (for example `min x^2`
+  with `x + 1 <= 0` not declared linear and the bound `x >= 0`: infeasible,
+  violation minimum `1/4` at `x = -1/2`) was discarded and the message said the
+  opposite of the truth. The probe now runs at the end point (regression tests
+  `EvidencePointTests`, also for `minimize_sqp`, which had the same wiring and
+  the same false message since ADR-0428). The probe length `1e-3 (1 + ||x||_inf)`
+  remains a coarse test of a local minimizer.
+- The statement of the three-variable problem is recalled and is not verified
+  against the paper that is said to contain it; no claim in this record depends
+  on it being that example.
+- A restoration resets `nu = mu / s` (a dual reset that `dual_resets` does not
+  count) and re-estimates `lambda` by least squares.
+- An A/B run that adds the entry iterate to the filter at the start of every
+  restoration gave identical results on 120 random problems (1376 accepted steps
+  and 70 restoration entries both ways, no status differs) and on the four
+  starts of the three-variable problem; the code is unchanged.
+- Defects fixed in existing code: `minimize_interior_point` labelled a feasible
+  problem `suspected_infeasible` (circle from `x = 0`); `minimize_sqp` probed the
+  last iterate instead of the end point of the Levenberg-Marquardt steps and
+  printed a false message (`sqp.py`, regression tests `EvidencePointTests`).
 - Out of scope and not verified: `minimize_interior_point_sparse` (it has no
   such relabelling), events or other solvers.
 
@@ -143,8 +168,9 @@ Commands run at the repository root (base 9d3ca1af) with
   three-variable problem from two starts, the circle problems, a tiny row with
   `row_norm`) run on the base tree and on this tree compared field by field
   (status, point, iterations, accepted, rejected, resets, evaluations, value,
-  multipliers, stop reason, message): identical except the one run that ended
-  in a stationary positive violation (evaluations 538 to 543, message).
+  multipliers, stop reason, message): identical except the label path (one
+  run, the stationary positive violation: extra evaluations and message). The
+  90-run comparison after the correction of the probe point is in Consequences.
 - Negative controls (kept out of the commit): the acceptance test with `and`
   instead of `or`, the sign of `gamma_phi` in the corner, the sign test of the
   switching condition, the filter not emptied when `mu` changes, no

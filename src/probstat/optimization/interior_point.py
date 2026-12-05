@@ -70,8 +70,10 @@ Failure labels. A run that ends in ``"max_iterations"``, ``"stagnation"``,
 a checked Farkas vector (``"infeasible_certified"``, or
 ``"suspected_infeasible"`` when only the compensated check passes), or a
 violation that is stationary at a positive value AND that no probed direction
-decreases (the test of :func:`probstat.optimization.sqp.minimize_sqp`, a local
-minimizer of the violation up to the probes). A stationary violation that a
+decreases AT THE STATIONARY POINT (the end point of the Levenberg-Marquardt
+steps, not the last iterate; the test shared with
+:func:`probstat.optimization.sqp.minimize_sqp`, a local minimizer of the
+violation up to the probes). A stationary violation that a
 probe decreases (a saddle or maximum of the violation, as at the start
 ``x = 0`` of ``min x^2`` subject to ``1 - x^2 = 0``) is only noted in the
 message. Before ADR-0445 the probe was missing and such runs were labelled
@@ -87,8 +89,9 @@ point can be returned as ``"converged"`` (no second-order condition is
 checked); an affine system declared ``linear`` that fails is searched for a
 Farkas vector, and only a vector verified in exact rational arithmetic gives
 ``"infeasible_certified"``; a vector that is only approximately in the null
-space and anything else that fails with a stationary violation give
-``"suspected_infeasible"`` [EQ-OPT-NLP-004]. The method
+space, and a failure with a violation that is stationary at a positive value
+and that no probe decreases there, give ``"suspected_infeasible"``
+[EQ-OPT-NLP-004]. The method
 solves the problem it is given: it makes no statement that the solution map
 is differentiable (``NLPDiagnostics.derivative_claim == "none"``).
 
@@ -631,14 +634,15 @@ def _linear_certificate(
     return _verify_certificate(a_eq, b_eq, a_in, b_in_all, y_eq, y_in, n)
 
 
-def _violation_is_stationary(
+def _violation_stationary_point(
     counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
-) -> bool:
-    """Return whether the violation has a positive stationary value near ``start``.
+) -> Vector | None:
+    """Return the stationary point of the violation reached from ``start``, or ``None``.
 
     Levenberg-Marquardt steps reduce ``1/2 ||(T c, [T g]_+)||^2`` from the
-    last valid iterate (at most 200 steps). The answer is ``True`` when the
-    value is positive (above ``1e-6`` of the start value or ``1e-12``) and the
+    last valid iterate (at most 200 steps). The answer is the END POINT of
+    the steps (not ``start``, which can be far from it) when the
+    value there is positive (above ``1e-6`` of the start value or ``1e-12``) and the
     gradient is below ``1e-6 ||r||`` times ``reference`` (the largest scaled
     row norm of the Jacobian at the START, so that a Jacobian that has
     collapsed is not mistaken for a stationary point by its own smallness):
@@ -680,10 +684,10 @@ def _violation_is_stationary(
     damping = 1e-3
     for _ in range(200):
         if not rows:
-            return False
+            return None
         gradient = _rmatvec(tuple(rows), resid, n)
         if _norm_inf(gradient) <= 1e-6 * _norm_inf(resid) * reference:
-            return value > max(1e-6 * initial, 1e-12)
+            return x if value > max(1e-6 * initial, 1e-12) else None
         gram = tuple(
             tuple(
                 math.fsum(r[i] * r[j] for r in rows) + (damping if i == j else 0.0)
@@ -709,7 +713,7 @@ def _violation_is_stationary(
             damping *= 10.0
             if damping > 1e12:
                 break
-    return False
+    return None
 
 
 def _rational_nullspace(
@@ -948,22 +952,76 @@ def _verify_certificate(
     )
 
 
-def _probes_find_no_decrease(
+def _no_probe_decreases(
     counted: CountedProblem, x: Vector, te: Vector, ti: Vector
 ) -> bool:
     """Return whether no probed step decreases the scaled violation at ``x``.
 
-    This is the test of :func:`probstat.optimization.sqp.minimize_sqp`
-    (``sqp._no_probe_decreases``), imported when it is needed because
-    ``sqp`` imports this module.
+    The value is ``1/2 ||(T c, [T g]_+)||^2``; the probes are ``+-h e_j`` and
+    ``+-h (1, ..., 1) / sqrt(n)`` with ``h = 1e-3 (1 + ||x||_inf)``. A probe
+    outside the domain is skipped. ``True`` is evidence that ``x`` is not a
+    maximum or saddle of the violation along those directions, not a proof of
+    a local minimum.
 
     References:
         [EQ-OPT-SQP-001]. No named equation is evaluated.
 
     """
-    from .sqp import _no_probe_decreases
+    n = len(x)
 
-    return _no_probe_decreases(counted, x, te, ti)
+    def value(point: Vector) -> float:
+        """Return the scaled violation.
+
+        References:
+            [EQ-OPT-SQP-001]. No named equation is evaluated.
+
+        """
+        c = tuple(
+            t * v for t, v in zip(te, counted.equality_values(point), strict=True)
+        )
+        g = tuple(
+            t * max(v, 0.0)
+            for t, v in zip(ti, counted.inequality_values(point), strict=True)
+        )
+        return 0.5 * math.fsum(v * v for v in (*c, *g))
+
+    base = value(x)
+    h = 1e-3 * (1.0 + _norm_inf(x))
+    directions = [tuple(1.0 if i == j else 0.0 for i in range(n)) for j in range(n)]
+    directions.append(tuple(1.0 / math.sqrt(n) for _ in range(n)))
+    for d in directions:
+        for sign in (1.0, -1.0):
+            trial = tuple(a + sign * h * b for a, b in zip(x, d, strict=True))
+            try:
+                if value(trial) < base * (1.0 - 1e-9):
+                    return False
+            except NLPEvaluationError:
+                continue
+    return True
+
+
+def _violation_evidence(
+    counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
+) -> tuple[Vector | None, bool]:
+    """Return ``(point, minimizer)``: the stationary point and the probe verdict.
+
+    ``point`` is the end point of :func:`_violation_stationary_point` (``None``
+    if the violation is not stationary at a positive value there) and
+    ``minimizer`` is true when no probed step decreases the violation AT THAT
+    POINT. Used by ``minimize_interior_point`` and ``minimize_sqp``.
+
+    Raises:
+        NLPEvaluationError: If the evaluation fails.
+        BudgetExhaustedError: If the budget is used up.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    point = _violation_stationary_point(counted, start, te, ti, reference)
+    if point is None:
+        return None, False
+    return point, _no_probe_decreases(counted, point, te, ti)
 
 
 def _restore_from(
@@ -1714,27 +1772,25 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         elif infeasibility > 100.0 * tolerance:
             probe_x = state.x if evidence_x is None else evidence_x
             try:
-                stationary = _violation_is_stationary(
+                point, minimizer = _violation_evidence(
                     counted, probe_x, te, ti, max(start_norms, default=1.0)
                 )
-                minimizer = stationary and _probes_find_no_decrease(
-                    counted, probe_x, te, ti
-                )
             except (NLPEvaluationError, BudgetExhaustedError):
-                stationary = minimizer = False
+                point, minimizer = None, False
             if minimizer:
                 reason = (
                     f"{status} ({reason}); the violation is stationary at a "
-                    "positive value and no probed direction decreases it "
-                    "(evidence of a local minimizer, not a proof); no "
-                    "certificate"
+                    f"positive value at x = {point} (the end point of the "
+                    "Levenberg-Marquardt steps) and no probed direction "
+                    "decreases it there (evidence of a local minimizer, not a "
+                    "proof); no certificate"
                 )
                 status = "suspected_infeasible"
-            elif stationary:
+            elif point is not None:
                 reason += (
-                    "; the violation has a stationary point at a positive value "
-                    "here, but a probed direction decreases it (not a local "
-                    "minimizer): infeasibility is not suspected"
+                    f"; the violation is stationary at a positive value at x = "
+                    f"{point}, but a probed direction decreases it there (not a "
+                    "local minimizer): infeasibility is not suspected"
                 )
     lam_p, nu_p = physical(lam, nu)
     nu_user = nu_p[:p_user]
