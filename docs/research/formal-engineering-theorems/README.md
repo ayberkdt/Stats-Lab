@@ -75,7 +75,7 @@ The searches used one or two queries per item (haiku agent, 2026-12-05), so "non
 |---|---|---|
 | Joseph form, gain optimality | Kalman 1960 [REF-KALMAN-1960]; Joseph form in [REF-SIMON-2006] ch. 5 (citation) | An incomplete ACL2 Kalman formalisation (Gamboa, Cowles, Van Baalen, ACL2 Workshop 2003; snippet). Nothing found in Lean, Coq or Isabelle. |
 | Scalar Riccati convergence | Textbook (snippet: TU Berlin course notes) | None found |
-| Donoho–Stark | Donoho and Stark, SIAM J. Appl. Math. 49(3), 906–931, 1989 (snippet) | None found |
+| Donoho–Stark | Donoho and Stark, SIAM J. Appl. Math. 49(3), 906–931, 1989 (snippet) | **Mathlib PR #41258** (open, opened July 2026, labels `awaiting-author` and `LLM-generated`): the support uncertainty principle in `Analysis/Fourier/FiniteAbelian` (PR list page read, 2026-12-05; the diff was not read). Found after this note was first written. |
 | Coherence uncertainty principle | Elad and Bruckstein, IEEE Trans. Inf. Theory 48(9), 2558–2567, 2002 (snippet); Donoho and Huo 2001 (citation) | None found |
 | Tao's prime-order bound (not formalised here) | Tao, arXiv math/0308286 (abstract read) | None found |
 | Sparse uniqueness (spark) | Donoho and Elad, PNAS 100(5), 2197–2202, 2003 (snippet) | None found |
@@ -87,8 +87,8 @@ The searches used one or two queries per item (haiku agent, 2026-12-05), so "non
 | Allen–Eggers | [REF-ALLEN-EGGERS-1958] | None found |
 
 Cantelli is therefore already formalised in Isabelle. Here it was formalised again in
-Lean, and the reliability-index corollary is added. For the other items no
-formalisation was found in the searches made.
+Lean, and the reliability-index corollary is added. Donoho–Stark is pending in Mathlib
+(PR #41258). For the other items no formalisation was found in the searches made.
 
 ## 5. Checking
 
@@ -114,3 +114,21 @@ The script output on 2026-12-05 (20 checks, all pass) includes:
   detectability and stabilisability.
 - The full 6-D semi-major-axis gradient and the second-order along-track bias
   `(15/8)(n/a²) Var a` per unit time (the second-order term behind `meanMotion_jensen`).
+
+## 7. Literature scan of follow-up candidates (2026-12-05)
+
+Three haiku agents searched the web and one more opened the key pages. Read status is
+given per item. "Not found" means not found in these searches, with roughly ten
+queries per topic; it is not evidence of absence. Mathlib was checked in the local
+v4.33.1 copy (grep) and in the public mathlib4 pull-request list; the Zulip archive
+search and the Isabelle AFP index could not be queried.
+
+| Candidate | What was found | Read status | Consequence |
+|:---|:---|:---|:---|
+| Chebotarev's lemma and Tao's prime-order bound `\|supp f\| + \|supp f̂\| ≥ p + 1` | No formalisation found in any proof assistant searched. Mathlib PR #41258 adds Donoho–Stark on finite abelian groups, the product bound that Tao's result sharpens for prime order. | Tao abstract read; mathlib4 PR list read; other formal libraries snippet only | Most likely first formalisation among the candidates. It would build on PR #41258 if that PR is merged. |
+| Kadec 1/4 theorem, Paley–Wiener stability | No formalisation found | Snippets only | Needs Riesz-basis theory first; larger project. |
+| Whittaker–Shannon on `ℝ` | Listed as open by the Lean evaluation benchmark; no proof in another system found | Benchmark page read | Unchanged from §6. |
+| A-priori error bound for Gauss–Hermite or sigma-point estimates of propagated orbit moments or Pc | Not found. Karvonen and Särkkä (arXiv:2503.21643) bound the Wasserstein distance of the exact Gaussian filter and state that numerical integration error is not taken into account; no orbit example. Arzelier and Bréhard (ARITH 2024) bound rounding error of a Pc series, not quadrature truncation. | Karvonen–Särkkä HTML partly read (first 40 k characters verbatim, rest summarised); Arzelier–Bréhard snippet | Open as far as these searches show. |
+| Semi-major-axis direction for orbit uncertainty | Kulik and LeGrand (arXiv:2412.00343): in their two-body example the second-order stretching criterion picks the semi-major-axis direction for Gaussian-mixture splitting. Quadrature along it was not confirmed. | HTML partly read; the semi-major-axis statement comes from the summarised part | The direction itself is known; ADR-0395's narrower claim (Gauss–Hermite on that direction times a positive complement rule) stays "not found". |
+| Second-order mean-motion bias `(15/8)(n/a²) Var a`, with a remainder bound | Not found. Jorgensen and Rothrock (SPIE 2008) discuss bias from nonlinear maps in general. | Snippets only | The term is a two-line Taylor computation and probably appears in unindexed sources; a value as a result is doubtful, a Lean proof with remainder is feasible. |
+| Sharp `P_f` bound with a known resistance distribution and a load known by mean and variance | Not found as a reliability result. Kanno (arXiv:2106.08490) treats mean and covariance uncertainty for all inputs. The general moment-problem method (Richter, Isii, Karlin–Studden, Bertsimas–Popescu) yields the bound directly: `P_f = E[F_R(S)]`, maximised over laws of `S` with two fixed moments, with an extremal law of at most three atoms. | Kanno abstract read; classical sources snippet or citation only | A routine application of a known method; low value as a new result. |

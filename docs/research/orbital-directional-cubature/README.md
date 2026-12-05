@@ -145,7 +145,7 @@ were not available.
 | Item | Status | Sources |
 |:---|:---|:---|
 | Positive weights as a design goal for orbit uncertainty propagation | Known | [REF-ADURTHI-2018] pp. 1–3 read (CUT; calls a minimal positive rule in arbitrary dimension open) |
-| Gaussian-mixture splitting along a chosen direction for orbits | Known | Vittaldev & Russell 2016, Horwood & Poore 2011 (snippets); Kulik & LeGrand, arXiv:2412.00343 (abstract): direction from nonlinearity and whitening |
+| Gaussian-mixture splitting along a chosen direction for orbits | Known | Vittaldev & Russell 2016, Horwood & Poore 2011 (snippets); Kulik & LeGrand, arXiv:2412.00343 (abstract; HTML partly read 2026-12-05): direction from nonlinearity and whitening, and in their two-body example the second-order criterion picks the semi-major-axis direction for splitting (from the summarised part of the HTML) |
 | One-dimensional sampling along a direction of the initial uncertainty | Known in asteroid impact monitoring | line of variations, Milani et al., Icarus 173 (2005) (citation only); Del Vigna et al., arXiv:2007.02610 (abstract) |
 | Gauss–Hermite along the semi-major-axis direction times a low-order rule elsewhere, for orbits | Not found | potentially novel — literature verification incomplete |
 | A line-of-variations Pc for Earth-orbit conjunctions | Not found | not pursued (§6) |
