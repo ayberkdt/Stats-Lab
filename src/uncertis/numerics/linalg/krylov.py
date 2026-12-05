@@ -45,7 +45,16 @@ criterion only when the residual recomputed from the returned iterate
 satisfies it (within the slack ``_TRUE_SLACK = 10``, the rule of
 :func:`uncertis.numerics.linalg.minres`, and a rounding floor so that a zero threshold
 does not demote rounding noise); otherwise the stop reason is
-``"true_residual_check"``. A ``ZeroDivisionError`` or ``OverflowError`` of the
+``"true_residual_check"``. The default ``"normal_tolerance"`` stops of
+:func:`cgls`, :func:`lsqr` and :func:`lsmr` stay recursive (a recomputation
+adds two products to every such run and the reference counts are frozen);
+``verify_normal_residual=True`` recomputes them. The recursive stop is not a
+true stop for an operator that is not linear in floating point (a
+single-precision operator) and, in :func:`lsqr` and :func:`lsmr`, for a nonzero
+start with damping, where the recursion damps ``x - x_0`` and the recomputed
+normal residual is ``-damp^2 x_0``. ``converged`` stays ``True`` for
+``"condition_limit"`` (status ``"singular"``); ``KrylovResult.succeeded`` is
+the flag that is ``False`` there. A ``ZeroDivisionError`` or ``OverflowError`` of the
 recurrence's own scalar arithmetic ends a run of the four solvers with
 ``"breakdown"`` (``conjugate_gradient`` raises ``ValueError`` instead when
 ``raise_on_breakdown`` is set); the same errors raised by a callback, an
@@ -287,6 +296,82 @@ class KrylovResult:
         return self.stop_reason == "callback"
 
     @property
+    def relative_residual_norm(self) -> float:
+        """Return the recomputed residual scaled by the initial residual.
+
+        ``true_residual_norm / residual_history[0]``: the factor by which the
+        residual ``||b - A x||`` recomputed from the returned iterate fell
+        below the residual of the start ``x_0``. For the default start
+        ``x_0 = 0`` the initial residual is ``||b||`` and this is the
+        relative residual ``||b - A x|| / ||b||`` that ``residual_tolerance``
+        refers to; for another start it is a different scale. ``nan`` when
+        the initial residual is zero (nothing to scale by). A derived value:
+        it is not a field, so the stored result and the frozen reference
+        digests do not change.
+
+        References:
+            [REF-PAIGE-SAUNDERS-1982, Section 6] (scaled stopping quantities). The
+            quotient is the definition above; nothing else is evaluated.
+
+        """
+        initial = self.residual_history[0]
+        if not initial > 0.0:
+            return math.nan
+        return self.true_residual_norm / initial
+
+    @property
+    def relative_normal_residual_norm(self) -> float:
+        """Return the final normal residual scaled by the initial one.
+
+        ``normal_residual_norm / normal_residual_history[0]``, the quantity
+        that ``normal_tolerance`` of :func:`cgls` is compared with. The final
+        value is the recursive estimate unless ``verify_normal_residual``
+        replaced it by the recomputed one. ``nan`` when the initial normal
+        residual is zero.
+
+        References:
+            [REF-PAIGE-SAUNDERS-1982, Section 6]. The quotient is the
+            definition above; no other equation is evaluated.
+
+        """
+        initial = self.normal_residual_history[0]
+        if not initial > 0.0:
+            return math.nan
+        return self.normal_residual_norm / initial
+
+    @property
+    def operator_products(self) -> int:
+        """Return the total number of operator applications of the run.
+
+        ``counts.forward + counts.transpose``, the final residual check and
+        any ``verify_normal_residual`` recomputation included. The
+        applications of a preconditioner are counted separately in
+        :attr:`PreconditionedKrylovResult.preconditioner_applications`.
+
+        References:
+            Project work-accounting policy [REF-UNCERTIS-API]. No
+            mathematical equation is evaluated.
+
+        """
+        return self.counts.forward + self.counts.transpose
+
+    @property
+    def succeeded(self) -> bool:
+        """Return whether the run is a success: ``status == "converged"``.
+
+        ``converged`` also stays ``True`` for ``"condition_limit"`` (status
+        ``"singular"``), because that value is pinned by the frozen reference
+        results; ``succeeded`` is ``False`` there, and ``False`` for every
+        failed or unknown state. Use it where a failed state must never read
+        as success.
+
+        References:
+            [EQ-LINALG-PMR-002]. No mathematical equation is evaluated.
+
+        """
+        return self.status == "converged"
+
+    @property
     def status(self) -> str:
         """Return the specification status of the run.
 
@@ -434,6 +519,31 @@ def _recomputed_normal(
     return _norm(r), _norm(s)
 
 
+def _normal_stop_kept(
+    normal: float,
+    threshold: float,
+    operator_norm: float,
+    data_norm: float,
+    x_norm: float,
+) -> bool:
+    """Return whether a recomputed normal residual confirms a normal stop.
+
+    The recomputed ``||s||`` is kept when it is at most ``_TRUE_SLACK *
+    max(threshold, 4 eps ||A|| (||b|| + ||A|| ||x||))``. The second term is a
+    rounding floor, the counterpart of the one of the residual gate in
+    :func:`_finish`: with a zero or rounding-level threshold a recursive
+    normal residual of exactly zero would otherwise be refused because the
+    recomputed one is rounding noise. ``operator_norm`` is an estimate (a
+    lower bound for :func:`cgls`), so the floor is a heuristic, not a bound.
+
+    References:
+        [REF-PAIGE-SAUNDERS-1982, Section 6].
+
+    """
+    floor = 4.0 * _EPS * operator_norm * (data_norm + operator_norm * x_norm)
+    return normal <= _TRUE_SLACK * max(threshold, floor)
+
+
 def _finish(
     counted: CountingOperator,
     b: Vector,
@@ -539,7 +649,9 @@ def cgls(
         verify_normal_residual: Recompute ``s = A'(b - A x) - damp^2 x`` from
             the final iterate (one forward and one transpose application,
             counted) when the run stops on ``"normal_tolerance"``; the stop is
-            kept only if ``||s|| <= 10 normal_tolerance ||s_0||``, otherwise
+            kept only if ``||s|| <= 10 max(normal_tolerance ||s_0||, floor)``
+            with a rounding floor ``4 eps ||A|| (||b|| + ||A|| ||x||)`` (``||A||``
+            a lower bound from the products ``||A p|| / ||p||``), otherwise
             the reason is ``"true_residual_check"``. The reported
             ``normal_residual_norm`` is then the recomputed one. Off by
             default (the counts of the default run are unchanged).
@@ -623,10 +735,15 @@ def cgls(
     gamma = snorm * snorm
     reason = "max_iterations"
     iterations = 0
+    amax = 0.0  # lower bound of ||A||_2 from ||A p|| / ||p||, for the floor below
     try:
         for k in range(1, limit + 1):
             q = counted.matvec(p)
-            denominator = _dot(q, q) + damp2 * _dot(p, p)
+            qq = _dot(q, q)
+            pp = _dot(p, p)
+            denominator = qq + damp2 * pp
+            if pp > 0.0:
+                amax = max(amax, math.sqrt(qq / pp))
             if denominator <= 0.0 or not math.isfinite(denominator):
                 reason = "breakdown"
                 break
@@ -663,7 +780,7 @@ def cgls(
         reason = "breakdown"
     if verify_normal_residual and reason == "normal_tolerance":
         _, snorm = _recomputed_normal(counted, b, x, damp2)
-        if not snorm <= _TRUE_SLACK * ntol * s0:
+        if not _normal_stop_kept(snorm, ntol * s0, amax, bnorm, _norm(x)):
             reason = "true_residual_check"
     return _finish(
         counted,
@@ -724,8 +841,9 @@ def lsqr(
         verify_normal_residual: Recompute ``s = A'(b - A x) - damp^2 x`` from
             the final iterate (one forward and one transpose application,
             counted) when the run stops on ``"normal_tolerance"``; the stop is
-            kept only if ``||s|| <= 10 atol ||A|| ||r_aug||`` with the
-            recomputed augmented residual, otherwise the reason is
+            kept only if ``||s|| <= 10 max(atol ||A|| ||r_aug||, floor)`` with
+            the recomputed augmented residual and the rounding floor ``4 eps
+            ||A|| (||b|| + ||A|| ||x||)``, otherwise the reason is
             ``"true_residual_check"``, and ``normal_residual_norm`` is the
             recomputed value. Off by default (counts unchanged). With a
             nonzero ``initial`` and ``damping > 0`` the recursion damps
@@ -908,7 +1026,9 @@ def lsqr(
     elif verify_normal_residual and reason == "normal_tolerance":
         data_true, arnorm = _recomputed_normal(counted, b, x, damp2)
         augmented_true = math.hypot(data_true, damp * _norm(x))
-        if not arnorm <= _TRUE_SLACK * a_tol * anorm * augmented_true:
+        if not _normal_stop_kept(
+            arnorm, a_tol * anorm * augmented_true, anorm, bnorm, _norm(x)
+        ):
             reason = "true_residual_check"
     return _finish(
         counted,
@@ -964,8 +1084,9 @@ def lsmr(
         verify_normal_residual: Recompute ``s = A'(b - A x) - damp^2 x`` from
             the final iterate (one forward and one transpose application,
             counted) when the run stops on ``"normal_tolerance"``; the stop is
-            kept only if ``||s|| <= 10 atol ||A|| ||r_aug||`` with the
-            recomputed augmented residual, otherwise the reason is
+            kept only if ``||s|| <= 10 max(atol ||A|| ||r_aug||, floor)`` with
+            the recomputed augmented residual and the rounding floor ``4 eps
+            ||A|| (||b|| + ||A|| ||x||)``, otherwise the reason is
             ``"true_residual_check"``, and ``normal_residual_norm`` is the
             recomputed value. Off by default (counts unchanged). With a
             nonzero ``initial`` and ``damping > 0`` the recursion damps
@@ -1171,7 +1292,9 @@ def lsmr(
     elif verify_normal_residual and reason == "normal_tolerance":
         data_true, normar = _recomputed_normal(counted, b, x, damp * damp)
         augmented_true = math.hypot(data_true, damp * _norm(x))
-        if not normar <= _TRUE_SLACK * a_tol * norm_a * augmented_true:
+        if not _normal_stop_kept(
+            normar, a_tol * norm_a * augmented_true, norm_a, bnorm, _norm(x)
+        ):
             reason = "true_residual_check"
     return _finish(
         counted,

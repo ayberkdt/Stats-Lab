@@ -20,6 +20,22 @@ non-finite or wrongly sized callback output; no broadcasting is performed.
 :class:`CountingOperator` counts forward and transpose applications separately
 so that solvers can report their work exactly.
 
+Numeric scope (the dtype rule of :mod:`uncertis.numerics.linalg.krylov`): the
+vectors and matrices an operator takes or returns are converted entry by entry
+to IEEE binary64 (Python ``float``). Entries of any real type that ``float()``
+converts (``int``, ``bool``, ``Fraction``, NumPy integer and floating scalars
+and arrays, ``float32`` and ``float16`` included) are accepted; complex numbers,
+a complex NumPy array among them, raise ``TypeError`` instead of being
+truncated to their real part, in every application (``matvec``, ``rmatvec``, a
+callback's output) and in the constructors that take numbers
+(:class:`DenseOperator`, :class:`DiagonalOperator`,
+:class:`Convolution1DOperator`). Text (``str``, ``bytes``) raises ``TypeError``
+in those constructors; an application still converts numeric text such as
+``"1.5"`` with ``float``, because the frozen reference tests of the
+applications pin that behaviour (the solvers of
+:mod:`uncertis.numerics.linalg.krylov` refuse text in their data before any
+application). A length mismatch or a non-finite entry raises ``ValueError``.
+
 Experimental (added in 0.28): the classes may change before they are declared
 stable.
 
@@ -32,6 +48,7 @@ References:
 from __future__ import annotations
 
 import math
+import numbers
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
@@ -45,19 +62,29 @@ from uncertis.numerics.linalg.dense import Matrix, Vector
 _DEFAULT_MATERIALIZE_LIMIT = 1_000_000
 
 
-def _vector(values: Sequence[float], size: int, name: str) -> Vector:
+def _vector(
+    values: Sequence[float], size: int, name: str, *, allow_text: bool = True
+) -> Vector:
     """Return ``values`` as a finite float tuple of the given length.
 
     Args:
         values: Candidate vector.
         size: Required length.
         name: Name used in error messages.
+        allow_text: Whether numeric text such as ``"1.5"`` is converted by
+            ``float`` (the default, which the frozen reference tests of the
+            operator applications pin). The constructors that take numbers
+            pass ``False``.
 
     Returns:
         Tuple of finite floats.
 
     Raises:
-        TypeError: If ``values`` is not a sequence of real numbers.
+        TypeError: If ``values`` is not a sequence of real numbers: a complex
+            number (also a NumPy complex scalar or array) and anything
+            ``float()`` refuses are refused instead of being truncated to
+            the real part, and with ``allow_text=False`` also text
+            (``str``, ``bytes``) that ``float()`` would parse.
         ValueError: If the length differs or an entry is not finite.
 
     References:
@@ -76,8 +103,25 @@ def _vector(values: Sequence[float], size: int, name: str) -> Vector:
         and math.isfinite(sum(values))
     ):
         return tuple(values)  # an exact tuple is returned as it is
+    if not allow_text and isinstance(values, (str, bytes, bytearray)):
+        raise TypeError(f"{name} must be a sequence of real numbers")
     try:
-        vector = tuple(map(float, values))
+        entries = tuple(values)
+    except TypeError as error:
+        raise TypeError(f"{name} must be a sequence of real numbers") from error
+    for entry in entries:
+        # ``float`` of a NumPy complex scalar drops the imaginary part with a
+        # warning (``numpy.complex128`` even subclasses ``complex``), so it is
+        # refused before ``float`` is called. An exact built-in ``complex`` is
+        # left to ``float``, which already raises ``TypeError``.
+        if (
+            isinstance(entry, numbers.Complex)
+            and not isinstance(entry, numbers.Real)
+            and type(entry) is not complex
+        ) or (not allow_text and isinstance(entry, (str, bytes, bytearray))):
+            raise TypeError(f"{name} must be a sequence of real numbers")
+    try:
+        vector = tuple(map(float, entries))
     except (TypeError, ValueError) as error:
         raise TypeError(f"{name} must be a sequence of real numbers") from error
     if len(vector) != size:
@@ -85,6 +129,25 @@ def _vector(values: Sequence[float], size: int, name: str) -> Vector:
     if not all(map(math.isfinite, vector)):
         raise ValueError(f"{name} must contain only finite values")
     return vector
+
+
+def _reject_text_container(values: object, name: str) -> None:
+    """Refuse a whole ``str``, ``bytes`` or ``bytearray`` given as numbers.
+
+    Iterating ``bytes`` yields the integers of its bytes and iterating ``str``
+    yields one-character strings, so a constructor that takes numbers must
+    look at the container before it is turned into a tuple.
+
+    Raises:
+        TypeError: If ``values`` is text.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
+        evaluated.
+
+    """
+    if isinstance(values, (str, bytes, bytearray)):
+        raise TypeError(f"{name} must be a sequence of real numbers")
 
 
 def _require_dimension(value: object, name: str, *, allow_zero: bool = False) -> int:
@@ -396,12 +459,15 @@ class DenseOperator(OperatorBase):
             is evaluated.
 
         """
+        for row in matrix:
+            _reject_text_container(row, f"{name} row")
         rows = tuple(tuple(row) for row in matrix)
         if not rows or not rows[0]:
             raise ValueError("matrix must be non-empty")
         width = len(rows[0])
         checked = tuple(
-            _vector(row, width, f"{name} row {index}") for index, row in enumerate(rows)
+            _vector(row, width, f"{name} row {index}", allow_text=False)
+            for index, row in enumerate(rows)
         )
         super().__init__(len(checked), width, name=name)
         self._rows: Matrix = checked
@@ -546,10 +612,11 @@ class DiagonalOperator(OperatorBase):
             Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
-        values = tuple(float(value) for value in diagonal)
+        _reject_text_container(diagonal, "diagonal")
+        values = tuple(diagonal)
         if not values:
             raise ValueError("diagonal must be non-empty")
-        self.diagonal = _vector(values, len(values), "diagonal")
+        self.diagonal = _vector(values, len(values), "diagonal", allow_text=False)
         super().__init__(len(values), len(values), name=name)
 
     def _forward(self, vector: Vector) -> Sequence[float]:
@@ -1069,10 +1136,12 @@ class Convolution1DOperator(OperatorBase):
 
         """
         _require_dimension(size, "size")
-        weights = tuple(float(value) for value in kernel)
+        _reject_text_container(kernel, "kernel")
+        weights = tuple(kernel)
         if not weights:
             raise ValueError("kernel must be non-empty")
-        self.kernel = _vector(weights, len(weights), "kernel")
+        self.kernel = _vector(weights, len(weights), "kernel", allow_text=False)
+        weights = self.kernel
         if boundary not in _CONVOLUTION_BOUNDARIES:
             raise ValueError(f"boundary must be one of {_CONVOLUTION_BOUNDARIES}")
         self.boundary = boundary
