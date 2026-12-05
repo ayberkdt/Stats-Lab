@@ -361,7 +361,7 @@ class BackendSelectionTests(unittest.TestCase):
                 "            raise ImportError('numpy is blocked')",
                 "        return None",
                 "sys.meta_path.insert(0, Block())",
-                "from uncertis import linalg",
+                "from uncertis.numerics import linalg",
                 "from uncertis.stats.multivariate import MultivariateNormal",
                 "from uncertis.uq.surrogates import fit_gaussian_process",
                 "law = MultivariateNormal((0.0, 0.0), ((2.0, 0.5), (0.5, 1.0)))",

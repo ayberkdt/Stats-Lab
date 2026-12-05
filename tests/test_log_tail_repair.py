@@ -657,12 +657,12 @@ class TailSumTests(unittest.TestCase):
         modules = [
             importlib.import_module(f"uncertis.stats.distributions.{module}")
             for module in (
-                "poisson",
-                "binomial",
-                "negative_binomial",
-                "gamma",
-                "beta",
-                "student_t",
+                "discrete.poisson",
+                "discrete.binomial",
+                "discrete.negative_binomial",
+                "positive.gamma",
+                "bounded.beta",
+                "location_scale.student_t",
             )
         ]
         for replacement in (failing, declining):
