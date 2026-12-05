@@ -42647,6 +42647,24 @@ The fill of `P A P'` depends on `P` only through the graph of `A`. Reverse Cuthi
 - Code: `linalg.sparse_factorization.sparse_ldl_quasidefinite`, `linalg.sparse_factorization.SparseLDLFactorization`.
 - Source: derived here (the invariant above; ADR-0427); strong factorizability of quasi-definite matrices is classical, recalled from Vanderbei 1995, *Symmetric quasidefinite matrices*, not read in this work.
 
+### EQ-LINALG-COVPRE-001 — Prior preconditioning of a Gauss-Newton Hessian, left and symmetric split
+
+For `H = J' R^-1 J + C^-1` with `R` and `C` symmetric positive definite and `C = L L'` (any factor `L`), `L' H L = I + L' J' R^-1 J L` because `L' C^-1 L = I`. The system `H x = b` is equivalent to `(L' H L) y = L' b` with `x = L y`. The left form runs preconditioned conjugate gradients on `H` with `P = C`. `L' H L` and `C H` have the same eigenvalues, `1` with multiplicity at least `n - rank(J)` and the rest `1 + sigma^2` with `sigma` the nonzero singular values of `R^-1/2 J L`.
+
+- Domain: `C` positive definite (a covariance that is only positive semidefinite is refused: `C^-1` does not exist and no Cholesky factor with a positive diagonal does); `H` symmetric positive definite (symmetry is assumed, not checked). The step bound is for exact arithmetic: conjugate gradients on `I + K` with `K` positive semidefinite of rank `rank(K) <= min(m, n)` has at most `rank(K) + 1` distinct eigenvalues and ends in at most that many steps; in floating point the count holds approximately and the test allows one step of margin.
+- Meaning: the prior covariance is applied (`C v`, `L z`, `L'v`), never inverted outside of `H` itself; the misfit form `I + L' J' R^-1 J L` does not apply `C^-1` at all. The stopping test of the split form acts on `L'(b - H x)`, not on `b - H x`; the original residual and the backward error are reported separately.
+- Code: `linalg.covariance_preconditioner.prior_preconditioner`, `linalg.covariance_preconditioner.split_prior_preconditioning`, `linalg.covariance_preconditioner.prior_preconditioned_misfit`, `linalg.covariance_preconditioner.solve_prior_preconditioned`.
+- Source: derived here (the identity and the rank argument; ADR-0438); the prior-preconditioned Hessian of inverse problems is recalled from the literature on Gaussian-linear inversion (for example [REF-BUI-THANH-ETAL-2013]) and not read in this work; the finite termination of conjugate gradients on a matrix with `d` distinct eigenvalues is classical, not read. Experimental.
+
+### EQ-LINALG-COVPRE-002 — Backward error attached to a Krylov result
+
+`eta(x) = ||b - A x|| / (||A||_2 ||x|| + ||b||)` is evaluated for the solution of an existing result with the operator and data of the ORIGINAL system, and the result is returned unchanged with `eta` and the gap `|r_solver - ||b - A x||| / max(||b - A x||, ||b||)` between the solver's own residual figure and the recomputed one.
+
+- Domain: as [EQ-LINALG-PMR-002]. `accepts(tol)` is true only when the result status is `converged` and `eta` is finite and at most `tol`; a small `eta` never upgrades a result that stopped for another reason. With an estimated `||A||_2` (a lower bound) `eta` leans high and is not a certified bound.
+- Meaning: for a solution recovered from a transformed system (the split form) the solver's residual refers to `L'(b - H x)`; the attached `eta` refers to `H x = b`.
+- Code: `linalg.covariance_preconditioner.attach_backward_error`, `linalg.covariance_preconditioner.KrylovResultWithBackwardError`.
+- Source: derived here (a thin wrapper of `linalg.normwise_backward_error`; ADR-0438). Experimental.
+
 ### EQ-OPT-QP-001 — Equality-constrained QP, multiplier sign, KKT residuals and unboundedness
 
 `min 1/2 x'Hx + q'x` subject to `A x = b`, `L = f + lambda'(A x - b)`: stationarity `H x + q + A'lambda = 0`, feasibility `A x = b`. Residuals (maximum norm): `r_s = ||H x + q + A'lambda||`, `r_e = ||A x - b||`, scaled by `max(||H|| ||x||, ||q||, ||A|| ||lambda||)` and `max(||A|| ||x||, ||b||)` (infinity norms, no absolute floor; a zero scale is replaced by one). Scaling the constraint rows by a diagonal `T` (`A_hat = T A`, `b_hat = T b`) gives `lambda = T lambda_hat`. If `A d = 0` and `d'Hd < 0` then `f(x + t d)` tends to minus infinity for every feasible `x`; a direction is reported as a certificate only after `A d` and `d'Hd` were evaluated on the original data.

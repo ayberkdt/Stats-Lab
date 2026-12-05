@@ -130,6 +130,18 @@ from .covariance_operators import (
     ScaledIdentityCovariance,
     is_covariance_factor,
 )
+from .covariance_preconditioner import (
+    KrylovResultWithBackwardError,
+    PriorPreconditionedMisfit,
+    PriorPreconditionedSolve,
+    PriorPreconditioner,
+    SplitPriorPreconditioning,
+    attach_backward_error,
+    prior_preconditioned_misfit,
+    prior_preconditioner,
+    solve_prior_preconditioned,
+    split_prior_preconditioning,
+)
 from .deflated_trace import DeflatedTraceEstimate, deflated_hutchinson_trace
 from .dense import (
     Matrix,
@@ -472,4 +484,14 @@ __all__ = [
     "symmetrize",
     "transpose",
     "use_backend",
+    "KrylovResultWithBackwardError",
+    "PriorPreconditionedMisfit",
+    "PriorPreconditionedSolve",
+    "PriorPreconditioner",
+    "SplitPriorPreconditioning",
+    "attach_backward_error",
+    "prior_preconditioned_misfit",
+    "prior_preconditioner",
+    "solve_prior_preconditioned",
+    "split_prior_preconditioning",
 ]
