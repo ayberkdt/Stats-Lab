@@ -101,8 +101,11 @@ Findings while running the listed commands at the repository root:
 - The module has 37 tests: 26 run by default (about one minute on a shared
   machine, most of it importing the package) and 11 only in the slow tier.
 - A new command in the checklist needs a classification in the test.
-- G0-2 stays a human or continuous-run step. The report states it was not
-  run, and the gate G0 is declared not passed for that reason.
+- G0-2 stays a human or continuous-run step. The report records that the
+  serial command was too slow on a shared machine and that the same test
+  files ran as eight parallel pytest partitions instead (15,823 passed, 116
+  skipped, none failed); a gate with a line that is not run is declared not
+  passed by the report test.
 - The continuous workflow still runs only the first smoke script; adding the
   per-domain script to it is a change to a file outside this package and is
   listed as deferred in the report.
@@ -127,4 +130,6 @@ with other jobs.
   text, the word "session": all eight killed by the report tests. A wrong
   expected value in the per-domain script and a data file under `src/uncertis`:
   both killed.
+- Whole suite, every `tests/test_*.py` file once, eight pytest partitions
+  (Python 3.12.1, Windows): 15,823 passed, 116 skipped, none failed.
 - The commands of the handoff report, section 5, with exit status and results.
