@@ -43,15 +43,23 @@ batch, ``reliability.normal_linear_chance_margin``).
 
 Seeds, partitions, common random numbers
 ----------------------------------------
-Scenarios come from ``optimization.ScenarioProvider`` with a fixed root seed;
-the design batch of replicate ``r`` is partition ``optimization``, replicate
+Scenarios come from ``optimization.ScenarioProvider``. Each problem has its
+own root seed, ``derive_seed(ROOT_SEED, case name)``, so problems A and S are
+independent experiments (an earlier version shared one stream, which made the
+deterministic and empirical-chance rows of S exact transforms of those of A).
+The design batch of replicate ``r`` is partition ``optimization``, replicate
 ``r``; the independent test batch is partition ``holdout`` (replicate 0);
 partition ``tuning`` is never used (nothing is tuned: every constant above is
-fixed before any run). Replicates are independent, with no common random
-numbers: their variance is the quantity of interest. Common random numbers
-are used in one place only, where they are justified: two designs are
-compared on the same holdout scenarios, and the paired standard error of the
-difference of their losses is reported next to the unpaired one. Adaptive
+fixed in the source and no run changes them). Replicates of one size are
+independent. Within a replicate the batches of different sizes are nested
+(the scenario seed depends on the root, partition, replicate, block and
+scenario number only), so the 50-scenario batch is the first 50 scenarios of
+the 200- and 800-scenario batches: comparisons across sizes are positively
+correlated, not independent. All objectives of one replicate use the same
+batch, and two designs are compared on the same holdout scenarios, where the
+paired standard error of the difference of their losses is reported next to
+the unpaired one; that pairing is the one deliberate use of common random
+numbers. Adaptive
 sampling draws come from streams derived from a separate seed block.
 
 Adaptive effort
@@ -686,7 +694,7 @@ def make_provider(case: Case) -> ScenarioProvider:
     """
     return ScenarioProvider(
         case.sample,
-        ROOT_SEED,
+        derive_seed(ROOT_SEED, case.name),
         64,
         units=case.input_units,
         fidelity=f"case-{case.name}",
@@ -845,6 +853,46 @@ def exact_checks(case: LinearGaussianCase) -> dict[str, Any]:
     }
     rows["cvar_equals_chance_at_eps"] = case.r() * (1.0 - ALPHA_CVAR)
     return rows
+
+
+def residual_evidence(case: Case, references: dict[str, float]) -> dict[str, Any]:
+    """Return one-sided slopes of the population objectives at the references.
+
+    For the mean and CVaR objectives the left and right difference quotients of
+    the population objective at the reference decision (step 1e-3) must satisfy
+    ``left <= 0 <= right`` at a minimum of a convex function (up to the rounding
+    of the flat bottom); for the chance and deterministic objectives the
+    failure probability and the margin at the reference are reported.
+
+    References:
+        [EQ-RISK-CVAR-001].
+
+    """
+    h = 1e-3
+    out: dict[str, Any] = {"step": h}
+    objectives: dict[str, Callable[[float], float]] = {
+        "saa_mean": lambda x: population_mean(case, x),
+        "cvar": lambda x: population_cvar(case, x, ALPHA_CVAR),
+    }
+    for name, fn in objectives.items():
+        x = references[name]
+        out[name] = {
+            "x": x,
+            "left_slope": (fn(x) - fn(x - h)) / h,
+            "right_slope": (fn(x + h) - fn(x)) / h,
+        }
+    xc = references["chance"]
+    out["chance"] = {
+        "x": xc,
+        "failure_probability": failure_probability(case, xc),
+        "eps": EPS_CHANCE,
+    }
+    xd = references["deterministic"]
+    out["deterministic"] = {
+        "x": xd,
+        "margin_at_nominal": case.margin_exact(xd, case.nominal_xi()),
+    }
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -1223,6 +1271,7 @@ def run_study(
     adaptive_max: int = 40000,
     include_case_s: bool = True,
     command: str = "python benchmarks/case_b4_budgeted_design.py",
+    profile: str = "full",
 ) -> dict[str, Any]:
     """Run every study and return the report dictionary.
 
@@ -1311,6 +1360,8 @@ def run_study(
     }
     return {
         "schema_version": SCHEMA_VERSION,
+        "case": "B4-budgeted-design",
+        "profile": profile,
         "title": "Case B4: uncertainty-aware design under a computational budget",
         "problem_definition": {
             "decision": "cooling resource x in [0, x_max], one dimension",
@@ -1337,11 +1388,20 @@ def run_study(
         "optimizer_settings": {
             "search": "golden section (convex) or bisection (monotone constraint)",
             "x_tolerance": 1e-6,
-            "linear_solver": "none (no linear system is solved)",
         },
-        "model_version": "analytic A; Newton quadratic S (tolerance 1e-13); no mesh",
+        "linear_solver_settings": "none: no linear system is solved",
+        "model_and_mesh_version": (
+            "analytic A; Newton quadratic S (tolerance 1e-13); no mesh"
+        ),
         "seed_lineage": {
             "root_seed": ROOT_SEED,
+            "case_root_seeds": {
+                "A": derive_seed(ROOT_SEED, "A"),
+                "S": derive_seed(ROOT_SEED, "S"),
+            },
+            "derivation": "derive_seed(ROOT_SEED, case name); then the provider rule",
+            "nesting": "within a replicate the batch of 50 is a prefix of 200 and 800",
+            "scenario_digests": digests,
             "design_batches": "partition optimization, replicate r",
             "test_batch": "partition holdout, replicate 0",
             "adaptive_seed": ADAPTIVE_SEED,
@@ -1360,21 +1420,28 @@ def run_study(
             "the models are total on the feasible set; any nonfinite value would raise "
             "(policy refuse); no scenario is dropped"
         ),
-        "objective_labels": OBJECTIVE_LABELS,
-        "scenario_digests": digests,
-        "exact_checks_A": exact,
-        "populations": populations,
-        "design_replicates": rows,
-        "cases": reports,
-        "adaptive_effort": adaptive,
         "objective_history": {
             k: [{"x": a, "f": b} for a, b in v] for k, v in traces.items()
         },
-        "residual_evidence": (
-            "population derivative signs and the bracket width of every solve are in "
-            "design_replicates.max_bracket; problem A closed forms are compared with "
-            "quadrature in exact_checks_A"
-        ),
+        "kkt_or_residual_evidence": {
+            "meaning": (
+                "one-dimensional convex problems: slopes of the population objective "
+                "on both sides of each reference, the failure probability at the "
+                "chance reference, and the final bracket width of every solve "
+                "(studies.design_replicates.max_bracket)"
+            ),
+            "A": residual_evidence(case_a, refs_a),
+            "S": residual_evidence(case_s, refs_s) if include_case_s else None,
+            "closed_form_vs_quadrature_A": exact["difference"],
+        },
+        "studies": {
+            "objective_labels": OBJECTIVE_LABELS,
+            "exact_checks_A": exact,
+            "populations": populations,
+            "design_replicates": rows,
+            "cases": reports,
+            "adaptive_effort": adaptive,
+        },
         "validation_plan": (
             "exact scoring of every decision (quadrature or survival function); one "
             "independent holdout batch with a Clopper-Pearson bound; the confidence "
@@ -1390,7 +1457,7 @@ def run_study(
             "python": sys.version.split()[0],
             "platform": platform.platform(),
         },
-        "wall_seconds_total": time.perf_counter() - started,
+        "timing_seconds": {"total": time.perf_counter() - started},
     }
 
 
@@ -1415,6 +1482,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             adaptive_half_widths=(0.03,),
             adaptive_max=6000,
             command="python benchmarks/case_b4_budgeted_design.py --quick",
+            profile="quick",
         )
     else:
         report = run_study()

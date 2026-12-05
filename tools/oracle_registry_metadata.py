@@ -62,8 +62,9 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     ),
     "benchmarks/results/case_b4_budgeted_design.json": (
         "study record (ADR-0436); its test recomputes the closed forms and the "
-        "scenario digests and checks the stored file against them, so the file "
-        "is the object checked, not an expected value"
+        "scenario digests and checks quoted findings against the file; only one "
+        "stored decision is compared as an expected value (a rerun of one "
+        "replicate), so the file is not an oracle"
     ),
     "benchmarks/results/measurement-quick.json": (
         "benchmark record; no test uses it as an expected value"

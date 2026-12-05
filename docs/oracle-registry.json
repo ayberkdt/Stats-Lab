@@ -1878,7 +1878,7 @@
     "benchmarks/results/measurement-full.json": "benchmark record; no test uses it as an expected value",
     "benchmarks/results/positive_cubature.json": "benchmark record (ADR-0394); no test uses it as an expected value",
     "benchmarks/results/orbital_directional_cubature.json": "benchmark record (ADR-0395); no test uses it as an expected value",
-    "benchmarks/results/case_b4_budgeted_design.json": "study record (ADR-0436); its test recomputes the closed forms and the scenario digests and checks the stored file against them, so the file is the object checked, not an expected value",
+    "benchmarks/results/case_b4_budgeted_design.json": "study record (ADR-0436); its test recomputes the closed forms and the scenario digests and checks quoted findings against the file; only one stored decision is compared as an expected value (a rerun of one replicate), so the file is not an oracle",
     "benchmarks/results/measurement-quick.json": "benchmark record; no test uses it as an expected value",
     "benchmarks/results/qoi_covariance.json": "performance record (times, operator applications and traced memory); no test uses it as an expected value",
     "benchmarks/results/quick.json": "benchmark record read by tools/build_presentation_data.py for the presentation, not as an expected value of a test",

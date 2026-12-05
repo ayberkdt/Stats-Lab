@@ -65,6 +65,46 @@ def _batch(case: b4.Case, n: int, replicate: int = 0, partition: str = "optimiza
     return b4.make_provider(case).draw(n, partition=partition, replicate=replicate)
 
 
+def _binomial_cdf(k: int, n: int, p: float) -> float:
+    """Return ``P(X <= k)`` for ``X ~ Bin(n, p)`` by a log-space sum.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    total = 0.0
+    for j in range(k + 1):
+        log_pmf = (
+            math.lgamma(n + 1)
+            - math.lgamma(j + 1)
+            - math.lgamma(n - j + 1)
+            + j * math.log(p)
+            + (n - j) * math.log1p(-p)
+        )
+        total += math.exp(log_pmf)
+    return total
+
+
+def _binomial_upper(k: int, n: int, level: float) -> float:
+    """Return the ``p`` with ``P(Bin(n, p) <= k) = level`` by bisection.
+
+    This is the one-sided Clopper-Pearson upper limit, inverted here without
+    the library (the default level 0.05 gives confidence 0.95).
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    lo, hi = 1e-12, 1.0 - 1e-12
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if _binomial_cdf(k, n, mid) > level:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
 class ClosedFormTests(unittest.TestCase):
     """The analytic problem A against independent derivations."""
 
@@ -114,11 +154,42 @@ class ClosedFormTests(unittest.TestCase):
                 b4.reference_optimum(A, name), exact[name], delta=1e-6, msg=name
             )
 
-    def test_cvar_optimum_equals_chance_optimum_at_matching_level(self) -> None:
-        """CVaR_a with cost ratio r is the chance optimum at eps = r (1 - a)."""
-        r = A.cost / (A.penalty * A.kappa)
-        x_c = (A.delta + A.sigma * PHI.inv_cdf(1 - r * (1 - b4.ALPHA_CVAR))) / A.kappa
-        self.assertAlmostEqual(A.closed_form_optima()["cvar"], x_c, places=12)
+    def test_cvar_optimum_by_rockafellar_uryasev_minimisation(self) -> None:
+        """Minimising ``t + E[(L - t)^+] / (1 - a)`` over ``t`` then ``x`` agrees.
+
+        The tail-mean derivation is not used: the inner problem is minimised
+        over the auxiliary variable ``t`` by golden section and the outer one
+        over ``x``, with a Simpson rule written here (kinks make it accurate
+        to about 1e-6, so the outer tolerance is 2e-3).
+        """
+        alpha = b4.ALPHA_CVAR
+        count = 6000
+        zs = [-8.0 + 16.0 * i / count for i in range(count + 1)]
+        weights = [
+            (1 if i in (0, count) else 4 if i % 2 else 2) * 16.0 / count / 3.0
+            for i in range(count + 1)
+        ]
+
+        def ru(x: float) -> float:
+            losses = [
+                A.cost * x + A.penalty * max(A.delta + A.sigma * z - A.kappa * x, 0.0)
+                for z in zs
+            ]
+            dens = [_pdf(z) * w for z, w in zip(zs, weights, strict=True)]
+
+            def inner(t: float) -> float:
+                return t + math.fsum(
+                    d * max(v - t, 0.0) for d, v in zip(dens, losses, strict=True)
+                ) / (1.0 - alpha)
+
+            best = b4.golden_minimize(inner, 0.0, 30.0, 1e-6)[0]
+            return inner(best)
+
+        x_star, _, _ = b4.golden_minimize(ru, 7.0, 9.5, 1e-3)
+        self.assertAlmostEqual(x_star, A.closed_form_optima()["cvar"], delta=2e-3)
+        self.assertAlmostEqual(
+            ru(x_star), A.closed_form_cvar(x_star, alpha), delta=1e-4
+        )
 
     def test_student_five_survival_matches_the_density(self) -> None:
         """The closed-form t5 tail equals an integral of its density."""
@@ -298,6 +369,11 @@ class AdaptiveAndHoldoutTests(unittest.TestCase):
         out = b4.holdout_check(A, designs, 1500)
         for entry in out["designs"].values():
             self.assertGreaterEqual(entry["cp_upper_95"], entry["failure_rate"])
+            self.assertAlmostEqual(
+                entry["cp_upper_95"],
+                _binomial_upper(entry["failures"], 1500, 0.05),
+                delta=1e-9,
+            )
         pair = out["pairs"][0]
         self.assertLess(pair["se_paired"], pair["se_unpaired"])
         self.assertEqual(out["zero_failure_sample_size_eps"], 149)
@@ -325,7 +401,7 @@ class AdaptiveAndHoldoutTests(unittest.TestCase):
 
 
 class StoredResultTests(unittest.TestCase):
-    """The stored report and a reduced study."""
+    """The stored report, the findings quoted from it, and a reduced study."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -336,92 +412,196 @@ class StoredResultTests(unittest.TestCase):
 
         """
         cls.report = json.loads(RESULT.read_text(encoding="utf-8"))
+        cls.studies = cls.report["studies"]
+
+    def _cell(self, case: str, n: int, objective: str) -> dict:  # type: ignore[type-arg]
+        """Return one cell of the replicate table.
+
+        References:
+            No mathematical equation is evaluated.
+
+        """
+        return next(
+            x
+            for x in self.studies["design_replicates"]
+            if x["case"] == case
+            and x["n_scenarios"] == n
+            and x["objective"] == objective
+        )
 
     def test_schema_and_required_sections(self) -> None:
-        """The report carries every section the case format asks for."""
+        """The report carries the top-level keys of the shared case format."""
         r = self.report
         self.assertEqual(r["schema_version"], 1)
         for key in (
+            "case",
+            "profile",
+            "command",
             "problem_definition",
             "units",
             "assumptions",
             "derivative_provider",
             "backend",
             "optimizer_settings",
-            "model_version",
+            "linear_solver_settings",
+            "model_and_mesh_version",
             "seed_lineage",
             "budgets",
             "failure_handling",
             "objective_history",
-            "residual_evidence",
+            "kkt_or_residual_evidence",
+            "studies",
             "validation_plan",
             "unresolved_findings",
-            "command",
-            "design_replicates",
-            "adaptive_effort",
-            "objective_labels",
+            "timing_seconds",
         ):
             self.assertIn(key, r)
+        for key in (
+            "design_replicates",
+            "adaptive_effort",
+            "cases",
+            "objective_labels",
+        ):
+            self.assertIn(key, self.studies)
 
     def test_stored_closed_forms_and_digests(self) -> None:
         """Closed forms and scenario digests are recomputed, not trusted."""
         r = self.report
         exact = A.closed_form_optima()
-        for name, value in r["populations"]["A"]["reference_decisions"].items():
+        for name, value in self.studies["populations"]["A"][
+            "reference_decisions"
+        ].items():
             self.assertAlmostEqual(value, exact[name], places=12)
-        for key, digest in r["scenario_digests"].items():
+        for key, digest in r["seed_lineage"]["scenario_digests"].items():
             case_name, partition, replicate, n = key.split(":")
             case = A if case_name == "A" else S
             batch = _batch(case, int(n), int(replicate), partition)
             self.assertEqual(batch.digest(), digest, key)
-        self.assertLess(
-            max(abs(v) for v in r["exact_checks_A"]["difference"].values()), 1e-6
-        )
+        diffs = self.studies["exact_checks_A"]["difference"].values()
+        self.assertLess(max(abs(v) for v in diffs), 1e-6)
+
+    def test_residual_evidence_signs(self) -> None:
+        """Left slopes are negative and right slopes positive at the references."""
+        for case in ("A", "S"):
+            ev = self.report["kkt_or_residual_evidence"][case]
+            for name in ("saa_mean", "cvar"):
+                self.assertLess(ev[name]["left_slope"], 0.0, (case, name))
+                self.assertGreater(ev[name]["right_slope"], 0.0, (case, name))
+            self.assertAlmostEqual(ev["chance"]["failure_probability"], 0.02, places=12)
+            self.assertAlmostEqual(
+                ev["deterministic"]["margin_at_nominal"], 0.0, places=9
+            )
 
     def test_stored_replicate_is_reproduced(self) -> None:
-        """Rerun replicate 0 of the stored SAA-mean cell at 50 scenarios."""
-        row = next(
-            x
-            for x in self.report["design_replicates"]
-            if x["case"] == "A"
-            and x["n_scenarios"] == 50
-            and x["objective"] == "saa_mean"
-        )
+        """Rerun replicate 0 of the stored SAA-mean cell at 50 scenarios.
+
+        A stored decision is the expected value here, so the file is also an
+        oracle of this one comparison (registered as such in the oracle
+        registry metadata).
+        """
+        row = self._cell("A", 50, "saa_mean")
         s = b4.solve_objective(A, "saa_mean", _batch(A, 50, 0))
         self.assertAlmostEqual(s.x, row["decisions"][0], delta=1e-4)
 
-    def test_stored_findings_hold(self) -> None:
-        """Stated findings follow from the stored numbers."""
-        rows = self.report["design_replicates"]
-
-        def cell(case: str, n: int, objective: str) -> dict:
-            return next(
-                x
-                for x in rows
-                if x["case"] == case
-                and x["n_scenarios"] == n
-                and x["objective"] == objective
-            )
-
-        big = max(x["n_scenarios"] for x in rows)
-        small = min(x["n_scenarios"] for x in rows)
-        # the spread of the decision shrinks with the scenario count
-        for obj in ("saa_mean", "cvar", "chance"):
-            self.assertLess(
-                cell("A", big, obj)["decision"]["sd"],
-                cell("A", small, obj)["decision"]["sd"],
-            )
-        # same search, same evaluations: the SAA solve costs N times the baseline
-        self.assertEqual(
-            cell("A", big, "deterministic")["model_calls_per_solve"]["mean"] * big,
-            cell("A", big, "saa_mean")["model_calls_per_solve"]["mean"],
+    def test_cases_are_independent_and_sizes_are_nested(self) -> None:
+        """A and S have their own streams; the 50-batch is a prefix of the 800."""
+        za = [v / A.sigma for v in _batch(A, 20).values]
+        zs = [
+            math.log(v / S.q_log_median) / S.q_log_sigma for v in _batch(S, 20).values
+        ]
+        self.assertTrue(all(abs(a - b) > 1e-9 for a, b in zip(za, zs, strict=True)))
+        digests = self.report["seed_lineage"]["scenario_digests"]
+        self.assertNotEqual(
+            digests["A:optimization:0:800"], digests["S:optimization:0:800"]
         )
-        # the deterministic baseline fails half of the time
+        self.assertEqual(_batch(A, 50).values, _batch(A, 200).values[:50])
+
+    def test_empirical_chance_share_matches_the_exact_binomial(self) -> None:
+        """The share of chance designs above eps is P(Bin(N, eps) <= floor(eps N)).
+
+        Derived: the design is the order statistic of the batch with ``k =
+        floor(eps N)`` scenarios above it; its true failure probability is a
+        beta variable and it exceeds eps exactly when at most ``k`` of ``N``
+        scenarios fail, a binomial event. Distribution-free, so it holds for A
+        and S. The stored share has 30 replicates; four standard errors.
+        """
+        for case in ("A", "S"):
+            for n in (50, 200, 800):
+                k = math.floor(b4.EPS_CHANCE * n)
+                theory = _binomial_cdf(k, n, b4.EPS_CHANCE)
+                share = self._cell(case, n, "chance")["share_above_eps"]
+                se = math.sqrt(theory * (1 - theory) / 30)
+                self.assertLess(abs(share - theory), 4 * se, (case, n))
+        self.assertAlmostEqual(_binomial_cdf(1, 50, 0.02), 0.7358, places=4)
+        self.assertAlmostEqual(_binomial_cdf(16, 800, 0.02), 0.566, places=3)
+
+    def test_findings_quoted_in_the_note_and_the_adr(self) -> None:
+        """One assertion per quoted finding, against the stored numbers."""
+        big, small = 800, 50
+        # A: the deterministic design fails half of the time, the mean design 1/6
         self.assertAlmostEqual(
-            cell("A", big, "deterministic")["failure_probability"]["mean"],
+            self._cell("A", big, "deterministic")["failure_probability"]["mean"],
             0.5,
-            delta=1e-4,
+            places=6,
         )
+        self.assertAlmostEqual(
+            self._cell("A", big, "saa_mean")["failure_probability"]["mean"],
+            1 / 6,
+            delta=0.005,
+        )
+        # A: the chance design is above eps in more than 40 percent of batches
+        for n in (50, 200, 800):
+            self.assertGreater(self._cell("A", n, "chance")["share_above_eps"], 0.4)
+        # A: the plug-in is above one half at 200 and 800, not at 50 (0.53 > 0.5 here)
+        shares = [
+            self._cell("A", n, "gauss_plugin")["share_above_eps"]
+            for n in (50, 200, 800)
+        ]
+        self.assertTrue(all(0.5 <= x <= 0.61 for x in shares), shares)
+        # S: the CVaR share is at least 0.6 at every size, and A's falls to 0.2 at 800
+        for n in (50, 200, 800):
+            self.assertGreaterEqual(self._cell("S", n, "cvar")["share_above_eps"], 0.6)
+        self.assertLessEqual(self._cell("A", big, "cvar")["share_above_eps"], 0.25)
+        # S: the population CVaR optimum itself fails with probability above 0.02
+        x_cvar = self.studies["populations"]["S"]["reference_decisions"]["cvar"]
+        self.assertGreater(b4.failure_probability(S, x_cvar), 0.0216)
+        self.assertLess(b4.failure_probability(S, x_cvar), 0.0217)
+        # the spread of the mean decision is consistent with 1/sqrt(N): ratio near 4
+        for case in ("A", "S"):
+            ratio = (
+                self._cell(case, small, "saa_mean")["decision"]["sd"]
+                / self._cell(case, big, "saa_mean")["decision"]["sd"]
+            )
+            self.assertTrue(2.5 < ratio < 6.0, (case, ratio))
+        # cost: 37 N and 25 N model calls in A
+        self.assertEqual(
+            self._cell("A", big, "saa_mean")["model_calls_per_solve"]["mean"], 37 * big
+        )
+        self.assertEqual(
+            self._cell("A", big, "chance")["model_calls_per_solve"]["mean"], 25 * big
+        )
+        # holdout: no Clopper-Pearson bound of a scenario-based design is below 0.02
+        holdout = self.studies["cases"]["A"]["holdout"]["designs"]
+        for name in ("cvar", "chance", "robust_box", "gauss_plugin"):
+            self.assertGreater(holdout[name]["cp_upper_95"], 0.02, name)
+        self.assertLess(holdout["cvar"]["exact_failure_probability"], 0.02)
+        self.assertGreater(holdout["chance"]["exact_failure_probability"], 0.02)
+        # the scale law more than doubles the CVaR design's failure probability
+        sens = self.studies["cases"]["A"]["law_sensitivity"]["laws"]
+        self.assertGreater(
+            sens["scale_x1.25"]["failure_probability"]["cvar"],
+            2.0 * sens["assumed"]["failure_probability"]["cvar"],
+        )
+        # the worst-case-mean design at L1 radius 0.2 fails above 0.1 under scale
+        rows = self.studies["cases"]["A"]["ambiguity"]["rows"]
+        row = next(x for x in rows if x["kind"] == "tv" and x["radius"] == 0.2)
+        self.assertGreater(row["failure_probability"]["scale_x1.25"], 0.1)
+        # adaptive effort: cheaper only for the two small probabilities
+        for row in self.studies["adaptive_effort"]:
+            small_p = row["true_failure_probability"] < 0.05
+            self.assertEqual(row["cs_cost_ratio_vs_fixed"] < 1.0, small_p)
+            if small_p:
+                self.assertLess(row["cs_cost_ratio_vs_fixed"], 0.16)
 
     def test_reduced_study_runs_and_is_consistent(self) -> None:
         """A small end-to-end run reproduces the structure of the report."""
@@ -437,9 +617,9 @@ class StoredResultTests(unittest.TestCase):
             command="test",
         )
         self.assertEqual(rep["schema_version"], 1)
-        self.assertEqual(len(rep["design_replicates"]), 6)
-        self.assertEqual(len(rep["adaptive_effort"]), 4)
-        fail = rep["cases"]["A"]["law_sensitivity"]["laws"]
+        self.assertEqual(len(rep["studies"]["design_replicates"]), 6)
+        self.assertEqual(len(rep["studies"]["adaptive_effort"]), 4)
+        fail = rep["studies"]["cases"]["A"]["law_sensitivity"]["laws"]
         for name, p in fail["scale_x1.25"]["failure_probability"].items():
             self.assertGreater(p, fail["assumed"]["failure_probability"][name] - 1e-12)
 

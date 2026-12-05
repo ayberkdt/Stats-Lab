@@ -62,9 +62,11 @@ quantile average of the CVaR tail and the quadrature.
 ### Scenario solves
 
 All designs of one replicate use the same batch (partition `optimization`,
-replicate `r`, `ScenarioProvider` with a fixed root seed); the test batch is
-partition `holdout`, replicate 0; partition `tuning` is unused because nothing
-is tuned (the constants are fixed in the source before any run). The search is
+replicate `r`, `ScenarioProvider` with the root seed `derive_seed(ROOT_SEED,
+case name)`, so problems A and S are independent experiments); the test batch
+is partition `holdout`, replicate 0; partition `tuning` is unused because no
+code path tunes anything (the constants are fixed in the source and no code
+reads the holdout to choose a design). The search is
 golden section on a convex objective (mean, CVaR, worst-case mean) or bisection
 on a monotone constraint (chance, box, plug-in); the mean solve is checked
 against the order statistic with `floor(r N)` scenarios above it, the chance
@@ -72,10 +74,32 @@ solve against the `N - floor(eps N)`-th order statistic. Model calls are counted
 by the model, not inferred; for the mean and CVaR searches calls equal
 evaluations times `N`.
 
-Common random numbers: not used between replicates (their independence is the
-object of study); used on the holdout, where two designs are compared on the
-same scenarios and the paired standard error of the difference is reported next
-to the unpaired one.
+Common random numbers: replicates of one size are independent (their variance
+is the object of study). Within a replicate the batches of the three sizes are
+nested, because a scenario seed depends only on the root, partition, replicate,
+block and scenario number: the 50-scenario batch is the first 50 scenarios of
+the 200- and 800-scenario batches, so cross-size comparisons are correlated.
+All objectives of a replicate share its batch. Two designs are compared on the
+same holdout scenarios, with the paired standard error of the difference next
+to the unpaired one; that is the one deliberate pairing. Problems A and S no
+longer share a stream (the first version did, which made the deterministic and
+empirical-chance rows of S exact transforms of those of A).
+
+The convexity needed by the golden-section search holds in S: with `a = h0 + x`
+and `D = a + 2 beta theta`, `theta' = -theta / D` and `theta'' = 2 theta (a +
+beta theta) / D^3 > 0`, so `theta` is convex and decreasing in `x`, the hinge of
+the margin is convex, and the mean, CVaR and worst-case mean of convex losses
+are convex (derived here).
+
+Exact share of the empirical chance design above `eps` (derived here): the
+design is the order statistic with `k = floor(eps N)` scenarios above it, its
+true failure probability is a beta variable, and it exceeds `eps` exactly when
+`Bin(N, eps) <= k`; this is distribution-free (0.736, 0.629, 0.566 at N = 50,
+200, 800) and is a test oracle for the stored shares. For CVaR in A the share
+is approximately `P(Bin(N, eps) <= floor(N/60))` (0.36, 0.43, 0.27; derived,
+approximate) and tends to zero; in S the population CVaR optimum has failure
+probability 0.0216 > 0.02 (quadrature reference), so the share there tends to
+one.
 
 ### Distribution and ambiguity sensitivity
 
@@ -109,30 +133,38 @@ and the ambiguity weights.
 
 ## Consequences
 
-- Results (stored report; numbers in the note): the SAA-mean design is
-  unreliable by construction (failure 0.167); the empirical chance design and
-  the plug-in are above the target in more than half of the batches at every
-  size tried; CVaR at 0.9 behaves as chance at 1/60 and is above 0.02 in
-  30 to 37 percent of batches; a holdout of 4,000 scenarios cannot certify
-  0.02 for designs whose true probability is 0.017 to 0.026.
+- Results (stored report; numbers in the note). Problem A, 800 scenarios: the
+  SAA-mean design is unreliable by construction (failure 0.167); the share of
+  batches above 0.02 is 0.83, 0.63, 0.43 for the empirical chance design (exact
+  binomial 0.74, 0.63, 0.57), 0.53, 0.60, 0.53 for the plug-in and 0.47, 0.50,
+  0.20 for CVaR at sizes 50, 200, 800; CVaR at 0.9 is the chance design at 1/60
+  in A. Problem S: CVaR is above 0.02 in 0.63, 0.67, 0.60 of batches, because
+  its population optimum already fails with probability 0.0216. A holdout of
+  4,000 scenarios cannot certify 0.02 for any scenario-based design here
+  (bounds 0.021 to 0.030 in A; only the CVaR design of A has a true
+  probability, 0.0166, below 0.02).
 - Adaptive effort cost 14 to 15 percent of the fixed plan for failure
-  probabilities near 0.02 and 1.25 to 3.4 times the fixed plan for 0.17 and
-  0.5; the claim is limited to that verification task.
-- Limits: 30 replicates per cell, three sizes, one parameter set per case;
-  the sequence coverage rests on 20 runs per cell; the alternative laws are the
-  author's choice. The two cases share the standard normal stream.
+  probabilities 0.0167 and 0.02 and 1.25 to 3.4 times the fixed plan for 0.1667
+  and 0.5; no other probability was run, and the claim is limited to that
+  verification task.
+- Limits: 30 replicates per cell, three sizes (nested within a replicate),
+  one parameter set per case; the sequence coverage rests on 20 runs per cell;
+  the alternative laws are the author's choice.
 
 ## Verification evidence
 
 Commands run at the repository root (base 9c55d815), `PYTHONPATH="src;tests"`.
 
 - `python benchmarks/case_b4_budgeted_design.py`: wrote the report
-  (346.8 s, Python 3.12).
-- `python -m unittest test_case_b4_budgeted_design`: 31 tests, OK, 15.4 s
-  (Python 3.12.1); 31 tests, OK, 21.8 s (Python 3.11.15, uv interpreter).
-- Exact checks stored in `exact_checks_A`: quadrature references differ from
-  the closed-form optima by at most 3.7e-8 (a flat minimum), the mean and CVaR
-  formulas by at most 5.3e-15.
+  (252.9 s, Python 3.12).
+- `python -m unittest test_case_b4_budgeted_design`: 34 tests, OK, 18.1 s
+  (Python 3.12.1); 34 tests, OK, 18.9 s (Python 3.11.15, uv interpreter).
+- Exact checks stored in `studies.exact_checks_A`: quadrature references differ
+  from the closed-form optima by at most 3.7e-8 (a flat minimum), the mean and
+  CVaR formulas by at most 5.3e-15. The CVaR optimum is also found by an
+  independent minimisation of the Rockafellar-Uryasev form over the auxiliary
+  variable and then `x` (test), and the stored Clopper-Pearson bounds are
+  checked against a binomial inversion written in the test.
 - Negative controls (applied in-process, not kept): CVaR level 0.5 in the
   design search (1 test fails), cost ratio without `kappa` (4), the sign of the
   `x` term in the model (6), the population CVaR level 0.5 (3).
