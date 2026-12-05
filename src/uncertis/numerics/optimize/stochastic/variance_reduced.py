@@ -49,7 +49,10 @@ holds for the procedure with option II (the snapshot is the iterate ``w_t`` of a
 uniformly drawn ``t`` in ``{0, ..., m - 1}``; ``snapshot="random"`` here), not
 for option I (``snapshot="last"``, the default, which the authors use in
 practice); every component is convex and ``L``-smooth in the sense of their
-inequality (5), the average ``P`` is ``gamma``-strongly convex, eq. (6), and
+inequality (5), the average ``P`` is ``gamma``-strongly convex, eq. (6) (with
+``L >= gamma >= 0``, as the paper states after (6); the signs of (5) and (6)
+were confirmed on the rendered page, and (5) is read with the square, which
+the printed inequality lacks), and
 ``alpha = 1 / (gamma eta (1 - 2 L eta) m) + 2 L eta / (1 - 2 L eta) < 1``; the
 conclusion is ``E P(w_s) <= P(w*) + alpha**s (P(w_0) - P(w*))`` for the
 snapshots. The theorem is for the unconstrained problem: with ``bounds`` the
@@ -92,6 +95,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis.core._checks import positive_integer as _positive_int
+from uncertis.core._checks import strict_positive_real as _positive_real
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.optimize.convex.proximal import project_box
 from uncertis.numerics.optimize.stochastic.adam import StochasticObjective
@@ -1096,21 +1100,6 @@ class ConvergenceTheoremCheck:
         return self.factor**units * initial
 
 
-def _positive_real(value: float, name: str) -> float:
-    """Return a finite positive float or raise ``ValueError``.
-
-    References:
-        [EQ-OPT-VR-001]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{name} must be a real number")
-    x = float(value)
-    if not math.isfinite(x) or x <= 0.0:
-        raise ValueError(f"{name} must be finite and positive")
-    return x
-
-
 def _verdict(
     method: str,
     theorem: str,
@@ -1155,7 +1144,8 @@ def svrg_theorem_check(
     option II. It needs every component convex and ``L``-smooth in the sense
     of their inequality (5), ``psi_i(w) - psi_i(w') - <grad psi_i(w'), w - w'>
     <= (L/2) ||w - w'||**2``, the average ``P`` ``gamma``-strongly convex in
-    the sense of (6), and the step ``eta`` and the inner length ``m`` such that
+    the sense of (6) (the paper states ``L >= gamma >= 0`` right after (6),
+    p. 2), and the step ``eta`` and the inner length ``m`` such that
     ``alpha = 1 / (gamma eta (1 - 2 L eta) m) + 2 L eta / (1 - 2 L eta) < 1``.
     The conclusion is ``E P(w_s) <= P(w*) + alpha**s [P(w_0) - P(w*)]`` for
     the snapshots ``w_s`` [EQ-OPT-VR-001].
@@ -1165,9 +1155,11 @@ def svrg_theorem_check(
     unconstrained problem; no theorem read covers the projected variant). It
     cannot verify that ``L`` and ``gamma`` are true constants of the problem or
     that the components are convex: ``components_convex`` is the caller's
-    declaration. Beyond the paper, it also records that ``gamma <= L`` is
-    necessary for (5) and (6) to hold together (averaging (5) over the
-    components and comparing with (6)), derived here.
+    declaration. It also records ``gamma <= L``, the paper's assumption
+    ``L >= gamma >= 0`` stated after (6) on p. 2 (it is also necessary for (5)
+    and (6) to hold together). The signs of (5) (``<=``) and (6) (``>=``) were
+    confirmed on the rendered page; (5) is read with the square on
+    ``||w - w'||``, which the printed inequality lacks.
 
     Args:
         smoothness: ``L``, the constant of (5), positive.
@@ -1180,14 +1172,16 @@ def svrg_theorem_check(
         components_convex: The caller's declaration that every component is
             convex.
         bounds: The box that will be passed to the solver; any box makes the
-            theorem inapplicable.
+            theorem inapplicable, even one with infinite limits (the caller
+            passes ``None`` for no box).
 
     Returns:
         :class:`ConvergenceTheoremCheck` (``unit="stage"``).
 
     Raises:
-        ValueError: If a constant or the step is not a finite positive real
-            or ``steps_per_epoch`` is not a positive integer.
+        TypeError: If a constant or the step is not a real number.
+        ValueError: If a constant or the step is not finite and positive or
+            ``steps_per_epoch`` is not a positive integer.
 
     Equation:
         [EQ-OPT-VR-001].
@@ -1257,8 +1251,8 @@ def saga_theorem_check(
     component_strong_convexity: float,
     smoothness: float,
     step_size: float,
+    components_strongly_convex: bool = True,
     bounds: Bounds | None = None,
-    relative_tolerance: float = 1e-9,
 ) -> ConvergenceTheoremCheck:
     """Check the hypotheses of Defazio, Bach and Lacoste-Julien's Theorem 1.
 
@@ -1276,7 +1270,9 @@ def saga_theorem_check(
     Other steps are not covered here: the relaxations the paper mentions
     (strong convexity of the average only, step ``1 / (3 (mu n + L))``; the
     non-strongly convex Theorem 2) are not implemented, and the step must
-    equal ``1 / (2 (mu n + L))`` within ``relative_tolerance``.
+    equal ``1 / (2 (mu n + L))``, up to the rounding of that quotient (four
+    units in the last place; a step above or below it is refused, because the
+    stated factor is proved for that step only).
 
     Args:
         n: Number of components, positive integer.
@@ -1284,14 +1280,16 @@ def saga_theorem_check(
             to every component, positive.
         smoothness: ``L``, a Lipschitz constant of every component gradient.
         step_size: The step that will be run, positive.
+        components_strongly_convex: The caller's declaration that every
+            component is ``mu``-strongly convex; ``False`` makes the theorem
+            inapplicable.
         bounds: Optional box that will be passed to the solver.
-        relative_tolerance: Relative slack in comparing the step with the
-            theorem's step.
 
     Returns:
         :class:`ConvergenceTheoremCheck` (``unit="step"``).
 
     Raises:
+        TypeError: If a number is not real.
         ValueError: If an argument is not a finite positive real (``n``: a
             positive integer).
 
@@ -1306,13 +1304,12 @@ def saga_theorem_check(
     mu = _positive_real(component_strong_convexity, "component_strong_convexity")
     big_l = _positive_real(smoothness, "smoothness")
     gamma = _positive_real(step_size, "step_size")
-    tol = _positive_real(relative_tolerance, "relative_tolerance")
     target = 1.0 / (2.0 * (mu * count + big_l))
     factor = 1.0 - mu / (2.0 * (mu * count + big_l))
     hypotheses = [
         TheoremHypothesis(
             "components strongly convex",
-            True,
+            bool(components_strongly_convex),
             f"mu = {mu!r} declared for every component (not checkable here)",
         ),
         TheoremHypothesis(
@@ -1323,7 +1320,7 @@ def saga_theorem_check(
         ),
         TheoremHypothesis(
             "step = 1 / (2 (mu n + L))",
-            abs(gamma - target) <= tol * target,
+            abs(gamma - target) <= 4.0 * math.ulp(target),
             f"step {gamma!r}, theorem step {target!r}; no other step is covered",
         ),
     ]
@@ -1372,6 +1369,7 @@ def saga_initial_quantity(
         The initial value that multiplies the contraction factor.
 
     Raises:
+        TypeError: If a constant is not a real number.
         ValueError: For invalid arguments.
 
     References:

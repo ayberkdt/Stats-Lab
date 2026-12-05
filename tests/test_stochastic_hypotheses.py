@@ -458,13 +458,16 @@ class TheoremCheckTests(unittest.TestCase):
             {"smoothness": math.nan},
             {"strong_convexity": -1.0},
             {"step_size": math.inf},
-            {"step_size": True},
             {"steps_per_epoch": 0},
             {"steps_per_epoch": 2.5},
             {"snapshot": "median"},
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 svrg_theorem_check(**{**good, **bad})
+        with self.assertRaises(TypeError):
+            svrg_theorem_check(**{**good, "step_size": True})
+        with self.assertRaises(TypeError):
+            svrg_theorem_check(**{**good, "smoothness": "2"})
 
     def test_saga_factor_hand_case(self) -> None:
         """``mu = 1, L = 6, n = 8``: step 1/28 and factor 27/28 per step."""
@@ -541,6 +544,38 @@ class TheoremCheckTests(unittest.TestCase):
                 distance_squared=-1.0,
                 gap=0.0,
             )
+        for kwarg in ("step_size", "smoothness", "component_strong_convexity"):
+            with self.subTest(non_real=kwarg), self.assertRaises(TypeError):
+                saga_theorem_check(
+                    **{
+                        "n": 8,
+                        "component_strong_convexity": 1.0,
+                        "smoothness": 6.0,
+                        "step_size": 1 / 28,
+                        kwarg: True,
+                    }
+                )
+
+    def test_saga_declaration_and_step_tolerance(self) -> None:
+        """A false strong-convexity declaration fails; the step is not fuzzy."""
+        base = {"n": 8, "component_strong_convexity": 1.0, "smoothness": 6.0}
+        step = 1 / 28
+        declared_false = saga_theorem_check(
+            step_size=step, components_strongly_convex=False, **base
+        )
+        self.assertFalse(declared_false.applies)
+        self.assertTrue(
+            any("components strongly convex" in r for r in declared_false.reasons)
+        )
+        self.assertTrue(saga_theorem_check(step_size=step, **base).applies)
+        for factor in (1 + 1e-8, 1 - 1e-8):
+            with self.subTest(factor=factor):
+                self.assertFalse(
+                    saga_theorem_check(step_size=step * factor, **base).applies
+                )
+        self.assertTrue(
+            saga_theorem_check(step_size=math.nextafter(step, 1.0), **base).applies
+        )
 
     def test_bound_arguments_are_checked(self) -> None:
         """Counts and initial values that make no sense are refused."""

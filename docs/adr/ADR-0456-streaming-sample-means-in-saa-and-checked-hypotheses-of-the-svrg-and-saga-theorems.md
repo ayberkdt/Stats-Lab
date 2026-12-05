@@ -55,21 +55,29 @@ Two ledger rows of document 10 were `partial`.
 2. **Checked hypotheses (`variance_reduced.py`).** Both papers were read again
    from the local copies for this record (Johnson and Zhang, Section 3 with the
    inequalities (5) and (6) and Figure 1; Defazio, Bach and Lacoste-Julien,
-   Section 2 and Section 5, Theorem 1 and Corollary 1). New names in the module
+   Section 2 and Section 5, Theorem 1 and Corollary 1). The signs of Johnson and
+   Zhang's inequalities (5) (`<=`) and (6) (`>=`) were confirmed from the rendered
+   page, because the text extraction lost them; (5) is read with the square on
+   `||w - w'||`, which the printed inequality lacks (a typo). New names in the module
    `__all__`: `svrg_theorem_check`, `saga_theorem_check`, `saga_initial_quantity`,
    `ConvergenceTheoremCheck`, `TheoremHypothesis`.
    - `svrg_theorem_check(smoothness, strong_convexity, step_size,
      steps_per_epoch, snapshot, components_convex, bounds)` checks: option II
      (`snapshot="random"`), no box, convex components (declared), `gamma <= L`
-     (derived here: averaging (5) over the components and comparing with (6)
-     shows that both can hold only if `gamma <= L`), `1 - 2 L eta > 0`, and
+     (the paper's own assumption `L >= gamma >= 0`, stated right after (6) on
+     p. 2; averaging (5) over the components and comparing with (6) shows that
+     both can hold only if `gamma <= L`), `1 - 2 L eta > 0`, and
      `alpha < 1` with `alpha = 1 / (gamma eta (1 - 2 L eta) m) + 2 L eta / (1 - 2
      L eta)`. It returns `alpha` as the factor per stage, or the list of unmet
      hypotheses.
    - `saga_theorem_check(n, component_strong_convexity, smoothness, step_size,
-     bounds)` checks `mu <= L` (a `mu`-strongly convex function with an
-     `L`-Lipschitz gradient has `mu <= L`) and the step `1 / (2 (mu n + L))`
-     within a relative tolerance; the factor is `1 - mu / (2 (mu n + L))` per
+     components_strongly_convex, bounds)` checks the declaration that every
+     component is `mu`-strongly convex (`components_strongly_convex`, default
+     `True`; `False` makes the theorem inapplicable), `mu <= L` (a
+     `mu`-strongly convex function with an `L`-Lipschitz gradient has
+     `mu <= L`) and that the step equals `1 / (2 (mu n + L))` up to four units
+     in the last place of that quotient (a larger or smaller step is refused: the
+     factor is proved for that step only); the factor is `1 - mu / (2 (mu n + L))` per
      single step. A box is accepted and recorded as the proximal form, because
      the paper states Theorem 1 for a composite objective; the caller then
      supplies the quantity `f(x_0) - <f'(x*), x_0 - x*> - f(x*)` for the box
@@ -79,7 +87,10 @@ Two ledger rows of document 10 were `partial`.
      `factor ** units * initial` and refuses when the theorem does not apply.
      `saga_initial_quantity` returns `||x_0 - x*||^2 + n / (mu n + L) * gap`.
    - The functions check the arithmetic among the declared constants; they cannot
-     verify that the constants are true for the problem. The function names and
+     verify that the constants are true for the problem. A constant that is not a real
+     number raises `TypeError`, a non-finite or non-positive one `ValueError`: the
+     functions use `core._checks.strict_positive_real` (ADR-0453), and an `SVRG`
+     box with infinite limits still counts as a box. The function names and
      the dataclasses are not exported from `numerics.optimize.__init__` in this
      package (that file belongs to the integration step); they are importable
      from the module.
@@ -125,8 +136,12 @@ Two ledger rows of document 10 were `partial`.
 Commands run at the repository root (base 25052f56) with
 `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_stochastic_hypotheses.py`: see the notes of the
-  package for the counts (25 tests and 24 subtests under Python 3.12).
+- `python -m pytest tests/test_stochastic_hypotheses.py`: 26 passed, 28 subtests
+  passed under Python 3.12; `python -m unittest tests.test_stochastic_hypotheses`
+  under Python 3.11 (`uv run --python 3.11 --no-project`): 26 tests, OK.
+- Together with `tests/test_variance_reduced.py`, `tests/test_sgd_saa.py`,
+  `tests/test_architecture.py` and `tests/test_documentation_contract.py`:
+  131 passed, 1 skipped (the slow tier of `test_sgd_saa.py`), 45 subtests passed.
 - Oracles in the tests (none imports the module under test for its expected
   value): `Fraction` mean, variance and effective size of the losses at the
   returned point (equal and unequal weights, exclusion, penalty, holdout and
