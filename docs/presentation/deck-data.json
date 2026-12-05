@@ -10,7 +10,7 @@
   "tests_floor": 16000,
   "equations_floor": 3400,
   "references_floor": 1200,
-  "adrs_floor": 430,
+  "adrs_floor": 440,
   "questions": 8,
   "statistics_questions": 10,
   "packages": 10,
