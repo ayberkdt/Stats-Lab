@@ -3781,7 +3781,7 @@ Observation models and auditable inverse-problem calibration workflows.
 | `LocalizedUpdate` | class | Updated ensemble and diagnostics of a localized Kalman update. |
 | `logarithmic_grid` | function | Return ``points`` logarithmically spaced values from ``low`` to ``high``. |
 | `LogLinearNoise` | class | Parametric heteroscedastic noise ``sigma(c) = exp(a + b' g(c))``. |
-| `low_rank_laplace_posterior` | function | *experimental.* Return the low-rank prior-whitened Laplace posterior. |
+| `low_rank_laplace_posterior` | function | *experimental.* Return the low-rank prior-whitened Laplace posterior at a linearization. |
 | `low_rank_posterior` | function | Return the low-rank posterior of a linear-Gaussian problem. |
 | `LowRankGaussianPosterior` | class | Low-rank posterior from the prior-preconditioned data-misfit Hessian. |
 | `LowRankLaplacePosterior` | class | *experimental.* Low-rank prior-whitened Laplace posterior ``N(mean, P (I - V D V') P')``. |

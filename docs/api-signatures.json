@@ -2402,7 +2402,7 @@
    "LocalizedUpdate": {"kind": "class", "signature": "(ensemble, analysis_mean, gain, localized, inflation, converged, stop_reason)", "stability": "provisional"},
    "LogLinearNoise": {"kind": "class", "signature": "(covariates, intercept_prior, slope_priors=(), covariate_names=None)", "stability": "provisional"},
    "LowRankGaussianPosterior": {"kind": "class", "signature": "(mean, whitened_mean, eigenvalues, eigenvectors, rank, method, residual_norms, information_gain, effective_dimension, smallest_retained_eigenvalue, counts, prior_mean, prior_factor)", "stability": "provisional"},
-   "LowRankLaplacePosterior": {"kind": "class", "signature": "(eigenvalues, eigenvectors, residual_norms, rank, method, spectrum_exact, complete, truncation_coefficient, label, mean, data_dimension, prior_factor, misfit_applications)", "stability": "experimental"},
+   "LowRankLaplacePosterior": {"kind": "class", "signature": "(gaussian, requested_rank, spectrum_exact, complete, truncation_coefficient, label, data_dimension)", "stability": "experimental"},
    "MapEstimate": {"kind": "class", "signature": "(whitened, physical, objective, gradient_norm, iterations, converged, stop_reason, method, counts)", "stability": "provisional"},
    "MarginalScaleGaussianLaw": {"kind": "class", "signature": "(covariance, shape, scale)", "stability": "provisional"},
    "MarginalVariances": {"kind": "class", "signature": "(values, standard_errors, method, probes)", "stability": "provisional"},

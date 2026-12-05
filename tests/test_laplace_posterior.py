@@ -27,11 +27,15 @@ from probstat.design import (
 )
 from probstat.distributions import Normal
 from probstat.inverse import (
+    CallbackForward,
     GaussNewtonOperator,
     ImportanceCorrection,
     LowRankLaplacePosterior,
     NoiseModel,
+    NonlinearBayesProblem,
+    compute_map,
     goal_posterior_covariance,
+    laplace_approximation,
     laplace_importance_correction,
     low_rank_laplace_posterior,
     low_rank_posterior,
@@ -85,6 +89,27 @@ def matmul(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:
         [math.fsum(a[i][k] * b[k][j] for k in range(len(b))) for j in range(len(b[0]))]
         for i in range(len(a))
     ]
+
+
+def exact_inverse(matrix: list[list[Fraction]]) -> list[list[Fraction]]:
+    """Return the exact inverse by Gauss-Jordan elimination in Fraction."""
+    n = len(matrix)
+    work = [
+        [F(x) for x in row] + [F(int(i == j)) for j in range(n)]
+        for i, row in enumerate(matrix)
+    ]
+    for col in range(n):
+        pivot = next(r for r in range(col, n) if work[r][col] != 0)
+        work[col], work[pivot] = work[pivot], work[col]
+        scale = work[col][col]
+        work[col] = [x / scale for x in work[col]]
+        for r in range(n):
+            if r != col and work[r][col] != 0:
+                factor = work[r][col]
+                work[r] = [
+                    x - factor * y for x, y in zip(work[r], work[col], strict=True)
+                ]
+    return [row[n:] for row in work]
 
 
 def unit(size: int, index: int) -> tuple[float, ...]:
@@ -148,7 +173,10 @@ class Mi41Tests(unittest.TestCase):
             self.assertTrue(lp.complete, method)
             self.assertEqual(lp.rank, 2)
             self.assertEqual(lp.label, "exact_linear_gaussian")
-            self.assertEqual(lp.truncation_coefficient, 0.0)
+            if method == "dense":
+                self.assertEqual(lp.truncation_coefficient, 0.0)
+            else:
+                self.assertTrue(math.isnan(lp.truncation_coefficient))
             for got, want in zip(lp.eigenvalues, (9.0, 4.0), strict=True):
                 self.assertAlmostEqual(got, want, places=9, msg=method)
             matrix = covariance_matrix(lp.covariance_action, 2)
@@ -432,6 +460,26 @@ class CovarianceActionTests(unittest.TestCase):
         self.assertAlmostEqual(auto.solution[0], 1.0, places=12)  # 3 / (1 + 2)
 
 
+class SymmetryProbeTests(unittest.TestCase):
+    """The error bound assumes J' is the adjoint of J: a wrong adjoint is refused."""
+
+    def test_wrong_adjoint_is_refused(self) -> None:
+        """Rmatvec of a 2 x 2 Jacobian that is not the transpose raises ValueError."""
+        wrong = CallbackOperator(
+            (2, 2),
+            lambda x: (x[0] + 2.0 * x[1], x[1]),
+            lambda y: (y[0], y[1]),  # the transpose would be (y0, 2 y0 + y1)
+            name="wrong adjoint",
+        )
+        hessian = GaussNewtonOperator(
+            wrong,
+            noise=DiagonalCovariance([1.0, 1.0]),
+            prior=DiagonalCovariance([1.0, 1.0]),
+        )
+        with self.assertRaises(ValueError):
+            posterior_covariance_action(hessian, (1.0, 1.0))
+
+
 class LargeNoDenseTests(unittest.TestCase):
     """n = 10^4 under the no-dense guard, against Sherman-Morrison."""
 
@@ -560,6 +608,18 @@ class LowRankTests(unittest.TestCase):
                 0.5 * math.fsum(math.log1p(v) for v in self.EIGENVALUES[:4]),
                 places=6,
             )
+        # without oversampling or power passes the iterative values are Ritz
+        # (or sketch) values: below the exact leading ones, still lower bounds
+        for method in ("randomized", "lanczos"):
+            rough = self.build(
+                3, method, oversampling=0, power_iterations=0
+            ).information_gain()
+            self.assertEqual(rough.kind, "lower_bound", method)
+            self.assertLessEqual(
+                rough.value,
+                0.5 * math.fsum(math.log1p(v) for v in self.EIGENVALUES[:3]) + 1e-9,
+                method,
+            )
         # fewer pairs, smaller bound
         values = [self.build(k, "dense").information_gain().value for k in (1, 2, 4, 8)]
         self.assertEqual(values, sorted(values))
@@ -593,12 +653,15 @@ class LowRankTests(unittest.TestCase):
         """(I + V Lambda V') (I - V D V') z = z."""
         lp = self.build(5, "dense")
         z = (1.0, -2.0, 0.5, 0.0, 3.0, -1.0, 0.25, 2.0)
-        shrunk = lp._whitened_shrink(z)
+        shrunk = list(z)  # S z = z - sum_i lambda_i/(1 + lambda_i) (v_i . z) v_i
+        for lam, vec in zip(lp.eigenvalues, lp.eigenvectors, strict=True):
+            c = lam / (1.0 + lam) * sum(a * b for a, b in zip(vec, z, strict=True))
+            shrunk = [a - c * b for a, b in zip(shrunk, vec, strict=True)]
         back = lp.whitened_precision_action(shrunk)
         for a, b in zip(back, z, strict=True):
             self.assertAlmostEqual(a, b, places=11)
 
-    def test_matches_the_cg_route_on_a_nonsquare_prior_free_case(self) -> None:
+    def test_full_rank_low_rank_matches_the_cg_route_with_identity_prior(self) -> None:
         """Full-rank low-rank covariance action equals H^-1 v by conjugate gradients."""
         size = 8
         q = householder([1.0, -2.0, 0.5, 3.0, -1.0, 2.0, 0.25, -0.5])
@@ -631,12 +694,131 @@ class LowRankTests(unittest.TestCase):
         }
         lanczos = low_rank_laplace_posterior(jacobian, method="lanczos", **common)  # type: ignore[arg-type]
         self.assertLess(lanczos.rank, 3)
+        self.assertTrue(lanczos.fewer_pairs_than_requested)
         self.assertFalse(lanczos.complete)
+        self.assertTrue(math.isnan(lanczos.truncation_coefficient))
         for method in ("dense", "randomized"):
             other = low_rank_laplace_posterior(jacobian, method=method, **common)  # type: ignore[arg-type]
             self.assertTrue(other.complete, method)
             for value in other.eigenvalues:
                 self.assertAlmostEqual(value, 2.0, places=9)
+
+    def test_repeated_eigenvalue_can_keep_the_rank_and_still_be_wrong(self) -> None:
+        """K'K = diag(5, 5, 1), rank 2: Lanczos returns (5, 1), not the leading pair.
+
+        The returned pairs are exact eigenpairs, the rank is as requested, and
+        the covariance error in the missed direction (0.788 on the diagonal,
+        the case of ADR-0362) exceeds the coefficient d_2 = 0.5 that the pairs
+        would suggest; hence the coefficient is nan off the dense route. The
+        randomized and dense routes return (5, 5).
+        """
+        jacobian = DenseOperator(
+            [[math.sqrt(5.0), 0.0, 0.0], [0.0, math.sqrt(5.0), 0.0], [0.0, 0.0, 1.0]]
+        )
+        common = {
+            "noise": ScaledIdentityCovariance(3, 1.0),
+            "prior_factor": ScaledIdentityCovariance(3, 1.0),
+            "rank": 2,
+        }
+        lanczos = low_rank_laplace_posterior(jacobian, method="lanczos", **common)  # type: ignore[arg-type]
+        self.assertEqual(lanczos.rank, 2)
+        self.assertFalse(lanczos.fewer_pairs_than_requested)
+        self.assertFalse(lanczos.complete)
+        self.assertTrue(math.isnan(lanczos.truncation_coefficient))
+        self.assertAlmostEqual(lanczos.eigenvalues[0], 5.0, places=8)
+        self.assertAlmostEqual(lanczos.eigenvalues[1], 1.0, places=8)
+        self.assertLess(max(lanczos.residual_norms), 1e-8)
+        # exact covariance diag(1/6, 1/6, 1/2); the excess sits in a 5-direction
+        got = covariance_matrix(lanczos.covariance_action, 3)
+        excess = max(got[i][i] - (1.0 / 6.0 if i < 2 else 0.5) for i in range(3))
+        self.assertGreater(excess, 0.7)
+        self.assertGreater(excess, 0.5)  # above d_2 = 1/2
+        # the information gain is still a lower bound, flagged as one
+        exact = 0.5 * (2.0 * math.log(6.0) + math.log(2.0))
+        gain = lanczos.information_gain()
+        self.assertEqual(gain.kind, "lower_bound")
+        self.assertLess(gain.value, exact)
+        for method in ("dense", "randomized"):
+            good = low_rank_laplace_posterior(jacobian, method=method, **common)  # type: ignore[arg-type]
+            self.assertAlmostEqual(good.eigenvalues[0], 5.0, places=8)
+            self.assertAlmostEqual(good.eigenvalues[1], 5.0, places=8)
+        dense = low_rank_laplace_posterior(jacobian, method="dense", **common)  # type: ignore[arg-type]
+        self.assertAlmostEqual(dense.truncation_coefficient, 5.0 / 6.0, places=9)
+
+    def test_non_diagonal_and_non_square_prior_factors(self) -> None:
+        """Lower-triangular 4 x 4 and 4 x 2 prior factors against exact Fractions.
+
+        With Gamma0 = P P' (case A, invertible) the posterior covariance is
+        H^-1, H = Gamma0^-1 + J' Gamma^-1 J; with a 4 x 2 factor (case B) it is
+        P (I + P'J'Gamma^-1 J P)^-1 P'. A swap of P and P' would change both.
+        """
+        jac = [[1, 2, 0, -1], [0, 1, 3, 1], [2, 0, 1, 1]]
+        noise_sd = [F(1, 2), F(1), F(3, 2)]
+        lower = [
+            [1, 0, 0, 0],
+            [F(1, 2), 1, 0, 0],
+            [0, F(1, 3), 2, 0],
+            [1, 0, F(-1, 2), 1],
+        ]
+        tall = [[1, 0], [F(1, 2), 1], [0, 2], [-1, F(1, 3)]]
+
+        def transpose(a: list[list[Fraction]]) -> list[list[Fraction]]:
+            """Return the transpose."""
+            return [list(r) for r in zip(*a, strict=True)]
+
+        def product(a, b):  # type: ignore[no-untyped-def]
+            """Return the exact matrix product."""
+            return [
+                [
+                    sum(F(a[i][k]) * F(b[k][j]) for k in range(len(b)))
+                    for j in range(len(b[0]))
+                ]
+                for i in range(len(a))
+            ]
+
+        winv = [
+            [F(1) / noise_sd[i] ** 2 if i == j else F(0) for j in range(3)]
+            for i in range(3)
+        ]
+        jtwj = product(transpose(jac), product(winv, jac))
+        gamma0 = product(lower, transpose(lower))
+        precision = [
+            [jtwj[i][j] + exact_inverse(gamma0)[i][j] for j in range(4)]
+            for i in range(4)
+        ]
+        want_a = exact_inverse(precision)
+        k_t = product(transpose(tall), product(jtwj, tall))
+        small = [[k_t[i][j] + (1 if i == j else 0) for j in range(2)] for i in range(2)]
+        want_b = product(tall, product(exact_inverse(small), transpose(tall)))
+        jacobian = DenseOperator([[float(x) for x in row] for row in jac])
+        noise = DiagonalCovariance([float(x * x) for x in noise_sd])
+        for factor, want, rank in ((lower, want_a, 3), (tall, want_b, 2)):
+            op = DenseOperator([[float(x) for x in row] for row in factor])
+            for method in ("dense", "randomized", "lanczos"):
+                lp = low_rank_laplace_posterior(
+                    jacobian,
+                    noise=noise,
+                    prior_factor=op,
+                    rank=rank,
+                    method=method,  # type: ignore[arg-type]
+                )
+                self.assertTrue(lp.complete or method == "lanczos", method)
+                got = covariance_matrix(lp.covariance_action, 4)
+                for i in range(4):
+                    for j in range(4):
+                        self.assertAlmostEqual(
+                            got[i][j], float(want[i][j]), places=9, msg=(method, rank)
+                        )
+                root = [
+                    lp.square_root_action(unit(op.shape[1], j))
+                    for j in range(op.shape[1])
+                ]
+                for i in range(4):
+                    for j in range(4):
+                        rr = math.fsum(
+                            root[k][i] * root[k][j] for k in range(len(root))
+                        )
+                        self.assertAlmostEqual(rr, float(want[i][j]), places=9)
 
     def test_refusals(self) -> None:
         """Invalid arguments are rejected, not repaired."""
@@ -675,7 +857,13 @@ class LowRankTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lp.sample(0)
         with self.assertRaises(ValueError):
-            lp.sample(1, mean=(1.0,))
+            low_rank_laplace_posterior(
+                jacobian,
+                rank=1,
+                mean=(1.0,),
+                method="dense",
+                **common,  # type: ignore[arg-type]
+            )
 
 
 class InformationGainComparisonTests(unittest.TestCase):
@@ -763,6 +951,79 @@ class LaplaceFitComparisonTests(unittest.TestCase):
         )
 
 
+class LaplaceApproximationComparisonTests(unittest.TestCase):
+    """Against inverse.laplace_approximation on a 2-D nonlinear problem."""
+
+    def test_same_eigenpairs_covariance_and_evidence(self) -> None:
+        """Non-diagonal prior factor; evidence differs by a stated constant.
+
+        ``laplace_approximation`` normalizes: ``log p(y) = c - (r/2) log 2 pi +
+        log Z`` with ``c = log_likelihood_constant`` and ``Z`` our
+        ``exp(log_evidence_laplace)``.
+        """
+
+        def value(x: tuple[float, ...]) -> tuple[float, float]:
+            """Return the forward map."""
+            return (x[0] + 0.5 * x[1] ** 2, x[1] + 0.3 * x[0] * x[1])
+
+        def jac(x: tuple[float, ...]) -> list[list[float]]:
+            """Return its Jacobian."""
+            return [[1.0, x[1]], [0.3 * x[1], 1.0 + 0.3 * x[0]]]
+
+        factor = DenseOperator([[1.0, 0.0], [0.5, 1.0]])
+        noise = DiagonalCovariance([0.25, 0.25])
+        problem = NonlinearBayesProblem(
+            CallbackForward(2, 2, value, jacobian=jac),
+            (0.5, 0.4),
+            noise=noise,
+            prior_factor=factor,
+        )
+        mode = compute_map(problem)
+        self.assertTrue(mode.converged)
+        existing = laplace_approximation(problem, threshold=1e-8, map_estimate=mode)
+        mine = low_rank_laplace_posterior(
+            problem.jacobian_operator(mode.whitened),
+            noise=noise,
+            prior_factor=factor,
+            rank=2,
+            method="dense",
+        )
+        self.assertEqual(existing.rank, 2)
+        for a, b in zip(existing.eigenvalues, mine.eigenvalues, strict=True):
+            self.assertAlmostEqual(a, b, delta=1e-7 * max(1.0, a))
+        for vector in ((1.0, 2.0), (-0.5, 1.5)):
+            for a, b in zip(
+                existing.covariance_action(vector),
+                mine.covariance_action(vector),
+                strict=True,
+            ):
+                self.assertAlmostEqual(a, b, places=8)
+        probe = (0.3, -1.2)
+        for a, b in zip(
+            existing.whitened_precision_action(probe),
+            mine.whitened_precision_action(probe),
+            strict=True,
+        ):
+            self.assertAlmostEqual(a, b, places=8)
+        result = laplace_importance_correction(
+            lambda m: value(m),
+            (0.5, 0.4),
+            noise=noise,
+            prior_mean=(0.0, 0.0),
+            laplace=mine,
+            whitened_mode=mode.whitened,
+            functionals=[lambda m: m[0]],
+            samples=400,
+            seed=3,
+        )
+        expected = (
+            problem.log_likelihood_constant
+            - math.log(2.0 * math.pi)
+            + result.log_evidence_laplace
+        )
+        self.assertAlmostEqual(existing.log_evidence, expected, places=7)
+
+
 class ImportanceCorrectionTests(unittest.TestCase):
     """Self-normalized importance sampling around the Laplace Gaussian."""
 
@@ -832,8 +1093,15 @@ class ImportanceCorrectionTests(unittest.TestCase):
         self.assertGreater(abs(result.laplace_estimates[0] - second), 0.4)
         # the evidence of exp(-Phi(z)) is that of the m-coordinates divided by
         # the prior scale 2 (m = 2 z)
+        # Monte Carlo standard error of log mean(w): the relative standard
+        # error of mean(w) is sqrt((N/ESS - 1)/N); band = 5 of them plus 0.003
+        # for the quadrature grid
+        relative = math.sqrt((1.0 / result.ess_fraction - 1.0) / result.samples)
+        self.assertLess(relative, 0.01)
         self.assertAlmostEqual(
-            result.log_evidence, math.log(evidence / 2.0), delta=0.03
+            result.log_evidence,
+            math.log(evidence / 2.0),
+            delta=5.0 * relative + 0.003,
         )
         self.assertGreater(abs(result.log_evidence_laplace - result.log_evidence), 0.05)
         self.assertGreater(result.ess_fraction, 0.3)

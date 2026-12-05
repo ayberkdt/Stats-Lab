@@ -1,56 +1,56 @@
-"""Laplace posterior: covariance actions, low-rank form, samples, information gain.
+"""Laplace posterior: covariance actions, low-rank layer and importance estimates.
 
-Setting [EQ-INV-LAPPOST-001]: ``y = G(m) + eps``, ``eps ~ N(0, Gamma_e)``,
-prior ``m ~ N(m0, Gamma0)`` with ``Gamma0 = P P'`` for a prior factor ``P``
-(``n x r``), and the Gauss-Newton Hessian ``H = J' Gamma_e^-1 J + Gamma0^-1``
-at a point ``m*`` with Jacobian ``J = G'(m*)``. The Laplace posterior is
-``N(m*, H^-1)``; it is the posterior itself for a linear ``G`` and an
-approximation otherwise. This module adds four things on top of
-:class:`~probstat.inverse.GaussNewtonOperator` and does not duplicate it.
+Setting: ``y = G(m) + eps``, ``eps ~ N(0, Gamma_e)``, prior ``m ~ N(m0, Gamma0)``
+with ``Gamma0 = P P'`` (``P`` is ``n x r``), Gauss-Newton Hessian
+``H = Gamma0^-1 + J' Gamma_e^-1 J`` at a point with Jacobian ``J``
+[EQ-INV-GOAL-001]. The Laplace posterior ``N(m*, H^-1)`` is exact for a linear
+``G`` and an approximation otherwise. This module is a thin layer over
+existing code and adds only what is listed here.
 
 * :func:`posterior_covariance_action` applies ``H^-1 v`` by conjugate gradients
-  on the Gauss-Newton operator, optionally preconditioned by the prior
-  covariance. Success is declared only on the residual ``v - H x`` recomputed
-  from the returned iterate, and a one-sided error bound
-  ``||x - H^-1 v|| <= ||v - H x|| / lambda_min`` is reported whenever a
-  guaranteed lower eigenvalue bound of ``H`` is known [EQ-INV-LAPPOST-002].
-* :func:`low_rank_laplace_posterior` forms the leading eigenpairs
-  ``(lambda_i, v_i)`` of the prior-preconditioned misfit Hessian
-  ``K'K``, ``K = Gamma_e^-1/2 J P``, and the approximation
-  ``Gamma_post ~ P (I - V D V') P'``, ``D = diag(lambda/(1 + lambda))``
-  [EQ-INV-LAPPOST-003]. The covariance is exact when the retained rank equals
-  ``min(m, r)`` (``K'K`` has no further nonzero eigenvalue) and the
-  eigenpairs are exact. A square-root action ``P S^1/2 xi`` with
-  ``S = I - V D V'`` gives samples [EQ-INV-LAPPOST-004].
-* :meth:`LowRankLaplacePosterior.information_gain` returns
-  ``1/2 sum log(1 + lambda_i)`` [EQ-INV-LAPPOST-005], labelled ``"exact"`` only
-  for a complete exact spectrum and ``"lower_bound"`` otherwise (the Ritz and
-  randomized values are below the true ones in exact arithmetic; rounding is
-  not bounded).
-* :func:`laplace_importance_correction` corrects the Laplace approximation of
-  a nonlinear forward map by self-normalized importance sampling with the
-  Laplace Gaussian as proposal [EQ-INV-LAPPOST-006]. The result is an
-  ESTIMATE: it carries its effective sample size, a standard error from the
-  delta method for ratio estimators, the failed-evaluation count and a warning
-  when the effective sample size is small.
-
-Relation to existing code. ``inverse.goal_posterior`` gives the Hessian
-operator and one goal variance; ``inverse.low_rank_posterior`` is the
-linear-Gaussian low-rank posterior from data; ``inverse.laplace_approximation``
-is the Laplace posterior of a ``NonlinearBayesProblem`` with its own MAP
-search and a randomize-then-optimize importance correction. This module takes
-a Jacobian operator at a point the caller supplies (no MAP search), works for
-any prior factor, and its importance correction uses the Laplace Gaussian
-itself as the proposal. Tests compare it with the first two.
+  on :class:`~probstat.inverse.GaussNewtonOperator`, optionally preconditioned
+  by the prior covariance, after a symmetry probe of ``H``. Success is declared
+  only on the residual recomputed from the returned iterate, with an error
+  bound ``||r|| / lambda_min`` when a guaranteed lower eigenvalue bound is known
+  [EQ-INV-LAPPOST-001]. (``goal_posterior_covariance(method="cg").solution`` is
+  the same solve for one vector, without the status, the preconditioner and the
+  bound.)
+* :func:`low_rank_laplace_posterior` builds on
+  :func:`~probstat.inverse.low_rank_posterior` (randomized and Lanczos eigenpairs
+  of the prior-preconditioned misfit Hessian ``K'K``, ``K = Gamma_e^-1/2 J P``;
+  covariance ``P (I - V D V') P'``; samples) [EQ-INV-LG-007], [EQ-INV-LG-008],
+  and adds a dense exact route, the flags ``complete`` and ``spectrum_exact``, the
+  truncation coefficient of [EQ-INV-LG-011] (only where its hypothesis holds),
+  a public square-root action and the information gain with an exactness status
+  [EQ-INV-LAPPOST-002]. The same low-rank form with a MAP search and evidence
+  for a ``NonlinearBayesProblem`` is
+  :func:`~probstat.inverse.laplace_approximation` [EQ-INV-LAPX-003],
+  [EQ-INV-LAPX-004].
+* :func:`laplace_importance_correction` corrects the Laplace approximation of a
+  nonlinear forward map by self-normalized importance sampling with the Laplace
+  Gaussian as proposal [EQ-INV-LAPPOST-003]; an ESTIMATE with its effective
+  sample size, a delta-method standard error, failed-evaluation count and an
+  evidence estimate beside the Laplace evidence [EQ-INV-LAPX-004]. Unlike
+  :func:`~probstat.inverse.laplace_approximation` it needs no
+  ``NonlinearBayesProblem``: the caller gives a Jacobian operator, a forward
+  callable and the mode.
 
 Common pitfalls:
-    - ``method="lanczos"`` starts from one vector and therefore finds one copy
-      of a repeated eigenvalue; use ``"randomized"`` or ``"dense"`` when
-      ``K'K`` can have repeated eigenvalues (for example an isotropic prior
-      and a Jacobian with equal singular values).
-    - The importance estimate is consistent but its variance can be huge when
-      the posterior is multimodal or has heavy tails relative to the Laplace
-      Gaussian; the effective sample size is the diagnostic, not a certificate.
+    - ``method="lanczos"`` starts from one vector and can miss copies of a
+      repeated eigenvalue (documented in ADR-0362). The rank may then drop
+      (``fewer_pairs_than_requested``), but not always: for ``K'K =
+      diag(5, 5, 1)`` and rank 2 the result is the pairs ``(5, 1)`` with the
+      requested rank, and the covariance error in the missed direction is
+      larger than any coefficient computed from the returned pairs. For that
+      reason ``truncation_coefficient`` is ``nan`` off the dense route. Use
+      ``"randomized"`` or ``"dense"`` when repeats are possible.
+    - The importance estimate is consistent but its variance can be huge or
+      infinite: for a multimodal target with the proposal at one mode, or for
+      a forward map that saturates (the target tail then follows the prior,
+      which is heavier than the Laplace proposal) the weight variance can be
+      infinite, the delta-method standard error is then unreliable even with
+      a healthy effective sample size, and the ESS fraction shrinks as the
+      sample grows. A missed mode is not detected by the effective sample size.
     - A truncated information gain is a lower bound, not an estimate with an
       error bar.
 
@@ -58,9 +58,9 @@ Experimental (unreleased; ADR-0444).
 
 References:
     [EQ-INV-LAPPOST-001], [EQ-INV-LAPPOST-002], [EQ-INV-LAPPOST-003],
-    [EQ-INV-LAPPOST-004], [EQ-INV-LAPPOST-005], [EQ-INV-LAPPOST-006],
-    [REF-BUI-THANH-ETAL-2013], [REF-SPANTINI-ETAL-2015],
-    [REF-KAIPIO-SOMERSALO-2007].
+    [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009], [EQ-INV-LG-011],
+    [EQ-INV-LAPX-003], [EQ-INV-LAPX-004], [REF-SPANTINI-ETAL-2015],
+    [REF-HESTENES-STIEFEL-1952].
 
 """
 
@@ -79,14 +79,18 @@ from probstat.linalg import (
     OperatorCounts,
     Vector,
     as_vector,
+    check_operator_symmetry,
     conjugate_gradient,
-    lanczos_eigenpairs,
-    randomized_svd,
     require_operator,
     symmetric_eigen,
 )
 
 from .goal_posterior import LABEL_LINEAR, LABEL_LINEARIZED, GaussNewtonOperator
+from .linear_gaussian import (
+    LowRankGaussianPosterior,
+    _whitened_operator,
+    low_rank_posterior,
+)
 
 LowRankMethod = Literal["randomized", "lanczos", "dense"]
 Preconditioner = Literal["auto", "prior", "none"]
@@ -95,14 +99,14 @@ LABEL_IMPORTANCE = "importance_sampling_estimate"
 
 _TWO_PI_LOG = math.log(2.0 * math.pi)
 _PSD_ROUNDOFF = 1e-10
-_DENSE_LIMIT = 600
+_DENSE_LIMIT = 100
 
 
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the compensated inner product.
 
     References:
-        [EQ-INV-LAPPOST-001].
+        [EQ-INV-GOAL-001].
 
     """
     return math.fsum(a * b for a, b in zip(left, right, strict=True))
@@ -112,7 +116,7 @@ def _norm(vector: Sequence[float]) -> float:
     """Return the Euclidean norm without overflow.
 
     References:
-        [EQ-INV-LAPPOST-001].
+        [EQ-INV-GOAL-001].
 
     """
     return math.hypot(*vector) if vector else 0.0
@@ -151,7 +155,7 @@ def _normals(generator: random.Random, size: int) -> Vector:
     """Return ``size`` independent standard normal draws.
 
     References:
-        [EQ-INV-LAPPOST-004].
+        [EQ-INV-LG-008].
 
     """
     return tuple(generator.gauss(0.0, 1.0) for _ in range(size))
@@ -189,7 +193,7 @@ class PosteriorCovarianceAction:
         jacobian_counts: Products with ``J`` and ``J'`` by this call.
 
     References:
-        [EQ-INV-LAPPOST-002].
+        [EQ-INV-LAPPOST-001].
 
     """
 
@@ -222,7 +226,7 @@ def posterior_covariance_action(
     ``Gamma0`` as preconditioner the preconditioned operator is
     ``I + Gamma0 J' Gamma_e^-1 J``, the identity plus an operator of rank at
     most ``m``, so conjugate gradients terminates in at most ``m + 1``
-    iterations in exact arithmetic [EQ-INV-LAPPOST-002]. The default
+    iterations in exact arithmetic [EQ-INV-LAPPOST-001]. The default
     ``"auto"`` uses the prior covariance when ``hessian`` was built from one
     and no preconditioner when it was built from a precision.
 
@@ -244,7 +248,7 @@ def posterior_covariance_action(
             covariance.
 
     References:
-        [EQ-INV-LAPPOST-002], [REF-HESTENES-STIEFEL-1952].
+        [EQ-INV-GOAL-001], [REF-HESTENES-STIEFEL-1952].
 
     """
     if not isinstance(hessian, GaussNewtonOperator):
@@ -292,6 +296,7 @@ def posterior_covariance_action(
                 prior.apply,  # type: ignore[attr-defined]
                 name="prior covariance",
             )
+    check_operator_symmetry(hessian)
     krylov = conjugate_gradient(
         hessian,
         v,
@@ -369,7 +374,7 @@ class SpectralInformationGain:
         terms: The terms ``1/2 log(1 + lambda_i)``.
 
     References:
-        [EQ-INV-LAPPOST-005].
+        [EQ-INV-LAPPOST-002].
 
     """
 
@@ -380,7 +385,7 @@ class SpectralInformationGain:
 
 
 # ---------------------------------------------------------------------------
-# Low-rank Laplace posterior
+# Low-rank Laplace posterior (a layer on inverse.linear_gaussian)
 # ---------------------------------------------------------------------------
 
 
@@ -388,55 +393,135 @@ class SpectralInformationGain:
 class LowRankLaplacePosterior:
     """Low-rank prior-whitened Laplace posterior ``N(mean, P (I - V D V') P')``.
 
+    The eigenpairs, the covariance action and the samples are those of
+    :class:`~probstat.inverse.LowRankGaussianPosterior` (held in ``gaussian``;
+    [EQ-INV-LG-007], [EQ-INV-LG-008]) and are delegated to it. This class adds
+    the exactness bookkeeping, a public square-root action and the information
+    gain with a status.
+
     Attributes:
-        eigenvalues: Retained eigenvalues ``lambda_i`` of ``K'K``, descending.
-        eigenvectors: Their unit eigenvectors (rows of length ``r``).
-        residual_norms: ``||K'K v_i - lambda_i v_i||`` (``0`` is not claimed;
-            computed for every method).
-        rank: Number of retained pairs.
-        method: ``"dense"``, ``"randomized"`` or ``"lanczos"``.
+        gaussian: The underlying low-rank posterior (zero data residual, so its
+            mean is ``mean``).
+        requested_rank: The rank asked for.
         spectrum_exact: Whether the eigenpairs are those of the dense
             decomposition (exact up to its rounding).
         complete: ``rank == min(m, r)``: ``K'K`` has at most ``min(m, r)``
-            nonzero eigenvalues, so with exact pairs the approximation is the
-            exact Laplace covariance.
-        truncation_coefficient: ``lambda_k/(1 + lambda_k)`` for the last
-            retained pair, or ``0`` when ``complete``. For exact leading pairs
-            ``0 <= Gamma_approx - Gamma <= coefficient P P'`` in the Loewner
-            order [EQ-INV-LAPPOST-003]; not certified for inexact pairs.
+            nonzero eigenvalues, so with exact leading pairs the approximation
+            is the exact Laplace covariance.
+        truncation_coefficient: For the dense route, ``0`` when ``complete``
+            and ``lambda_k/(1 + lambda_k)`` otherwise: the coefficient of the
+            Loewner bound ``0 <= Gamma_approx - Gamma <= coefficient P P'`` for
+            exact leading pairs [EQ-INV-LG-011]. ``nan`` for the randomized and
+            Lanczos routes, whose pairs are not certified to be the leading
+            ones (Lanczos can return exact pairs that miss a repeated
+            eigenvalue and then exceed this value).
         label: ``"exact_linear_gaussian"`` or
             ``"gauss_newton_laplace_approximation"``.
-        mean: Centre of the Gaussian (parameter space), or ``None``.
         data_dimension: ``m``.
-        prior_factor: ``P`` (``n x r`` operator).
-        misfit_applications: Applications of ``K`` and ``K'`` made to build
-            the eigenpairs.
 
     References:
-        [EQ-INV-LAPPOST-003], [EQ-INV-LAPPOST-004].
+        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-011], [EQ-INV-LAPX-003].
 
     """
 
-    eigenvalues: Vector
-    eigenvectors: tuple[Vector, ...]
-    residual_norms: Vector
-    rank: int
-    method: str
+    gaussian: LowRankGaussianPosterior
+    requested_rank: int
     spectrum_exact: bool
     complete: bool
     truncation_coefficient: float
     label: str
-    mean: Vector | None
     data_dimension: int
-    prior_factor: LinearOperator
-    misfit_applications: OperatorCounts
+
+    @property
+    def eigenvalues(self) -> Vector:
+        """Return the retained eigenvalues ``lambda_i`` of ``K'K``, descending.
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.gaussian.eigenvalues
+
+    @property
+    def eigenvectors(self) -> tuple[Vector, ...]:
+        """Return the unit eigenvectors (rows of length ``r``).
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return tuple(tuple(v) for v in self.gaussian.eigenvectors)
+
+    @property
+    def residual_norms(self) -> Vector:
+        """Return the eigenpair residual norms of the eigensolver.
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.gaussian.residual_norms
+
+    @property
+    def rank(self) -> int:
+        """Return the number of retained pairs.
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.gaussian.rank
+
+    @property
+    def method(self) -> str:
+        """Return the eigensolver (``"dense"``, ``"randomized"``, ``"lanczos"``).
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.gaussian.method
+
+    @property
+    def mean(self) -> Vector:
+        """Return the centre of the Gaussian (parameter space).
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.gaussian.mean
+
+    @property
+    def prior_factor(self) -> LinearOperator:
+        """Return ``P`` (``n x r`` operator).
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.gaussian.prior_factor
+
+    @property
+    def fewer_pairs_than_requested(self) -> bool:
+        """Return whether the eigensolver stopped before ``requested_rank`` pairs.
+
+        For Lanczos this signals an invariant subspace. It is not the only
+        symptom of a missed repeated eigenvalue: the missing copy can also be
+        replaced by a smaller eigenvalue with the rank unchanged.
+
+        References:
+            [EQ-INV-LG-007]. No further equation is evaluated.
+
+        """
+        return self.rank < self.requested_rank
 
     @property
     def parameter_dimension(self) -> int:
         """Return ``n``, the number of parameters.
 
         References:
-            [EQ-INV-LAPPOST-001]. No further equation is evaluated.
+            [EQ-INV-LG-007]. No further equation is evaluated.
 
         """
         return self.prior_factor.shape[0]
@@ -446,29 +531,52 @@ class LowRankLaplacePosterior:
         """Return ``r``, the number of columns of the prior factor.
 
         References:
-            [EQ-INV-LAPPOST-001]. No further equation is evaluated.
+            [EQ-INV-LG-007]. No further equation is evaluated.
 
         """
         return self.prior_factor.shape[1]
 
-    def _whitened_shrink(self, z: Sequence[float]) -> list[float]:
-        """Return ``(I - V D V') z``.
+    def covariance_action(self, vector: Sequence[float]) -> Vector:
+        """Return ``P (I - V D V') P' v`` (delegates to the Gaussian posterior).
+
+        Args:
+            vector: ``v`` of length ``n``.
+
+        Returns:
+            The product, of length ``n``.
+
+        Raises:
+            ValueError: If the length is wrong.
 
         References:
-            [EQ-INV-LAPPOST-003].
+            [EQ-INV-LG-007].
 
         """
-        out = list(z)
-        for lam, direction in zip(self.eigenvalues, self.eigenvectors, strict=True):
-            coefficient = lam / (1.0 + lam) * _dot(direction, z)
-            out = [a - coefficient * b for a, b in zip(out, direction, strict=True)]
-        return out
+        return self.gaussian.covariance_action(vector)
+
+    def sample(
+        self, count: int, seed: int | RandomStream | None = 0
+    ) -> tuple[Vector, ...]:
+        """Draw samples ``mean + P S^1/2 xi`` (delegates to the Gaussian posterior).
+
+        Args:
+            count: Positive number of samples.
+            seed: Integer seed or stream.
+
+        Returns:
+            ``count`` vectors of length ``n``.
+
+        References:
+            [EQ-INV-LG-008].
+
+        """
+        return self.gaussian.sample(count, seed)
 
     def whitened_precision_action(self, vector: Sequence[float]) -> Vector:
         """Return ``(I + V Lambda V') z``, the inverse of the whitened covariance.
 
         ``(I - V D V')^-1 = I + V Lambda V'`` because ``1/(1 - d) = 1 + lambda``
-        for ``d = lambda/(1 + lambda)``.
+        for ``d = lambda/(1 + lambda)`` (the matrix of [EQ-INV-LAPX-003]).
 
         Args:
             vector: ``z`` of length ``r``.
@@ -477,7 +585,7 @@ class LowRankLaplacePosterior:
             The product.
 
         References:
-            [EQ-INV-LAPPOST-003].
+            [EQ-INV-LAPX-003].
 
         """
         z = as_vector(vector, name="vector")
@@ -491,36 +599,12 @@ class LowRankLaplacePosterior:
             out = [a + coefficient * b for a, b in zip(out, direction, strict=True)]
         return tuple(out)
 
-    def covariance_action(self, vector: Sequence[float]) -> Vector:
-        """Return ``P (I - V D V') P' v``, the approximate ``Gamma_post v``.
-
-        Args:
-            vector: ``v`` of length ``n``.
-
-        Returns:
-            The product, of length ``n``.
-
-        Raises:
-            ValueError: If the length is wrong.
-
-        References:
-            [EQ-INV-LAPPOST-003].
-
-        """
-        v = as_vector(vector, name="vector")
-        if len(v) != self.parameter_dimension:
-            raise ValueError(
-                f"vector has length {len(v)}, expected {self.parameter_dimension}"
-            )
-        u = self._whitened_shrink(self.prior_factor.rmatvec(v))
-        return tuple(self.prior_factor.matvec(tuple(u)))
-
     def square_root_action(self, vector: Sequence[float]) -> Vector:
-        """Return ``P S^1/2 xi`` with ``S = I - V D V'``.
+        """Return ``P S^1/2 xi`` with ``S = I - V D V'`` (the factor inside ``sample``).
 
         ``S^1/2 = I + V diag(1/sqrt(1 + lambda) - 1) V'``, whose square is
-        ``S``; so ``R = P S^1/2`` satisfies ``R R' = P (I - V D V') P'``
-        [EQ-INV-LAPPOST-004].
+        ``S`` (the form of [EQ-INV-LG-008]); ``R = P S^1/2`` satisfies
+        ``R R' = P (I - V D V') P'``.
 
         Args:
             vector: ``xi`` of length ``r``.
@@ -532,7 +616,7 @@ class LowRankLaplacePosterior:
             ValueError: If the length is wrong.
 
         References:
-            [EQ-INV-LAPPOST-004].
+            [EQ-INV-LG-008].
 
         """
         xi = as_vector(vector, name="vector")
@@ -540,14 +624,13 @@ class LowRankLaplacePosterior:
             raise ValueError(
                 f"vector has length {len(xi)}, expected {self.whitened_dimension}"
             )
-        z = self._whitened_root(xi)
-        return tuple(self.prior_factor.matvec(z))
+        return tuple(self.prior_factor.matvec(self._whitened_root(xi)))
 
     def _whitened_root(self, xi: Sequence[float]) -> Vector:
         """Return ``S^1/2 xi`` in whitened coordinates.
 
         References:
-            [EQ-INV-LAPPOST-004].
+            [EQ-INV-LG-008].
 
         """
         z = list(xi)
@@ -555,45 +638,6 @@ class LowRankLaplacePosterior:
             coefficient = (1.0 / math.sqrt(1.0 + lam) - 1.0) * _dot(direction, xi)
             z = [a + coefficient * b for a, b in zip(z, direction, strict=True)]
         return tuple(z)
-
-    def sample(
-        self,
-        count: int,
-        seed: int | RandomStream | None = 0,
-        *,
-        mean: Sequence[float] | None = None,
-    ) -> tuple[Vector, ...]:
-        """Draw samples ``mean + P S^1/2 xi`` of the Laplace Gaussian.
-
-        Args:
-            count: Positive number of samples.
-            seed: Integer seed or stream.
-            mean: Centre; defaults to the stored mean, or zeros.
-
-        Returns:
-            ``count`` vectors of length ``n``.
-
-        References:
-            [EQ-INV-LAPPOST-004].
-
-        """
-        draws = _positive_int(count, "count")
-        n = self.parameter_dimension
-        centre = (
-            as_vector(mean, name="mean")
-            if mean is not None
-            else (self.mean if self.mean is not None else (0.0,) * n)
-        )
-        if len(centre) != n:
-            raise ValueError(f"mean has length {len(centre)}, expected {n}")
-        generator = resolve_stream(seed).child("laplace_posterior").generator()
-        samples: list[Vector] = []
-        for _ in range(draws):
-            shift = self.square_root_action(
-                _normals(generator, self.whitened_dimension)
-            )
-            samples.append(tuple(c + s for c, s in zip(centre, shift, strict=True)))
-        return tuple(samples)
 
     def information_gain(self) -> SpectralInformationGain:
         """Return ``1/2 sum log(1 + lambda_i)`` with its exactness status.
@@ -603,7 +647,7 @@ class LowRankLaplacePosterior:
             dense route with a complete spectrum.
 
         References:
-            [EQ-INV-LAPPOST-005].
+            [EQ-INV-LAPPOST-002], [EQ-INV-LG-009].
 
         """
         terms = tuple(0.5 * math.log1p(value) for value in self.eigenvalues)
@@ -615,46 +659,12 @@ def _prior_factor_operator(prior_factor: object) -> LinearOperator:
     """Return the factor operator of an operator or a covariance object.
 
     References:
-        [EQ-INV-LAPPOST-001].
+        [EQ-INV-LG-007].
 
     """
     if hasattr(prior_factor, "factor_operator"):
         return require_operator(prior_factor.factor_operator(), name="prior_factor")
     return require_operator(prior_factor, name="prior_factor")
-
-
-def _whitened_misfit(
-    jacobian: LinearOperator, noise: object, factor: LinearOperator
-) -> CallbackOperator:
-    """Return ``K = Gamma_e^-1/2 J P`` with ``rmatvec = K'``.
-
-    References:
-        [EQ-INV-LAPPOST-003].
-
-    """
-    m = jacobian.shape[0]
-    r = factor.shape[1]
-
-    def forward(z: Vector) -> Vector:
-        """Return ``W J P z``.
-
-        References:
-            [EQ-INV-LAPPOST-003].
-
-        """
-        return tuple(noise.whiten(jacobian.matvec(factor.matvec(z))))  # type: ignore[attr-defined]
-
-    def adjoint(v: Vector) -> Vector:
-        """Return ``P' J' W' v``.
-
-        References:
-            [EQ-INV-LAPPOST-003].
-
-        """
-        w = noise.whiten_transpose(v)  # type: ignore[attr-defined]
-        return tuple(factor.rmatvec(jacobian.rmatvec(w)))
-
-    return CallbackOperator((m, r), forward, adjoint, name="whitened misfit")
 
 
 def low_rank_laplace_posterior(
@@ -670,15 +680,18 @@ def low_rank_laplace_posterior(
     mean: Sequence[float] | None = None,
     forward_model: Literal["linear", "linearized"] = "linearized",
 ) -> LowRankLaplacePosterior:
-    """Return the low-rank prior-whitened Laplace posterior.
+    """Return the low-rank prior-whitened Laplace posterior at a linearization.
 
-    The leading ``rank`` eigenpairs of ``K'K`` come from the dense symmetric
-    eigendecomposition of the ``r x r`` matrix (``"dense"``: ``r``
-    applications of ``K'K``, ``r <= 600``), from the randomized SVD of ``K``
-    (``"randomized"``: ``lambda = sigma^2``) or from Lanczos with full
-    reorthogonalization on ``K'K`` (``"lanczos"``). Only products with ``J``,
-    ``J'`` and the factors are used except in the dense route, which also forms
-    an ``r x r`` matrix.
+    ``"randomized"`` and ``"lanczos"`` call
+    :func:`~probstat.inverse.low_rank_posterior` with the Jacobian as the
+    linear operator and a zero data residual (data ``J mean``), so the Laplace
+    posterior at the point is exactly the linear-Gaussian posterior of the
+    linearized model. ``"dense"`` forms the ``r x r`` matrix ``K'K`` by ``r``
+    applications and diagonalizes it by the pure-Python Jacobi method (about
+    1 s at ``r = 50`` and 10 s at ``r = 100`` in the reference environment;
+    ``r <= 100`` is enforced); it is the only route whose spectrum is exact
+    and it returns the pairs in the same
+    :class:`~probstat.inverse.LowRankGaussianPosterior` container.
 
     Args:
         jacobian: ``J`` (``m x n``) at the linearization point.
@@ -691,7 +704,7 @@ def low_rank_laplace_posterior(
         oversampling: Extra sample columns or Lanczos steps.
         power_iterations: Power passes (randomized only).
         seed: Seed or stream of the eigensolver.
-        mean: Centre of the Gaussian for sampling (parameter space).
+        mean: Centre of the Gaussian (parameter space; default zeros).
         forward_model: ``"linear"`` or ``"linearized"``; decides the label.
 
     Returns:
@@ -705,7 +718,7 @@ def low_rank_laplace_posterior(
             eigenvalue beyond roundoff.
 
     References:
-        [EQ-INV-LAPPOST-003], [REF-BUI-THANH-ETAL-2013],
+        [EQ-INV-LG-007], [EQ-INV-LG-011], [EQ-INV-LAPX-003],
         [REF-SPANTINI-ETAL-2015], [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
@@ -735,25 +748,19 @@ def low_rank_laplace_posterior(
         raise TypeError("oversampling must be an integer")
     if oversampling < 0:
         raise ValueError("oversampling must be non-negative")
-    centre = None
+    centre: Vector = (0.0,) * n
     if mean is not None:
         centre = as_vector(mean, name="mean")
         if len(centre) != n:
             raise ValueError(f"mean has length {len(centre)}, expected {n}")
-    k = _whitened_misfit(jac, noise, factor)
-    forward_calls = 0
-    transpose_calls = 0
-    eigenvalues: list[float]
-    vectors: list[Vector]
     if method == "dense":
         if r > _DENSE_LIMIT:
             raise ValueError(f"dense route needs r <= {_DENSE_LIMIT}, got {r}")
+        k = _whitened_operator(jac, noise, factor)  # type: ignore[arg-type]
         columns = []
         for j in range(r):
             unit = tuple(1.0 if i == j else 0.0 for i in range(r))
             columns.append(k.rmatvec(k.matvec(unit)))
-            forward_calls += 1
-            transpose_calls += 1
         gram = tuple(
             tuple(0.5 * (columns[j][i] + columns[i][j]) for j in range(r))
             for i in range(r)
@@ -761,63 +768,64 @@ def low_rank_laplace_posterior(
         values, basis = symmetric_eigen(gram)
         order = sorted(range(r), key=lambda i: -values[i])[:k_count]
         eigenvalues = [values[i] for i in order]
-        vectors = [tuple(basis[row][i] for row in range(r)) for i in order]
-    elif method == "randomized":
-        svd = randomized_svd(
-            k,
-            k_count,
+        scale = max(max(eigenvalues), 1.0)
+        if min(eigenvalues) < -_PSD_ROUNDOFF * scale:
+            raise ValueError(
+                "negative eigenvalue of the PSD misfit Hessian beyond roundoff"
+            )
+        eigenvalues = [max(value, 0.0) for value in eigenvalues]
+        vectors = tuple(tuple(basis[row][i] for row in range(r)) for i in order)
+        residuals = tuple(
+            _norm(
+                tuple(
+                    a - lam * b
+                    for a, b in zip(k.rmatvec(k.matvec(vec)), vec, strict=True)
+                )
+            )
+            for lam, vec in zip(eigenvalues, vectors, strict=True)
+        )
+        gaussian = LowRankGaussianPosterior(
+            mean=centre,
+            whitened_mean=(0.0,) * r,
+            eigenvalues=tuple(eigenvalues),
+            eigenvectors=vectors,
+            rank=len(eigenvalues),
+            method="dense",
+            residual_norms=residuals,
+            information_gain=0.5 * math.fsum(math.log1p(v) for v in eigenvalues),
+            effective_dimension=math.fsum(v / (1.0 + v) for v in eigenvalues),
+            smallest_retained_eigenvalue=eigenvalues[-1],
+            counts=OperatorCounts(r + len(eigenvalues), r + len(eigenvalues)),
+            prior_mean=centre,
+            prior_factor=factor,
+        )
+    else:
+        gaussian = low_rank_posterior(
+            jac,
+            tuple(jac.matvec(centre)),
+            noise=noise,
+            prior_factor=factor,
+            prior_mean=centre,
+            rank=k_count,
             oversampling=oversampling,
             power_iterations=power_iterations,
             seed=seed,
+            method=method,
         )
-        eigenvalues = [s * s for s in svd.singular_values]
-        vectors = [
-            tuple(svd.v[i][j] for i in range(r)) for j in range(len(eigenvalues))
-        ]
-        forward_calls, transpose_calls = svd.counts.forward, svd.counts.transpose
+    complete = gaussian.rank == full
+    last = gaussian.eigenvalues[-1]
+    if method != "dense":
+        coefficient = math.nan
     else:
-        gram_op = CallbackOperator(
-            (r, r),
-            lambda z: k.rmatvec(k.matvec(z)),
-            lambda z: k.rmatvec(k.matvec(z)),
-            name="K'K",
-        )
-        lanczos = lanczos_eigenpairs(gram_op, min(k_count + oversampling, r), seed=seed)
-        kept = min(k_count, len(lanczos.eigenvalues))
-        eigenvalues = list(lanczos.eigenvalues[:kept])
-        vectors = [tuple(v) for v in lanczos.eigenvectors[:kept]]
-        forward_calls = lanczos.counts.forward
-        transpose_calls = lanczos.counts.transpose
-    scale = max(max(eigenvalues), 1.0)
-    if min(eigenvalues) < -_PSD_ROUNDOFF * scale:
-        raise ValueError(
-            "negative eigenvalue of the PSD misfit Hessian beyond roundoff"
-        )
-    eigenvalues = [max(value, 0.0) for value in eigenvalues]
-    residuals = tuple(
-        _norm(
-            tuple(
-                a - lam * b for a, b in zip(k.rmatvec(k.matvec(vec)), vec, strict=True)
-            )
-        )
-        for lam, vec in zip(eigenvalues, vectors, strict=True)
-    )
-    complete = len(eigenvalues) == full
-    last = eigenvalues[-1]
+        coefficient = 0.0 if complete else last / (1.0 + last)
     return LowRankLaplacePosterior(
-        eigenvalues=tuple(eigenvalues),
-        eigenvectors=tuple(vectors),
-        residual_norms=residuals,
-        rank=len(eigenvalues),
-        method=method,
+        gaussian=gaussian,
+        requested_rank=k_count,
         spectrum_exact=method == "dense",
         complete=complete,
-        truncation_coefficient=0.0 if complete else last / (1.0 + last),
+        truncation_coefficient=coefficient,
         label=LABEL_LINEAR if forward_model == "linear" else LABEL_LINEARIZED,
-        mean=centre,
         data_dimension=m,
-        prior_factor=factor,
-        misfit_applications=OperatorCounts(forward_calls, transpose_calls),
     )
 
 
@@ -836,7 +844,8 @@ class ImportanceCorrection:
     Attributes:
         estimates: ``sum w_i f_i / sum w_i`` for each functional.
         standard_errors: Delta-method standard errors
-            ``sqrt(sum w_i^2 (f_i - estimate)^2) / sum w_i``.
+            ``sqrt(sum w_i^2 (f_i - estimate)^2) / sum w_i``; they assume a
+            finite weight variance (see the pitfalls of the module).
         laplace_estimates: ``mean f(m_i)`` over the unweighted proposal draws:
             the Monte Carlo value of the Laplace approximation itself.
         effective_sample_size: ``(sum w)^2 / sum w^2``.
@@ -856,7 +865,7 @@ class ImportanceCorrection:
         evaluations: Forward evaluations (the draws plus the one at the mode).
 
     References:
-        [EQ-INV-LAPPOST-006].
+        [EQ-INV-LAPPOST-003].
 
     """
 
@@ -894,7 +903,7 @@ def laplace_importance_correction(
     ``pi(z) ~ exp(-Phi(z))``, ``Phi(z) = 1/2 ||W (G(m) - y)||^2 + 1/2 ||z||^2``
     with ``W'W = Gamma_e^-1``; the proposal is the Laplace Gaussian
     ``q = N(z*, S)``, ``S = I - V D V'`` at the mode ``z*``, whose precision
-    ``I + V Lambda V'`` is applied exactly [EQ-INV-LAPPOST-006]. With weights
+    ``I + V Lambda V'`` is applied exactly [EQ-INV-LAPPOST-003]. With weights
     ``w_i = exp(-Phi(z_i)) / q(z_i)`` the estimator ``sum w f / sum w`` is
     consistent for ``E_pi[f]``, and ``mean w`` is an unbiased estimate of
     ``int exp(-Phi)``. The retained rank may be anything: ``S`` is positive
@@ -905,7 +914,12 @@ def laplace_importance_correction(
     (:func:`low_rank_laplace_posterior`) and the mode itself; this function
     does not search for it. The estimate is meaningful only when the proposal
     covers the target (check ``effective_sample_size``); a multimodal target
-    with the proposal at one mode can give a confident wrong answer.
+    with the proposal at one mode can give a confident wrong answer, and when
+    the weight variance is infinite (for example a saturating forward map, whose
+    target tail follows the prior, heavier than the Laplace proposal) the
+    delta-method standard error can mislead even with a healthy effective
+    sample size. For a linear ``G`` with the exact mode and every nonzero
+    eigenvalue retained the proposal is the target and the weights are equal.
 
     Args:
         forward: ``G``: parameter vector to data vector.
@@ -929,7 +943,7 @@ def laplace_importance_correction(
             weight vanished.
 
     References:
-        [EQ-INV-LAPPOST-006], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-LAPPOST-003].
 
     """
     if not isinstance(laplace, LowRankLaplacePosterior):
@@ -961,7 +975,7 @@ def laplace_importance_correction(
         """Return ``Phi(z)`` or raise ``ValueError`` for a failed evaluation.
 
         References:
-            [EQ-INV-LAPPOST-006].
+            [EQ-INV-LAPPOST-003].
 
         """
         point = tuple(
