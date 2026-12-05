@@ -3,8 +3,10 @@
 The routes under test are ``rk4_event_sensitivity``, ``rk4_event_adjoint_gradient``,
 ``rk4_event_reset_sensitivity`` and ``rk4_event_reset_adjoint_gradient``. Every
 expected value below is derived by hand in this file and evaluated with exact
-:class:`fractions.Fraction` arithmetic or with ``math`` closed forms. None of
-it calls the modules under test.
+:class:`fractions.Fraction` arithmetic or with ``math`` closed forms. Only
+``test_jump_equals_the_saltation_matrix`` uses a value from the module under
+test: it reads the event state sensitivity of the record returned by the
+route and compares it with the saltation matrix formed by hand.
 
 Three problems:
 
@@ -517,25 +519,29 @@ class DecayThresholdTests(unittest.TestCase):
         )
 
     def test_small_step_agrees_with_the_closed_form(self) -> None:
-        """At ``h = 0.01`` both derivative modes are within 1e-6 of the closed form."""
+        """At ``h = 0.01`` both derivative modes are within 1e-5 of the closed form."""
         for mode in ("locator", "flow"):
             time_error, derivative_error = self.errors(mode, 0.01)
             self.assertLess(time_error, 1e-9, mode)
             self.assertLess(derivative_error, 1e-5, mode)
 
     def test_error_decreases_with_the_step(self) -> None:
-        """Over three halvings the derivative error falls by the order's factor.
+        """In the asymptotic range each halving cuts the derivative error.
 
-        The locator derivative has the error order 3 (a factor 8 per halving,
-        512 over three), the flow derivative order 4 (16 and 4096). The error
-        of the locator is not monotone step by step (it depends on where the
-        crossing falls in its step), so only the ends of the ladder are
-        compared, with a margin of a factor of about 2.5.
+        The locator derivative has the error order 3 (a factor 8 per halving),
+        the flow derivative order 4 (a factor 16). The ladder ``h = 0.2, 0.1``
+        is pre-asymptotic and the locator error is not monotone step by step
+        (it depends on where the crossing falls in its step), so only the
+        halvings ``0.05 -> 0.025 -> 0.0125`` are asserted. Measured ratios of
+        those two halvings are 5.4 and 7.8 for the locator and 17.8 and 19.3
+        for the flow; the bounds below leave a margin under them.
         """
-        for mode, factor in (("locator", 200.0), ("flow", 1500.0)):
-            errors = [self.errors(mode, h)[1] for h in (0.2, 0.1, 0.05, 0.025)]
-            with self.subTest(mode=mode, errors=errors):
-                self.assertGreater(errors[0] / errors[3], factor)
+        for mode, bound in (("locator", 4.0), ("flow", 12.0)):
+            errors = [self.errors(mode, h)[1] for h in (0.05, 0.025, 0.0125)]
+            ratios = [errors[0] / errors[1], errors[1] / errors[2]]
+            with self.subTest(mode=mode, errors=errors, ratios=ratios):
+                for ratio in ratios:
+                    self.assertGreater(ratio, bound)
 
     def test_flow_mode_is_more_accurate_than_locator(self) -> None:
         """At ``h = 0.1`` the flow-mode derivative error is smaller."""
@@ -798,7 +804,7 @@ class GrazingTests(unittest.TestCase):
 
     def test_exact_touch_is_refused(self) -> None:
         """The apex equals the threshold: ``g`` touches zero, refused."""
-        for step in (0.01, 0.02, 0.0625):
+        for step in (0.01, 0.02, 0.0625, 0.03, 0.07):
             with self.subTest(step=step), self.assertRaises(NonTransversalEventError):
                 self.toss(0.0, step)
 
@@ -815,7 +821,7 @@ class GrazingTests(unittest.TestCase):
                 step=0.01,
                 max_steps=500,
             )
-        with self.assertRaises((NonTransversalEventError, EventResetError)):
+        with self.assertRaises(NonTransversalEventError):
             rk4_event_reset_sensitivity(
                 toss_rhs,
                 toss_event,
@@ -826,7 +832,7 @@ class GrazingTests(unittest.TestCase):
                 final_time=1.0,
                 max_steps=500,
             )
-        with self.assertRaises((NonTransversalEventError, EventResetError)):
+        with self.assertRaises(NonTransversalEventError):
             rk4_event_reset_adjoint_gradient(
                 toss_rhs,
                 toss_event,

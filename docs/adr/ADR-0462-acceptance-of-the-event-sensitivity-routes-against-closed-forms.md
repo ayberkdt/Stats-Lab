@@ -50,10 +50,13 @@ evaluated in exact `Fraction` arithmetic where the impact time is rational.
 3. **Linear decay with a threshold** (`x' = -k x`, `g = x - c`, `theta = (k,
    c, x0)`). `t* = ln(x0/c)/k`, `dt*/dtheta = (-t*/k, -1/(k c), 1/(k x0))`.
    Not exact (RK4 and the Hermite cubic are approximations): the error is
-   asserted to fall by at least 200 over three step halvings for the locator
-   derivative (order 3 gives 512; the error is not monotone step by step,
-   it depends on the position of the crossing in its step) and by 1500 for
-   the flow derivative (order 4 gives 4096); the flow derivative is more
+   asserted to fall at each of the halvings `0.05 -> 0.025 -> 0.0125` by a
+   factor above 4 for the locator derivative and above 12 for the flow
+   derivative (measured: 5.4 and 7.8 for the locator, 17.8 and 19.3 for the
+   flow; orders 3 and 4 would give 8 and 16). The first halvings from
+   `h = 0.2` are pre-asymptotic and the locator error is not monotone step
+   by step, it depends on the position of the crossing in its step, so the
+   orders themselves are not asserted. The flow derivative is more
    accurate than the locator derivative at `h = 0.1`. The reverse gradient of
    `t*`. A reset to a level `r` above `c` with the forward and reverse
    gradients of `x(T) = r exp(-k (T - t*))` against the hand-derived
