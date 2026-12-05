@@ -60,6 +60,11 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/orbital_directional_cubature.json": (
         "benchmark record (ADR-0395); no test uses it as an expected value"
     ),
+    "benchmarks/results/case_b4_budgeted_design.json": (
+        "study record (ADR-0436); its test recomputes the closed forms and the "
+        "scenario digests and checks the stored file against them, so the file "
+        "is the object checked, not an expected value"
+    ),
     "benchmarks/results/measurement-quick.json": (
         "benchmark record; no test uses it as an expected value"
     ),
