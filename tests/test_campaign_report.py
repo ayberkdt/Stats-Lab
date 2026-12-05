@@ -54,6 +54,7 @@ from probstat.foundations import (
 from probstat.foundations import solver_status as status_module
 from probstat.foundations.stability import MODULE_STABILITY
 
+RUN_STARTED = "2026-12-05T09:00:00+00:00"
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "benchmarks" / "results"
 RELEASE_DOCS = ROOT / "docs" / "research" / "math-infrastructure-release"
@@ -119,7 +120,7 @@ def _prereg(**changes: Any) -> Preregistration:
         "stopping_rule": "fixed sample; no optional stopping",
         "decision_rule": "pass when the lower Clopper-Pearson bound is at least 0.93",
         "registered_at": "2026-12-05T08:00:00+00:00",
-        "parameters": {"replications": 500, "nominal": 0.95, "seeds": [11, 12, 13]},
+        "parameters": {"replications": 500, "level": 0.95, "seeds": [11, 12, 13]},
     }
     fields.update(changes)
     return Preregistration(**fields)
@@ -166,26 +167,85 @@ class StoredCaseTests(unittest.TestCase):
                 self.assertEqual(again.digest(), report.digest())
                 self.assertFalse(report.claims_statistical_target)
 
-    def test_stored_values_are_carried_unchanged(self) -> None:
-        """Every stored number and text reaches the report, read independently."""
+    def test_every_stored_key_is_accounted_for_type_exactly(self) -> None:
+        """Key sets agree and each stored value is unchanged, compared as text.
+
+        A stored key is read by the adapter, routed to ``provenance`` or kept
+        in ``extra``; none is dropped. Values are compared by their canonical
+        text (so ``1`` and ``1.0`` differ) except the sections the adapter
+        reports as wrapped, which are compared after unwrapping.
+        """
+        renames = {"kkt_or_residual_evidence": "residual_evidence"}
         for case_id, name in CASES.items():
             with self.subTest(case=case_id):
                 stored = _stored(name)
                 report = load_stored_campaign_report(RESULTS / name)
                 doc = report.as_dict()
-                self.assertEqual(doc["studies"], stored["studies"])
-                self.assertEqual(doc["seed_lineage"], stored["seed_lineage"])
-                self.assertEqual(doc["budgets"], stored["budgets"])
-                self.assertEqual(doc["timing_seconds"], stored["timing_seconds"])
-                self.assertEqual(doc["objective_history"], stored["objective_history"])
-                self.assertEqual(doc["assumptions"], stored["assumptions"])
-                self.assertEqual(
-                    doc["unresolved_findings"], stored["unresolved_findings"]
-                )
-                self.assertEqual(
-                    doc["residual_evidence"], stored["kkt_or_residual_evidence"]
-                )
-                self.assertEqual(doc["command"], stored["command"])
+                wrapped = report.source["wrapped_sections"]
+                accounted = set(doc["extra"])
+                for key, value in stored.items():
+                    if key == "environment":
+                        self.assertEqual(
+                            json.dumps(
+                                doc["provenance"]["environment"], sort_keys=True
+                            ),
+                            json.dumps(value, sort_keys=True),
+                        )
+                        accounted.add(key)
+                        continue
+                    if key in ("case", "profile", "schema_version"):
+                        accounted.add(key)
+                        continue
+                    if key == "title" and "title" in stored:
+                        self.assertEqual(doc["title"], value)
+                        accounted.add(key)
+                        continue
+                    target = renames.get(key, key)
+                    if target in doc:
+                        got = doc[target]
+                        if target in wrapped:
+                            got = got[
+                                "description" if wrapped[target] == "text" else "items"
+                            ]
+                        self.assertEqual(
+                            json.dumps(got, sort_keys=True),
+                            json.dumps(value, sort_keys=True),
+                            target,
+                        )
+                        accounted.add(key)
+                    else:
+                        self.assertIn(key, doc["extra"])
+                        self.assertEqual(
+                            json.dumps(doc["extra"][key], sort_keys=True),
+                            json.dumps(value, sort_keys=True),
+                        )
+                self.assertEqual(accounted, set(stored))
+
+    def test_b4_environment_is_kept_in_provenance(self) -> None:
+        """B4 stores its interpreter and platform as ``environment``: not dropped."""
+        stored = _stored("case_b4_budgeted_design.json")
+        report = load_stored_campaign_report(RESULTS / CASES["B4-budgeted-design"])
+        self.assertEqual(report.provenance["environment"], stored["environment"])
+        self.assertEqual(report.extra, {})
+
+    def test_unknown_stored_key_goes_to_extra(self) -> None:
+        """A key outside the schema is carried verbatim, never discarded."""
+        stored = _stored("case_b4_budgeted_design.json")
+        stored["novel_field"] = {"a": [1, 2.0]}
+        report = campaign_report_from_stored(stored, source_label="x.json")
+        self.assertEqual(report.extra, {"novel_field": {"a": [1, 2.0]}})
+
+    def test_environment_conflict_is_refused(self) -> None:
+        """The stored environment and a caller's environment cannot both win."""
+        stored = _stored("case_b4_budgeted_design.json")
+        with self.assertRaises(CampaignReportError):
+            campaign_report_from_stored(
+                stored, source_label="x.json", provenance={"environment": {}}
+            )
+        report = campaign_report_from_stored(
+            stored, source_label="x.json", provenance={"commit": "abc"}
+        )
+        self.assertEqual(report.provenance["commit"], "abc")
 
     def test_source_digest_is_recomputed_independently(self) -> None:
         """The recorded source digest equals a hashlib digest of the stored data."""
@@ -197,25 +257,41 @@ class StoredCaseTests(unittest.TestCase):
                 )
                 self.assertEqual(report.source["label"], name)
 
-    def test_shape_differences_between_cases_are_normalized(self) -> None:
-        """Text stored where a mapping is wanted is wrapped, nothing else changes."""
+    def test_shape_differences_are_wrapped_and_recorded(self) -> None:
+        """Text or lists stored for a mapping are wrapped; the report says which."""
+        text_sections = {
+            "derivative_provider",
+            "backend",
+            "linear_solver_settings",
+            "model_and_mesh_version",
+            "failure_handling",
+            "validation_plan",
+        }
+        b4 = _stored("case_b4_budgeted_design.json")
+        report = load_stored_campaign_report(RESULTS / CASES["B4-budgeted-design"])
+        self.assertEqual(
+            report.source["wrapped_sections"], {n: "text" for n in text_sections}
+        )
+        for name in text_sections:
+            self.assertEqual(getattr(report, name), {"description": b4[name]})
         b3 = _stored("case_b3_dynamic_calibration.json")
-        self.assertIsInstance(b3["backend"], str)
-        self.assertIsInstance(b3["failure_handling"], str)
-        self.assertEqual(b3["schema_version"], "1.0")
         report = load_stored_campaign_report(RESULTS / CASES["B3"])
-        self.assertEqual(report.backend, {"description": b3["backend"]})
         self.assertEqual(
-            report.failure_handling, {"description": b3["failure_handling"]}
+            report.source["wrapped_sections"],
+            {
+                "backend": "text",
+                "linear_solver_settings": "text",
+                "failure_handling": "text",
+                "validation_plan": "list",
+            },
         )
+        self.assertEqual(report.validation_plan, {"items": b3["validation_plan"]})
+        # The schema version is kept as stored text, not normalized.
         self.assertEqual(report.source["schema_version"], "1.0")
-        b1 = _stored("case_b1_inverse_diffusion.json")
-        self.assertEqual(
-            load_stored_campaign_report(RESULTS / CASES["B1-inverse-diffusion"]).source[
-                "schema_version"
-            ],
-            str(b1["schema_version"]),
-        )
+        for case_id in ("B1-inverse-diffusion", "B2-elastic-bar"):
+            other = load_stored_campaign_report(RESULTS / CASES[case_id])
+            self.assertEqual(other.source["wrapped_sections"], {})
+            self.assertEqual(other.source["schema_version"], "1")
 
     def test_missing_section_in_a_stored_document_is_refused(self) -> None:
         """A stored document without a section is not given a made-up one."""
@@ -295,6 +371,61 @@ class SchemaTests(unittest.TestCase):
         self.doc["seed_lineage"] = {}
         self.assertIn("seed_lineage is empty", validate_campaign_report(self.doc))
 
+    def test_default_report_is_refused_not_half_built(self) -> None:
+        """A report with no seed lineage cannot be built (constructor = validator)."""
+        with self.assertRaises(CampaignReportError):
+            CampaignReport("X", "t", "python x.py")
+        doc = json.loads(_minimal_report().canonical_json())
+        doc["seed_lineage"] = {}
+        self.assertIn("seed_lineage is empty", validate_campaign_report(doc))
+        with self.assertRaises(CampaignReportError):
+            CampaignReport.from_json(json.dumps(doc))
+
+    def test_validator_and_constructor_agree(self) -> None:
+        """Whatever the constructor refuses the validator lists, and conversely."""
+        digest = "sha256:" + "0" * 64
+        bad_changes: dict[str, Any] = {
+            "run_started_at": "not a time",
+            "source": [1],
+            "profile": 3,
+            "claims_statistical_target": "no",
+            "unexpected": 1,
+            "preregistration_digest": digest,
+            "kind": "Other",
+            "seed_lineage": {},
+        }
+        for key, value in bad_changes.items():
+            with self.subTest(key=key):
+                doc = json.loads(_minimal_report().canonical_json())
+                doc[key] = value
+                problems = validate_campaign_report(doc)
+                self.assertTrue(problems, key)
+                with self.assertRaises(CampaignReportError):
+                    CampaignReport.from_json(json.dumps(doc))
+        good = json.loads(_minimal_report().canonical_json())
+        self.assertEqual(validate_campaign_report(good), ())
+        self.assertEqual(
+            CampaignReport.from_json(json.dumps(good)).canonical_json(),
+            json.dumps(good, sort_keys=True, separators=(",", ":")),
+        )
+
+    def test_unknown_key_is_listed_not_dropped(self) -> None:
+        """An extra key is a problem, and from_json refuses instead of dropping it."""
+        doc = json.loads(_minimal_report().canonical_json())
+        doc["provenance_manifest"] = {"x": 1}
+        self.assertIn(
+            "unknown keys: provenance_manifest", validate_campaign_report(doc)
+        )
+
+    def test_boolean_flag_must_be_boolean(self) -> None:
+        """A text flag is named as a type problem."""
+        doc = json.loads(_minimal_report().canonical_json())
+        doc["claims_statistical_target"] = "no"
+        self.assertIn(
+            "claims_statistical_target must be a boolean",
+            validate_campaign_report(doc),
+        )
+
     def test_from_json_refuses_a_foreign_version(self) -> None:
         """A report of another schema version is not rebuilt."""
         self.doc["schema_version"] = 2
@@ -318,22 +449,88 @@ class PreregistrationTests(unittest.TestCase):
     """A report is refused when its preregistration cannot be relied on."""
 
     def test_digest_is_the_hash_of_the_canonical_record(self) -> None:
-        """Known answer: the text is rebuilt by hand and hashed with hashlib."""
-        record = _prereg()
+        """Known answer: the document is written out literally and hashed."""
+        record = Preregistration(
+            "Q-7",
+            "the error rate is below 5%",
+            "empirical error rate",
+            "1200 runs",
+            "fixed sample",
+            "pass if the upper bound is below 0.05",
+            "2026-12-05T08:00:00-05:00",
+            {"n": 1200, "level": 0.95, "seeds": [1, 2]},
+        )
         by_hand = {
             "kind": "Preregistration",
             "schema_version": 1,
-            "prereg_id": "PR-001",
-            "hypothesis": record.hypothesis,
-            "estimator": record.estimator,
-            "sample_size_rule": record.sample_size_rule,
-            "stopping_rule": "fixed sample; no optional stopping",
-            "decision_rule": record.decision_rule,
-            "registered_at": "2026-12-05T08:00:00+00:00",
-            "parameters": {"replications": 500, "nominal": 0.95, "seeds": [11, 12, 13]},
+            "prereg_id": "Q-7",
+            "hypothesis": "the error rate is below 5%",
+            "estimator": "empirical error rate",
+            "sample_size_rule": "1200 runs",
+            "stopping_rule": "fixed sample",
+            "decision_rule": "pass if the upper bound is below 0.05",
+            "registered_at": "2026-12-05T08:00:00-05:00",
+            "parameters": {"n": 1200, "level": 0.95, "seeds": [1, 2]},
         }
         self.assertEqual(record.digest(), _independent_digest(by_hand))
         self.assertEqual(Preregistration.from_json(record.canonical_json()), record)
+
+    def test_text_is_stored_as_written(self) -> None:
+        """A whitespace change changes the digest (no stripping before hashing)."""
+        self.assertNotEqual(
+            _prereg(hypothesis=" h ").digest(), _prereg(hypothesis="h").digest()
+        )
+        with self.assertRaises(CampaignReportError):
+            _prereg(hypothesis="   ")
+
+    def test_seed_set_and_level_are_required(self) -> None:
+        """Document 12 section 7: the seed set and the level are fixed in advance."""
+        good = {"seeds": [1], "level": 0.95}
+        for bad in (
+            {},
+            {"level": 0.95},
+            {"seeds": [1]},
+            {"seeds": [], "level": 0.95},
+            {"seeds": ["a"], "level": 0.95},
+            {"seeds": [1], "level": 1.5},
+            {"seeds": [1], "level": True},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(CampaignReportError):
+                _prereg(parameters=bad)
+        self.assertEqual(_prereg(parameters=good).parameters, good)
+
+    def test_target_without_run_start_is_refused(self) -> None:
+        """The time order is never skipped: no run_started_at, no preregistration."""
+        record = _prereg(registered_at="2030-01-01T00:00:00+00:00")
+        stored = load_stored_campaign_report(RESULTS / CASES["B4-budgeted-design"])
+        self.assertEqual(stored.run_started_at, "")
+        with self.assertRaises(PreregistrationError):
+            stored.with_preregistration(record)
+        with self.assertRaises(PreregistrationError):
+            _minimal_report(preregistration_digest=record.digest())
+        # With the run start given, the 2030 record is refused as late.
+        cited = stored.with_preregistration(
+            record, run_started_at="2026-12-05T09:00:00+00:00"
+        )
+        with self.assertRaises(PreregistrationError) as raised:
+            check_preregistration(cited, record)
+        self.assertIn("after the run started", str(raised.exception))
+        # A report altered into the no-run-start state is refused by the checker.
+        ok = _prereg()
+        built = _minimal_report(run_started_at=RUN_STARTED).with_preregistration(ok)
+        object.__setattr__(built, "run_started_at", "")
+        with self.assertRaises(PreregistrationError) as raised:
+            check_preregistration(built, ok)
+        self.assertIn("no run_started_at", str(raised.exception))
+
+    def test_check_reports_that_the_order_was_checked(self) -> None:
+        """An accepted citation says time_order_checked; no citation says not."""
+        record = _prereg()
+        cited = _minimal_report(run_started_at=RUN_STARTED).with_preregistration(record)
+        self.assertTrue(check_preregistration(cited, record).time_order_checked)
+        self.assertFalse(
+            check_preregistration(_minimal_report(), None).time_order_checked
+        )
 
     def test_matching_record_is_accepted(self) -> None:
         """Fixture: an intact record, registered before the run, passes."""
@@ -347,7 +544,9 @@ class PreregistrationTests(unittest.TestCase):
     def test_changed_hypothesis_is_refused(self) -> None:
         """Fixture: a report with a changed preregistration is refused."""
         record = _prereg()
-        report = _minimal_report().with_preregistration(record)
+        report = _minimal_report(run_started_at=RUN_STARTED).with_preregistration(
+            record
+        )
         changed = _prereg(hypothesis="the nominal 95% interval covers in at least 90%")
         with self.assertRaises(PreregistrationError) as raised:
             check_preregistration(report, changed)
@@ -356,9 +555,11 @@ class PreregistrationTests(unittest.TestCase):
     def test_changed_number_inside_parameters_is_refused(self) -> None:
         """A different replication count changes the digest and is refused."""
         record = _prereg()
-        report = _minimal_report().with_preregistration(record)
+        report = _minimal_report(run_started_at=RUN_STARTED).with_preregistration(
+            record
+        )
         changed = _prereg(
-            parameters={"replications": 50, "nominal": 0.95, "seeds": [11, 12, 13]}
+            parameters={"replications": 50, "level": 0.95, "seeds": [11, 12, 13]}
         )
         self.assertNotEqual(changed.digest(), record.digest())
         with self.assertRaises(PreregistrationError):
@@ -378,7 +579,9 @@ class PreregistrationTests(unittest.TestCase):
     def test_digest_removed_after_construction_is_refused(self) -> None:
         """A digest stripped from a built report is still caught by the checker."""
         record = _prereg()
-        report = _minimal_report().with_preregistration(record)
+        report = _minimal_report(run_started_at=RUN_STARTED).with_preregistration(
+            record
+        )
         object.__setattr__(report, "preregistration_digest", "")
         with self.assertRaises(PreregistrationError) as raised:
             check_preregistration(report, record)
@@ -386,7 +589,9 @@ class PreregistrationTests(unittest.TestCase):
 
     def test_record_not_supplied_is_refused(self) -> None:
         """A cited digest without the record cannot be verified."""
-        report = _minimal_report().with_preregistration(_prereg())
+        report = _minimal_report(run_started_at=RUN_STARTED).with_preregistration(
+            _prereg()
+        )
         with self.assertRaises(PreregistrationError):
             check_preregistration(report, None)
 
@@ -440,7 +645,7 @@ class PreregistrationTests(unittest.TestCase):
         """A stored study report gains the digest and is then checked."""
         record = _prereg()
         report = load_stored_campaign_report(RESULTS / CASES["B4-budgeted-design"])
-        cited = report.with_preregistration(record)
+        cited = report.with_preregistration(record, run_started_at=RUN_STARTED)
         self.assertTrue(check_preregistration(cited, record).required)
         self.assertEqual(
             validate_campaign_report(json.loads(cited.canonical_json())), ()
@@ -465,7 +670,13 @@ API_NAME = re.compile(r"`(probstat(?:\.[A-Za-z_][A-Za-z0-9_]*)+)`")
 
 
 def resolve_api(name: str) -> object:
-    """Resolve a dotted name: the longest importable module, then attributes.
+    """Resolve a dotted name, preferring an attribute of the package.
+
+    The longest importable package prefix short of the whole name is tried
+    first and the remaining parts are looked up as attributes (so
+    ``probstat.linalg.minres`` is the function that the package exports, not
+    the submodule of the same name); only when that fails is the whole name
+    imported as a module.
 
     Args:
         name: For example ``"probstat.linalg.LinearOperator"``.
@@ -481,18 +692,21 @@ def resolve_api(name: str) -> object:
 
     """
     parts = name.split(".")
-    for cut in range(len(parts), 0, -1):
+    for cut in range(len(parts) - 1, 0, -1):
         try:
             obj: object = importlib.import_module(".".join(parts[:cut]))
         except ImportError:
             continue
-        for attribute in parts[cut:]:
-            try:
+        try:
+            for attribute in parts[cut:]:
                 obj = getattr(obj, attribute)
-            except AttributeError as error:
-                raise LookupError(f"{name}: no attribute {attribute}") from error
+        except AttributeError:
+            continue
         return obj
-    raise LookupError(f"{name}: cannot import")
+    try:
+        return importlib.import_module(name)
+    except ImportError as error:
+        raise LookupError(f"{name}: cannot resolve") from error
 
 
 def unresolved_names(text: str) -> list[str]:
@@ -548,6 +762,32 @@ class ContractDocumentTests(unittest.TestCase):
         self.assertEqual(
             MODULE_STABILITY["foundations.campaign_report"], "experimental"
         )
+
+    def test_stability_labels_in_the_document_match_the_registry(self) -> None:
+        """Every label of the table is the registry label of the defining module."""
+        from probstat.foundations.stability import package_stability
+
+        rows = re.findall(
+            r"(?m)^\| `(probstat[\w.]+)` \| (stable|provisional|experimental) \|$",
+            _contract_text(),
+        )
+        self.assertGreaterEqual(len(rows), 15)
+        listed = {name for name, _ in rows}
+        for name, label in rows:
+            obj = resolve_api(name)
+            module = getattr(obj, "__module__", None)
+            self.assertIsInstance(module, str, name)
+            self.assertEqual(package_stability(str(module)), label, name)
+        # Every API named in section 3 (items 1 to 7) appears in the table.
+        body = _contract_text().split("## 3. Relied on")[1].split("### 3.1")[0]
+        for name in set(API_NAME.findall(body)):
+            if name.count(".") >= 2 and not isinstance(resolve_api(name), type(re)):
+                obj = resolve_api(name)
+                if isinstance(obj, (frozenset, tuple)) or "." in getattr(
+                    obj, "__qualname__", ""
+                ):
+                    continue  # a constant or a method of a listed class
+                self.assertIn(name, listed, name)
 
     def test_example_runs_and_matches_the_hand_gradient(self) -> None:
         """The example is executed: A u = B m, Q = |u|^2/2, m = (1, 1/2).
@@ -614,6 +854,15 @@ class OperatorContractTests(unittest.TestCase):
         exact = (Fraction(1, 11), Fraction(7, 11))
         for got, want in zip(result.solution, exact, strict=True):
             self.assertAlmostEqual(got, float(want), places=10)
+
+    def test_gmres_accepts_it_too(self) -> None:
+        """GMRES on the same operator gives x = (1/11, 7/11)."""
+        from probstat.linalg import gmres
+
+        result = gmres(self.Plain(), (1.0, 2.0), tolerance=1e-12)
+        self.assertTrue(result.converged)
+        for got, want in zip(result.solution, (1 / 11, 7 / 11), strict=True):
+            self.assertAlmostEqual(got, want, places=10)
 
     def test_counting_wrapper_counts_each_direction(self) -> None:
         """Forward and transpose applications are counted separately."""
@@ -736,6 +985,17 @@ class ProviderContractTests(unittest.TestCase):
         with self.assertRaises(CapabilityError):
             provider.hvp((1.0, 1.0), (1.0, 0.0))
         self.assertEqual(provider.gradient((3.0, 1.0)).values, (6.0, 3.0))
+        # Where each callback came from: declared, or "declared_by_caller".
+        self.assertEqual(provider.sources["value"], "declared_by_caller")
+        labelled = ProductProvider(
+            1,
+            1,
+            value=lambda x: x[0],
+            gradient=lambda x: (1.0,),
+            sources={"gradient": "analytic"},
+        )
+        self.assertEqual(labelled.sources["gradient"], "analytic")
+        self.assertEqual(labelled.gradient((2.0,)).source, "analytic")
 
     def test_gradient_provider_protocol_is_structural(self) -> None:
         """An object with route and value_and_grad satisfies the protocol."""
@@ -773,13 +1033,10 @@ class ReportContractTests(unittest.TestCase):
 class SolverContractTests(unittest.TestCase):
     """Constrained solves report a status from the closed vocabulary (section 3, 7)."""
 
-    def test_status_comes_from_the_vocabulary_and_kkt_is_recorded(self) -> None:
-        """Minimize (x-2)^2 s.t. x <= 1: x = 1, nu = 2 (closed form)."""
-        from probstat.optimization import (
-            ConstraintBlock,
-            NonlinearProblem,
-            minimize_interior_point,
-        )
+    @staticmethod
+    def _problem() -> Any:
+        """Return min (x-2)^2 subject to x - 1 <= 0."""
+        from probstat.optimization import ConstraintBlock, NonlinearProblem
 
         block = ConstraintBlock(
             "inequality",
@@ -789,20 +1046,51 @@ class SolverContractTests(unittest.TestCase):
             hessian=lambda x, w: ((0.0,),),
             linear=True,
         )
-        problem = NonlinearProblem(
+        return NonlinearProblem(
             1,
             lambda x: (x[0] - 2.0) ** 2,
             lambda x: (2.0 * (x[0] - 2.0),),
             lambda x: ((2.0,),),
             inequality=block,
         )
-        result = minimize_interior_point(problem, (0.0,))
+
+    def test_status_comes_from_the_vocabulary_and_kkt_is_recorded(self) -> None:
+        """Closed form: x = 1, nu = 2; kkt equals the residual recomputed here."""
+        from probstat.optimization import minimize_interior_point
+
+        result = minimize_interior_point(self._problem(), (0.0,))
         self.assertIn(result.status, status_module.STATUSES)
         self.assertEqual(result.status, "converged")
         self.assertTrue(result.converged)
         self.assertAlmostEqual(result.x[0], 1.0, places=6)
         self.assertAlmostEqual(result.inequality_multipliers[0], 2.0, places=5)
-        self.assertIsNotNone(result.kkt)
+        self._assert_kkt_is_the_residual_at_the_point(result)
+
+    def test_not_converged_is_not_reported_converged(self) -> None:
+        """One iteration is not enough: converged is False, kkt still honest."""
+        from probstat.optimization import minimize_interior_point
+
+        result = minimize_interior_point(self._problem(), (0.0,), max_iterations=1)
+        self.assertEqual(result.status, "max_iterations")
+        self.assertIn(result.status, status_module.STATUSES)
+        self.assertFalse(result.converged)
+        self.assertFalse(status_module.is_success(result.status))
+        self._assert_kkt_is_the_residual_at_the_point(result)
+        self.assertGreater(result.kkt.stationarity, 1e-3)
+
+    def _assert_kkt_is_the_residual_at_the_point(self, result: Any) -> None:
+        """Recompute stationarity 2(x-2)+nu and complementarity nu(x-1)."""
+        x = result.x[0]
+        nu = result.inequality_multipliers[0]
+        self.assertAlmostEqual(
+            result.kkt.stationarity, abs(2.0 * (x - 2.0) + nu), places=9
+        )
+        self.assertAlmostEqual(
+            result.kkt.complementarity, abs(nu * (x - 1.0)), places=9
+        )
+        self.assertAlmostEqual(
+            result.kkt.inequality_violation, max(x - 1.0, 0.0), places=12
+        )
 
     def test_unknown_status_is_never_a_success(self) -> None:
         """Only names of the vocabulary can succeed."""

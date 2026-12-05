@@ -2,7 +2,7 @@
 
 Fill every section. A planned item that was not done is listed under 'Not done', never dropped. Implemented
 and verified are separate sections: a document is not a verification. If a test could not be run, say which
-and why under 'Unverified'. Sources are cited only where they were read; a classical result that was not
+and why under 'Implemented, not verified'. Sources are cited only where they were read; a classical result that was not
 read is labelled so. Measured data are copied from the output of a command named in section 5, never typed
 from memory.
 

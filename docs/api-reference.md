@@ -161,7 +161,7 @@ Dependency-free validation and numerical foundation utilities.
 | `unit` | function | Return a registered unit by its exact symbol. |
 | `UNIT_REGISTRY` | constant |  |
 | `UNSUPPORTED` | constant | *experimental.* |
-| `validate_campaign_report` | function | *experimental.* Check a report document against the schema and list every problem. |
+| `validate_campaign_report` | function | *experimental.* Check a report document against the schema and list the problems. |
 | `vector_outputs` | function | Coerce one output vector per requested point to tuples of floats. |
 | `WEAKEST_SCALE` | constant |  |
 

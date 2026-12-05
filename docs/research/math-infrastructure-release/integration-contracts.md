@@ -15,12 +15,15 @@ behaviour that changes, fails that test file.
   this document. A domain project depends on the library, never the other way
   round. Integration with another repository is a separate, opt-in piece of
   work; nothing here edits another repository.
-- The modules named below are labelled `experimental` in
-  `probstat.foundations.stability` unless a package says otherwise. An
-  experimental name may change between releases; a change is recorded in the
-  changelog and in an ADR, and the contract test of this document is updated
-  in the same commit. Promotion to a more stable label follows the project's
-  promotion criteria and is not implied by this document.
+- Each named API has the stability label that `probstat.foundations.stability`
+  (`package_stability`, applied to the module that defines the name) gives it;
+  the table in section 3.1 lists the label of every API of section 3 and a test
+  compares the table with the registry. An `experimental` name may change
+  between releases; a change is recorded in the changelog and in an ADR, and
+  the contract test of this document is updated in the same commit. A
+  `stable` name follows the project's deprecation policy. Promotion to a more
+  stable label follows the project's promotion criteria and is not implied by
+  this document.
 - Everything here is pure Python on the standard library. A faster backend is
   chosen explicitly by the caller and is not assumed.
 - The library reports what it computed. It does not validate a domain model,
@@ -85,6 +88,32 @@ that holds it in place.
    `"converged"`, and whose `kkt` field holds the original KKT residual at the
    returned point. Contract test: `SolverContractTests`.
 
+### 3.1 Stability labels of the relied-on names
+
+| API | Label |
+|---|---|
+| `probstat.linalg.LinearOperator` | stable |
+| `probstat.linalg.CountingOperator` | stable |
+| `probstat.linalg.adjoint_test` | stable |
+| `probstat.linalg.CSRMatrix` | experimental |
+| `probstat.linalg.minres` | experimental |
+| `probstat.linalg.gmres` | experimental |
+| `probstat.numerics.residual_implicit_tangent` | experimental |
+| `probstat.numerics.ImplicitCertificate` | experimental |
+| `probstat.inverse.ResidualModel` | experimental |
+| `probstat.inverse.StateObjective` | experimental |
+| `probstat.inverse.ReducedFunctional` | experimental |
+| `probstat.numerics.ProductProvider` | experimental |
+| `probstat.numerics.CapabilityError` | experimental |
+| `probstat.numerics.GradientProvider` | experimental |
+| `probstat.foundations.ResultEvidence` | stable |
+| `probstat.foundations.canonical_json` | stable |
+| `probstat.foundations.solver_status.is_success` | experimental |
+| `probstat.foundations.CampaignReport` | experimental |
+| `probstat.optimization.minimize_interior_point` | experimental |
+| `probstat.optimization.NLPResult` | experimental |
+| `probstat.optimization.NonlinearProblem` | experimental |
+
 ## 4. Campaign report and preregistration
 
 A study that wants to be audited emits a `probstat.foundations.CampaignReport`
@@ -102,9 +131,26 @@ hypothesis, the estimator, the sample size rule, the stopping rule and the
 decision rule, with the numbers and seed sets they refer to. The report cites
 its digest, and `probstat.foundations.check_preregistration` refuses a
 report whose digest is missing, whose record was not supplied, whose record
-has changed, or whose record was registered after the run started. A digest
-shows that a text is unchanged. It does not show when the text was written;
-that rests on the two time stamps the caller supplies.
+has changed, or whose record was registered after the run started. The rule
+is exact: a report that cites a digest must carry `run_started_at` (a report
+without it cannot be built, and one altered into that state is refused), and
+the record's `registered_at` is always compared with it as instants; the
+check result says `time_order_checked`. A digest shows that a text is
+unchanged. It does not show when the text was written; that rests on the two
+time stamps the caller supplies. The record is stored exactly as written (a
+whitespace change changes the digest) and must carry in `parameters` the seed
+set (`seeds`) and the confidence or miscoverage level (`level`); the sample
+size and replication counts are named in the sample size rule and are not
+checked numerically.
+
+The report also has a `provenance` section (interpreter and platform from the
+stored file where it has them; the commit and the digests of a release
+evidence manifest or of dataset manifests are supplied by the caller, and the
+adapter does not read them) and an `extra` section that keeps every stored key
+outside the schema, so the adapter drops nothing. A stored section that was
+text or a list is wrapped as `{"description": text}` or `{"items": list}`, and
+`source["wrapped_sections"]` names every wrapped section and its original
+shape.
 
 ## 5. Example with a dummy abstract model
 
@@ -162,6 +208,9 @@ gradient = result.gradient      # close to (0.2, 0.0)
   and its own convergence order.
 - Behaviour on non-`float64` input is that of Python numbers; no dtype
   promotion is promised outside the modules that declare one.
+- The wrapped shape of a section is a report convention; read
+  `source["wrapped_sections"]` before relying on a key of a section a study
+  stored as text.
 
 ## 7. How a change reaches a downstream project
 

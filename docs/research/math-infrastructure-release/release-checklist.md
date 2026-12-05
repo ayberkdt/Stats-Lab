@@ -19,10 +19,10 @@ project's promotion criteria are met; a release does not change a label.
 |---|---|---|---|---|
 | G0 baseline | G0-1 | Commit, environment and changed files are captured in a release evidence manifest | `command: python tools/release_evidence.py --out-dir <out>`; `test: tests/test_release_evidence.py` | |
 | G0 baseline | G0-2 | Existing tests run with their failures listed, not hidden | `command: python tools/ci_test_report.py` | |
-| G0 baseline | G0-3 | The engineering baseline record exists and is the diff base | `file: docs/research/engineering-baseline.json` | |
+| G0 baseline | G0-3 | The engineering baseline record exists | `file: docs/research/engineering-baseline.json` | |
 | G1 mathematical kernels | G1-1 | Every fixture MI-01 to MI-58 has a status, an oracle and a test in the ledger | `file: docs/research/math-infrastructure-progress.md`; `test: tests/test_math_infra_contracts.py` | |
 | G1 mathematical kernels | G1-2 | Oracle values come from an independent route and are registered | `test: tests/test_oracle_registry.py`; `file: tests/math_infra_oracles.py` | |
-| G1 mathematical kernels | G1-3 | A no-dense guard covers the matrix-free and sparse paths | `file: tests/linalg_helpers.py`; `test: tests/test_interior_point_sparse.py` | |
+| G1 mathematical kernels | G1-3 | The sparse interior-point tests run under a no-dense guard on `materialize` (a dense matrix built through `matvec` or `to_dense` is not seen) | `file: tests/linalg_helpers.py`; `test: tests/test_interior_point_sparse.py` | |
 | G1 mathematical kernels | G1-4 | Lint is clean | `command: python -m ruff check .` | |
 | G1 mathematical kernels | G1-5 | Types are clean | `command: python -m mypy src/probstat` | |
 | G1 mathematical kernels | G1-6 | Layering of the packages holds | `test: tests/test_architecture.py` | |
@@ -38,7 +38,7 @@ project's promotion criteria are met; a release does not change a label.
 | G4 engineering integration | G4-3 | A statistical target is preregistered and the report is refused without it | `test: tests/test_campaign_report.py` | |
 | G4 engineering integration | G4-4 | The quick benchmark suite runs | `command: python benchmarks/run.py --quick` | |
 | G5 packaging | G5-1 | The public API snapshot matches the code | `command: python tools/generate_api_signatures.py --check`; `test: tests/test_api_reference.py` | |
-| G5 packaging | G5-2 | Stability labels are registered for every new module | `test: tests/test_stability.py` | |
+| G5 packaging | G5-2 | The stability label of the campaign report module is registered (other new modules are not checked by any test) | `test: tests/test_campaign_report.py`; `test: tests/test_stability.py` | |
 | G5 packaging | G5-3 | Every cited equation and reference key resolves | `test: tests/test_documentation_contract.py` | |
 | G5 packaging | G5-4 | Integration contracts resolve | `test: tests/test_campaign_report.py` | |
 | G5 packaging | G5-5 | The software bill of materials matches the tree | `command: python tools/generate_sbom.py --check`; `file: docs/sbom.cdx.json` | |

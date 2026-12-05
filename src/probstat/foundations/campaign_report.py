@@ -16,20 +16,28 @@ data:
 - :class:`Preregistration`: the hypothesis, estimator, sample size rule,
   stopping rule and decision rule of a statistical target, written and
   digested before the run. A report that claims a statistical target carries
-  the digest; :func:`check_preregistration` refuses a report whose digest is
-  missing, whose record is not supplied, whose record has changed, or whose
-  record was written after the run started.
+  the digest and the time at which its run started (``run_started_at``,
+  required whenever a digest is cited); :func:`check_preregistration`
+  refuses a report whose digest is missing, whose record is not supplied,
+  whose record has changed, or whose record was registered after
+  ``run_started_at``. The order is always checked when a digest is cited:
+  there is no path that skips it.
 - :func:`campaign_report_from_stored`: an adapter that builds the report
   from the stored JSON of a study under ``benchmarks/results/`` without
   touching the study code. The four integrated cases B1 to B4 store their
-  results with the same field names but different value shapes (text where
-  another case stores a mapping, ``"1.0"`` where another stores ``1``); the
-  adapter normalizes the shapes and keeps the source digest.
+  results with the same field names but different value shapes (text or a
+  list where another case stores a mapping). The adapter wraps such a
+  section as ``{"description": text}`` or ``{"items": list}`` and records
+  every wrapped section in ``source["wrapped_sections"]``. The stored schema
+  version is kept as text in ``source["schema_version"]`` and is not
+  normalized (``"1.0"`` stays ``"1.0"``). A stored top-level key outside the
+  schema is never dropped: ``environment`` goes to ``provenance`` and any
+  other key to ``extra``.
 
 The record states what was reported. It does not decide that a result is
 correct, and a digest proves only that a text is unchanged, not that it was
 written before the run: the order is checked only through the two time
-stamps the caller supplies.
+stamps the caller supplies, and both are required.
 
 Only data is stored: no callable, no pickle. Experimental (unreleased;
 ADR-0450).
@@ -87,12 +95,31 @@ _MAPPING_SECTIONS = (
     "validation_plan",
     "studies",
     "timing_seconds",
+    "provenance",
+    "extra",
 )
 _LIST_SECTIONS = ("assumptions", "unresolved_findings")
 CAMPAIGN_REPORT_REQUIRED_SECTIONS = (
     _MAPPING_SECTIONS + _LIST_SECTIONS + ("objective_history",)
 )
 """Names of the sections every report carries (possibly with little in them)."""
+
+_FIELD_NAMES = frozenset(
+    {
+        "case_id",
+        "title",
+        "command",
+        "profile",
+        "assumptions",
+        "unresolved_findings",
+        "objective_history",
+        "source",
+        "claims_statistical_target",
+        "preregistration_digest",
+        "run_started_at",
+        *_MAPPING_SECTIONS,
+    }
+)
 
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 
@@ -118,15 +145,16 @@ class PreregistrationError(CampaignReportError):
     """
 
 
-def _text(value: object, name: str) -> str:
+def _text(value: object, name: str, *, keep: bool = False) -> str:
     """Return a nonempty text value.
 
     Args:
         value: The candidate.
         name: Field name for the message.
+        keep: Return the text as written instead of stripped.
 
     Returns:
-        The stripped text.
+        The text, stripped unless ``keep`` is true.
 
     Raises:
         CampaignReportError: If the value is not nonempty text.
@@ -137,7 +165,7 @@ def _text(value: object, name: str) -> str:
     """
     if not isinstance(value, str) or not value.strip():
         raise CampaignReportError(f"{name} must be nonempty text")
-    return value.strip()
+    return value if keep else value.strip()
 
 
 def _plain(value: object, name: str) -> Any:
@@ -185,7 +213,7 @@ def _moment(value: str, name: str) -> datetime:
 
     """
     try:
-        moment = datetime.fromisoformat(_text(value, name))
+        moment = datetime.fromisoformat(_text(value, name, keep=True))
     except ValueError as error:
         raise CampaignReportError(f"{name} is not an ISO 8601 time: {error}") from error
     if moment.tzinfo is None:
@@ -197,9 +225,15 @@ def _moment(value: str, name: str) -> datetime:
 class Preregistration:
     """What a statistical target commits to before the run.
 
-    Every textual field is written in the order the run will follow it; the
-    digest of the canonical JSON is what a report cites. Changing any field,
-    including a number inside ``parameters``, changes the digest.
+    The digest of the canonical JSON is what a report cites. Every field is
+    stored exactly as written (no stripping), so any change, including a
+    whitespace change or a number inside ``parameters``, changes the digest;
+    a text must contain a non-blank character. ``parameters`` must carry the
+    seed set (``"seeds"``, a nonempty list of integers) and the confidence or
+    miscoverage level (``"level"``, a number strictly between 0 and 1) that
+    document 12 section 7 requires to be fixed before validation; the sample
+    size and replication counts are named in ``sample_size_rule`` and may be
+    repeated in ``parameters``, but their values are not checked.
 
     Attributes:
         prereg_id: Identifier of the record.
@@ -236,8 +270,9 @@ class Preregistration:
         """Validate and normalize every field.
 
         Raises:
-            CampaignReportError: If a text is empty, the time has no offset
-                or ``parameters`` is not plain finite data.
+            CampaignReportError: If a text is blank, the time has no offset,
+                ``parameters`` is not plain finite data or lacks the seed set
+                or the level.
 
         References:
             [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -251,11 +286,30 @@ class Preregistration:
             "stopping_rule",
             "decision_rule",
         ):
-            object.__setattr__(self, name, _text(getattr(self, name), name))
+            _text(getattr(self, name), name)
         _moment(self.registered_at, "registered_at")
         if not isinstance(self.parameters, Mapping):
             raise CampaignReportError("parameters must be a mapping")
-        object.__setattr__(self, "parameters", _plain(self.parameters, "parameters"))
+        params = _plain(self.parameters, "parameters")
+        seeds = params.get("seeds")
+        if not (
+            isinstance(seeds, list)
+            and seeds
+            and all(isinstance(x, int) and not isinstance(x, bool) for x in seeds)
+        ):
+            raise CampaignReportError(
+                "parameters must carry 'seeds', a nonempty list of integers"
+            )
+        level = params.get("level")
+        if (
+            isinstance(level, bool)
+            or not isinstance(level, (int, float))
+            or not 0.0 < level < 1.0
+        ):
+            raise CampaignReportError(
+                "parameters must carry 'level', a number strictly between 0 and 1"
+            )
+        object.__setattr__(self, "parameters", params)
 
     def as_dict(self) -> dict[str, Any]:
         """Return the record as plain data with its kind and schema version.
@@ -364,15 +418,24 @@ class CampaignReport:
         unresolved_findings: What is still open, one sentence each.
         studies: The study data itself, as stored.
         timing_seconds: Wall times of the parts, as measured by the study.
+        provenance: Where and how the data were produced: for example
+            ``environment`` (interpreter and platform), ``commit``, and the
+            digests of a release-evidence manifest or of dataset manifests.
+            The adapter fills only what the stored file holds; the rest is
+            supplied by the caller and is empty otherwise.
+        extra: Stored top-level keys outside the schema, kept verbatim.
         source: Where the report came from: ``{"label", "digest",
-            "schema_version"}`` of the stored data, or empty.
+            "schema_version", "wrapped_sections"}`` of the stored data, or
+            empty.
         claims_statistical_target: Whether the report states a statistical
             target (coverage, error rate, power) and therefore needs a
             preregistration.
         preregistration_digest: Digest of the :class:`Preregistration`, or
             empty text.
-        run_started_at: ISO 8601 time with offset at which the run started,
-            or empty text when not recorded.
+        run_started_at: ISO 8601 time with offset at which the run started.
+            Required (nonempty) whenever ``preregistration_digest`` is
+            given, so that the order of record and run is always checked;
+            may be empty for a report with no preregistration.
 
     References:
         [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical equation is
@@ -401,6 +464,8 @@ class CampaignReport:
     unresolved_findings: Sequence[str] = ()
     studies: Mapping[str, Any] = field(default_factory=dict)
     timing_seconds: Mapping[str, Any] = field(default_factory=dict)
+    provenance: Mapping[str, Any] = field(default_factory=dict)
+    extra: Mapping[str, Any] = field(default_factory=dict)
     source: Mapping[str, Any] = field(default_factory=dict)
     claims_statistical_target: bool = False
     preregistration_digest: str = ""
@@ -412,8 +477,9 @@ class CampaignReport:
         Raises:
             CampaignReportError: If an identifier or the command is empty, a
                 section has the wrong shape or holds non-finite data, the
-                preregistration digest is malformed, or a report that claims
-                a statistical target carries no digest.
+                preregistration digest is malformed, the seed lineage is empty,
+                a report that claims a statistical target carries no digest,
+                or a report that cites a digest has no ``run_started_at``.
 
         References:
             [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -446,23 +512,41 @@ class CampaignReport:
             self.preregistration_digest
         ):
             raise CampaignReportError("preregistration_digest is not a sha256 digest")
+        if not self.seed_lineage:
+            raise CampaignReportError(
+                "seed_lineage must not be empty (a report records its random streams)"
+            )
         if self.claims_statistical_target and not self.preregistration_digest:
             raise PreregistrationError(
                 "a report that claims a statistical target needs the digest of "
                 "its preregistration"
             )
+        if not isinstance(self.run_started_at, str):
+            raise CampaignReportError("run_started_at must be text")
         if self.run_started_at:
             _moment(self.run_started_at, "run_started_at")
+        if self.preregistration_digest and not self.run_started_at:
+            raise PreregistrationError(
+                "a report that cites a preregistration needs run_started_at, "
+                "so that the order of record and run can be checked"
+            )
 
-    def with_preregistration(self, record: Preregistration) -> CampaignReport:
+    def with_preregistration(
+        self, record: Preregistration, *, run_started_at: str | None = None
+    ) -> CampaignReport:
         """Return the report citing ``record`` and claiming its target.
 
         Args:
             record: The preregistration written before the run.
+            run_started_at: ISO 8601 time with offset at which the run
+                started; needed when the report has none.
 
         Returns:
-            A new report with ``claims_statistical_target`` true and the
-            digest of ``record``.
+            A new report with ``claims_statistical_target`` true, the digest
+            of ``record`` and the run start.
+
+        Raises:
+            PreregistrationError: If no run start is available.
 
         References:
             [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical
@@ -473,6 +557,7 @@ class CampaignReport:
             self,
             claims_statistical_target=True,
             preregistration_digest=record.digest(),
+            run_started_at=run_started_at or self.run_started_at,
         )
 
     def as_dict(self) -> dict[str, Any]:
@@ -541,8 +626,7 @@ class CampaignReport:
         problems = validate_campaign_report(doc)
         if problems:
             raise CampaignReportError("; ".join(problems))
-        names = {f for f in cls.__dataclass_fields__}
-        return cls(**{key: value for key, value in doc.items() if key in names})
+        return cls(**{key: value for key, value in doc.items() if key in _FIELD_NAMES})
 
     def to_markdown(self) -> str:
         """Return a human-readable rendering of the report.
@@ -635,10 +719,15 @@ def _short(value: object, limit: int = 160) -> str:
 
 
 def validate_campaign_report(doc: object) -> tuple[str, ...]:
-    """Check a report document against the schema and list every problem.
+    """Check a report document against the schema and list the problems.
 
-    The check does not build the record, so it can describe a stored
-    document that the constructor would refuse at its first problem.
+    The check agrees with the constructor of :class:`CampaignReport`: every
+    document it accepts is rebuilt by :meth:`CampaignReport.from_json`, and
+    every problem the constructor would refuse is listed here, as is any key
+    outside the schema (a key is never dropped silently). Several problems
+    are listed together where they are independent; when the structural
+    checks find nothing, the constructor is run as a last test and its
+    message is listed if it refuses.
 
     Args:
         doc: A parsed JSON document.
@@ -653,6 +742,10 @@ def validate_campaign_report(doc: object) -> tuple[str, ...]:
     if not isinstance(doc, Mapping):
         return ("the report is not an object",)
     problems: list[str] = []
+    allowed = _FIELD_NAMES | {"kind", "schema_version"}
+    unknown = sorted(str(key) for key in doc if key not in allowed)
+    if unknown:
+        problems.append(f"unknown keys: {', '.join(unknown)}")
     if doc.get("kind") != CAMPAIGN_REPORT_KIND:
         problems.append(f"kind must be {CAMPAIGN_REPORT_KIND!r}")
     if doc.get("schema_version") != CAMPAIGN_REPORT_VERSION:
@@ -661,11 +754,15 @@ def validate_campaign_report(doc: object) -> tuple[str, ...]:
         value = doc.get(name)
         if not isinstance(value, str) or not value.strip():
             problems.append(f"{name} must be nonempty text")
+    if not isinstance(doc.get("profile", ""), str):
+        problems.append("profile must be text")
     for name in _MAPPING_SECTIONS:
         if name not in doc:
             problems.append(f"section {name} is missing")
         elif not isinstance(doc[name], Mapping):
             problems.append(f"section {name} must be a mapping")
+    if not isinstance(doc.get("source", {}), Mapping):
+        problems.append("source must be a mapping")
     for name in _LIST_SECTIONS:
         if name not in doc:
             problems.append(f"section {name} is missing")
@@ -684,11 +781,32 @@ def validate_campaign_report(doc: object) -> tuple[str, ...]:
         canonical_json(doc)
     except (TypeError, ValueError) as error:
         problems.append(f"the report is not plain finite data: {error}")
+    claims = doc.get("claims_statistical_target", False)
+    if not isinstance(claims, bool):
+        problems.append("claims_statistical_target must be a boolean")
     digest = doc.get("preregistration_digest", "")
     if digest and not (isinstance(digest, str) and _DIGEST.match(digest)):
         problems.append("preregistration_digest is not a sha256 digest")
-    if doc.get("claims_statistical_target") and not digest:
+    if claims is True and not digest:
         problems.append("a statistical target needs a preregistration digest")
+    started = doc.get("run_started_at", "")
+    if not isinstance(started, str):
+        problems.append("run_started_at must be text")
+    else:
+        if started:
+            try:
+                _moment(started, "run_started_at")
+            except CampaignReportError as error:
+                problems.append(str(error))
+        if digest and not started:
+            problems.append("a cited preregistration needs run_started_at")
+    if not problems:
+        try:
+            CampaignReport(
+                **{key: value for key, value in doc.items() if key in _FIELD_NAMES}
+            )
+        except CampaignReportError as error:
+            problems.append(str(error))
     return tuple(problems)
 
 
@@ -700,6 +818,10 @@ class PreregistrationCheck:
         required: Whether the report claims a statistical target.
         digest: The verified digest, or empty text when none is required and
             none was given.
+        time_order_checked: Whether the registration time was compared with
+            ``run_started_at``. It is true whenever a digest was verified
+            (the comparison cannot be skipped) and false when the report
+            cites no preregistration.
 
     References:
         [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -708,6 +830,7 @@ class PreregistrationCheck:
 
     required: bool
     digest: str
+    time_order_checked: bool = False
 
 
 def check_preregistration(
@@ -717,7 +840,10 @@ def check_preregistration(
 
     The report is accepted when it claims no statistical target and cites no
     preregistration, or when the record supplied hashes to the digest it
-    cites and was registered no later than the start of the run.
+    cites and its ``registered_at`` is no later than the report's
+    ``run_started_at`` (compared as instants). The order is always compared
+    when a digest is cited: a report with no ``run_started_at`` cannot cite a
+    digest, and one tampered into that state is refused here.
 
     Args:
         report: The report to check.
@@ -730,8 +856,8 @@ def check_preregistration(
     Raises:
         PreregistrationError: If the report claims a target or cites a digest
             and the digest is missing, the record is not supplied, the digest
-            of the record differs from the cited one, or the record was
-            registered after ``run_started_at``.
+            of the record differs from the cited one, ``run_started_at`` is
+            missing, or the record was registered after ``run_started_at``.
 
     References:
         [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical equation is
@@ -757,37 +883,50 @@ def check_preregistration(
             f"the preregistration changed: the report cites {cited}, "
             f"the record hashes to {actual}"
         )
-    if report.run_started_at:
-        written = _moment(record.registered_at, "registered_at")
-        started = _moment(report.run_started_at, "run_started_at")
-        if written > started:
-            raise PreregistrationError(
-                "the preregistration was registered after the run started"
-            )
+    if not report.run_started_at:
+        raise PreregistrationError(
+            "the report has no run_started_at: the order of record and run "
+            "cannot be checked"
+        )
+    written = _moment(record.registered_at, "registered_at")
+    started = _moment(report.run_started_at, "run_started_at")
+    if written > started:
+        raise PreregistrationError(
+            "the preregistration was registered after the run started"
+        )
     return PreregistrationCheck(
-        required=report.claims_statistical_target, digest=actual
+        required=report.claims_statistical_target,
+        digest=actual,
+        time_order_checked=True,
     )
 
 
-def _normalize_section(value: object) -> object:
+def _normalize_section(value: object) -> tuple[object, str]:
     """Give a stored section the shape of the report.
 
     Args:
         value: The stored value (text, list or mapping).
 
     Returns:
-        A mapping: text becomes ``{"description": text}``, a list becomes
-        ``{"items": list}``, a mapping is kept.
+        The mapping and the original shape: text becomes
+        ``{"description": text}`` (``"text"``), a list becomes
+        ``{"items": list}`` (``"list"``), a mapping is kept (``"mapping"``).
 
     References:
         [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
 
     """
     if isinstance(value, str):
-        return {"description": value}
+        return {"description": value}, "text"
     if isinstance(value, (list, tuple)):
-        return {"items": list(value)}
-    return value
+        return {"items": list(value)}, "list"
+    return value, "mapping"
+
+
+_STORED_SCALARS = frozenset({"case", "title", "profile", "command", "schema_version"})
+_STORED_SECTIONS = tuple(
+    name for name in _MAPPING_SECTIONS if name not in ("provenance", "extra")
+)
 
 
 def campaign_report_from_stored(
@@ -795,29 +934,39 @@ def campaign_report_from_stored(
     *,
     source_label: str,
     case_id: str | None = None,
+    provenance: Mapping[str, Any] | None = None,
 ) -> CampaignReport:
     """Build the report from the stored JSON of a study.
 
     The stored document must carry every section by its stored name
     (``kkt_or_residual_evidence`` is the stored name of ``residual_evidence``).
-    Text or lists stored where the report wants a mapping are wrapped (see
-    :func:`_normalize_section`); nothing else is changed, so every stored
-    number is carried unchanged. The digest of the stored document is
-    recorded in ``source``. A stored document has no preregistration, so the
-    report claims no statistical target; add one with
-    :meth:`CampaignReport.with_preregistration` where a study has it.
+    Text or lists stored where the report wants a mapping are wrapped as
+    ``{"description": text}`` or ``{"items": list}`` and each wrapped
+    section is recorded in ``source["wrapped_sections"]`` with its original
+    shape, so a wrapped section can be told from a stored mapping. Every
+    other stored value is carried unchanged. The stored key ``environment``
+    goes to ``provenance["environment"]``; any other stored key outside the
+    schema goes to ``extra`` (nothing is dropped). The digest of the parsed
+    stored document is recorded in ``source``; the stored schema version is
+    kept as text and not normalized. A stored document has no
+    preregistration, so the report claims no statistical target; add one
+    with :meth:`CampaignReport.with_preregistration`.
 
     Args:
         stored: The parsed JSON of a result file.
         source_label: Name of the stored file, for ``source``.
         case_id: Overrides the stored ``case`` identifier.
+        provenance: Further provenance (commit, digests of a release
+            evidence manifest or dataset manifests) that the stored file does
+            not hold; merged with the stored ``environment``.
 
     Returns:
         The report.
 
     Raises:
-        CampaignReportError: If a section is missing or the data is not
-            plain finite data.
+        CampaignReportError: If a section is missing, the data is not plain
+            finite data, or ``provenance`` and the stored file both give
+            ``environment``.
 
     References:
         [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical equation is
@@ -827,15 +976,34 @@ def campaign_report_from_stored(
     doc: dict[str, Any] = {}
     for key, value in stored.items():
         doc[_STORED_RENAMES.get(key, key)] = value
-    needed = ("case", "command", *CAMPAIGN_REPORT_REQUIRED_SECTIONS)
+    needed = (
+        "case",
+        "command",
+        *_STORED_SECTIONS,
+        *_LIST_SECTIONS,
+        "objective_history",
+    )
     missing = [name for name in needed if name not in doc]
     if missing:
         raise CampaignReportError(
             f"the stored document lacks: {', '.join(sorted(missing))}"
         )
-    sections: dict[str, Any] = {
-        name: _normalize_section(doc[name]) for name in _MAPPING_SECTIONS
-    }
+    sections: dict[str, Any] = {}
+    wrapped: dict[str, str] = {}
+    for name in _STORED_SECTIONS:
+        sections[name], shape = _normalize_section(doc[name])
+        if shape != "mapping":
+            wrapped[name] = shape
+    known = set(_STORED_SCALARS) | set(_STORED_SECTIONS) | set(_LIST_SECTIONS)
+    known |= {"objective_history", "environment"}
+    extra = {key: value for key, value in doc.items() if key not in known}
+    merged = dict(provenance or {})
+    if "environment" in doc:
+        if "environment" in merged:
+            raise CampaignReportError(
+                "the stored file and the provenance argument both give environment"
+            )
+        merged["environment"] = doc["environment"]
     try:
         source_digest = sha256_digest(canonical_json(stored))
     except (TypeError, ValueError) as error:
@@ -849,23 +1017,31 @@ def campaign_report_from_stored(
         assumptions=doc["assumptions"],
         unresolved_findings=doc["unresolved_findings"],
         objective_history=doc["objective_history"],
+        provenance=merged,
+        extra=extra,
         source={
             "label": source_label,
             "digest": source_digest,
             "schema_version": str(doc.get("schema_version", "")),
+            "wrapped_sections": wrapped,
         },
         **sections,
     )
 
 
 def load_stored_campaign_report(
-    path: str | Path, *, case_id: str | None = None
+    path: str | Path,
+    *,
+    case_id: str | None = None,
+    provenance: Mapping[str, Any] | None = None,
 ) -> CampaignReport:
     """Read a stored result file and build its report.
 
     Args:
         path: A JSON file under ``benchmarks/results/``.
         case_id: Overrides the stored case identifier.
+        provenance: Further provenance, as in
+            :func:`campaign_report_from_stored`.
 
     Returns:
         The report, whose ``source`` names the file by its base name.
@@ -882,4 +1058,6 @@ def load_stored_campaign_report(
     stored = json.loads(file.read_text(encoding="utf-8"))
     if not isinstance(stored, Mapping):
         raise CampaignReportError("the stored document is not an object")
-    return campaign_report_from_stored(stored, source_label=file.name, case_id=case_id)
+    return campaign_report_from_stored(
+        stored, source_label=file.name, case_id=case_id, provenance=provenance
+    )
