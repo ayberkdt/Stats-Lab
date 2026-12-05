@@ -29,7 +29,11 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
    `risk.conformity_polytope_lot._simplex` is a private dense floating-point
    routine for a Chebyshev-ball program, and `information.transport` solves the
    plain transportation problem without a budget row (it is used in the tests as
-   an independent check of the transport distance). The small exact simplex of
+   an independent check of the transport distance). Its `power_cost_matrix`
+   (Euclidean `|x - y|^p`) overlaps `ground_distance_matrix(metric="euclidean")`,
+   but it is not reused: the new function also offers `l1`, `linf`, `discrete`
+   and callables and forms `d` itself (the order is applied exactly inside the
+   solver). The small exact simplex of
    this module is therefore new, private to it and tested against independent
    routes.
 2. **The program (EQ-RISK-DRO-003, derived here).** Let `P = sum_i p_i
@@ -55,7 +59,10 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
    marginal rows have unit coefficients on their own block, and the reduced
    costs are `L_j - L_{j0(i)}`. Entering column: lowest index with a positive
    reduced cost; leaving row: minimum ratio, ties by lowest basic index
-   (Bland's rule, which prevents cycling; classical, not read). The program is
+   (Bland's rule, a safeguard against cycling by Bland's theorem, classical, not
+   read; an effect of the rule cannot be shown by a test here: an exhaustive
+   search of the degenerate-pivot graph on small instances found no cycle under
+   any pivot rule, so the rule is not a tested property). The program is
    bounded (the feasible set is a compact polytope), so an unbounded ray is
    reported as `breakdown`, never expected. A pivot cap (default 20000) returns
    `max_iterations`; a limit `n * m <= 2500` (default) is enforced because the
@@ -71,8 +78,9 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
    is exactly zero; otherwise the status is `breakdown` (a failed final check)
    or `max_iterations` (the plan is attained, the dual bound is an upper bound,
    the optimum lies between them). `wasserstein_dual_bound` evaluates the bound
-   at any `lambda`. The multiplier is the slope of `V` in `B` (a subgradient),
-   and `V` is concave and non-decreasing in `B`.
+   at any `lambda`. `V` is concave and non-decreasing in `B`; the multiplier is a
+   supergradient of `V` in `B`, and its slope at an optimal basis (in the
+   `max_iterations` state it is only the multiplier of the current basis).
 6. **Vertex structure (derived here).** A basic solution has `n + 1` basic
    columns, so at most `n + 1` plan entries are non-zero: at most one atom
    splits its mass between two candidates. The value is unique; the worst
@@ -80,20 +88,26 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
 7. **Saturation.** For `B >= B_sat = sum_i p_i min_{j in argmax L} c_ij` every
    atom can reach a candidate of maximal loss, so `V = max_j L_j`; below it the
    value is smaller (the last atom to be moved is partly moved). The result
-   reports `max_loss_radius = B_sat^(1/p)` and `saturated`, decided in exact
-   arithmetic.
+   reports `max_loss_radius` (the float root of `B_sat`, rounded up until its exact
+   power reaches `B_sat`, so feeding it back gives `saturated`) and `saturated`,
+   decided in exact arithmetic. `min_radius` is rounded up the same way.
 8. **Total-variation correspondence (derived here).** Take the discrete
    ground distance `d(x, z) = 1[x != z]` and candidates equal to the atoms.
    For two distributions `p`, `q` on the same finite set, any coupling has
    `P(X != Y) = 1 - sum_i pi_ii >= 1 - sum_i min(p_i, q_i)` (since
    `pi_ii <= min(p_i, q_i)`), and the coupling `pi_ii = min(p_i, q_i)` with the
-   residual masses coupled independently attains it; and `1 - sum_i min(p_i,
+   residual masses coupled independently attains it (the residual supports
+   `{p_i > q_i}` and `{q_i > p_i}` are disjoint, so the product coupling puts no
+   mass on the diagonal); and `1 - sum_i min(p_i,
    q_i) = ||p - q||_1 / 2`. Hence `W_p(p, q)^p = ||p - q||_1 / 2` for every `p >=
    1` (the cost `1[x != y]` is unchanged by the power), the ball `W_1 <= rho` is
    `||q - p||_1 <= 2 rho`, and the value equals
    `worst_case_expectation_tv(L, p, rho, convention="tv")`. With order `p` the
    radius enters as `rho^p`, so the ball of order `p` and radius `rho` is the
-   total-variation ball of radius `rho^p`. The tests assert both.
+   total-variation ball of radius `rho^p`. Two hypotheses are implicit: the
+   candidates are exactly the atoms, and the atoms are distinct points (a
+   duplicated atom with a different loss is a different label for the TV module
+   but the same point for the metric). The tests assert both orders.
 9. **Left out, on purpose.** No closed form is implemented. The Lipschitz
    bound for type-1 balls on an unbounded support, and the dual formulas for
    Wasserstein ambiguity on continuous supports, are published results whose
@@ -119,10 +133,10 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
   is not a statement about a continuous support or about out-of-sample risk.
 - Cost: a dense tableau of `(n + 1) x (n m + 2)` fractions; fractions of float
   inputs have power-of-two denominators that grow through the pivots. The tests
-  use `n * m <= 25` and finish in a few seconds; the default cap `n * m <= 2500`
+  use `n * m` up to 42 (the Lagrangian test, `n = 6`, `m = 7`) and finish in a few seconds; the default cap `n * m <= 2500`
   is a guard, not a speed claim.
 - A candidate set that does not contain the atoms makes a small radius
-  infeasible; the result then names the smallest feasible radius instead of
+  infeasible; the result then names the smallest feasible float radius (`min_radius`) instead of
   returning a value.
 - Not covered: moment or support constraints on the worst-case law other than
   the candidate set, calibration of the radius, the general dual (Kantorovich)
@@ -133,9 +147,9 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
 Commands run at the repository root (base 9d3ca1af) with
 `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_wasserstein_dro.py`: 18 tests passing (24
+- `python -m pytest tests/test_wasserstein_dro.py`: 21 tests passing (26
   subtests), about 18 s on the reference machine; the same file passes under
-  the Python 3.11 interpreter with `python -m unittest` (18 tests, 9 s).
+  the Python 3.11 interpreter with `python -m unittest` (21 tests, 15 s).
   Fixtures and oracles: `rho = 0` with the atoms among the candidates returns
   the empirical expectation `1 + 7/4 + 1/4 = 3` (hand sum in `Fraction`); a
   radius reaching the saturation radius 4 returns the maximum loss 9 exactly and
@@ -158,14 +172,23 @@ Commands run at the repository root (base 9d3ca1af) with
   within `1e-10` on 15 random laws and 7 radii each, and the order-3 case
   gives `45/8` on both. The Wasserstein distance of the returned distribution,
   recomputed by `information.discrete_wasserstein`, is at most the radius (and
-  equals it, within `1e-6`, when the budget is spent). A pivot cap of 0 returns
+  equals it, within `1e-6`, when the budget is spent and the multiplier is
+  positive: then the plan minimizes the cost among couplings with the same
+  second marginal; with multiplier 0 it need not, and a case with spent budget,
+  multiplier 0 and transport distance 5/4 against radius 3/2 is a test). A pivot cap of 0 returns
   `max_iterations` with the attained value 5 and a dual bound of at least 7.5.
+- `min_radius` and `max_loss_radius` fed back: the reported radii are rounded up
+  until their exact power reaches the threshold; 300 random cases (orders 1, 2,
+  3, 1.5, 2.5) are feasible and saturated when fed back, and for integer orders
+  the next smaller float is infeasible. Integer-order overflow (order 64, radius
+  `1e10`) raises `ValueError`.
 - Negative controls (kept out of the commit), each applied to a copy of `src/`:
   budget `rho` instead of `rho^p`, the sign of `lambda B` in the dual, the
   budget right-hand side without `B_min`, the ground cost not raised to `p`, and
   the saturation threshold taken over all candidates each fail at least one test.
-  Reversing the Bland tie-break survives (18 passed): no tested instance cycles
-  under either rule, so the anti-cycling rule is not covered by a test.
+  Reversing the Bland tie-break survives (18 passed at that time): no tested
+  instance cycles under either rule, so the anti-cycling rule is not covered by
+  a test.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py`: 83 passed (7875 subtests) in 524 s.

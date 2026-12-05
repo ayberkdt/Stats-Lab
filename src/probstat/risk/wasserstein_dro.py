@@ -106,7 +106,9 @@ class WassersteinWorstCase:
         radius: The radius asked for (an input, never calibrated).
         order: The order ``p`` of the ground cost ``d ** p``.
         multiplier: The dual multiplier ``lambda`` of the budget row (the
-            slope of ``V`` in the budget ``B``, a subgradient).
+            supergradient of the concave ``V`` in the budget ``B``; at an
+            optimal basis it is the slope of ``V``, in the ``"max_iterations"``
+            state only the multiplier of the current basis).
         multiplier_exact: ``lambda`` as an exact fraction.
         dual_value: ``lambda B + sum_i p_i max_j (L_j - lambda c_ij)``, an
             upper bound on the optimum for every ``lambda >= 0``.
@@ -116,10 +118,12 @@ class WassersteinWorstCase:
             then rounded; zero for a plan from this module).
         budget_slack: ``budget - attained_cost`` (non-negative, exact).
         min_plan_entry: Smallest entry of the plan (non-negative).
-        min_radius: Smallest radius with a feasible plan,
-            ``(sum_i p_i min_j c_ij) ** (1 / order)``.
-        max_loss_radius: Smallest radius from which the worst case is the
-            largest loss ``max_j L_j``.
+        min_radius: The smallest float radius with a feasible plan: the
+            float root of ``sum_i p_i min_j c_ij`` rounded up until its exact
+            power reaches that sum, so feeding it back is feasible.
+        max_loss_radius: The smallest float radius from which the worst case
+            is the largest loss ``max_j L_j`` (rounded up the same way), so
+            feeding it back gives ``saturated``.
         saturated: ``True`` when ``radius`` reaches ``max_loss_radius``
             (decided exactly), so a larger radius changes nothing.
         pivots: Simplex pivots made.
@@ -210,18 +214,21 @@ def _power(base: Fraction, order: float) -> Fraction:
         power as a fraction.
 
     Raises:
-        ValueError: If the float power overflows.
+        ValueError: If the power is too large for a float.
 
     References:
         [EQ-RISK-DRO-003]. Evaluates ``d ** p`` and ``rho ** p``.
 
     """
-    if float(order).is_integer():
-        return base ** int(order)
     try:
-        return Fraction(float(base) ** order)
+        if float(order).is_integer():
+            result = base ** int(order)
+            float(result)
+        else:
+            result = Fraction(float(base) ** order)
     except (OverflowError, ValueError) as error:
         raise ValueError("a distance or the radius overflows at this order") from error
+    return result
 
 
 def _order(order: float) -> float:
@@ -398,7 +405,9 @@ def _simplex(problem: _Problem, max_pivots: int) -> _Basis:
     least ``sum_i p_i c_{i j0(i)}`` (the caller checks it). Columns are the
     plan entries in row-major order followed by the slack; the entering column
     is the lowest index with a positive reduced cost and the leaving row, among
-    ratio ties, the one with the lowest basic index (Bland), so no cycle occurs.
+    ratio ties, the one with the lowest basic index (Bland's rule: a safeguard
+    against cycling by Bland's theorem, classical, not read; no test here can
+    show its effect).
 
     Args:
         problem: The exact data with a feasible budget.
@@ -523,20 +532,42 @@ def _roots(problem: _Problem) -> tuple[Fraction, Fraction]:
 
 
 def _root(budget: Fraction, order: float) -> float:
-    """Return ``budget ** (1 / order)`` as a float.
+    """Return the smallest float ``r`` whose power reaches the budget.
+
+    Starting from the rounded root ``budget ** (1 / order)``, ``r`` is moved
+    by single floats until ``_power(Fraction(r), order) >= budget`` holds and
+    the next smaller float fails it, so a radius fed back to the solver is
+    feasible (or saturated) and no smaller float is.
 
     Args:
         budget: Non-negative exact budget.
         order: The order ``p``.
 
     Returns:
-        The float root.
+        The float root, rounded up (``math.inf`` if it does not fit a float).
 
     References:
         [EQ-RISK-DRO-003]. Evaluates ``B ** (1 / p)``.
 
     """
-    root: float = float(budget) ** (1.0 / order)
+    if budget <= 0:
+        return 0.0
+    try:
+        root = float(float(budget) ** (1.0 / order))
+    except OverflowError:
+        return math.inf
+    if not math.isfinite(root):
+        return math.inf
+    try:
+        while _power(Fraction(root), order) < budget:
+            root = math.nextafter(root, math.inf)
+        while root > 0.0:
+            below = math.nextafter(root, 0.0)
+            if _power(Fraction(below), order) < budget:
+                break
+            root = below
+    except (ValueError, OverflowError):
+        return math.inf
     return root
 
 
@@ -779,7 +810,8 @@ def ground_distance_matrix(
         support: ``m`` points of the same dimension (the candidates).
         metric: ``"euclidean"``, ``"l1"``, ``"linf"``, ``"discrete"`` (0 for
             equal points, 1 otherwise; with it the type-1 ball is the
-            total-variation ball, see EQ-RISK-DRO-003) or a callable
+            total-variation ball only when the candidates are the distinct
+            atoms themselves, see EQ-RISK-DRO-003) or a callable
             ``(a, b) -> distance`` on coordinate tuples.
 
     Returns:

@@ -20,7 +20,7 @@ import unittest
 from fractions import Fraction
 
 from probstat.foundations import MODULE_STABILITY
-from probstat.information import discrete_wasserstein
+from probstat.information import discrete_wasserstein, exact_transport
 from probstat.risk import (
     MAX_WASSERSTEIN_ORDER,
     WASSERSTEIN_METRICS,
@@ -350,13 +350,16 @@ class IndependentRouteTests(unittest.TestCase):
     def test_lagrangian_route_with_ties_and_zero_weights(self) -> None:
         """Many ties (distances in 0..2), zero weights, orders 1 and 2.
 
+        Sizes run over ``n`` in 2..6 and ``m`` in 2..7, with both orders at
+        several candidate counts (``m`` is drawn independently of the order).
+
         Ties are what make a simplex method cycle without an anti-cycling
         rule; the dual minimum over breakpoints is an independent route.
         """
         for seed in range(80):
-            n, m = 2 + seed % 5, 2 + (seed * 3) % 6
+            n, m = 2 + seed % 5, 2 + (seed * 7 // 5) % 6
             losses, dist, weights, raw = exact_instance(100 + seed, n, m, top=2)
-            order = 1.0 if seed % 2 == 0 else 2.0
+            order = 1.0 + (seed // 6) % 2
             cost = [[F(d) ** int(order) for d in row] for row in dist]
             low = min_budget(weights, cost)
             for step in (0.0, 0.25, 0.5, 1.0, 2.0):
@@ -514,8 +517,15 @@ class StructureTests(unittest.TestCase):
                 )
                 self.assertLessEqual(distance, radius + 1e-9)
                 self.assertLessEqual(distance, (result.plan_radius or 0.0) + 1e-9)
-                # The coupling found is optimal for q* when the budget is tight.
-                if result.budget_slack == 0.0 and radius > 0.0:
+                # With a positive multiplier the plan minimizes the cost among
+                # couplings with the same second marginal, so a spent budget is
+                # the transport distance. With multiplier 0 it need not be (see
+                # test_spent_budget_with_zero_multiplier).
+                if (
+                    result.budget_slack == 0.0
+                    and radius > 0.0
+                    and (result.multiplier or 0.0) > 0.0
+                ):
                     self.assertAlmostEqual(distance, radius, delta=1e-6)
                 # Lipschitz sanity bound: |L(z) - L(x)| <= K |z - x| on [0, 4]
                 # with K = 2 * 3 + 0.3 for the quadratic; value <= mean + K rho
@@ -526,6 +536,25 @@ class StructureTests(unittest.TestCase):
                         for w, x in zip(weights, atoms, strict=True)
                     )
                     self.assertLessEqual(result.value or math.inf, base + 6.3 * radius)
+
+    def test_spent_budget_with_zero_multiplier(self) -> None:
+        """A spent budget is not the transport distance when lambda = 0.
+
+        Order 1, losses (1, 1, 2, 2), two atoms with weights 3:1 and radius
+        3/2: the optimum is reached with the whole budget used but the
+        multiplier is zero, and the exact transport distance of the returned
+        law is 5/4, below the radius.
+        """
+        distances = [[2.0, 0.0, 2.0, 0.0], [2.0, 2.0, 1.0, 0.0]]
+        result = worst_case_expectation_wasserstein(
+            [1.0, 1.0, 2.0, 2.0], distances, [3.0, 1.0], 1.5
+        )
+        self.assertEqual(result.status, "converged")
+        self.assertEqual(result.budget_slack, 0.0)
+        self.assertEqual(result.multiplier, 0.0)
+        transport = exact_transport([0.75, 0.25], result.weights, distances)
+        self.assertAlmostEqual(transport.cost, 1.25, delta=1e-9)
+        self.assertLess(transport.cost, 1.5)
 
     def test_points_wrapper_matches_matrix_form(self) -> None:
         """Vector atoms and the Euclidean metric against a matrix call."""
@@ -554,6 +583,65 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(
             set(WASSERSTEIN_METRICS), {"euclidean", "l1", "linf", "discrete"}
         )
+
+
+class ReportedRadiusTests(unittest.TestCase):
+    """``min_radius`` and ``max_loss_radius`` are feasible when fed back."""
+
+    def test_reviewer_example_feeds_back(self) -> None:
+        """A non-dyadic case where the rounded-to-nearest root was infeasible."""
+        losses = [0.0, 1.0]
+        distances = [
+            [0.029240811702558746, 1.5133184193561031],
+            [2.695910930395495, 0.25163579507717304],
+        ]
+        first = worst_case_expectation_wasserstein(losses, distances, [1, 2], 5.0)
+        # The nearest-rounded root 0.1775041339523016 is infeasible itself.
+        old = worst_case_expectation_wasserstein(
+            losses, distances, [1, 2], 0.1775041339523016
+        )
+        self.assertEqual(old.status, "infeasible_certified")
+        self.assertGreater(first.min_radius, 0.1775041339523016)
+        again = worst_case_expectation_wasserstein(
+            losses, distances, [1, 2], first.min_radius
+        )
+        self.assertEqual(again.status, "converged")
+        self.assertEqual(again.budget_slack, 0.0)
+        below = worst_case_expectation_wasserstein(
+            losses, distances, [1, 2], math.nextafter(first.min_radius, 0.0)
+        )
+        self.assertEqual(below.status, "infeasible_certified")
+
+    def test_random_feedback(self) -> None:
+        """Both radii fed back: feasible, saturated; one float lower: not."""
+        rng = random.Random(5)
+        for trial in range(300):
+            order = (1.0, 2.0, 3.0, 1.5, 2.5)[trial % 5]
+            n, m = rng.randint(1, 3), rng.randint(1, 4)
+            losses = [rng.uniform(-1.0, 2.0) for _ in range(m)]
+            distances = [[rng.uniform(0.0, 3.0) for _ in range(m)] for _ in range(n)]
+            weights = [rng.randint(1, 5) for _ in range(n)]
+            info = worst_case_expectation_wasserstein(
+                losses, distances, weights, 100.0, order=order
+            )
+            fed = worst_case_expectation_wasserstein(
+                losses, distances, weights, info.min_radius, order=order
+            )
+            self.assertNotEqual(fed.status, "infeasible_certified", trial)
+            sat = worst_case_expectation_wasserstein(
+                losses, distances, weights, info.max_loss_radius, order=order
+            )
+            self.assertTrue(sat.saturated, trial)
+            self.assertEqual(sat.value, max(losses), trial)
+            if order == int(order) and info.min_radius > 0.0:
+                lower = worst_case_expectation_wasserstein(
+                    losses,
+                    distances,
+                    weights,
+                    math.nextafter(info.min_radius, 0.0),
+                    order=order,
+                )
+                self.assertEqual(lower.status, "infeasible_certified", trial)
 
 
 class FailureAndValidationTests(unittest.TestCase):
@@ -595,6 +683,12 @@ class FailureAndValidationTests(unittest.TestCase):
             lambda: worst_case_expectation_wasserstein(good[0], good[1], [-1.0], 1.0),
             lambda: worst_case_expectation_wasserstein(good[0], good[1], [0.0], 1.0),
             lambda: worst_case_expectation_wasserstein(*good, max_variables=1),
+            lambda: worst_case_expectation_wasserstein(
+                [0.0, 1.0], [[0.0, 1.0]], None, 1e10, order=64.0
+            ),
+            lambda: worst_case_expectation_wasserstein(
+                [0.0, 1.0], [[1e6, 2e6]], None, 3e6, order=64.0
+            ),
             lambda: wasserstein_dual_bound(*good, multiplier=-1.0),
             lambda: ground_distance_matrix([1.0], [(1.0, 2.0)]),
             lambda: ground_distance_matrix([], [1.0]),
