@@ -42809,3 +42809,30 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Meaning: from the points of the unit circle at angles `0.3` and `0.8` the correction reduces the number of rejected trials (see ADR-0428 for the counts).
 - Code: `optimization.sqp.minimize_sqp`, `optimization.sqp.SQPRecord`.
 - Source: derived here (ADR-0428); the l1 merit function (Han 1977) and the Maratos effect (a full step rejected by the merit function near a solution) are classical, not read in this work; the second-order correction used here is the classical remedy, its origin is not claimed and it was not read.
+
+### EQ-STATUS-001 — Common status vocabulary and the external-status mapping rule
+
+The vocabulary is the list `S = {converged, max_iterations, budget_exhausted, stagnation, breakdown, nonfinite, invalid_structure, infeasible_certified, unbounded_certified, suspected_infeasible, singular, nondifferentiable, unsupported, cancelled}`. Success is `s = converged` only. For an external name `e` and a table `T: names -> S`, `map(e, T) = T[e]` if `e` is a key of `T` and `map(e, T) = unsupported` otherwise (also for a non-string `e`); a table with a value outside `S` is refused.
+
+- Domain: exact string comparison (no case folding, no stripping).
+- Meaning: an unknown, misspelled or missing external status never reads as success, and `converged` of a residual criterion is not a certificate: only `infeasible_certified` and `unbounded_certified` assert a proved conclusion.
+- Code: `foundations.solver_status.STATUSES`, `foundations.solver_status.is_success`, `foundations.solver_status.is_certified`, `foundations.solver_status.map_external_status`, `foundations.solver_status.audit_status_strings`.
+- Source: the list is that of document 01 of the mathematical-infrastructure specification; the mapping rule is derived here (ADR-0432).
+
+### EQ-EVALCACHE-001 — Evaluation cache key
+
+An entry is stored under `(kind, bytes(x), bytes(d))` inside an environment `E = (model_version, draw_id, fidelity, mesh, units, backend)`, where `bytes` is the little-endian IEEE-754 binary64 encoding. A lookup at the environment `E'` is served only if `E' = E`; any change of `E` empties the cache. Counters: `lookups = hits + misses`; `calls` counts callback invocations, and one call may fill several kinds.
+
+- Domain: a callback that is a deterministic function of `(x, d, E)` and of nothing else; finite `x` and `d` (an integer entry must be exactly representable as a float, otherwise it is refused); hashable environment fields that are not `NaN`. Environment fields are compared with type and sign awareness (`1`, `True` and `1.0` differ, and so do `0.0` and `-0.0`).
+- Meaning: equal bytes mean equal doubles with equal signs of zero, so a hit returns what the callback returned for a point with the same bytes; a result with a non-finite entry, a failed call and a malformed joint result are not stored.
+- Code: `numerics.evaluation_cache.EvaluationContext`, `numerics.evaluation_cache.EvaluationKey`, `numerics.evaluation_cache.point_bytes`.
+- Source: derived here (ADR-0432).
+
+### EQ-DERIVCAP-001 — Adjoint test of a JVP/VJP pair and symmetry test of an HVP
+
+For a provider with products `a = J v` and `b = J' w` at one point, `e = |<w, a> - <b, v>| / (||a|| ||w|| + ||v|| ||b||)` (zero if the denominator is zero); the pair passes when `e <= tol`. For an HVP the same rule with `a = H v`, `b = H u` and the inner products `<u, a>`, `<b, v>` tests symmetry. The vectors are normalised to unit 2-norm first (the test is bilinear), a zero vector is refused, and a non-finite inner product or scale is reported as `nonfinite`; a zero scale passes only when both products are exactly zero.
+
+- Domain: finite products at a point; a pair with `J v = 0` and `J' w = 0` carries no information.
+- Meaning: if `J` is the true Jacobian the two inner products are equal, so a gap larger than rounding exposes a wrong transpose for the pairs tested; one pair can pass by accident. The test checks the pair, not the pair against the model: a JVP and a VJP that both come from the same wrong Jacobian pass. For `A = [[1, 2, 0], [0, -1, 3]]`, `v = (1, 2, 3)`, `w = (2, -1)` both inner products equal 3 (before normalisation); with `A` misread as a `3 x 2` matrix in the transpose they are 3 and -15.
+- Code: `numerics.derivative_capabilities.dot_test`, `numerics.derivative_capabilities.symmetry_test`, `numerics.derivative_capabilities.ProductProvider`.
+- Source: the scale is that of `linalg.adjoint_test` (EQ-LINALG-OP-001); the capability rules are derived here (ADR-0432).
