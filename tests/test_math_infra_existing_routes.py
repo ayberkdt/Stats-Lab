@@ -5,8 +5,11 @@ MR-10-07, MR-11-05, MR-12-06 and MR-13-02 of the requirement ledger point to
 code that already exists and has its own tests. Each class below checks one
 row against the contract of the specification with a reference computed by an
 independent route: exact ``Fraction`` arithmetic, a closed form, a hand
-table, or a recomputation of a digest with ``hashlib``. None of the expected
-values is read from the module under test.
+table, or a recomputation of a digest with ``hashlib``. Every value
+assertion has an independent reference; the expected values are not read from
+the module under test. Two checks restate a documented formula or a
+bookkeeping count of the module and are marked as pins in their docstrings,
+and one test checks a helper of this file (marked as such).
 
 References:
     [REF-PROBSTAT-REPORTING]. The formulas are named in the docstrings of the
@@ -59,6 +62,7 @@ from probstat.foundations import (
     run_blocks,
 )
 from probstat.foundations.parallel_executor import BlockRunCancelled
+from probstat.inference import laplace_approximation
 from probstat.inverse import (
     ExpansionData,
     ExpansionInferenceProblem,
@@ -67,7 +71,11 @@ from probstat.inverse import (
     laplace_fit,
 )
 from probstat.inverse.gauss_newton import CallbackForward
-from probstat.linalg import DenseCovariance, DiagonalCovariance
+from probstat.inverse.laplace_nonlinear import NonlinearBayesProblem
+from probstat.inverse.laplace_nonlinear import (
+    laplace_approximation as inverse_laplace_approximation,
+)
+from probstat.linalg import DenseCovariance, DenseOperator, DiagonalCovariance
 from probstat.measurement import (
     DatasetManifest,
     ManifestVerificationError,
@@ -138,9 +146,13 @@ def _linear_problem(
 ) -> ExpansionInferenceProblem:
     """Return a problem with a linear forward map and a Gaussian prior.
 
-    The record types of ``inverse.benchmark_inference`` are built directly, so
-    that ``laplace_fit`` runs unchanged on a model whose posterior is known in
-    closed form.
+    ``laplace_fit`` accepts only an ``ExpansionInferenceProblem`` (it raises
+    ``TypeError`` for anything else). The record is therefore built directly,
+    and its private ``_integrator`` field is filled with a stub
+    (``# type: ignore[arg-type]``) so that ``laplace_fit`` runs unchanged on a
+    model whose posterior is known in closed form. Only the model-name
+    dimension map of the benchmark (``"cpl"`` has two parameters, ``"wcdm"``
+    one) is used by the tests, which makes them depend on that map.
     """
     n = len(prior_mean)
     m = len(design)
@@ -188,8 +200,73 @@ def _linear_problem(
     )
 
 
+def _linear_gaussian_exact(
+    a_rows: Any, s_rows: Any, m0_rows: Any, sd_rows: Any, y_rows: Any
+) -> dict[str, Any]:
+    """Return the exact linear Gaussian posterior and evidence in ``Fraction``.
+
+    Model ``y = A theta + e``, ``e ~ N(0, S)``, ``theta ~ N(m0, diag(sd)^2)``.
+    """
+    a = _mat(a_rows)
+    s = _mat(s_rows)
+    p = oracles.diag([F(v) ** 2 for v in sd_rows])
+    s_inv = oracles.inverse(s)
+    p_inv = oracles.inverse(p)
+    at = oracles.transpose(a)
+    precision = [
+        [
+            p_inv[i][j] + oracles.mat_mul(oracles.mat_mul(at, s_inv), a)[i][j]
+            for j in range(2)
+        ]
+        for i in range(2)
+    ]
+    cov = oracles.inverse(precision)
+    y = oracles.vec(y_rows)
+    m0 = oracles.vec(m0_rows)
+    rhs = [
+        oracles.mat_vec(p_inv, m0)[i]
+        + oracles.mat_vec(oracles.mat_mul(at, s_inv), y)[i]
+        for i in range(2)
+    ]
+    mean = oracles.mat_vec(cov, rhs)
+    # whitened Hessian H = S_sd A' S^-1 A S_sd + I
+    sd = oracles.diag(sd_rows)
+    h = oracles.mat_mul(
+        sd, oracles.mat_mul(oracles.mat_mul(at, s_inv), oracles.mat_mul(a, sd))
+    )
+    h = [[h[i][j] + (1 if i == j else 0) for j in range(2)] for i in range(2)]
+    # evidence: N(y; A m0, A P A' + S)
+    marginal = [
+        [oracles.mat_mul(a, oracles.mat_mul(p, at))[i][j] + s[i][j] for j in range(3)]
+        for i in range(3)
+    ]
+    resid = [y[i] - oracles.mat_vec(a, m0)[i] for i in range(3)]
+    quad = oracles.dot(resid, oracles.mat_vec(oracles.inverse(marginal), resid))
+    log_evidence = (
+        -0.5 * 3 * math.log(2.0 * math.pi)
+        - 0.5 * _frac_log(oracles.determinant(marginal))
+        - 0.5 * float(quad)
+    )
+    return {
+        "cov": cov,
+        "mean": mean,
+        "h": h,
+        "h_inv": oracles.inverse(h),
+        "det_h": oracles.determinant(h),
+        "log_evidence": log_evidence,
+    }
+
+
 class LaplaceLinearGaussianTests(unittest.TestCase):
-    """MR-08-06: ``laplace_fit`` is exact when the forward map is linear.
+    """MR-08-06: ``inverse.benchmark_inference.laplace_fit`` is exact when linear.
+
+    Scope: the row names ``inference.laplace_fit``; the function audited is
+    ``probstat.inverse.benchmark_inference.laplace_fit`` (the benchmark fit of
+    the expansion-history problem, dense Gauss-Newton Hessian). The general
+    routes ``inference.laplace_approximation`` and ``inverse.laplace_approximation``
+    are separate functions, audited in ``InverseLaplaceApproximationTests`` and
+    ``InferenceLaplaceApproximationTests`` below.
+
 
     With ``y = A theta + e``, ``e ~ N(0, S)`` and ``theta ~ N(m0, P)`` the
     posterior is ``N(m, C)`` with ``C = (P^-1 + A' S^-1 A)^-1`` and
@@ -208,57 +285,7 @@ class LaplaceLinearGaussianTests(unittest.TestCase):
     @classmethod
     def exact(cls) -> dict[str, Any]:
         """Return the exact posterior and evidence in ``Fraction``."""
-        a = _mat(cls.A)
-        s = _mat(cls.S)
-        p = oracles.diag([F(v) ** 2 for v in cls.SD])
-        s_inv = oracles.inverse(s)
-        p_inv = oracles.inverse(p)
-        at = oracles.transpose(a)
-        precision = [
-            [
-                p_inv[i][j] + oracles.mat_mul(oracles.mat_mul(at, s_inv), a)[i][j]
-                for j in range(2)
-            ]
-            for i in range(2)
-        ]
-        cov = oracles.inverse(precision)
-        y = oracles.vec(cls.Y)
-        m0 = oracles.vec(cls.M0)
-        rhs = [
-            oracles.mat_vec(p_inv, m0)[i]
-            + oracles.mat_vec(oracles.mat_mul(at, s_inv), y)[i]
-            for i in range(2)
-        ]
-        mean = oracles.mat_vec(cov, rhs)
-        # whitened Hessian H = S_sd A' S^-1 A S_sd + I
-        sd = oracles.diag(cls.SD)
-        h = oracles.mat_mul(
-            sd, oracles.mat_mul(oracles.mat_mul(at, s_inv), oracles.mat_mul(a, sd))
-        )
-        h = [[h[i][j] + (1 if i == j else 0) for j in range(2)] for i in range(2)]
-        # evidence: N(y; A m0, A P A' + S)
-        marginal = [
-            [
-                oracles.mat_mul(a, oracles.mat_mul(p, at))[i][j] + s[i][j]
-                for j in range(3)
-            ]
-            for i in range(3)
-        ]
-        resid = [y[i] - oracles.mat_vec(a, m0)[i] for i in range(3)]
-        quad = oracles.dot(resid, oracles.mat_vec(oracles.inverse(marginal), resid))
-        log_evidence = (
-            -0.5 * 3 * math.log(2.0 * math.pi)
-            - 0.5 * _frac_log(oracles.determinant(marginal))
-            - 0.5 * float(quad)
-        )
-        return {
-            "cov": cov,
-            "mean": mean,
-            "h": h,
-            "h_inv": oracles.inverse(h),
-            "det_h": oracles.determinant(h),
-            "log_evidence": log_evidence,
-        }
+        return _linear_gaussian_exact(cls.A, cls.S, cls.M0, cls.SD, cls.Y)
 
     def test_posterior_mean_covariance_and_evidence_are_exact(self) -> None:
         """MAP, covariance, whitened Hessian and evidence equal the closed form."""
@@ -399,7 +426,8 @@ class LaplaceInformationGainTests(unittest.TestCase):
         problem = line_problem(self.SD)
         estimate = laplace_information_gain(problem, LINE_DESIGN, samples=5, seed=3)
         self.assertAlmostEqual(estimate.value, exact, places=9)
-        self.assertEqual(estimate.model_evaluations, 5 * 2 * 2 * 3)
+        # Not asserted: ``estimate.model_evaluations``. Its value (60 here) is
+        # the module's own bookkeeping, not an independent reference.
         noise = tuple(tuple(sd2 if i == j else 0.0 for j in range(3)) for i in range(3))
         fit = laplace_fit(
             _linear_problem(
@@ -418,6 +446,161 @@ class LaplaceInformationGainTests(unittest.TestCase):
         ]
         self.assertEqual(values, sorted(values, reverse=True))
         self.assertGreater(values[0] - values[-1], 0.5)
+
+
+class InverseLaplaceApproximationTests(unittest.TestCase):
+    """MR-08-06: ``inverse.laplace_approximation`` on a linear Gaussian problem.
+
+    The matrix-free Gauss-Newton Laplace route of document 08 has the exact
+    posterior ``N(m, C)`` when the forward map is linear, provided every
+    direction with a positive eigenvalue is kept (all of them here, because the
+    whitened Hessian ``P' A' S^-1 A P`` has two eigenvalues far above the
+    default threshold). The references are the same ``Fraction`` formulas as
+    for ``laplace_fit``: posterior mean and covariance, evidence
+    ``N(y; A m0, A P A' + S)``, and the variance of a goal functional
+    ``g' C g``. The prior factor is ``diag(2, 3)`` (covariance ``diag(4, 9)``)
+    and the noise is diagonal, because the route takes a diagonal, dense or
+    factor noise object.
+    """
+
+    A = LaplaceLinearGaussianTests.A
+    VARIANCES = (1.0, 2.0, 1.5)
+    S = tuple(
+        tuple(v if i == j else 0.0 for j in range(3)) for i, v in enumerate(VARIANCES)
+    )
+    M0 = LaplaceLinearGaussianTests.M0
+    SD = (2.0, 3.0)
+    Y = LaplaceLinearGaussianTests.Y
+
+    def _approximation(self) -> Any:
+        a = self.A
+        forward = CallbackForward(
+            2,
+            3,
+            lambda x: tuple(
+                math.fsum(c * v for c, v in zip(row, x, strict=True)) for row in a
+            ),
+            jacobian=lambda x: [tuple(row) for row in a],
+        )
+        problem = NonlinearBayesProblem(
+            forward,
+            self.Y,
+            noise=DiagonalCovariance(list(self.VARIANCES)),
+            prior_factor=DenseOperator(((2.0, 0.0), (0.0, 3.0))),
+            prior_mean=self.M0,
+        )
+        return inverse_laplace_approximation(problem)
+
+    def test_mean_covariance_goal_variance_and_evidence_are_exact(self) -> None:
+        """Every output equals the closed form to rounding error."""
+        exact = _linear_gaussian_exact(self.A, self.S, self.M0, self.SD, self.Y)
+        approx = self._approximation()
+        self.assertTrue(approx.converged)
+        self.assertEqual(approx.rank, 2)
+        for got, want in zip(approx.mean, exact["mean"], strict=True):
+            self.assertAlmostEqual(got, float(want), places=9)
+        for j, column in enumerate(((1.0, 0.0), (0.0, 1.0))):
+            action = approx.covariance_action(column)
+            for i in range(2):
+                self.assertAlmostEqual(
+                    action[i], float(exact["cov"][i][j]), places=9, msg=(i, j)
+                )
+        goal = (1.0, -2.0)
+        cov_goal = oracles.mat_vec(exact["cov"], oracles.vec(goal))
+        variance = oracles.dot(oracles.vec(goal), cov_goal)
+        got_goal = approx.covariance_action(goal)
+        self.assertAlmostEqual(
+            math.fsum(g * v for g, v in zip(goal, got_goal, strict=True)),
+            float(variance),
+            places=9,
+        )
+        self.assertAlmostEqual(approx.log_evidence, exact["log_evidence"], places=8)
+
+    def test_identity_forward_map_matches_the_hand_values(self) -> None:
+        """``G = I``, prior ``diag(4, 9)``, unit noise, ``y = (1, -2)``.
+
+        Posterior variances ``4/5`` and ``9/10``, mean ``(4/5, -9/5)``, and
+        evidence ``N(y; 0, diag(5, 10))`` with
+        ``ln = -1/2 (1/5 + 4/10) - 1/2 ln(50) - ln(2 pi)``; all by hand.
+        """
+        problem = NonlinearBayesProblem(
+            CallbackForward(
+                2, 2, lambda x: tuple(x), jacobian=lambda x: [(1.0, 0.0), (0.0, 1.0)]
+            ),
+            (1.0, -2.0),
+            noise=DiagonalCovariance([1.0, 1.0]),
+            prior_factor=DenseOperator(((2.0, 0.0), (0.0, 3.0))),
+        )
+        approx = inverse_laplace_approximation(problem)
+        self.assertAlmostEqual(approx.mean[0], 0.8, places=10)
+        self.assertAlmostEqual(approx.mean[1], -1.8, places=10)
+        self.assertAlmostEqual(approx.covariance_action((1.0, 0.0))[0], 0.8, places=10)
+        self.assertAlmostEqual(approx.covariance_action((0.0, 1.0))[1], 0.9, places=10)
+        self.assertAlmostEqual(approx.covariance_action((1.0, 0.0))[1], 0.0, places=10)
+        expected = (
+            -0.5 * (1.0 / 5.0 + 4.0 / 10.0)
+            - 0.5 * math.log(50.0)
+            - math.log(2.0 * math.pi)
+        )
+        self.assertAlmostEqual(approx.log_evidence, expected, places=10)
+        self.assertAlmostEqual(approx.log_evidence, -4.093888569123418, places=10)
+
+    def test_wrong_noise_scaling_is_detected(self) -> None:
+        """Doubling the noise variances moves the covariance far outside tolerance."""
+        exact = _linear_gaussian_exact(self.A, self.S, self.M0, self.SD, self.Y)
+        wrong = _linear_gaussian_exact(
+            self.A,
+            tuple(tuple(2.0 * v for v in row) for row in self.S),
+            self.M0,
+            self.SD,
+            self.Y,
+        )
+        gap = abs(float(exact["cov"][0][0]) - float(wrong["cov"][0][0]))
+        self.assertGreater(gap, 1e-2)
+        approx = self._approximation()
+        self.assertLess(
+            abs(approx.covariance_action((1.0, 0.0))[0] - float(exact["cov"][0][0])),
+            gap / 1e6,
+        )
+
+
+class InferenceLaplaceApproximationTests(unittest.TestCase):
+    """MR-08-06: ``inference.laplace_approximation`` on a Gaussian-shaped target.
+
+    The general route (mode by BFGS, exact Hessian by automatic
+    differentiation) is exact for a Gaussian target: for
+    ``log p(x) = -1/2 (x - m)' Q (x - m)`` the mode is ``m``, the covariance
+    ``Q^-1`` and ``log Z = (d/2) ln(2 pi) + 1/2 ln det Q^-1``. The mean ``m``
+    and the covariance are the exact posterior of the linear Gaussian problem
+    of ``LaplaceLinearGaussianTests`` (``Fraction``), so that the target has a
+    correlated, unequally scaled shape.
+    """
+
+    def test_gaussian_target_is_reproduced(self) -> None:
+        """Mode, covariance and normalizer equal the exact values."""
+        exact = LaplaceLinearGaussianTests.exact()
+        m = [float(v) for v in exact["mean"]]
+        q = [[float(v) for v in row] for row in oracles.inverse(exact["cov"])]
+
+        def log_density(x: Any) -> Any:
+            d0, d1 = x[0] - m[0], x[1] - m[1]
+            return -0.5 * (
+                q[0][0] * d0 * d0 + 2.0 * q[0][1] * d0 * d1 + q[1][1] * d1 * d1
+            )
+
+        result = laplace_approximation(log_density, (0.0, 0.0))
+        self.assertTrue(result.converged)
+        for got, want in zip(result.mode, m, strict=True):
+            self.assertAlmostEqual(got, want, places=5)
+        for i in range(2):
+            for j in range(2):
+                self.assertAlmostEqual(
+                    result.covariance[i][j], float(exact["cov"][i][j]), places=7
+                )
+        expected = math.log(2.0 * math.pi) + 0.5 * _frac_log(
+            oracles.determinant(exact["cov"])
+        )
+        self.assertAlmostEqual(result.log_normalizer, expected, places=6)
 
 
 # ---------------------------------------------------------------------------
@@ -891,8 +1074,14 @@ class AdamReplayTests(unittest.TestCase):
 
         With ``m_1 = (1 - b1) g`` and ``v_1 = (1 - b2) g^2`` the corrected
         moments are ``g`` and ``g^2``, so the first step is independent of
-        both decay rates. The uncorrected update would be about
-        ``(1 - b1) / sqrt(1 - b2)`` times larger (here a factor 1).
+        both decay rates. Without the correction the first step would be
+        ``lr (1 - b1) g / (sqrt(1 - b2) |g| + eps)``. For ``eps -> 0`` its ratio
+        to the corrected step is ``(1 - b1) / sqrt(1 - b2)``, which is 3.16, 1
+        and 1.41 for the three pairs below (only the pair ``(0.5, 0.75)`` has
+        the factor 1). With ``epsilon = 0.5`` and ``g = 3`` the uncorrected
+        step is 0.504, 0.75 and 1.144 times ``lr``, against 0.857 times ``lr``
+        for the corrected one (computed by hand), so all three pairs separate
+        the two forms, the second one only through ``eps``.
         """
         for b1, b2 in ((0.9, 0.999), (0.5, 0.75), (0.0, 0.5)):
 
@@ -1029,6 +1218,16 @@ def _binomial_upper_count(n: int, p: Fraction, level: Fraction) -> int:
 class BoundedConfidenceSequenceTests(unittest.TestCase):
     """MR-10-07: time-uniform coverage of the betting confidence sequences.
 
+    Role of this class. The formula evidence for the row is the existing
+    ``tests/test_design_betting_sequences.py``: ``BetsTests`` and
+    ``ClosedFormTests`` recompute the bets and the closed-form intervals
+    (Theorem 2, Proposition 1), ``SupermartingaleTests`` enumerates every
+    Bernoulli path to show the null expectations (at most 1 for the
+    empirical-Bernstein process, exactly 1 for the hedged mixture), and
+    ``HedgedCapitalTests.test_grid_hull_contains_and_tracks_the_exact_set``
+    checks the grid inversion. The simulations below are a coverage sanity
+    check of the whole route, with the limited power stated further down.
+
     Stated simulation. Law: Bernoulli(0.3) and Uniform(0, 1) (means 0.3 and
     0.5), level ``alpha = 0.1``. For every replication a path of ``n``
     observations is drawn from ``random.Random(20261205)`` and the sequence
@@ -1038,11 +1237,46 @@ class BoundedConfidenceSequenceTests(unittest.TestCase):
     over ``N`` replications is stochastically below ``Binomial(N, alpha)``.
     The test asserts that the count does not exceed the exact upper
     ``1e-6`` quantile of ``Binomial(N, alpha)`` (computed in ``Fraction``): a
-    valid procedure fails the assertion with probability at most ``1e-6`` for
-    a random seed, and the seed is fixed. The one-sided assertion is paired
-    with a power check (the final width is well below 1) and a negative
-    control (the same intervals shrunk to a quarter of their radius must
-    exceed the band).
+    sequence of true miss probability ``alpha`` fails with probability at most
+    ``1e-6`` for a random seed, and the seed is fixed.
+
+    Replications: 500 paths of length 60 for the closed-form sequences (band
+    85) and 200 paths of length 30 for the hedged one (band 43; document 10
+    asks for at least 200). The count comes from the power calculation below,
+    not from a sample-size rule: the band has to sit well above the observed
+    counts (largest valid-case count 9) and as low as possible.
+
+    Power, computed in ``test_power_of_the_band_is_the_stated_one`` from the
+    binomial distribution. A sequence whose true miss probability is ``q``
+    passes the band with probability ``P(Binomial(N, q) <= band)``: for
+    ``N = 500`` it is 0.53 at ``q = 0.17``, 0.05 at ``0.20`` and 0.003 at
+    ``0.22``; for ``N = 200`` it is 0.96 at ``0.17``, 0.74 at ``0.20``, 0.47
+    at ``0.22`` and 0.14 at ``0.25``. The test therefore catches a sequence
+    whose miss probability is above about ``0.2`` (``N = 500``) or ``0.25``
+    (``N = 200``), that is, about twice the level.
+
+    Controls (measured with this seed; counts out of ``N``, band in
+    parentheses). The same intervals with the radius multiplied by a factor
+    and the same paths:
+
+    ====================  =====  =====  =====  =====  ==========
+    sequence, law         x 1    x 0.75 x 0.5  x 0.25 level 2a
+    ====================  =====  =====  =====  =====  ==========
+    Hoeffding, Bernoulli  9      52     182    500    25   (85)
+    Hoeffding, uniform    0      1      47     280    0    (85)
+    Bernstein, Bernoulli  3      29     129    500    17   (85)
+    Bernstein, uniform    0      8      63     324    4    (85)
+    hedged, Bernoulli     3      19     66     200    9    (43)
+    hedged, uniform       0      9      51     169    1    (43)
+    ====================  =====  =====  =====  =====  ==========
+
+    So a radius too small by a factor 0.75, and a procedure run at level
+    ``2 alpha``, are NOT detected; a factor 0.5 is detected on the Bernoulli
+    law for all three sequences (and on the uniform law for the hedged one),
+    and a factor 0.25 everywhere. The two laws use the same uniform stream, so
+    the six rows are not independent evidence. On these tests alone the
+    status of the row is partial; with the existing exact tests it is
+    verified.
     """
 
     ALPHA = 0.1
@@ -1086,7 +1320,11 @@ class BoundedConfidenceSequenceTests(unittest.TestCase):
             self.assertLessEqual(misses, band, (label, misses, band))
             self.assertLess(width, 0.6, (label, width))
             shrunk, _ = self._misses(build, replications, horizon, law, mean, 0.25)
-            self.assertGreater(shrunk, band, (label, "shrunk", shrunk, band))
+            self.assertGreater(shrunk, band, (label, "quarter", shrunk, band))
+        # half the radius: detected on the Bernoulli law (see the table above)
+        label, mean, law = self.LAWS[0]
+        half, _ = self._misses(build, replications, horizon, law, mean, 0.5)
+        self.assertGreater(half, band, (label, "half", half, band))
 
     def test_hoeffding_sequence_covers_at_every_time(self) -> None:
         """Predictable plug-in Hoeffding sequence (Proposition 1)."""
@@ -1102,9 +1340,41 @@ class BoundedConfidenceSequenceTests(unittest.TestCase):
         """Hedged capital sequence on a grid (Theorem 3)."""
         self._check(
             lambda x: hedged_capital_confidence_sequence(x, self.ALPHA, grid_size=40),
-            150,
+            200,
             30,
         )
+
+    def test_power_of_the_band_is_the_stated_one(self) -> None:
+        """The probability that the band accepts a sequence of miss rate ``q``.
+
+        ``P(Binomial(N, q) <= band)`` by a float sum of the mass function
+        (``lgamma``); the values quoted in the class docstring.
+        """
+
+        def passes(n: int, q: float, band: int) -> float:
+            return math.fsum(
+                math.exp(
+                    math.lgamma(n + 1)
+                    - math.lgamma(i + 1)
+                    - math.lgamma(n - i + 1)
+                    + i * math.log(q)
+                    + (n - i) * math.log1p(-q)
+                )
+                for i in range(band + 1)
+            )
+
+        self.assertEqual(_binomial_upper_count(500, F(1, 10), F(1, 10**6)), 85)
+        self.assertEqual(_binomial_upper_count(200, F(1, 10), F(1, 10**6)), 43)
+        self.assertAlmostEqual(passes(500, 0.17, 85), 0.53, delta=0.005)
+        self.assertAlmostEqual(passes(500, 0.20, 85), 0.05, delta=0.005)
+        self.assertLess(passes(500, 0.22, 85), 0.005)
+        self.assertAlmostEqual(passes(200, 0.17, 43), 0.96, delta=0.005)
+        self.assertAlmostEqual(passes(200, 0.20, 43), 0.74, delta=0.005)
+        self.assertAlmostEqual(passes(200, 0.22, 43), 0.47, delta=0.005)
+        self.assertAlmostEqual(passes(200, 0.25, 43), 0.14, delta=0.005)
+        # a valid procedure at the nominal level passes with probability near 1
+        self.assertGreater(passes(500, 0.10, 85), 1 - 2e-6)
+        self.assertGreater(passes(200, 0.10, 43), 1 - 2e-6)
 
     def test_band_is_the_exact_binomial_quantile(self) -> None:
         """The band helper agrees with a direct sum on a hand case.
@@ -1222,6 +1492,18 @@ class ScenarioApproachTests(unittest.TestCase):
                 )
             self.assertGreaterEqual(result.explicit_size, result.size)
             self.assertLessEqual(_scenario_tail(result.explicit_size, d, e), beta)
+            self.assertGreaterEqual(result.achieved_confidence, conf - 1e-12)
+
+    def test_explicit_size_pin_restates_the_documented_formula(self) -> None:
+        """Pin, not an oracle: ``explicit_size`` is the module's own formula.
+
+        The documented explicit size is ``ceil(2/eps (d - 1 + ln 1/beta))``,
+        raised to the exact size when that is larger. This restates it. The
+        independent evidence that it is sufficient is the exact tail check in
+        ``test_sample_size_is_the_smallest_with_tail_below_beta``.
+        """
+        for eps, conf, d in ((0.05, 0.95, 1), (0.1, 0.9, 5), (0.02, 0.999, 10)):
+            result = scenario_sample_size(eps, conf, d)
             self.assertEqual(
                 result.explicit_size,
                 max(
@@ -1229,7 +1511,6 @@ class ScenarioApproachTests(unittest.TestCase):
                     result.size,
                 ),
             )
-            self.assertGreaterEqual(result.achieved_confidence, conf - 1e-12)
 
     def test_one_variable_case_is_the_classical_59_samples(self) -> None:
         """``d = 1``, ``eps = beta = 0.05``: ``0.95^59 < 0.05 < 0.95^58``.
@@ -1259,15 +1540,19 @@ class ScenarioApproachTests(unittest.TestCase):
             self.assertGreater(smaller, tail)
         self.assertEqual(scenario_violation_bound(3, 4, 0.9), 1.0)
 
-    def test_bound_is_attained_for_one_and_two_variables(self) -> None:
-        """Derived here: the tail is exact for two fully supported programs.
+    def test_helper_reproduces_the_derived_closed_forms(self) -> None:
+        """Self-check of the helper ``_scenario_tail`` plus a derivation.
 
-        ``d = 1``: minimize ``x`` subject to ``x >= xi_i`` with ``xi ~ U(0, 1)``.
-        The solution is ``max xi_i`` and ``V = 1 - max``, so
-        ``P(V > eps) = (1 - eps)^N``. ``d = 2``: the shortest interval
-        ``[lo, hi]`` containing all samples, ``V = 1 - (max - min)``; the range
-        of ``N`` uniforms has ``P(R < r) = N r^(N-1) - (N - 1) r^N``. Both are
-        compared with the binomial tail ``P(Binomial(N, eps) <= d - 1)`` exactly.
+        This test calls no library function; it is evidence about the oracle
+        used in this file, not about the module. Derived here: ``d = 1``,
+        minimize ``x`` subject to ``x >= xi_i`` with ``xi ~ U(0, 1)``; the
+        solution is ``max xi_i`` and ``V = 1 - max``, so ``P(V > eps) =
+        (1 - eps)^N``. ``d = 2``: the shortest interval ``[lo, hi]`` containing
+        all samples, ``V = 1 - (max - min)``; the range of ``N`` uniforms has
+        ``P(R < r) = N r^(N-1) - (N - 1) r^N``. The helper must return those
+        two expressions (tail ``P(Binomial(N, eps) <= d - 1)``); the identities
+        are evaluated here at 4 values of ``N`` and 3 values of ``eps``, and
+        the simulations below run the two programs.
         """
         for n in (2, 5, 17, 59):
             for eps in (Fraction(1, 20), Fraction(1, 4), Fraction(3, 5)):
@@ -1278,21 +1563,13 @@ class ScenarioApproachTests(unittest.TestCase):
                         _scenario_tail(n, 2, eps), n * r ** (n - 1) - (n - 1) * r**n
                     )
 
-    def test_simulated_violation_probability_matches_the_tail(self) -> None:
-        """Seeded simulation of the one-variable program against the exact tail.
+    @staticmethod
+    def _central_band(reps: int, q: float) -> tuple[int, int]:
+        """Return the central band of ``Binomial(reps, q)``, ``1e-6`` per tail.
 
-        ``N = 59``, ``eps = 0.05``, 4000 replications of ``max`` of 59
-        uniforms: the count with ``1 - max > eps`` is ``Binomial(4000, q)``
-        with ``q = 0.95^59`` (about 0.0485). It must lie inside the central
-        band that leaves at most ``1e-6`` in each tail (the binomial mass
-        function is summed in floats through ``lgamma``).
+        The total failure probability of a count that follows the law is at
+        most ``2e-6``. The mass function is summed in floats through ``lgamma``.
         """
-        n, reps = 59, 4000
-        q = 0.95**n
-        rng = random.Random(20261205)
-        count = sum(
-            1 for _ in range(reps) if 1.0 - max(rng.random() for _ in range(n)) > 0.05
-        )
 
         def pmf(i: int) -> float:
             return math.exp(
@@ -1311,9 +1588,48 @@ class ScenarioApproachTests(unittest.TestCase):
         while acc + pmf(high) <= 1e-6:
             acc += pmf(high)
             high -= 1
+        return low, high
+
+    def test_simulated_violation_probability_matches_the_tail(self) -> None:
+        """Seeded simulation of the one-variable program against the exact tail.
+
+        ``N = 59``, ``eps = 0.05``, 4000 replications of ``max`` of 59
+        uniforms: the count with ``1 - max > eps`` is ``Binomial(4000, q)``
+        with ``q = 0.95^59`` (about 0.0485). It must lie inside the central
+        band that leaves at most ``1e-6`` in each tail (up to ``2e-6`` in
+        total for a random seed; the seed is fixed).
+        """
+        n, reps = 59, 4000
+        q = 0.95**n
+        rng = random.Random(20261205)
+        count = sum(
+            1 for _ in range(reps) if 1.0 - max(rng.random() for _ in range(n)) > 0.05
+        )
+        low, high = self._central_band(reps, q)
         self.assertTrue(low <= count <= high, (count, low, high))
         # the a-priori guarantee holds: the tail is below beta = 0.05
         self.assertLess(q, 0.05)
+
+    def test_simulated_two_variable_program_matches_the_tail(self) -> None:
+        """Seeded simulation of the interval program (``d = 2``) against the tail.
+
+        ``N = 20`` uniforms, the shortest interval has ``V = 1 - (max - min)``;
+        the count of ``V > 0.15`` in 4000 replications is
+        ``Binomial(4000, q)`` with ``q`` the exact tail
+        ``P(Binomial(20, 0.15) <= 1)``, in the same central band as above.
+        """
+        n, reps, eps = 20, 4000, Fraction(3, 20)
+        q = float(_scenario_tail(n, 2, eps))
+        rng = random.Random(20261206)
+        count = 0
+        for _ in range(reps):
+            sample = [rng.random() for _ in range(n)]
+            count += 1.0 - (max(sample) - min(sample)) > float(eps)
+        low, high = self._central_band(reps, q)
+        self.assertTrue(low <= count <= high, (count, low, high))
+        self.assertAlmostEqual(
+            scenario_confidence(n, 2, float(eps)), 1.0 - q, places=12
+        )
 
     def test_wait_and_judge_root_satisfies_its_equation(self) -> None:
         """Campi and Garatti (2018, Theorem 2): the defining equation in Fraction.
@@ -1472,19 +1788,32 @@ class PerformanceProfileTests(unittest.TestCase):
                         msg=(table, solver, tau),
                     )
 
-    def test_area_matches_a_numerical_integral_of_the_profile(self) -> None:
-        """``area`` is ``(1/L) int_0^L rho_s(2^t) dt`` with ``L = log2 tau_max``."""
+    def test_area_is_the_step_function_integral_derived_by_hand(self) -> None:
+        """``area`` with ``tau_max = 4`` equals the exact integral, by hand.
+
+        The area is ``(1/L) int_0^L rho_s(2^t) dt`` with ``L = log2 4 = 2``.
+        ``rho`` is a step function of ``t = log2 tau``; its jumps are at the
+        logarithms of the ratios of the hand table (``log2 3`` for B).
+
+        * A: ``rho = 2/5`` on ``[0, 1)`` and ``4/5`` on ``[1, 2]``, so
+          ``(2/5 + 4/5) / 2 = 0.6``.
+        * B: ``2/5`` on ``[0, 1)``, ``4/5`` on ``[1, log2 3)``, ``1`` on
+          ``[log2 3, 2]``, so ``(2/5 + 4/5 (log2 3 - 1) + (2 - log2 3)) / 2``.
+        * C: ``2/5`` on ``[0, 1)``, ``3/5`` on ``[1, 2)`` (ratios 1, 1, 2, 4,
+          4 give the value at ``tau = 2`` as 3/5), and the jump to 1 is at
+          ``t = 2``, so ``(2/5 + 3/5) / 2 = 0.5``.
+        """
         profile = performance_profile(self.TABLE)
-        tau_max = 4.0
-        length = math.log2(tau_max)
-        steps = 40000
-        for solver in profile.solvers:
-            total = 0.0
-            for i in range(steps):
-                t = (i + 0.5) * length / steps
-                total += profile.value(solver, 2.0**t)
+        log3 = math.log2(3.0)
+        hand = {
+            "A": 0.6,
+            "B": (0.4 + 0.8 * (log3 - 1.0) + 1.0 * (2.0 - log3)) / 2.0,
+            "C": 0.5,
+        }
+        self.assertAlmostEqual(hand["B"], 0.6415037499278844, places=14)
+        for solver, value in hand.items():
             self.assertAlmostEqual(
-                profile.area(solver, tau_max), total / steps, delta=2e-4, msg=solver
+                profile.area(solver, 4.0), value, places=14, msg=solver
             )
 
     def test_a_failure_is_never_better_than_a_success(self) -> None:
@@ -1810,7 +2139,9 @@ class CampaignLedgerTests(unittest.TestCase):
         reads (here the planned cost) produces a record that loads. Its head
         hash differs from the original, so comparing the head with a copy
         stored elsewhere detects it. The record documents a hash chain, not an
-        authenticated log, and this test pins that scope.
+        authenticated log. This test documents that scope (a documented limitation
+        of the module, not a required behaviour): if an external anchor is added
+        later, the test is to be replaced by one that expects a refusal.
         """
         data = json.loads(self.text)
         for event in data["events"]:
