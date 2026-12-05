@@ -14100,21 +14100,29 @@ for `1/2 < p <= 1`.
 ### EQ-OPT-VR-001 — SVRG step with a snapshot full gradient
 
 Epoch snapshot `w`, `mu = (1/n) sum_i grad f_i(w)`; inner step with an index `i_t`
-uniform on `{0, ..., n-1}`: `x <- P(x - eta (grad f_{i_t}(x) - grad f_{i_t}(w) + mu))`.
+uniform on `{0, ..., n-1}`: `x <- P(x - eta (grad f_{i_t}(x) - grad f_{i_t}(w) + mu))`;
+next snapshot: the last iterate (option I) or the iterate `w_t` of a `t` uniform on
+`{0, ..., m-1}` (option II).
 
 - Domain: `f = (1/n) sum f_i` with differentiable components; `eta > 0`; `P` the
   Euclidean projection onto a box (identity without bounds).
 - Meaning: given `x` and `w`, the direction has conditional mean `grad f(x)` because
-  `E[grad f_i(w)] = mu` (derived here), so the step is an unbiased gradient step whose
-  variance shrinks as `x` and `w` approach a minimizer. Cost per epoch with `m` inner
-  steps: `n + 2 m` component gradients; memory `O(d)`. The convergence statement (a
-  geometric decrease of the expected objective gap per epoch for smooth convex
-  components, a strongly convex average, a small step and `m` of the order of the
-  condition number) is recalled from the literature and not verified against the
-  source here; the code and its tests assert no rate beyond an empirical envelope.
-  The projected form is the proximal step for a box indicator (classical, not read).
+  `E[grad f_i(w)] = mu` (derived here; also [REF-JOHNSON-ZHANG-2013], below Eq. (7)),
+  so the step is an unbiased gradient step whose variance shrinks as `x` and `w`
+  approach a minimizer. Cost per epoch with `m` inner steps: `n + 2 m` component
+  gradients ([REF-JOHNSON-ZHANG-2013], Section 2); memory held between steps `3 d`
+  floats (`4 d` with option II), a full pass accumulating in `O(d)`. Convergence as
+  read in [REF-JOHNSON-ZHANG-2013], Theorem 1 (p. 3): the procedure with option II
+  only; every component convex and `L`-smooth (their Eq. (5)); the average
+  `gamma`-strongly convex (Eq. (6)); `alpha = 1/(gamma eta (1 - 2 L eta) m) + 2 L eta
+  / (1 - 2 L eta) < 1`; then `E P(w_s) <= P(w*) + alpha^s (P(w_0) - P(w*))` for the
+  snapshots. Option I (the default here, which the authors use in practice) is not
+  covered by that theorem, and neither is the projected step: the paper treats the
+  unconstrained problem and the proximal variant (Xiao and Zhang) was not read. No
+  convergence claim is made for a given problem; the tests assert empirical envelopes
+  on settings outside these conditions.
 - Code: `optimization.svrg_minimize`.
-- Source: Johnson and Zhang (NIPS 2013): classical, not read; unbiasedness derived here.
+- Source: [REF-JOHNSON-ZHANG-2013] (Figure 1, Theorem 1); unbiasedness also derived here.
 
 ### EQ-OPT-VR-002 — SAGA step with a gradient table
 
@@ -14123,16 +14131,23 @@ Table `phi_i` (initially `grad f_i(x0)`), mean `a = (1/n) sum phi_i`; step with 
 and `phi_j <- g`.
 
 - Domain: as for [EQ-OPT-VR-001]; `gamma > 0`.
-- Meaning: the direction is unbiased for `grad f(x)` because `phi_j` is independent of
-  the draw of `j` given the table and `E[phi_j] = a` (derived here). The update keeps
-  `a` equal to the mean of the table (invariant checked by the code and its tests
-  through `table_mean_drift`). One component gradient per step, `(n + 1) d` floats of
-  memory, `n` gradients to build the table. The geometric rate for the squared
-  distance to the solution (smooth convex components, strongly convex average, step of
-  the order `1/(mu n + L)`) is recalled and not verified against the source.
+- Meaning: the direction is unbiased for `grad f(x)` because the table is fixed before
+  `j` is drawn, so `E_j[phi_j] = a` ([REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014], Section 3;
+  derived here). The update keeps `a` equal to the mean of the table (reported as
+  `table_mean` and checked through `table_mean_drift`). One component gradient per
+  step, `(n + 1) d` floats of memory, `n` gradients to build the table. Convergence as
+  read in [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014]: Theorem 1 and Corollary 1 (pp. 7 and
+  8): every `f_i` `mu`-strongly convex with `L`-Lipschitz gradient, `gamma = 1/(2(mu n +
+  L))`, and `E||x_k - x*||^2 <= (1 - mu/(2(mu n + L)))^k [||x_0 - x*||^2 + n/(mu n + L)
+  (f(x_0) - <f'(x*), x_0 - x*> - f(x*))]` for single steps `k`, also with a proximal
+  term (so a box projection is covered). Strong convexity of the average only is a
+  remark on p. 2 (rate `1 - mu/(6(mu n + L))`, step `1/(3(mu n + L))`) stated without
+  proof there. Theorem 2 (Appendix C): each `f_i` convex, `gamma = 1/(3L)`, the average
+  iterate satisfies `E F(x_k) - F(x*) <= (4n/k) [(2L/n) ||x_0 - x*||^2 + f(x_0) -
+  <f'(x*), x_0 - x*> - f(x*)]`. No convergence claim is made for a given problem.
 - Code: `optimization.saga_minimize`.
-- Source: Defazio, Bach and Lacoste-Julien (NIPS 2014): classical, not read;
-  unbiasedness derived here.
+- Source: [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014] (Section 2, Theorem 1, Corollary 1,
+  Theorem 2); unbiasedness also derived here.
 
 ### EQ-OPT-SAA-001 — Sample-average objective with a declared failure rule
 

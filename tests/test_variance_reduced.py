@@ -133,7 +133,7 @@ def replay(
         anchor = list(x)
         grads = [problem.exact_gradient_i(anchor, i) for i in range(n)]
         mu = [sum(grads[i][j] for i in range(n)) / n for j in range(problem.d)]
-        chosen = None
+        chosen = list(anchor)
         for t, i in enumerate(ids, start=1):
             g = problem.exact_gradient_i(x, i)
             x = [
@@ -142,7 +142,7 @@ def replay(
             ]
             if picks is not None and t == picks[e]:
                 chosen = list(x)
-        if chosen is not None:
+        if picks is not None:
             x = chosen
     return x, None
 
@@ -255,14 +255,61 @@ class ExactReplayTests(unittest.TestCase):
             RandomStream(4)
             .child("variance_reduced", "snapshot", e)
             .generator()
-            .randrange(1, 18)
+            .randrange(17)
             for e in range(3)
         ]
-        self.assertTrue(any(p != 17 for p in picks))
+        self.assertTrue(all(0 <= p < 17 for p in picks))
+        self.assertTrue(any(p != 0 for p in picks))
         want, _ = replay(
             self.p, "svrg", full_ids(10, 4, 3, 17), self.step, self.x0, picks
         )
         self._close(r.x, want)
+
+    def test_random_snapshot_can_return_the_snapshot_itself(self) -> None:
+        """Option II draws t in 0..m-1, so t = 0 returns the epoch's snapshot."""
+        m = 17
+        seed = next(
+            s
+            for s in range(1000)
+            if RandomStream(s)
+            .child("variance_reduced", "snapshot", 0)
+            .generator()
+            .randrange(m)
+            == 0
+        )
+        start = (0.25, -0.5, 0.125)
+        r = svrg_minimize(
+            self.p.component,
+            10,
+            start,
+            step_size=float(self.step),
+            epochs=1,
+            steps_per_epoch=m,
+            snapshot="random",
+            seed=seed,
+        )
+        self.assertEqual(r.x, start)
+        self.assertEqual(r.iterations, m)
+        # t = m would be a different point: the last-iterate rule moves away.
+        last = svrg_minimize(
+            self.p.component,
+            10,
+            start,
+            step_size=float(self.step),
+            epochs=1,
+            steps_per_epoch=m,
+            seed=seed,
+        )
+        self.assertNotEqual(last.x, start)
+        # every pick over many seeds stays in 0..m-1 and both ends occur
+        picks = {
+            RandomStream(s)
+            .child("variance_reduced", "snapshot", 0)
+            .generator()
+            .randrange(m)
+            for s in range(400)
+        }
+        self.assertEqual((min(picks), max(picks)), (0, m - 1))
 
     def test_saga_matches_exact_replay_and_table(self) -> None:
         """Saga matches exact replay and table."""
@@ -282,9 +329,9 @@ class ExactReplayTests(unittest.TestCase):
         for row, exact_row in zip(r.gradient_table, table, strict=True):
             self._close(row, exact_row)
         mean = [sum(row[j] for row in table) / 10 for j in range(3)]
-        assert r.table_mean_drift is not None
+        assert r.table_mean_drift is not None and r.table_mean is not None
         self.assertLess(r.table_mean_drift, 1e-12)
-        self.assertEqual(len(mean), 3)
+        self._close(r.table_mean, mean)
 
 
 class ExactOptimumTests(unittest.TestCase):
@@ -334,7 +381,13 @@ class ExactOptimumTests(unittest.TestCase):
                 self.assertAlmostEqual(got, float(want), delta=1e-6)
 
     def test_gap_contracts_geometrically_per_epoch(self) -> None:
-        """One-epoch restarts with fresh seeds stay under a 0.3^s envelope."""
+        """One-epoch restarts with fresh seeds stay under a 0.3^s envelope.
+
+        Empirical: with step 0.1/L, m = 48, L = 6 and strong convexity 1.21 of the
+        average the alpha of Johnson and Zhang's Theorem 1 is above 1, so this
+        setting lies outside the theorem; the observed ratios (about 0.13 to
+        0.16) leave a wide margin and nothing is claimed from the paper.
+        """
         eta = 0.1 / self.p.smoothness
         gap0 = self.p.gap((0.0,) * 3)
         for seed in range(5):
@@ -353,7 +406,12 @@ class ExactOptimumTests(unittest.TestCase):
                 )
 
     def test_monitored_trace_is_an_envelope(self) -> None:
-        """Monitored trace is an envelope."""
+        """Monitored traces stay under 0.3^s (SVRG) and 0.6^s (SAGA) envelopes.
+
+        Empirical, outside the theorems' conditions: the SAGA step 0.2/L exceeds
+        1/(2 (mu n + L)) for the component modulus 0.5, and Johnson and Zhang's
+        alpha is above 1 here; the margins are wide and no rate is claimed.
+        """
         eta = 0.1 / self.p.smoothness
         trace_svrg = svrg_minimize(
             self.p.component,
@@ -574,6 +632,59 @@ class CountingTests(unittest.TestCase):
         self.assertEqual(r.objective_trace, ())
         self.assertEqual(r.failure_rate, 0.0)
 
+    def test_svrg_random_snapshot_holds_one_more_vector(self) -> None:
+        """The chosen iterate adds d floats: 4 d with snapshot random."""
+        r = svrg_minimize(
+            self.comp,
+            6,
+            (0.0,) * 3,
+            step_size=0.02,
+            epochs=1,
+            steps_per_epoch=3,
+            snapshot="random",
+        )
+        self.assertEqual(r.table_floats, 12)
+
+    def test_full_pass_means_are_exactly_rounded_and_use_constant_memory(self) -> None:
+        """The monitored values equal math.fsum means; peak memory is not O(n d)."""
+        import tracemalloc
+
+        n, d = 4000, 20
+        rng = random.Random(1)
+        data = [
+            [rng.uniform(-1, 1) * 10 ** rng.randint(-8, 8) for _ in range(d)]
+            for _ in range(n)
+        ]
+
+        def comp(x: Vector, i: int) -> tuple[float, Vector]:
+            """Return fixed gradients with wildly different magnitudes."""
+            return data[i][0], tuple(data[i])
+
+        r = svrg_minimize(
+            comp,
+            n,
+            (0.0,) * d,
+            step_size=1e-30,
+            epochs=1,
+            steps_per_epoch=1,
+            monitor=True,
+        )
+        want = [math.fsum(row[j] for row in data) / n for j in range(d)]
+        self.assertEqual(r.gradient_mapping_trace[0], math.hypot(*want))
+        self.assertEqual(r.objective_trace[0], math.fsum(row[0] for row in data) / n)
+        tracemalloc.start()
+        try:
+            svrg_minimize(
+                comp, n, (0.0,) * d, step_size=1e-30, epochs=1, steps_per_epoch=1
+            )
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        # holding the n gradients of d floats would need about n d 8 = 640 kB of
+        # floats alone (more with the list overhead); the streaming sums need a
+        # small multiple of d
+        self.assertLess(peak, 150_000, peak)
+
     def test_svrg_monitor_adds_one_pass_only(self) -> None:
         """Svrg monitor adds one pass only."""
         r = svrg_minimize(
@@ -726,8 +837,8 @@ class NonfiniteTests(unittest.TestCase):
             self.assertEqual((r.x, r.iterations), ((0.0, 0.0, 0.0), 0))
             self.assertIn("sample 5", r.stop_reason)
 
-    def test_failure_mid_run_keeps_the_last_valid_iterate(self) -> None:
-        """Failure mid run keeps the last valid iterate."""
+    def test_failure_mid_run_undoes_the_step_that_made_the_point(self) -> None:
+        """The reported SAGA state is the last one with a finite evaluation."""
         state = {"calls": 0}
 
         def comp(x: Vector, i: int) -> tuple[float, Vector]:
@@ -747,25 +858,115 @@ class NonfiniteTests(unittest.TestCase):
             record_ids=True,
             seed=2,
         )
-        self.assertEqual(
-            (r.status, r.iterations, r.nonfinite_evaluations), ("nonfinite", 5, 1)
-        )
         ids = full_ids(8, 2, 1, 8)[0]
-        self.assertEqual(r.sample_ids, tuple(ids[:5]))
+        self.assertEqual(
+            (r.status, r.failure_kind, r.nonfinite_evaluations),
+            ("nonfinite", "component", 1),
+        )
+        # the failing evaluation was the sixth step's, made at the iterate of
+        # step 5; step 5 is undone, so state and counters are those of step 4
+        self.assertEqual(r.iterations, 4)
+        self.assertEqual(r.sample_ids, tuple(ids[:4]))
         self.assertEqual(r.failed_sample_ids, (ids[5],))
-        want, _ = replay(self.p, "saga", [ids[:5]], Fraction(1, 16), [Fraction(0)] * 3)
+        self.assertIn("undone", r.stop_reason)
+        want, table = replay(
+            self.p, "saga", [ids[:4]], Fraction(1, 16), [Fraction(0)] * 3
+        )
         for a, b in zip(r.x, want, strict=True):
             self.assertAlmostEqual(a, float(b), delta=1e-10)
+        assert table is not None and r.gradient_table is not None
+        assert r.table_mean is not None
+        for row, exact_row in zip(r.gradient_table, table, strict=True):
+            for a, b in zip(row, exact_row, strict=True):
+                self.assertAlmostEqual(a, float(b), delta=1e-10)
+        for j in range(3):
+            self.assertAlmostEqual(
+                r.table_mean[j], float(sum(row[j] for row in table) / 8), delta=1e-12
+            )
         self.assertEqual(r.failure_rate, 1 / 14)
+        self.assertEqual(r.epochs_completed, 0)
+
+    def test_svrg_failure_mid_epoch(self) -> None:
+        """An SVRG failure at an iterate undoes its step; at the anchor it does not."""
+        ids = full_ids(8, 3, 1, 16)[0]
+        for fail_call, kept, undone in ((13, 1, True), (14, 2, False)):
+            state = {"calls": 0}
+
+            def comp(
+                x: Vector, i: int, state: dict[str, int] = state, fail: int = fail_call
+            ) -> tuple[float, Vector]:
+                """Count the call, then evaluate the component."""
+                state["calls"] += 1
+                if state["calls"] == fail:
+                    return math.nan, (0.0, 0.0, 0.0)
+                return self.p.component(x, i)
+
+            r = svrg_minimize(
+                comp,
+                8,
+                (0.0,) * 3,
+                step_size=1 / 16,
+                epochs=2,
+                on_nonfinite="stop",
+                record_ids=True,
+                seed=3,
+            )
+            # calls 1-8 are the snapshot pass; step t uses calls 7 + 2t, 8 + 2t
+            self.assertEqual(r.status, "nonfinite")
+            self.assertEqual(r.iterations, kept, fail_call)
+            self.assertEqual(r.sample_ids, tuple(ids[:kept]))
+            self.assertEqual(r.failed_sample_ids, (ids[2],))
+            self.assertEqual(("undone" in r.stop_reason), undone)
+            want, _ = replay(
+                self.p, "svrg", [ids[:kept]], Fraction(1, 16), [Fraction(0)] * 3
+            )
+            for a, b in zip(r.x, want, strict=True):
+                self.assertAlmostEqual(a, float(b), delta=1e-10)
+            self.assertEqual((r.epochs_completed, r.full_gradient_passes), (0, 1))
+
+    def test_divergence_returns_a_finite_iterate_and_does_not_blame_data(self) -> None:
+        """A diverging step size ends with a finite, evaluable iterate."""
+        xi = (-1.0, 3.0, 0.5)
+
+        def comp(x: Vector, i: int) -> tuple[float, Vector]:
+            """Return the loss and gradient of one quadratic."""
+            r = x[0] - xi[i]
+            return 0.5 * r * r, (r,)
+
+        for run in (svrg_minimize, saga_minimize):
+            r = run(
+                comp, 3, (0.0,), step_size=3.5, epochs=2000, on_nonfinite="stop", seed=1
+            )
+            self.assertEqual((r.status, r.failure_kind), ("nonfinite", "component"))
+            self.assertTrue(all(math.isfinite(v) for v in r.x))
+            self.assertTrue(math.isfinite(comp(r.x, 0)[0]), r.x)
+            self.assertIn("diverged iterate", r.stop_reason)
+            with self.assertRaises(ValueError):
+                run(comp, 3, (0.0,), step_size=3.5, epochs=2000, seed=1)
+
+    def test_a_step_that_overflows_is_refused(self) -> None:
+        """A non-finite trial iterate is never reported; no sample is blamed."""
+
+        def comp(x: Vector, i: int) -> tuple[float, Vector]:
+            """Return a huge but finite gradient."""
+            return 0.0, (1e307,)
+
+        for run in (svrg_minimize, saga_minimize):
+            r = run(comp, 2, (0.0,), step_size=1e3, epochs=1, on_nonfinite="stop")
+            self.assertEqual((r.status, r.failure_kind), ("nonfinite", "iterate"))
+            self.assertEqual((r.x, r.iterations), ((0.0,), 0))
+            self.assertEqual((r.nonfinite_evaluations, r.failed_sample_ids), (0, ()))
+            with self.assertRaises(ValueError):
+                run(comp, 2, (0.0,), step_size=1e3, epochs=1)
 
     def test_failure_in_a_monitoring_pass_is_counted(self) -> None:
-        """Failure in a monitoring pass is counted."""
+        """A monitoring failure is counted as monitoring and keeps the iterate."""
         state = {"calls": 0}
 
         def comp(x: Vector, i: int) -> tuple[float, Vector]:
             """Count the call, then evaluate the component."""
             state["calls"] += 1
-            if state["calls"] == 8 + 3 + 2:
+            if state["calls"] == 8 + 5:
                 return math.inf, (0.0, 0.0, 0.0)
             return self.p.component(x, i)
 
@@ -779,6 +980,9 @@ class NonfiniteTests(unittest.TestCase):
             on_nonfinite="stop",
         )
         self.assertEqual((r.status, r.nonfinite_evaluations), ("nonfinite", 1))
+        self.assertEqual(r.monitoring_evaluations, 5)
+        self.assertEqual((r.gradient_evaluations, r.iterations), (8, 0))
+        self.assertEqual(r.x, (0.0, 0.0, 0.0))
 
     def test_wrong_gradient_length_is_an_error_not_a_failure(self) -> None:
         """Wrong gradient length is an error not a failure."""
