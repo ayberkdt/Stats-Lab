@@ -59,14 +59,17 @@ caller in `src/probstat/inverse/observation_laws.py`). `_setup` is shared with
    own arithmetic and end with `"breakdown"` (`conjugate_gradient` with
    `raise_on_breakdown=True` raises `ValueError` instead, as documented for its
    other breakdowns); the same errors raised by a callback, an operator or a
-   preconditioner propagate (the handler re-raises when the innermost traceback
-   frame is outside the module); `lsqr` and `lsmr` also stop with `"breakdown"` when the
+   preconditioner propagate (the handler walks the whole traceback and
+   re-raises when any frame belongs to another module, so krylov code that a user
+   operator runs in turn is foreign too; a C callback without a Python frame cannot
+   be told from the solver's own arithmetic); `lsqr` and `lsmr` also stop with `"breakdown"` when the
    augmented residual, the normal residual or the operator-norm estimate is not
    finite. A non-positive or non-finite curvature or denominator already
    ended `conjugate_gradient` and `cgls` with `"breakdown"` (tested: `diag(1,-1)`,
    the zero operator). `cgls` no longer declares `"exact"` when `A'r_0`
-   underflowed to zero for a tiny residual (`||r_0|| < 1e-100`; it tests `A'` on the
-   unit residual, one counted transpose product, only in that case). Not
+   underflowed to zero while `r_0` is not zero (for any residual size: it tests `A'` on
+   the unit residual, one counted transpose product, only when `A'r_0` is exactly
+   zero and `||r_0||` is positive, and ends with `"breakdown"` if that is not zero). Not
    guaranteed: beyond about `1e-150` to `1e150` a non-finite value inside a dot
    product or an operator input still raises `ValueError` (the finiteness checks of
    the dtype rule), and an operator scaled far from one is outside the supported

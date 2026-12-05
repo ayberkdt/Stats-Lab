@@ -25,13 +25,15 @@ variance-reduced stochastic gradient (SVRG and SAGA), prior preconditioners
 from covariance objects with an attached backward error, an interior-point
 method on sparse and matrix-free linear algebra, and four integrated cases (B1
 to B4) that combine the pieces on one problem each. A fourth wave (sections 29
-to 36) records what the audit of the Krylov solvers changed in their results,
+to 37) records what the audit of the Krylov solvers changed in their results,
 and adds the worst-case expectation over a Wasserstein ball on a finite
 support, the polar retraction with Riemannian limited-memory BFGS, an
 adaptive-step ODE adjoint on a frozen mesh, the Laplace posterior with low-rank
 covariance, samples and information gain, a filter line search with a
 restoration phase for the interior-point method, an algebraic multigrid
-preconditioner, and the campaign report with its preregistration check. The
+preconditioner, the campaign report with its preregistration check, and
+verification helpers (a mutation runner, a stale-cache check and resource
+records). The
 acceptance audit of seven existing routes adds tests and no section; it is
 described in the ledger. Every API it introduces is experimental. The progress of the work is recorded in the
 [mathematical-infrastructure ledger](../research/math-infrastructure-progress.md).
@@ -2286,6 +2288,70 @@ list G0 to G5, and `handoff-report-template.md` carries the matrix of the
 fixtures MI-01 to MI-58. A test checks that each listed file, test and command
 target exists. It does not run the commands.
 
+## 37. Verification helpers: mutation runner, stale-cache check and resource records
+
+Three helpers check the checks (ADR-0447).
+
+- `tools/mutation_check.py` applies one textual mutation (a flipped sign, a
+  dropped line) to a temporary copy of `src/`, runs named unittest ids against
+  the copy, and reports one verdict per mutant:
+  - `killed`: at least one named test failed on the mutant;
+  - `survived`: every named test passed, which is a finding about the tests or an
+    equivalent mutation (read the mutant);
+  - `invalid`: the anchor text is absent or repeated, the path lies outside the
+    copy, or the mutated file no longer compiles;
+  - `error`: the tests could not be run, or fail on the unmutated copy (a kill
+    would prove nothing then), or no test executed.
+- The source tree is never edited, and a SHA-256 digest of `src` and `tests`
+  before and after shows it. Each mutant costs one subprocess, so the run takes
+  minutes. Run it from the repository root, not from a guide block:
+  `python tools/mutation_check.py` runs the eight listed mutants and exits with 0
+  when all are killed. `--list` prints them, `--only NAME` filters by name,
+  `--json FILE` writes the results and `--timeout` sets the limit per test set.
+  The mutants come from the reviews of the variance-reduced methods, the
+  evaluation cache, the orbit model, the status mapping and L-BFGS.
+- `stale_cache_check` and `assert_cache_invalidated` in `tests/linalg_helpers.py`
+  are test helpers. `stale_cache_check(build, observe, mutate)` builds an object,
+  warms and hits its cache, applies the mutation, and compares the cached answer
+  with a fresh object that received the same mutation. It refuses a mutation that
+  does not change the fresh answer. A cache keyed on the environment cannot see
+  state outside its key, and the check reports that as stale by design.
+- `foundations.measure_resources` (experimental) returns the result of the call and
+  a frozen `ResourceRecord`: every wall time with median and spread, the
+  `tracemalloc` peak of one extra run, and the process RSS before and after with
+  the peak. Each quantity carries the name of its measuring method in `methods`.
+  The record has a canonical JSON form and a SHA-256 digest. `rss_snapshot` reads
+  the process RSS (Windows `K32GetProcessMemoryInfo`, Linux `/proc/self/status`,
+  otherwise the `getrusage` peak) and reports `unavailable` instead of zero.
+
+```python
+from probstat.foundations import measure_resources, rss_snapshot
+
+held = []
+
+
+def work():
+    held.append(bytearray(8 * 1024 * 1024))  # kept alive on purpose
+    return len(held)
+
+
+result, record = measure_resources(work, label="hold", repeats=3, warmup=0)
+result  # 4
+len(record.wall_seconds)  # 3
+sorted(dict(record.methods))  # ['rss', 'tracemalloc', 'wall']
+record.tracemalloc_peak_bytes >= 8 * 1024 * 1024  # True
+record.digest().startswith("sha256:")  # True
+isinstance(rss_snapshot().method, str)  # True
+```
+
+The call ran three timed runs and one traced run, so `work` ran four times. The
+block asserts no time and no RSS growth: the `bytearray` is zero-filled, and
+whether its pages become resident depends on the platform.
+
+The stale-cache check found a defect in `EllipticDiffusion1D` (assigning
+`boundary` gave wrong values) and the same kind in `EllipticDiffusion2D`. Both
+models now make the attributes that are fixed at construction read-only.
+
 ## Common pitfalls
 
 - `from_triplets` keeps a position whose duplicates cancel as a stored `0.0`
@@ -2750,6 +2816,15 @@ target exists. It does not run the commands.
   (read `report.backend["description"]` for B3 and B4), and the checklist test
   checks that each listed file, test and command target exists: it does not run
   the commands, and a gate is passed by running them.
+- RSS and its peak are whole-process, page-granular numbers: freed memory may stay
+  resident and the peak never decreases. Attribute memory to a call with the
+  traced peak and the before and after difference, or measure in a fresh process.
+  Native buffers are outside `tracemalloc`, and macOS has only the peak.
+- A mutant that `survived` can be equivalent: read it before calling it a test
+  gap. A mutation anchor must be unique in its file, and an anchor written with
+  different whitespace is `invalid`, not `survived`. A cache keyed on the
+  environment (`EvaluationContext`) cannot see state outside its key, so put the
+  state into the key. The `ode_models` caches were not checked.
 
 ## References
 
@@ -2761,4 +2836,5 @@ target exists. It does not run the commands.
 [REF-BLAND-1977], [REF-CHOI-PAIGE-SAUNDERS-2011], [REF-JOHNSON-ZHANG-2013],
 [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014], [REF-BUI-THANH-ETAL-2013],
 [REF-HESTENES-STIEFEL-1952], [REF-HALKO-MARTINSSON-TROPP-2011],
-[REF-HAIRER-NORSETT-WANNER-1993], [REF-SPANTINI-ETAL-2015], [REF-NIST-FIPS-180-4].
+[REF-HAIRER-NORSETT-WANNER-1993], [REF-SPANTINI-ETAL-2015], [REF-NIST-FIPS-180-4],
+[REF-PYTHON-DATAMODEL].

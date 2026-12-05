@@ -3388,6 +3388,18 @@ the mathematics re-derived.
   integration contracts for external projects (every named API resolved by a test),
   a staged release checklist G0 to G5 and a handoff report template with the matrix
   of the fixtures MI-01 to MI-58.
+- **Verification helpers** (ADR-0447): `tools/mutation_check.py`, a textual mutation
+  runner that applies one replacement to a temporary copy of `src/`, runs named
+  unittest ids against the copy after a baseline run, and reports `killed`,
+  `survived`, `invalid` or `error` with a digest that shows the source and test trees
+  unchanged (eight mutants from earlier reviews are listed);
+  `stale_cache_check` and `assert_cache_invalidated` in `tests/linalg_helpers.py`
+  (test helpers that compare a mutated cached object with a fresh one); and
+  `probstat.foundations.resource_records` (experimental): `measure_resources`,
+  `ResourceRecord`, `rss_snapshot` and `RssSnapshot` record every wall time, the
+  `tracemalloc` peak and the process RSS (Windows `ctypes`, Linux
+  `/proc/self/status`), each with its measuring method, a canonical JSON form and a
+  SHA-256 digest.
 - Tests of seven existing routes (ADR-0448),
   `tests/test_math_infra_existing_routes.py`: the Laplace fit and Laplace information
   gain on linear Gaussian problems, the structured source model and linear 4D-Var
@@ -3396,7 +3408,7 @@ the mathematics re-derived.
   bounds against exact binomial tails, the Dolan-More profile with the benchmark
   harness records, and the campaign hash chain, the dataset manifest digests and the
   checkpoint executor. No source change.
-- Guide sections 29 to 36 of `docs/foundations/mathematical-infrastructure.md`
+- Guide sections 29 to 37 of `docs/foundations/mathematical-infrastructure.md`
   (learning-path step C8) and the progress ledger
   `docs/research/math-infrastructure-progress.md`, with a section per package of the
   wave, the requirement rows and the findings in existing code.
@@ -3637,6 +3649,18 @@ the mathematics re-derived.
 
 ### Fixed (mathematical infrastructure, wave 4)
 
+- `inverse.EllipticDiffusion1D` returned wrong values after `boundary` was assigned.
+  The cached evaluation was keyed on `x` alone, and the boundary term of the sensor
+  readings (non-zero for a sensor in the first or last half-cell, for example 0.05 on
+  four cells) was computed once at construction, so `value`, `system` and `state`
+  could disagree with a freshly built model. The cache is now keyed on `(x, boundary)`
+  and the term is computed at each call (ADR-0447).
+- `inverse.EllipticDiffusion2D` served a stale cached evaluation after an attribute
+  was assigned: after a warm call, changing `solver` made `jvp` fail, changing
+  `tolerance` returned the old state, and assigning `sensors`, `lengths` or
+  `average_radius` gave wrong readings even before the first call. The seven
+  attributes are now read-only (see Changed) (ADR-0447).
+
 - `optimization.minimize_interior_point` relabelled a run that ended in
   `max_iterations`, `stagnation`, `singular` or `nonfinite` as
   `suspected_infeasible` whenever the violation was stationary after a few
@@ -3680,6 +3704,16 @@ the mathematics re-derived.
   stop as success must test the residual it cares about (ADR-0426).
 
 ### Changed (mathematical infrastructure, wave 4)
+
+- `inverse.EllipticDiffusion1D`: assigning `boundary` now works and is validated
+  (a wrong length, a NaN, a string or a bool is refused and the old value is kept).
+  `cells`, `length` and `sensors` are read-only; assigning them raises
+  `AttributeError`. No code in `src` or `tests` assigned any of the four. Results for
+  an unchanged boundary are bitwise unchanged (ADR-0447).
+- `inverse.EllipticDiffusion2D`: `nx`, `ny`, `lengths`, `sensors`, `average_radius`,
+  `solver` and `tolerance` are read-only; assigning them raises `AttributeError`. No
+  code in `src` or `tests` assigned any of them. Results for unchanged attributes are
+  bitwise unchanged on 57 cases (ADR-0447).
 
 - `probstat.linalg.krylov` (stable, ADR-0440): audit of the Krylov layer. The
   observable changes are limited to results that overstated success, exceptions
