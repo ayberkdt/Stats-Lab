@@ -27,15 +27,21 @@ Two routes, chosen by ``route``:
     :func:`probstat.linalg.sparse_cholesky` is used: its factor proves the
     inertia.) The factorization certifies its blocks, so
     ``H + delta I`` positive definite and ``gamma > 0`` are PROVED by their own
-    Cholesky factors and the inertia is ``(n, m, 0)``. If the primal block is
+    Cholesky factors and the inertia of the regularized matrix ``K`` is
+    ``(n, m, 0)`` (``T``, the Newton matrix with ``gamma = 0``, has it only when
+    ``Jc`` has full row rank). If the primal block is
     not positive definite the shift ``delta`` is raised by the rule of
     ``minimize_interior_point`` (``1e-4``, then by factors of 100 and 8, from
-    ``max(last / 3, 1e-4)`` afterwards) and EVERY attempt and shift is recorded.
+    ``max(last / 3, 1e-4)`` afterwards, the last shift being remembered after
+    every factorization that used one) and EVERY attempt and shift is recorded.
     Because a quasi-definite matrix needs ``gamma > 0``, a small static dual
     regularization ``gamma`` (``dual_regularization``) is always present when
     there are equality rows; the step is then refined against the system with
     ``gamma = 0`` (the shift ``delta`` stays) for at most three steps, so the
-    regularization does not bias the step. A matrix that is positive definite
+    regularization does not bias the step; if the residual of that system is
+    still above ``linear_residual_tolerance`` (a rank-deficient or inconsistent
+    ``Jc``) the solve is recorded as not converged and the run stops with
+    ``"stagnation"``. A matrix that is positive definite
     only on the null space of ``Jc`` is shifted until the whole block is
     positive definite: the shift is larger than the dense method needs
     (stated, not hidden).
@@ -45,9 +51,12 @@ Two routes, chosen by ``route``:
     parts, ``Jg' Sigma Jg`` as a composed operator and the bound rows as a
     diagonal operator) and the system is solved by
     :func:`probstat.linalg.solve_saddle_point_minres` with a block diagonal
-    split preconditioner (Jacobi on the primal block, the diagonal of
-    ``gamma I + Jc D^-1 Jc'`` on the Schur block, from the entries when the
-    matrices are sparse and the identity otherwise). The inertia of an
+    split preconditioner (Jacobi on the primal block, with every diagonal entry
+    at or below
+    ``1e-8`` of the largest replaced by the largest (or by one if all are zero);
+    the diagonal of ``gamma I + Jc D^-1 Jc'`` on the Schur block; both from the
+    entries when the matrices are sparse, the contributions of an operator
+    without a ``diagonal`` being absent). The inertia of an
     operator is unknown, so ONLY CONVEX PROBLEMS ARE ACCEPTED: the problem must
     declare ``convex=True`` (and a declared convex problem must have affine
     equality rows), and the curvature ``dx' W dx`` of every step is checked;
@@ -55,7 +64,12 @@ Two routes, chosen by ``route``:
     ``"invalid_structure"``. A problem that is not declared convex is refused
     with status ``"unsupported"``. The solves are inexact: the record of every
     solve carries the Krylov iteration count and the relative residual of the
-    ORIGINAL system, and a step is used only if MINRES met its residual test.
+    system without ``gamma`` (up to three refinement steps), and a step is used
+    only if that residual is within ``linear_residual_tolerance``. LIMIT: on
+    problems with general inequality rows the route can stagnate at modest
+    size (an isotonic regression with 39 two-entry rows at ``n = 40`` stops
+    with ``"stagnation"``, see ADR-0439); only small convex cases and
+    bound-constrained quadratic programs are tested.
 
 Common to both: no ``n x n`` array is formed (the products ``Jg' Sigma Jg`` are
 sparse, a diagonal is a vector), the stopping decision is ONLY the original
@@ -122,6 +136,7 @@ from probstat.linalg.sparse_factorization import (
     OrderingSpec,
     SparseCholeskyFactorization,
     SparseLDLFactorization,
+    SymbolicFactorization,
     sparse_cholesky,
     sparse_ldl_quasidefinite,
 )
@@ -378,18 +393,24 @@ class StepSolveRecord:
         attempts: Factorizations tried in this iteration (``"sparse_ldl"``;
             ``0`` for the matrix-free route).
         inertia: ``(positive, negative, zero)`` of the factored matrix
+            ``K = [H + delta I, Jc'; Jc, -gamma I]``, the REGULARIZED matrix
+            (proved by its factors), not of the Newton matrix ``T`` (``gamma =
+            0``), which has the same inertia only if ``Jc`` has full row rank
             (``None`` for the matrix-free route, where it is unknown).
         factor_nnz: Stored entries of the factor ``L`` of the last attempt.
         fill_in: Fill-in of the ordering of the last attempt.
         flops: Numeric operations of the last attempt.
-        refinement_steps: Accepted refinement steps (``"sparse_ldl"``).
+        refinement_steps: Accepted refinement steps (both routes).
         krylov_iterations: MINRES iterations (``"matrix_free"``; ``0``
             otherwise).
-        relative_residual: ``||rhs - K z|| / ||rhs||`` of the system WITHOUT
+        relative_residual: ``||rhs - T z|| / ||rhs||`` of the system WITHOUT
             ``gamma`` (the one the step is meant to solve), maximum norm for
-            ``"sparse_ldl"`` and Euclidean for ``"matrix_free"``.
+            ``"sparse_ldl"`` and Euclidean for ``"matrix_free"`` (``gamma`` is
+            removed by refinement on both routes).
         ordering: Ordering label of the factorization (``"sparse_ldl"``).
-        converged: Whether the linear solve met its own test.
+        converged: Whether ``relative_residual`` is within the residual
+            tolerance (``linear_residual_tolerance``, default ``1e-8``). A
+            solve that fails it stops the run with status ``"stagnation"``.
 
     References:
         [EQ-OPT-IPSPARSE-001].
@@ -849,7 +870,12 @@ class _SparseLDLSystem:
     """
 
     def __init__(
-        self, n: int, m: int, ordering: OrderingSpec, dual_regularization: float
+        self,
+        n: int,
+        m: int,
+        ordering: OrderingSpec,
+        dual_regularization: float,
+        residual_tolerance: float = 1e-8,
     ) -> None:
         """Store the sizes and the options.
 
@@ -860,8 +886,10 @@ class _SparseLDLSystem:
         self.n, self.m = n, m
         self.ordering: OrderingSpec = ordering
         self.gamma = dual_regularization
+        self.residual_tolerance = residual_tolerance
         self.last_delta = 0.0
         self.factorizations = 0
+        self._symbolic: SymbolicFactorization | None = None
         self._upper: dict[tuple[int, int], float] = {}
         self._jc_rows: list[tuple[Sequence[int], Sequence[float]]] = []
         self._fact: object | None = None
@@ -987,7 +1015,13 @@ class _SparseLDLSystem:
             if m == 0:
                 # no dual block: the matrix IS the primal block, and its
                 # Cholesky factor proves the inertia (n, 0, 0) by itself
-                result = sparse_cholesky(matrix, self.ordering)
+                try:
+                    result = sparse_cholesky(
+                        matrix, self.ordering, symbolic=self._symbolic
+                    )
+                except ValueError:  # the pattern changed: recompute the symbolic part
+                    result = sparse_cholesky(matrix, self.ordering)
+                self._symbolic = result.symbolic
                 reason = f"Cholesky status {result.status!r}"
                 inertia = (n, 0, 0)
             else:
@@ -1079,7 +1113,7 @@ class _SparseLDLSystem:
             krylov_iterations=0,
             relative_residual=best / scale,
             ordering=self.label,
-            converged=True,
+            converged=best / scale <= self.residual_tolerance,
         )
         return tuple(z), record
 
@@ -1142,6 +1176,7 @@ class _MatrixFreeSystem:
         self.max_iterations = max_iterations
         self.factorizations = 0
         self.last_delta = 0.0
+        self.delta = 0.0
         self._saddle: SaddlePointOperator | None = None
         self._half: object | None = None
         self._w: SumOperator | None = None
@@ -1214,11 +1249,12 @@ class _MatrixFreeSystem:
     def solve(self, rhs: Vector) -> tuple[Vector, StepSolveRecord]:
         """Solve the reduced system by MINRES with the block preconditioner.
 
-        The step is the MINRES solution; the record's ``converged`` is the
-        test ``relative residual of the ORIGINAL system <= residual_tolerance``
-        (the MINRES stop label is not used: a MINRES stop on its transformed
-        residual that leaves the original residual large is not accepted, and
-        a stop on the iteration cap with a small original residual is).
+        The step is the MINRES solution, followed by at most three refinement
+        steps (a MINRES solve of the residual, kept only if the Euclidean
+        residual decreases) when the residual of the system WITHOUT ``gamma``
+        (``T z = K z + gamma (0; z_dual)``) is above the tolerance. The record's
+        ``converged`` is the test ``relative residual <= residual_tolerance``
+        for that residual (the MINRES stop label is not used).
 
         References:
             [EQ-OPT-IPSPARSE-001], [EQ-LINALG-KKT-005].
@@ -1226,33 +1262,74 @@ class _MatrixFreeSystem:
         """
         saddle = self._saddle
         assert saddle is not None
-        n = self.n
-        result = solve_saddle_point_minres(
-            saddle,
-            rhs[:n],
-            rhs[n:],
-            half_preconditioner=self._half,
-            tolerance=self.tolerance,
-            residual_tolerance=self.residual_tolerance,
-            max_iterations=self.max_iterations,
-        )
+        n, gamma = self.n, self.gamma
+        rhs_norm = math.hypot(*rhs)
+
+        def run(vector: Sequence[float]) -> tuple[list[float], int]:
+            """Solve ``K w = vector`` by MINRES; return ``w`` and the iterations.
+
+            References:
+                [EQ-OPT-IPSPARSE-001], [EQ-LINALG-KKT-005].
+
+            """
+            out = solve_saddle_point_minres(
+                saddle,
+                vector[:n],
+                vector[n:],
+                half_preconditioner=self._half,
+                tolerance=self.tolerance,
+                residual_tolerance=self.residual_tolerance,
+                max_iterations=self.max_iterations,
+            )
+            return [*out.solution, *out.multipliers], out.krylov.iterations
+
+        def residual(z: Sequence[float]) -> list[float]:
+            """Return ``rhs - T z`` for ``T`` the matrix with ``gamma = 0``.
+
+            References:
+                [EQ-OPT-IPSPARSE-001]. No equation is evaluated.
+
+            """
+            kz = saddle.matvec(z)
+            return [
+                r - a - (gamma * z[i] if i >= n else 0.0)
+                for i, (r, a) in enumerate(zip(rhs, kz, strict=True))
+            ]
+
+        z, iterations = run(rhs)
+        res = residual(z)
+        best = math.hypot(*res)
+        steps = 0
+        limit = self.residual_tolerance * rhs_norm
+        for _ in range(3):
+            if best <= limit:
+                break
+            dz, more = run(res)
+            iterations += more
+            candidate = [a + b for a, b in zip(z, dz, strict=True)]
+            new = residual(candidate)
+            if math.hypot(*new) >= best:
+                break
+            z, res, best = candidate, new, math.hypot(*new)
+            steps += 1
+        relative = best / rhs_norm if rhs_norm > 0.0 else 0.0
         record = StepSolveRecord(
             iteration=0,
             route="matrix_free",
             primal_shift=0.0,
-            dual_shift=self.gamma,
+            dual_shift=gamma,
             attempts=0,
             inertia=None,
             factor_nnz=0,
             fill_in=0,
             flops=0,
-            refinement_steps=0,
-            krylov_iterations=result.krylov.iterations,
-            relative_residual=result.relative_residual,
+            refinement_steps=steps,
+            krylov_iterations=iterations,
+            relative_residual=relative,
             ordering="",
-            converged=result.relative_residual <= self.residual_tolerance,
+            converged=relative <= self.residual_tolerance,
         )
-        return (*result.solution, *result.multipliers), record
+        return tuple(z), record
 
     def curvature_violation(self, dx: Vector) -> bool:
         """Return whether ``dx' W dx`` is negative beyond rounding.
@@ -1305,8 +1382,11 @@ def _kkt_record(
     gradient_size = _norm_inf(grad)
     l1_nu = math.fsum(abs(v) for v in nu)
     count = len(c) + len(g_all)
-    s_d = max(1.0, (math.fsum(abs(v) for v in lam) + l1_nu) / (100.0 * count))
-    s_d = s_d if count else 1.0
+    s_d = (
+        max(1.0, (math.fsum(abs(v) for v in lam) + l1_nu) / (100.0 * count))
+        if count
+        else 1.0
+    )
     p = len(g_all)
     s_c = max(1.0, l1_nu / (100.0 * p)) if p else 1.0
     sign = max((max(-v, 0.0) for v in nu), default=0.0)
@@ -1618,7 +1698,7 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
         gamma = 0.0
     system: _SparseLDLSystem | _MatrixFreeSystem
     if route == "sparse_ldl":
-        system = _SparseLDLSystem(n, m, ordering, gamma)
+        system = _SparseLDLSystem(n, m, ordering, gamma, linear_residual_tolerance)
     else:
         system = _MatrixFreeSystem(
             n,
@@ -1692,6 +1772,10 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
             try:
                 system.prepare(data)
                 system.factor()
+                if system.delta > 0.0:
+                    # as the dense method: remembered after every factorization
+                    # that used a shift, accepted step or not
+                    system.last_delta = system.delta
             except _Unsupported as error:
                 status, reason = "unsupported", str(error)
                 break
@@ -1729,9 +1813,16 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
             if not record.converged:
                 status, reason = (
                     "stagnation",
-                    "the linear solve did not meet its residual test "
-                    f"(relative residual {record.relative_residual:.3e} after "
-                    f"{record.krylov_iterations} Krylov iterations)",
+                    "the linear solve did not meet its residual test: relative "
+                    f"residual {record.relative_residual:.3e} of the system "
+                    "without gamma after "
+                    + (
+                        f"{record.krylov_iterations} Krylov iterations"
+                        if record.route == "matrix_free"
+                        else f"{record.refinement_steps} refinement steps (the "
+                        "step would only solve the regularized system; a "
+                        "rank-deficient or inconsistent Jc is the usual cause)"
+                    ),
                 )
                 break
             dx, dlam = solution[:n], solution[n:]
@@ -1851,8 +1942,6 @@ def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
                 )
                 for a, b, v in zip(nu, dnu, s, strict=True)
             )
-            if record.primal_shift > 0.0:
-                system.last_delta = record.primal_shift
             accepted += 1
     except BudgetExhaustedError:
         status, reason = "budget_exhausted", "evaluation budget exhausted"
