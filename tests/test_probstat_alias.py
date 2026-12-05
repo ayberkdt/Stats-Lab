@@ -37,9 +37,8 @@ class AliasIdentityTests(unittest.TestCase):
 
     def test_names_imported_through_the_alias_are_identical(self) -> None:
         """A class imported through the alias is the new class."""
-        from probstat.inverse import CalibrationProblem
-
         import uncertis.inverse
+        from probstat.inverse import CalibrationProblem
 
         self.assertIs(CalibrationProblem, uncertis.inverse.CalibrationProblem)
 

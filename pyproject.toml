@@ -72,6 +72,11 @@ extend-exclude = [".claude", "docs/research/measurement-roadmap"]
 select = ["E", "F", "I", "D", "UP", "B"]
 ignore = ["D203", "D213"]
 
+[tool.ruff.lint.isort]
+# probstat is the deprecated alias of uncertis (ADR-0451); scripts that still
+# import it keep their first-party import grouping.
+known-first-party = ["uncertis", "probstat"]
+
 [tool.mypy]
 python_version = "3.11"
 strict = true
