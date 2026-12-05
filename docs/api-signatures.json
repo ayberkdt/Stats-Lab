@@ -835,10 +835,12 @@
    "InspectionOutcomes": {"kind": "class", "signature": "(accept_conforming, reject_conforming, accept_nonconforming, reject_nonconforming, conforming_among_accepted, conforming_among_rejected)", "stability": "provisional"},
    "ItemCriticality": {"kind": "class", "signature": "(item, severity_class, criticality, modes)", "stability": "provisional"},
    "KLWorstCase": {"kind": "class", "signature": "(value, weights, nominal_value, radius, kl, eta, dual_value, dual_gap, regime, max_loss_radius, converged, iterations, removed, dual_source)", "stability": "experimental"},
+   "LIPSCHITZ_NORMS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "LOSS_KINDS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "LinUCB": {"kind": "class", "signature": "(n_arms, dimension, *, alpha=1.0)", "stability": "provisional"},
    "LinearBanditRun": {"kind": "class", "signature": "(policy, actions, rewards, cumulative_regret, pulls)", "stability": "provisional"},
    "LinearThompsonSampling": {"kind": "class", "signature": "(dimension, *, v=1.0, seed=None)", "stability": "provisional"},
+   "LipschitzWorstCase": {"kind": "class", "signature": "(status, value, value_exact, mean, mean_exact, premium, premium_exact, radius, lipschitz_constant, norm, hypotheses, points_checked, method)", "stability": "experimental"},
    "LoggedBanditData": {"kind": "class", "signature": "(contexts, actions, rewards, propensities, n_actions)", "stability": "provisional"},
    "LognormalFragility": {"kind": "class", "signature": "(median, dispersion)", "stability": "provisional"},
    "LookaheadDecision": {"kind": "class", "signature": "(action, gain, stop_loss, stop_action)", "stability": "provisional"},
@@ -909,6 +911,7 @@
    "SequentialConformityPlan": {"kind": "class", "signature": "(optimal_cost, lookahead_cost, no_reading_cost, optimal_readings, lookahead_readings, max_readings, posterior_sds, grid, optimal_continue, lookahead_continue)", "stability": "provisional"},
    "SequentialHalvingResult": {"kind": "class", "signature": "(best_arm, rounds, pulls_used, budget, pulls)", "stability": "provisional"},
    "SharedErrorPolytopeLotRisks": {"kind": "class", "signature": "(consumer_risk, producer_risk, probability_accept, probability_all_conforming, accept_and_all_conforming, conditional_consumer_risk, error_accept, error_conform, error_joint, error_consumer, error_producer, quadrature_error_accept, quadrature_error_joint, quadrature_error_consumer, quadrature_error_producer, order, rank, nodes, items, groups)", "stability": "provisional"},
+   "SimplexProjection": {"kind": "class", "signature": "(point, point_exact, threshold, threshold_exact, radius, support_size, kkt_violation, method)", "stability": "experimental"},
    "SimulatedCost": {"kind": "class", "signature": "(mean, standard_error, mean_readings, n)", "stability": "provisional"},
    "SimulatedProbability": {"kind": "class", "signature": "(probability, standard_error, samples)", "stability": "provisional"},
    "SimulatedRegionRetest": {"kind": "class", "signature": "(consumer_risk, consumer_se, producer_risk, producer_se, probability_accept, accept_se, expected_readings, readings_se, n)", "stability": "provisional"},
@@ -1060,6 +1063,7 @@
    "polytope_lot_risks_shared_error": {"kind": "function", "signature": "(items, error_covariance_shared, *, order=5, lattice_points=4093, lattice_copies=8)", "stability": "provisional"},
    "pot_return_level": {"kind": "function", "signature": "(threshold, sigma, xi, exceedance_probability, observations_per_year, return_period)", "stability": "provisional"},
    "power_law_failure_frequency": {"kind": "function", "signature": "(k0, k, fragility)", "stability": "provisional"},
+   "project_onto_simplex": {"kind": "function", "signature": "(values, radius=1.0)", "stability": "experimental"},
    "region_global_risks": {"kind": "function", "signature": "(tolerance, acceptance, prior_mean, prior_covariance, error_covariance, *, order=12, estimate_error=False)", "stability": "provisional"},
    "region_probability": {"kind": "function", "signature": "(region, mean, covariance, *, order=12, refine=1)", "stability": "provisional"},
    "region_retest_risks": {"kind": "function", "signature": "(tolerance, acceptance, prior_mean, prior_covariance, error_covariance, *, inner_scale=1.0, outer_scale=1.0, about=None, order=12, refine=1)", "stability": "provisional"},
@@ -1115,6 +1119,7 @@
    "worst_case_expectation_kl": {"kind": "function", "signature": "(losses, weights, radius, *, zero_weights='refuse', max_iterations=300)", "stability": "experimental"},
    "worst_case_expectation_tv": {"kind": "function", "signature": "(losses, weights, radius, *, convention='l1')", "stability": "experimental"},
    "worst_case_expectation_wasserstein": {"kind": "function", "signature": "(losses, distances, weights, radius, *, order=1.0, max_variables=2500, max_pivots=20000)", "stability": "experimental"},
+   "worst_case_expectation_wasserstein_lipschitz": {"kind": "function", "signature": "(losses, weights, radius, *, lipschitz_constant, norm, support_unbounded, growth_rate, atoms=None)", "stability": "experimental"},
    "worst_case_expectation_wasserstein_points": {"kind": "function", "signature": "(atoms, weights, support, loss, radius, *, order=1.0, metric='euclidean', max_variables=2500, max_pivots=20000)", "stability": "experimental"}
   },
   "uncertis.engineering.systems": {
@@ -7027,6 +7032,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6950,
+ "public_names": 6955,
  "schema": 1
 }

@@ -30,10 +30,12 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
+from fractions import Fraction
 
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.measures.cvar_optimization import _scenarios
 from uncertis.engineering.risk.measures.loss_measures import value_at_risk
+from uncertis.engineering.risk.measures.wasserstein_dro import _exact
 
 TV_CONVENTIONS = ("l1", "tv")
 ZERO_WEIGHT_POLICIES = ("refuse", "restrict")
@@ -785,12 +787,161 @@ def worst_case_expectation_kl(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class SimplexProjection:
+    """Euclidean projection of a vector onto a scaled probability simplex.
+
+    Attributes:
+        point: The projection ``w`` (floats, rounded from ``point_exact``).
+        point_exact: The projection as exact fractions: the exact projection
+            of the exact rationals that the float inputs denote.
+        threshold: The multiplier ``theta`` of ``sum w = radius``: ``w_i =
+            max(v_i - theta, 0)`` (a float rounding of ``threshold_exact``).
+        threshold_exact: ``theta`` as an exact fraction. For ``radius > 0`` it
+            is the unique root of ``sum_i max(v_i - theta, 0) = radius``; for
+            ``radius = 0`` it is ``max_i v_i`` (any larger number also works).
+        radius: The sum the point must have (``1`` for the probability simplex).
+        support_size: Number of entries of ``point_exact`` that are positive.
+        kkt_violation: Largest violation, in exact arithmetic, of the
+            optimality conditions of ``min |w - v|^2`` over the simplex
+            (feasibility, sign of the multipliers ``mu_i = w_i - v_i + theta``
+            and complementarity ``mu_i w_i = 0``), as a float; zero when the
+            conditions hold exactly.
+        method: ``"sort_threshold"``.
+
+    References:
+        [EQ-RISK-DRO-004].
+
+    """
+
+    point: tuple[float, ...]
+    point_exact: tuple[Fraction, ...]
+    threshold: float
+    threshold_exact: Fraction
+    radius: float
+    support_size: int
+    kkt_violation: float
+    method: str
+
+    @property
+    def optimal(self) -> bool:
+        """Return ``True`` when the optimality conditions hold exactly.
+
+        Returns:
+            Whether ``kkt_violation`` is zero.
+
+        References:
+            [EQ-RISK-DRO-004]. No equation is evaluated.
+
+        """
+        return self.kkt_violation == 0.0
+
+
+def _simplex_kkt_violation(
+    values: list[Fraction], point: list[Fraction], theta: Fraction, radius: Fraction
+) -> Fraction:
+    """Return the largest exact violation of the simplex-projection conditions.
+
+    Args:
+        values: The vector ``v`` being projected.
+        point: The candidate projection ``w``.
+        theta: The candidate multiplier.
+        radius: The required sum.
+
+    Returns:
+        The largest of ``|sum w - radius|``, ``max(-w_i, 0)``,
+        ``max(-mu_i, 0)`` and ``|mu_i w_i|`` with ``mu_i = w_i - v_i + theta``.
+
+    References:
+        [EQ-RISK-DRO-004]. Evaluates the optimality conditions of the
+        projection, derived here.
+
+    """
+    worst = abs(sum(point, Fraction(0)) - radius)
+    for v, w in zip(values, point, strict=True):
+        mu = w - v + theta
+        worst = max(worst, -w, -mu, abs(mu * w))
+    return worst
+
+
+def project_onto_simplex(
+    values: Iterable[float], radius: float = 1.0
+) -> SimplexProjection:
+    """Project a vector onto ``{w >= 0, sum w = radius}`` in the Euclidean norm.
+
+    The point ``w`` closest to ``v`` solves ``min |w - v|^2`` subject to
+    ``w >= 0`` and ``sum w = radius`` (the probability simplex for ``radius =
+    1``). The problem is strictly convex, so the projection is unique, and its
+    optimality conditions are ``w_i = max(v_i - theta, 0)`` with ``theta`` the
+    multiplier of the sum (EQ-RISK-DRO-004). With ``u_1 >= ... >= u_n`` the
+    sorted entries and ``S_k = u_1 + ... + u_k``, the support is the largest
+    ``k`` with ``u_k > (S_k - radius) / k`` and ``theta = (S_k - radius) / k``.
+    All arithmetic is exact (the float inputs are the rationals they denote),
+    so the returned point is the exact projection and satisfies the optimality
+    conditions with zero violation.
+
+    Args:
+        values: Finite real entries of ``v``; at least one.
+        radius: Finite sum ``z >= 0`` of the point (``z = 0`` gives the zero
+            vector).
+
+    Returns:
+        A :class:`SimplexProjection`.
+
+    Raises:
+        TypeError: If an entry is not a real number.
+        ValueError: If the vector is empty, an entry is not finite or
+            ``radius`` is negative.
+
+    Equation:
+        [EQ-RISK-DRO-004].
+
+    References:
+        [EQ-RISK-DRO-004]. The threshold rule is derived here from the
+        optimality conditions; sorting-based algorithms of this kind are
+        published (Held, Wolfe and Crowder 1974; Duchi et al. 2008; Condat
+        2016), classical, not read.
+
+    """
+    v = [_exact(x, name="values") for x in values]
+    if not v:
+        raise ValueError("values must not be empty")
+    z = _exact(radius, name="radius")
+    if z < 0:
+        raise ValueError("radius must be non-negative")
+    if z == 0:
+        theta = max(v)
+        point = [Fraction(0)] * len(v)
+    else:
+        running = Fraction(0)
+        theta = Fraction(0)
+        for k, u in enumerate(sorted(v, reverse=True), start=1):
+            running += u
+            candidate = (running - z) / k
+            if u > candidate:
+                theta = candidate
+        point = [max(x - theta, Fraction(0)) for x in v]
+    violation = _simplex_kkt_violation(v, point, theta, z)
+    return SimplexProjection(
+        point=tuple(float(w) for w in point),
+        point_exact=tuple(point),
+        threshold=float(theta),
+        threshold_exact=theta,
+        radius=float(z),
+        support_size=sum(1 for w in point if w > 0),
+        kkt_violation=float(violation),
+        method="sort_threshold",
+    )
+
+
 __all__ = [
     "TV_CONVENTIONS",
     "ZERO_WEIGHT_POLICIES",
     "KLWorstCase",
+    "SimplexProjection",
     "TotalVariationWorstCase",
     "kl_dual_objective",
+    "project_onto_simplex",
     "worst_case_expectation_kl",
     "worst_case_expectation_tv",
 ]

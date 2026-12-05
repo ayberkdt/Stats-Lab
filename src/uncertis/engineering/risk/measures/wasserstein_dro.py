@@ -23,10 +23,13 @@ bound: for every ``lambda >= 0`` weak duality gives
 the final basis closes the gap exactly.
 
 What the module does not do: it does not calibrate ``rho`` or give it any
-confidence meaning, it does not use a dual formula for continuous or
-unbounded supports, and it does not implement the closed forms published for
-Lipschitz losses (their theorems were not read for this work). The candidate
-set is part of the model: mass cannot be moved to a point that is not listed.
+confidence meaning, and it does not use a dual formula for continuous or
+unbounded supports. The one closed form it has,
+:func:`worst_case_expectation_wasserstein_lipschitz`, is derived here for a type-1
+ball and a Lipschitz loss with a declared growth rate on an unbounded support
+(EQ-RISK-DRO-005); the published theorem was not read. In the finite-support
+program the candidate set is part of the model: mass cannot be moved to a point
+that is not listed.
 
 Conventions:
 
@@ -63,12 +66,15 @@ from uncertis.core.solver_status import (
 )
 
 __all__ = [
+    "LIPSCHITZ_NORMS",
     "MAX_WASSERSTEIN_ORDER",
     "WASSERSTEIN_METRICS",
+    "LipschitzWorstCase",
     "WassersteinWorstCase",
     "ground_distance_matrix",
     "wasserstein_dual_bound",
     "worst_case_expectation_wasserstein",
+    "worst_case_expectation_wasserstein_lipschitz",
     "worst_case_expectation_wasserstein_points",
 ]
 
@@ -955,4 +961,253 @@ def worst_case_expectation_wasserstein_points(
         order=order,
         max_variables=max_variables,
         max_pivots=max_pivots,
+    )
+
+
+LIPSCHITZ_NORMS = ("euclidean", "l1", "linf")
+
+
+@dataclass(frozen=True, slots=True)
+class LipschitzWorstCase:
+    """Worst-case expectation over a type-1 Wasserstein ball, Lipschitz form.
+
+    The value is a supremum over the ball and is in general not attained by any
+    distribution (mass has to be moved arbitrarily far).
+
+    Attributes:
+        status: ``"converged"`` (the closed form holds under the checked
+            hypotheses; an unmet hypothesis raises instead).
+        value: ``mean + radius * lipschitz_constant`` (a float rounding of
+            ``value_exact``).
+        value_exact: The exact rational value.
+        mean: The empirical expectation ``sum_i p_i L_i`` (float).
+        mean_exact: The empirical expectation as an exact fraction.
+        premium: ``radius * lipschitz_constant``, the price of ambiguity.
+        premium_exact: The premium as an exact fraction.
+        radius: The type-1 radius ``rho`` (an input, never calibrated).
+        lipschitz_constant: The declared constant ``K``.
+        norm: The norm in which ``K`` and ``radius`` are measured.
+        hypotheses: The hypotheses that were checked or declared, in words.
+        points_checked: ``True`` when atom coordinates were given and every
+            pair satisfied ``|L_i - L_k| <= K ||x_i - x_k||`` exactly.
+        method: ``"lipschitz_closed_form"``.
+
+    References:
+        [EQ-RISK-DRO-005].
+
+    """
+
+    status: str
+    value: float
+    value_exact: Fraction
+    mean: float
+    mean_exact: Fraction
+    premium: float
+    premium_exact: Fraction
+    radius: float
+    lipschitz_constant: float
+    norm: str
+    hypotheses: tuple[str, ...]
+    points_checked: bool
+    method: str
+
+    @property
+    def converged(self) -> bool:
+        """Return ``True`` when the closed form was evaluated.
+
+        Returns:
+            Whether ``status`` is ``"converged"``.
+
+        References:
+            [EQ-RISK-DRO-005]. No equation is evaluated.
+
+        """
+        return self.status == CONVERGED
+
+
+def _check_lipschitz_on_atoms(
+    losses: list[Fraction],
+    atoms: Iterable[object],
+    constant: Fraction,
+    norm: str,
+) -> None:
+    """Refuse atoms and losses that contradict the declared Lipschitz constant.
+
+    Args:
+        losses: Exact losses at the atoms.
+        atoms: The atom coordinates, one point per loss.
+        constant: The declared constant ``K``.
+        norm: ``"euclidean"``, ``"l1"`` or ``"linf"``.
+
+    Raises:
+        ValueError: If the counts or dimensions differ, or some pair has
+            ``|L_i - L_k| > K ||x_i - x_k||``, decided exactly (squares for the
+            Euclidean norm, so no root is taken).
+
+    References:
+        [EQ-RISK-DRO-005]. Necessary condition of the Lipschitz hypothesis on
+        the atoms, derived here.
+
+    """
+    points = [
+        tuple(_exact(c, name="atoms") for c in _as_point(a, name="atoms"))
+        for a in atoms
+    ]
+    if len(points) != len(losses):
+        raise ValueError("atoms must have one point per loss")
+    if len({len(pt) for pt in points}) > 1:
+        raise ValueError("all atoms must have the same dimension")
+    for i in range(len(points)):
+        for k in range(i):
+            diff = [a - b for a, b in zip(points[i], points[k], strict=True)]
+            gap = abs(losses[i] - losses[k])
+            if norm == "euclidean":
+                violated = gap * gap > constant * constant * sum(d * d for d in diff)
+            elif norm == "l1":
+                violated = gap > constant * sum(abs(d) for d in diff)
+            else:
+                violated = gap > constant * max(abs(d) for d in diff)
+            if violated:
+                raise ValueError(
+                    f"atoms {k} and {i} contradict the declared Lipschitz "
+                    f"constant: |L_i - L_k| exceeds K times their {norm} distance"
+                )
+
+
+def worst_case_expectation_wasserstein_lipschitz(
+    losses: Iterable[float],
+    weights: Iterable[float] | None,
+    radius: float,
+    *,
+    lipschitz_constant: float,
+    norm: str,
+    support_unbounded: bool,
+    growth_rate: float,
+    atoms: Iterable[object] | None = None,
+) -> LipschitzWorstCase:
+    """Return ``mean + radius * K`` for a Lipschitz loss on an unbounded support.
+
+    Closed form of the worst-case expectation over the type-1 Wasserstein ball
+    ``{Q : W_1(P, Q) <= rho}`` around an empirical law ``P`` on ``R^d``, for a
+    loss that is Lipschitz with constant ``K`` in the norm that defines the
+    ground distance:
+
+    ``sup_Q E_Q[L] = sum_i p_i L(x_i) + rho * K``  (EQ-RISK-DRO-005).
+
+    It holds when the loss grows at rate ``K`` at infinity: along some ray from
+    an atom the slope ``(L(x + t u) - L(x)) / t`` tends to ``K``, and the whole
+    ray lies in the support. The function evaluates the formula only when every
+    hypothesis is declared and consistent, and raises otherwise:
+
+    * ``order`` is one (the function has no order argument);
+    * ``support_unbounded`` is ``True`` (a bounded support caps the gain; use
+      :func:`worst_case_expectation_wasserstein` on a finite candidate set);
+    * ``norm`` is a norm (``euclidean``, ``l1``, ``linf``), the same one that
+      measures ``K`` and ``radius``;
+    * ``growth_rate`` equals ``lipschitz_constant`` exactly. It cannot exceed
+      the constant; if it is smaller, only the upper bound
+      ``mean + rho * K`` holds and the formula would overstate the worst case,
+      so the call is refused.
+
+    What the code cannot check: that ``L`` really is ``K``-Lipschitz on all of
+    ``R^d`` and really has the declared growth rate. It checks the necessary
+    condition on the atoms when ``atoms`` is given.
+
+    Args:
+        losses: Finite losses ``L(x_i)`` at the ``n`` atoms.
+        weights: Atom probabilities (normalized exactly) or ``None`` for equal
+            weights.
+        radius: Non-negative type-1 radius ``rho`` (a modelling input; never
+            calibrated and without a confidence meaning).
+        lipschitz_constant: Declared constant ``K >= 0`` of ``L`` in ``norm``.
+        norm: ``"euclidean"``, ``"l1"`` or ``"linf"``.
+        support_unbounded: Must be ``True``: the support is all of ``R^d`` (or
+            contains the rays along which ``L`` grows at rate ``K``).
+        growth_rate: Declared limit of the slope of ``L`` along a ray from an
+            atom; must equal ``lipschitz_constant``.
+        atoms: Optional atom coordinates (scalars or coordinate sequences) for
+            the exact pairwise check ``|L_i - L_k| <= K ||x_i - x_k||``.
+
+    Returns:
+        A :class:`LipschitzWorstCase`.
+
+    Raises:
+        ValueError: If a hypothesis is not declared or not met, or an input is
+            invalid.
+        TypeError: If ``support_unbounded`` is not a ``bool`` or a number is
+            not real.
+
+    Equation:
+        [EQ-RISK-DRO-005].
+
+    References:
+        [EQ-RISK-DRO-005]. The formula is derived here, with a proof of both
+        inequalities in ADR-0457. The published theorem for Lipschitz losses
+        (Mohajerin Esfahani and Kuhn, 2018) was not read for this work, so no
+        claim is made that its hypotheses coincide with the ones checked here.
+
+    """
+    if not isinstance(support_unbounded, bool):
+        raise TypeError("support_unbounded must be a bool")
+    if not support_unbounded:
+        raise ValueError(
+            "the Lipschitz closed form needs an unbounded support; a bounded "
+            "support caps the gain of moving mass"
+        )
+    if norm not in LIPSCHITZ_NORMS:
+        raise ValueError(f"norm must be one of {LIPSCHITZ_NORMS}")
+    constant = _exact(lipschitz_constant, name="lipschitz_constant")
+    if constant < 0:
+        raise ValueError("lipschitz_constant must be non-negative")
+    rate = _exact(growth_rate, name="growth_rate")
+    if rate > constant:
+        raise ValueError(
+            "growth_rate exceeds lipschitz_constant, which a K-Lipschitz loss cannot do"
+        )
+    if rate < constant:
+        raise ValueError(
+            "growth_rate is below lipschitz_constant: the loss does not grow "
+            "at the Lipschitz rate at infinity, so the closed form would "
+            "overstate the worst case (only the upper bound holds)"
+        )
+    rho = _exact(radius, name="radius")
+    if rho < 0:
+        raise ValueError("radius must be non-negative")
+    exact_losses = [_exact(v, name="losses") for v in losses]
+    if not exact_losses:
+        raise ValueError("losses must not be empty")
+    if weights is None:
+        probabilities = [_ONE / len(exact_losses)] * len(exact_losses)
+    else:
+        raw = [_exact(w, name="weights") for w in weights]
+        if len(raw) != len(exact_losses):
+            raise ValueError("weights must have one entry per loss")
+        if any(w < 0 for w in raw) or sum(raw, _ZERO) == 0:
+            raise ValueError("weights must be non-negative with a positive sum")
+        total = sum(raw, _ZERO)
+        probabilities = [w / total for w in raw]
+    if atoms is not None:
+        _check_lipschitz_on_atoms(exact_losses, atoms, constant, norm)
+    mean = sum((p * v for p, v in zip(probabilities, exact_losses, strict=True)), _ZERO)
+    premium = rho * constant
+    value = mean + premium
+    return LipschitzWorstCase(
+        status=CONVERGED,
+        value=float(value),
+        value_exact=value,
+        mean=float(mean),
+        mean_exact=mean,
+        premium=float(premium),
+        premium_exact=premium,
+        radius=float(rho),
+        lipschitz_constant=float(constant),
+        norm=norm,
+        hypotheses=(
+            "type-1 Wasserstein ball",
+            "support unbounded (declared)",
+            f"loss Lipschitz with constant K in the {norm} norm (declared)",
+            "growth rate at infinity equals K (declared)",
+        ),
+        points_checked=atoms is not None,
+        method="lipschitz_closed_form",
     )
