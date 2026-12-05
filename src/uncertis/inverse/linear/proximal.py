@@ -196,7 +196,7 @@ class _Misfit:
         self.operator = operator
         self.data = data
         self._noise = noise
-        self._cache: tuple[Vector, Vector, Vector] | None = None
+        self._cache: tuple[Vector, Vector, Vector, Vector, LinearOperator] | None = None
 
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``W v`` (the identity without a covariance factor).
@@ -234,17 +234,25 @@ class _Misfit:
     def _evaluate(self, point: Vector) -> tuple[Vector, Vector]:
         """Return ``(A x - y, W (A x - y))`` with a one-entry cache.
 
+        The cache is keyed on the point and on the identity of ``data`` and
+        ``operator``: rebinding either public attribute drops the entry.
+
         References:
             [EQ-INV-SPARSE-001].
 
         """
         cached = self._cache
-        if cached is not None and cached[0] == point:
+        if (
+            cached is not None
+            and cached[0] == point
+            and cached[3] is self.data
+            and cached[4] is self.operator
+        ):
             return cached[1], cached[2]
         ax = self.operator.matvec(point)
         residual = tuple(a - b for a, b in zip(ax, self.data, strict=True))
         whitened = self.whiten(residual)
-        self._cache = (point, residual, whitened)
+        self._cache = (point, residual, whitened, self.data, self.operator)
         return residual, whitened
 
     def residual(self, point: Vector) -> Vector:

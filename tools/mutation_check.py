@@ -35,7 +35,13 @@ the Python used is the one that runs this script.
 Complement, not replacement: ``tests/oracle_mutations.py`` replaces whole
 functions in memory (``unittest.mock``) for the oracle registry; this runner
 changes a line of source text, so a mutant can be as small as one sign, at the
-price of one subprocess per mutant.
+price of one subprocess per mutant. The two lists keep their own formats (an
+in-memory defect is a context manager, a text mutant is data, and the first
+cannot be written as the second without losing the wrappers that reach names
+imported by value); they are linked by name instead: a mutant may carry the
+``registry_key`` of the in-memory defect it models, and :func:`catalogue`
+(``--catalogue``) prints both lists in one table, each row with its
+counterpart in the other list.
 
 Assumptions:
     The mutated tree is imported in a fresh interpreter whose ``PYTHONPATH``
@@ -72,9 +78,12 @@ from pathlib import Path
 __all__ = [
     "DEFAULT_MUTANTS",
     "Mutant",
+    "CatalogueRow",
     "MutantResult",
     "apply_replacement",
+    "catalogue",
     "check_mutants",
+    "memory_mutations",
     "run_mutant",
     "tree_digest",
 ]
@@ -97,6 +106,9 @@ class Mutant:
         count: How many times ``old`` occurs in the file (default one).
         origin: Where the mutant comes from (a review or a note).
         meaning: What defect the mutant models.
+        registry_key: Key of the in-memory defect of
+            ``tests/oracle_mutations.py`` that this mutant models in source
+            text (empty when there is none); :func:`catalogue` resolves it.
 
     """
 
@@ -108,6 +120,7 @@ class Mutant:
     count: int = 1
     origin: str = ""
     meaning: str = ""
+    registry_key: str = ""
 
 
 @dataclass(frozen=True)
@@ -534,13 +547,441 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         origin="review of the L-BFGS two-loop recursion (ADR-0387)",
         meaning="the second loop of the two-loop recursion has the wrong sign",
     ),
+    Mutant(
+        name="sparse_rmatvec_dispatch_swapped",
+        path="uncertis/numerics/linalg/sparse.py",
+        old=(
+            "out = self._scatter(checked) if self._ROW_MAJOR else self._gather(checked)"
+        ),
+        new=(
+            "out = self._gather(checked) if self._ROW_MAJOR else self._scatter(checked)"
+        ),
+        tests=("test_linalg_sparse",),
+        origin="wave M5, ADR-0459: numerics/linalg/sparse.py",
+        meaning=(
+            "the transpose product of a compressed matrix uses the product's "
+            "loop (a wrong transpose)"
+        ),
+    ),
+    Mutant(
+        name="gmres_rotation_sign",
+        path="uncertis/numerics/linalg/gmres.py",
+        old="h[i + 1] = -s * upper + c * lower",
+        new="h[i + 1] = s * upper + c * lower",
+        tests=("test_linalg_gmres",),
+        origin="wave M5, ADR-0459: numerics/linalg/gmres.py",
+        meaning=(
+            "a Givens rotation applied to the Hessenberg column has the wrong sign"
+        ),
+    ),
+    Mutant(
+        name="kkt_two_by_two_block_inertia",
+        path="uncertis/numerics/linalg/kkt.py",
+        old=(
+            "if det < 0.0:\n"
+            "                positive += 1\n"
+            "                negative += 1"
+        ),
+        new=("if det < 0.0:\n                positive += 2"),
+        tests=("test_kkt_equality_qp",),
+        origin="wave M5, ADR-0459: numerics/linalg/kkt.py",
+        meaning=(
+            "a 2x2 pivot block of negative determinant is counted as two "
+            "positive eigenvalues"
+        ),
+    ),
+    Mutant(
+        name="equality_qp_residual_multiplier_sign",
+        path="uncertis/numerics/optimize/convex/equality_qp.py",
+        old="math.fsum([g, c, t])",
+        new="math.fsum([g, c, -t])",
+        tests=("test_kkt_equality_qp",),
+        origin="wave M5, ADR-0459: numerics/optimize/convex/equality_qp.py",
+        meaning="the stationarity residual subtracts A' lambda instead of adding it",
+    ),
+    Mutant(
+        name="spd_inner_product_denominator",
+        path="uncertis/numerics/optimize/manifold/spd.py",
+        old="ut[i][j] * vt[j][i] / (values[i] * values[j])",
+        new="ut[i][j] * vt[j][i] / values[i]",
+        tests=("test_riemannian_spd_trust_region",),
+        origin="wave M5, ADR-0459: numerics/optimize/manifold/spd.py",
+        meaning="the affine-invariant inner product divides by one eigenvalue only",
+    ),
+    Mutant(
+        name="spd_riemannian_gradient_one_sided",
+        path="uncertis/numerics/optimize/manifold/spd.py",
+        old="_symmetric_part(matmul(matmul(p, g), p))",
+        new="_symmetric_part(matmul(g, p))",
+        tests=("test_riemannian_spd_trust_region",),
+        origin="wave M5, ADR-0459: numerics/optimize/manifold/spd.py",
+        meaning="the Riemannian gradient P sym(G) P loses the left factor P",
+    ),
+    Mutant(
+        name="spd_trust_region_actual_reduction_sign",
+        path="uncertis/numerics/optimize/manifold/trust_region.py",
+        old="actual = f - f_trial",
+        new="actual = f_trial - f",
+        tests=("test_riemannian_spd_trust_region",),
+        origin="wave M5, ADR-0459: numerics/optimize/manifold/trust_region.py",
+        meaning="the actual reduction of the trust-region ratio has the wrong sign",
+    ),
+    Mutant(
+        name="implicit_kkt_gradient_sign",
+        path="uncertis/numerics/implicit/kkt.py",
+        old="tuple(q - r for q, r in zip(q_theta, rt_a, strict=True))",
+        new="tuple(q + r for q, r in zip(q_theta, rt_a, strict=True))",
+        tests=("test_solution_derivatives",),
+        origin="wave M5, ADR-0459: numerics/implicit/kkt.py",
+        meaning="the total derivative adds the adjoint term instead of subtracting it",
+    ),
+    Mutant(
+        name="implicit_kkt_wrong_transpose",
+        path="uncertis/numerics/implicit/kkt.py",
+        old="matrix = self._transposed() if transpose else self._k",
+        new="matrix = self._k if transpose else self._transposed()",
+        tests=("test_solution_derivatives",),
+        origin="wave M5, ADR-0459: numerics/implicit/kkt.py",
+        meaning="the adjoint solve uses K and the tangent solve uses K'",
+    ),
+    Mutant(
+        name="reduced_adjoint_rhs_sign",
+        path="uncertis/inverse/adjoint/reduced.py",
+        old="model.state_solve(u, point, [-x for x in q_u], True)",
+        new="model.state_solve(u, point, [x for x in q_u], True)",
+        tests=("test_reduced_functional",),
+        origin="wave M5, ADR-0459: inverse/adjoint/reduced.py",
+        meaning="the adjoint equation has the right-hand side +Q_u instead of -Q_u",
+    ),
+    Mutant(
+        name="reduced_gradient_term_sign",
+        path="uncertis/inverse/adjoint/reduced.py",
+        old="grad = tuple(a + b for a, b in zip(q_m, rm, strict=True))",
+        new="grad = tuple(a - b for a, b in zip(q_m, rm, strict=True))",
+        tests=("test_reduced_functional",),
+        origin="wave M5, ADR-0459: inverse/adjoint/reduced.py",
+        meaning="the reduced gradient subtracts the state-path term",
+    ),
+    Mutant(
+        name="ilu0_elimination_sign",
+        path="uncertis/numerics/linalg/incomplete_factorization.py",
+        old="val[target] -= factor * val[q]",
+        new="val[target] += factor * val[q]",
+        tests=("test_incomplete_factorization",),
+        origin="wave M5, ADR-0459: numerics/linalg/incomplete_factorization.py",
+        meaning="the ILU(0) update adds the eliminated row instead of subtracting it",
+    ),
+    Mutant(
+        name="ic0_pivot_sign",
+        path="uncertis/numerics/linalg/incomplete_factorization.py",
+        old="pivot -= v * v",
+        new="pivot += v * v",
+        tests=("test_incomplete_factorization",),
+        origin="wave M5, ADR-0459: numerics/linalg/incomplete_factorization.py",
+        meaning="the IC(0) pivot adds the squared row entries",
+    ),
+    Mutant(
+        name="sparse_cholesky_schur_sign",
+        path="uncertis/numerics/linalg/sparse_factorization.py",
+        old="d -= lki * lki",
+        new="d += lki * lki",
+        tests=("test_sparse_factorization",),
+        origin="wave M5, ADR-0459: numerics/linalg/sparse_factorization.py",
+        meaning="the sparse Cholesky pivot adds the squared multiplier",
+    ),
+    Mutant(
+        name="sparse_cholesky_forward_update_sign",
+        path="uncertis/numerics/linalg/sparse_factorization.py",
+        old="y[index[p]] -= values[p] * yj",
+        new="y[index[p]] += values[p] * yj",
+        tests=("test_sparse_factorization",),
+        origin="wave M5, ADR-0459: numerics/linalg/sparse_factorization.py",
+        meaning="the forward solve adds the column update",
+    ),
+    Mutant(
+        name="sparse_lu_transpose_upper_sign",
+        path="uncertis/numerics/linalg/sparse_lu.py",
+        old="s -= ux[p] * w[ui[p]]",
+        new="s += ux[p] * w[ui[p]]",
+        tests=("test_sparse_lu",),
+        origin="wave M5, ADR-0459: numerics/linalg/sparse_lu.py",
+        meaning="the transposed solve with U adds the update",
+    ),
+    Mutant(
+        name="minres_qlp_lanczos_alpha_sign",
+        path="uncertis/numerics/linalg/minres_qlp.py",
+        old="ph - alpha * zi - ((beta / beta_old) * zo if k > 1 else 0.0)",
+        new="ph + alpha * zi - ((beta / beta_old) * zo if k > 1 else 0.0)",
+        tests=("test_minres_qlp",),
+        origin="wave M5, ADR-0459: numerics/linalg/minres_qlp.py",
+        meaning="the Lanczos three-term recurrence adds the alpha term",
+    ),
+    Mutant(
+        name="sphere_retraction_unnormalised",
+        path="uncertis/numerics/optimize/manifold/embedded.py",
+        old="return tuple(value / length for value in s)",
+        new="return tuple(value for value in s)",
+        tests=("test_riemannian",),
+        origin="wave M5, ADR-0459: numerics/optimize/manifold/embedded.py",
+        meaning="the sphere retraction returns x + v without normalising",
+    ),
+    Mutant(
+        name="sgd_momentum_sign",
+        path="uncertis/numerics/optimize/stochastic/sgd.py",
+        old="xi + momentum * vi - step * gi",
+        new="xi - momentum * vi - step * gi",
+        tests=("test_sgd_saa",),
+        origin="wave M5, ADR-0459: numerics/optimize/stochastic/sgd.py",
+        meaning="heavy-ball momentum subtracts the velocity",
+    ),
+    Mutant(
+        name="box_projection_swapped_bounds",
+        path="uncertis/numerics/optimize/unconstrained/box_projected.py",
+        old=(
+            "return tuple(min(max(xi, a), b) for xi, a, b in zip(x, lo, hi, "
+            "strict=True))"
+        ),
+        new=(
+            "return tuple(max(min(xi, a), b) for xi, a, b in zip(x, lo, hi, "
+            "strict=True))"
+        ),
+        tests=("test_lbfgs_box",),
+        origin="wave M5, ADR-0459: numerics/optimize/unconstrained/box_projected.py",
+        meaning="the box projection applies the bounds in the wrong order",
+    ),
+    Mutant(
+        name="cvar_ru_excess_side",
+        path="uncertis/engineering/risk/measures/cvar_optimization.py",
+        old=(
+            "p * (v - center)\n"
+            "        for v, p in zip(values, probabilities, strict=True)\n"
+            "        if v > center"
+        ),
+        new=(
+            "p * (v - center)\n"
+            "        for v, p in zip(values, probabilities, strict=True)\n"
+            "        if v < center"
+        ),
+        tests=("test_risk_cvar_dro",),
+        origin="wave M5, ADR-0459: engineering/risk/measures/cvar_optimization.py",
+        meaning="the Rockafellar-Uryasev excess sums the losses below the threshold",
+    ),
+    Mutant(
+        name="sparse_scatter_loop_bound_off_by_one",
+        path="uncertis/numerics/linalg/sparse.py",
+        old=(
+            "for position in range(pointer[major], pointer[major + 1]):\n"
+            "                out[index[position]] += data[position] * weight"
+        ),
+        new=(
+            "for position in range(pointer[major], pointer[major + 1] - 1):\n"
+            "                out[index[position]] += data[position] * weight"
+        ),
+        tests=("test_linalg_sparse",),
+        origin="wave M5, ADR-0459: numerics/linalg/sparse.py",
+        meaning="the scatter product skips the last stored entry of every slice",
+    ),
+    Mutant(
+        name="qp_active_set_blocking_rate_side",
+        path="uncertis/numerics/optimize/convex/inequality_qp.py",
+        old="if rate > threshold:",
+        new="if rate < -threshold:",
+        tests=("test_qp_active_set",),
+        origin="wave M5, ADR-0459: numerics/optimize/convex/inequality_qp.py",
+        meaning="the ratio test looks at constraints the step moves away from",
+    ),
+    Mutant(
+        name="interior_point_fraction_to_boundary",
+        path="uncertis/numerics/optimize/constrained/interior_point.py",
+        old="alpha = min(alpha, -tau * v / d)",
+        new="alpha = min(alpha, -v / d)",
+        tests=("test_interior_point",),
+        origin="wave M5, ADR-0459: numerics/optimize/constrained/interior_point.py",
+        meaning="the step goes to the boundary of the positive orthant (no fraction)",
+    ),
+    Mutant(
+        name="interior_point_sigma_inverted",
+        path="uncertis/numerics/optimize/constrained/interior_point.py",
+        old="sigma = tuple(a / b for a, b in zip(nu, s, strict=True))",
+        new="sigma = tuple(b / a for a, b in zip(nu, s, strict=True))",
+        tests=("test_interior_point",),
+        origin="wave M5, ADR-0459: numerics/optimize/constrained/interior_point.py",
+        meaning="the barrier curvature uses s / nu instead of nu / s",
+    ),
+    Mutant(
+        name="sqp_merit_penalty_sign",
+        path="uncertis/numerics/optimize/constrained/sqp.py",
+        old="phi0 = state.f + rho * theta0",
+        new="phi0 = state.f - rho * theta0",
+        tests=("test_sqp",),
+        origin="wave M5, ADR-0459: numerics/optimize/constrained/sqp.py",
+        meaning="the l1 merit function subtracts the penalised violation",
+    ),
+    Mutant(
+        name="implicit_adjoint_term_sign",
+        path="uncertis/numerics/implicit/tangent_adjoint.py",
+        old=(
+            "+ math.fsum(lam * c for lam, c in zip(adjoint, correction, strict=True))"
+        ),
+        new=(
+            "- math.fsum(lam * c for lam, c in zip(adjoint, correction, strict=True))"
+        ),
+        tests=("test_implicit_derivatives",),
+        origin="wave M5, ADR-0459: numerics/implicit/tangent_adjoint.py",
+        meaning=(
+            "the adjoint contribution to the total derivative has the wrong sign "
+            "(text form of flip-implicit-adjoint)"
+        ),
+        registry_key="flip-implicit-adjoint",
+    ),
+    Mutant(
+        name="welch_satterthwaite_dof_doubled",
+        path="uncertis/uq/gum/propagation.py",
+        old="nu_eff = math.inf if denominator == 0.0 else uc**4 / denominator",
+        new=("nu_eff = math.inf if denominator == 0.0 else 2.0 * uc**4 / denominator"),
+        tests=("test_uq_gum",),
+        origin="wave M5, ADR-0459: uq/gum/propagation.py",
+        meaning=(
+            "the effective degrees of freedom are doubled (text form of "
+            "double-welch-satterthwaite-dof)"
+        ),
+        registry_key="double-welch-satterthwaite-dof",
+    ),
+    Mutant(
+        name="vjp_seed_sign",
+        path="uncertis/numerics/autodiff/reverse.py",
+        old="seeds[index] = seeds.get(index, 0.0) + weight",
+        new="seeds[index] = seeds.get(index, 0.0) - weight",
+        tests=("test_derivative_products",),
+        origin="wave M5, ADR-0459: numerics/autodiff/reverse.py",
+        meaning=(
+            "the reverse sweep is seeded with the negated cotangent (text form "
+            "of flip-vjp)"
+        ),
+        registry_key="flip-vjp",
+    ),
+    Mutant(
+        name="log_det_spd_omitted",
+        path="uncertis/numerics/linalg/dense.py",
+        old=(
+            "return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))"
+        ),
+        new=(
+            "return 0.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))"
+        ),
+        tests=(
+            "test_engineering_acceptance_fixtures.Af01SpdFactorisationTest",
+            "test_engineering_acceptance_fixtures.Af05LinearGaussianPosteriorTest",
+        ),
+        origin="wave M5, ADR-0459: numerics/linalg/dense.py",
+        meaning="the SPD log-determinant is zero (text form of omit-logdet)",
+        registry_key="omit-logdet",
+    ),
 )
+
+
+@dataclass(frozen=True)
+class CatalogueRow:
+    """One mutant of either list, with its counterpart in the other.
+
+    Attributes:
+        kind: ``"text"`` (a mutant of this runner) or ``"memory"`` (a defect of
+            ``tests/oracle_mutations.py``).
+        name: The mutant's name or the defect's key.
+        tests: Test ids that must fail on it.
+        counterparts: Names (text rows: the registry key; memory rows: the
+            text mutants that name this key), empty when unlinked.
+        meaning: What the defect models.
+
+    """
+
+    kind: str
+    name: str
+    tests: tuple[str, ...]
+    counterparts: tuple[str, ...]
+    meaning: str
+
+
+def memory_mutations(root: Path = ROOT) -> tuple[tuple[str, tuple[str, ...], str], ...]:
+    """Return ``(key, suites, defect)`` of the in-memory defects.
+
+    The module ``tests/oracle_mutations.py`` is imported with ``src`` and
+    ``tests`` of ``root`` on the path (removed again afterwards); importing it
+    imports the library, which this tool otherwise never does in its own
+    process.
+
+    Args:
+        root: Repository root.
+
+    Returns:
+        One tuple per entry of ``oracle_mutations.MUTATIONS``.
+
+    """
+    added = [str(root / "src"), str(root / "tests")]
+    sys.path[:0] = added
+    try:
+        import oracle_mutations  # type: ignore[import-not-found]
+
+        return tuple(
+            (m.key, tuple(m.suites), m.defect) for m in oracle_mutations.MUTATIONS
+        )
+    finally:
+        for entry in added:
+            sys.path.remove(entry)
+
+
+def catalogue(
+    mutants: Iterable[Mutant] | None = None, root: Path = ROOT
+) -> tuple[CatalogueRow, ...]:
+    """Return both mutant lists as one table, linked by ``registry_key``.
+
+    Args:
+        mutants: The text mutants (default: :data:`DEFAULT_MUTANTS`).
+        root: Repository root (for the in-memory list).
+
+    Returns:
+        The text rows in order, then the in-memory rows. A text row names its
+        in-memory counterpart; an in-memory row lists the text mutants that
+        name it.
+
+    Raises:
+        ValueError: If a ``registry_key`` names no in-memory defect.
+
+    """
+    listed = tuple(DEFAULT_MUTANTS if mutants is None else mutants)
+    memory = memory_mutations(root)
+    keys = {key for key, _, _ in memory}
+    rows: list[CatalogueRow] = []
+    for mutant in listed:
+        if mutant.registry_key and mutant.registry_key not in keys:
+            raise ValueError(
+                f"{mutant.name}: registry_key {mutant.registry_key!r} is not an "
+                "in-memory defect"
+            )
+        rows.append(
+            CatalogueRow(
+                "text",
+                mutant.name,
+                mutant.tests,
+                (mutant.registry_key,) if mutant.registry_key else (),
+                mutant.meaning,
+            )
+        )
+    for key, suites, defect in memory:
+        linked = tuple(m.name for m in listed if m.registry_key == key)
+        rows.append(CatalogueRow("memory", key, suites, linked, defect))
+    return tuple(rows)
 
 
 def _parse(argv: Sequence[str] | None) -> argparse.Namespace:
     """Parse the command line."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--list", action="store_true", help="print the mutants only")
+    parser.add_argument(
+        "--catalogue",
+        action="store_true",
+        help="print the text mutants and the in-memory defects, linked",
+    )
     parser.add_argument("--only", default="", help="name substring filter")
     parser.add_argument("--json", default="", help="write the results to this file")
     parser.add_argument("--timeout", type=float, default=600.0)
@@ -551,6 +992,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the default mutants; return 0 if all are killed, else 1."""
     args = _parse(argv)
     chosen = tuple(m for m in DEFAULT_MUTANTS if args.only in m.name)
+    if args.catalogue:
+        for row in catalogue(chosen):
+            link = ",".join(row.counterparts) or "-"
+            print(f"{row.kind:6s} {row.name:42s} counterpart: {link}")
+        return 0
     if args.list:
         for mutant in chosen:
             print(f"{mutant.name}: {mutant.path} [{mutant.origin}] {mutant.meaning}")
