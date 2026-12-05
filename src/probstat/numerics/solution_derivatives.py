@@ -118,6 +118,7 @@ CONDITION_METHOD = (
     "1-norm lower bound in exact arithmetic by alternating solves with K and K'"
 )
 _EPS = 2.220446049250313e-16
+_STATIONARITY_NOISE_FLOOR = 1e-8
 
 __all__ = [
     "ACTIVE_SET_TOLERANCE",
@@ -1830,6 +1831,9 @@ def kkt_solution_map(
     # the size of the terms that cancel. Without them the gradient is itself
     # the residual and has no scale of its own: the Newton correction below is
     # the test then, and the field is None.
+    # The same holds when the terms are at the level of rounding noise (a
+    # multiplier of 1e-12 against a gradient of 1e-12): a ratio of two noise
+    # quantities is not a test, and the Newton correction decides.
     constraint_terms = max(_norm_inf(jc_t_lam), _norm_inf(jg_t_nu))
     stat_scale = max(constraint_terms, _norm_inf(grad))
     eq_scales = [_primal_scale(row, x_size) for row in jc]
@@ -1849,7 +1853,9 @@ def kkt_solution_map(
     )
     fields: dict[str, Any] = {
         "stationarity": (
-            _norm_inf(stationarity) / stat_scale if constraint_terms > 0.0 else None
+            _norm_inf(stationarity) / stat_scale
+            if constraint_terms > 0.0 and stat_scale > _STATIONARITY_NOISE_FLOOR
+            else None
         ),
         "equality_violation": max(
             (abs(v) / s for v, s in zip(c_val, eq_scales, strict=True)), default=0.0

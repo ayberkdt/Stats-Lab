@@ -1300,6 +1300,33 @@ class ReviewRepairTests(unittest.TestCase):
         self.assertEqual(result.status, "converged", result.reason)
         self.assertLessEqual(result.certificate.adjoint_residual, 1e-15)
 
+    def test_noise_level_multiplier_does_not_fail_the_stationarity_test(self):
+        """Regular point with an equality multiplier of 1e-13 or 2e-9 is accepted.
+
+        ``min (x0 - p)^2 + (x1 - 1)^2`` with ``x0 = 0.4``: ``lambda = 2 (p -
+        0.4)``, ``dx/dp = 0``, ``dlambda/dp = 2``. The relative stationarity
+        ratio of two noise-level quantities used to refuse it.
+        """
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (2 * (x[0] - th[0]), 2 * (x[1] - 1)),
+            lagrangian_hessian=lambda x, lam, nu, th: ((2.0, 0.0), (0.0, 2.0)),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-2.0,), (0.0,)),
+            equality=lambda x, th: (x[0] - 0.4,),
+            equality_jacobian=lambda x, th: ((1.0, 0.0),),
+            equality_theta=lambda x, th: ((0.0,),),
+        )
+        for p in (0.4, 0.4 + 1e-9):
+            lam = 2 * (p - 0.4)
+            record = KKTPoint((0.4 + 3e-14, 1.0 - 3e-14), (p,), (-6.25e-13 + lam,), ())
+            solution_map = kkt_solution_map(problem, record)
+            self.assertEqual(solution_map.status, "converged", solution_map.reason)
+            tangent = solution_map.jvp((1.0,))
+            assert_close(self, tangent.dx, (0.0, 0.0), 1e-9)
+            assert_close(self, tangent.dlambda, (2.0,), 1e-9)
+        # a gradient of ordinary size still gets the relative test
+        far = KKTPoint((0.4, 1.0), (0.4,), (5.0,), ())
+        self.assertEqual(kkt_solution_map(problem, far).status, "unsupported")
+
 
 if __name__ == "__main__":
     unittest.main()
