@@ -77,7 +77,7 @@ In the Types column `*` marks an optional tag.
 Stored JSON files that are not registered as oracles:
 
 - `benchmarks/results/batch_gaussian.json`: performance record; no test uses it as an expected value.
-- `benchmarks/results/case_b1_inverse_diffusion.json`: benchmark record (ADR-0433); the test checks its structure and internal consistency, not values as expected results.
+- `benchmarks/results/case_b2_elastic_bar.json`: study record; the test recomputes it from its own rows and uses exact rational oracles, not this file, as expected values.
 - `benchmarks/results/dense_perf.json`: performance record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full-newer.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full.json`: benchmark record; no test uses it as an expected value.
