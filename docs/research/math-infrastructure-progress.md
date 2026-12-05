@@ -120,10 +120,10 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-07-01 | Implicit tangent, residual form | `numerics.residual_implicit_tangent`; `tests/test_implicit_derivatives.py` (green); m11 oracle MI-36 | verified |
 | MR-07-02 | Implicit adjoint, residual form | `numerics.residual_implicit_adjoint`; `tests/test_implicit_derivatives.py` (green) | verified |
 | MR-07-03 | Linear tangent and adjoint | `tests/test_implicit_derivatives.py` (green) | verified |
-| MR-07-04 | Implicit certificate fields for KKT systems | `numerics.SolutionDerivativeCertificate` (ADR-0422): KKT residual components, active and weakly active sets, scaled margins, inertia with its reliability flag, a second-order flag, a condition estimate labelled a lower bound, independent tangent and adjoint residuals, factorization and solve counts, regularization 0, assumptions (`test_solution_derivatives.RecordChecksTests`, `ConditionEstimateTests`, `MI31RidgeTests.test_mi_31_certificate_fields`). An operator route and a rank estimate for large systems are not included | partial |
+| MR-07-04 | Implicit certificate fields for KKT systems | `numerics.SolutionDerivativeCertificate` (ADR-0422): KKT residual components, active and weakly active sets, scaled margins, inertia with its reliability flag, a second-order flag, a condition estimate labelled a lower bound, independent tangent and adjoint residuals, factorization and solve counts, regularization 0, assumptions (`test_solution_derivatives.RecordChecksTests`, `ConditionEstimateTests`, `MI31RidgeTests.test_mi_31_certificate_fields`). An operator route (`numerics.operator_kkt_solution_map`, ADR-0449): MINRES on a matrix-free KKT operator, acceptance by a blockwise backward-error test, a Lanczos lower bound of the condition number and a witness of singularity, both labelled estimates; the certificate has `nonsingularity` (`"not established"` or `"witness of singularity"`, never established), `rank_upper_bound` `None` without a witness, `probe_steps_run`, and `second_order_sufficient=None` (`test_solution_derivatives_operator.OperatorParityTests`, `OperatorLargeSystemTests` with order 10^4 under the no-dense guard, `OperatorDependentRowsTests`, `OperatorProbeDepthTests`). It gives no inertia and cannot prove nonsingularity, and the default probe depth misses a duplicated active row at order 332 | partial |
 | MR-07-05 | Adapter from a nonlinear-program result to a residual map | `numerics.nlp_solution_map` (ADR-0429): builds the map from a `ParametricNLP` and an `NLPResult` and refuses an unconverged status, a recomputed KKT residual above a threshold, a negative multiplier, a weakly active or unresolved row, non-finite values, a missing exact Hessian and a second-order or singular refusal of the map (`test_nlp_solution_adapter.GateTests`, `FixtureTests`, `ReviewFixTests`). Verified for the dense small path. Not covered: a parameter in the bounds, an operator route | verified |
 | MR-07-06 | Finite-difference re-solve validation helper | `numerics.finite_difference_study` (step grid 1e-1 to 1e-7 scaled to `theta`, plateau, one-sided gap, branch and acceptance hooks); `test_solution_derivatives.FiniteDifferenceHelperTests`, and the MI-31, MI-33 and MI-35 tests | verified |
-| MR-07-07 | Bilevel objective wrapper | `numerics.BilevelObjective` (outer value and gradient, inner status propagation, a KKT-accuracy gate, a budget, separate counts); `test_solution_derivatives.BilevelTests`. The opt-in regularized approximation is not implemented | partial |
+| MR-07-07 | Bilevel objective wrapper | `numerics.BilevelObjective` (outer value and gradient, inner status propagation, a KKT-accuracy gate, a budget, separate counts); `test_solution_derivatives.BilevelTests`. `BilevelObjective.approximate` and `regularized_kkt_solution_map` (ADR-0449): the opt-in Tikhonov approximation, never certified, with the regularization and the label recorded and the difference to the certified derivative reported where it exists (`test_solution_derivatives_operator.RegularizedRateTests`, `RegularizedNeverCertifiedTests`, `RegularizedNonKKTRecordTests`, `RegularizedDegenerateTests`, `ApproximateBilevelTests`). Open: the result can be wrong where the certified route refuses (MI-34), and the record test has the limit O1 of the findings | verified |
 | MR-07-08 | Batched directions and factor reuse | `NLPSolutionMap.jvp_many`, `vjp_many` and `primal_jacobian` reuse the one factorization and report factorizations and solves apart from callback evaluations (`test_nlp_solution_adapter.BatchedTests.test_batched_equals_single_solves_with_one_factorization`); `resolve_check` re-solves from one cold start with an active-set check (`ResolveTests`: branch exclusion, step study, a wrong derivative is detected). Verified for the dense path | verified |
 | MR-07-09 | Dot-product and Taylor checks as shared helpers | m11: `tests/linalg_helpers.py` adds them to the test tree | verified |
 | MR-07-10 | Gradient provider for implicit and ODE routes | Audit: partial. `inverse.AdaptiveAdjointProvider` (ADR-0443) satisfies `GradientProvider` with `exact=False` (`test_adaptive_adjoint.ProviderTests`); the implicit-derivative routes have no providers of their own | partial |
@@ -296,7 +296,7 @@ tests in the Test column, from the SQP route, the sparse interior point, the
 adapter, the sparse LU, the derivative-capability provider and the
 variance-reduced methods.
 
-After the fourth wave (m32 to m42, ten packages merged so far) the totals are
+After the fourth wave (m32 to m42, eleven packages merged so far) the totals are
 again 57 `pass`, 1 `partial` (MI-17) and 0 `not implemented`: no fixture changed
 status. Fifteen fixture rows (MI-07, MI-08, MI-10, MI-11, MI-23 to MI-30, MI-41,
 MI-42 and MI-43) gained tests in the Test column, from the audit of the Krylov
@@ -1063,6 +1063,39 @@ are not defects: the campaign record is a hash chain without an external anchor,
 test file imports helpers from other test modules and from `benchmarks`, so it
 runs from a checkout.
 
+### m41: regularized bilevel approximation and operator route (ADR-0449)
+
+Module `numerics.solution_derivatives` (new experimental names, no change to the
+certified route); tests `tests/test_solution_derivatives_operator.py`: 60 tests, OK
+(about 17 s in this checkout). The 98 existing tests of `test_solution_derivatives` and
+`test_nlp_solution_adapter` pass unchanged. No MI fixture belongs to this package.
+Rows: MR-07-07 moves from `partial` to `verified`; MR-07-04 stays `partial` (no
+inertia, no proof of nonsingularity on the operator route). The only additions to
+`BilevelObjective` are the method `approximate` and a counter `regularized_solves`;
+`__call__` is unchanged, and the old outputs were byte-identical on ten records in
+an independent review. References: exact `Fraction` Tikhonov solves and closed
+forms for the regularized part; the dense route, the `Fraction` oracle and a sparse
+Cholesky reference with free-variable elimination for the operator part; an exact
+reflector spectrum of order 40 for the probe bounds.
+
+Review fixes, each with a test: the regularized map refuses records that are not
+KKT points (it differentiated the MI-33 record `x = 0, nu = 0, theta = 5`); the
+operator certificate says `nonsingularity` and gives no rank bound without a
+witness; the probe uses `lanczos_eigenpairs`; the residual is divided by the scale
+of each block; the MI-34 sentence is in three docstrings; the regularized solve
+uses stacked QR (error 1e-3 became about 1e-10 at condition number 1e7 and
+`alpha = 1e-16`); the row-local multiplier scale and the restart of a power
+iteration from a start with a zero product. Seven mutants listed in the notes were
+killed (one, the constraint-block `max` replaced by `min`, survived the first suite
+and was killed after a test was added). Limits: the regularized direction can be
+plainly wrong (MI-34: 0 against 1); the operator route proves no nonsingularity;
+the default probe depth of 30 steps misses a duplicated active row at order 332
+(about 100 steps find it there; 200 and 250 steps found it at orders 1102 and 3302
+in an independent run); a miss at order 10^4 was not measured; the probe cost is
+dominated by the pure-Python Jacobi solve of the tridiagonal matrix near 100 steps.
+The residual test is a backward error, so an absolute error that is small against
+`|J| |x|` passes (a test pins it).
+
 ### m42: campaign report and release dossier (ADR-0450)
 
 Module `foundations.campaign_report` and the documents under
@@ -1142,6 +1175,10 @@ preregistration fingerprints.
 | `inverse.EllipticDiffusion2D` (cache and attributes) | The cache was keyed on `x` only and `nx`, `ny`, `lengths`, `sensors`, `average_radius`, `solver` and `tolerance` were assignable: after a warm call, changing `solver` made `jvp` fail, changing `tolerance` returned the old state, and assigning `sensors`, `lengths` or `average_radius` gave wrong readings even before the first call | fixed (ADR-0447): the seven attributes are read-only (`AttributeError`); results for unchanged attributes are bitwise equal on 57 cases | `test_verification_helpers.EllipticDiffusion2DAttributeTests` |
 | `inverse.ode_models` (caches) | The caches were found by search and were not checked with the stale-cache helper | open (ADR-0447) | none |
 | `tools/mutation_check.py` and `foundations.resource_records` (test gaps) | The modification-time stamp of the runner has no deterministic test, `main()` has no test, the `getrusage` scaling of `_rss_posix_peak` (macOS against Linux) has no unit test, and the process RSS is a whole-process, page-granular number: freed memory may stay resident and the peak never decreases | open (ADR-0447) | none |
+| `numerics.regularized_kkt_solution_map` (silent error) | Where the certified route refuses, the regularized direction can be wrong by the size of the derivative with `solve_status == "converged"`: MI-34 (`f = (x - theta)^4`) returns 0 against the true derivative 1 | recorded, not a defect (ADR-0449); in the docstrings of `approximate`, `regularized_kkt_solution_map` and `RegularizedKKTMap` | `test_solution_derivatives_operator.RegularizedDegenerateTests.test_singular_quartic_exists_but_can_be_wrong` |
+| `numerics.regularized_kkt_solution_map` (O1, record test) | The row-local multiplier limit takes the unweighted maximum of the coordinate sizes over the support of the row, so a row with a small entry in a stiff coordinate inherits that size. The weakly active row `g = -x1 - eps (x2 - 1)` with `H = diag(1, 1e8)`, record `x = (0, 1)`, `nu = 0` and gradient `-0.5` (not a KKT point) is accepted with the `"active"` policy and ridge `1e-12`, for `eps` from `1e-300` to `1e-3`; ridge `1e-6` and the `"inactive"` policy refuse it. It needs a weakly active row with a zero multiplier and no nonzero constraint term | open (ADR-0449): the fix is a weighted minimum, `tol * min_i size_i / |J_ji|`, or a componentwise stationarity test; the output is opt-in and labelled uncertified | none |
+| `numerics.operator_kkt_solution_map` (probe depth) | The default 30 probe steps miss a duplicated active row at order 332: `sigma_min_upper` 0.066 at 30 steps, 3e-5 at 60, 6e-11 at 100. The route then returns `"converged"` with `nonsingularity == "not established"`, `dx` right and the multiplier derivatives of the copies one member of a family. A miss at order 10^4 is expected and was not measured | open (ADR-0449): documented, the certificate does not claim nonsingularity; `max_condition` and a larger `probe_steps` are the controls | `test_solution_derivatives_operator.OperatorDependentRowsTests` |
+| `tests/test_solution_derivatives_operator.py` (cancelling start) | `test_opaque_jacobian_with_a_cancelling_start_vector_converges` copies the draw order of the builder and does not assert that the zero branch was reached; if the order changes it becomes a plain opaque-Jacobian test and still passes | open (ADR-0449): a spy on the estimate that asserts a restart would pin it | `test_solution_derivatives_operator.OperatorParityTests` |
 
 Where the specification names a fixture without data (for example MI-11 and
 MI-36), the oracle module fixes concrete data and derives the values; the data

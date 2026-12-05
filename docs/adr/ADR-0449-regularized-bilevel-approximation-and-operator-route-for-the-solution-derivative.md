@@ -158,6 +158,34 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
   sum over the copies is right, each copy is arbitrary).
 - New names are exported from `probstat.numerics` (experimental).
 
+## Open findings
+
+- **O1: the row-local multiplier limit is an unweighted maximum.** The record test
+  of the regularized map limits the multiplier correction of a constraint row by
+  `tol` times the largest coordinate size over the support of the row. Any nonzero
+  entry counts, however small. A weakly active row that touches a stiff coordinate
+  therefore inherits that coordinate's size. Example: `H = diag(1, 1e8)`, the row
+  `g = -x1 - eps (x2 - 1)`, record `x = (0, 1)`, `nu = 0`, gradient `-0.5` in the
+  first coordinate. The record is not a KKT point (the solution is interior), the
+  certified route returns `nondifferentiable`, and the regularized map is
+  `converged` with the `"active"` policy and ridge `1e-12`, for `eps` from `1e-300`
+  to `1e-3` (the second coordinate has size `1e8`, so the limit becomes about 1 and
+  the correction 0.5 passes). Ridge `1e-6` and the `"inactive"` policy refuse it,
+  and `eps = 0` is refused. It needs a weakly active row with a zero multiplier, no
+  nonzero constraint term anywhere (so the certified route has no stationarity
+  scale) and a tiny ridge. A multiplier change `d nu` moves coordinate `i` by
+  `|J_ji| d nu`, so it is small only if `|J_ji| d nu <= tol size_i` for every
+  touched `i`: the limit should be `tol * min_i size_i / |J_ji|`, a weighted
+  minimum, or the record should be tested componentwise against `tol size_i`.
+  Not fixed here; the output is opt-in, labelled uncertified and documented as
+  possibly wrong.
+- The test `test_opaque_jacobian_with_a_cancelling_start_vector_converges` copies
+  the draw order of the builder and does not assert that the zero branch of the
+  power iteration was reached; if the draw order changes it stays green as a plain
+  opaque-Jacobian test. A spy on the estimate would pin it.
+- The probe miss at order `10^4` with the default depth is expected but was not
+  measured.
+
 ## Verification evidence
 
 `tests/test_solution_derivatives_operator.py` (see the notes for the count and

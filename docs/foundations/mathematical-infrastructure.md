@@ -25,7 +25,7 @@ variance-reduced stochastic gradient (SVRG and SAGA), prior preconditioners
 from covariance objects with an attached backward error, an interior-point
 method on sparse and matrix-free linear algebra, and four integrated cases (B1
 to B4) that combine the pieces on one problem each. A fourth wave (sections 29
-to 37) records what the audit of the Krylov solvers changed in their results,
+to 38) records what the audit of the Krylov solvers changed in their results,
 and adds the worst-case expectation over a Wasserstein ball on a finite
 support, the polar retraction with Riemannian limited-memory BFGS, an
 adaptive-step ODE adjoint on a frozen mesh, the Laplace posterior with low-rank
@@ -33,7 +33,8 @@ covariance, samples and information gain, a filter line search with a
 restoration phase for the interior-point method, an algebraic multigrid
 preconditioner, the campaign report with its preregistration check, and
 verification helpers (a mutation runner, a stale-cache check and resource
-records). The
+records), a regularized bilevel approximation and an operator route for the
+derivative certificate. The
 acceptance audit of seven existing routes adds tests and no section; it is
 described in the ledger. Every API it introduces is experimental. The progress of the work is recorded in the
 [mathematical-infrastructure ledger](../research/math-infrastructure-progress.md).
@@ -2352,6 +2353,213 @@ The stale-cache check found a defect in `EllipticDiffusion1D` (assigning
 `boundary` gave wrong values) and the same kind in `EllipticDiffusion2D`. Both
 models now make the attributes that are fixed at construction read-only.
 
+## 38. Regularized bilevel approximation and the operator route
+
+Two additions to the derivative of a nonlinear-program solution (sections 14 and
+21, ADR-0449). Both are experimental.
+
+The certified derivative needs a strict KKT point and a nonsingular KKT matrix
+`K`. At a weakly active row or a singular `K` it refuses. Two things were
+missing: a direction for a caller who wants one anyway, and a certificate that
+does not need a dense `K`.
+
+- `regularized_kkt_solution_map(problem, point, regularization=alpha)` returns
+  the Tikhonov tangent `dz = -(K'K + alpha I)^-1 K' R_theta d` and the adjoint
+  `a = K (K'K + alpha I)^-1 Q_z`. The dot identity holds exactly. Both solves
+  are least squares on the stacked matrix `[K; sqrt(alpha) I]` by Householder
+  QR, never through `K'K`.
+- `BilevelObjective.approximate(theta, regularization=alpha, weak_rows=...)`
+  is the bilevel form. `__call__` is unchanged. The result is an
+  `ApproximateBilevelResult`.
+- The result is never certified. The classes carry `solve_status` and
+  `certified=False`, and no `status` field that could read `"converged"`. The
+  certificate has the label `uncertified_regularized_approximation`, the
+  regularization, the weak-row policy (`"active"` or `"inactive"`), the status
+  of the certified route and, where that route succeeds, the difference to its
+  gradient.
+- When `K` is nonsingular the error is `alpha (K'K + alpha I)^-1 K^-1 r`: linear
+  in `alpha`, at most `alpha |K^-1|^3 |r|`. The code does not compute
+  `|K^-1|`, so it cannot evaluate the bound. Where the certified route refuses,
+  nothing bounds the error.
+- A record that is not a KKT point is refused as `unsupported`. The certified
+  route skips its closeness test once it has refused, so the regularized map
+  runs its own. It is a regularized Newton correction, with a multiplier size
+  local to the support of each constraint row.
+
+```python
+from probstat.numerics import (
+    BilevelObjective,
+    InnerSolution,
+    KKTPoint,
+    ParametricKKTProblem,
+    kkt_solution_map,
+    regularized_kkt_solution_map,
+)
+
+quartic = ParametricKKTProblem(
+    gradient=lambda x, th: (4.0 * (x[0] - th[0]) ** 3,),
+    lagrangian_hessian=lambda x, lam, nu, th: ((12.0 * (x[0] - th[0]) ** 2,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-12.0 * (x[0] - th[0]) ** 2,),),
+)
+quartic_point = KKTPoint((1.0,), (1.0,))
+kkt_solution_map(quartic, quartic_point).status  # 'singular'
+wrong = regularized_kkt_solution_map(quartic, quartic_point, regularization=1e-8)
+wrong.solve_status  # 'converged'
+wrong.certified  # False
+wrong.certificate.label  # 'uncertified_regularized_approximation'
+wrong.jvp((1.0,)).dx[0] == 0.0  # True
+```
+
+This is MI-34, `f = (x - theta)^4`. The solution is `x = theta`, so the true
+derivative is 1. The mixed derivative `R_theta` vanishes there, so the
+regularized solve returns 0. `solve_status` says `"converged"` and nothing in
+the result shows the error. The three docstrings (`approximate`,
+`regularized_kkt_solution_map`, `RegularizedKKTMap`) say so.
+
+The second case is the kink of MI-33, `min (x - theta)^2 / 2` with `x >= 0`, at
+`theta = 0`. The row is weakly active. The policy decides which derivative is
+returned: 0 if the row is held active, 1 if it is released.
+
+```python
+kink = ParametricKKTProblem(
+    gradient=lambda x, th: (x[0] - th[0],),
+    lagrangian_hessian=lambda x, lam, nu, th: ((1.0,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+    inequality=lambda x, th: (-x[0],),
+    inequality_jacobian=lambda x, th: ((-1.0,),),
+    inequality_theta=lambda x, th: ((0.0,),),
+)
+weak = KKTPoint((0.0,), (0.0,), (), (0.0,))
+kkt_solution_map(kink, weak).status  # 'nondifferentiable'
+held = regularized_kkt_solution_map(kink, weak, regularization=1e-8)
+freed = regularized_kkt_solution_map(
+    kink, weak, regularization=1e-8, weak_rows="inactive"
+)
+abs(held.jvp((1.0,)).dx[0]) < 1e-6  # True
+abs(freed.jvp((1.0,)).dx[0] - 1.0) < 1e-6  # True
+far = regularized_kkt_solution_map(
+    quartic, KKTPoint((5.0,), (1.0,)), regularization=1e-6
+)
+far.solve_status  # 'unsupported'
+
+objective = BilevelObjective(
+    lambda th: InnerSolution(KKTPoint((0.0,), th, (), (0.0,)), True, "converged"),
+    kink,
+    lambda p: (p.x[0] - 1.0) ** 2 / 2.0,
+    lambda p: ((p.x[0] - 1.0,), (), (0.0,), (0.0,)),
+)
+objective((0.0,)).status  # 'nondifferentiable'
+approx = objective.approximate((0.0,), regularization=1e-8, weak_rows="inactive")
+approx.solve_status  # 'converged'
+approx.certified  # False
+approx.exact_gradient is None  # True
+abs(approx.gradient[0] + 1.0) < 1e-6  # True
+```
+
+The outer value is `(x - 1)^2 / 2` and `x = max(theta, 0)`, so the two policies
+give the two one-sided derivatives, 0 and -1. The certified route has no
+gradient here, so no difference to it is reported.
+
+### The operator route
+
+`operator_kkt_solution_map(problem, point)` takes an `OperatorKKTProblem`: the
+derivative blocks are operators (a `CSRMatrix` qualifies) and no `n x n` array is
+formed. `operator_problem_from_dense` wraps a `ParametricKKTProblem` for small
+cases and comparisons.
+
+- The record is checked as a KKT point by the same scaled tests as the dense
+  route, and the rows are classified. `K` is a matrix-free symmetric operator
+  built from `VStackOperator`, `SelectionOperator` and `ComposedOperator`.
+- The tangent and the adjoint come from MINRES. A solve is accepted only after a
+  backward-error test on the unsolved blocks: each block residual is divided by
+  its own scale, plus `|J|_inf |x|_inf` for a constraint block, and the largest
+  quotient must be at most the tolerance. A solve that only meets its own
+  Krylov tolerance is not accepted.
+- The test is a backward error. An absolute error that is small against
+  `|J| |x|` passes. A test pins this as a documented limit.
+- `OperatorDerivativeCertificate` extends `SolutionDerivativeCertificate`, but
+  `"converged"` there means: the record passed its tests and the solves passed
+  their residual test. It does not mean a certified derivative.
+- The field `nonsingularity` is `"not established"` or `"witness of
+  singularity"`. No value means established. `rank_upper_bound` is `None`
+  without a witness. `probe_steps_run` records the probe depth, and
+  `second_order_sufficient` is `None`, because the inertia of an operator is not
+  available.
+- The probe runs `probstat.linalg.lanczos_eigenpairs` on `K^2`, where the null
+  value is at the edge of the spectrum. One fresh product with `K` for the
+  largest and the smallest Ritz vector gives a lower bound of `|K|_2` and an
+  upper bound of the smallest singular value. They are bounds for any vector, so
+  a small ratio proves numerical singularity and a lower bound of the condition
+  number. A large ratio proves nothing.
+
+```python
+from probstat.numerics import operator_kkt_solution_map, operator_problem_from_dense
+
+regular = operator_kkt_solution_map(
+    operator_problem_from_dense(kink), KKTPoint((2.0,), (2.0,), (), (0.0,))
+)
+regular.status  # 'converged'
+abs(regular.jvp((1.0,)).dx[0] - 1.0) < 1e-6  # True
+regular.certificate.nonsingularity  # 'not established'
+regular.certificate.rank_upper_bound is None  # True
+regular.certificate.second_order_sufficient is None  # True
+
+twice = ParametricKKTProblem(
+    gradient=lambda x, th: (x[0] - th[0],),
+    lagrangian_hessian=lambda x, lam, nu, th: ((1.0,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+    inequality=lambda x, th: (-x[0], -x[0]),
+    inequality_jacobian=lambda x, th: ((-1.0,), (-1.0,)),
+    inequality_theta=lambda x, th: ((0.0,), (0.0,)),
+)
+twice_point = KKTPoint((0.0,), (-1.0,), (), (0.5, 0.5))
+kkt_solution_map(twice, twice_point).status  # 'singular'
+caught = operator_kkt_solution_map(
+    operator_problem_from_dense(twice), twice_point, probe_steps=5
+)
+caught.status  # 'singular'
+caught.certificate.singular_witness  # True
+caught.certificate.nonsingularity  # 'witness of singularity'
+caught.certificate.rank_upper_bound  # 2
+```
+
+The first case is the regular bound problem at `theta = 2`: the route agrees with
+the dense one, and the certificate still says `"not established"` because the
+probe can only find singularity. The second case states the bound row twice, so
+`K` has order 3 and is singular. The probe with 5 steps is capped at the order
+and is exact; the witness gives rank at most 2.
+
+At large order the depth matters and the default does not suffice.
+
+- On a duplicated active bound row at order 332 (`N = 300`), 30 steps leave
+  `sigma_min_upper` at 0.066, 60 steps at 3e-5 and 100 steps at 6e-11, which is a
+  witness. At the default depth the route returns `"converged"` with
+  `nonsingularity == "not established"`, and a test pins the miss.
+- The depth follows the gap above the null value of `K^2`, not the order. An
+  independent review of the same family found the null vector with 200 steps at
+  orders 332 and 1102, and with 250 steps at order 3302. A miss at order `10^4`
+  with the default depth is expected, and was not measured.
+- A system whose `K^2` has few distinct eigenvalues gives a witness early: at
+  order 1002 with four distinct values the probe stops after a Krylov space of
+  dimension 4.
+- The test at order `10^4` runs under the no-dense guard and agrees with a sparse
+  Cholesky reference. A product with `K` costs 0.07 to 0.14 s there.
+- `max_condition` refuses when the lower bound of the condition number exceeds
+  it. No default is set: a lower bound of 1.8e7 with no witness was observed on a
+  singular case.
+- Truncated MINRES inverse iteration is not a valid probe. On a singular `K` it
+  seemed to find a null vector after 100 iterations and lost it after 300,
+  because MINRES converges to the least-squares solution.
+
+The ledger records an open finding for the regularized record test (O1). The
+multiplier limit of a constraint row takes the unweighted maximum of the
+coordinate sizes over the support of the row. A weakly active row `g = -x1 -
+eps (x2 - 1)` with `H = diag(1, 1e8)`, record `x = (0, 1)`, `nu = 0` and
+gradient `-0.5` is accepted with the `"active"` policy and ridge `1e-12`, for
+`eps` from `1e-300` to `1e-3`, although the record is not a KKT point. A ridge
+of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
+`tol * min_i size_i / |J_ji|`, or a componentwise stationarity test.
+
 ## Common pitfalls
 
 - `from_triplets` keeps a position whose duplicates cancel as a stored `0.0`
@@ -2825,6 +3033,33 @@ models now make the attributes that are fixed at construction read-only.
   different whitespace is `invalid`, not `survived`. A cache keyed on the
   environment (`EvaluationContext`) cannot see state outside its key, so put the
   state into the key. The `ode_models` caches were not checked.
+- A regularized derivative is an approximation with a known error only where the
+  certified one exists, and the difference is reported only there. On a singular
+  `K` or a weakly active row nothing bounds the error: on MI-34 it is 0 against
+  1 with `solve_status == "converged"`. Too small an `alpha` on a singular `K`
+  gives a large meaningless direction, too large an `alpha` pulls the direction
+  toward zero, and the bound needs `|K^-1|`, which a singular `K` does not have.
+  `weak_rows` chooses between the one-sided derivatives (`"active"` or
+  `"inactive"`); neither is the derivative.
+- The common status vocabulary has no entry for "uncertified". Regularized
+  objects carry `solve_status` and `certified=False` and no `status`. The regularized record test has an open limit (O1 in the
+  ledger): a weakly active row with a tiny entry in a stiff coordinate can pass
+  a record that is not a KKT point at a tiny ridge.
+- On the operator route `"converged"` does not mean a certified derivative.
+  Without a witness the certificate says `nonsingularity == "not established"`,
+  which is not "nonsingular". With an exactly singular `K` that the probe misses,
+  `dx` is right but the multiplier derivatives of dependent rows are one member
+  of a family. The default 30 probe steps miss a duplicated active row at order
+  332, and a miss at order `10^4` was not measured. Pass a larger `probe_steps`
+  and read `probe_steps_run`, `sigma_min_upper` and `singular_witness`.
+- The residual acceptance of the operator route is a backward error. An absolute
+  error that is small against `|J| |x|` passes at the default tolerance. The
+  adjoint right-hand side has to be scaled: the order `10^4` Newton case failed
+  the per-block test until it was.
+- The probe cost is the Ritz decomposition of a `k x k` tridiagonal matrix with
+  the pure-Python Jacobi routine, which dominates near `k = 100`, plus full
+  reorthogonalization at `O(k^2 n)`. A tridiagonal eigensolver in
+  `probstat.linalg` would remove it and was not added.
 
 ## References
 

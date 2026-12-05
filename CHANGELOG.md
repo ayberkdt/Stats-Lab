@@ -3408,7 +3408,28 @@ the mathematics re-derived.
   bounds against exact binomial tails, the Dolan-More profile with the benchmark
   harness records, and the campaign hash chain, the dataset manifest digests and the
   checkpoint executor. No source change.
-- Guide sections 29 to 37 of `docs/foundations/mathematical-infrastructure.md`
+- **Regularized bilevel approximation** (`probstat.numerics.solution_derivatives`,
+  experimental, ADR-0449): `BilevelObjective.approximate`,
+  `regularized_kkt_solution_map`, `RegularizedKKTMap`, `RegularizedTangent`,
+  `RegularizedAdjoint`, `RegularizedDerivativeCertificate` and
+  `ApproximateBilevelResult`. An opt-in Tikhonov tangent and adjoint, solved by
+  stacked QR, never certified: the objects carry `solve_status` and
+  `certified=False` and no `status`, record the regularization, the weak-row policy
+  and the label `uncertified_regularized_approximation`, and report the difference
+  to the certified gradient where it exists. A record that is not a KKT point is
+  refused. The result can be wrong where the certified route refuses (MI-34: 0
+  against 1). `BilevelObjective.__call__` is unchanged. Equation record
+  EQ-IMPL-KKT-008.
+- **Operator route for the solution-derivative certificate** (ADR-0449):
+  `operator_kkt_solution_map`, `OperatorKKTProblem`, `operator_problem_from_dense`,
+  `OperatorSolutionMap` and `OperatorDerivativeCertificate`. MINRES on a
+  matrix-free KKT operator, acceptance by a blockwise backward-error test, a
+  Lanczos probe on `K^2` that gives a lower bound of the condition number and a
+  witness of singularity, no dense matrix and no inertia. The certificate field
+  `nonsingularity` is `"not established"` or `"witness of singularity"`; the default
+  probe depth misses a duplicated active row at order 332. Equation record
+  EQ-IMPL-KKT-009.
+- Guide sections 29 to 38 of `docs/foundations/mathematical-infrastructure.md`
   (learning-path step C8) and the progress ledger
   `docs/research/math-infrastructure-progress.md`, with a section per package of the
   wave, the requirement rows and the findings in existing code.
