@@ -6,12 +6,12 @@ import math
 import statistics
 from collections.abc import Iterable
 from dataclasses import dataclass
-from fractions import Fraction
 from statistics import NormalDist
 from typing import Literal
 
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import confidence_probability as _confidence_level
+from uncertis.core._scalar import zero_failure_size
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -172,9 +172,7 @@ def wilson_score_interval(
     )
     lower = 0.0 if checked_successes == 0 else max(0.0, center - half_width)
     upper = (
-        1.0
-        if checked_successes == checked_trials
-        else min(1.0, center + half_width)
+        1.0 if checked_successes == checked_trials else min(1.0, center + half_width)
     )
     return ConfidenceInterval(
         lower,
@@ -438,32 +436,7 @@ def zero_failure_sample_size(confidence: float, violation_level: float) -> int:
     epsilon = require_probability(violation_level, name="violation_level")
     if epsilon in (0.0, 1.0):
         raise ValueError("violation_level must be strictly between zero and one")
-    log_alpha = math.log1p(-level)
-    log_survival = math.log1p(-epsilon)
-
-    exact_survival = Fraction(1) - Fraction(epsilon)
-    exact_alpha = Fraction(1) - Fraction(level)
-
-    def meets(n: int) -> bool:
-        """Return whether ``n`` zero-failure trials reach the violation level.
-
-        References:
-            [EQ-INF-CI-ZERO-001]. No new equation.
-
-        """
-        product = n * log_survival
-        if n <= 4096 and abs(product - log_alpha) <= 1e-9 * abs(log_alpha):
-            return exact_survival**n <= exact_alpha
-        return product <= log_alpha
-
-    n = max(1, math.ceil(log_alpha / log_survival))
-    if n >= 2**53:
-        return n
-    while n > 1 and meets(n - 1):
-        n -= 1
-    while not meets(n):
-        n += 1
-    return n
+    return zero_failure_size(level, epsilon)
 
 
 def _beta_quantile(probability: float, a: float, b: float) -> float:
@@ -492,4 +465,3 @@ def _beta_quantile(probability: float, a: float, b: float) -> float:
         return regularized_beta(x, a, b) - probability
 
     return brent_root(excess, 0.0, 1.0, tolerance=1e-15).root
-
