@@ -95,6 +95,14 @@ from .box_active_set import (
     minimize_box_projected,
     projected_gradient_residual,
 )
+from .filter_line_search import (
+    FeasibilityFilter,
+    FilterNLPResult,
+    FilterOptions,
+    FilterStatistics,
+    RestorationOutcome,
+    restore_feasibility,
+)
 from .finite_differences import (
     central_gradient,
     central_hessian,
@@ -341,6 +349,12 @@ __all__ = [
     "SQPResult",
     "minimize_sqp",
     "minimize_interior_point_sparse",
+    "FeasibilityFilter",
+    "FilterNLPResult",
+    "FilterOptions",
+    "FilterStatistics",
+    "RestorationOutcome",
+    "restore_feasibility",
     "SparseConstraintBlock",
     "SparseInteriorPointResult",
     "SparseNonlinearProblem",

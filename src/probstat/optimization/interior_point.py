@@ -51,17 +51,47 @@ the returned ``(x, lambda, nu)`` within ``tolerance`` in the scaled units of
 :mod:`probstat.optimization.nlp`; the barrier residual is reported but never
 accepted as optimality.
 
+Opt-in filter route. ``globalization="filter"`` replaces the merit test of
+step 5 by the filter line search of
+:mod:`probstat.optimization.filter_line_search` [EQ-OPT-FILTER-001]: a trial
+is judged on the pair ``(theta, phi)`` (scaled infeasibility, barrier
+objective at the current ``mu``), accepted as an ``f`` step (switching
+condition and Armijo decrease) or an ``h`` step (sufficient decrease of one
+of the two, the filter grows), and when no step length above the minimal one
+is accepted a feasibility restoration phase of damped Gauss-Newton steps on
+the violation runs from the last valid iterate [EQ-OPT-FILTER-002]. The
+filter is emptied whenever ``mu`` changes. The result is then a
+:class:`probstat.optimization.filter_line_search.FilterNLPResult`. The
+default ``globalization="merit"`` is the iteration described above, unchanged.
+
+Failure labels. A run that ends in ``"max_iterations"``, ``"stagnation"``,
+``"singular"`` (no shift gave the inertia: the factorization broke down) or
+``"nonfinite"`` keeps that label unless there is EVIDENCE of infeasibility:
+a checked Farkas vector (``"infeasible_certified"``, or
+``"suspected_infeasible"`` when only the compensated check passes), or a
+violation that is stationary at a positive value AND that no probed direction
+decreases AT THE STATIONARY POINT (the end point of the Levenberg-Marquardt
+steps, not the last iterate; the test shared with
+:func:`probstat.optimization.sqp.minimize_sqp`, a local minimizer of the
+violation up to the probes). A stationary violation that a
+probe decreases (a saddle or maximum of the violation, as at the start
+``x = 0`` of ``min x^2`` subject to ``1 - x^2 = 0``) is only noted in the
+message. Before ADR-0445 the probe was missing and such runs were labelled
+``"suspected_infeasible"`` although the problem is feasible.
+
 Scope and limits (no claim beyond them): exact Hessian callbacks are required
-(an approximation is never substituted); the globalisation is a merit function
-without a second-order correction or a restoration phase, so the Maratos
+(an approximation is never substituted); the default globalisation is a merit
+function without a second-order correction or a restoration phase (the filter
+route has a restoration phase and no second-order correction), so the Maratos
 effect and some infeasible starts can end in ``"stagnation"``; a nonconvex
 problem gives a first-order (KKT) point, never a global minimizer, and a saddle
 point can be returned as ``"converged"`` (no second-order condition is
 checked); an affine system declared ``linear`` that fails is searched for a
 Farkas vector, and only a vector verified in exact rational arithmetic gives
 ``"infeasible_certified"``; a vector that is only approximately in the null
-space and anything else that fails with a stationary violation give
-``"suspected_infeasible"`` [EQ-OPT-NLP-004]. The method
+space, and a failure with a violation that is stationary at a positive value
+and that no probe decreases there, give ``"suspected_infeasible"``
+[EQ-OPT-NLP-004]. The method
 solves the problem it is given: it makes no statement that the solution map
 is differentiable (``NLPDiagnostics.derivative_claim == "none"``).
 
@@ -79,9 +109,9 @@ Experimental: the module is a new one and is registered as experimental in
 
 References:
     [EQ-OPT-NLP-001], [EQ-OPT-NLP-002], [EQ-OPT-NLP-003], [EQ-OPT-NLP-004],
-    [REF-NOCEDAL-WRIGHT-2006]. The primal-dual barrier method, the
-    fraction-to-boundary rule and the multiplier safeguard are classical and
-    were not read for this work.
+    [EQ-OPT-FILTER-001], [EQ-OPT-FILTER-002], [REF-NOCEDAL-WRIGHT-2006]. The
+    primal-dual barrier method, the fraction-to-boundary rule and the
+    multiplier safeguard are classical and were not read for this work.
 
 """
 
@@ -100,6 +130,14 @@ from probstat.linalg.kkt import (
 )
 from probstat.numerics.variable_scaling import ConstraintScaling
 
+from .filter_line_search import (
+    FeasibilityFilter,
+    FilterNLPResult,
+    FilterOptions,
+    FilterStatistics,
+    RestorationOutcome,
+    restore_feasibility,
+)
 from .nlp import (
     BarrierRecord,
     BudgetExhaustedError,
@@ -596,14 +634,15 @@ def _linear_certificate(
     return _verify_certificate(a_eq, b_eq, a_in, b_in_all, y_eq, y_in, n)
 
 
-def _violation_is_stationary(
+def _violation_stationary_point(
     counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
-) -> bool:
-    """Return whether the violation has a positive stationary value near ``start``.
+) -> Vector | None:
+    """Return the stationary point of the violation reached from ``start``, or ``None``.
 
     Levenberg-Marquardt steps reduce ``1/2 ||(T c, [T g]_+)||^2`` from the
-    last valid iterate (at most 200 steps). The answer is ``True`` when the
-    value is positive (above ``1e-6`` of the start value or ``1e-12``) and the
+    last valid iterate (at most 200 steps). The answer is the END POINT of
+    the steps (not ``start``, which can be far from it) when the
+    value there is positive (above ``1e-6`` of the start value or ``1e-12``) and the
     gradient is below ``1e-6 ||r||`` times ``reference`` (the largest scaled
     row norm of the Jacobian at the START, so that a Jacobian that has
     collapsed is not mistaken for a stationary point by its own smallness):
@@ -645,10 +684,10 @@ def _violation_is_stationary(
     damping = 1e-3
     for _ in range(200):
         if not rows:
-            return False
+            return None
         gradient = _rmatvec(tuple(rows), resid, n)
         if _norm_inf(gradient) <= 1e-6 * _norm_inf(resid) * reference:
-            return value > max(1e-6 * initial, 1e-12)
+            return x if value > max(1e-6 * initial, 1e-12) else None
         gram = tuple(
             tuple(
                 math.fsum(r[i] * r[j] for r in rows) + (damping if i == j else 0.0)
@@ -674,7 +713,7 @@ def _violation_is_stationary(
             damping *= 10.0
             if damping > 1e12:
                 break
-    return False
+    return None
 
 
 def _rational_nullspace(
@@ -913,6 +952,208 @@ def _verify_certificate(
     )
 
 
+def _no_probe_decreases(
+    counted: CountedProblem, x: Vector, te: Vector, ti: Vector
+) -> bool:
+    """Return whether no probed step decreases the scaled violation at ``x``.
+
+    The value is ``1/2 ||(T c, [T g]_+)||^2``; the probes are ``+-h e_j`` and
+    ``+-h (1, ..., 1) / sqrt(n)`` with ``h = 1e-3 (1 + ||x||_inf)``. A probe
+    outside the domain is skipped. ``True`` is evidence that ``x`` is not a
+    maximum or saddle of the violation along those directions, not a proof of
+    a local minimum.
+
+    References:
+        [EQ-OPT-SQP-001]. No named equation is evaluated.
+
+    """
+    n = len(x)
+
+    def value(point: Vector) -> float:
+        """Return the scaled violation.
+
+        References:
+            [EQ-OPT-SQP-001]. No named equation is evaluated.
+
+        """
+        c = tuple(
+            t * v for t, v in zip(te, counted.equality_values(point), strict=True)
+        )
+        g = tuple(
+            t * max(v, 0.0)
+            for t, v in zip(ti, counted.inequality_values(point), strict=True)
+        )
+        return 0.5 * math.fsum(v * v for v in (*c, *g))
+
+    base = value(x)
+    h = 1e-3 * (1.0 + _norm_inf(x))
+    directions = [tuple(1.0 if i == j else 0.0 for i in range(n)) for j in range(n)]
+    directions.append(tuple(1.0 / math.sqrt(n) for _ in range(n)))
+    for d in directions:
+        for sign in (1.0, -1.0):
+            trial = tuple(a + sign * h * b for a, b in zip(x, d, strict=True))
+            try:
+                if value(trial) < base * (1.0 - 1e-9):
+                    return False
+            except NLPEvaluationError:
+                continue
+    return True
+
+
+def _violation_evidence(
+    counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
+) -> tuple[Vector | None, bool]:
+    """Return ``(point, minimizer)``: the stationary point and the probe verdict.
+
+    ``point`` is the end point of :func:`_violation_stationary_point` (``None``
+    if the violation is not stationary at a positive value there) and
+    ``minimizer`` is true when no probed step decreases the violation AT THAT
+    POINT. Used by ``minimize_interior_point`` and ``minimize_sqp``.
+
+    Raises:
+        NLPEvaluationError: If the evaluation fails.
+        BudgetExhaustedError: If the budget is used up.
+
+    References:
+        [EQ-OPT-NLP-004]. No named equation is evaluated.
+
+    """
+    point = _violation_stationary_point(counted, start, te, ti, reference)
+    if point is None:
+        return None, False
+    return point, _no_probe_decreases(counted, point, te, ti)
+
+
+def _restore_from(
+    counted: CountedProblem,
+    x: Vector,
+    te: Vector,
+    ti: Vector,
+    omega: float,
+    mu: float,
+    floor_s: float,
+    theta_entry: float,
+    filt: FeasibilityFilter,
+    reference: float,
+) -> tuple[RestorationOutcome, Vector]:
+    """Run one feasibility restoration phase from ``x`` and re-initialise ``s``.
+
+    The residual of the phase is ``(T c, [T g]_+)`` (the violation as a
+    function of ``x`` alone); the exit test evaluates the point with the slack
+    ``s = max(-T g, floor_s)`` and asks for
+    ``theta <= kappa_resto theta_entry`` and acceptance by the filter at
+    ``(theta, phi)`` of that pair [EQ-OPT-FILTER-002].
+
+    Returns:
+        ``(outcome, slack)`` with the slack of the returned point.
+
+    Raises:
+        BudgetExhaustedError: If the evaluation budget is used up.
+
+    References:
+        [EQ-OPT-FILTER-002]. No named equation is evaluated beyond the rule.
+
+    """
+    options = filt.options
+
+    def measure(point: Vector) -> tuple[list[float], list[Vector]]:
+        """Return the violated scaled rows and their Jacobian rows.
+
+        References:
+            [EQ-OPT-FILTER-002]. No named equation is evaluated.
+
+        """
+        c = tuple(
+            t * v for t, v in zip(te, counted.equality_values(point), strict=True)
+        )
+        g = tuple(
+            t * v for t, v in zip(ti, counted.inequality_values(point), strict=True)
+        )
+        jc = _scale_rows(counted.equality_jacobian(point), te)
+        jg = _scale_rows(counted.inequality_jacobian(point), ti)
+        rows = [*jc, *(jg[i] for i, v in enumerate(g) if v > 0.0)]
+        resid = [*c, *(v for v in g if v > 0.0)]
+        return resid, rows
+
+    def slack_of(point: Vector) -> tuple[float, Vector]:
+        """Return ``(theta, s)`` of ``point`` with the re-initialised slack.
+
+        References:
+            [EQ-OPT-FILTER-002]. No named equation is evaluated.
+
+        """
+        f, c, g = _evaluate_values(counted, point)
+        c_hat = tuple(t * v for t, v in zip(te, c, strict=True))
+        g_hat = tuple(t * v for t, v in zip(ti, g, strict=True))
+        slack = tuple(max(-v, floor_s) for v in g_hat)
+        theta = _norm1(c_hat) + _norm1(
+            tuple(a + b for a, b in zip(g_hat, slack, strict=True))
+        )
+        slack_phi = omega * f - mu * math.fsum(math.log(v) for v in slack)
+        return theta, (slack_phi, *slack)
+
+    def exit_test(point: Vector) -> bool:
+        """Return whether ``point`` may leave the restoration phase.
+
+        References:
+            [EQ-OPT-FILTER-002]. No named equation is evaluated.
+
+        """
+        try:
+            theta, packed = slack_of(point)
+        except NLPEvaluationError:
+            return False
+        return theta <= options.kappa_resto * theta_entry and filt.acceptable(
+            theta, packed[0]
+        )
+
+    outcome = restore_feasibility(
+        measure,
+        x,
+        exit_test,
+        max_steps=options.max_restoration_steps,
+        reference=reference,
+    )
+    slack: Vector = ()
+    if outcome.success:
+        slack = slack_of(outcome.x)[1][1:]
+    return outcome, slack
+
+
+def _least_squares_multipliers(
+    state: _State, te: Vector, ti: Vector, omega: float, nu: Vector, lam: Vector
+) -> Vector:
+    """Return ``lambda`` minimising the scaled stationarity residual at ``state``.
+
+    ``min_lambda ||omega grad f + Jc'lambda + Jg'nu||`` with the given ``nu``:
+    the normal equations ``(Jc Jc' + 1e-10 I) lambda = -Jc (omega grad f +
+    Jg'nu)``. The old ``lambda`` is returned if there is no equality row or
+    the solve fails.
+
+    References:
+        [EQ-OPT-FILTER-002]. No named equation is evaluated.
+
+    """
+    m = len(te)
+    if m == 0:
+        return lam
+    n = len(state.x)
+    jc = _scale_rows(state.jc, te)
+    jg = _scale_rows(state.jg, ti)
+    base = tuple(
+        math.fsum([omega * a, b])
+        for a, b in zip(state.grad, _rmatvec(jg, nu, n), strict=True)
+    )
+    gram = tuple(
+        tuple(_dot(jc[i], jc[j]) + (1e-10 if i == j else 0.0) for j in range(m))
+        for i in range(m)
+    )
+    try:
+        return tuple(solve_spd(gram, tuple(-_dot(r, base) for r in jc)))
+    except ValueError:
+        return lam
+
+
 def _merit_model(q: float, rho: float, theta_dec: float) -> float:
     """Return the upper model ``q - rho theta_dec`` of the merit slope.
 
@@ -995,6 +1236,8 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
     check_derivatives: bool = False,
     activity_tolerance: float = 1e-3,
     licq_tolerance: float = 1e-3,
+    globalization: Literal["merit", "filter"] = "merit",
+    filter_options: FilterOptions | None = None,
 ) -> NLPResult:
     """Minimize a :class:`NonlinearProblem` by a primal-dual barrier Newton method.
 
@@ -1023,10 +1266,17 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             diagnostics (scaled units).
         licq_tolerance: Smallest singular value of the start-normalised active
             Jacobian that still counts as full rank in the diagnostics.
+        globalization: ``"merit"`` (default; the l1 merit line search
+            described in the module text, unchanged) or ``"filter"`` (the
+            opt-in filter line search with a feasibility restoration phase,
+            :mod:`probstat.optimization.filter_line_search`).
+        filter_options: Margins of the filter route (defaults of
+            :class:`FilterOptions`); only allowed with ``globalization="filter"``.
 
     Returns:
         An :class:`NLPResult` with the last valid iterate (never an iterate
-        from a rejected trial).
+        from a rejected trial); a :class:`FilterNLPResult` (a subclass with
+        the filter counts) when ``globalization="filter"``.
 
     Raises:
         ValueError: On an invalid argument or a wrong callback shape.
@@ -1050,16 +1300,35 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         raise ValueError("slack_floor must be positive and finite")
     if constraint_scaling not in ("none", "row_norm"):
         raise ValueError("constraint_scaling must be 'none' or 'row_norm'")
+    if globalization not in ("merit", "filter"):
+        raise ValueError("globalization must be 'merit' or 'filter'")
+    if filter_options is not None and globalization != "filter":
+        raise ValueError("filter_options needs globalization='filter'")
+    if filter_options is not None and not isinstance(filter_options, FilterOptions):
+        raise TypeError("filter_options must be a FilterOptions")
     n = problem.dimension
     start = tuple(float(v) for v in x0)
     if len(start) != n or not all(math.isfinite(v) for v in start):
         raise ValueError("x0 must be finite with length dimension")
     counted = CountedProblem(problem)
     m, p_user, p = counted.m, counted.p_user, counted.p
+    use_filter = globalization == "filter"
+    options = filter_options if filter_options is not None else FilterOptions()
+
+    def empty(status: str, reason: str) -> NLPResult:
+        """Return the result of a start that could not be used.
+
+        References:
+            [EQ-OPT-NLP-001]. No equation is evaluated.
+
+        """
+        result = _empty_result(problem, counted, start, status, reason)
+        if not use_filter:
+            return result
+        return FilterNLPResult.from_result(result, FilterStatistics(*(0,) * 12))
+
     if not problem.has_exact_hessian:
-        return _empty_result(
-            problem, counted, start, "unsupported", "exact Hessian callbacks missing"
-        )
+        return empty("unsupported", "exact Hessian callbacks missing")
     lam0 = (
         (0.0,) * m
         if equality_multipliers0 is None
@@ -1079,22 +1348,16 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         try:
             check = check_problem_derivatives(problem, start, lam0, nu0)
         except NLPEvaluationError as error:
-            return _empty_result(problem, counted, start, "nonfinite", str(error))
+            return empty("nonfinite", str(error))
         if not check.ok:
-            return _empty_result(
-                problem, counted, start, "invalid_structure", "derivative check failed"
-            )
+            return empty("invalid_structure", "derivative check failed")
 
     try:
         state = _evaluate_all(counted, start)
     except NLPEvaluationError as error:
-        return _empty_result(
-            problem, counted, start, "nonfinite", f"start is not evaluable: {error}"
-        )
+        return empty("nonfinite", f"start is not evaluable: {error}")
     except BudgetExhaustedError:
-        return _empty_result(
-            problem, counted, start, "budget_exhausted", "budget exhausted at the start"
-        )
+        return empty("budget_exhausted", "budget exhausted at the start")
 
     start_gradient = state.grad
     # Row scales T (equality, stacked inequality) and the start row norms.
@@ -1172,6 +1435,16 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
     mu = mu0
     mu_min = tolerance / 10.0
     rho = 1.0
+    filt: FeasibilityFilter | None = None
+    if use_filter:
+        theta_start = math.fsum(
+            abs(t * v) for t, v in zip(te, state.c, strict=True)
+        ) + (math.fsum(abs(a + b) for a, b in zip(g_hat0, s, strict=True)))
+        filt = FeasibilityFilter(options, theta_start)
+        theta_tiny = 1e-12 * max(1.0, theta_start)
+    f_steps = h_steps = filter_rej = condition_rej = 0
+    res_entries = res_exits = res_failures = res_steps = res_rejected = 0
+    evidence_x: Vector | None = None
     last_delta = 0.0
     history: list[BarrierRecord] = []
     accepted = rejected = resets = events = 0
@@ -1197,9 +1470,12 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                 break
             if iteration >= max_iterations:
                 break
+            mu_before = mu
             while barrier <= _KAPPA_EPSILON * mu and mu > mu_min:
                 mu = max(mu_min, min(0.2 * mu, mu**1.5))
                 barrier = _barrier_error(kkt, c_hat, g_hat, s, nu, mu)
+            if filt is not None and mu != mu_before:
+                filt.reset()
             iteration += 1
             if reset_pending:
                 nu = tuple(mu / v for v in s)
@@ -1284,18 +1560,25 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             if theta_dec > 1e-14 and q > 0.0:
                 rho = max(rho, 1.1 * q / (0.9 * theta_dec))
             model = _merit_model(q, rho, theta_dec)
-            non_descent = model >= 0.0 and _norm_inf(dx) > 1e-12 * (
-                1.0 + _norm_inf(state.x)
-            )
-            phi0 = (
-                omega * state.f - mu * math.fsum(math.log(v) for v in s) + rho * theta0
-            )
+            moved = _norm_inf(dx) > 1e-12 * (1.0 + _norm_inf(state.x))
+            phi_barrier0 = omega * state.f - mu * math.fsum(math.log(v) for v in s)
+            if filt is None:
+                non_descent = model >= 0.0 and moved
+                phi0 = phi_barrier0 + rho * theta0
+                alpha_floor = _MIN_STEP
+            else:
+                # The filter test needs the slope q of the barrier objective
+                # only; a direction with q >= 0 is still tried while theta0 > 0.
+                non_descent = q >= 0.0 and theta0 <= theta_tiny and moved
+                phi0 = phi_barrier0
+                alpha_floor = filt.minimal_step(theta0, q, _MIN_STEP)
             noise = 16.0 * _EPS * max(1.0, abs(phi0))
             alpha = alpha_p
             trials = 0
             accepted_state: _State | None = None
             new_s = s
-            while not non_descent and alpha >= _MIN_STEP and trials < _MAX_TRIALS:
+            kind: str | None = None
+            while not non_descent and alpha >= alpha_floor and trials < _MAX_TRIALS:
                 trials += 1
                 trial_x = tuple(a + alpha * b for a, b in zip(state.x, dx, strict=True))
                 trial_s = tuple(a + alpha * b for a, b in zip(s, ds, strict=True))
@@ -1310,12 +1593,27 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                 theta = _norm1(ct) + _norm1(
                     tuple(a + b for a, b in zip(gt, trial_s, strict=True))
                 )
-                phi = (
-                    omega * values[0]
-                    - mu * math.fsum(math.log(v) for v in trial_s)
-                    + rho * theta
-                )
-                if phi <= phi0 + _MERIT_ETA * alpha * model + noise:
+                phi = omega * values[0] - mu * math.fsum(math.log(v) for v in trial_s)
+                if filt is None:
+                    phi += rho * theta
+                    ok = phi <= phi0 + _MERIT_ETA * alpha * model + noise
+                else:
+                    kind = filt.classify(
+                        theta_k=theta0,
+                        phi_k=phi0,
+                        slope=q,
+                        alpha=alpha,
+                        theta=theta,
+                        phi=phi,
+                        noise=noise,
+                    )
+                    ok = kind is not None
+                    if not ok:
+                        if filt.acceptable(theta, phi):
+                            condition_rej += 1
+                        else:
+                            filter_rej += 1
+                if ok:
                     try:
                         accepted_state = _evaluate_all(counted, trial_x, values)
                     except NLPEvaluationError:
@@ -1323,9 +1621,75 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                         alpha *= 0.5
                         continue
                     new_s = trial_s
+                    if filt is not None:
+                        if kind == "f":
+                            f_steps += 1
+                        else:
+                            h_steps += 1
+                            filt.augment(theta0, phi0)
                     break
                 rejected += 1
                 alpha *= 0.5
+            if accepted_state is None and filt is not None and theta0 > theta_tiny:
+                res_entries += 1
+                outcome, new_slack = _restore_from(
+                    counted,
+                    state.x,
+                    te,
+                    ti,
+                    omega,
+                    mu,
+                    min(slack_floor, mu),
+                    theta0,
+                    filt,
+                    max(start_norms, default=1.0),
+                )
+                res_steps += outcome.steps
+                res_rejected += outcome.rejected
+                history.append(
+                    BarrierRecord(
+                        iteration,
+                        mu,
+                        barrier,
+                        kkt.max_scaled,
+                        state.f,
+                        theta0,
+                        0.0,
+                        0.0,
+                        delta,
+                        gamma,
+                        outcome.steps,
+                        False,
+                    )
+                )
+                if not outcome.success:
+                    res_failures += 1
+                    if outcome.stationary:
+                        # The evidence test below probes the stationary point
+                        # that the restoration reached, not the (farther)
+                        # last iterate.
+                        evidence_x = outcome.x
+                    status, reason = (
+                        "stagnation",
+                        f"filter line search failed and restoration failed: "
+                        f"{outcome.reason}",
+                    )
+                    break
+                res_exits += 1
+                try:
+                    state = _evaluate_all(counted, outcome.x)
+                except NLPEvaluationError:
+                    res_failures += 1
+                    status, reason = (
+                        "nonfinite",
+                        "the restoration point could not be evaluated",
+                    )
+                    break
+                s = new_slack
+                nu = tuple(mu / v for v in s)
+                lam = _least_squares_multipliers(state, te, ti, omega, nu, lam)
+                reset_pending = False
+                continue
             if accepted_state is None:
                 history.append(
                     BarrierRecord(
@@ -1406,17 +1770,27 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                 "stored floats, so no proof (see certificate.box_radius)"
             )
         elif infeasibility > 100.0 * tolerance:
+            probe_x = state.x if evidence_x is None else evidence_x
             try:
-                stationary = _violation_is_stationary(
-                    counted, state.x, te, ti, max(start_norms, default=1.0)
+                point, minimizer = _violation_evidence(
+                    counted, probe_x, te, ti, max(start_norms, default=1.0)
                 )
             except (NLPEvaluationError, BudgetExhaustedError):
-                stationary = False
-            if stationary:
-                status = "suspected_infeasible"
+                point, minimizer = None, False
+            if minimizer:
                 reason = (
-                    "a local minimizer of the violation with positive value was "
-                    "found; no certificate"
+                    f"{status} ({reason}); the violation is stationary at a "
+                    f"positive value at x = {point} (the end point of the "
+                    "Levenberg-Marquardt steps) and no probed direction "
+                    "decreases it there (evidence of a local minimizer, not a "
+                    "proof); no certificate"
+                )
+                status = "suspected_infeasible"
+            elif point is not None:
+                reason += (
+                    f"; the violation is stationary at a positive value at x = "
+                    f"{point}, but a probed direction decreases it there (not a "
+                    "local minimizer): infeasibility is not suspected"
                 )
     lam_p, nu_p = physical(lam, nu)
     nu_user = nu_p[:p_user]
@@ -1462,7 +1836,7 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
             "; LICQ fails at the returned point (the multipliers are not "
             "determined and the point may be only sqrt(tolerance)-accurate)"
         )
-    return NLPResult(
+    result = NLPResult(
         x=state.x,
         value=state.f,
         gradient_norm=kkt.stationarity_euclidean,
@@ -1490,4 +1864,23 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
         infeasibility=infeasibility,
         equality_scales=te,
         inequality_scales=ti,
+    )
+    if filt is None:
+        return result
+    return FilterNLPResult.from_result(
+        result,
+        FilterStatistics(
+            f_steps=f_steps,
+            h_steps=h_steps,
+            filter_augmentations=filt.augmentations,
+            filter_resets=filt.resets,
+            filter_rejections=filter_rej,
+            condition_rejections=condition_rej,
+            max_filter_size=filt.max_size,
+            restoration_entries=res_entries,
+            restoration_exits=res_exits,
+            restoration_failures=res_failures,
+            restoration_steps=res_steps,
+            restoration_rejected=res_rejected,
+        ),
     )
