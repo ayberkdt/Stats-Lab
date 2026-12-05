@@ -1,0 +1,1075 @@
+{
+ "schema_version": 1,
+ "case": "B1-inverse-diffusion",
+ "profile": "full",
+ "command": "python benchmarks/case_b1_inverse_diffusion.py --profile full --output benchmarks/results/case_b1_inverse_diffusion.json",
+ "problem_definition": {
+  "equation": "-(k u')' = q on (0, 1), u(0) = u(1) = 0",
+  "source": "q(s) = 10 + 4 s",
+  "unknown": "x_i = log k_i on n equal cells",
+  "truth": "x(s) = 0.5 sin(2 pi s) + 0.3 cos(5 pi s) sampled at the centres of the fine cells",
+  "data": "piecewise-linear interpolation of the profile at fixed sensors + N(0, sigma^2)",
+  "prior": "N(0, P^-1), P = alpha (beta h I + D'D / h), beta = 0.1, mean 0",
+  "objective": "1/2 |(G(x) - y)/sigma|^2 + 1/2 x'P x",
+  "goals": "four block averages of x over the quarters of the domain",
+  "inversion_cells": 32,
+  "truth_cells": 512,
+  "sensors": 24,
+  "sensor_roles": "j % 6 == 2 validation, j % 6 == 5 test, others train",
+  "noise_sd": 0.01,
+  "dimension": "one space dimension; a two-dimensional case was not run"
+ },
+ "units": {
+  "x": "dimensionless (log of k in units of the reference conductivity)",
+  "k": "reference conductivity unit",
+  "u": "source units / (k unit) times length squared; sigma has the units of u",
+  "length": "domain length 1"
+ },
+ "assumptions": [
+  "the noise is independent Gaussian with known standard deviation",
+  "the forward model is the discrete finite-volume model; the fine-mesh truth differs from it by a model discrepancy reported separately",
+  "the posterior is the Gauss-Newton Laplace approximation at the MAP point; it is not exact for the nonlinear map",
+  "the truth is not a draw from the prior, so no coverage is promised",
+  "synthetic data: no statement about a physical system"
+ ],
+ "derivative_provider": {
+  "reduced_functional": "hand-coded discrete adjoint of the residual actually solved (R_m' p, one adjoint solve), checked by the Taylor test and against the library adjoint",
+  "gauss_newton_krylov_and_dense": "probstat.inverse.EllipticDiffusion1D jvp and vjp (tangent and adjoint solves)",
+  "finite_differences": "not used for any result"
+ },
+ "backend": {
+  "linalg_backend": "PythonBackend()",
+  "python": "3.12.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "probstat": "0.27.0",
+  "arithmetic": "float64 except the verification case (Fraction)"
+ },
+ "optimizer_settings": {
+  "gauss_newton_krylov": "inner LSQR, tolerance 1e-10, gradient tolerance 1e-10 (relative), max 60 iterations, Armijo 1e-4",
+  "dense_gauss_newton": "Cholesky of J'J/sigma^2 + P, Armijo 1e-4, relative gradient tolerance 1e-10, max 200 iterations",
+  "lbfgs": "memory 30, absolute gradient tolerance 1e-8, max 4000 iterations"
+ },
+ "linear_solver_settings": {
+  "state_and_adjoint": "Thomas algorithm (direct, O(n))",
+  "krylov": "LSQR for the Gauss-Newton step; CG with tolerance 1e-12 for goal variances",
+  "reduced_functional": "state tolerance 1e-10 (backward-error scale), adjoint tolerance 1e-8"
+ },
+ "model_and_mesh_version": {
+  "model": "conservative finite volume with harmonic face means (EQ-INV-PDE-001, -002)",
+  "inversion_cells": 32,
+  "truth_cells": 512,
+  "forward_reference_cells": 2048,
+  "model_version_of_reduced_functional": 0
+ },
+ "seed_lineage": {
+  "root_seed": 20261205,
+  "derivation": "RandomStream(root).child(path); SplitMix64 of the path keys",
+  "examples": {
+   "noise/train/0": 7628438471786113101,
+   "noise/validation/0": 6342712251004004600,
+   "noise/test/0": 4344854297016224171,
+   "noise/decomposition/train": 14863821812993813005,
+   "noise/replicate/0": 1287051983200626688,
+   "taylor/<cells>/<direction>": 751701760499387596
+  },
+  "independence": "train, validation and test noise come from different child streams"
+ },
+ "budgets": {
+  "gauss_newton_krylov_iterations": 60,
+  "dense_gauss_newton_iterations": 200,
+  "lbfgs_iterations": 4000,
+  "prior_grid": [
+   0.0001,
+   0.001,
+   0.01,
+   0.1,
+   1.0,
+   10.0
+  ],
+  "replicates": 30
+ },
+ "failure_handling": {
+  "rule": "a refused or nonfinite evaluation shortens the step and is counted; a non-converged state is never used as a value",
+  "lbfgs_failed_evaluations": 0,
+  "lbfgs_function_evaluations": 235,
+  "lbfgs_failure_rate": 0.0,
+  "gauss_newton_rejected_trials": 36,
+  "replicate_failed_fits": {
+   "discrete": 0,
+   "fine": 0
+  }
+ },
+ "objective_history": {
+  "gauss_newton_krylov": [
+   {
+    "iteration": 0,
+    "objective": 528.9595738310245,
+    "gradient_norm": 1430.1215368705468
+   },
+   {
+    "iteration": 1,
+    "objective": 84.90974751239307,
+    "gradient_norm": 1035.9611707265738
+   },
+   {
+    "iteration": 2,
+    "objective": 9.106306453020494,
+    "gradient_norm": 15.114887273834869
+   },
+   {
+    "iteration": 3,
+    "objective": 8.926637038738251,
+    "gradient_norm": 2.196080254257605
+   },
+   {
+    "iteration": 4,
+    "objective": 8.92456027505023,
+    "gradient_norm": 0.05168247203348338
+   },
+   {
+    "iteration": 5,
+    "objective": 8.924536310901578,
+    "gradient_norm": 0.004065473521740862
+   },
+   {
+    "iteration": 6,
+    "objective": 8.924535962182183,
+    "gradient_norm": 0.0005926129259476003
+   },
+   {
+    "iteration": 7,
+    "objective": 8.92453595666748,
+    "gradient_norm": 5.55292241951404e-05
+   },
+   {
+    "iteration": 8,
+    "objective": 8.924535956573484,
+    "gradient_norm": 9.012528564535344e-06
+   },
+   {
+    "iteration": 9,
+    "objective": 8.924535956571635,
+    "gradient_norm": 9.643728306891697e-07
+   },
+   {
+    "iteration": 10,
+    "objective": 8.924535956571614,
+    "gradient_norm": 9.610288018292537e-07
+   },
+   {
+    "iteration": 11,
+    "objective": 8.92453595657161,
+    "gradient_norm": 1.6434009057317368e-07
+   },
+   {
+    "iteration": 12,
+    "objective": 8.92453595657161,
+    "gradient_norm": 1.6434009057317368e-07
+   }
+  ],
+  "dense_gauss_newton": [
+   {
+    "iteration": 0,
+    "objective": 528.9595738310245,
+    "gradient_norm": 1430.1215368705464
+   },
+   {
+    "iteration": 1,
+    "objective": 84.90974750833898,
+    "gradient_norm": 1035.9611706907242
+   },
+   {
+    "iteration": 2,
+    "objective": 9.106306453113639,
+    "gradient_norm": 15.11488727525606
+   },
+   {
+    "iteration": 3,
+    "objective": 8.926637038728167,
+    "gradient_norm": 2.1960802528309786
+   },
+   {
+    "iteration": 4,
+    "objective": 8.924560275045573,
+    "gradient_norm": 0.05168245713488551
+   },
+   {
+    "iteration": 5,
+    "objective": 8.924536310901356,
+    "gradient_norm": 0.004065473694314641
+   },
+   {
+    "iteration": 6,
+    "objective": 8.924535962182272,
+    "gradient_norm": 0.0005926128996497756
+   },
+   {
+    "iteration": 7,
+    "objective": 8.924535956667343,
+    "gradient_norm": 5.5511327061914556e-05
+   },
+   {
+    "iteration": 8,
+    "objective": 8.924535956573461,
+    "gradient_norm": 9.01216774047401e-06
+   },
+   {
+    "iteration": 9,
+    "objective": 8.924535956571768,
+    "gradient_norm": 9.551012241729548e-07
+   },
+   {
+    "iteration": 10,
+    "objective": 8.924535956571681,
+    "gradient_norm": 1.5449189243604214e-07
+   },
+   {
+    "iteration": 11,
+    "objective": 8.92453595657168,
+    "gradient_norm": 1.839863234016082e-08
+   }
+  ],
+  "lbfgs_objective_trace_decimated": [
+   528.9595738310235,
+   74.8564700221268,
+   27.614337126565598,
+   15.516476601180933,
+   13.620198117605185,
+   10.00597054519007,
+   9.094749776343248,
+   8.950826033164986,
+   8.926342238608093,
+   8.924613844641444,
+   8.924537538651588,
+   8.92453646892968,
+   8.924535965306937,
+   8.924535956622954,
+   8.924535956574601,
+   8.924535956571788,
+   8.924535956571752,
+   8.924535956571734,
+   8.924535956571734,
+   8.924535956571685,
+   8.924535956571784,
+   8.924535956571798,
+   8.92453595657167,
+   8.924535956571665,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571678,
+   8.924535956571795,
+   8.924535956571761,
+   8.924535956571816,
+   8.924535956571729,
+   8.924535956571717,
+   8.924535956571702,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924536069385482,
+   8.924535958330132,
+   8.924535956578342,
+   8.924535956571816,
+   8.924535956571795,
+   8.924535956571678,
+   8.92453595657179,
+   8.924535956571862,
+   8.924535956571747,
+   8.924535956571692,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663,
+   8.924535956571663
+  ]
+ },
+ "kkt_or_residual_evidence": {
+  "meaning": "the problem is unconstrained: stationarity is the gradient norm of the reduced objective, plus the state and adjoint residuals of the reduced functional at the returned point",
+  "routes": {
+   "dense_gauss_newton": {
+    "stop_reason": "gradient",
+    "converged": true,
+    "iterations": 11,
+    "max_abs_difference_to_dense": 0.0,
+    "objective": 8.924535956571706,
+    "gradient_norm": 1.838815201108833e-08,
+    "state_residual_norm": 2.0872192862952943e-14,
+    "adjoint_residual": 1.9753406010340631e-16,
+    "status": "converged",
+    "adjoint_products": 192
+   },
+   "gauss_newton_krylov": {
+    "stop_reason": "step",
+    "converged": true,
+    "iterations": 12,
+    "max_abs_difference_to_dense": 5.402572056389943e-09,
+    "objective": 8.924535956571631,
+    "gradient_norm": 1.643452251478932e-07,
+    "state_residual_norm": 1.3100631690576847e-14,
+    "adjoint_residual": 2.9630108938173436e-16,
+    "status": "converged",
+    "inner_iterations": 243,
+    "rejected_trials": 36,
+    "forward_solves": 49,
+    "tangent_solves": 267,
+    "adjoint_solves": 268
+   },
+   "lbfgs_reduced_adjoint": {
+    "stop_reason": "line_search",
+    "converged": false,
+    "iterations": 56,
+    "max_abs_difference_to_dense": 2.1609014022594408e-08,
+    "objective": 8.924535956571663,
+    "gradient_norm": 6.351099752476432e-06,
+    "state_residual_norm": 1.8207657603852567e-14,
+    "adjoint_residual": 1.975340708826461e-16,
+    "status": "converged",
+    "function_evaluations": 235,
+    "gradient_evaluations": 58,
+    "failed_evaluations": 0,
+    "state_solves": 168,
+    "adjoint_solves": 58,
+    "cache_hits": 125
+   }
+  }
+ },
+ "studies": {
+  "verification": {
+   "exact_discrete_fraction_case": {
+    "conductivity": [
+     "1",
+     "2",
+     "3/2"
+    ],
+    "state": [
+     "35/468",
+     "97/936",
+     "43/702"
+    ],
+    "value": "994251253/772716672",
+    "gradient": [
+     "-159273631/119587104",
+     "5419108073/2391742080",
+     "-612321149/1345354920"
+    ],
+    "adjoint": [
+     "970355/3066336",
+     "4024585/6132672",
+     "3751505/4599504"
+    ],
+    "status": "converged",
+    "exact_types": true
+   },
+   "against_library_model": [
+    {
+     "cells": 32,
+     "forward_max_abs_difference": 6.217248937900877e-15,
+     "gradient_max_rel_difference": 1.1891388799658712e-12
+    },
+    {
+     "cells": 128,
+     "forward_max_abs_difference": 2.9753977059954195e-14,
+     "gradient_max_rel_difference": 3.775677477973204e-12
+    },
+    {
+     "cells": 8,
+     "forward_max_abs_difference": 6.661338147750939e-16,
+     "gradient_max_rel_difference": 1.1330301217374157e-13
+    }
+   ]
+  },
+  "forward_mesh_refinement": {
+   "reference_cells": 2048,
+   "rows": [
+    {
+     "cells": 8,
+     "max_error_to_reference": 0.0627631984754713,
+     "error_in_noise_units": 6.276319847547129,
+     "difference_to_previous_mesh": null,
+     "observed_order": null
+    },
+    {
+     "cells": 16,
+     "max_error_to_reference": 0.01205320006808197,
+     "error_in_noise_units": 1.205320006808197,
+     "difference_to_previous_mesh": 0.055052924861248576,
+     "observed_order": null
+    },
+    {
+     "cells": 32,
+     "max_error_to_reference": 0.0034871744752104916,
+     "error_in_noise_units": 0.34871744752104916,
+     "difference_to_previous_mesh": 0.009099621638160693,
+     "observed_order": 2.5969407490965497
+    },
+    {
+     "cells": 64,
+     "max_error_to_reference": 0.0009663666465622722,
+     "error_in_noise_units": 0.09663666465622722,
+     "difference_to_previous_mesh": 0.0025208078286482194,
+     "observed_order": 1.85192041944209
+    },
+    {
+     "cells": 128,
+     "max_error_to_reference": 0.0002284929891912535,
+     "error_in_noise_units": 0.02284929891912535,
+     "difference_to_previous_mesh": 0.0007378736573710187,
+     "observed_order": 1.7724404232529059
+    },
+    {
+     "cells": 256,
+     "max_error_to_reference": 5.799280859655753e-05,
+     "error_in_noise_units": 0.005799280859655753,
+     "difference_to_previous_mesh": 0.00017050018059469596,
+     "observed_order": 2.1136005441984205
+    },
+    {
+     "cells": 512,
+     "max_error_to_reference": 1.3619669172293403e-05,
+     "error_in_noise_units": 0.0013619669172293403,
+     "difference_to_previous_mesh": 4.437313942426413e-05,
+     "observed_order": 1.9420147340031688
+    }
+   ]
+  },
+  "taylor_test": [
+   {
+    "cells": 32,
+    "directions": [
+     {
+      "outcome": "slope_two",
+      "passed": true,
+      "mean_slope": 1.9680013406967793,
+      "window_points": 10,
+      "window": [
+       0.125,
+       0.000244140625
+      ]
+     },
+     {
+      "outcome": "slope_two",
+      "passed": true,
+      "mean_slope": 2.0128531375022454,
+      "window_points": 11,
+      "window": [
+       0.25,
+       0.000244140625
+      ]
+     },
+     {
+      "outcome": "slope_two",
+      "passed": true,
+      "mean_slope": 2.03620231628496,
+      "window_points": 9,
+      "window": [
+       0.0625,
+       0.000244140625
+      ]
+     }
+    ],
+    "state_solves": 39,
+    "adjoint_solves": 3
+   },
+   {
+    "cells": 128,
+    "directions": [
+     {
+      "outcome": "slope_two",
+      "passed": true,
+      "mean_slope": 2.0157665675668572,
+      "window_points": 11,
+      "window": [
+       0.25,
+       0.000244140625
+      ]
+     },
+     {
+      "outcome": "slope_two",
+      "passed": true,
+      "mean_slope": 2.0381466668907127,
+      "window_points": 10,
+      "window": [
+       0.125,
+       0.000244140625
+      ]
+     },
+     {
+      "outcome": "slope_two",
+      "passed": true,
+      "mean_slope": 2.0254939371518272,
+      "window_points": 10,
+      "window": [
+       0.125,
+       0.000244140625
+      ]
+     }
+    ],
+    "state_solves": 39,
+    "adjoint_solves": 3
+   }
+  ],
+  "map_routes": {
+   "alpha": 1.0,
+   "routes": {
+    "dense_gauss_newton": {
+     "stop_reason": "gradient",
+     "converged": true,
+     "iterations": 11,
+     "max_abs_difference_to_dense": 0.0,
+     "objective": 8.924535956571706,
+     "gradient_norm": 1.838815201108833e-08,
+     "state_residual_norm": 2.0872192862952943e-14,
+     "adjoint_residual": 1.9753406010340631e-16,
+     "status": "converged",
+     "adjoint_products": 192
+    },
+    "gauss_newton_krylov": {
+     "stop_reason": "step",
+     "converged": true,
+     "iterations": 12,
+     "max_abs_difference_to_dense": 5.402572056389943e-09,
+     "objective": 8.924535956571631,
+     "gradient_norm": 1.643452251478932e-07,
+     "state_residual_norm": 1.3100631690576847e-14,
+     "adjoint_residual": 2.9630108938173436e-16,
+     "status": "converged",
+     "inner_iterations": 243,
+     "rejected_trials": 36,
+     "forward_solves": 49,
+     "tangent_solves": 267,
+     "adjoint_solves": 268
+    },
+    "lbfgs_reduced_adjoint": {
+     "stop_reason": "line_search",
+     "converged": false,
+     "iterations": 56,
+     "max_abs_difference_to_dense": 2.1609014022594408e-08,
+     "objective": 8.924535956571663,
+     "gradient_norm": 6.351099752476432e-06,
+     "state_residual_norm": 1.8207657603852567e-14,
+     "adjoint_residual": 1.975340708826461e-16,
+     "status": "converged",
+     "function_evaluations": 235,
+     "gradient_evaluations": 58,
+     "failed_evaluations": 0,
+     "state_solves": 168,
+     "adjoint_solves": 58,
+     "cache_hits": 125
+    }
+   },
+   "smallest_prior_eigenvalue_lower_bound": 0.003125,
+   "wall_seconds": {
+    "dense": 0.15747410000039963,
+    "krylov": 0.2654827000005753,
+    "lbfgs": 0.34130150000419235
+   }
+  },
+  "prior_selection": {
+   "rows": [
+    {
+     "alpha": 0.0001,
+     "train_rms_sigma": 0.0006636613692866701,
+     "validation_rms_sigma": 1.8085150539408914,
+     "stop_reason": "gradient",
+     "diagnostic_parameter_rmse_vs_truth_not_used": 0.3199060186031493
+    },
+    {
+     "alpha": 0.001,
+     "train_rms_sigma": 0.006558468898034975,
+     "validation_rms_sigma": 1.8009022322215456,
+     "stop_reason": "gradient",
+     "diagnostic_parameter_rmse_vs_truth_not_used": 0.31777613166352364
+    },
+    {
+     "alpha": 0.01,
+     "train_rms_sigma": 0.05904697251367708,
+     "validation_rms_sigma": 1.7334500333680307,
+     "stop_reason": "gradient",
+     "diagnostic_parameter_rmse_vs_truth_not_used": 0.29852324836738736
+    },
+    {
+     "alpha": 0.1,
+     "train_rms_sigma": 0.33169019818403817,
+     "validation_rms_sigma": 1.406023012508939,
+     "stop_reason": "step",
+     "diagnostic_parameter_rmse_vs_truth_not_used": 0.1870090529855272
+    },
+    {
+     "alpha": 1.0,
+     "train_rms_sigma": 0.7803588165866489,
+     "validation_rms_sigma": 1.2617268122962992,
+     "stop_reason": "step",
+     "diagnostic_parameter_rmse_vs_truth_not_used": 0.08603936834488657
+    },
+    {
+     "alpha": 10.0,
+     "train_rms_sigma": 1.3542651497169624,
+     "validation_rms_sigma": 1.7566091510519064,
+     "stop_reason": "step",
+     "diagnostic_parameter_rmse_vs_truth_not_used": 0.21297370780669567
+    }
+   ],
+   "selected_alpha": 1.0,
+   "selected_index": 4,
+   "test_rms_sigma_at_selected_alpha": 0.8633338501038776,
+   "test_used_for_tuning": false
+  },
+  "error_decomposition": {
+   "model_discrepancy_in_noise_units": {
+    "max": 0.20565020499723197,
+    "rms": 0.14236479997935544
+   },
+   "cases": [
+    {
+     "data": "discrete",
+     "noise": false,
+     "stop_reason": "gradient",
+     "train_rms_sigma": 0.3116524247277526,
+     "parameter_rmse": 0.12268975221445394,
+     "goal_errors": [
+      -0.01217728937550927,
+      -0.06442309072713398,
+      0.19869834405584608,
+      0.01223808781269814
+     ],
+     "max_abs_goal_error": 0.19869834405584608
+    },
+    {
+     "data": "discrete",
+     "noise": true,
+     "stop_reason": "gradient",
+     "train_rms_sigma": 0.9909792202672834,
+     "parameter_rmse": 0.07639246454305518,
+     "goal_errors": [
+      -0.00883742661905118,
+      -0.05968102760473659,
+      0.02078925919315794,
+      0.019048095107380564
+     ],
+     "max_abs_goal_error": 0.05968102760473659
+    },
+    {
+     "data": "fine",
+     "noise": false,
+     "stop_reason": "gradient",
+     "train_rms_sigma": 0.3318901484566066,
+     "parameter_rmse": 0.12017963112487534,
+     "goal_errors": [
+      -0.014527393468751815,
+      -0.05625246797168887,
+      0.19683044523699617,
+      0.015885850326138762
+     ],
+     "max_abs_goal_error": 0.19683044523699617
+    },
+    {
+     "data": "fine",
+     "noise": true,
+     "stop_reason": "gradient",
+     "train_rms_sigma": 1.0217526378749968,
+     "parameter_rmse": 0.0754278904451964,
+     "goal_errors": [
+      -0.010967146831476038,
+      -0.05097123697377187,
+      0.01806354846868291,
+      0.022579349206784782
+     ],
+     "max_abs_goal_error": 0.05097123697377187
+    }
+   ]
+  },
+  "map_mesh_refinement": [
+   {
+    "cells": 16,
+    "stop_reason": "gradient",
+    "iterations": 10,
+    "goal_estimates": [
+     0.23823665224643029,
+     0.41731117630962233,
+     -0.350565882723366,
+     -0.2512191147850681
+    ],
+    "wall_seconds": 0.12050850000377977
+   },
+   {
+    "cells": 32,
+    "stop_reason": "step",
+    "iterations": 12,
+    "goal_estimates": [
+     0.24271589147031672,
+     0.38810562218101746,
+     -0.35851596719114454,
+     -0.2515408696947932
+    ],
+    "wall_seconds": 0.3909891000002972,
+    "max_goal_change_from_previous": 0.02920555412860487
+   },
+   {
+    "cells": 64,
+    "stop_reason": "step",
+    "iterations": 13,
+    "goal_estimates": [
+     0.2443585300272515,
+     0.3816559720754028,
+     -0.3576807347923938,
+     -0.2529363268378109
+    ],
+    "wall_seconds": 0.8447392000016407,
+    "max_goal_change_from_previous": 0.006449650105614657
+   },
+   {
+    "cells": 128,
+    "stop_reason": "gradient",
+    "iterations": 11,
+    "goal_estimates": [
+     0.24469564491315082,
+     0.3800145112026214,
+     -0.3575751868480435,
+     -0.2533062387845305
+    ],
+    "wall_seconds": 4.054335100001481,
+    "max_goal_change_from_previous": 0.0016414608727813862
+   }
+  ],
+  "goal_posterior": [
+   {
+    "estimate": 0.24271589147031672,
+    "truth": 0.2642907860041197,
+    "error": -0.021574894533802985,
+    "posterior_variance": 0.0003731722437001285,
+    "posterior_sd": 0.019317666621518462,
+    "dense_variance": 0.00037317224370012834,
+    "relative_difference_to_dense": 4.358049898360373e-16,
+    "prior_sd": 3.1915954986205857,
+    "variance_ratio_posterior_to_prior": 3.663478490431709e-05,
+    "z": -1.1168478552047345,
+    "status": "converged",
+    "iterations": 37,
+    "error_bound": null,
+    "jacobian_products": [
+     42,
+     42
+    ],
+    "label": "gauss_newton_laplace_approximation"
+   },
+   {
+    "estimate": 0.38810562218101746,
+    "truth": 0.4487303499452318,
+    "error": -0.06062472776421435,
+    "posterior_variance": 0.0032073743237997017,
+    "posterior_sd": 0.05663368541601104,
+    "dense_variance": 0.003207374323799702,
+    "relative_difference_to_dense": 1.3521367486674585e-16,
+    "prior_sd": 3.1721661692698646,
+    "variance_ratio_posterior_to_prior": 0.0003187408966029701,
+    "z": -1.0704711748650386,
+    "status": "converged",
+    "iterations": 37,
+    "error_bound": null,
+    "jacobian_products": [
+     42,
+     42
+    ],
+    "label": "gauss_newton_laplace_approximation"
+   },
+   {
+    "estimate": -0.35851596719114454,
+    "truth": -0.4487303499452318,
+    "error": 0.09021438275408727,
+    "posterior_variance": 0.009935379727725888,
+    "posterior_sd": 0.0996763749728384,
+    "dense_variance": 0.009935379727725891,
+    "relative_difference_to_dense": 3.492012431363543e-16,
+    "prior_sd": 3.172166169269867,
+    "variance_ratio_posterior_to_prior": 0.0009873533684570592,
+    "z": 0.9050728698617952,
+    "status": "converged",
+    "iterations": 38,
+    "error_bound": null,
+    "jacobian_products": [
+     43,
+     43
+    ],
+    "label": "gauss_newton_laplace_approximation"
+   },
+   {
+    "estimate": -0.2515408696947932,
+    "truth": -0.2642907860041197,
+    "error": 0.012749916309326481,
+    "posterior_variance": 0.0007003023101701405,
+    "posterior_sd": 0.02646322561915196,
+    "dense_variance": 0.0007003023101701402,
+    "relative_difference_to_dense": 4.644574878906632e-16,
+    "prior_sd": 3.191595498620588,
+    "variance_ratio_posterior_to_prior": 6.874955180668647e-05,
+    "z": 0.4817975137580777,
+    "status": "converged",
+    "iterations": 37,
+    "error_bound": null,
+    "jacobian_products": [
+     42,
+     42
+    ],
+    "label": "gauss_newton_laplace_approximation"
+   }
+  ],
+  "identifiability_spectrum": {
+   "prior_preconditioned_eigenvalues": [
+    1860250.1141378423,
+    3954.0817511355335,
+    277.29578696237104,
+    78.97476602240735,
+    28.442404160466502,
+    11.637732790649205,
+    6.1945509973066075,
+    2.788707509037499,
+    1.5557858179845294,
+    0.7999888816612165,
+    0.5159758818966895,
+    0.28060735970199796,
+    0.1783287999395369,
+    0.15526060826201496,
+    0.07904735573615576,
+    0.03378548032166845
+   ],
+   "count_above_one": 9,
+   "count_above_0_1": 14,
+   "data_only_singular_values": [
+    99.85888005763664,
+    46.319525826361385,
+    23.53806556176009,
+    18.688565935280245,
+    12.660228229014283,
+    10.939081243525822,
+    7.843702789727168,
+    7.123895478346703,
+    5.280680015683135,
+    4.682231882235119,
+    3.9039245183287634,
+    3.5266994714303506,
+    2.8508918292676904,
+    2.0843963889816406,
+    1.725439990941966,
+    0.952472189418444
+   ],
+   "data_only_condition_of_nonzero_part": 104.84178033440325,
+   "sensors": 16,
+   "parameters": 32
+  },
+  "spectrum_dense_check": {
+   "cells": 8,
+   "sensors": 6,
+   "top_eigenvalues_m_by_m_route": [
+    708077.1626801057,
+    1447.8656678372686,
+    88.71056442983561,
+    19.404828825596184,
+    4.851293989617085,
+    1.8003120480249122
+   ],
+   "top_eigenvalues_dense_route": [
+    708077.1626800866,
+    1447.8656678372809,
+    88.71056442990165,
+    19.404828825565026,
+    4.851293989646734,
+    1.8003120480079844
+   ],
+   "max_relative_difference": 9.402699115297824e-12,
+   "smallest_dense_eigenvalue_in_the_null_space": -6.056719547267585e-13
+  },
+  "sensor_layouts": [
+   {
+    "layout": "uniform",
+    "sensors": 16,
+    "goal_posterior_sd": [
+     0.01851846774174474,
+     0.055063145978154024,
+     0.08755471598885677,
+     0.025383465577522236
+    ],
+    "goal_prior_sd": [
+     3.1915954986205857,
+     3.1721661692698646,
+     3.172166169269867,
+     3.191595498620588
+    ],
+    "count_eigenvalues_above_one": 10
+   },
+   {
+    "layout": "left_half",
+    "sensors": 16,
+    "goal_posterior_sd": [
+     0.09892857365421347,
+     0.20809612783490816,
+     0.2322744271008704,
+     0.2713632411421498
+    ],
+    "goal_prior_sd": [
+     3.1915954986205857,
+     3.1721661692698646,
+     3.172166169269867,
+     3.191595498620588
+    ],
+    "count_eigenvalues_above_one": 6
+   },
+   {
+    "layout": "middle_half",
+    "sensors": 16,
+    "goal_posterior_sd": [
+     0.016836836139826096,
+     0.04452910919623136,
+     0.07278820782387603,
+     0.039575114006027236
+    ],
+    "goal_prior_sd": [
+     3.1915954986205857,
+     3.1721661692698646,
+     3.172166169269867,
+     3.191595498620588
+    ],
+    "count_eigenvalues_above_one": 6
+   }
+  ],
+  "memory": [
+   {
+    "cells": 32,
+    "dense_peak_bytes": 82392,
+    "matrix_free_peak_bytes": 12758,
+    "peak_ratio_dense_to_matrix_free": 6.458065527512149,
+    "relative_difference_of_variance": 8.302174638424493e-16,
+    "dense_stored_numbers": 2560,
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+   },
+   {
+    "cells": 64,
+    "dense_peak_bytes": 295856,
+    "matrix_free_peak_bytes": 23598,
+    "peak_ratio_dense_to_matrix_free": 12.537333672345113,
+    "relative_difference_of_variance": 1.7265779667685883e-16,
+    "dense_stored_numbers": 9216,
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+   },
+   {
+    "cells": 128,
+    "dense_peak_bytes": 1121544,
+    "matrix_free_peak_bytes": 44222,
+    "peak_ratio_dense_to_matrix_free": 25.361675184297408,
+    "relative_difference_of_variance": 3.675054180831122e-15,
+    "dense_stored_numbers": 34816,
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+   },
+   {
+    "cells": 256,
+    "dense_peak_bytes": 4351776,
+    "matrix_free_peak_bytes": 86054,
+    "peak_ratio_dense_to_matrix_free": 50.57029307179213,
+    "relative_difference_of_variance": 1.2284168054390317e-14,
+    "dense_stored_numbers": 135168,
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+   }
+  ],
+  "replicates": {
+   "count": 30,
+   "discrete": {
+    "failed_fits": 0,
+    "per_goal": [
+     {
+      "mean_z": -0.49379680264568465,
+      "rms_z": 0.8078490628764057,
+      "share_within_two": 0.9666666666666667,
+      "runs": 30
+     },
+     {
+      "mean_z": -0.9314406948818494,
+      "rms_z": 1.2116978637107108,
+      "share_within_two": 0.9,
+      "runs": 30
+     },
+     {
+      "mean_z": 1.7607531016928823,
+      "rms_z": 1.856415897112761,
+      "share_within_two": 0.6,
+      "runs": 30
+     },
+     {
+      "mean_z": 0.4607063746656926,
+      "rms_z": 0.8144478927335443,
+      "share_within_two": 1.0,
+      "runs": 30
+     }
+    ]
+   },
+   "fine": {
+    "failed_fits": 0,
+    "per_goal": [
+     {
+      "mean_z": -0.6105749477042632,
+      "rms_z": 0.8811961300122279,
+      "share_within_two": 0.9666666666666667,
+      "runs": 30
+     },
+     {
+      "mean_z": -0.7911688483111349,
+      "rms_z": 1.1084240703462227,
+      "share_within_two": 0.9,
+      "runs": 30
+     },
+     {
+      "mean_z": 1.7454970808994512,
+      "rms_z": 1.8426557245935151,
+      "share_within_two": 0.6,
+      "runs": 30
+     },
+     {
+      "mean_z": 0.5910191152357319,
+      "rms_z": 0.893163200198547,
+      "share_within_two": 1.0,
+      "runs": 30
+     }
+    ]
+   }
+  }
+ },
+ "validation_plan": {
+  "split": "train fits, validation chooses alpha, test is scored once at the chosen alpha",
+  "test_used_for_tuning": false,
+  "independent_checks": [
+   "Fraction case against exact arithmetic (tests)",
+   "own adjoint against the library adjoint and the Taylor test",
+   "three MAP routes against each other",
+   "CG goal variance against a dense Cholesky solve"
+  ]
+ },
+ "unresolved_findings": [
+  "the L-BFGS route stops on the line search (or the resolution test) at a gradient norm of about 1e-6 to 6e-6, above its tolerance 1e-8; the dense route reaches 2e-8 and the Krylov route stops on the step test at 1.6e-7, so the three points agree to about 2e-8 in the parameters but only that far",
+  "the goal z scores of the replicate study are biased for the third block (mean z about 1.7, share within two sd 0.6 for 30 runs): the smoothness prior shrinks the truth and the Gauss-Newton posterior sd does not include the prior bias; the sd is not a coverage statement here",
+  "one noise realization for the selection and the single-run tables; the replicate count is small (30), so shares have a binomial standard error of up to 0.09",
+  "the prior strength is tuned on one mesh and one noise draw and reused on the other meshes",
+  "a two-dimensional case was not run"
+ ],
+ "timing_seconds": {
+  "setup": 0.0029495999988284893,
+  "verification": 0.017648200002440717,
+  "forward_mesh_refinement": 0.02005780000035884,
+  "taylor": 0.36993129999609664,
+  "prior_selection": 2.8000849000018206,
+  "routes": 1.2927548000006936,
+  "decomposition": 1.3764372000005096,
+  "map_mesh_refinement": 5.4114394999996875,
+  "goals_and_spectrum": 0.1666246999957366,
+  "layouts": 0.5445569000003161,
+  "memory": 19.95245740000246,
+  "replicates": 20.045582099999592,
+  "total": 57.224992600000405
+ }
+}
