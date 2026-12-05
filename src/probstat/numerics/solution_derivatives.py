@@ -17,12 +17,29 @@ this work) and is rederived in ADR-0422.
 The module does not bind to an optimizer. The caller gives a record of the
 solution (:class:`KKTPoint`) and a :class:`ParametricKKTProblem` of dense
 callables for the gradient, the constraints and their derivative blocks. The
-dense small path is implemented: ``K`` is factored by
+dense small path: ``K`` is factored by
 :func:`probstat.linalg.symmetric_indefinite_factorization` (the KKT matrix is
 symmetric), once per map, and reused for every tangent and adjoint solve. A
 nonsymmetric residual map is handled by :class:`ImplicitSolutionMap` with
-pivoted elimination and an explicit transposed matrix. No operator route
-exists yet.
+pivoted elimination and an explicit transposed matrix.
+
+Two routes were added in ADR-0449, both opt-in and separate from the dense
+path (whose results are unchanged):
+
+* The operator route (:func:`operator_kkt_solution_map`,
+  :class:`OperatorKKTProblem`) solves the tangent and adjoint equations by
+  MINRES on a KKT operator built from operators, with no dense matrix. It has
+  no inertia: the second-order condition is not checked. Nonsingularity is not
+  proved: ``K`` is probed for a singularity witness and a lower bound of
+  ``cond_2(K)`` from operator products only. Every solve is accepted only on a
+  blockwise residual recomputed from the unsolved operators.
+* The regularized approximation (:func:`regularized_kkt_solution_map`,
+  :meth:`BilevelObjective.approximate`) differentiates the Tikhonov-regularized
+  KKT map ``-(K'K + alpha I)^-1 K'``. It exists where the certified route
+  refuses (a weakly active row, a singular ``K``), is never certified (its
+  result classes carry no ``status`` and ``certified`` is always ``False``),
+  records the regularization and the treatment of weakly active rows, and
+  reports its difference to the certified derivative where that exists.
 
 When a derivative is refused
     Every result carries a ``status`` from the common list; only
@@ -58,6 +75,10 @@ When a derivative is refused
     * ``"singular"`` is also returned when the optional ``max_condition`` is
       exceeded by the condition estimate.
 
+    The operator route refuses by the same statuses; it adds ``"singular"``
+    for a singularity witness, ``"max_iterations"`` and ``"breakdown"`` for a
+    Krylov solve whose blockwise residual test fails.
+
 Assumptions
     The solution is a KKT point to the stated tolerance, ``K`` is nonsingular
     (LICQ and a nonsingular reduced Hessian), the active set is strictly
@@ -92,17 +113,29 @@ References:
 from __future__ import annotations
 
 import math
+import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from probstat.linalg.dense import lu_solve
+from probstat.linalg.dense import lu_solve, symmetric_eigen
 from probstat.linalg.kkt import (
     NumericallySingularError,
     SymmetricIndefiniteFactorization,
     assemble_kkt_matrix,
     symmetric_indefinite_factorization,
 )
+from probstat.linalg.minres import minres
+from probstat.linalg.operators import (
+    ComposedOperator,
+    CountingOperator,
+    DenseOperator,
+    OperatorBase,
+    SelectionOperator,
+    VStackOperator,
+    require_operator,
+)
+from probstat.linalg.sparse import CSCMatrix, CSRMatrix
 
 Vector = tuple[float, ...]
 Matrix = tuple[Vector, ...]
@@ -126,8 +159,12 @@ __all__ = [
     "FINITE_DIFFERENCE_STEPS",
     "KKT_RECORD_TOLERANCE",
     "KKT_SOLUTION_FLOOR",
+    "OPERATOR_CONDITION_METHOD",
+    "OPERATOR_SOLUTION_TOLERANCE",
+    "REGULARIZED_LABEL",
     "SOLUTION_DERIVATIVE_TOLERANCE",
     "ActiveSetClassification",
+    "ApproximateBilevelResult",
     "BilevelObjective",
     "BilevelResult",
     "DotTestResult",
@@ -137,7 +174,14 @@ __all__ = [
     "InnerSolution",
     "KKTPoint",
     "KKTSolutionMap",
+    "OperatorDerivativeCertificate",
+    "OperatorKKTProblem",
+    "OperatorSolutionMap",
     "ParametricKKTProblem",
+    "RegularizedAdjoint",
+    "RegularizedDerivativeCertificate",
+    "RegularizedKKTMap",
+    "RegularizedTangent",
     "SolutionAdjoint",
     "SolutionDerivativeCertificate",
     "SolutionDerivativeInputError",
@@ -145,6 +189,9 @@ __all__ = [
     "classify_active_set",
     "finite_difference_study",
     "kkt_solution_map",
+    "operator_kkt_solution_map",
+    "operator_problem_from_dense",
+    "regularized_kkt_solution_map",
 ]
 
 
@@ -2414,6 +2461,7 @@ class BilevelObjective:
         }
         self.inner_solves = 0
         self.adjoint_solves = 0
+        self.regularized_solves = 0
 
     def __call__(self, theta: Sequence[float]) -> BilevelResult:
         """Evaluate the outer value and gradient at ``theta``.
@@ -2548,3 +2596,2306 @@ class BilevelObjective:
             gradient=adjoint.gradient,
             certificate=adjoint.certificate,
         )
+
+    def approximate(
+        self,
+        theta: Sequence[float],
+        *,
+        regularization: float,
+        weak_rows: str = "active",
+    ) -> ApproximateBilevelResult:
+        """Evaluate the outer value and a regularized gradient (opt-in, uncertified).
+
+        The inner problem is solved afresh and an unconverged inner solve is never
+        differentiated, exactly as in :meth:`BilevelObjective.__call__`; the call
+        counts against the same budget. The record is then differentiated through
+        :func:`regularized_kkt_solution_map`. The certified gradient of the same
+        record is attached where it exists, so the difference is reported and not
+        hidden. The ordinary call is unchanged and never regularizes.
+
+        Args:
+            theta: Parameters.
+            regularization: Ridge parameter ``alpha > 0``.
+            weak_rows: ``"active"`` or ``"inactive"``.
+
+        Returns:
+            An :class:`ApproximateBilevelResult`.
+
+        Raises:
+            SolutionDerivativeInputError: On malformed ``theta``,
+                ``regularization`` or ``weak_rows``.
+
+        Equation:
+            [EQ-IMPL-KKT-008].
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        t = _input_vector("theta", theta)
+        alpha = _positive("regularization", regularization)
+        if weak_rows not in WEAK_ROW_POLICIES:
+            raise SolutionDerivativeInputError(
+                f"weak_rows must be one of {WEAK_ROW_POLICIES}"
+            )
+
+        def result(
+            status: str,
+            reason: str,
+            inner_status: str,
+            *,
+            value: float | None = None,
+            gradient: Vector | None = None,
+            exact_status: str = "not run",
+            exact_gradient: Vector | None = None,
+            difference: float | None = None,
+            certificate: RegularizedDerivativeCertificate | None = None,
+        ) -> ApproximateBilevelResult:
+            """Build a result with the current counts.
+
+            Args:
+                status: Solve status.
+                reason: Cause.
+                inner_status: Inner status.
+                value: Outer value.
+                gradient: Regularized gradient.
+                exact_status: Status of the certified route.
+                exact_gradient: Certified gradient.
+                difference: Difference of the two gradients.
+                certificate: Regularized certificate.
+
+            Returns:
+                The result record.
+
+            References:
+                [EQ-IMPL-KKT-008].
+
+            """
+            return ApproximateBilevelResult(
+                status,
+                reason,
+                value,
+                gradient,
+                exact_status,
+                exact_gradient,
+                difference,
+                alpha,
+                weak_rows,
+                inner_status,
+                self.inner_solves,
+                certificate,
+            )
+
+        budget = self._budget
+        if budget is not None and self.inner_solves >= budget:
+            return result(
+                "budget_exhausted",
+                f"the budget of {budget} inner solves is used up",
+                "not run",
+            )
+        inner = self._inner_solve(t)
+        self.inner_solves += 1
+        if not inner.converged or inner.status != _CONVERGED:
+            status = inner.status if inner.status != _CONVERGED else "invalid_structure"
+            reason = (
+                "the inner solve did not converge; an unconverged iterate is "
+                "not differentiated"
+                if inner.status != _CONVERGED
+                else "the inner solve reports status converged with converged=False"
+            )
+            return result(status, reason, inner.status)
+        if tuple(inner.point.theta) != t:
+            return result(
+                "invalid_structure",
+                f"the inner record is at theta {tuple(inner.point.theta)}, not at "
+                f"the requested {t}",
+                inner.status,
+            )
+        rmap = regularized_kkt_solution_map(
+            self._problem,
+            inner.point,
+            regularization=alpha,
+            weak_rows=weak_rows,
+            kkt_tolerance=self._kkt_tolerance,
+            active_tolerance=self._active_tolerance,
+            tolerance=self._map_options["tolerance"],
+            primal_scales=self._map_options["primal_scales"],
+            dual_scales=self._map_options["dual_scales"],
+        )
+        cert = rmap.certificate
+        if rmap.solve_status != _CONVERGED:
+            return result(
+                rmap.solve_status,
+                rmap.reason,
+                inner.status,
+                exact_status=cert.exact_status,
+                certificate=cert,
+            )
+        value = self._outer_value(inner.point)
+        if isinstance(value, bool) or not isinstance(value, int | float):
+            return result(
+                "invalid_structure",
+                "the outer value is not a real number",
+                inner.status,
+            )
+        if not math.isfinite(value):
+            return result("nonfinite", "the outer value is not finite", inner.status)
+        try:
+            qx, ql, qn, qt = self._outer_gradient(inner.point)
+            parts = (*qx, *ql, *qn, *qt)
+            if not all(
+                isinstance(v, int | float)
+                and not isinstance(v, bool)
+                and math.isfinite(v)
+                for v in parts
+            ):
+                return result(
+                    "nonfinite", "the outer gradient is not finite", inner.status
+                )
+            adjoint = rmap.vjp(qx, ql, qn, qt)
+        except (SolutionDerivativeInputError, TypeError, ValueError) as error:
+            return result(
+                "invalid_structure",
+                f"the outer gradient is malformed: {error}",
+                inner.status,
+            )
+        self.regularized_solves += 1
+        return result(
+            adjoint.solve_status,
+            adjoint.reason,
+            inner.status,
+            value=float(value) if adjoint.gradient is not None else None,
+            gradient=adjoint.gradient,
+            exact_status=cert.exact_status,
+            exact_gradient=adjoint.exact_gradient,
+            difference=adjoint.exact_difference,
+            certificate=adjoint.certificate,
+        )
+
+
+@dataclass(frozen=True)
+class ApproximateBilevelResult:
+    """Outer value and regularized (uncertified) gradient of a bilevel call.
+
+    Returned by :meth:`BilevelObjective.approximate`. It has no ``status``
+    that could read ``"converged"``: ``solve_status`` describes the inner solve
+    and the regularized linear solve, ``certified`` is always ``False``.
+
+    Attributes:
+        solve_status: ``"converged"`` if a regularized gradient was computed,
+            else the inner solver's status or the refusal.
+        reason: Empty or the cause.
+        value: Outer value at the converged inner point.
+        gradient: Regularized outer gradient, or ``None``.
+        exact_status: Status of the certified route on the same inner record.
+        exact_gradient: Certified gradient if it exists, else ``None``.
+        gradient_difference: ``|gradient - exact_gradient|_inf`` where both
+            exist.
+        regularization: The ridge parameter used.
+        weak_rows: The policy for weakly active rows.
+        inner_status: Status reported by the inner solve.
+        inner_solves: Inner solves done so far by the objective.
+        certificate: The :class:`RegularizedDerivativeCertificate`, if reached.
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+
+    solve_status: str
+    reason: str
+    value: float | None
+    gradient: Vector | None
+    exact_status: str
+    exact_gradient: Vector | None
+    gradient_difference: float | None
+    regularization: float
+    weak_rows: str
+    inner_status: str
+    inner_solves: int
+    certificate: RegularizedDerivativeCertificate | None
+
+    @property
+    def certified(self) -> bool:
+        """Return ``False``: a regularized bilevel gradient is never certified.
+
+        Returns:
+            Always ``False``.
+
+        References:
+            [EQ-IMPL-KKT-008]. No equation is evaluated.
+
+        """
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Opt-in Tikhonov-regularized approximation (never certified)
+# ---------------------------------------------------------------------------
+
+REGULARIZED_LABEL = "uncertified_regularized_approximation"
+REGULARIZED_METHOD = (
+    "Tikhonov-regularized KKT map: dz = -(K'K + alpha I)^-1 K' R_theta d, "
+    "an approximation of the derivative of the solution map, not that derivative"
+)
+WEAK_ROW_POLICIES = ("active", "inactive")
+
+
+@dataclass(frozen=True)
+class RegularizedDerivativeCertificate:
+    """Record of one regularized, uncertified derivative.
+
+    This is deliberately not a :class:`SolutionDerivativeCertificate`: it has
+    no ``status`` that could read ``"converged"``. ``certified`` is always
+    ``False`` (a ``True`` is refused at construction) and ``label`` is
+    :data:`REGULARIZED_LABEL`.
+
+    Attributes:
+        regularization: The ridge parameter ``alpha > 0`` of ``K'K + alpha I``.
+        weak_rows: ``"active"`` or ``"inactive"``: how weakly active
+            inequality rows were treated (a recorded choice of one side).
+        active: Rows used as active constraints (strictly active rows, plus
+            the weakly active ones under ``"active"``).
+        weakly_active: Rows that are active in value and in multiplier.
+        solve_status: ``"converged"`` if the regularized linear system was
+            solved to its residual test (it says nothing about the
+            derivative of the solution map), else the refusal status.
+        reason: Empty or the cause of a refusal.
+        exact_status: Status of the certified route on the same record
+            (``"converged"`` if an exact derivative exists, else its
+            refusal), or ``"not run"``.
+        exact_reason: Reason of that refusal, if any.
+        normal_residual: Scaled residual of the last regularized solve.
+        solves: Regularized solves done so far.
+        certified: Always ``False``.
+        label: Always :data:`REGULARIZED_LABEL`.
+        derivative_source: What was differentiated.
+        assumptions: What the result does not assume or guarantee.
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+
+    regularization: float
+    weak_rows: str
+    active: tuple[int, ...]
+    weakly_active: tuple[int, ...]
+    solve_status: str
+    reason: str = ""
+    exact_status: str = "not run"
+    exact_reason: str = ""
+    normal_residual: float | None = None
+    solves: int = 0
+    certified: bool = False
+    label: str = REGULARIZED_LABEL
+    derivative_source: str = REGULARIZED_METHOD
+    assumptions: tuple[str, ...] = (
+        "an approximation: the unregularized derivative may not exist",
+        "weakly active rows are assigned to one side by the stated policy",
+        "no second-order, rank or complementarity certificate is attached",
+        "the error against the exact derivative, where it exists, is of the "
+        "order of alpha times a power of |K^-1|, not an error bound",
+    )
+
+    def __post_init__(self) -> None:
+        """Refuse a certificate that claims to be certified.
+
+        Raises:
+            ValueError: If ``certified`` is not ``False``.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        if self.certified is not False:
+            raise ValueError("a regularized derivative is never certified")
+
+
+@dataclass(frozen=True)
+class RegularizedTangent:
+    """Regularized tangent along one direction (uncertified).
+
+    Attributes:
+        solve_status: ``"converged"`` for a solved regularized system (not a
+            certification), else a refusal status.
+        reason: Empty or the cause.
+        dz: ``-(K'K + alpha I)^-1 K' R_theta d`` or ``None``.
+        dx: Primal part, or ``None``.
+        dlambda: Equality multiplier part, or ``None``.
+        dnu: Inequality multiplier part for every row (zero for rows that are
+            not used as active), or ``None``.
+        exact_dz: The certified tangent along the same direction, if the
+            certified route accepted the record, else ``None``.
+        exact_difference: ``|dz - exact_dz|_inf`` where both exist.
+        certificate: The :class:`RegularizedDerivativeCertificate`.
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+
+    solve_status: str
+    reason: str
+    dz: Vector | None
+    dx: Vector | None
+    dlambda: Vector | None
+    dnu: Vector | None
+    exact_dz: Vector | None
+    exact_difference: float | None
+    certificate: RegularizedDerivativeCertificate
+
+    @property
+    def certified(self) -> bool:
+        """Return ``False``: a regularized tangent is never certified.
+
+        Returns:
+            Always ``False``.
+
+        References:
+            [EQ-IMPL-KKT-008]. No equation is evaluated.
+
+        """
+        return False
+
+
+@dataclass(frozen=True)
+class RegularizedAdjoint:
+    """Regularized gradient of an outer goal (uncertified).
+
+    Attributes:
+        solve_status: As in :class:`RegularizedTangent`.
+        reason: Empty or the cause.
+        gradient: ``Q_theta - R_theta' a`` with ``a = K (K'K + alpha I)^-1 Q_z``
+            or ``None``.
+        exact_gradient: The certified gradient, if it exists, else ``None``.
+        exact_difference: ``|gradient - exact_gradient|_inf`` where both exist.
+        certificate: The :class:`RegularizedDerivativeCertificate`.
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+
+    solve_status: str
+    reason: str
+    gradient: Vector | None
+    exact_gradient: Vector | None
+    exact_difference: float | None
+    certificate: RegularizedDerivativeCertificate
+
+    @property
+    def certified(self) -> bool:
+        """Return ``False``: a regularized gradient is never certified.
+
+        Returns:
+            Always ``False``.
+
+        References:
+            [EQ-IMPL-KKT-008]. No equation is evaluated.
+
+        """
+        return False
+
+
+def _gram(k: Matrix, alpha: float) -> Matrix:
+    """Return ``K'K + alpha I`` with compensated sums.
+
+    Args:
+        k: Square matrix as rows.
+        alpha: Ridge parameter.
+
+    Returns:
+        The symmetric positive definite normal matrix.
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+    cols = _transpose(k)
+    size = len(k)
+    return tuple(
+        tuple(
+            math.fsum(a * b for a, b in zip(cols[i], cols[j], strict=True))
+            + (alpha if i == j else 0.0)
+            for j in range(size)
+        )
+        for i in range(size)
+    )
+
+
+class RegularizedKKTMap:
+    """Tikhonov-regularized linearized KKT map of one record (uncertified).
+
+    Build it with :func:`regularized_kkt_solution_map`. For a matrix ``K`` and
+    a ridge parameter ``alpha > 0`` the regularized tangent is ``dz = -(K'K +
+    alpha I)^-1 K' R_theta d`` and the regularized gradient of a goal is
+    ``Q_theta - R_theta' a`` with ``a = K (K'K + alpha I)^-1 Q_z``; the two
+    satisfy the dot-product identity exactly. The normal matrix is symmetric
+    positive definite, so a regularized solve exists also where ``K`` is
+    singular (dependent active rows, a zero reduced Hessian, a weakly active
+    row treated as active), and as ``alpha -> 0`` on a nonsingular ``K`` the
+    result tends to ``-K^-1 R_theta d`` with an error at most ``alpha
+    |K^-1|_2^3 |R_theta d|_2`` [EQ-IMPL-KKT-008]. Nothing here is certified.
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+
+    def __init__(
+        self,
+        certificate: RegularizedDerivativeCertificate,
+        sizes: tuple[int, int, int, int, int],
+        active: tuple[int, ...],
+        matrices: tuple[Matrix, Matrix] | None,
+        exact: KKTSolutionMap | None,
+        tolerance: float,
+    ) -> None:
+        """Store the pieces built by :func:`regularized_kkt_solution_map`.
+
+        Args:
+            certificate: Record-level certificate.
+            sizes: ``(n, m, q, a, p)``.
+            active: Rows used as active constraints.
+            matrices: ``(K, R_theta)`` or ``None`` for a refused map.
+            exact: The certified map of the same record, if it was built.
+            tolerance: Accepted scaled residual of a regularized solve.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        self._certificate = certificate
+        self.n, self.m, self.q, self.a, self.p = sizes
+        self.active = active
+        self._matrices = matrices
+        self._exact = exact
+        self.tolerance = tolerance
+        self.regularization = certificate.regularization
+        self.solves = 0
+        self._normal: Matrix | None = None
+        self._last_residual: float | None = None
+        if matrices is not None:
+            self._normal = _gram(matrices[0], certificate.regularization)
+
+    @property
+    def solve_status(self) -> str:
+        """Return the status of the map build (``"converged"`` if usable).
+
+        Returns:
+            The solve status of the certificate.
+
+        References:
+            [EQ-IMPL-KKT-008]. No equation is evaluated.
+
+        """
+        return self._certificate.solve_status
+
+    @property
+    def reason(self) -> str:
+        """Return the cause of a refusal (empty if usable).
+
+        Returns:
+            The reason text.
+
+        References:
+            [EQ-IMPL-KKT-008]. No equation is evaluated.
+
+        """
+        return self._certificate.reason
+
+    @property
+    def certified(self) -> bool:
+        """Return ``False``: a regularized map is never certified.
+
+        Returns:
+            Always ``False``.
+
+        References:
+            [EQ-IMPL-KKT-008]. No equation is evaluated.
+
+        """
+        return False
+
+    @property
+    def certificate(self) -> RegularizedDerivativeCertificate:
+        """Return the certificate with the current solve count and residual.
+
+        Returns:
+            The record.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        return replace(
+            self._certificate, solves=self.solves, normal_residual=self._last_residual
+        )
+
+    def _refused(self, status: str, reason: str) -> RegularizedDerivativeCertificate:
+        """Return the certificate of a refused solve.
+
+        Args:
+            status: Refusal status.
+            reason: Cause.
+
+        Returns:
+            The certificate with that status.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        return replace(self.certificate, solve_status=status, reason=reason)
+
+    def _normal_solve(self, rhs: Vector) -> tuple[Vector | None, str, str]:
+        """Solve ``(K'K + alpha I) y = rhs`` and test the residual.
+
+        Args:
+            rhs: Right-hand side.
+
+        Returns:
+            ``(y, status, reason)``; ``y`` is ``None`` unless the scaled
+            residual is within the tolerance.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        assert self._normal is not None
+        self.solves += 1
+        try:
+            y = tuple(lu_solve(self._normal, rhs))
+        except ValueError as error:
+            return None, "singular", f"the regularized normal matrix failed: {error}"
+        residual = [u - v for u, v in zip(_matvec(self._normal, y), rhs, strict=True)]
+        scale = _matrix_norm_inf(self._normal) * _norm_inf(y) + _norm_inf(rhs)
+        self._last_residual = _scaled(_norm_inf(residual), scale)
+        if not self._last_residual <= self.tolerance:
+            return (
+                None,
+                "breakdown",
+                f"regularized solve residual {self._last_residual:.3e} exceeds "
+                f"the tolerance {self.tolerance:.3e}",
+            )
+        return y, _CONVERGED, ""
+
+    def _tangent_z(self, d: Vector) -> tuple[Vector | None, str, str]:
+        """Return the regularized ``dz`` along ``d``.
+
+        Args:
+            d: Parameter direction.
+
+        Returns:
+            ``(dz, status, reason)``.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        assert self._matrices is not None
+        k, r_theta = self._matrices
+        rhs = _rmatvec(k, _matvec(r_theta, d))
+        y, status, reason = self._normal_solve(rhs)
+        if y is None:
+            return None, status, reason
+        return tuple(-v for v in y), status, reason
+
+    def _adjoint_gradient(
+        self, qz: Vector, qt: Vector
+    ) -> tuple[Vector | None, str, str]:
+        """Return the regularized gradient ``Q_theta - R_theta' a``.
+
+        Args:
+            qz: ``Q_z``.
+            qt: ``Q_theta``.
+
+        Returns:
+            ``(gradient, status, reason)``.
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        assert self._matrices is not None
+        k, r_theta = self._matrices
+        y, status, reason = self._normal_solve(qz)
+        if y is None:
+            return None, status, reason
+        a = _matvec(k, y)
+        rt_a = _rmatvec(r_theta, a)
+        return tuple(q - r for q, r in zip(qt, rt_a, strict=True)), status, reason
+
+    def jvp(self, direction: Sequence[float]) -> RegularizedTangent:
+        """Return the regularized ``(dx, dlambda, dnu)`` along a direction.
+
+        Args:
+            direction: ``d`` of length ``p``.
+
+        Returns:
+            A :class:`RegularizedTangent`; ``exact_difference`` is set when
+            the certified route accepted the same record.
+
+        Raises:
+            SolutionDerivativeInputError: On a malformed direction.
+
+        Equation:
+            [EQ-IMPL-KKT-008].
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        d = _input_vector("direction", direction, self.p)
+        if self._matrices is None or self.solve_status != _CONVERGED:
+            return RegularizedTangent(
+                self.solve_status,
+                self.reason,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                self.certificate,
+            )
+        dz, status, reason = self._tangent_z(d)
+        if dz is None:
+            return RegularizedTangent(
+                status,
+                reason,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                self._refused(status, reason),
+            )
+        dnu = [0.0] * self.q
+        for slot, row in enumerate(self.active):
+            dnu[row] = dz[self.n + self.m + slot]
+        exact_dz: Vector | None = None
+        difference: float | None = None
+        if self._exact is not None and self._exact.status == _CONVERGED:
+            exact_dz = self._exact.jvp(d).dz
+            if exact_dz is not None and len(exact_dz) == len(dz):
+                difference = _norm_inf(
+                    [u - v for u, v in zip(dz, exact_dz, strict=True)]
+                )
+        return RegularizedTangent(
+            _CONVERGED,
+            "",
+            dz,
+            dz[: self.n],
+            dz[self.n : self.n + self.m],
+            tuple(dnu),
+            exact_dz,
+            difference,
+            self.certificate,
+        )
+
+    def vjp(
+        self,
+        goal_x: Sequence[float],
+        goal_lambda: Sequence[float] | None = None,
+        goal_nu: Sequence[float] | None = None,
+        goal_theta: Sequence[float] | None = None,
+    ) -> RegularizedAdjoint:
+        """Return the regularized gradient of an outer goal.
+
+        Args:
+            goal_x: ``Q_x`` (length ``n``).
+            goal_lambda: ``Q_lambda`` (length ``m``; zeros if ``None``).
+            goal_nu: ``Q_nu`` for every inequality row (length ``q``; zeros if
+                ``None``); only the rows used as active contribute.
+            goal_theta: Explicit ``Q_theta`` (length ``p``; zeros if ``None``).
+
+        Returns:
+            A :class:`RegularizedAdjoint`; a goal with a non-finite entry
+            returns ``solve_status`` ``"nonfinite"``.
+
+        Raises:
+            SolutionDerivativeInputError: On a goal of the wrong length or
+                type.
+
+        Equation:
+            [EQ-IMPL-KKT-008].
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        for name, goal in (
+            ("goal_x", goal_x),
+            ("goal_lambda", goal_lambda),
+            ("goal_nu", goal_nu),
+            ("goal_theta", goal_theta),
+        ):
+            if goal is not None and _has_nonfinite(goal):
+                reason = f"{name} is not finite"
+                return RegularizedAdjoint(
+                    "nonfinite",
+                    reason,
+                    None,
+                    None,
+                    None,
+                    self._refused("nonfinite", reason),
+                )
+        qx = _input_vector("goal_x", goal_x, self.n)
+        ql = (
+            (0.0,) * self.m
+            if goal_lambda is None
+            else _input_vector("goal_lambda", goal_lambda, self.m)
+        )
+        qn = (
+            (0.0,) * self.q
+            if goal_nu is None
+            else _input_vector("goal_nu", goal_nu, self.q)
+        )
+        qt = (
+            (0.0,) * self.p
+            if goal_theta is None
+            else _input_vector("goal_theta", goal_theta, self.p)
+        )
+        if self._matrices is None or self.solve_status != _CONVERGED:
+            return RegularizedAdjoint(
+                self.solve_status, self.reason, None, None, None, self.certificate
+            )
+        qz = (*qx, *ql, *(qn[row] for row in self.active))
+        gradient, status, reason = self._adjoint_gradient(qz, qt)
+        if gradient is None:
+            return RegularizedAdjoint(
+                status, reason, None, None, None, self._refused(status, reason)
+            )
+        exact_gradient: Vector | None = None
+        difference: float | None = None
+        if self._exact is not None and self._exact.status == _CONVERGED:
+            exact_gradient = self._exact.vjp(qx, ql, qn, qt).gradient
+            if exact_gradient is not None:
+                difference = _norm_inf(
+                    [u - v for u, v in zip(gradient, exact_gradient, strict=True)]
+                )
+        return RegularizedAdjoint(
+            _CONVERGED,
+            "",
+            gradient,
+            exact_gradient,
+            difference,
+            self.certificate,
+        )
+
+    def dot_test(self, *, tolerance: float = 1e-9) -> DotTestResult:
+        """Check ``<w, J d> = <J' w, d>`` for the regularized map.
+
+        The identity holds exactly for the regularized pair (``J = -(K'K +
+        alpha I)^-1 K' R_theta``), so it tests the code, not the derivative.
+
+        Args:
+            tolerance: Accepted scaled difference.
+
+        Returns:
+            A :class:`DotTestResult`; a refused map returns its status.
+
+        Equation:
+            [EQ-IMPL-KKT-008].
+
+        References:
+            [EQ-IMPL-KKT-008].
+
+        """
+        tol = _positive("tolerance", tolerance)
+        if self._matrices is None or self.solve_status != _CONVERGED:
+            return DotTestResult(self.solve_status, None, None, None, tol)
+        size = self.n + self.m + len(self.active)
+        d = tuple((1.0 + 0.5 * j) * (-1.0) ** j for j in range(self.p))
+        w = tuple((1.0 + 0.3 * i) * (-1.0) ** i for i in range(size))
+        dz, status, _ = self._tangent_z(d)
+        grad, status2, _ = self._adjoint_gradient(w, (0.0,) * self.p)
+        if dz is None or grad is None:
+            return DotTestResult(
+                status if dz is None else status2, None, None, None, tol
+            )
+        left = _dot(w, dz)
+        right = _dot(grad, d)
+        scale = math.fsum(abs(a * b) for a, b in zip(w, dz, strict=True)) + math.fsum(
+            abs(g * x) for g, x in zip(grad, d, strict=True)
+        )
+        diff = _scaled(abs(left - right), scale)
+        return DotTestResult(
+            _CONVERGED if diff <= tol else "breakdown", left, right, diff, tol
+        )
+
+
+def regularized_kkt_solution_map(
+    problem: ParametricKKTProblem,
+    point: KKTPoint,
+    *,
+    regularization: float,
+    weak_rows: str = "active",
+    tolerance: float = SOLUTION_DERIVATIVE_TOLERANCE,
+    active_tolerance: float = ACTIVE_SET_TOLERANCE,
+    kkt_tolerance: float = KKT_RECORD_TOLERANCE,
+    primal_scales: Sequence[float] | None = None,
+    dual_scales: Sequence[float] | None = None,
+    solution_floor: float = KKT_SOLUTION_FLOOR,
+) -> RegularizedKKTMap:
+    """Build the opt-in regularized, uncertified KKT map of a record.
+
+    The certified route :func:`kkt_solution_map` is run first on the same
+    record (its status is kept in the certificate, and its derivative is the
+    reference of the reported difference when it exists). The regularized map
+    is then built whenever the record is a KKT point close to a solution and
+    the rows could be classified: the certified route may have refused it as
+    ``"singular"`` (``K`` singular), ``"nondifferentiable"`` (weakly active
+    rows, assigned by ``weak_rows``) or ``"unsupported"`` for the second-order
+    test only. A record that is not a KKT point, is not close to a solution
+    (Newton-correction test), or has malformed or non-finite data is refused
+    with the status of the certified route: regularization cannot repair it.
+
+    Args:
+        problem: The callables.
+        point: The solution record.
+        regularization: Ridge parameter ``alpha > 0`` of ``K'K + alpha I``.
+        weak_rows: ``"active"`` (default) treats weakly active rows as active
+            equality constraints, ``"inactive"`` drops them; either is one
+            side of a possible kink and is recorded.
+        tolerance: Accepted scaled residual of a regularized solve.
+        active_tolerance: As in :func:`kkt_solution_map`.
+        kkt_tolerance: As in :func:`kkt_solution_map`.
+        primal_scales: As in :func:`kkt_solution_map`.
+        dual_scales: As in :func:`kkt_solution_map`.
+        solution_floor: As in :func:`kkt_solution_map`.
+
+    Returns:
+        A :class:`RegularizedKKTMap`; check ``solve_status`` before use. It is
+        never certified.
+
+    Raises:
+        SolutionDerivativeInputError: On a malformed record, tolerance,
+            ``regularization`` or ``weak_rows``.
+
+    Equation:
+        [EQ-IMPL-KKT-008].
+
+    References:
+        [EQ-IMPL-KKT-008].
+
+    """
+    alpha = _positive("regularization", regularization)
+    if weak_rows not in WEAK_ROW_POLICIES:
+        raise SolutionDerivativeInputError(
+            f"weak_rows must be one of {WEAK_ROW_POLICIES}"
+        )
+    tol = _positive("tolerance", tolerance)
+    options: dict[str, Any] = {
+        "tolerance": tol,
+        "active_tolerance": active_tolerance,
+        "kkt_tolerance": kkt_tolerance,
+        "primal_scales": primal_scales,
+        "dual_scales": dual_scales,
+        "solution_floor": solution_floor,
+    }
+    exact = kkt_solution_map(problem, point, **options)
+    probe = exact
+    if exact.status != _CONVERGED:
+        probe = kkt_solution_map(
+            problem, point, require_second_order=False, max_condition=None, **options
+        )
+    n, p = len(point.x), len(point.theta)
+    m, q = len(point.equality_multipliers), len(point.inequality_multipliers)
+    sizes = (n, m, q, 0, p)
+    base = RegularizedDerivativeCertificate(
+        alpha,
+        weak_rows,
+        (),
+        (),
+        probe.status,
+        probe.reason,
+        exact_status=exact.status,
+        exact_reason=exact.reason,
+    )
+    usable = probe.classification is not None and probe.status in (
+        _CONVERGED,
+        "singular",
+        "nondifferentiable",
+    )
+    if not usable or probe.classification is None:
+        return RegularizedKKTMap(base, sizes, (), None, None, tol)
+    classification = probe.classification
+    weak = classification.weakly_active
+    rows = set(classification.active)
+    if weak_rows == "active":
+        rows |= set(weak)
+    active = tuple(sorted(rows))
+    x = tuple(float(v) for v in point.x)
+    theta = tuple(float(v) for v in point.theta)
+    lam = tuple(float(v) for v in point.equality_multipliers)
+    nu = tuple(float(v) for v in point.inequality_multipliers)
+    nu_eff = tuple(nu[i] if i in rows else 0.0 for i in range(q))
+    try:
+        hess = _callback_matrix(
+            "lagrangian_hessian",
+            problem.lagrangian_hessian(x, lam, nu_eff, theta),
+            n,
+            n,
+        )
+        mixed = _callback_matrix(
+            "lagrangian_mixed", problem.lagrangian_mixed(x, lam, nu_eff, theta), n, p
+        )
+        jc: Matrix = ()
+        c_theta: Matrix = ()
+        if m:
+            assert problem.equality_jacobian and problem.equality_theta
+            jc = _callback_matrix(
+                "equality_jacobian", problem.equality_jacobian(x, theta), m, n
+            )
+            c_theta = _callback_matrix(
+                "equality_theta", problem.equality_theta(x, theta), m, p
+            )
+        jg: Matrix = ()
+        g_theta: Matrix = ()
+        if q:
+            assert problem.inequality_jacobian and problem.inequality_theta
+            jg = _callback_matrix(
+                "inequality_jacobian", problem.inequality_jacobian(x, theta), q, n
+            )
+            g_theta = _callback_matrix(
+                "inequality_theta", problem.inequality_theta(x, theta), q, p
+            )
+    except _Refusal as refusal:
+        refused = replace(base, solve_status=refusal.status, reason=refusal.reason)
+        return RegularizedKKTMap(refused, sizes, (), None, None, tol)
+    ja = tuple(jg[i] for i in active)
+    k = _block_kkt(hess, jc, ja)
+    r_theta = (*mixed, *c_theta, *(g_theta[i] for i in active))
+    ready = replace(
+        base,
+        active=active,
+        weakly_active=weak,
+        solve_status=_CONVERGED,
+        reason="",
+    )
+    return RegularizedKKTMap(
+        ready,
+        (n, m, q, len(active), p),
+        active,
+        (k, r_theta),
+        exact if exact.status == _CONVERGED else None,
+        tol,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Operator route: Krylov solves on a KKT operator, no dense matrix
+# ---------------------------------------------------------------------------
+
+OPERATOR_SOLUTION_TOLERANCE = 1e-8
+OPERATOR_SINGULAR_TOLERANCE = 1e-10
+OPERATOR_CONDITION_METHOD = (
+    "2-norm lower bound in exact arithmetic: |K v|/|v| for the Lanczos Ritz "
+    "vector of the largest eigenvalue of K^2 (a lower bound of sigma_max) over "
+    "|K u|/|u| for that of the smallest (an upper bound of sigma_min); both "
+    "are plain operator products, so the bound does not depend on the "
+    "accuracy of the Lanczos run or of the Krylov solves"
+)
+OPERATOR_DERIVATIVE_SOURCE = (
+    "implicit differentiation of the unregularized KKT map (matrix-free MINRES "
+    "solves on the KKT operator)"
+)
+_OPERATOR_ASSUMPTIONS = (
+    "KKT point to the stated tolerance",
+    "K nonsingular (LICQ and nonsingular reduced Hessian): only a witness of "
+    "singularity is searched for, nonsingularity is not proved",
+    "second-order condition not checked (the inertia of an operator is not "
+    "available matrix-free)",
+    "strict complementarity with a locally constant active set",
+    "callbacks are the exact derivatives of the problem that was solved",
+)
+
+
+@dataclass(frozen=True)
+class OperatorKKTProblem:
+    """Operator callables that describe a parametric constrained problem.
+
+    The counterpart of :class:`ParametricKKTProblem` for large systems: the
+    derivative blocks are linear operators (``matvec``, ``rmatvec``,
+    ``shape``; a ``CSRMatrix`` qualifies, a dense row-sequence matrix is
+    wrapped) and no ``n x n`` or ``m x n`` array is formed by the route. The
+    sign convention is that of the dense problem: ``L = f + lambda' c + nu'
+    g``, ``nu >= 0``.
+
+    Attributes:
+        gradient: ``grad_x f(x, theta)`` (length ``n``).
+        lagrangian_hessian: ``(x, lambda, nu, theta) -> grad_xx L`` as a
+            symmetric ``n x n`` operator (inactive ``nu`` passed as zero).
+        lagrangian_mixed: ``(x, lambda, nu, theta) -> d grad_x L / d theta``
+            as an ``n x p`` operator, including the constraint terms.
+        equality: ``c(x, theta)`` (length ``m``).
+        equality_jacobian: ``J_c`` as an ``m x n`` operator.
+        equality_theta: ``c_theta`` as an ``m x p`` operator.
+        inequality: ``g(x, theta)`` (length ``q``).
+        inequality_jacobian: ``J_g`` as a ``q x n`` operator.
+        inequality_theta: ``g_theta`` as a ``q x p`` operator.
+
+    References:
+        [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-009].
+
+    """
+
+    gradient: Callable[[Vector, Vector], Sequence[float]]
+    lagrangian_hessian: Callable[[Vector, Vector, Vector, Vector], Any]
+    lagrangian_mixed: Callable[[Vector, Vector, Vector, Vector], Any]
+    equality: Callable[[Vector, Vector], Sequence[float]] | None = None
+    equality_jacobian: Callable[[Vector, Vector], Any] | None = None
+    equality_theta: Callable[[Vector, Vector], Any] | None = None
+    inequality: Callable[[Vector, Vector], Sequence[float]] | None = None
+    inequality_jacobian: Callable[[Vector, Vector], Any] | None = None
+    inequality_theta: Callable[[Vector, Vector], Any] | None = None
+
+
+def operator_problem_from_dense(problem: ParametricKKTProblem) -> OperatorKKTProblem:
+    """Wrap a dense problem as an operator problem (small cases, comparisons).
+
+    Every dense block is wrapped in a ``DenseOperator`` when the callback is
+    called, so the operator route and the dense route see the same data.
+
+    Args:
+        problem: A :class:`ParametricKKTProblem`.
+
+    Returns:
+        The same problem as an :class:`OperatorKKTProblem`.
+
+    References:
+        [EQ-IMPL-KKT-009]. No equation is evaluated.
+
+    """
+
+    def wrap(function: Callable[..., Any] | None) -> Callable[..., Any] | None:
+        """Return ``function`` with its result wrapped as an operator.
+
+        Args:
+            function: A dense callback or ``None``.
+
+        Returns:
+            The wrapped callback or ``None``.
+
+        References:
+            [EQ-IMPL-KKT-009]. No equation is evaluated.
+
+        """
+        if function is None:
+            return None
+        return lambda *args: DenseOperator(function(*args))
+
+    return OperatorKKTProblem(
+        gradient=problem.gradient,
+        lagrangian_hessian=wrap(problem.lagrangian_hessian),  # type: ignore[arg-type]
+        lagrangian_mixed=wrap(problem.lagrangian_mixed),  # type: ignore[arg-type]
+        equality=problem.equality,
+        equality_jacobian=wrap(problem.equality_jacobian),
+        equality_theta=wrap(problem.equality_theta),
+        inequality=problem.inequality,
+        inequality_jacobian=wrap(problem.inequality_jacobian),
+        inequality_theta=wrap(problem.inequality_theta),
+    )
+
+
+@dataclass(frozen=True)
+class OperatorDerivativeCertificate(SolutionDerivativeCertificate):
+    """Certificate of the operator route, with the Krylov evidence.
+
+    It extends :class:`SolutionDerivativeCertificate` (same ``status`` rule:
+    ``"converged"`` only for a derivative whose tangent or adjoint residual,
+    recomputed blockwise from the unsolved operators, is within the
+    tolerance). ``inertia`` and ``second_order_sufficient`` are ``None``: the
+    inertia of an operator is not available. ``condition_estimate`` is a lower
+    bound of ``cond_2(K)`` from products only; see
+    :data:`OPERATOR_CONDITION_METHOD`.
+
+    Attributes:
+        krylov_method: ``"minres"``.
+        krylov_iterations: Krylov iterations of all solves so far.
+        kkt_products: Applications of ``K`` so far (solves and the probes
+            that go through the counted operator).
+        check_products: Applications of the unsolved blocks in residual tests.
+        preconditioned: Whether a preconditioner was used.
+        sigma_max_lower: Lower bound of ``|K|_2``.
+        sigma_min_upper: Upper bound of the smallest singular value of ``K``
+            (``|K u|/|u|`` for the witness vector ``u``).
+        singular_witness: ``True`` if ``sigma_min_upper <= singular_tolerance
+            sigma_max_lower``: ``K`` is numerically singular, certified by a
+            vector, whatever the solves did; ``None`` if the probe was skipped.
+        rank_upper_bound: ``N - 1`` if a singular witness was found, else
+            ``N`` (an upper bound only; no lower bound on the rank is given).
+        scale_source: Where the row scales of the record test came from.
+
+    References:
+        [EQ-IMPL-KKT-009].
+
+    """
+
+    krylov_method: str = "minres"
+    krylov_iterations: int = 0
+    kkt_products: int = 0
+    check_products: int = 0
+    preconditioned: bool = False
+    sigma_max_lower: float | None = None
+    sigma_min_upper: float | None = None
+    singular_witness: bool | None = None
+    rank_upper_bound: int | None = None
+    scale_source: str = ""
+
+
+def _callback_operator(name: str, value: object, rows: int, cols: int) -> Any:
+    """Validate the output of a callback as a ``rows x cols`` operator.
+
+    Args:
+        name: Callback name for the reason text.
+        value: Returned object (an operator or a dense row-sequence matrix).
+        rows: Required row count.
+        cols: Required column count.
+
+    Returns:
+        The operator.
+
+    Raises:
+        _Refusal: ``invalid_structure`` for a non-operator or a wrong shape.
+
+    References:
+        [EQ-IMPL-KKT-009].
+
+    """
+    try:
+        operator = require_operator(value, name=name)
+    except (TypeError, ValueError) as error:
+        raise _Refusal(
+            "invalid_structure", f"{name} must return a linear operator: {error}"
+        ) from error
+    if tuple(operator.shape) != (rows, cols):
+        raise _Refusal(
+            "invalid_structure",
+            f"{name} must return a {rows} x {cols} operator, "
+            f"got {tuple(operator.shape)}",
+        )
+    return operator
+
+
+def _call_operator(
+    name: str,
+    function: Callable[..., Any],
+    args: tuple[Any, ...],
+    rows: int,
+    cols: int,
+) -> Any:
+    """Call an operator callback and validate what it returns.
+
+    Args:
+        name: Callback name.
+        function: The callback.
+        args: Its arguments.
+        rows: Required row count.
+        cols: Required column count.
+
+    Returns:
+        The operator.
+
+    Raises:
+        _Refusal: As in :func:`_callback_operator`; a ``TypeError`` or
+            ``ValueError`` raised by the callback is an ``invalid_structure``.
+
+    References:
+        [EQ-IMPL-KKT-009].
+
+    """
+    try:
+        value = function(*args)
+    except (TypeError, ValueError) as error:
+        raise _Refusal("invalid_structure", f"{name} failed: {error}") from error
+    return _callback_operator(name, value, rows, cols)
+
+
+def _row_norms(operator: Any, order: float) -> tuple[float, ...] | None:
+    """Return the row norms of an inspectable operator, else ``None``.
+
+    Args:
+        operator: A sparse matrix or a ``DenseOperator`` (inspectable), or
+            any other operator (not inspectable without ``q`` transposed
+            products).
+        order: ``1`` or ``math.inf``.
+
+    Returns:
+        The norms, or ``None``.
+
+    References:
+        [EQ-IMPL-KKT-003].
+
+    """
+    if isinstance(operator, CSRMatrix | CSCMatrix):
+        return tuple(operator.row_norms(order))
+    if isinstance(operator, DenseOperator):
+        if order == 1:
+            return tuple(math.fsum(abs(v) for v in row) for row in operator.matrix)
+        return tuple(max(abs(v) for v in row) for row in operator.matrix)
+    return None
+
+
+class _KKTOperator(OperatorBase):
+    """The symmetric operator ``K = [[H, A'], [A, 0]]`` with ``A = [Jc; JA]``.
+
+    ``A`` is the vertical stack of the equality and the active inequality
+    Jacobians, either block may be absent. Nothing is materialized.
+
+    References:
+        [EQ-IMPL-KKT-001].
+
+    """
+
+    def __init__(self, hess: Any, jc: Any | None, ja: Any | None) -> None:
+        """Store the blocks.
+
+        Args:
+            hess: ``n x n`` operator.
+            jc: ``m x n`` operator or ``None``.
+            ja: ``a x n`` operator or ``None``.
+
+        References:
+            [EQ-IMPL-KKT-001].
+
+        """
+        n = hess.shape[0]
+        blocks = [b for b in (jc, ja) if b is not None]
+        rows = sum(b.shape[0] for b in blocks)
+        super().__init__(n + rows, n + rows, name="KKT")
+        self._n = n
+        self._stack = VStackOperator(blocks) if blocks else None
+        self._h = hess
+
+    def _forward(self, vector: Vector) -> Sequence[float]:
+        """Return ``K (x, y) = (H x + A'y, A x)``.
+
+        References:
+            [EQ-IMPL-KKT-001].
+
+        """
+        n = self._n
+        hx = self._h.matvec(vector[:n])
+        if self._stack is None:
+            return list(hx)
+        aty = self._stack.rmatvec(vector[n:])
+        ax = self._stack.matvec(vector[:n])
+        return [*(h + t for h, t in zip(hx, aty, strict=True)), *ax]
+
+    def _transpose(self, vector: Vector) -> Sequence[float]:
+        """Return ``K'(x, y) = K (x, y)`` (symmetric).
+
+        References:
+            [EQ-IMPL-KKT-001].
+
+        """
+        return self._forward(vector)
+
+
+class OperatorSolutionMap:
+    """Linearized KKT map of one record, solved by MINRES on an operator.
+
+    Build it with :func:`operator_kkt_solution_map`. When ``status`` is not
+    ``"converged"`` no derivative is available and every method returns the
+    refusal. Otherwise :meth:`jvp` and :meth:`vjp` solve ``K dz = -R_theta d``
+    and ``K a = Q_z`` (``K`` is symmetric) with MINRES on the KKT operator;
+    every derivative is returned only if the residual recomputed blockwise
+    from the unsolved operators (a code path different from the stacked
+    operator that MINRES used) is within ``tolerance``. The Krylov method's
+    own stop label is not trusted. No dense matrix is built.
+
+    References:
+        [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-002], [EQ-IMPL-KKT-009].
+
+    """
+
+    def __init__(
+        self,
+        status: str,
+        reason: str,
+        certificate: OperatorDerivativeCertificate,
+        classification: ActiveSetClassification | None,
+        sizes: tuple[int, int, int, int, int],
+        parts: dict[str, Any] | None,
+        settings: dict[str, Any],
+    ) -> None:
+        """Store the pieces built by :func:`operator_kkt_solution_map`.
+
+        Args:
+            status: Status of the map.
+            reason: Cause of a refusal.
+            certificate: Record-level certificate.
+            classification: Active-set classification, if reached.
+            sizes: ``(n, m, q, a, p)``.
+            parts: The operators (``hess``, ``jc``, ``ja``, ``kkt``,
+                ``rtheta``) or ``None``.
+            settings: ``tolerance``, ``krylov_tolerance``, ``max_iterations``,
+                ``preconditioner``.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        self.status = status
+        self.reason = reason
+        self._certificate = certificate
+        self.classification = classification
+        self.n, self.m, self.q, self.a, self.p = sizes
+        self._parts = parts
+        self._settings = settings
+        self.solves = 0
+        self.auxiliary_solves = 0
+        self.krylov_iterations = 0
+        self.check_products = 0
+        self._counted: CountingOperator | None = None
+        if parts is not None:
+            self._counted = CountingOperator(parts["kkt"])
+
+    @property
+    def certificate(self) -> OperatorDerivativeCertificate:
+        """Return the certificate with the current counts.
+
+        Returns:
+            The record-level certificate.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        products = 0 if self._counted is None else self._counted.counts.forward
+        return replace(
+            self._certificate,
+            solves=self.solves,
+            auxiliary_solves=self.auxiliary_solves,
+            krylov_iterations=self.krylov_iterations,
+            kkt_products=products,
+            check_products=self.check_products,
+        )
+
+    def _krylov(
+        self,
+        rhs: Vector,
+        *,
+        auxiliary: bool = False,
+    ) -> tuple[Any, str, str]:
+        """Solve ``K z = rhs`` by MINRES and report the label of the outcome.
+
+        Args:
+            rhs: Right-hand side of length ``n + m + a``.
+            auxiliary: Count the solve as auxiliary (the Newton test).
+
+        Returns:
+            ``(result, status, reason)``; ``result`` is the MINRES result
+            (``None`` after a non-finite product); ``status`` is
+            ``"converged"`` only if MINRES reports convergence.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        assert self._counted is not None
+        if auxiliary:
+            self.auxiliary_solves += 1
+        else:
+            self.solves += 1
+        try:
+            res = minres(
+                self._counted,
+                rhs,
+                tolerance=self._settings["krylov_tolerance"],
+                max_iterations=self._settings["max_iterations"],
+                preconditioner=self._settings["preconditioner"],
+                symmetry_tolerance=None,
+            )
+        except ValueError as error:
+            return None, "nonfinite", f"a Krylov product failed: {error}"
+        self.krylov_iterations += res.iterations
+        if res.converged:
+            return res, _CONVERGED, ""
+        label = "max_iterations" if res.stop_reason == "max_iterations" else "breakdown"
+        return (
+            res,
+            label,
+            f"MINRES stopped with {res.stop_reason!r} after {res.iterations} "
+            "iterations without meeting its test",
+        )
+
+    def _blockwise_residual(self, z: Vector, rhs: Vector) -> float:
+        """Return the scaled residual of ``K z = rhs`` from the unsolved blocks.
+
+        The product is formed block by block (``H x``, ``Jc' lambda``, ``JA'
+        nu``, ``Jc x``, ``JA x``), not through the stacked operator that
+        MINRES used. The residual is normwise: the largest block residual
+        (infinity norm) over the largest block scale, a block scale being the
+        sum of the infinity norms of its terms and of its right-hand side.
+
+        Args:
+            z: Candidate ``(x, lambda, nu_A)``.
+            rhs: Right-hand side.
+
+        Returns:
+            The largest scaled block residual.
+
+        References:
+            [EQ-IMPL-KKT-003], [EQ-IMPL-KKT-009].
+
+        """
+        assert self._parts is not None
+        n, m, a = self.n, self.m, self.a
+        parts = self._parts
+        x, lam, nu = z[:n], z[n : n + m], z[n + m :]
+        terms = [parts["hess"].matvec(x)]
+        self.check_products += 1
+        if m:
+            terms.append(parts["jc"].rmatvec(lam))
+            self.check_products += 1
+        if a:
+            terms.append(parts["ja"].rmatvec(nu))
+            self.check_products += 1
+        top = [math.fsum(values) for values in zip(*terms, strict=True)]
+        worst = _norm_inf([t - r for t, r in zip(top, rhs[:n], strict=True)])
+        scale = math.fsum(_norm_inf(t) for t in terms) + _norm_inf(rhs[:n])
+        for key, count, start, stop in (
+            ("jc", m, n, n + m),
+            ("ja", a, n + m, n + m + a),
+        ):
+            if not count:
+                continue
+            jx = parts[key].matvec(x)
+            self.check_products += 1
+            block = rhs[start:stop]
+            worst = max(
+                worst, _norm_inf([u - v for u, v in zip(jx, block, strict=True)])
+            )
+            scale = max(scale, _norm_inf(jx) + _norm_inf(block))
+        return _scaled(worst, scale)
+
+    def _checked_solve(
+        self, rhs: Vector
+    ) -> tuple[Vector | None, str, str, float | None]:
+        """Solve and accept only a blockwise residual within the tolerance.
+
+        Args:
+            rhs: Right-hand side.
+
+        Returns:
+            ``(z, status, reason, scaled_residual)``; ``z`` is ``None`` unless
+            the independent residual is within the tolerance.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        res, status, reason = self._krylov(rhs)
+        if res is None:
+            return None, status, reason, None
+        z = tuple(float(v) for v in res.solution)
+        scaled = self._blockwise_residual(z, rhs)
+        tol = self._settings["tolerance"]
+        if not scaled <= tol:
+            if status == _CONVERGED:
+                status = "breakdown"
+                reason = (
+                    f"MINRES reports convergence but the blockwise residual "
+                    f"{scaled:.3e} exceeds the tolerance {tol:.3e}"
+                )
+            return None, status, reason, scaled
+        return z, _CONVERGED, "", scaled
+
+    def _refusal(self, status: str, reason: str) -> OperatorDerivativeCertificate:
+        """Return the current certificate with a refusal status.
+
+        Args:
+            status: Refusal status.
+            reason: Cause.
+
+        Returns:
+            The certificate.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        return replace(self.certificate, status=status, reason=reason)
+
+    def _active(self) -> tuple[int, ...]:
+        """Return the strictly active inequality indices.
+
+        Returns:
+            The indices in increasing order.
+
+        References:
+            [EQ-IMPL-KKT-005].
+
+        """
+        return self.classification.active if self.classification else ()
+
+    def jvp(self, direction: Sequence[float]) -> SolutionTangent:
+        """Return ``(dx, dlambda, dnu)`` along a parameter direction.
+
+        Args:
+            direction: ``d`` of length ``p``.
+
+        Returns:
+            A :class:`SolutionTangent` whose certificate is an
+            :class:`OperatorDerivativeCertificate`; ``dnu`` has one entry per
+            inequality row, zero for the inactive rows.
+
+        Raises:
+            SolutionDerivativeInputError: On a malformed direction.
+
+        Equation:
+            [EQ-IMPL-KKT-001].
+
+        References:
+            [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-009].
+
+        """
+        d = _input_vector("direction", direction, self.p)
+        if self._parts is None or self.status != _CONVERGED:
+            cert = self._refusal(self.status, self.reason)
+            return SolutionTangent(
+                self.status, self.reason, None, None, None, None, cert
+            )
+        forcing = tuple(-v for v in self._parts["rtheta"].matvec(d))
+        z, status, reason, scaled = self._checked_solve(forcing)
+        if z is None:
+            cert = replace(self._refusal(status, reason), tangent_residual=scaled)
+            return SolutionTangent(status, reason, None, None, None, None, cert)
+        cert = replace(self.certificate, tangent_residual=scaled)
+        dnu = [0.0] * self.q
+        for slot, row in enumerate(self._active()):
+            dnu[row] = z[self.n + self.m + slot]
+        return SolutionTangent(
+            _CONVERGED,
+            "",
+            z,
+            z[: self.n],
+            z[self.n : self.n + self.m],
+            tuple(dnu),
+            cert,
+        )
+
+    def vjp(
+        self,
+        goal_x: Sequence[float],
+        goal_lambda: Sequence[float] | None = None,
+        goal_nu: Sequence[float] | None = None,
+        goal_theta: Sequence[float] | None = None,
+    ) -> SolutionAdjoint:
+        """Return the total gradient of an outer goal ``Q(x, lambda, nu, theta)``.
+
+        Args:
+            goal_x: ``Q_x`` (length ``n``).
+            goal_lambda: ``Q_lambda`` (length ``m``; zeros if ``None``).
+            goal_nu: ``Q_nu`` for every inequality row (length ``q``; zeros if
+                ``None``).
+            goal_theta: Explicit ``Q_theta`` (length ``p``; zeros if ``None``).
+
+        Returns:
+            A :class:`SolutionAdjoint` with ``gradient = Q_theta - R_theta'
+            a``; a goal with a non-finite entry returns ``"nonfinite"``.
+
+        Raises:
+            SolutionDerivativeInputError: On a goal of the wrong length or
+                type.
+
+        Equation:
+            [EQ-IMPL-KKT-002].
+
+        References:
+            [EQ-IMPL-KKT-002], [EQ-IMPL-KKT-009].
+
+        """
+        for name, goal in (
+            ("goal_x", goal_x),
+            ("goal_lambda", goal_lambda),
+            ("goal_nu", goal_nu),
+            ("goal_theta", goal_theta),
+        ):
+            if goal is not None and _has_nonfinite(goal):
+                reason = f"{name} is not finite"
+                return SolutionAdjoint(
+                    "nonfinite", reason, None, None, self._refusal("nonfinite", reason)
+                )
+        qx = _input_vector("goal_x", goal_x, self.n)
+        ql = (
+            (0.0,) * self.m
+            if goal_lambda is None
+            else _input_vector("goal_lambda", goal_lambda, self.m)
+        )
+        qn = (
+            (0.0,) * self.q
+            if goal_nu is None
+            else _input_vector("goal_nu", goal_nu, self.q)
+        )
+        qt = (
+            (0.0,) * self.p
+            if goal_theta is None
+            else _input_vector("goal_theta", goal_theta, self.p)
+        )
+        if self._parts is None or self.status != _CONVERGED:
+            cert = self._refusal(self.status, self.reason)
+            return SolutionAdjoint(self.status, self.reason, None, None, cert)
+        qz = (*qx, *ql, *(qn[row] for row in self._active()))
+        z, status, reason, scaled = self._checked_solve(qz)
+        if z is None:
+            cert = replace(self._refusal(status, reason), adjoint_residual=scaled)
+            return SolutionAdjoint(status, reason, None, None, cert)
+        rt_a = self._parts["rtheta"].rmatvec(z)
+        gradient = tuple(q - r for q, r in zip(qt, rt_a, strict=True))
+        cert = replace(self.certificate, adjoint_residual=scaled)
+        return SolutionAdjoint(_CONVERGED, "", z, gradient, cert)
+
+    def dot_test(self, *, tolerance: float = 1e-9) -> DotTestResult:
+        """Check ``<w, J d> = <J' w, d>`` with one tangent and one adjoint solve.
+
+        Args:
+            tolerance: Accepted scaled difference.
+
+        Returns:
+            A :class:`DotTestResult`; a refused map returns its status.
+
+        Equation:
+            [EQ-IMPL-KKT-004].
+
+        References:
+            [EQ-IMPL-KKT-004], [EQ-IMPL-KKT-009].
+
+        """
+        tol = _positive("tolerance", tolerance)
+        if self._parts is None or self.status != _CONVERGED:
+            return DotTestResult(self.status, None, None, None, tol)
+        size = self.n + self.m + self.a
+        d = tuple((1.0 + 0.5 * j) * (-1.0) ** j for j in range(self.p))
+        w = tuple((1.0 + 0.3 * i) * (-1.0) ** i for i in range(size))
+        tangent = self.jvp(d)
+        z, status, _, _ = self._checked_solve(w)
+        if tangent.dz is None or z is None:
+            return DotTestResult(
+                tangent.status if tangent.dz is None else status, None, None, None, tol
+            )
+        grad = tuple(-v for v in self._parts["rtheta"].rmatvec(z))
+        left = _dot(w, tangent.dz)
+        right = _dot(grad, d)
+        scale = math.fsum(
+            abs(a * b) for a, b in zip(w, tangent.dz, strict=True)
+        ) + math.fsum(abs(g * x) for g, x in zip(grad, d, strict=True))
+        diff = _scaled(abs(left - right), scale)
+        return DotTestResult(
+            _CONVERGED if diff <= tol else "breakdown", left, right, diff, tol
+        )
+
+    def newton_correction(self, residual: Sequence[float]) -> Vector | None:
+        """Return ``K^-1 residual`` by Krylov, counted as an auxiliary solve.
+
+        Args:
+            residual: ``R(z, theta)`` of the record (length ``n + m + a``).
+
+        Returns:
+            The correction, or ``None`` if the solve did not pass its
+            blockwise residual test.
+
+        References:
+            [EQ-IMPL-KKT-007], [EQ-IMPL-KKT-009].
+
+        """
+        size = self.n + self.m + self.a
+        rhs = _input_vector("residual", residual, size)
+        res, _status, _reason = self._krylov(rhs, auxiliary=True)
+        if res is None:
+            return None
+        z = tuple(float(v) for v in res.solution)
+        if not self._blockwise_residual(z, rhs) <= self._settings["tolerance"]:
+            return None
+        return z
+
+    def _refuse_with(self, status: str, reason: str) -> OperatorSolutionMap:
+        """Turn this map into a refused one, keeping the evidence gathered.
+
+        Args:
+            status: Refusal status.
+            reason: Cause.
+
+        Returns:
+            This map with ``status``, ``reason`` and the certificate updated.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        self.status = status
+        self.reason = reason
+        self._certificate = replace(self._certificate, status=status, reason=reason)
+        return self
+
+
+def _unit_random(size: int, rng: random.Random) -> list[float]:
+    """Return a random vector of 2-norm one.
+
+    Args:
+        size: Length.
+        rng: Random generator.
+
+    Returns:
+        The vector.
+
+    References:
+        No mathematical equation is evaluated. [REF-PYTHON-DATAMODEL].
+
+    """
+    v = [rng.gauss(0.0, 1.0) for _ in range(size)]
+    norm = _two_norm(v)
+    return [t / norm for t in v]
+
+
+def _two_norm(values: Sequence[float]) -> float:
+    """Return the Euclidean norm.
+
+    Args:
+        values: Vector.
+
+    Returns:
+        ``sqrt(sum v_i^2)`` (``math.hypot`` over the entries).
+
+    References:
+        No mathematical equation is evaluated. [REF-GOLUB-VANLOAN-2013].
+
+    """
+    return math.hypot(*values) if values else 0.0
+
+
+def _extreme_singular_probe(
+    kkt: Any, steps: int, rng: random.Random
+) -> tuple[float, float]:
+    """Return ``(sigma_max_lower, sigma_min_upper)`` of a symmetric operator.
+
+    ``steps`` Lanczos steps on ``K^2`` (two products per step, plain
+    three-term recurrence without reorthogonalization) give a tridiagonal
+    matrix whose extreme eigenpairs define two Ritz vectors; the bounds are
+    ``|K y| / |y|`` for each, computed by one fresh product, so they hold
+    whatever the accuracy of the recurrence: ``|K y| / |y| <= |K|_2`` and
+    ``|K y| / |y| >= sigma_min(K)`` for every vector ``y``.
+
+    Args:
+        kkt: Symmetric operator ``K``.
+        steps: Number of Lanczos steps (at least one).
+        rng: Random generator of the start vector.
+
+    Returns:
+        The lower bound of ``|K|_2`` and the upper bound of ``sigma_min(K)``;
+        the first is at least the second.
+
+    Raises:
+        ValueError: If a product is not finite.
+
+    References:
+        [EQ-IMPL-KKT-009], [REF-LANCZOS-1950].
+
+    """
+    size = kkt.shape[0]
+    basis = [_unit_random(size, rng)]
+    alphas: list[float] = []
+    betas: list[float] = []
+    previous = [0.0] * size
+    beta = 0.0
+    for j in range(steps):
+        q = basis[j]
+        w = list(kkt.matvec(kkt.matvec(q)))
+        alpha = _dot(w, q)
+        alphas.append(alpha)
+        w = [
+            wi - alpha * qi - beta * pi
+            for wi, qi, pi in zip(w, q, previous, strict=True)
+        ]
+        beta = _two_norm(w)
+        if j == steps - 1 or not beta > 1e-12 * max(abs(alpha), beta, 1e-300):
+            break
+        betas.append(beta)
+        previous = q
+        basis.append([t / beta for t in w])
+    k = len(alphas)
+    tri = [[0.0] * k for _ in range(k)]
+    for i in range(k):
+        tri[i][i] = alphas[i]
+        if i + 1 < k:
+            tri[i][i + 1] = tri[i + 1][i] = betas[i]
+    _values, vectors = symmetric_eigen(tuple(tuple(row) for row in tri))
+    bounds = []
+    for column in (0, k - 1):
+        y = [
+            math.fsum(vectors[i][column] * basis[i][t] for i in range(k))
+            for t in range(size)
+        ]
+        ny = _two_norm(y)
+        bounds.append(_two_norm(kkt.matvec(y)) / ny if ny > 0.0 else 0.0)
+    sigma_min = min(bounds)
+    return max(bounds), sigma_min
+
+
+def operator_kkt_solution_map(
+    problem: OperatorKKTProblem,
+    point: KKTPoint,
+    *,
+    tolerance: float = OPERATOR_SOLUTION_TOLERANCE,
+    active_tolerance: float = ACTIVE_SET_TOLERANCE,
+    kkt_tolerance: float = KKT_RECORD_TOLERANCE,
+    primal_scales: Sequence[float] | None = None,
+    dual_scales: Sequence[float] | None = None,
+    krylov_tolerance: float | None = None,
+    max_iterations: int | None = None,
+    preconditioner: Any | None = None,
+    max_condition: float | None = None,
+    singular_tolerance: float = OPERATOR_SINGULAR_TOLERANCE,
+    probe_steps: int = 30,
+    seed: int = 0,
+    solution_floor: float = KKT_SOLUTION_FLOOR,
+) -> OperatorSolutionMap:
+    """Build the linearized KKT map of a record on operators, or refuse.
+
+    The record is checked as a KKT point by the same scaled tests as
+    :func:`kkt_solution_map` (stationarity, equality and inequality violation,
+    dual sign, complementarity) and the rows are classified by
+    :func:`classify_active_set`; only for a strictly complementary active set
+    is the KKT operator ``K = [[H, A'], [A, 0]]`` built (``A`` the stack of the
+    equality and the active inequality Jacobians). Nothing is factored or
+    materialized: the tangent and adjoint equations are solved by MINRES.
+
+    What differs from the dense route, stated:
+
+    * No inertia and no second-order test (``inertia`` and
+      ``second_order_sufficient`` are ``None``): a saddle point or a maximizer
+      of the same KKT map is differentiated as a stationary map.
+    * No proof of nonsingularity. ``K`` is probed for a witness of
+      singularity by ``probe_steps`` Lanczos steps on ``K^2`` from a random
+      vector (the smallest eigenvalue of ``K^2`` sits at the edge of its
+      spectrum, where Lanczos converges; ``K`` itself has it inside).
+      The Ritz vectors for the largest and the smallest value give, by one
+      fresh product each, ``sigma_max_lower = |K v| / |v| <= |K|_2`` and
+      ``sigma_min_upper = |K u| / |u| >= sigma_min(K)``; both are plain
+      products, so the bounds are valid whatever the quality of the Lanczos
+      run. If ``sigma_min_upper <= singular_tolerance sigma_max_lower`` the
+      map is refused as ``"singular"``. The ratio ``sigma_max_lower /
+      sigma_min_upper`` is a lower bound of ``cond_2(K)`` in exact
+      arithmetic; it is an estimate in floating point and never an upper
+      bound. The probe converges slowly when the smallest singular value is
+      small but not tiny against the spread of the spectrum: a null vector of
+      a system of order ``10^4`` was not found in 30 steps (ADR-0449), so the
+      absence of a witness proves nothing; raise ``probe_steps``.
+    * Every solve is accepted only if its residual, recomputed blockwise from
+      the unsolved operators, is within ``tolerance``; MINRES's stop label
+      alone is never trusted.
+
+    Args:
+        problem: The operator callables.
+        point: The solution record.
+        tolerance: Accepted scaled residual of every solve.
+        active_tolerance: Threshold of the active-set classification.
+        kkt_tolerance: Accepted scaled residual of the record.
+        primal_scales: Positive scales of the inequality values. Default: the
+            rule of the dense route from the 1-norms of the rows, available
+            for sparse matrices and dense operators; other operators use
+            unit row norms (recorded in ``scale_source``).
+        dual_scales: Positive scales of the inequality multipliers (default
+            as in the dense route, from the infinity norms of the rows).
+        krylov_tolerance: MINRES relative tolerance (default ``max(1e-2
+            tolerance, 1e-13)``).
+        max_iterations: MINRES iteration cap per solve (default ``2 (n + m +
+            a)``).
+        preconditioner: Optional symmetric positive definite operator of size
+            ``n + m + a`` applying ``M^-1`` (see :func:`probstat.linalg.minres`).
+        max_condition: If given, a condition lower bound above it refuses the
+            map as ``"singular"`` (conservative in one direction only).
+        singular_tolerance: Relative threshold of the singularity witness.
+        probe_steps: Lanczos steps of the singularity probe, each costing two
+            products with ``K`` (``0`` skips the probe: then no singularity
+            test is done and the certificate says so).
+        seed: Seed of the deterministic start vectors.
+        solution_floor: As in :func:`kkt_solution_map`.
+
+    Returns:
+        An :class:`OperatorSolutionMap`; check ``status`` before using it.
+
+    Raises:
+        SolutionDerivativeInputError: On a malformed record, tolerance or
+            count.
+
+    Equation:
+        [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-009].
+
+    References:
+        [EQ-IMPL-KKT-001], [EQ-IMPL-KKT-003], [EQ-IMPL-KKT-005],
+        [EQ-IMPL-KKT-007], [EQ-IMPL-KKT-009].
+
+    """
+    tol = _positive("tolerance", tolerance)
+    act_tol = _positive("active_tolerance", active_tolerance)
+    kkt_tol = _positive("kkt_tolerance", kkt_tolerance)
+    sing_tol = _positive("singular_tolerance", singular_tolerance)
+    ktol = (
+        max(1e-2 * tol, 1e-13)
+        if krylov_tolerance is None
+        else _positive("krylov_tolerance", krylov_tolerance)
+    )
+    if (
+        isinstance(probe_steps, bool)
+        or not isinstance(probe_steps, int)
+        or probe_steps < 0
+    ):
+        raise SolutionDerivativeInputError("probe_steps must be a non-negative integer")
+    if max_iterations is not None and (
+        isinstance(max_iterations, bool)
+        or not isinstance(max_iterations, int)
+        or max_iterations < 1
+    ):
+        raise SolutionDerivativeInputError("max_iterations must be a positive integer")
+    if max_condition is not None:
+        max_condition = _positive("max_condition", max_condition)
+    x = _input_vector("x", point.x)
+    theta = _input_vector("theta", point.theta)
+    lam = _input_vector("equality_multipliers", point.equality_multipliers)
+    nu = _input_vector("inequality_multipliers", point.inequality_multipliers)
+    n, p, m, q = len(x), len(theta), len(lam), len(nu)
+    if n == 0 or p == 0:
+        raise SolutionDerivativeInputError("x and theta must be non-empty")
+    if m > 0 and (
+        problem.equality is None
+        or problem.equality_jacobian is None
+        or problem.equality_theta is None
+    ):
+        raise SolutionDerivativeInputError("equality callables are required for lambda")
+    if q > 0 and (
+        problem.inequality is None
+        or problem.inequality_jacobian is None
+        or problem.inequality_theta is None
+    ):
+        raise SolutionDerivativeInputError("inequality callables are required for nu")
+
+    def refuse(
+        status: str,
+        reason: str,
+        classification: ActiveSetClassification | None = None,
+        sizes: tuple[int, int, int, int, int] | None = None,
+        **fields: Any,
+    ) -> OperatorSolutionMap:
+        """Return a refused map with a certificate.
+
+        Args:
+            status: Refusal status.
+            reason: Cause.
+            classification: Classification, if reached.
+            sizes: ``(n, m, q, a, p)``.
+            **fields: Certificate fields known so far.
+
+        Returns:
+            The refused map.
+
+        References:
+            [EQ-IMPL-KKT-009].
+
+        """
+        cert = OperatorDerivativeCertificate(
+            status=status,
+            reason=reason,
+            tolerance=tol,
+            derivative_source=OPERATOR_DERIVATIVE_SOURCE,
+            assumptions=_OPERATOR_ASSUMPTIONS,
+            **fields,
+        )
+        return OperatorSolutionMap(
+            status, reason, cert, classification, sizes or (n, m, q, 0, p), None, {}
+        )
+
+    try:
+        grad = _callback_vector("gradient", problem.gradient(x, theta), n)
+        c_val: Vector = ()
+        jc: Any = None
+        c_theta: Any = None
+        if m:
+            assert (
+                problem.equality
+                and problem.equality_jacobian
+                and problem.equality_theta
+            )
+            c_val = _callback_vector("equality", problem.equality(x, theta), m)
+            jc = _call_operator(
+                "equality_jacobian", problem.equality_jacobian, (x, theta), m, n
+            )
+            c_theta = _call_operator(
+                "equality_theta", problem.equality_theta, (x, theta), m, p
+            )
+        g_val: Vector = ()
+        jg: Any = None
+        g_theta: Any = None
+        if q:
+            assert (
+                problem.inequality
+                and problem.inequality_jacobian
+                and problem.inequality_theta
+            )
+            g_val = _callback_vector("inequality", problem.inequality(x, theta), q)
+            jg = _call_operator(
+                "inequality_jacobian", problem.inequality_jacobian, (x, theta), q, n
+            )
+            g_theta = _call_operator(
+                "inequality_theta", problem.inequality_theta, (x, theta), q, p
+            )
+    except _Refusal as refusal:
+        return refuse(refusal.status, refusal.reason)
+
+    x_size = _norm_inf(x)
+    try:
+        jc_t_lam = jc.rmatvec(lam) if m else (0.0,) * n
+        jg_t_nu = jg.rmatvec(nu) if q else (0.0,) * n
+    except ValueError as error:
+        return refuse("nonfinite", f"a Jacobian product failed: {error}")
+    stationarity = [grad[i] + jc_t_lam[i] + jg_t_nu[i] for i in range(n)]
+    constraint_terms = max(_norm_inf(jc_t_lam), _norm_inf(jg_t_nu))
+    stat_scale = max(constraint_terms, _norm_inf(grad))
+    eq_one = _row_norms(jc, 1) if m else ()
+    ineq_one = _row_norms(jg, 1) if q else ()
+    ineq_inf = _row_norms(jg, math.inf) if q else ()
+    inspectable = eq_one is not None and ineq_one is not None and ineq_inf is not None
+    scale_source = (
+        "row norms of the Jacobians"
+        if inspectable
+        else "unit row norms (a Jacobian is not inspectable: pass "
+        "primal_scales and dual_scales)"
+    )
+    eq_scales = [
+        max(1.0, (eq_one[i] if eq_one is not None else 1.0) * max(x_size, 1.0))
+        for i in range(m)
+    ]
+    ineq_p = (
+        _input_vector("primal_scales", primal_scales, q)
+        if primal_scales is not None
+        else tuple(
+            max(1.0, (ineq_one[i] if ineq_one is not None else 1.0) * max(x_size, 1.0))
+            for i in range(q)
+        )
+    )
+    terms = max(_norm_inf(grad), _norm_inf(jc_t_lam), _norm_inf(jg_t_nu))
+    ineq_d = (
+        _input_vector("dual_scales", dual_scales, q)
+        if dual_scales is not None
+        else tuple(
+            terms / row if terms > 0.0 and row > 0.0 else 1.0
+            for row in (ineq_inf if ineq_inf is not None else (1.0,) * q)
+        )
+    )
+    fields: dict[str, Any] = {
+        "stationarity": (
+            _norm_inf(stationarity) / stat_scale
+            if constraint_terms > 0.0 and stat_scale > _STATIONARITY_NOISE_FLOOR
+            else None
+        ),
+        "equality_violation": max(
+            (abs(v) / s for v, s in zip(c_val, eq_scales, strict=True)), default=0.0
+        ),
+        "inequality_violation": max(
+            (max(v, 0.0) / s for v, s in zip(g_val, ineq_p, strict=True)), default=0.0
+        ),
+        "dual_sign_violation": max(
+            (max(-v, 0.0) / s for v, s in zip(nu, ineq_d, strict=True)), default=0.0
+        ),
+        "complementarity": max(
+            (
+                abs(v * w) / (s * t)
+                for v, w, s, t in zip(nu, g_val, ineq_p, ineq_d, strict=True)
+            ),
+            default=0.0,
+        ),
+        "scale_source": scale_source,
+    }
+    worst = max(
+        fields["stationarity"] or 0.0,
+        fields["equality_violation"],
+        fields["inequality_violation"],
+        fields["dual_sign_violation"],
+        fields["complementarity"],
+    )
+    if not worst <= kkt_tol:
+        return refuse(
+            "unsupported",
+            f"the record is not a KKT point to the tolerance {kkt_tol:.1e} "
+            f"(scaled stationarity {_fmt(fields['stationarity'])}, equality "
+            f"{fields['equality_violation']:.3e}, inequality "
+            f"{fields['inequality_violation']:.3e}, dual sign "
+            f"{fields['dual_sign_violation']:.3e}, complementarity "
+            f"{fields['complementarity']:.3e}); the derivative of an "
+            "unconverged iterate is not the derivative of the solution map",
+            **fields,
+        )
+    classification = classify_active_set(
+        g_val, nu, ineq_p, ineq_d, active_tolerance=act_tol
+    )
+    active = classification.active
+    margins: dict[str, Any] = {
+        "active": active,
+        "weakly_active": classification.weakly_active,
+        "min_active_dual_margin": min(
+            (classification.dual_margins[i] for i in active), default=None
+        ),
+        "min_inactive_primal_margin": min(
+            (classification.primal_margins[i] for i in classification.inactive),
+            default=None,
+        ),
+    }
+    a = len(active)
+    sizes = (n, m, q, a, p)
+    if classification.status != _CONVERGED:
+        return refuse(
+            classification.status,
+            classification.reason,
+            classification,
+            sizes,
+            **fields,
+            **margins,
+        )
+    nu_eff = tuple(nu[i] if i in active else 0.0 for i in range(q))
+    try:
+        hess = _call_operator(
+            "lagrangian_hessian",
+            problem.lagrangian_hessian,
+            (x, lam, nu_eff, theta),
+            n,
+            n,
+        )
+        mixed = _call_operator(
+            "lagrangian_mixed", problem.lagrangian_mixed, (x, lam, nu_eff, theta), n, p
+        )
+    except _Refusal as refusal:
+        return refuse(
+            refusal.status, refusal.reason, classification, sizes, **fields, **margins
+        )
+    rng = random.Random(seed)
+    try:
+        for _ in range(2):
+            u = _unit_random(n, rng)
+            v = _unit_random(n, rng)
+            hv, hu = hess.matvec(v), hess.matvec(u)
+            asym = abs(_dot(u, hv) - _dot(hu, v))
+            if asym > 1e-8 * (_two_norm(hv) + _two_norm(hu)):
+                return refuse(
+                    "invalid_structure",
+                    f"lagrangian_hessian is not symmetric (probe asymmetry {asym:.3e})",
+                    classification,
+                    sizes,
+                    **fields,
+                    **margins,
+                )
+    except ValueError as error:
+        return refuse(
+            "nonfinite",
+            f"a Hessian product failed: {error}",
+            classification,
+            sizes,
+            **fields,
+            **margins,
+        )
+    ja = ComposedOperator([SelectionOperator(q, active), jg]) if a else None
+    r_blocks = [mixed]
+    if m:
+        r_blocks.append(c_theta)
+    if a:
+        r_blocks.append(ComposedOperator([SelectionOperator(q, active), g_theta]))
+    parts: dict[str, Any] = {
+        "hess": hess,
+        "jc": jc if m else None,
+        "ja": ja,
+        "kkt": _KKTOperator(hess, jc if m else None, ja),
+        "rtheta": VStackOperator(r_blocks),
+    }
+    size = n + m + a
+    settings: dict[str, Any] = {
+        "tolerance": tol,
+        "krylov_tolerance": ktol,
+        "max_iterations": max_iterations if max_iterations is not None else 2 * size,
+        "preconditioner": preconditioner,
+    }
+    cert = OperatorDerivativeCertificate(
+        status=_CONVERGED,
+        tolerance=tol,
+        **fields,
+        **margins,
+        derivative_source=OPERATOR_DERIVATIVE_SOURCE,
+        assumptions=_OPERATOR_ASSUMPTIONS,
+        preconditioned=preconditioner is not None,
+        rank_upper_bound=size,
+    )
+    solution_map = OperatorSolutionMap(
+        _CONVERGED, "", cert, classification, sizes, parts, settings
+    )
+    # --- probe for a witness of singularity and a condition lower bound -----
+    if probe_steps > 0:
+        try:
+            sigma_max, sigma_min = _extreme_singular_probe(
+                solution_map._counted or parts["kkt"], probe_steps, rng
+            )
+        except ValueError as error:
+            return refuse(
+                "nonfinite",
+                f"a product of the KKT operator failed: {error}",
+                classification,
+                sizes,
+                **fields,
+                **margins,
+            )
+        witness = sigma_min <= sing_tol * sigma_max
+        condition = sigma_max / sigma_min if sigma_min > 0.0 else math.inf
+        solution_map._certificate = replace(
+            solution_map._certificate,
+            sigma_max_lower=sigma_max,
+            sigma_min_upper=sigma_min,
+            singular_witness=witness,
+            rank_upper_bound=size - 1 if witness else size,
+            condition_estimate=condition,
+            condition_method=OPERATOR_CONDITION_METHOD,
+        )
+        if witness:
+            return solution_map._refuse_with(
+                "singular",
+                f"K has a singularity witness: |K u|/|u| = {sigma_min:.3e} for a "
+                f"unit vector u, against |K|_2 >= {sigma_max:.3e}; dependent "
+                "active constraint gradients or a singular reduced Hessian; the "
+                "derivative is not certified, which does not show that the "
+                "solution map is not smooth",
+            )
+        if max_condition is not None and condition > max_condition:
+            return solution_map._refuse_with(
+                "singular",
+                f"the condition lower bound {condition:.3e} exceeds "
+                f"max_condition {max_condition:.3e}; the derivative is not "
+                "certified",
+            )
+    # --- Newton-correction test of the record (EQ-IMPL-KKT-007) -------------
+    ja_t_nu = ja.rmatvec(tuple(nu[r] for r in active)) if ja is not None else (0.0,) * n
+    newton_rhs = (
+        *(grad[i] + jc_t_lam[i] + ja_t_nu[i] for i in range(n)),
+        *c_val,
+        *(g_val[r] for r in active),
+    )
+    delta = solution_map.newton_correction(newton_rhs)
+    if delta is None:
+        return solution_map._refuse_with(
+            "breakdown",
+            "the Krylov solve of the Newton correction of the record did not "
+            "pass its residual test; the record cannot be confirmed to be close "
+            "to a solution of the KKT system",
+        )
+    size_x = _norm_inf(delta[:n])
+    limit = kkt_tol * max(x_size, solution_floor)
+    if not size_x <= limit:
+        return solution_map._refuse_with(
+            "unsupported",
+            f"the Newton correction of the record has size {size_x:.3e}, above "
+            f"{limit:.3e} = kkt_tolerance times the size of x: the record is not "
+            "close to a solution of the KKT system, so its derivative is not the "
+            "derivative of the solution map",
+        )
+    return solution_map
