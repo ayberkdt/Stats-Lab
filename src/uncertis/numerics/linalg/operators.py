@@ -459,9 +459,11 @@ class DenseOperator(OperatorBase):
             is evaluated.
 
         """
-        for row in matrix:
+        # Materialise the rows once: a generator is consumed by one pass.
+        given_rows = tuple(matrix)
+        for row in given_rows:
             _reject_text_container(row, f"{name} row")
-        rows = tuple(tuple(row) for row in matrix)
+        rows = tuple(tuple(row) for row in given_rows)
         if not rows or not rows[0]:
             raise ValueError("matrix must be non-empty")
         width = len(rows[0])

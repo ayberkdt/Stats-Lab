@@ -305,15 +305,17 @@ class KrylovResult:
         ``x_0 = 0`` the initial residual is ``||b||`` and this is the
         relative residual ``||b - A x|| / ||b||`` that ``residual_tolerance``
         refers to; for another start it is a different scale. ``nan`` when
-        the initial residual is zero (nothing to scale by). A derived value:
-        it is not a field, so the stored result and the frozen reference
-        digests do not change.
+        the initial residual is zero (nothing to scale by) or when the result
+        carries no residual history. A derived value: it is not a field, so
+        the stored result and the frozen reference digests do not change.
 
         References:
             [REF-PAIGE-SAUNDERS-1982, Section 6] (scaled stopping quantities). The
             quotient is the definition above; nothing else is evaluated.
 
         """
+        if not self.residual_history:
+            return math.nan
         initial = self.residual_history[0]
         if not initial > 0.0:
             return math.nan
@@ -327,13 +329,16 @@ class KrylovResult:
         that ``normal_tolerance`` of :func:`cgls` is compared with. The final
         value is the recursive estimate unless ``verify_normal_residual``
         replaced it by the recomputed one. ``nan`` when the initial normal
-        residual is zero.
+        residual is zero or when the result records no normal residual history
+        (``GMRESResult`` inherits this property with an empty history).
 
         References:
             [REF-PAIGE-SAUNDERS-1982, Section 6]. The quotient is the
             definition above; no other equation is evaluated.
 
         """
+        if not self.normal_residual_history:
+            return math.nan
         initial = self.normal_residual_history[0]
         if not initial > 0.0:
             return math.nan

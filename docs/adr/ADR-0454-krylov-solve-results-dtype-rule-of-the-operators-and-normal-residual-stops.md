@@ -93,14 +93,28 @@ All changes are in `src/uncertis/numerics/linalg/krylov.py` and
    LSMR and, for CGLS, the lower bound `max ||A p|| / ||p||` over the steps
    (two dot products that were already computed are kept in variables; no
    arithmetic changes). For CGLS the floor is a heuristic, not a bound, because
-   the norm used is a lower bound. Only the opt-in path changes.
+   the norm used is a lower bound; it is then conservative (too small a floor
+   refuses more stops, never fewer). For LSQR and LSMR the recursion's
+   estimate `anorm` accumulates `alpha^2 + beta^2 + damp^2` over the `k` steps,
+   so it is the Frobenius norm of the bidiagonal (augmented) matrix: at least its
+   2-norm and at most `sqrt(k)` times it. The term `||A|| ||x||` of the floor is
+   quadratic in that estimate, so the floor can be too large by a factor up to
+   about `k`, which makes the opt-in check lenient there (it can accept a stop
+   that a tighter floor would refuse). Only the opt-in path changes.
 
 ## Consequences
 
 - Nothing stored in a result changes; no count of a default run changes; no
   frozen reference needed editing.
-- Open, stated in the ledger rows: `gmres`, `minres` and `minres_qlp` results
-  were not touched; the application of numeric text by `matvec` and `rmatvec`
+- The source of `gmres`, `minres` and `minres_qlp` is untouched, but the
+  results of `gmres` (`GMRESResult`) and `minres_qlp` (`MinresQlpResult`)
+  inherit `KrylovResult` and so the new properties. `gmres` records no
+  normal residual (`normal_residual_history == ()`) and `minres_qlp` leaves the
+  first entry `nan`; `relative_normal_residual_norm` is `nan` for both, and
+  `relative_residual_norm` is `nan` for a result without a residual history
+  (`InheritedResultTests`).
+- Open, stated in the ledger rows: the counts of `gmres` and `minres_qlp` are
+  their own; the application of numeric text by `matvec` and `rmatvec`
   is pinned by frozen references and is the remaining part of MR-01-11; the
   default `normal_tolerance` stop is verified only on demand, and
   `converged=True` for `"condition_limit"` is kept by a frozen digest.
@@ -113,9 +127,9 @@ All changes are in `src/uncertis/numerics/linalg/krylov.py` and
 
 Commands run at the repository root (base 25052f56):
 
-- `python -m pytest tests/test_krylov_results.py`: 18 tests, passed under Python
+- `python -m pytest tests/test_krylov_results.py`: 22 tests, passed under Python
   3.12; `python -m unittest test_krylov_results test_krylov_audit` under Python
-  3.11.15: passed (NumPy tests skipped there).
+  3.11: 71 tests OK (3 skipped, NumPy tests).
 - Expected values: exact `Fraction` residuals and normal residuals of the
   returned iterates (one CG step: `x = (1/4, 1/2)`, relative residual `1/4`),
   the closed form `||s|| = 5 sqrt(2)` of the damped start, an independent call
@@ -125,8 +139,9 @@ Commands run at the repository root (base 25052f56):
   from the last history entry, `succeeded` returning `converged`, the floor set
   to zero (the old behaviour), `operator_products` counting forward products
   only, text allowed in the constructors, NumPy complex not refused.
-- Frozen references: `test_hot_path_equivalence`, `_wave3`, `_wave4`, `_wave5`,
-  `test_krylov_audit`, `test_linalg_operators_krylov` and every test module that
-  uses the Krylov solvers or the operator constructors passed unchanged.
+- Frozen references: every `test_hot_path_equivalence*` module, `test_krylov_audit`,
+  `test_documentation_contract`, `test_architecture` and the first twenty test
+  modules that name `DenseOperator`: 631 passed, 8 skipped (slow tier), none
+  changed.
 - `ruff check` and `ruff format --check` (0.16 and 0.17) on the changed files:
   clean. `mypy src/uncertis`: no issues in 1,053 source files.

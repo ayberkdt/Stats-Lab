@@ -30,8 +30,10 @@ from uncertis.numerics.linalg import (
     IdentityOperator,
     cgls,
     conjugate_gradient,
+    gmres,
     lsmr,
     lsqr,
+    minres_qlp,
 )
 
 HAVE_NUMPY = importlib.util.find_spec("numpy") is not None
@@ -287,6 +289,53 @@ class ScaledResultTests(unittest.TestCase):
         self.assertNotIn("relative_residual_norm", names)
 
 
+class InheritedResultTests(unittest.TestCase):
+    """The derived scales on the results that inherit ``KrylovResult``."""
+
+    def test_gmres_has_no_normal_residual_history(self) -> None:
+        """``gmres`` records no normal residual: the scale is ``nan``, not an error.
+
+        ``relative_residual_norm`` still equals the exact residual of the
+        returned iterate over ``||b|| = sqrt(5)`` (``Fraction`` evaluation).
+        """
+        matrix = [[4, 1], [1, 3]]
+        data = [1, 2]
+        result = gmres(matrix, data)
+        self.assertEqual(result.normal_residual_history, ())
+        self.assertTrue(math.isnan(result.relative_normal_residual_norm))
+        exact = _norm(_exact_residual(matrix, result.solution, data))
+        self.assertAlmostEqual(
+            result.relative_residual_norm, exact / _norm(data), delta=1e-13
+        )
+
+    def test_minres_qlp_scales_against_exact_fractions(self) -> None:
+        """``minres_qlp`` after one step: the residual scale against exact fractions."""
+        matrix = [[4, 1], [1, 3]]
+        data = [1, 2]
+        result = minres_qlp(matrix, data, max_iterations=1)
+        residual = _exact_residual(matrix, result.solution, data)
+        self.assertGreater(_norm(residual), 1e-3)
+        self.assertAlmostEqual(
+            result.relative_residual_norm,
+            _norm(residual) / _norm(data),
+            delta=1e-13,
+        )
+        # ``minres_qlp`` knows ``||A r_j||`` one iteration late and never
+        # records the entry for the start, so the scale has no initial value.
+        self.assertTrue(math.isnan(result.normal_residual_history[0]))
+        self.assertTrue(math.isnan(result.relative_normal_residual_norm))
+
+    def test_empty_histories_give_nan(self) -> None:
+        """Both scales are ``nan`` when the history they divide by is empty."""
+        result = dataclasses.replace(
+            conjugate_gradient([[4, 1], [1, 3]], [1, 2]),
+            residual_history=(),
+            normal_residual_history=(),
+        )
+        self.assertTrue(math.isnan(result.relative_residual_norm))
+        self.assertTrue(math.isnan(result.relative_normal_residual_norm))
+
+
 class SucceededTests(unittest.TestCase):
     """MR-03-14: the ``condition_limit`` stop and the one honest success flag."""
 
@@ -488,6 +537,8 @@ class NormalStopTests(unittest.TestCase):
 class OperatorDtypeRuleTests(unittest.TestCase):
     """MR-01-11: the binary64 rule of ``operators._vector`` and the constructors."""
 
+    # Only "1.5" and b"2" test the new rule: complex, None and a nested list were
+    # already refused before the change.
     BAD_ENTRIES = (
         "1.5",
         b"2",
@@ -514,6 +565,20 @@ class OperatorDtypeRuleTests(unittest.TestCase):
                     DiagonalOperator(whole)
                 with self.assertRaises(TypeError):
                     Convolution1DOperator(whole, 4)
+
+    def test_dense_operator_accepts_a_generator_of_rows(self) -> None:
+        """A one-pass iterable of rows builds the same operator as a list."""
+        rows = [[1.0, 2.0], [3.0, 4.0]]
+        built = DenseOperator(iter(rows))  # type: ignore[arg-type]
+        self.assertEqual(built.matrix, DenseOperator(rows).matrix)
+        generated = DenseOperator(  # type: ignore[arg-type]
+            (v for v in row) for row in rows
+        )
+        self.assertEqual(generated.matrix, DenseOperator(rows).matrix)
+        with self.assertRaises(TypeError):
+            DenseOperator(iter(["12", "34"]))  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            DenseOperator(iter([]))  # type: ignore[arg-type]
 
     def test_constructors_convert_real_types_exactly(self) -> None:
         """``int``, ``bool`` and ``Fraction`` give the float operator's results."""
