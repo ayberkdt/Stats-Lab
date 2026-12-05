@@ -27,6 +27,7 @@ import platform
 import statistics
 import sys
 import tempfile
+import textwrap
 import tracemalloc
 import unittest
 from pathlib import Path
@@ -78,46 +79,49 @@ def unused(x):
     return x * 2
 '''
 
-CALC_TESTS = """import sys
-import unittest
-import warnings
+CALC_TESTS = textwrap.dedent(
+    """\
+    import sys
+    import unittest
+    import warnings
 
-from probstat.calc import add
-
-
-class AddTests(unittest.TestCase):
-    def test_add(self):
-        self.assertEqual(add(2, 3), 5)
+    from probstat.calc import add
 
 
-class BrokenTests(unittest.TestCase):
-    def test_always_fails(self):
-        self.fail("deliberate")
+    class AddTests(unittest.TestCase):
+        def test_add(self):
+            self.assertEqual(add(2, 3), 5)
 
 
-class SkippedTests(unittest.TestCase):
-    @unittest.skip("gated")
-    def test_gated(self):
-        self.fail("never runs")
+    class BrokenTests(unittest.TestCase):
+        def test_always_fails(self):
+            self.fail("deliberate")
 
 
-class ExpectedFailureOnlyTests(unittest.TestCase):
-    @unittest.expectedFailure
-    def test_known(self):
-        self.assertEqual(add(2, 3), 6)
+    class SkippedTests(unittest.TestCase):
+        @unittest.skip("gated")
+        def test_gated(self):
+            self.fail("never runs")
 
 
-class NoisyTests(unittest.TestCase):
-    def test_noisy(self):
-        warnings.warn("a warning", stacklevel=1)
-        sys.stderr.write("text on the error stream\\n")
-        self.assertEqual(add(2, 3), 5)
+    class ExpectedFailureOnlyTests(unittest.TestCase):
+        @unittest.expectedFailure
+        def test_known(self):
+            self.assertEqual(add(2, 3), 6)
 
-    def test_subtests(self):
-        for k in range(3):
-            with self.subTest(k=k):
-                self.assertEqual(add(k, 1), k + 1)
-"""
+
+    class NoisyTests(unittest.TestCase):
+        def test_noisy(self):
+            warnings.warn("a warning", stacklevel=1)
+            sys.stderr.write("text on the error stream\\n")
+            self.assertEqual(add(2, 3), 5)
+
+        def test_subtests(self):
+            for k in range(3):
+                with self.subTest(k=k):
+                    self.assertEqual(add(k, 1), k + 1)
+    """
+)
 
 
 def make_repo(parent: Path, *, newline: str = "\n") -> Path:
