@@ -24,12 +24,13 @@ from probstat.optimization import (
     PolarStiefel,
     Sphere,
     Stiefel,
+    SymmetricPositiveDefinite,
     check_retraction,
     check_vector_transport,
     riemannian_conjugate_gradient,
     riemannian_lbfgs,
 )
-from probstat.optimization.riemannian_lbfgs import _two_loop
+from probstat.optimization.lbfgs import two_loop_direction
 
 # the package attribute ``riemannian_lbfgs`` is the function; the module is here
 lbfgs_module = sys.modules["probstat.optimization.riemannian_lbfgs"]
@@ -250,6 +251,44 @@ class PolarRetractionTests(unittest.TestCase):
             )
             ratios.append(e / t**2)
         self.assertLess(abs(ratios[0] - ratios[1]) / ratios[1], 0.02)
+        # sharp oracle (derived here): the limit of e/t^2 is ||X V'V||_F / 2,
+        # and the t^2 term is normal, so the retraction is second order
+        vtv = mm(tr(mat(v, 6, 2)), mat(v, 6, 2))
+        limit = 0.5 * fro(mm(x, vtv))
+        self.assertLess(abs(ratios[1] - limit) / limit, 1e-3)
+        t = 1e-3
+        r = man.retract(flat(x), tuple(t * c for c in v))
+        second = [(a - b - t * c) / t**2 for a, b, c in zip(r, flat(x), v, strict=True)]
+        along = tangent_of(x, mat(second, 6, 2))
+        self.assertLess(fro(along), 5e-3 * limit)
+
+    def test_long_tangent_steps_stay_on_the_manifold_or_are_refused(self) -> None:
+        """``X = [e1 e2] Q``, ``V = b e3 e1' Q``: the polar factor is closed form.
+
+        Gram-route error is about ``eps (1 + b^2)``; the Newton-Schulz
+        correction keeps the result on the manifold up to ``b = 3e6``.
+        """
+        c, sn = math.cos(0.7), math.sin(0.7)
+        q = [[c, -sn], [sn, c]]
+        x = mm([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], q)
+        man = PolarStiefel(3, 2)
+        for b in (1e2, 1e4, 1e5, 3e6):
+            v = mm([[0.0, 0.0], [0.0, 0.0], [b, 0.0]], q)
+            z = man.retract(flat(x), flat(v))
+            self.assertLess(man.check_point(z), 1e-12, b)
+            k = math.sqrt(1.0 + b * b)
+            want = flat(mm([[1.0 / k, 0.0], [0.0, 1.0], [b / k, 0.0]], q))
+            self.assertLess(
+                max(abs(a - w) for a, w in zip(z, want, strict=True)), 1e-10, b
+            )
+        # beyond the edge the point is refused, never returned off the manifold
+        v = mm([[0.0, 0.0], [0.0, 0.0], [1e8, 0.0]], q)
+        try:
+            z = man.retract(flat(x), flat(v))
+        except ValueError:
+            pass
+        else:
+            self.assertLess(man.check_point(z), 1e-9)
 
     def test_one_column_is_the_sphere_retraction_not_the_exponential(self) -> None:
         """For ``p = 1`` the polar factor is ``(x + v)/||x + v||``; not ``exp``."""
@@ -306,8 +345,6 @@ class TwoLoopTests(unittest.TestCase):
         """``H = (I - r s y') H (I - r y s') + r s s'`` from ``gamma I``."""
         rng = random.Random(7)
         n = 5
-        sphere = Sphere(n)
-        x = tuple(1.0 if i == 0 else 0.0 for i in range(n))
         pairs_f: list[tuple[list[Fraction], list[Fraction]]] = []
         records = []
         while len(pairs_f) < 3:
@@ -352,12 +389,14 @@ class TwoLoopTests(unittest.TestCase):
             ]
         g = tuple(rng.uniform(-1, 1) for _ in range(n))
         want = [sum(h[i][j] * Fraction(g[j]) for j in range(n)) for i in range(n)]
-        got = _two_loop(sphere, x, g, records)
+        got = two_loop_direction(g, [(s, y) for s, y, _ in records])
         self.assertLess(
             max(abs(float(w) - c) for w, c in zip(want, got, strict=True)), 1e-12
         )
         # secant equation: H y_newest = s_newest
-        sec = _two_loop(sphere, x, tuple(float(c) for c in y_last), records)
+        sec = two_loop_direction(
+            tuple(float(c) for c in y_last), [(s, y) for s, y, _ in records]
+        )
         self.assertLess(
             max(abs(float(c) - a) for c, a in zip(s_last, sec, strict=True)), 1e-12
         )
@@ -377,11 +416,18 @@ class MemoryTransportTests(unittest.TestCase):
         n = 30
         f, g, _ = rayleigh_path(n)
         seen = {"calls": 0, "pairs": 0}
-        original = lbfgs_module._two_loop
+        original = lbfgs_module.two_loop_direction
+        iterates: list[Any] = []
+        original_gradient = g
 
-        def spy(manifold: Any, x: Any, grad: Any, pairs: Any) -> Any:
+        def recording_gradient(point: Any) -> Any:
+            iterates.append(point)
+            return original_gradient(point)
+
+        def spy(vector: Any, pairs: Any, **kwargs: Any) -> Any:
             seen["calls"] += 1
-            for s, y, rho in pairs:
+            x = iterates[-1]
+            for s, y in pairs:
                 seen["pairs"] += 1
                 self.assertLess(
                     abs(sum(a * b for a, b in zip(x, s, strict=True))), 1e-9
@@ -391,11 +437,12 @@ class MemoryTransportTests(unittest.TestCase):
                 )
                 sy = sum(a * b for a, b in zip(s, y, strict=True))
                 self.assertGreater(sy, 0.0)
-                self.assertAlmostEqual(rho * sy, 1.0, delta=1e-12)
-            return original(manifold, x, grad, pairs)
+            return original(vector, pairs, **kwargs)
 
-        with mock.patch.object(lbfgs_module, "_two_loop", spy):
-            res = riemannian_lbfgs(Sphere(n), f, g, unit_start(random.Random(14), n))
+        with mock.patch.object(lbfgs_module, "two_loop_direction", spy):
+            res = riemannian_lbfgs(
+                Sphere(n), f, recording_gradient, unit_start(random.Random(14), n)
+            )
         self.assertTrue(res.converged)
         self.assertGreater(seen["calls"], 10)
         self.assertGreater(seen["pairs"], 50)
@@ -421,6 +468,17 @@ class TransportCheckTests(unittest.TestCase):
         self.assertLessEqual(rec.isometry_ratio, 1.0 + 1e-12)
         errs = [e for _, e in rec.small_step_errors]
         self.assertLess(errs[-1], errs[0])
+
+    def test_zero_vector_and_missing_transport_are_refused(self) -> None:
+        """A zero ``w1`` raises ``ValueError``; no transport raises ``TypeError``."""
+        zero = (0.0, 0.0, 0.0)
+        with self.assertRaises(ValueError):
+            check_vector_transport(
+                Sphere(3), (1.0, 0.0, 0.0), (0.0, 0.5, 0.0), zero, (0.0, 0.0, 1.0)
+            )
+        f, g, _ = rayleigh_path(2)
+        with self.assertRaises(TypeError):
+            riemannian_lbfgs(SymmetricPositiveDefinite(2), f, g, (1.0, 0.0, 0.0))
 
     def test_wrong_sign_transport_is_detected(self) -> None:
         """Mutant: the negated transport is not the identity at zero."""
@@ -596,47 +654,105 @@ class BrockettTests(unittest.TestCase):
             self.run_case(PolarStiefel(8, 3), seed)
 
 
+def cg_within_cost(
+    manifold: Any, f: Any, g: Any, x0: Any, cost: int, tolerance: float
+) -> Any:
+    """Return the longest conjugate-gradient run whose f + g calls fit ``cost``."""
+    lo, hi = 1, 5000
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        r = riemannian_conjugate_gradient(
+            manifold, f, g, x0, max_iterations=mid, gradient_tolerance=tolerance
+        )
+        if r.objective_evaluations + r.gradient_evaluations <= cost:
+            lo = mid
+        else:
+            hi = mid - 1
+    return riemannian_conjugate_gradient(
+        manifold, f, g, x0, max_iterations=lo, gradient_tolerance=tolerance
+    )
+
+
 class ComparisonTests(unittest.TestCase):
-    """Equal objective-evaluation budget against the conjugate gradient."""
+    """Comparison with the conjugate gradient at an equal total cost.
 
-    def test_report_against_conjugate_gradient(self) -> None:
-        """Same manifold, objective and start; the budget is the L-BFGS use.
+    Counting rule: the cost of a run is ``objective_evaluations +
+    gradient_evaluations`` (both are one matrix product on these fixtures).
+    The conjugate gradient is run with the largest iteration limit whose cost
+    does not exceed the cost of the converged L-BFGS run.
+    """
 
-        The table is stored in ``report`` (not printed). A winner is asserted
-        only where the margin is large: here that both reach the optimum value
-        and that neither returns an off-manifold point.
+    def test_rayleigh_report_without_a_winner(self) -> None:
+        """Report both runs; assert validity only, no winner.
+
+        On this fixture both methods need about the same number of iterations
+        (L-BFGS 114, conjugate gradient 113 to converge) and the conjugate
+        gradient pays one more objective call per iteration; under the f + g
+        rule the gradient-norm ratio at equal cost is about 98, not a large
+        margin, so nothing is asserted about the winner.
         """
         n = 40
         f, g, exact = rayleigh_path(n)
         x0 = unit_start(random.Random(13), n)
         sph = Sphere(n)
         lb = riemannian_lbfgs(sph, f, g, x0, gradient_tolerance=1e-8)
-        budget = lb.objective_evaluations
-        lo, hi = 1, 5000
-        while lo < hi:
-            mid = (lo + hi + 1) // 2
-            r = riemannian_conjugate_gradient(
-                sph, f, g, x0, max_iterations=mid, gradient_tolerance=1e-8
-            )
-            if r.objective_evaluations <= budget:
-                lo = mid
-            else:
-                hi = mid - 1
-        cg = riemannian_conjugate_gradient(
-            sph, f, g, x0, max_iterations=lo, gradient_tolerance=1e-8
-        )
-        self.report = {
-            "budget": budget,
-            "lbfgs": (lb.iterations, lb.gradient_norm, lb.value - exact),
-            "cg": (cg.iterations, cg.gradient_norm, cg.value - exact),
-        }
+        cost = lb.objective_evaluations + lb.gradient_evaluations
+        cg = cg_within_cost(sph, f, g, x0, cost, 1e-8)
         self.assertTrue(lb.converged)
-        self.assertLessEqual(cg.objective_evaluations, budget)
+        self.assertLessEqual(cg.objective_evaluations + cg.gradient_evaluations, cost)
         self.assertLess(lb.point_residual, 1e-12)
         self.assertLess(cg.point_residual, 1e-12)
-        # large-margin statement (checked against the run recorded in the ADR)
-        self.assertLess(lb.gradient_norm, 1e-8)
-        self.assertGreater(cg.gradient_norm, 1e2 * lb.gradient_norm)
+        self.assertAlmostEqual(lb.value, exact, delta=1e-12)
+        self.assertGreaterEqual(cg.value, exact - 1e-12)
+
+    def test_non_diagonal_brockett_skips_pairs_and_wins_clearly(self) -> None:
+        """``A = Q diag(0.5,1.25,2,3,4.5,6,9) Q'``, ``N = diag(1,3)`` on St(7,2).
+
+        The optimum is ``3 * 0.5 + 1 * 1.25 = 2.75`` (von Neumann, closed
+        form). Pairs fail the curvature condition here without any threshold
+        trick (the skip path is exercised naturally), and under the f + g rule
+        the conjugate gradient needs more than 1.5 times the cost of L-BFGS.
+        """
+        n, p = 7, 2
+        q = random_stiefel(random.Random(7), n, n)
+        lam = [0.5, 1.25, 2.0, 3.0, 4.5, 6.0, 9.0]
+        a = [
+            [sum(q[i][k] * lam[k] * q[j][k] for k in range(n)) for j in range(n)]
+            for i in range(n)
+        ]
+        weights = [1.0, 3.0]
+
+        def f(x: Any) -> float:
+            ax = mm(a, mat(x, n, p))
+            xm = mat(x, n, p)
+            return sum(
+                weights[j] * sum(xm[i][j] * ax[i][j] for i in range(n))
+                for j in range(p)
+            )
+
+        def g(x: Any) -> Any:
+            ax = mm(a, mat(x, n, p))
+            return flat(
+                [[2.0 * ax[i][j] * weights[j] for j in range(p)] for i in range(n)]
+            )
+
+        x0 = flat(random_stiefel(random.Random(SKIP_SEED), n, p))
+        for man in (Stiefel(n, p), PolarStiefel(n, p)):
+            lb = riemannian_lbfgs(man, f, g, x0, gradient_tolerance=1e-9)
+            self.assertEqual(lb.status, "converged", (type(man).__name__, lb.message))
+            self.assertAlmostEqual(lb.value, 2.75, delta=1e-9)
+            self.assertGreater(lb.pairs_skipped + lb.pairs_dropped, 0)
+            cost = lb.objective_evaluations + lb.gradient_evaluations
+            cg = riemannian_conjugate_gradient(
+                man, f, g, x0, gradient_tolerance=1e-9, max_iterations=2000
+            )
+            self.assertTrue(cg.converged)
+            self.assertGreater(
+                cg.objective_evaluations + cg.gradient_evaluations, 1.5 * cost
+            )
+
+
+SKIP_SEED = 1
 
 
 class TransportMutantTests(unittest.TestCase):

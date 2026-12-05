@@ -10,7 +10,12 @@ the two-loop recursion uses them.
 At an iterate ``x_k`` with tangent gradient ``g_k`` and memory
 ``(s_i, y_i)`` (tangent at ``x_k``) the direction is ``d_k = -H_k g_k`` with
 ``H_k`` applied by the two-loop recursion with the initial matrix
-``gamma I``, ``gamma = <s, y> / <y, y>`` of the newest pair. The step is
+``gamma I``, ``gamma = <s, y> / <y, y>`` of the newest stored pair (after a
+skipped pair this is a transported older pair). The two-loop recursion is the
+existing :func:`probstat.optimization.lbfgs.two_loop_direction`
+([EQ-OPT-LBFGS-001]), which uses the ambient dot product; this is the metric
+of every manifold of :mod:`probstat.optimization.manifolds` and the run is
+refused if the metric differs from the dot product at the start. The step is
 ``x_{k+1} = R_{x_k}(t d_k)`` with ``t`` from an Armijo backtracking search
 (first trial ``t = 1`` for a quasi-Newton direction). Then
 
@@ -59,8 +64,12 @@ Common pitfalls:
     - ``max_evaluations`` is tested between iterations: one search may
       overshoot it by at most ``max_backtracks`` evaluations.
     - A transport of the wrong sign or one that is not the identity at a
-      zero step makes the pairs inconsistent; the descent test then triggers
-      resets, visible in ``memory_resets``.
+      zero step is not visible in ``memory_resets``: every stored pair has
+      ``<s, y> > 0``, so the two-loop matrix is positive definite and its
+      direction is a descent direction in exact arithmetic (a reset can only
+      come from rounding or from a failed search). It shows as a failure of
+      :func:`check_vector_transport` (identity error) and as stagnation of
+      the run, not as a counter.
 
 References:
     [EQ-OPT-RIEM-012], [EQ-OPT-RIEM-005].
@@ -76,6 +85,7 @@ from dataclasses import dataclass
 from probstat.foundations.validation import require_finite_real
 from probstat.linalg import Vector, as_vector
 
+from .lbfgs import two_loop_direction
 from .manifolds import Manifold, TransportManifold, require_manifold
 from .riemannian import (
     EuclideanGradient,
@@ -207,7 +217,8 @@ def check_vector_transport(
         The :class:`VectorTransportCheck` record.
 
     Raises:
-        ValueError: If ``x`` is not a point or a vector is not tangent.
+        ValueError: If ``x`` is not a point, a vector is not tangent, or
+            ``w1`` is the zero vector (the norm ratio is undefined).
 
     References:
         [EQ-OPT-RIEM-012].
@@ -221,6 +232,8 @@ def check_vector_transport(
         except ValueError as error:
             raise ValueError(f"{name} is not tangent at x: {error}") from error
     w1v, w2v = tuple(w1), tuple(w2)
+    if not manifold.norm(xv, w1v) > 0.0:
+        raise ValueError("w1 must be nonzero")
     same = manifold.transport(xv, xv, w1v)
     identity = math.hypot(*(a - b for a, b in zip(same, w1v, strict=True)))
     y = manifold.retract(xv, tuple(v))
@@ -255,38 +268,6 @@ def check_vector_transport(
         small_step_errors=tuple(scan),
         consistent=bool(consistent),
     )
-
-
-def _two_loop(
-    manifold: Manifold,
-    x: Vector,
-    g: Vector,
-    pairs: Sequence[tuple[Vector, Vector, float]],
-) -> Vector:
-    """Apply the inverse-Hessian approximation to ``g`` in ``T_x M``.
-
-    ``pairs`` holds ``(s, y, 1/<s, y>)`` oldest first, all tangent at ``x``.
-    The initial matrix is ``gamma I`` with ``gamma = <s, y> / <y, y>`` of the
-    newest pair.
-
-    References:
-        [EQ-OPT-RIEM-012], [REF-NOCEDAL-WRIGHT-2006, Section 7.2] (the
-        Euclidean recursion, classical, not read).
-
-    """
-    q = g
-    alphas: list[float] = []
-    for s, y, rho in reversed(pairs):
-        alpha = rho * manifold.inner(x, s, q)
-        alphas.append(alpha)
-        q = _combine(1.0, q, -alpha, y)
-    s_new, y_new, rho_new = pairs[-1]
-    gamma = 1.0 / (rho_new * manifold.inner(x, y_new, y_new))
-    r = _scale(gamma, q)
-    for (s, y, rho), alpha in zip(pairs, reversed(alphas), strict=True):
-        beta = rho * manifold.inner(x, y, r)
-        r = _combine(1.0, r, alpha - beta, s)
-    return r
 
 
 def _admissible(
@@ -409,6 +390,12 @@ def riemannian_lbfgs(
     if first is None:
         raise ValueError("the gradient is not finite at x0")
     g, gn = first
+    probe = sum(c * c for c in g)
+    if abs(mf.inner(x, g, g) - probe) > 1e-9 * (1.0 + probe):
+        raise ValueError(
+            "the metric of the manifold is not the ambient dot product, which "
+            "the two-loop recursion uses"
+        )
     history = [gn]
     pairs: list[tuple[Vector, Vector, float]] = []
     iterations = retractions = failures = nonfinite_values = 0
@@ -426,7 +413,7 @@ def riemannian_lbfgs(
             break
         quasi_newton = bool(pairs)
         if quasi_newton:
-            d = _scale(-1.0, _two_loop(mf, x, g, pairs))
+            d = _scale(-1.0, two_loop_direction(g, [(s, y) for s, y, _ in pairs]))
             d = mf.project_tangent(x, d)
             dn = mf.norm(x, d)
             if not (math.isfinite(dn) and dn > 0.0) or (

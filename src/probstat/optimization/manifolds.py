@@ -1040,9 +1040,17 @@ class Stiefel(_EmbeddedBase):
         are at least one). This is a retraction, not the exponential map, and
         it differs from the QR retraction of :meth:`retract` for ``p > 1``.
 
-        Accuracy: forming ``A'A`` squares the condition number, so the
-        orthogonality of the result is about ``eps cond(A)^2``; for a tangent
-        ``V`` of moderate length this is a few ``eps``.
+        Accuracy: forming ``A'A`` squares the condition number, so before
+        the correction below the orthogonality error is about
+        ``eps lambda_max/lambda_min`` of ``A'A``; for a tangent ``V`` that is
+        ``eps (1 + s_max^2)/(1 + s_min^2)`` with ``s`` the singular values of
+        ``V``, a few ``eps`` for a step of length one but about ``2e-9`` at
+        ``||V|| = 1e4``. Up to three Newton-Schulz steps
+        ``Z <- Z (3 I - Z'Z)/2`` (quadratic convergence of the orthogonality
+        error) are therefore applied while ``||Z'Z - I||_F`` exceeds
+        ``4 p eps``; if the residual is still above the tolerance of the
+        manifold the point is refused, so a returned point always passes
+        :meth:`check_point`.
 
         Args:
             x: Point on the manifold.
@@ -1054,7 +1062,9 @@ class Stiefel(_EmbeddedBase):
         Raises:
             ValueError: If ``A'A`` has a smallest eigenvalue at or below
                 ``1e-13`` times the largest (``X + V`` is numerically rank
-                deficient and the factor is not determined).
+                deficient and the factor is not determined), or if the
+                orthogonality residual after the correction exceeds the
+                tolerance of the manifold.
 
         References:
             [EQ-OPT-RIEM-011], [REF-GOLUB-VANLOAN-2013, Section 8.5] (the
@@ -1079,7 +1089,29 @@ class Stiefel(_EmbeddedBase):
             for i in range(self._p)
         )
         inverse_root = matmul(scaled, _transpose(vectors))
-        return _flatten(matmul(shifted, inverse_root))
+        z = matmul(shifted, inverse_root)
+        identity = tuple(
+            tuple(1.0 if i == j else 0.0 for j in range(self._p))
+            for i in range(self._p)
+        )
+        for _ in range(3):
+            g = matmul(_transpose(z), z)
+            residual = _frobenius(
+                tuple(
+                    tuple(g[i][j] - identity[i][j] for j in range(self._p))
+                    for i in range(self._p)
+                )
+            )
+            if residual <= 4.0 * self._p * 2.0**-52:
+                break
+            correction = tuple(
+                tuple(1.5 * identity[i][j] - 0.5 * g[i][j] for j in range(self._p))
+                for i in range(self._p)
+            )
+            z = matmul(z, correction)
+        flat = _flatten(z)
+        self.check_point(flat)
+        return flat
 
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
