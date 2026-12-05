@@ -11,7 +11,9 @@ import sys
 import time
 import tracemalloc
 
-from probstat.measurement.cubature_ninth_degree import solve_ninth_degree_rule
+from uncertis.measurement.estimation.cubature_ninth_degree import (
+    solve_ninth_degree_rule,
+)
 
 n, seed, restarts = (int(v) for v in sys.argv[1:4])
 tracemalloc.start()

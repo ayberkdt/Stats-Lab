@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The implicit derivative of a quantile
 
-`measurement.posterior_quantile_sensitivity.quantile_sensitivity` returns
+`measurement.inference.posterior_quantile_sensitivity.quantile_sensitivity` returns
 `d q_p / d ε = -Cov(1{θ ≤ q_p}, u) / f(q_p)`, derived from `F_ε(q_ε) = p` and
 `∂_ε F_ε(x) = Cov(1{θ ≤ x}, u)`.
 

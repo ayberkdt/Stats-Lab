@@ -1,4 +1,4 @@
-"""Search the stored tables of ``probstat.measurement.positive_cubature``.
+"""Search the stored tables of ``uncertis.measurement.estimation.positive_cubature``.
 
 Degree five: for each dimension ``n`` the smallest ``r`` for which a seeded greedy
 search finds ``n`` vectors of ``F_2^r`` with all pairwise sums distinct (a Sidon set).
@@ -133,7 +133,7 @@ def designs(d: int) -> dict[str, list[tuple[int, ...]]]:
     import sys
 
     sys.path.insert(0, "src")
-    from probstat.measurement import positive_cubature as pc
+    from uncertis.measurement.estimation import positive_cubature as pc
 
     out: dict[str, list[tuple[int, ...]]] = {}
     if d - 1 in (7, 11, 19):

@@ -37,10 +37,10 @@ from fractions import Fraction
 import mpmath as mp
 import numpy as np
 
-from probstat.measurement.cubature_ninth_degree import ninth_degree_rule
-from probstat.measurement.cubature_seventh_degree import seventh_degree_rule
-from probstat.uq import sparse_grid_rule
-from probstat.uq.sparse_grid_posteriors import NormalPosterior
+from uncertis.measurement.estimation.cubature_ninth_degree import ninth_degree_rule
+from uncertis.measurement.estimation.cubature_seventh_degree import seventh_degree_rule
+from uncertis.uq import sparse_grid_rule
+from uncertis.uq.sparse_grid.posteriors import NormalPosterior
 
 mp.mp.dps = 50
 

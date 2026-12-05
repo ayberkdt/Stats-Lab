@@ -25,12 +25,12 @@ import sys
 
 import mpmath as mp
 
-from probstat.design.measurement_design_wishart import (
+from uncertis.measurement.design.metrology.unknown_covariance import (
     _LOG_2PI,
     _digamma_sum,
     _matrix_t_entropy_core,
 )
-from probstat.numerics.special import digamma
+from uncertis.numerics.special.polygamma import digamma
 
 
 def cov_gain(nu: float, n: int, d: int) -> float:

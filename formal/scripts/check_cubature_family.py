@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 import sys
 
-from probstat.measurement.cubature_ninth_degree import ninth_degree_rule
+from uncertis.measurement.estimation.cubature_ninth_degree import ninth_degree_rule
 
 S3 = math.sqrt(3.0)
 

@@ -5,10 +5,11 @@ formula. Every check prints one line; the exit code is 0 when all pass. Runs in
 a few seconds on an idle machine. From the repository root:
 ``PYTHONPATH=src python formal/scripts/check_engineering_theorems.py``.
 
-1. ``KalmanUpdate``: ``probstat.filtering.kalman.linear_gaussian_update`` returns
-   the short form ``P - P H' S^-1 H P`` (``joseph_gain``). For random gains the
-   Joseph form minus the Kalman one is PSD (``gain_optimal``), and so is
-   ``P - P+`` (``update_decreases``).
+1. ``KalmanUpdate``:
+   ``uncertis.inverse.filtering.kalman.linear_gaussian_update`` returns the short
+   form ``P - P H' S^-1 H P`` (``joseph_gain``). For random gains the Joseph form
+   minus the Kalman one is PSD (``gain_optimal``), and so is ``P - P+``
+   (``update_decreases``).
 2. ``KalmanScalarRiccati``: the iterates reach ``steady`` with the error ratio
    bounded by ``(R / (Q + R))^2``.
 3. ``SamplingTrig``: ``2d + 1`` uniform samples recover the coefficients; with
@@ -22,9 +23,9 @@ a few seconds on an idle machine. From the repository root:
    and ``beta = 3`` gives ``0.1`` against ``Phi(-3)``.
 7. ``OrbitMeanMotion``: ``n'(a)`` against finite differences, the Jensen bias,
    and the Kepler bracket and Lipschitz bound.
-8. ``EntryBallistic``: ``probstat.aerospace.entry.AllenEggersEntry`` gives the
-   same peak deceleration for every ballistic coefficient. Its peak altitude
-   moves by ``H log(beta_1 / beta_2)``, its heat-flux peak lies ``H log 3``
+8. ``EntryBallistic``: ``uncertis.engineering.aerospace.entry.AllenEggersEntry``
+   gives the same peak deceleration for every ballistic coefficient. Its peak
+   altitude moves by ``H log(beta_1 / beta_2)``, its heat-flux peak lies ``H log 3``
    higher and scales as ``sqrt(beta)``. A grid search over altitude finds the
    same maximum.
 """
@@ -36,8 +37,8 @@ import sys
 
 import numpy as np
 
-from probstat.aerospace.entry import AllenEggersEntry
-from probstat.filtering.kalman import GaussianState, linear_gaussian_update
+from uncertis.engineering.aerospace.entry import AllenEggersEntry
+from uncertis.inverse.filtering.kalman import GaussianState, linear_gaussian_update
 
 FAILED: list[str] = []
 

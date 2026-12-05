@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 import random
 
-from probstat.design.betting_sequences import hedged_capital_log_process
+from uncertis.measurement.design.sequential.betting import hedged_capital_log_process
 
 GRID = 400
 

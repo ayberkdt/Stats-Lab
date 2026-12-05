@@ -43,7 +43,7 @@ that found nothing is weak evidence, and the unread sources are named.
   (Scand. J. Statist. 40 (2013) 42–62). Its signs were corrected in the corrigendum
   [doi:10.1111/sjos.12718](https://doi.org/10.1111/sjos.12718) (Scand. J. Statist. 51
   (2024) 1816). With `ν = 2a`, the corrected formula equals `−Δ(n, p, a)` of
-  `measurement_design_scale.py:401–406` to `5.9e−39` (mpmath, 50 digits; `n ∈ {1,2,5,13}`,
+  `unknown_scale.py:400–405` to `5.9e−39` (mpmath, 50 digits; `n ∈ {1,2,5,13}`,
   `p ∈ {1,3,7}`, `a ∈ {0.05, 0.7, 3, 50}`). The entropy-difference form in
   [cbg-ethz/bmi](https://github.com/cbg-ethz/bmi) (`src/bmi/samplers/_split_student_t.py`)
   agrees to `4.6e−39`. The symmetry is the symmetry of that formula, and the positivity
@@ -602,8 +602,8 @@ Reading:
 
 ### W0. What Lean proves (`WishartExcess.lean`)
 
-Lean transcribes the code (`src/probstat/design/measurement_design_wishart.py:209–252`
-and `:385–455`, read on 2026-12-04). For **any** functions `ψ` and `ln Γ`, it proves
+Lean transcribes the code (`src/uncertis/measurement/design/metrology/unknown_covariance.py:212–255`
+and `:388–458`, read on 2026-12-04). For **any** functions `ψ` and `ln Γ`, it proves
 `theta − known_noise = covariance(ν) − covariance(ν + p)`; it is an identity of the code,
 not of special functions. `covGain_eq_sum` writes `covariance(ν)` as a sum of `d`
 one-dimensional terms.
@@ -701,7 +701,7 @@ here derived up to the unread DLMF expansions.
    log-concave function constant on no interval has at most one maximiser.
    `unique_maximizer_scaled` (Lean) carries this through `λ = c^{−1/2}`. ∎
 
-*Consequence for the code* (`src/probstat/multivariate/ball_probability.py:665`). `P` is
+*Consequence for the code* (`src/uncertis/stats/multivariate/ball_probability.py:664`). `P` is
 unimodal in `log c`, so a bracketing scan followed by golden-section search converges to
 *the* maximiser. ADR-0140's "uniqueness … for a strongly anisotropic covariance is not
 proven" is closed, for every SPD `Σ` and every convex bounded `D` with `m ∉ closure D`.
@@ -717,8 +717,8 @@ question was not found in the shallow search.
 
 ### Betting confidence sequence
 
-The Lean model follows `src/probstat/inference/anytime_valid.py`: `_bet_sizes` (:489),
-`_caps` (:521) and `betting_confidence_sequence` (:952).
+The Lean model follows `src/uncertis/stats/inference/testing/anytime_valid.py`: `_bet_sizes` (:492),
+`_caps` (:524) and `betting_confidence_sequence` (:955).
 
 *Hypotheses.*
 
@@ -742,7 +742,7 @@ The theorems use exact reals, not the floating-point `log1p` sums.
 
 - `agrapa`: the ADR says so itself.
 - `hedged_capital_confidence_sequence(combine="mixture")` in
-  `src/probstat/design/betting_sequences.py`, a different function from a different ADR.
+  `src/uncertis/measurement/design/sequential/betting.py`, a different function from a different ADR.
   A scan of 400 random data sets (`formal/scripts/check_mixture_quasiconvexity.py`) found
   its mixture log-capital **not quasi-convex in `m`**: the largest defect is `4.1e−3` in
   `log K`. For the max-combination the defect is `0`, as the Lean theorem predicts. No
@@ -752,7 +752,7 @@ The theorems use exact reals, not the floating-point `log1p` sums.
 
 ### e-BH
 
-The code (`anytime_valid.py:313`) rejects the `k*` largest e-values, with
+The code (`anytime_valid.py:316`) rejects the `k*` largest e-values, with
 `k* = max{k : k e_(k) ≥ K/α}`. Every rejected e-value is then `≥ K/(α|R|)`.
 
 - `fdp_le_of_selfConsistent` (pointwise, any dependence):
@@ -764,7 +764,7 @@ No independence and no measurability of `R` is assumed.
 
 ### PPI weight
 
-The code (`prediction_powered.py:313–319`) computes
+The code (`prediction_powered.py:291–297`) computes
 `V(w) = max(0, vy − 2w·cv + w²vf)/n + w²vb/N` and tunes `w* = (cv/n)/(vf/n + vb/N)`.
 
 - With `vy, vf, vb ≥ 0` and `cv² ≤ vy·vf` (true for sample moments), `V(w*) ≤ V(w)` for

@@ -13,7 +13,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # e-BH and the prediction-powered mean
 
-## e-BH (`probstat.inference.e_benjamini_hochberg`)
+## e-BH (`uncertis.stats.inference.e_benjamini_hochberg`)
 
 With `K` e-values sorted `e_(1) ≥ … ≥ e_(K)` the module takes
 `k* = max {k : k e_(k) ≥ K / α}` and rejects the `k*` largest. Every rejected `i` then

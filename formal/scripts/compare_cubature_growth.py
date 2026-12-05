@@ -9,8 +9,8 @@ Rows per dimension ``d = 1..10``:
   of degree >= 8 needs a node with at least four non-zero coordinates
   (``StatsLab.Cubature.no_degree_eight_of_small_support``), and the orbit of such a node
   has at least this many points;
-* ``stored``: ``probstat.measurement.ninth_degree_rule(d)`` (d <= 6);
-* ``smolyak``: ``probstat.uq.sparse_grid_rule`` with level 4 (exact to total degree 9),
+* ``stored``: ``uncertis.measurement.ninth_degree_rule(d)`` (d <= 6);
+* ``smolyak``: ``uncertis.uq.sparse_grid_rule`` with level 4 (exact to total degree 9),
   normal inputs, after merging coincident nodes;
 * ``lp``: the certified positive rules of ``positive_cubature_lp.py`` (read from the
   JSON
@@ -35,9 +35,9 @@ from fractions import Fraction
 
 import numpy as np
 
-from probstat.measurement.cubature_ninth_degree import ninth_degree_rule
-from probstat.uq import sparse_grid_rule
-from probstat.uq.sparse_grid_posteriors import NormalPosterior
+from uncertis.measurement.estimation.cubature_ninth_degree import ninth_degree_rule
+from uncertis.uq import sparse_grid_rule
+from uncertis.uq.sparse_grid.posteriors import NormalPosterior
 
 
 def moment(exps) -> float:

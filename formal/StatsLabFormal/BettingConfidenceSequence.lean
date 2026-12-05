@@ -3,7 +3,7 @@ Copyright (c) 2026 Stats-Lab contributors. Released under the license of the rep
 
 ADR-0119, Decision 5: the hedged betting confidence sequence of the plug-in and
 fixed bet rules is an interval, and the grid interval reported by
-`probstat.inference.betting_confidence_sequence` contains it.
+`uncertis.stats.inference.betting_confidence_sequence` contains it.
 -/
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset

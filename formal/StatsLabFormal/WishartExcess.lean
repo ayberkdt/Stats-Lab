@@ -13,7 +13,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # The excess is a difference of covariance gains
 
-`design.measurement_design_wishart.wishart_noise_information_gain` returns, with
+`measurement.design.metrology.unknown_covariance.wishart_noise_information_gain` returns, with
 `D(ν; m) = ∑_{i<d} [ψ((ν - i + m)/2) - ψ((ν - i)/2)]`,
 `ln K(ν) = -(n d / 2) ln π + ln Γ_d((ν + n)/2) - ln Γ_d(ν/2)` and
 `h(ν) = -ln K(ν) + (ν + n)/2 D(ν; n)`:
