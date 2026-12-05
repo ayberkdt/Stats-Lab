@@ -897,6 +897,63 @@ derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
 - Source: derived here (the Newton step of `R = 0`; the same device as
   [EQ-IMPL-CERT-001] for the residual routes).
 
+### EQ-IMPL-KKT-008 — Tikhonov-regularized tangent and adjoint of a KKT point
+
+`dz_alpha = -(K'K + alpha I)^-1 K' R_theta d` and, for a goal `Q`,
+`dQ/dtheta = Q_theta - R_theta' a` with `a = K (K'K + alpha I)^-1 Q_z`, for a
+ridge parameter `alpha > 0`. For nonsingular `K` the error against
+`dz = -K^-1 R_theta d` is `alpha (K'K + alpha I)^-1 K^-1 R_theta d`, of norm at
+most `alpha |K^-1|_2^3 |R_theta d|_2`, and it is linear in `alpha` as
+`alpha -> 0`.
+
+- Domain: any finite square `K` and `R_theta` of the KKT map of a record that
+  passes the record test; `K'K + alpha I` is symmetric positive definite, so
+  the regularized system is solvable also for singular `K`.
+- Meaning: an opt-in approximation that exists where [EQ-IMPL-KKT-001] is
+  refused (weakly active rows assigned to one side by a recorded policy,
+  dependent active rows, a singular reduced Hessian). It is not the derivative
+  of the solution map, it can be wrong (a singular `K` with `R_theta d = 0`
+  gives zero), and it is never reported as certified. The pair satisfies the
+  dot identity of [EQ-IMPL-KKT-004] exactly. Both solves are computed as
+  least-squares problems on the stacked matrix `[K; sqrt(alpha) I]` (Householder
+  QR; the tangent for `K`, the adjoint through `K'` since
+  `K (K'K + alpha I)^-1 = (K K' + alpha I)^-1 K`), so `K'K` is not formed.
+- Code: `numerics.solution_derivatives.regularized_kkt_solution_map`,
+  `numerics.solution_derivatives.RegularizedKKTMap`,
+  `numerics.solution_derivatives.BilevelObjective.approximate`.
+- Source: derived here (ADR-0449): `(K'K + alpha I) K^-1 - K' = alpha K^-1`
+  gives the error identity above. The ridge form of Tikhonov regularization is
+  classical and was not read in this work.
+
+### EQ-IMPL-KKT-009 — Operator route: Krylov solves, singularity witness and condition lower bound
+
+Tangent `K dz = -R_theta d` and adjoint `K a = Q_z` solved by MINRES on the
+operator `K = [[H, A'], [A, 0]]`, accepted only if the blockwise residual,
+recomputed from `H`, `Jc`, `JA` separately, is at most the tolerance for every
+block relative to that block's own scale (terms plus right-hand side, and
+`|J|_inf |x|_inf` for a constraint block). Probe: Lanczos steps on `K^2` give the Ritz
+vectors `v` (largest) and `u` (smallest eigenvalue of `K^2`);
+`sigma_max_lower = |K v| / |v|`, `sigma_min_upper = |K u| / |u|`,
+`cond_lower = sigma_max_lower / sigma_min_upper`.
+
+- Domain: symmetric `H` (probed by two vector pairs), finite operators.
+- Meaning: for every vector `v`, `|K v| / |v| <= |K|_2` and, for every `u`,
+  `|K u| / |u| >= sigma_min(K)`, whatever the accuracy of the Krylov solves
+  that produced `u`; so the ratio is a lower bound of `cond_2(K)` in exact
+  arithmetic and a vector `u` with `|K u| / |u| <= tau sigma_max_lower` is a
+  witness that `K` is numerically singular. Failing to find a witness does
+  not prove nonsingularity (the depth the probe needs depends on the spectral
+  gap above the null value of `K^2`; measured: about 100 steps at order 332,
+  200 to 250 up to order 3302), and the inertia (the second-order condition)
+  is not available. The certificate reports `nonsingularity` as "not
+  established", never as established.
+- Code: `numerics.solution_derivatives.operator_kkt_solution_map`,
+  `numerics.solution_derivatives.OperatorSolutionMap`,
+  `numerics.solution_derivatives.OperatorDerivativeCertificate`.
+- Source: derived here (ADR-0449, the two inequalities above are the
+  definitions of the extreme singular values); the Lanczos method is classical
+  and was not read in this work.
+
 ### EQ-IMPL-NLP-001 — Parameter derivative of the Lagrangian gradient of a nonlinear program
 
 `d (grad_x L) / d theta = d (grad_x f) / d theta + d (Jc' lambda) / d theta +
