@@ -61,14 +61,15 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from fractions import Fraction
 from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
+from uncertis.core._scalar import zero_failure_size
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 
 __all__ = [
@@ -248,6 +249,7 @@ _RULE_KINDS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
 }
 _DEFAULT_MAX_N = 5000
 _LOG_FACTORIAL: list[float] = [0.0]
+_LOG_FACTORIAL_LOCK = threading.Lock()
 
 
 def _rule_real(spec: Mapping[str, Any], name: str, *, low: float, high: float) -> float:
@@ -339,7 +341,8 @@ def _validate_sample_size_rule(rule: object) -> dict[str, Any]:
     else:
         _rule_real(spec, "half_width", low=0.0, high=1.0)
         _rule_real(spec, "level", low=0.0, high=1.0)
-        if spec["sides"] not in (1, 2) or isinstance(spec["sides"], bool):
+        sides = spec["sides"]
+        if isinstance(sides, bool) or not isinstance(sides, int) or sides not in (1, 2):
             raise CampaignReportError(f"{SAMPLE_SIZE_RULE_KEY}.sides must be 1 or 2")
         planning = spec["planning"]
         if planning != "worst":
@@ -375,8 +378,10 @@ def _log_factorial(n: int) -> list[float]:
 
     """
     table = _LOG_FACTORIAL
-    while len(table) <= n:
-        table.append(table[-1] + math.log(len(table)))
+    if len(table) <= n:
+        with _LOG_FACTORIAL_LOCK:
+            while len(table) <= n:
+                table.append(table[-1] + math.log(len(table)))
     return table
 
 
@@ -502,10 +507,9 @@ def _proportion_size(spec: Mapping[str, Any]) -> int:
 def _zero_failure_size(spec: Mapping[str, Any]) -> int:
     """Return the smallest ``n`` with ``(1 - p)^n <= 1 - confidence``.
 
-    ``n = ceil(ln(alpha) / ln(1 - p))`` with ``alpha = 1 - confidence``,
-    evaluated with ``log1p`` and then checked against both neighbours. Within
-    a relative ``1e-9`` of a tie and for ``n <= 4096`` the inequality is
-    decided in exact rational arithmetic on the two floats.
+    The rule's two fields are checked here and the size is computed by the
+    shared kernel that :func:`uncertis.stats.inference.zero_failure_sample_size`
+    also uses, so the two routes agree at every level.
 
     Args:
         spec: A validated ``zero_failure`` rule.
@@ -517,31 +521,9 @@ def _zero_failure_size(spec: Mapping[str, Any]) -> int:
         [EQ-INF-CI-ZERO-001].
 
     """
-    confidence = float(spec["confidence"])
-    p = float(spec["violation_level"])
-    log_alpha = math.log1p(-confidence)
-    log_survival = math.log1p(-p)
-    exact_survival = Fraction(1) - Fraction(p)
-    exact_alpha = Fraction(1) - Fraction(confidence)
-
-    def meets(n: int) -> bool:
-        """Return whether ``n`` failure-free trials reach the level.
-
-        References:
-            [EQ-INF-CI-ZERO-001]. No new equation.
-
-        """
-        product = n * log_survival
-        if n <= 4096 and abs(product - log_alpha) <= 1e-9 * abs(log_alpha):
-            return exact_survival**n <= exact_alpha
-        return product <= log_alpha
-
-    n = max(1, math.ceil(log_alpha / log_survival))
-    while n > 1 and meets(n - 1):
-        n -= 1
-    while not meets(n):
-        n += 1
-    return n
+    confidence = _rule_real(spec, "confidence", low=0.0, high=1.0)
+    violation = _rule_real(spec, "violation_level", low=0.0, high=1.0)
+    return zero_failure_size(confidence, violation)
 
 
 def _mean_size(spec: Mapping[str, Any]) -> int:
@@ -556,7 +538,7 @@ def _mean_size(spec: Mapping[str, Any]) -> int:
         both neighbours.
 
     References:
-        [EQ-INF-POWER-003]. Derived here (ADR-0460).
+        [EQ-INF-CI-NMEAN-001]. Derived here (ADR-0460).
 
     """
     sigma = float(spec["sigma"])
@@ -567,7 +549,7 @@ def _mean_size(spec: Mapping[str, Any]) -> int:
         """Return whether ``n`` observations reach the half-width.
 
         References:
-            [EQ-INF-POWER-003]. No new equation.
+            [EQ-INF-CI-NMEAN-001]. No new equation.
 
         """
         return z * sigma / math.sqrt(n) <= half_width
@@ -598,8 +580,11 @@ def evaluate_sample_size_rule(rule: Mapping[str, Any]) -> int:
       side) or also ``x/n - L <= half_width`` (two sides, each at the
       tail ``(1 - level) / 2``). With ``planning = "worst"`` this holds for
       every count ``x`` in ``0..n``; with a proportion ``p`` it holds at
-      ``x = floor(n p + 1/2)``. The check is made on exact binomial tails
-      (no beta quantile is searched).
+      ``x = floor(n p + 1/2)``. The check sums the exact binomial
+      pmf in floating point (no beta quantile is searched); near a
+      boundary the sums carry a relative error up to about ``1e-9`` at
+      ``max_n``. ``sides = 1`` bounds only the upper margin; to bound a
+      lower margin, pass ``1 - p`` for the proportion ``p``.
     - ``"zero_failure"``: ``confidence`` and ``violation_level``; the smallest
       ``n`` with ``(1 - violation_level)^n <= 1 - confidence``, that is
       ``n >= ln(1 - confidence) / ln(1 - violation_level)``. It equals the
@@ -617,7 +602,7 @@ def evaluate_sample_size_rule(rule: Mapping[str, Any]) -> int:
             proportion rule, no size up to ``max_n`` meets it.
 
     References:
-        [EQ-INF-POWER-003], [EQ-INF-CI-CP-002], [EQ-INF-CI-ZERO-001]. The
+        [EQ-INF-CI-NMEAN-001], [EQ-INF-CI-CP-002], [EQ-INF-CI-ZERO-001]. The
         mean and proportion rules are derived here (ADR-0460).
 
     """
@@ -778,7 +763,7 @@ class Preregistration:
                 up to its ``max_n``.
 
         References:
-            [EQ-INF-POWER-003], [EQ-INF-CI-CP-002], [EQ-INF-CI-ZERO-001].
+            [EQ-INF-CI-NMEAN-001], [EQ-INF-CI-CP-002], [EQ-INF-CI-ZERO-001].
             Derived here (ADR-0460).
 
         """

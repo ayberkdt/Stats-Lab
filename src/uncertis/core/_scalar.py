@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from fractions import Fraction
 
 
 def fsum_mean(values: Sequence[float]) -> float:
@@ -122,3 +123,51 @@ def sorted_quantile(sorted_values: Sequence[float], probability: float) -> float
     return sorted_values[low] + (position - low) * (
         sorted_values[high] - sorted_values[low]
     )
+
+
+def zero_failure_size(confidence: float, violation_level: float) -> int:
+    """Return the smallest ``n`` with ``(1 - violation_level)^n <= 1 - confidence``.
+
+    No argument is validated: both must be floats strictly between 0 and 1.
+    ``n = ceil(ln(alpha) / ln(1 - p))`` with ``alpha = 1 - confidence``,
+    evaluated with ``log1p`` and then checked against both neighbours. Within
+    a relative ``1e-9`` of a tie and for ``n <= 4096`` the inequality is
+    decided in exact rational arithmetic on the two floats. From ``n = 2^53``
+    on the ceiling of the quotient is returned without a neighbour search.
+
+    Args:
+        confidence: One-sided confidence level in ``(0, 1)``.
+        violation_level: Violation probability in ``(0, 1)``.
+
+    Returns:
+        The smallest positive integer.
+
+    References:
+        [EQ-INF-CI-ZERO-001].
+
+    """
+    log_alpha = math.log1p(-confidence)
+    log_survival = math.log1p(-violation_level)
+    exact_survival = Fraction(1) - Fraction(violation_level)
+    exact_alpha = Fraction(1) - Fraction(confidence)
+
+    def meets(n: int) -> bool:
+        """Return whether ``n`` zero-failure trials reach the violation level.
+
+        References:
+            [EQ-INF-CI-ZERO-001]. No new equation.
+
+        """
+        product = n * log_survival
+        if n <= 4096 and abs(product - log_alpha) <= 1e-9 * abs(log_alpha):
+            return exact_survival**n <= exact_alpha
+        return product <= log_alpha
+
+    n = max(1, math.ceil(log_alpha / log_survival))
+    if n >= 2**53:
+        return n
+    while n > 1 and meets(n - 1):
+        n -= 1
+    while not meets(n):
+        n += 1
+    return n

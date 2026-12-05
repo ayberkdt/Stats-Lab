@@ -31,10 +31,15 @@ All of these live in layers above `core` (`tests/test_architecture.py`: `core` i
 layer 0, `stats.distributions` 1, `stats.inference` 2, `measurement` and
 `engineering.reliability` 5), and the architecture test parses every import,
 including one inside a function. `core.campaign_report` therefore cannot call
-them. The rules below are computed inside `core.campaign_report` and checked in
-the tests against those functions and against independent exact searches. That
-repeats the zero-failure logic of `zero_failure_sample_size`; the repetition is
-the price of the layering, and the test pins the two together.
+them. The mean and proportion rules below are computed inside
+`core.campaign_report` and checked in the tests against those functions and
+against independent exact searches. The zero-failure computation is moved down
+by the rule of ADR-0453: its body is now `core._scalar.zero_failure_size`
+(no validation), and both `stats.inference.zero_failure_sample_size` (which
+keeps its signature, checks and messages) and the zero-failure rule call it,
+so the two routes cannot differ. A first draft kept a copy in
+`core.campaign_report` that lacked the `n >= 2^53` early return and differed
+at violation levels of `1e-17` and below; the move removes the copy.
 
 ## Decision
 
@@ -89,8 +94,12 @@ the price of the layering, and the test pins the two together.
    quantile that the work package suggested, because `stats.distributions` is
    above `core`; the beta-quantile interval is used as an independent check in
    the test. The tails are floating-point sums, so a case that sits within
-   about `1e-12` (relative) of the boundary could be decided either way; the
-   exact integer search in the test covers the small cases.
+   about `1e-9` (relative) of the boundary at `max_n` could be decided either way;
+   the cause is the accumulated error of the log-factorial table. Against
+   exact integer tails the measured relative error is `1e-12` (n = 300, 2000),
+   `1.2e-11` (n = 4000) and `5.6e-11` direct, `5.6e-10` through the complement
+   (n = 5000, the default `max_n`). The exact integer search in the test
+   covers the small cases.
 6. **Search cost.** The sizes are tried in order and a size fails at the first
    count that violates the rule (middle counts first), so a failing size costs
    about one tail. Measured at the repository root: two sided, worst case,
@@ -110,6 +119,9 @@ the price of the layering, and the test pins the two together.
 - The rules do not choose a replication count for a coverage study by power
   (the power of detecting an undercoverage is not computed); the half-width
   rule gives the precision of an estimated coverage. A power rule is open.
+- A small half-width is costly: `h = 0.03` (n = 1100) takes about 1.9 s.
+- `sides = 1` bounds the upper margin only; a user who needs the lower bound
+  passes `1 - p` as the planning proportion. `sides` must be the integer 1 or 2.
 - The tails assume independent identically distributed Bernoulli draws; they do
   not apply to weighted or dependent draws.
 - Not done: use by the existing calibration scripts; a Student-t mean rule; a

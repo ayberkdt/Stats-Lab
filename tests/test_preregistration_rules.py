@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import math
 import unittest
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from math import comb
 from typing import Any
@@ -320,6 +321,26 @@ class ZeroFailureTests(unittest.TestCase):
             self.assertEqual(got, zero_failure_sample_size(confidence, p))
             self.assertEqual(got, success_run_sample_size(1 - p, confidence))
 
+    def test_tiny_violation_levels_agree_between_the_two_routes(self) -> None:
+        """At 1e-17 and 1e-18 the rule and the public function return one count.
+
+        Past ``2^53`` the count is a float-resolution answer; it is checked
+        against a 60-digit decimal evaluation of ``ln(alpha) / ln(1 - p)``.
+        """
+        for confidence in (0.95, 0.99):
+            for p in (1e-17, 1e-18):
+                with self.subTest(confidence=confidence, p=p):
+                    got = evaluate_sample_size_rule(
+                        _rule("zero_failure", confidence=confidence, violation_level=p)
+                    )
+                    self.assertEqual(got, zero_failure_sample_size(confidence, p))
+                    with localcontext() as context:
+                        context.prec = 60
+                        alpha = Decimal(1) - Decimal(confidence)
+                        survival = Decimal(1) - Decimal(p)
+                        exact = alpha.ln() / survival.ln()
+                    self.assertLess(abs(Decimal(got) - exact) / exact, Decimal("1e-14"))
+
     def test_equals_the_proportion_rule_without_failures(self) -> None:
         """Zero failures: U(0) <= p is (1 - p)^n <= alpha, the same size."""
         for confidence, p in ((0.95, 0.1), (0.9, 0.05)):
@@ -429,6 +450,8 @@ class ProportionRuleTests(unittest.TestCase):
             "a size just below n must fail the target",
         )
         self.assertTrue(all(margin(m) > 0.02 for m in range(1, min(n, 40))))
+        # No size below n meets the target (the whole range, not a window).
+        self.assertTrue(all(margin(m) > 0.02 for m in range(1, n)))
 
     def test_max_n_is_enforced(self) -> None:
         """A rule that no size up to max_n meets is an error."""
@@ -443,6 +466,8 @@ class ProportionRuleTests(unittest.TestCase):
             {k: v for k, v in good.items() if k != "sides"},
             {**good, "extra": 1},
             {**good, "sides": 3},
+            {**good, "sides": 2.0},
+            {**good, "sides": True},
             {**good, "level": 1.0},
             {**good, "half_width": 0.0},
             {**good, "planning": 1.5},
