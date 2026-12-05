@@ -46,11 +46,26 @@ Two rows of the mathematical-infrastructure ledger were open for
      `result.variable_scaling` (a `VariableScalingReport`) holds `S`, `z`, the
      residual of the scaled run (the one the iteration decided on) and the
      original one. `converged` needs both within the tolerance; otherwise the
-     status is `stagnation` and the message gives the original residual.
+     status is `stagnation` and the message gives the original residual. If the
+     original residual cannot be evaluated (a callback raises
+     `NLPEvaluationError` at the returned point), a scaled `converged` is
+     reported as `stagnation` as well, with the reason in the message, and
+     `result.kkt` then falls back to the scaled residual.
+   - `result.kkt` is the original problem's residual with `S` replacing the
+     problem's own `variable_scale`, so `kkt.max_scaled` is not comparable with
+     that of an unscaled run of a problem that carries its own scale; the
+     unscaled components (`stationarity`, `equality`, `inequality`,
+     `complementarity`) are the true ones.
+   - The evaluations that map the result back (the original residual and the
+     check of a Farkas vector) are counted neither in `result.counts` nor
+     against `max_iterations`.
    - A Farkas vector found in the scaled rows is searched again on the
      original rows (`J S` differs from `J` by rounding, and the exact check is
      on stored floats); the status is `infeasible_certified` only if the new
-     vector is exact, else `suspected_infeasible`.
+     vector is exact, else `suspected_infeasible`. An upgraded result carries the
+     message of the exact check; one kept as `suspected_infeasible` keeps the
+     scaled run's message with a note that the vector is not exact on the
+     original rows.
    - Not combined with `globalization="filter"` (a `ValueError`; the filter
      result class carries no scaling report).
 2. **`second_order_correction: bool = False`.** In the merit route, when the
@@ -106,11 +121,15 @@ Derivations and checks (all in `tests/test_interior_point_scaling_soc.py`):
   to `1e-10`, and `|c|` there is below a tenth of that at `x + p`.
 - Accepted-step counts, merit route, `t = 0.1, 0.3, 0.8` (commands below): without
   the correction 6, 6, 8 accepted and 5, 5, 7 rejected trials, the first step
-  length `0.25`; with it 2, 3, 4 accepted and 0 rejected, every step length 1,
-  one correction tried and accepted per run. In the inequality form
+  length `0.25`; with it 2, 3, 4 accepted and 1 rejected (the first trial,
+  replaced by the corrected point), every step length 1, one correction tried
+  and accepted per run. A trial that was evaluated and refused by the merit
+  test counts as rejected even when the corrected point replaces it, so
+  `rejected_steps` equals the corrections accepted in these runs. In the inequality form
   `1 - x^2 - y^2 <= 0` (`nu = 3/2`; the correction acts on the slack rows) the
   starts `t = 0.3` and `0.8` need 7 and 9 accepted and 4 and 7 rejected steps
-  without it and 5 and 6 accepted, 0 rejected with it. The ledger sentence "the accepted
+  without it and 5 and 6 accepted, 2 and 2 rejected (the two corrected steps
+  per run) with it. The ledger sentence "the accepted
   step count changes as the source predicts" holds for these starts; it is not a
   statement about other problems. The solution and `lambda = -3/2` agree with
   the exact values to `1e-7` and `1e-6`.
@@ -146,15 +165,18 @@ Derivations and checks (all in `tests/test_interior_point_scaling_soc.py`):
   iteration (no repeated corrections); the correction is not available with the
   filter route; a scaling is not available with the filter route; the sparse and
   matrix-free routes have neither option; the module text and the equation
-  registry entry of EQ-OPT-NLP-002 still say that the DEFAULT route has no
-  correction, which stays true.
+  registry entry of EQ-OPT-NLP-002 say that the DEFAULT merit route has no
+  correction (the entry now names the option and the filter route's
+  restoration phase).
 
 ## Verification evidence
 
 Commands run at the repository root (base 25052f56):
 
-- `python -m pytest tests/test_interior_point_scaling_soc.py`: 22 passed, also
-  with `python -m unittest` under Python 3.11.
+- `python -m pytest tests/test_interior_point_scaling_soc.py`: 23 passed (Python
+  3.12), also with `python -m unittest` under Python 3.11; with the
+  documentation-contract, math-reference, architecture and `test_interior_point`
+  modules: 94 passed.
 - `python -m pytest tests/test_interior_point.py tests/test_filter_line_search.py
   tests/test_interior_point_sparse.py tests/test_sqp.py`: 158 passed.
 - A comparison script that runs the 54 tests of `tests/test_interior_point.py`

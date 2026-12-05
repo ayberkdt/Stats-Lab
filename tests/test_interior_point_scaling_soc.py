@@ -29,6 +29,7 @@ from uncertis.numerics.linalg.kkt import (
 )
 from uncertis.numerics.optimize import (
     ConstraintBlock,
+    NLPEvaluationError,
     NonlinearProblem,
     minimize_interior_point,
     nlp_kkt_residual,
@@ -199,6 +200,18 @@ class BoxScalingTests(unittest.TestCase):
             self.assertLess(slack / size, 2.0)
         self.assertLess(r.slacks[0] / self.A, 1e-6)
         self.assertLess(r.slacks[3] / self.B, 1e-6)
+        # The inactive bounds: x2 is at 0 so the upper slack is b, x1 is at a so
+        # the lower slack is a (the corner (a, 0) is the exact solution).
+        self.assertLess(abs(r.slacks[1] - self.B) / self.B, 1e-6)
+        self.assertLess(abs(r.slacks[2] - self.A) / self.A, 1e-6)
+        # Every slack is the distance to its bound in the units of x.
+        for slack, gap, size in zip(
+            r.slacks,
+            (self.A - r.x[0], self.B - r.x[1], r.x[0], r.x[1]),
+            (self.A, self.B, self.A, self.B),
+            strict=True,
+        ):
+            self.assertAlmostEqual(slack, gap, delta=1e-9 * size)
 
     def test_residual_record_is_the_original_problems(self) -> None:
         """result.kkt is reproduced by nlp_kkt_residual with the returned data."""
@@ -245,9 +258,57 @@ class BoxScalingTests(unittest.TestCase):
         self.assertLessEqual(report.scaled_kkt.max_scaled, 1e-8)
         # The scaled residual is in the units of z: its unscaled stationarity is
         # S times the physical one (grad_z = S grad_x), componentwise.
-        self.assertGreater(report.scaled_kkt.stationarity, 0.0)
+        a, b = self.A, self.B
+        grad = ((r.x[0] - 1.5 * a) / a**2, (r.x[1] + 0.5 * b) / b**2)
+        expected = max(
+            scale * abs(g + u - lo)
+            for scale, g, u, lo in zip(
+                report.scales,
+                grad,
+                r.upper_multipliers,
+                r.lower_multipliers,
+                strict=True,
+            )
+        )
+        self.assertAlmostEqual(report.scaled_kkt.stationarity, expected, delta=1e-9)
         self.assertEqual(report.scaled_iterations, r.accepted_steps)
         self.assertIsNone(r.second_order)
+
+    def test_unknown_original_residual_is_not_a_converged_result(self) -> None:
+        """A callback that fails only on the final original-space evaluation.
+
+        The gradient callback counts its calls. A first run records the total;
+        its last call is the evaluation that maps the residual back to the
+        original problem. A second run raises on that call only.
+        The scaled residual is within tolerance, but the original one is
+        unknown, so the status is ``"stagnation"``, not ``"converged"``, and
+        the message says why.
+        """
+        calls = [0]
+        limit: list[float] = [math.inf]
+        base = box_problem(self.A, self.B, variable_scale=False)
+
+        def gradient(x):  # type: ignore[no-untyped-def]
+            calls[0] += 1
+            if calls[0] > limit[0]:
+                raise NLPEvaluationError("gradient unavailable")
+            return base.gradient(x)
+
+        problem = replace(base, gradient=gradient)
+        scaling = VariableScaling((self.A, self.B))
+        start = (0.3 * self.A, 0.2 * self.B)
+        reference = minimize_interior_point(problem, start, variable_scaling=scaling)
+        self.assertEqual(reference.status, "converged")
+        total = calls[0]  # the last call is the one at the original point
+        limit[0] = total - 1
+        calls[0] = 0
+        failing = minimize_interior_point(problem, start, variable_scaling=scaling)
+        self.assertEqual(calls[0], total)
+        self.assertEqual(failing.status, "stagnation")
+        self.assertFalse(failing.converged)
+        self.assertIn("original residual", failing.message)
+        self.assertIn("gradient unavailable", failing.message)
+        self.assertEqual(failing.x, reference.x)
 
     def test_problem_variable_scale_is_the_alternative_without_the_option(self) -> None:
         """Measured, not claimed in general: variable_scale = S needs few steps too.
@@ -322,7 +383,15 @@ class ConstraintScalingTests(unittest.TestCase):
         self.assertAlmostEqual(
             scaled.scaled_equality, r.kkt.scaled_equality, delta=1e-12
         )
-        # Unscaled: stationarity in z is S times the one in x, componentwise.
+        # Unscaled: stationarity in z is S times the one in x, componentwise;
+        # the physical one is written out by hand (df/dx_j + lambda dc/dx_j).
+        grad = (2.0 * r.x[0] / a**2, 2.0 * r.x[1] / b**2)
+        jac = (1.0 / a, 1.0 / b)
+        by_hand = max(
+            scale * abs(g + r.equality_multipliers[0] * j)
+            for scale, g, j in zip((a, b), grad, jac, strict=True)
+        )
+        self.assertAlmostEqual(scaled.stationarity, by_hand, delta=1e-9)
         self.assertLessEqual(scaled.stationarity, 1e-6)
 
     def test_unit_scales_reproduce_the_default_run(self) -> None:
@@ -376,6 +445,8 @@ class ConstraintScalingTests(unittest.TestCase):
         )
         self.assertEqual(r.status, "infeasible_certified")
         self.assertFalse(r.converged)
+        self.assertIn("exact rational", r.message)
+        self.assertNotIn("evidence only", r.message)
         cert = r.certificate
         assert cert is not None
         self.assertEqual(cert.verification, "exact")
@@ -496,7 +567,9 @@ class MaratosTests(unittest.TestCase):
         first = r.history[0]
         self.assertEqual(first.primal_step, 1.0)
         self.assertEqual(first.trials, 2)
-        self.assertEqual(r.rejected_steps, 0 + 0)
+        # The full step x + p (the second evaluated point) was evaluated and
+        # refused by the merit test; the corrected point replaced it.
+        self.assertEqual(r.rejected_steps, 1)
         self.assertEqual(r.second_order, SecondOrderStatistics(1, 1))
 
     def test_accepted_step_count_changes_as_the_correction_predicts(self) -> None:
@@ -510,7 +583,6 @@ class MaratosTests(unittest.TestCase):
                 self.assertLess(abs(r.x[1]), 1e-7)
                 self.assertLess(abs(r.equality_multipliers[0] + 1.5), 1e-6)
             self.assertGreaterEqual(plain.rejected_steps, 3, t)
-            self.assertEqual(fixed.rejected_steps, 0, t)
             self.assertLess(fixed.accepted_steps, plain.accepted_steps, t)
             self.assertLessEqual(plain.history[0].primal_step, 0.5)
             self.assertTrue(
@@ -519,6 +591,9 @@ class MaratosTests(unittest.TestCase):
             assert fixed.second_order is not None
             self.assertEqual(fixed.second_order.attempted, 1)
             self.assertEqual(fixed.second_order.accepted, 1)
+            # One rejected trial per corrected step: the first trial, which
+            # the corrected point replaced; no other trial was refused.
+            self.assertEqual(fixed.rejected_steps, fixed.second_order.accepted, t)
 
     def test_inequality_form_of_the_problem_in_slack_form(self) -> None:
         """``1 - x^2 - y^2 <= 0`` has the same solution with ``nu = 3/2``.
@@ -551,10 +626,10 @@ class MaratosTests(unittest.TestCase):
                 self.assertLess(abs(r.x[1]), 1e-7)
                 self.assertLess(abs(r.inequality_multipliers[0] - 1.5), 1e-6)
             self.assertGreaterEqual(plain.rejected_steps, 3, t)
-            self.assertEqual(fixed.rejected_steps, 0, t)
             self.assertLess(fixed.accepted_steps, plain.accepted_steps, t)
             assert fixed.second_order is not None
             self.assertGreaterEqual(fixed.second_order.accepted, 1)
+            self.assertEqual(fixed.rejected_steps, fixed.second_order.accepted, t)
 
     def test_default_path_is_untouched_when_no_trial_is_rejected(self) -> None:
         """No rejected first trial: the option adds a record and nothing else."""

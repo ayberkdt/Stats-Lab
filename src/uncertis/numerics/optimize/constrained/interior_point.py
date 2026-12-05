@@ -1504,11 +1504,19 @@ def _solve_scaled(
     for the scaled residuals) with those multipliers and with row scales mapped
     so that the scaled violations are the ones of the scaled run; ``converged``
     needs both the scaled and the original
-    residual within ``tolerance``. A Farkas vector found in the scaled rows is
+    residual within ``tolerance``; when the original residual cannot be
+    evaluated, a scaled ``"converged"`` is reported as ``"stagnation"``, since
+    only half of the condition is known. ``result.kkt`` is the residual of the
+    original problem with ``S`` as the variable scale, so ``kkt.max_scaled`` is
+    not comparable with that of an unscaled run (the unscaled components are
+    the true ones). A Farkas vector found in the scaled rows is
     re-verified on the original rows (the scaled floats ``J S`` differ from
     ``J`` by rounding, and the exact check is on the stored floats). The
     ``history`` and ``diagnostics`` are those of the scaled run; ``counts``
-    counts the evaluations of the run only. (derived here, ADR-0461)
+    counts the evaluations of the run only: the extra evaluations that map the
+    result back (the original residual and the check of a Farkas vector) are
+    counted neither there nor against ``max_iterations``. (derived here,
+    ADR-0461)
 
     References:
         [EQ-NUM-SCALE-001], [EQ-OPT-NLP-002].
@@ -1565,6 +1573,12 @@ def _solve_scaled(
             )
         except (NLPEvaluationError, ValueError) as error:
             message += f"; the original residual could not be evaluated: {error}"
+    if status == "converged" and physical is None:
+        status = "stagnation"
+        message = (
+            "the scaled residual is within tolerance but the original residual "
+            "is unknown" + message[len(zres.message) :]
+        )
     if status == "converged" and physical is not None:
         if not (physical.max_scaled <= tolerance):
             status = "stagnation"
@@ -1579,6 +1593,10 @@ def _solve_scaled(
             certificate = None
         if certificate is not None and certificate.verification == "exact":
             status = "infeasible_certified"
+            message = (
+                "Farkas vector verified in exact rational arithmetic on the "
+                "original rows"
+            )
         else:
             status = "suspected_infeasible"
             message += "; the Farkas vector is not exact on the original rows"
@@ -2106,6 +2124,9 @@ def minimize_interior_point(  # noqa: C901 - one auditable loop
                                 accepted_state = None
                             if accepted_state is not None:
                                 soc_accepted += 1
+                                # The first trial was evaluated and refused by
+                                # the merit test: it counts as rejected.
+                                rejected += 1
                                 new_s = s2
                                 alpha, alpha_d = a2, ad2
                                 dlam, dnu = dlam2, dnu2
