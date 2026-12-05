@@ -2503,6 +2503,25 @@ the mathematics re-derived.
   the statements, the route and the literature. No formalisation of either
   result was found in a limited search; no novelty is claimed.
 
+### Added (attribution of the J2 excess in directional orbit cubature, ADR-0399)
+
+- §6.1 of `docs/research/orbital-cubature-error-bounds/README.md` explains
+  why the J2 errors of the directional rule were 2 to 17 times the two-body
+  model of ADR-0398. No library API change.
+  - *Normaliser.* The J2 rows were measured in the J2 reference covariance
+    and modelled in the two-body one; this alone accounts for a factor 1.0
+    to 3.6 (3.1 in the 17 times row).
+  - *J2 harmonics.* In the same covariance J2 dynamics raise the line error
+    by 2.5 to 16 for 11 to 23 points (5.5 in the 17 times row): the J2 orbit
+    harmonics fall by 21 to 45 per order instead of about 74. With these
+    amplitudes the harmonic model matches as well as in two-body motion,
+    and the line bound lies above every J2 row above the floating-point
+    floor.
+  - *No effect.* Secular J2 rates, the mean semi-major-axis direction and
+    the RK4 step.
+- `tools/check_j2.py` (NumPy, two to four minutes) and `check_j2.json`;
+  Tables 7 to 10 from `tools/build_tables.py`.
+
 ### Added (a-priori error bound for directional orbit cubature, ADR-0398)
 
 - The note `docs/research/orbital-cubature-error-bounds/README.md` gives an

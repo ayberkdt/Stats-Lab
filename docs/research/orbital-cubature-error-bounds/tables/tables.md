@@ -162,3 +162,61 @@
 | 0.100 | 3.00 | — | — | 456 | — | — | 689 |
 
 *Note.* Template amplitudes A_1 = A_2 = 10, A_k = 10 exp(-rho (k - 2)). — : more than 100 points (the library limit of line_points).
+
+### Table 7. The J2 ratios of Table 1 split into three factors
+
+| Case | m | Measured / model + floor | Two-body agreement | Normaliser factor | J2 dynamics factor | Product |
+|:---|---:|---:|---:|---:|---:|---:|
+| 1 km, 100 periods | 7 | 4.36 | 0.84 | 1.65 | 3.12 | 4.32 |
+| 10 km, 20 periods | 7 | 6.92 | 2.78 | 1.04 | 2.39 | 6.90 |
+| 3 km, 100 periods | 7 | 2.16 | 0.99 | 3.61 | 0.60 | 2.16 |
+| 3 km, 100 periods | 15 | 17.13 | 0.99 | 3.13 | 5.53 | 17.08 |
+
+*Note.* Ratio of Table 1 (stored J2 error over the two-body model plus floor, k = 3), for the rows where the line model exceeds the complement floor. Two-body agreement: two-body line error over model plus floor. Normaliser and J2 dynamics factors as in Table 8. Product: the last three columns multiplied.
+
+### Table 8. J2 line errors by mechanism
+
+| Case | m | Two-body, two-body cov | Two-body, J2 cov | Secular J2 | Full J2 | Full J2, energy direction | Normaliser factor | J2 dynamics factor |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 km, 100 periods | 7 | 1.05 × 10⁻⁷ | 1.73 × 10⁻⁷ | 1.14 × 10⁻⁷ | 5.42 × 10⁻⁷ | — | 1.65 | 3.12 |
+| 10 km, 20 periods | 7 | 1.61 × 10⁻⁴ | 1.67 × 10⁻⁴ | 1.66 × 10⁻⁴ | 4.00 × 10⁻⁴ | — | 1.04 | 2.39 |
+| 10 km, 20 periods | 11 | 4.75 × 10⁻⁷ | 5.11 × 10⁻⁷ | 4.98 × 10⁻⁷ | 1.99 × 10⁻⁶ | — | 1.08 | 3.89 |
+| 10 km, 20 periods | 15 | 2.18 × 10⁻⁹ | 2.49 × 10⁻⁹ | 2.30 × 10⁻⁹ | 1.53 × 10⁻⁸ | — | 1.15 | 6.13 |
+| 10 km, 20 periods | 19 | 3.02 × 10⁻¹¹ | 3.09 × 10⁻¹¹ | 2.96 × 10⁻¹¹ | 2.93 × 10⁻¹⁰ | — | 1.02 | 9.48 |
+| 3 km, 100 periods | 7 | 4.55 × 10⁻³ | 1.64 × 10⁻² | 7.25 × 10⁻³ | 9.92 × 10⁻³ | 9.92 × 10⁻³ | 3.61 | 0.60 |
+| 3 km, 100 periods | 11 | 4.36 × 10⁻⁵ | 1.45 × 10⁻⁴ | 7.18 × 10⁻⁵ | 3.56 × 10⁻⁴ | 3.56 × 10⁻⁴ | 3.33 | 2.45 |
+| 3 km, 100 periods | 15 | 8.25 × 10⁻⁷ | 2.58 × 10⁻⁶ | 1.33 × 10⁻⁶ | 1.43 × 10⁻⁵ | 1.43 × 10⁻⁵ | 3.13 | 5.53 |
+| 3 km, 100 periods | 19 | 2.50 × 10⁻⁸ | 7.09 × 10⁻⁸ | 3.87 × 10⁻⁸ | 7.04 × 10⁻⁷ | 7.03 × 10⁻⁷ | 2.84 | 9.93 |
+| 3 km, 100 periods | 23 | 1.09 × 10⁻⁹ | 2.70 × 10⁻⁹ | 1.56 × 10⁻⁹ | 4.29 × 10⁻⁸ | 4.29 × 10⁻⁸ | 2.47 | 15.88 |
+
+*Note.* Line part only (m points against m = 61 along the semi-major-axis direction), e = 0.01. Errors are Mahalanobis norms in the two-body or the J2 reference covariance. Normaliser factor = column 4 / column 3; J2 dynamics factor = column 6 / column 4. Rows within a factor 10 of the case's two-body error at m = 31 (the floating-point floor) are omitted: 1 km with m >= 11, 10 km with m >= 23, 3 km with m = 31. — : not run.
+
+### Table 9. J2 harmonic amplitudes in the model and the bound
+
+| Case | m | Measured (full J2) | J2 triangle sum | Measured / triangle, J2 | Measured / triangle, two-body | Bound (Thm 1, J2 amplitudes) |
+|:---|---:|---:|---:|---:|---:|---:|
+| 1 km, 100 periods | 7 | 5.42 × 10⁻⁷ | 6.77 × 10⁻⁷ | 0.80 | 0.82 | 1.26 × 10⁻⁶ |
+| 10 km, 20 periods | 7 | 4.00 × 10⁻⁴ | 2.98 × 10⁻⁴ | 1.34 | 1.98 | 1.57 × 10⁻³ |
+| 10 km, 20 periods | 11 | 1.99 × 10⁻⁶ | 1.15 × 10⁻⁶ | 1.73 | 4.73 | 2.06 × 10⁻⁵ |
+| 10 km, 20 periods | 15 | 1.53 × 10⁻⁸ | 7.42 × 10⁻⁹ | 2.06 | 7.27 | 5.43 × 10⁻⁷ |
+| 10 km, 20 periods | 19 | 2.93 × 10⁻¹⁰ | 7.70 × 10⁻¹¹ | 3.80 | 14.69 | 2.95 × 10⁻⁸ |
+| 3 km, 100 periods | 7 | 9.92 × 10⁻³ | 1.72 × 10⁻² | 0.58 | 0.69 | 1.21 × 10⁻¹ |
+| 3 km, 100 periods | 11 | 3.56 × 10⁻⁴ | 4.66 × 10⁻⁴ | 0.76 | 0.72 | 6.41 × 10⁻³ |
+| 3 km, 100 periods | 15 | 1.43 × 10⁻⁵ | 1.85 × 10⁻⁵ | 0.77 | 0.77 | 1.00 × 10⁻³ |
+| 3 km, 100 periods | 19 | 7.04 × 10⁻⁷ | 9.26 × 10⁻⁷ | 0.76 | 0.85 | 1.57 × 10⁻⁴ |
+| 3 km, 100 periods | 23 | 4.29 × 10⁻⁸ | 5.89 × 10⁻⁸ | 0.73 | 0.97 | 2.24 × 10⁻⁵ |
+
+*Note.* Triangle sum: sum_k A_k |E_m(k D)| with whitened amplitudes A_k of the nominal J2 orbit (windowed spectrum, nodal precession removed), no phases. The two-body column is the same ratio with the two-body amplitudes of check_bound.py.
+
+### Table 10. Orbit harmonics against J2 and eccentricity
+
+| e | J2 scale | k = 1 | k = 2 | k = 3 | k = 4 | k = 5 | k = 6 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.010 | 0.00 | 9.90 × 10³ | 4.95 × 10¹ | 3.71 × 10⁻¹ | 3.30 × 10⁻³ | 3.19 × 10⁻⁵ | 4.84 × 10⁻⁷ |
+| 0.010 | 0.25 | 9.90 × 10³ | 4.91 × 10¹ | 4.72 × 10⁻¹ | 8.06 × 10⁻³ | 1.48 × 10⁻⁴ | 2.50 × 10⁻⁶ |
+| 0.010 | 1.00 | 9.90 × 10³ | 4.81 × 10¹ | 1.08 | 2.74 × 10⁻² | 5.39 × 10⁻⁴ | 9.53 × 10⁻⁶ |
+| 0.010 | 4.00 | 9.87 × 10³ | 4.41 × 10¹ | 3.85 | 9.72 × 10⁻² | 2.02 × 10⁻³ | 5.29 × 10⁻⁵ |
+| 0.001 | 0.00 | 9.90 × 10³ | 4.95 | 3.71 × 10⁻³ | 3.39 × 10⁻⁶ | 3.29 × 10⁻⁷ | 2.14 × 10⁻⁷ |
+| 0.001 | 1.00 | 9.90 × 10³ | 3.80 | 9.79 × 10⁻¹ | 2.13 × 10⁻³ | 5.61 × 10⁻⁵ | 5.45 × 10⁻⁷ |
+
+*Note.* Raw position amplitudes (km) of the nominal orbit, 24 periods, RK4 with 400 steps per period; J2 scale multiplies the Earth value. Values below about 5e-7 km are at the floor of the windowed spectrum.

@@ -188,4 +188,5 @@ resolution per direction. The contribution claimed here is narrower:
 - An a-priori error bound for the line and complement parts, with the
   required `line_points` as a function of drift and eccentricity, is in
   [`../orbital-cubature-error-bounds/README.md`](../orbital-cubature-error-bounds/README.md)
-  (ADR-0398).
+  (ADR-0398). Its §6.1 attributes the J2 excess to the error normaliser and
+  to slower-decaying J2 orbit harmonics (ADR-0399).
