@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, cite the repository release and the primary sources linked by the relevant equation records."
-title: "Probability and Statistics Library"
+title: "uncertis: scientific computing that reports its uncertainty"
 type: software
 version: 0.27.0
 date-released: 2026-11-21

@@ -1,4 +1,6 @@
-# Stats-Lab
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner-dark.svg"><img alt="uncertis: scientific computing that reports its uncertainty. Domains: numerics, stats, uq, inverse, measurement, engineering." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner.svg"></picture>
+
+# uncertis
 
 **One probabilistic model answers forward, inverse, risk, and
 system-reliability questions, and every formula in the code is traced to a
@@ -9,7 +11,7 @@ published source.**
 ![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)
 ![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-success)
 
-Stats-Lab is a Python library for engineers, analysts, and students who need
+uncertis is a Python library for engineers, analysts, and students who need
 to say how uncertain a simulator's answer is, how likely failure is, and what
 the data say about the inputs. Those questions are usually answered with
 scattered tools: a sampler, a sensitivity package, a reliability code, an
@@ -538,13 +540,13 @@ a new public function needs a docstring, an equation record, and a citation.
 
 ## Citing
 
-If you use Stats-Lab in research, cite the repository release
+If you use uncertis in research, cite the repository release
 ([`CITATION.cff`](https://github.com/ayberkdt/Stats-Lab/blob/main/CITATION.cff))
 and the primary sources linked from the equation records you rely on.
 
 ```text
-@software{stats_lab,
-  title   = {Probability and Statistics Library (Stats-Lab)},
+@software{uncertis,
+  title   = {uncertis: scientific computing that reports its uncertainty},
   author  = {{Probability and Statistics Library contributors}},
   version = {0.27.0},
   year    = {2026},
