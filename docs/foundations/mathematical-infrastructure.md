@@ -1,4 +1,4 @@
-# Mathematical Infrastructure: Sparse Systems, Krylov Solvers, Constrained Optimization, Solution Derivatives, Robust Design and Integrated Cases
+# Mathematical Infrastructure: Sparse Systems, Krylov Solvers, Constrained Optimization, Solution Derivatives, Robust Design, Laplace Posteriors, Multigrid and Integrated Cases
 
 This guide covers the numerical layer under the optimization and design
 methods. It adds sparse matrices that are operators, restarted GMRES and its
@@ -24,8 +24,19 @@ vocabulary with an evaluation cache and declared derivative capabilities,
 variance-reduced stochastic gradient (SVRG and SAGA), prior preconditioners
 from covariance objects with an attached backward error, an interior-point
 method on sparse and matrix-free linear algebra, and four integrated cases (B1
-to B4) that combine the pieces on one problem each. Every API it introduces is
-experimental. The progress of the work is recorded in the
+to B4) that combine the pieces on one problem each. A fourth wave (sections 29
+to 38) records what the audit of the Krylov solvers changed in their results,
+and adds the worst-case expectation over a Wasserstein ball on a finite
+support, the polar retraction with Riemannian limited-memory BFGS, an
+adaptive-step ODE adjoint on a frozen mesh, the Laplace posterior with low-rank
+covariance, samples and information gain, a filter line search with a
+restoration phase for the interior-point method, an algebraic multigrid
+preconditioner, the campaign report with its preregistration check, and
+verification helpers (a mutation runner, a stale-cache check and resource
+records), a regularized bilevel approximation and an operator route for the
+derivative certificate. The
+acceptance audit of seven existing routes adds tests and no section; it is
+described in the ledger. Every API it introduces is experimental. The progress of the work is recorded in the
 [mathematical-infrastructure ledger](../research/math-infrastructure-progress.md).
 
 Three limits apply throughout:
@@ -1798,6 +1809,757 @@ the commands below rerun them.
 Each case has a fast test. The stored reports are the result of one run on one
 machine, and their timings are not quoted here.
 
+## 29. What the Krylov solvers report after the audit
+
+`conjugate_gradient`, `cgls`, `lsqr` and `lsmr` are the oldest solvers of the
+package. ADR-0440 audits them against the rules that `gmres` and the
+preconditioned `minres` already follow. The signatures keep their meaning. What
+changes is what a result may claim.
+
+- A `"residual_tolerance"` stop is kept only when the residual recomputed from
+  the returned iterate is within ten times the stopping threshold (the rule of
+  `minres`). The threshold has a floor of `4 eps (||b|| + ||A x||)`, so a zero
+  tolerance does not demote rounding noise. Otherwise the stop reason is
+  `"true_residual_check"`, `converged` is `False` and `status` is
+  `"breakdown"`. The check reuses the product that already filled
+  `true_residual_norm`: no count changes.
+- A `"normal_tolerance"` stop of `cgls`, `lsqr` and `lsmr` is recomputed only on
+  request, with `verify_normal_residual=True` (one forward and one transpose
+  product). By default the stop is not verified.
+- An arithmetic breakdown inside the recurrence (a zero denominator, an overflow)
+  ends the run with `"breakdown"`. `conjugate_gradient(raise_on_breakdown=True)`
+  raises `ValueError` instead. A `ZeroDivisionError` or `OverflowError` raised by
+  a callback, an operator or a preconditioner is not a breakdown of the method and
+  propagates. `lsqr` and `lsmr` also stop with `"breakdown"` on a non-finite
+  recurrence value, and `cgls` no longer reports `"exact"` for an underflowed
+  `A'r_0`.
+- The numeric scope is binary64. Integers, `Fraction` and NumPy real arrays are
+  converted entrywise. Text and complex entries raise `TypeError` in all seven
+  solvers that share the input helper (`conjugate_gradient`, `cgls`, `lsqr`,
+  `lsmr`, `gmres`, `minres`, `minres_qlp`).
+- `lanczos_eigenpairs` and `randomized_svd` rescale an operator whose entries lie
+  outside `[1e-100, 1e100]` by a power of two and scale the values back. Inside
+  the band nothing changes.
+
+```python
+from probstat.linalg import DiagonalOperator, conjugate_gradient, lanczos_eigenpairs, lsqr
+
+d = [float((i + 1) ** 5) for i in range(40)]
+r = conjugate_gradient(DiagonalOperator(d), [1.0] * 40, tolerance=1e-15, max_iterations=800)
+r.stop_reason  # 'true_residual_check'
+r.converged  # False
+r.status  # 'breakdown'
+a = [[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]
+b = [1.0, 2.0, 4.0]
+checked = lsqr(a, b, verify_normal_residual=True)
+checked.stop_reason  # 'normal_tolerance'
+[round(v, 6) for v in checked.solution]  # [1.333333, 2.333333]
+extreme = lanczos_eigenpairs(DiagonalOperator([1e-300, 2e-300, 3e-300, 4e-300]), 4, seed=0)
+[round(v / 1e-300, 6) for v in extreme.eigenvalues]  # [4.0, 3.0, 2.0, 1.0]
+```
+
+The first run asks `conjugate_gradient` for a tolerance below what a recursive
+residual can show on `diag(i^5)`. Before ADR-0440 it reported
+`residual_tolerance` and success, while the returned iterate had a true residual
+far above the threshold. The iteration counts are unchanged. The caller
+`inverse.maximum_likelihood_linear` asks `lsqr` for `1e-13` on whitened systems
+whose attainable residual is near `1e-8`. It now accepts a `true_residual_check`
+stop when the recomputed residual is at most `1e-8 ||rhs||`, and its fits are
+bit-identical to those before the audit.
+
+Open findings of the audit, not changed:
+
+- `lsqr` and `lsmr` with a nonzero `initial` and `damping > 0` damp `x - x_0`, not
+  `x`. `cgls` damps `x`. `verify_normal_residual=True` refuses such a run.
+- The default normal-residual stops are unverified.
+- `converged=True` with `stop_reason == "condition_limit"` has no residual
+  criterion behind it: read `status` (`"singular"`).
+- The `lsmr` condition estimate is not scale-free, and `cgls` breaks down for an
+  operator scale far from one (beyond about `1e-30` to `1e30`).
+- `power_iteration(...).converged` says the estimate stopped changing, not that it
+  is accurate.
+
+## 30. Wasserstein distributionally robust expectation on a finite support
+
+`worst_case_expectation_wasserstein` answers one narrow question exactly. Given
+an empirical distribution on `n` atoms, `m` candidate points that may carry the
+worst-case mass with their losses, a ground distance, an order `p` and a radius
+`rho`: what is the largest expected loss over the distributions on the candidates
+within type-`p` Wasserstein distance `rho` of the empirical one?
+
+- The ball is the set of distributions that admit a coupling of cost at most
+  `rho^p`. The problem is a linear program over transport plans with one budget
+  row.
+- It is solved in exact rational arithmetic by a simplex method (Bland's rule, no
+  first phase) and certified by a dual bound. The exact tableau is dense, and the
+  default guard is `n * m <= 2500`.
+- `WassersteinWorstCase` carries the worst-case distribution, the plan, the
+  attained cost, the multiplier of the budget row (a supergradient of the value in
+  the radius) and the exact dual gap.
+- An infeasible radius is labelled `infeasible_certified`, and `min_radius` is the
+  smallest float radius that is feasible. `max_loss_radius` and `plan_radius` are
+  rounded up the same way, so a reported radius fed back is feasible.
+- The radius is an input and has no confidence meaning. The candidate set is part
+  of the model: mass cannot go to an unlisted point. No closed form for continuous
+  or unbounded supports is offered.
+
+```python
+from probstat.risk import (
+    ground_distance_matrix,
+    worst_case_expectation_tv,
+    worst_case_expectation_wasserstein,
+    worst_case_expectation_wasserstein_points,
+)
+
+r = worst_case_expectation_wasserstein_points([0.0, 1.0], None, [0.0, 1.0], [0.0, 10.0], 0.25)
+r.status  # 'converged'
+r.value  # 7.5
+r.weights  # (0.25, 0.75)
+r.multiplier  # 10.0
+r.dual_gap  # 0.0
+c = worst_case_expectation_wasserstein([0.0, 3.0, 4.0], [[0.0, 1.0, 2.0]], None, 1.5, order=2.0)
+str(c.value_exact)  # '41/12'
+str(c.multiplier_exact)  # '1/3'
+d = ground_distance_matrix([0.0, 1.0], [0.0, 1.0], metric="discrete")
+worst_case_expectation_wasserstein([0.0, 10.0], d, None, 0.25).value  # 7.5
+worst_case_expectation_tv([0.0, 10.0], None, 0.25, convention="tv").value  # 7.5
+i = worst_case_expectation_wasserstein([0.0, 5.0], [[2.0, 3.0]], None, 1.9)
+i.status  # 'infeasible_certified'
+i.min_radius  # 2.0
+```
+
+The first case is the two-point example of the total-variation set of section 9: with
+the discrete metric the type-1 ball is the total-variation ball, so both routes
+give 7.5. The second case has one atom at 0, the candidates 0, 3 and 4 with
+losses 0, 1 and 2, and order 2. The value is `41/12` and the budget multiplier is
+`1/3`. The third case has candidates that do not include the atoms. A radius
+below 2 cannot reach them, and the result says so.
+
+## 31. Polar retraction and Riemannian L-BFGS
+
+`PolarStiefel(n, p)` is the Stiefel manifold of section 7 with the orthogonal
+polar factor `A (A'A)^(-1/2)` of `A = X + V` as its retraction
+(`Stiefel.polar_retract` gives the same map on a plain `Stiefel`). It is a
+retraction, not the exponential map, and for `p > 1` it differs from the QR
+retraction. Up to three Newton-Schulz steps follow the Gram route, and a point that is
+still off the manifold is refused.
+
+`riemannian_lbfgs` is limited-memory BFGS on a manifold with a vector transport.
+
+- The memory pairs `(s, y)` are moved to each new tangent space by the projection
+  transport. The curvature condition `<s, y> > c ||s|| ||y||` is tested for every
+  new and every transported pair. A failing pair is skipped (new) or dropped
+  (transported) and counted in `pairs_skipped` and `pairs_dropped`.
+- The step is an Armijo search along the retraction, and `max_evaluations` is
+  tested between iterations. The two-loop recursion is
+  `optimization.lbfgs.two_loop_direction`, which uses the ambient dot product: a
+  manifold whose metric differs from it is refused with `ValueError`.
+- The projection transport is not an isometry and the search is not a Wolfe
+  search. No convergence theorem is claimed, and `converged` means the tangent
+  gradient norm met its tolerance.
+- `check_vector_transport` tests that a transport is the identity at a zero step,
+  tangent-valued and linear.
+
+```python
+from probstat.optimization import PolarStiefel, Stiefel, check_vector_transport, riemannian_lbfgs
+
+n, p = 6, 2  # Brockett cost tr(X'AXN), A = diag(1..6), N = diag(1, 2)
+f = lambda x: sum((i + 1) * (j + 1) * x[i * p + j] ** 2 for i in range(n) for j in range(p))
+g = lambda x: tuple(2.0 * (i + 1) * (j + 1) * x[i * p + j] for i in range(n) for j in range(p))
+x0 = (0.5, 0.5, 0.5, -0.5, 0.5, 0.5, 0.5, -0.5, 0.0, 0.0, 0.0, 0.0)
+man = PolarStiefel(n, p)
+r = riemannian_lbfgs(man, f, g, x0)
+r.status  # 'converged'
+abs(r.value - 4.0) < 1e-8  # True
+(r.pairs_skipped, r.pairs_dropped)  # (0, 0)
+r.transport  # 'PolarStiefel'
+v = man.project_tangent(x0, (1.0,) * 12)
+round(max(abs(a - b) for a, b in zip(man.retract(x0, v), Stiefel(n, p).retract(x0, v))), 3)  # 0.149
+check_vector_transport(man, x0, v, v, man.project_tangent(x0, (0.0, 1.0) * 6)).consistent  # True
+```
+
+The minimum of the Brockett cost for a diagonal pair is the sum of the paired
+products, `1 * 2 + 2 * 1 = 4`, so the value is checked against a closed form. The
+last two lines compare the two retractions along one tangent step and check the
+transport.
+
+## 32. Adaptive-step ODE adjoint on a frozen mesh
+
+`adaptive_adjoint_gradient` integrates `x' = f(t, x, theta)` with an embedded
+Runge-Kutta pair (`DORMAND_PRINCE_54` by default, `BOGACKI_SHAMPINE_32` also
+provided) and a step-size controller. It then differentiates the accepted step
+sequence with the mesh held fixed.
+
+- **The gradient is the derivative of the discrete map on the frozen accepted
+  mesh, not of the adaptive algorithm.** The dependence of the controller on
+  `theta` is ignored, and `result.meaning` says so.
+- `frozen_vs_adaptive_gap` measures the difference to a central difference of the
+  full adaptive map. The gap is reported, not bounded.
+- Observation times are landed on exactly, so each is a mesh node. A dense
+  observation grid forces many small steps. Events and resets are not covered.
+- The checkpoint counts follow the formulas of EQ-NUM-ODE-008. Rejected steps do not
+  enter the mesh and are counted apart.
+- The coefficients of the pairs are checked by the exact order conditions in
+  `Fraction` (`verified_order`), up to order 5. The extension of the adjoint to
+  general tableaus is derived in the ADR and is not taken from a source.
+- `AdaptiveAdjointProvider` follows the gradient-provider protocol with
+  `exact=False` and an `exact_note`, so `ExactOnlyProvider` refuses it.
+
+```python
+import math
+from probstat.inverse import (
+    DORMAND_PRINCE_54, TrajectoryObjective, adaptive_adjoint_gradient,
+    frozen_vs_adaptive_gap, verified_order,
+)
+
+
+def rhs(t, x, th):
+    return [-th[0] * x[0]]
+
+
+objective = TrajectoryObjective(terminal_cost=lambda x, th: x[0])
+r = adaptive_adjoint_gradient(rhs, [1.0], [1.0], 2.0, objective, rtol=1e-8, atol=1e-12)
+verified_order(DORMAND_PRINCE_54)  # 5
+r.adaptive.rejected_steps >= 0  # True
+abs(r.gradient[0] + 2.0 * math.exp(-2.0)) < 1e-6  # True
+g = frozen_vs_adaptive_gap(rhs, [2.0], [1.0], 2.0, objective, rtol=1e-2, fd_step=1e-6)
+g.frozen_error < 1e-7  # True
+g.adaptive_gap > 1e-2  # True
+g.mesh_changed  # False
+```
+
+The problem is `x' = -theta x` with the terminal cost `x(2)`, whose gradient
+in `theta` is `-2 exp(-2 theta)`. At `rtol = 1e-2` the frozen-mesh gradient is
+the exact derivative of its own discrete map (`frozen_error` is tiny), and it
+still differs from the central difference of the adaptive map by about
+`5e-2`, with an unchanged step count.
+
+## 33. Laplace posterior: covariance actions, low-rank form, samples and information gain
+
+For a Jacobian `J` at a point, a noise covariance and a prior factor `P`
+(`Gamma0 = P P'`), the Laplace posterior is `N(m*, H^-1)` and is exact for a
+linear forward map.
+
+- `posterior_covariance_action` applies `H^-1 v` by conjugate gradients on the
+  Gauss-Newton operator of section 16. It declares success only on the recomputed
+  residual and checks the symmetry of the operator.
+- `low_rank_laplace_posterior` keeps the leading eigenpairs of `K'K`,
+  `K = Gamma_e^-1/2 J P`, and gives `Gamma_post ~ P (I - V D V') P'`, with
+  samples, a square-root action and the information gain
+  `1/2 sum log(1 + lambda_i)`. The routes `"randomized"` and `"lanczos"` delegate
+  to `inverse.low_rank_posterior`; `"dense"` (rank at most 100) stores its pairs in
+  the same `LowRankGaussianPosterior`.
+- The information gain is labelled `exact` only for a complete exact spectrum;
+  otherwise it is a lower bound. `truncation_coefficient` is `nan` off the dense
+  route.
+- `laplace_importance_correction` corrects a nonlinear forward map by
+  self-normalized importance sampling around the Laplace Gaussian. It reports the
+  effective sample size, the failed evaluations and an evidence estimate, and it is
+  an estimate.
+
+```python
+import math
+from probstat.inverse import (
+    GaussNewtonOperator, low_rank_laplace_posterior, posterior_covariance_action,
+)
+from probstat.linalg import DenseOperator, DiagonalCovariance
+
+jac = DenseOperator([[1.0, 0.0], [0.0, 1.0]])
+noise = DiagonalCovariance([1.0, 1.0])
+prior = DiagonalCovariance([4.0, 9.0])
+h = GaussNewtonOperator(jac, noise=noise, prior=prior, forward_model="linear")
+act = posterior_covariance_action(h, (1.0, 2.0))
+act.status  # 'converged'
+round(1.0 * act.solution[0] + 2.0 * act.solution[1], 6)  # 4.4
+lp = low_rank_laplace_posterior(jac, noise=noise, prior_factor=prior, rank=2, method="dense")
+[round(v, 6) for v in lp.eigenvalues]  # [9.0, 4.0]
+lp.information_gain().kind  # 'exact'
+abs(lp.information_gain().value - math.log(50) / 2) < 1e-12  # True
+```
+
+This is the fixture MI-41. The posterior covariance is `diag(4/5, 9/10)`, so the
+goal `(1, 2)` has variance `22/5 = 4.4`. The eigenvalues of `K'K` are the prior
+variances 9 and 4, and the gain is `(log 10 + log 5) / 2 = log(50) / 2`.
+
+## 34. Filter line search and restoration for the interior-point method
+
+`minimize_interior_point(globalization="filter")` replaces the `l1` merit test of
+the default route of section 13 by a filter on the pair `(theta, phi)`: the scaled
+infeasibility `||T c||_1 + ||T (g + s)||_1` and the barrier objective
+`omega f - mu sum log s`.
+
+- A trial step is accepted when no corner of the filter dominates it and it is an
+  `f` step (the switching condition holds and `phi` satisfies the Armijo
+  decrease) or an `h` step (`theta` or `phi` decreases by a margin, and the filter
+  gains a corner). The filter is emptied when `mu` changes.
+- When no step above the minimal step length is acceptable at an infeasible
+  iterate, a restoration phase of damped Gauss-Newton steps on the violation
+  starts from the last valid iterate. It ends at a point with `theta` reduced to 90
+  percent that the filter accepts. A restoration success means "less infeasible
+  and accepted by the filter", never convergence.
+- The result is a `FilterNLPResult`, an `NLPResult` with `filter_stats` that count
+  `f` and `h` steps, filter growth and restoration. `"merit"` stays the default
+  and is unchanged.
+- The rules are written in EQ-OPT-FILTER-001 and EQ-OPT-FILTER-002. They follow
+  the structure of the filter methods of the literature. They are not a
+  reproduction of a published algorithm, the minimal step length is derived from
+  the linear model, the exit rule and margins are choices, and no convergence
+  theorem is claimed.
+
+The same change fixes a label. A run of `minimize_interior_point` or
+`minimize_sqp` that ends in `max_iterations`, `stagnation`, `singular` or
+`nonfinite` keeps that status, unless there is evidence of infeasibility: a
+checked Farkas vector, or a violation that is stationary at a positive value
+and that no probed direction decreases at the stationary point. At `x = 0` of
+`min x^2` subject to `1 - x^2 = 0` the violation is stationary but decreases along
+both directions, and the problem is feasible.
+
+```python
+import math
+from probstat.optimization import (
+    ConstraintBlock, FeasibilityFilter, FilterOptions, NonlinearProblem,
+    minimize_interior_point,
+)
+
+problem = NonlinearProblem(
+    3, lambda x: x[0], lambda x: (1.0, 0.0, 0.0),
+    hessian=lambda x: ((0.0,) * 3,) * 3,
+    equality=ConstraintBlock(
+        "equality", 2,
+        lambda x: (x[0] ** 2 - x[1] - 1.0, x[0] - x[2] - 0.5),
+        jacobian=lambda x: ((2.0 * x[0], -1.0, 0.0), (1.0, 0.0, -1.0)),
+        hessian=lambda x, w: ((2.0 * w[0], 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)),
+    ),
+    lower=(-math.inf, 0.0, 0.0),
+)
+start = (-2.0, 3.0, 1.0)
+merit = minimize_interior_point(problem, start, max_iterations=300)
+filtered = minimize_interior_point(problem, start, max_iterations=300, globalization="filter")
+merit.status  # 'stagnation'
+merit.infeasibility > 1.0  # True
+filtered.status  # 'converged'
+tuple(round(v, 6) + 0.0 for v in filtered.x)  # (1.0, 0.0, 0.5)
+round(filtered.equality_multipliers[0], 6)  # -0.5
+round(filtered.lower_multipliers[1], 6)  # 0.5
+filtered.filter_stats.restoration_entries >= 1  # True
+filtered.filter_stats.restoration_failures  # 0
+filt = FeasibilityFilter(FilterOptions(gamma_theta=0.25, gamma_phi=0.125), 2.0)
+filt.augment(2.0, 5.0)
+filt.entries  # ((1.5, 4.75),)
+filt.acceptable(1.4, 100.0), filt.acceptable(2.0, 6.0)  # (True, False)
+circle = NonlinearProblem(
+    1, lambda x: x[0] ** 2, lambda x: (2.0 * x[0],), hessian=lambda x: ((2.0,),),
+    equality=ConstraintBlock(
+        "equality", 1, lambda x: (1.0 - x[0] ** 2,),
+        jacobian=lambda x: ((-2.0 * x[0],),), hessian=lambda x, w: ((-2.0 * w[0],),),
+    ),
+)
+minimize_interior_point(circle, (0.0,)).status  # 'max_iterations'
+minimize_interior_point(circle, (0.0,), globalization="filter").status  # 'stagnation'
+```
+
+The three-variable problem has the objective `x1`, the rows `x1^2 - x2 - 1 = 0`
+and `x1 - x3 - 1/2 = 0`, the bounds `x2, x3 >= 0` and the start `(-2, 3, 1)`.
+It is stated here as recalled from the literature on filter methods and was not
+checked against the paper; no claim depends on that. Its feasible set has
+`x1 >= 1`, and the exact solution is `(1, 0, 1/2)`. The default route stalls
+at a point with `x1 < 0` and `x2`, `x3` near zero, and the filter route reaches
+the solution through restoration steps. The circle problem is feasible at
+`x = +-1`. Before ADR-0445 the default run was labelled `suspected_infeasible`;
+now neither route says so. Neither finds `x = +-1` from the stationary point of
+the violation. The sparse route of section 27 has no filter.
+
+## 35. Algebraic multigrid as a preconditioner
+
+`smoothed_aggregation_amg` builds a smoothed-aggregation hierarchy for a
+symmetric positive-definite sparse matrix.
+
+- Strong couplings are `|a_ij| >= theta sqrt(a_ii a_jj)` (`strength_threshold`,
+  default `0.08`). Greedy aggregates follow. A piecewise-constant prolongator is
+  smoothed by one damped-Jacobi step on the filtered matrix. The coarse matrices
+  are Galerkin products `P' A P`.
+- A smoothed row whose filtered diagonal is not above `0.1 a_ii` uses the
+  unfiltered `a_ii` (`AMGLevel.fallback_rows`).
+- The returned operator applies one symmetric V-cycle (forward Gauss-Seidel
+  before, backward after the coarse correction). So `matvec(r)` is the action of
+  `M^-1`, a preconditioner declared `"spd"` with application counters and an
+  `AMGSetupCost` record, as for the incomplete factorizations of section 18.
+- A dense matrix is formed only on the coarsest level (`max_coarse_size`, at most
+  1000). A hierarchy that stops above that order sets `stalled` and warns.
+- The matrix must be symmetric with a positive diagonal. Positive definiteness of
+  the fine matrix is not tested, and an indefinite matrix gives an operator that is
+  SPD but extremely ill-conditioned, or fails in the coarsest Cholesky factor.
+- `amg_strength_of_connection` and `amg_aggregate` expose the first two steps.
+- The method follows the structure of smoothed aggregation. The source paper was
+  not read, and threshold form, tie rules and the damping bound `4/3` are choices
+  of the module.
+
+```python
+from probstat.linalg import (
+    jacobi_preconditioner, preconditioned_cg, smoothed_aggregation_amg, sparse_poisson_2d,
+)
+
+a = sparse_poisson_2d(32)
+b = [1.0] * 1024
+amg = smoothed_aggregation_amg(a)
+amg.declared_property  # 'spd'
+[lv.size for lv in amg.levels]  # [1024, 176, 28]
+amg.coarse_solver  # 'dense_cholesky'
+result = preconditioned_cg(a, b, amg, tolerance=1e-8)
+result.converged  # True
+jac = preconditioned_cg(a, b, jacobi_preconditioner(a.diagonal()), tolerance=1e-8)
+result.iterations * 3 < jac.iterations  # True
+amg.applications > 0  # True
+round(amg.setup_cost.operator_complexity, 2)  # 1.34
+```
+
+The comparison is a margin, not a count: the iteration counts can shift by one
+with the platform's rounding. The ADR measures conjugate gradients with Jacobi,
+IC(0), SSOR and the AMG preconditioner at `m = 32, 64, 128`: the AMG count stays
+nearly flat while the others grow with `m`. One V-cycle costs several times an
+IC(0) or SSOR application in pure Python, so no time speedup is claimed.
+
+## 36. Campaign report, preregistration, integration contracts and release checklist
+
+A study is auditable when its report has one fixed shape.
+
+- `CampaignReport` holds the sections of an integrated case (problem, units,
+  assumptions, derivative provider, backend, solver settings, model and mesh
+  version, seed lineage, budgets, failure handling, objective history, residual
+  evidence, validation plan, unresolved findings, provenance, the study data and
+  the timings) as plain data. It has a canonical JSON form, a Markdown rendering and
+  a SHA-256 digest (`foundations.evidence_records`).
+- `validate_campaign_report` lists every schema problem of a document.
+- `load_stored_campaign_report` builds the report from the stored JSON of the
+  cases B1 to B4 of section 28 without touching their scripts. It wraps text or a
+  list stored where a mapping is wanted and names each wrapped section in
+  `report.source["wrapped_sections"]`. Unknown stored keys are kept in
+  `report.extra`.
+- A study with a statistical target writes a `Preregistration` first: hypothesis,
+  estimator, sample size rule, stopping rule, decision rule, and the numbers and
+  seeds they refer to. The report cites its digest.
+- `check_preregistration` refuses a report whose digest is missing, whose record
+  is not supplied, whose record changed, or whose record was registered after the
+  run started. A digest shows that a text is unchanged, not when it was written:
+  the order rests on the two time stamps the caller supplies, and a report that
+  cites a digest must carry `run_started_at`.
+
+```python
+import json
+from pathlib import Path
+
+import probstat
+from probstat.foundations import (
+    Preregistration, PreregistrationError, check_preregistration,
+    load_stored_campaign_report, validate_campaign_report,
+)
+
+root = Path(probstat.__file__).resolve().parents[2]
+report = load_stored_campaign_report(root / "benchmarks" / "results" / "case_b4_budgeted_design.json")
+validate_campaign_report(json.loads(report.canonical_json()))  # ()
+report.claims_statistical_target  # False
+record = Preregistration(
+    "PR-1", "coverage of the nominal 95% interval is at least 93%",
+    "empirical coverage", "500 replications", "fixed sample",
+    "pass if the lower bound is at least 0.93", "2026-12-05T08:00:00+00:00",
+    {"replications": 500, "level": 0.95, "seeds": [11, 12]},
+)
+cited = report.with_preregistration(record, run_started_at="2026-12-05T09:00:00+00:00")
+check_preregistration(cited, record).required  # True
+changed = Preregistration(
+    "PR-1", "coverage is at least 90%", "empirical coverage", "500 replications",
+    "fixed sample", "pass if the lower bound is at least 0.90",
+    "2026-12-05T08:00:00+00:00", {"replications": 500, "level": 0.95, "seeds": [11, 12]},
+)
+try:
+    check_preregistration(cited, changed)
+except PreregistrationError:
+    refused = True
+refused  # True
+```
+
+The path is found from the package location, so the example runs from a source
+checkout. The module `foundations.campaign_report` is experimental.
+
+Three documents under `docs/research/math-infrastructure-release/` belong to the
+same package. `integration-contracts.md` states for external projects what the
+operator, derivative, solver and report interfaces promise; a test resolves every
+API name it uses and checks seven behaviours. `release-checklist.md` is a staged
+list G0 to G5, and `handoff-report-template.md` carries the matrix of the
+fixtures MI-01 to MI-58. A test checks that each listed file, test and command
+target exists. It does not run the commands.
+
+## 37. Verification helpers: mutation runner, stale-cache check and resource records
+
+Three helpers check the checks (ADR-0447).
+
+- `tools/mutation_check.py` applies one textual mutation (a flipped sign, a
+  dropped line) to a temporary copy of `src/`, runs named unittest ids against
+  the copy, and reports one verdict per mutant:
+  - `killed`: at least one named test failed on the mutant;
+  - `survived`: every named test passed, which is a finding about the tests or an
+    equivalent mutation (read the mutant);
+  - `invalid`: the anchor text is absent or repeated, the path lies outside the
+    copy, or the mutated file no longer compiles;
+  - `error`: the tests could not be run, or fail on the unmutated copy (a kill
+    would prove nothing then), or no test executed.
+- The source tree is never edited, and a SHA-256 digest of `src` and `tests`
+  before and after shows it. Each mutant costs one subprocess, so the run takes
+  minutes. Run it from the repository root, not from a guide block:
+  `python tools/mutation_check.py` runs the eight listed mutants and exits with 0
+  when all are killed. `--list` prints them, `--only NAME` filters by name,
+  `--json FILE` writes the results and `--timeout` sets the limit per test set.
+  The mutants come from the reviews of the variance-reduced methods, the
+  evaluation cache, the orbit model, the status mapping and L-BFGS.
+- `stale_cache_check` and `assert_cache_invalidated` in `tests/linalg_helpers.py`
+  are test helpers. `stale_cache_check(build, observe, mutate)` builds an object,
+  warms and hits its cache, applies the mutation, and compares the cached answer
+  with a fresh object that received the same mutation. It refuses a mutation that
+  does not change the fresh answer. A cache keyed on the environment cannot see
+  state outside its key, and the check reports that as stale by design.
+- `foundations.measure_resources` (experimental) returns the result of the call and
+  a frozen `ResourceRecord`: every wall time with median and spread, the
+  `tracemalloc` peak of one extra run, and the process RSS before and after with
+  the peak. Each quantity carries the name of its measuring method in `methods`.
+  The record has a canonical JSON form and a SHA-256 digest. `rss_snapshot` reads
+  the process RSS (Windows `K32GetProcessMemoryInfo`, Linux `/proc/self/status`,
+  otherwise the `getrusage` peak) and reports `unavailable` instead of zero.
+
+```python
+from probstat.foundations import measure_resources, rss_snapshot
+
+held = []
+
+
+def work():
+    held.append(bytearray(8 * 1024 * 1024))  # kept alive on purpose
+    return len(held)
+
+
+result, record = measure_resources(work, label="hold", repeats=3, warmup=0)
+result  # 4
+len(record.wall_seconds)  # 3
+sorted(dict(record.methods))  # ['rss', 'tracemalloc', 'wall']
+record.tracemalloc_peak_bytes >= 8 * 1024 * 1024  # True
+record.digest().startswith("sha256:")  # True
+isinstance(rss_snapshot().method, str)  # True
+```
+
+The call ran three timed runs and one traced run, so `work` ran four times. The
+block asserts no time and no RSS growth: the `bytearray` is zero-filled, and
+whether its pages become resident depends on the platform.
+
+The stale-cache check found a defect in `EllipticDiffusion1D` (assigning
+`boundary` gave wrong values) and the same kind in `EllipticDiffusion2D`. Both
+models now make the attributes that are fixed at construction read-only.
+
+## 38. Regularized bilevel approximation and the operator route
+
+Two additions to the derivative of a nonlinear-program solution (sections 14 and
+21, ADR-0449). Both are experimental.
+
+The certified derivative needs a strict KKT point and a nonsingular KKT matrix
+`K`. At a weakly active row or a singular `K` it refuses. Two things were
+missing: a direction for a caller who wants one anyway, and a certificate that
+does not need a dense `K`.
+
+- `regularized_kkt_solution_map(problem, point, regularization=alpha)` returns
+  the Tikhonov tangent `dz = -(K'K + alpha I)^-1 K' R_theta d` and the adjoint
+  `a = K (K'K + alpha I)^-1 Q_z`. The dot identity holds exactly. Both solves
+  are least squares on the stacked matrix `[K; sqrt(alpha) I]` by Householder
+  QR, never through `K'K`.
+- `BilevelObjective.approximate(theta, regularization=alpha, weak_rows=...)`
+  is the bilevel form. `__call__` is unchanged. The result is an
+  `ApproximateBilevelResult`.
+- The result is never certified. The classes carry `solve_status` and
+  `certified=False`, and no `status` field that could read `"converged"`. The
+  certificate has the label `uncertified_regularized_approximation`, the
+  regularization, the weak-row policy (`"active"` or `"inactive"`), the status
+  of the certified route and, where that route succeeds, the difference to its
+  gradient.
+- When `K` is nonsingular the error is `alpha (K'K + alpha I)^-1 K^-1 r`: linear
+  in `alpha`, at most `alpha |K^-1|^3 |r|`. The code does not compute
+  `|K^-1|`, so it cannot evaluate the bound. Where the certified route refuses,
+  nothing bounds the error.
+- A record that is not a KKT point is refused as `unsupported`. The certified
+  route skips its closeness test once it has refused, so the regularized map
+  runs its own. It is a regularized Newton correction, with a multiplier size
+  local to the support of each constraint row.
+
+```python
+from probstat.numerics import (
+    BilevelObjective,
+    InnerSolution,
+    KKTPoint,
+    ParametricKKTProblem,
+    kkt_solution_map,
+    regularized_kkt_solution_map,
+)
+
+quartic = ParametricKKTProblem(
+    gradient=lambda x, th: (4.0 * (x[0] - th[0]) ** 3,),
+    lagrangian_hessian=lambda x, lam, nu, th: ((12.0 * (x[0] - th[0]) ** 2,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-12.0 * (x[0] - th[0]) ** 2,),),
+)
+quartic_point = KKTPoint((1.0,), (1.0,))
+kkt_solution_map(quartic, quartic_point).status  # 'singular'
+wrong = regularized_kkt_solution_map(quartic, quartic_point, regularization=1e-8)
+wrong.solve_status  # 'converged'
+wrong.certified  # False
+wrong.certificate.label  # 'uncertified_regularized_approximation'
+wrong.jvp((1.0,)).dx[0] == 0.0  # True
+```
+
+This is MI-34, `f = (x - theta)^4`. The solution is `x = theta`, so the true
+derivative is 1. The mixed derivative `R_theta` vanishes there, so the
+regularized solve returns 0. `solve_status` says `"converged"` and nothing in
+the result shows the error. The three docstrings (`approximate`,
+`regularized_kkt_solution_map`, `RegularizedKKTMap`) say so.
+
+The second case is the kink of MI-33, `min (x - theta)^2 / 2` with `x >= 0`, at
+`theta = 0`. The row is weakly active. The policy decides which derivative is
+returned: 0 if the row is held active, 1 if it is released.
+
+```python
+kink = ParametricKKTProblem(
+    gradient=lambda x, th: (x[0] - th[0],),
+    lagrangian_hessian=lambda x, lam, nu, th: ((1.0,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+    inequality=lambda x, th: (-x[0],),
+    inequality_jacobian=lambda x, th: ((-1.0,),),
+    inequality_theta=lambda x, th: ((0.0,),),
+)
+weak = KKTPoint((0.0,), (0.0,), (), (0.0,))
+kkt_solution_map(kink, weak).status  # 'nondifferentiable'
+held = regularized_kkt_solution_map(kink, weak, regularization=1e-8)
+freed = regularized_kkt_solution_map(
+    kink, weak, regularization=1e-8, weak_rows="inactive"
+)
+abs(held.jvp((1.0,)).dx[0]) < 1e-6  # True
+abs(freed.jvp((1.0,)).dx[0] - 1.0) < 1e-6  # True
+far = regularized_kkt_solution_map(
+    quartic, KKTPoint((5.0,), (1.0,)), regularization=1e-6
+)
+far.solve_status  # 'unsupported'
+
+objective = BilevelObjective(
+    lambda th: InnerSolution(KKTPoint((0.0,), th, (), (0.0,)), True, "converged"),
+    kink,
+    lambda p: (p.x[0] - 1.0) ** 2 / 2.0,
+    lambda p: ((p.x[0] - 1.0,), (), (0.0,), (0.0,)),
+)
+objective((0.0,)).status  # 'nondifferentiable'
+approx = objective.approximate((0.0,), regularization=1e-8, weak_rows="inactive")
+approx.solve_status  # 'converged'
+approx.certified  # False
+approx.exact_gradient is None  # True
+abs(approx.gradient[0] + 1.0) < 1e-6  # True
+```
+
+The outer value is `(x - 1)^2 / 2` and `x = max(theta, 0)`, so the two policies
+give the two one-sided derivatives, 0 and -1. The certified route has no
+gradient here, so no difference to it is reported.
+
+### The operator route
+
+`operator_kkt_solution_map(problem, point)` takes an `OperatorKKTProblem`: the
+derivative blocks are operators (a `CSRMatrix` qualifies) and no `n x n` array is
+formed. `operator_problem_from_dense` wraps a `ParametricKKTProblem` for small
+cases and comparisons.
+
+- The record is checked as a KKT point by the same scaled tests as the dense
+  route, and the rows are classified. `K` is a matrix-free symmetric operator
+  built from `VStackOperator`, `SelectionOperator` and `ComposedOperator`.
+- The tangent and the adjoint come from MINRES. A solve is accepted only after a
+  backward-error test on the unsolved blocks: each block residual is divided by
+  its own scale, plus `|J|_inf |x|_inf` for a constraint block, and the largest
+  quotient must be at most the tolerance. A solve that only meets its own
+  Krylov tolerance is not accepted.
+- The test is a backward error. An absolute error that is small against
+  `|J| |x|` passes. A test pins this as a documented limit.
+- `OperatorDerivativeCertificate` extends `SolutionDerivativeCertificate`, but
+  `"converged"` there means: the record passed its tests and the solves passed
+  their residual test. It does not mean a certified derivative.
+- The field `nonsingularity` is `"not established"` or `"witness of
+  singularity"`. No value means established. `rank_upper_bound` is `None`
+  without a witness. `probe_steps_run` records the probe depth, and
+  `second_order_sufficient` is `None`, because the inertia of an operator is not
+  available.
+- The probe runs `probstat.linalg.lanczos_eigenpairs` on `K^2`, where the null
+  value is at the edge of the spectrum. One fresh product with `K` for the
+  largest and the smallest Ritz vector gives a lower bound of `|K|_2` and an
+  upper bound of the smallest singular value. They are bounds for any vector, so
+  a small ratio proves numerical singularity and a lower bound of the condition
+  number. A large ratio proves nothing.
+
+```python
+from probstat.numerics import operator_kkt_solution_map, operator_problem_from_dense
+
+regular = operator_kkt_solution_map(
+    operator_problem_from_dense(kink), KKTPoint((2.0,), (2.0,), (), (0.0,))
+)
+regular.status  # 'converged'
+abs(regular.jvp((1.0,)).dx[0] - 1.0) < 1e-6  # True
+regular.certificate.nonsingularity  # 'not established'
+regular.certificate.rank_upper_bound is None  # True
+regular.certificate.second_order_sufficient is None  # True
+
+twice = ParametricKKTProblem(
+    gradient=lambda x, th: (x[0] - th[0],),
+    lagrangian_hessian=lambda x, lam, nu, th: ((1.0,),),
+    lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,),),
+    inequality=lambda x, th: (-x[0], -x[0]),
+    inequality_jacobian=lambda x, th: ((-1.0,), (-1.0,)),
+    inequality_theta=lambda x, th: ((0.0,), (0.0,)),
+)
+twice_point = KKTPoint((0.0,), (-1.0,), (), (0.5, 0.5))
+kkt_solution_map(twice, twice_point).status  # 'singular'
+caught = operator_kkt_solution_map(
+    operator_problem_from_dense(twice), twice_point, probe_steps=5
+)
+caught.status  # 'singular'
+caught.certificate.singular_witness  # True
+caught.certificate.nonsingularity  # 'witness of singularity'
+caught.certificate.rank_upper_bound  # 2
+```
+
+The first case is the regular bound problem at `theta = 2`: the route agrees with
+the dense one, and the certificate still says `"not established"` because the
+probe can only find singularity. The second case states the bound row twice, so
+`K` has order 3 and is singular. The probe with 5 steps is capped at the order
+and is exact; the witness gives rank at most 2.
+
+At large order the depth matters and the default does not suffice.
+
+- On a duplicated active bound row at order 332 (`N = 300`), 30 steps leave
+  `sigma_min_upper` at 0.066, 60 steps at 3e-5 and 100 steps at 6e-11, which is a
+  witness. At the default depth the route returns `"converged"` with
+  `nonsingularity == "not established"`, and a test pins the miss.
+- The depth follows the gap above the null value of `K^2`, not the order. An
+  independent review of the same family found the null vector with 200 steps at
+  orders 332 and 1102, and with 250 steps at order 3302. A miss at order `10^4`
+  with the default depth is expected, and was not measured.
+- A system whose `K^2` has few distinct eigenvalues gives a witness early: at
+  order 1002 with four distinct values the probe stops after a Krylov space of
+  dimension 4.
+- The test at order `10^4` runs under the no-dense guard and agrees with a sparse
+  Cholesky reference. A product with `K` costs 0.07 to 0.14 s there.
+- `max_condition` refuses when the lower bound of the condition number exceeds
+  it. No default is set: a lower bound of 1.8e7 with no witness was observed on a
+  singular case.
+- Truncated MINRES inverse iteration is not a valid probe. On a singular `K` it
+  seemed to find a null vector after 100 iterations and lost it after 300,
+  because MINRES converges to the least-squares solution.
+
+The ledger records an open finding for the regularized record test (O1). The
+multiplier limit of a constraint row takes the unweighted maximum of the
+coordinate sizes over the support of the row. A weakly active row `g = -x1 -
+eps (x2 - 1)` with `H = diag(1, 1e8)`, record `x = (0, 1)`, `nu = 0` and
+gradient `-0.5` is accepted with the `"active"` policy and ridge `1e-12`, for
+`eps` from `1e-300` to `1e-3`, although the record is not a KKT point. A ridge
+of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
+`tol * min_i size_i / |J_ji|`, or a componentwise stationarity test.
+
 ## Common pitfalls
 
 - `from_triplets` keeps a position whose duplicates cancel as a stored `0.0`
@@ -2179,6 +2941,125 @@ machine, and their timings are not quoted here.
   an L1 radius that matched a 25 percent larger spread still failed with
   probability 0.13. Batches drawn with the same seed rule for different sizes are
   nested, and two problems that share a root seed share their draws.
+- After ADR-0440, `converged` and `stop_reason == "residual_tolerance"` of
+  `conjugate_gradient`, `cgls`, `lsqr` and `lsmr` mean "the recomputed residual is
+  within ten times the threshold", not "the recurrence reached the threshold".
+  Code that matched on `residual_tolerance` alone must also handle
+  `true_residual_check` (status `breakdown`). A tolerance below the attainable
+  accuracy, or a low-precision operator, produces that label by design. `lsqr`
+  and `lsmr` with `initial != 0` and `damping > 0` damp `x - x_0`, not `x`; start
+  from zero or use `verify_normal_residual=True`, which refuses the run.
+  `converged=True` with `stop_reason == "condition_limit"` has no residual
+  criterion behind it: read `status` (`singular`). `power_iteration(...).converged`
+  says the estimate stopped changing, not that it is accurate: with a gap
+  `sigma_2/sigma_1` near one it stops far above the tolerance, and the estimate
+  is a lower bound. `hutchinson_trace` overflows at operator scale near `1e155`.
+- The worst-case law of `worst_case_expectation_wasserstein` lives on the listed
+  candidates only. If the atoms are not among them, a small radius can be
+  infeasible (`infeasible_certified`, with `min_radius`): put the atoms into the
+  candidate list when mass may stay where it is. For order `p` the budget is
+  `rho^p`, not `rho`, so the same radius gives a different value at `p = 1` and
+  `p = 2`. The discrete metric makes the type-1 ball the total-variation ball
+  with the radius read as the TV distance, not as the L1 distance; at order `p`
+  the equivalent TV radius is `rho^p`, and the correspondence needs candidates
+  equal to the distinct atoms. The multiplier is a supergradient of the value in
+  the radius. A spent budget with a zero multiplier does not mean the transport
+  distance equals the radius.
+- The polar and QR retractions are different points for `p > 1`, so iterates of
+  runs with different retractions are not comparable. With an Armijo-only search
+  `<s, y> > 0` is not guaranteed: read `pairs_skipped`, `pairs_dropped` and
+  `memory_resets`, because a large count means the run is close to steepest
+  descent. A wrong transport does not show in them (the stored pairs have
+  `<s, y> > 0`, so the matrix stays positive definite); it shows in
+  `check_vector_transport` and as stagnation. The cost of a run is
+  `objective_evaluations + gradient_evaluations`: an equal-budget comparison with
+  conjugate gradients that counts objective calls only names a winner by
+  accident.
+- A frozen-mesh gradient looks like the derivative of the adaptive solver and is
+  not: at `rtol = 1e-2` it differs from the central difference of the adaptive
+  map by about `5e-2` (relative) on `x' = -2x`, and the adaptive map jumps where
+  the step count changes. Read `result.meaning` and use `frozen_vs_adaptive_gap`
+  before relying on the gradient in an optimizer. `verified_order` checks the
+  coefficients only up to order 5 (an order of 5 means "at least 5").
+  `frozen_vs_adaptive_gap` refuses an `initial_sensitivity`.
+- `method="lanczos"` of `low_rank_laplace_posterior` can miss copies of a
+  repeated eigenvalue (ADR-0362). The rank may drop (`fewer_pairs_than_requested`),
+  but not always: `K'K = diag(5, 5, 1)` with rank 2 returns `(5, 1)` with the
+  requested rank. Use `"randomized"` or `"dense"`. Importance sampling around one
+  mode of a multimodal posterior gives a confident wrong answer with a healthy
+  effective sample size (`G(m) = m^2`, `y = 4`: `E[m]` estimated 1.91, true 0).
+  The importance weights can have infinite variance (a saturating forward map:
+  the target tail follows the prior, heavier than the Laplace proposal), and the
+  delta-method standard error can then mislead. A truncated information gain is a
+  lower bound, not an estimate with an error bar.
+- The filter of `minimize_interior_point(globalization="filter")` belongs to one
+  value of `mu` (`phi` contains `mu`): it is emptied when `mu` changes, and a
+  filter carried across a change makes the acceptance test meaningless. A
+  stationary point of the violation is not a proof of infeasibility: it can be a
+  saddle or a maximum (`1 - x^2 = 0` at `x = 0`). `suspected_infeasible` needs a
+  stationary violation that no probed direction decreases at the stationary point.
+  The probe has a length `1e-3 (1 + ||x||_inf)` and misjudges a point farther
+  than half of it from the stationary point.
+- `amg.matvec(r)` is a solve (`M^-1 r`), and the operator is declared SPD from
+  symmetry and a positive diagonal only: an indefinite matrix either fails in the
+  dense Cholesky factor of the coarsest level or yields an operator that is
+  useless. The aggregation is greedy and depends on the node numbering. Only the
+  constant vector is reproduced by the prolongator, and only where the row sum
+  vanishes, so elasticity and convection-dominated problems are not covered.
+  Read `setup_cost.apply_multiply_adds` next to the iteration count before
+  concluding anything about time.
+- A hash-chained campaign record shows change only against a head hash kept
+  elsewhere: an author who recomputes every hash produces a record that loads.
+  Store `head_sha256` outside the record when tamper evidence matters.
+  `scenario_sample_size(...).explicit_size` is a sufficient size from a Chernoff
+  bound, not the smallest: use `.size`. The Gauss-Newton covariance of 4D-Var and
+  the Hessian of `laplace_fit` omit the residual-curvature term, so they are the
+  exact posterior covariance only for linear models.
+- `claims_statistical_target` of a `CampaignReport` is a declaration. A study that
+  states a coverage or an error rate and leaves it `False` is not caught: the
+  checker only refuses a declared target without a matching record. A matching
+  digest does not show that the record was written before the run. Take
+  `run_started_at` and `registered_at` from the same clock; they are compared as
+  instants. The adapter wraps text or a list stored where a mapping is wanted
+  (read `report.backend["description"]` for B3 and B4), and the checklist test
+  checks that each listed file, test and command target exists: it does not run
+  the commands, and a gate is passed by running them.
+- RSS and its peak are whole-process, page-granular numbers: freed memory may stay
+  resident and the peak never decreases. Attribute memory to a call with the
+  traced peak and the before and after difference, or measure in a fresh process.
+  Native buffers are outside `tracemalloc`, and macOS has only the peak.
+- A mutant that `survived` can be equivalent: read it before calling it a test
+  gap. A mutation anchor must be unique in its file, and an anchor written with
+  different whitespace is `invalid`, not `survived`. A cache keyed on the
+  environment (`EvaluationContext`) cannot see state outside its key, so put the
+  state into the key. The `ode_models` caches were not checked.
+- A regularized derivative is an approximation with a known error only where the
+  certified one exists, and the difference is reported only there. On a singular
+  `K` or a weakly active row nothing bounds the error: on MI-34 it is 0 against
+  1 with `solve_status == "converged"`. Too small an `alpha` on a singular `K`
+  gives a large meaningless direction, too large an `alpha` pulls the direction
+  toward zero, and the bound needs `|K^-1|`, which a singular `K` does not have.
+  `weak_rows` chooses between the one-sided derivatives (`"active"` or
+  `"inactive"`); neither is the derivative.
+- The common status vocabulary has no entry for "uncertified". Regularized
+  objects carry `solve_status` and `certified=False` and no `status`. The regularized record test has an open limit (O1 in the
+  ledger): a weakly active row with a tiny entry in a stiff coordinate can pass
+  a record that is not a KKT point at a tiny ridge.
+- On the operator route `"converged"` does not mean a certified derivative.
+  Without a witness the certificate says `nonsingularity == "not established"`,
+  which is not "nonsingular". With an exactly singular `K` that the probe misses,
+  `dx` is right but the multiplier derivatives of dependent rows are one member
+  of a family. The default 30 probe steps miss a duplicated active row at order
+  332, and a miss at order `10^4` was not measured. Pass a larger `probe_steps`
+  and read `probe_steps_run`, `sigma_min_upper` and `singular_witness`.
+- The residual acceptance of the operator route is a backward error. An absolute
+  error that is small against `|J| |x|` passes at the default tolerance. The
+  adjoint right-hand side has to be scaled: the order `10^4` Newton case failed
+  the per-block test until it was.
+- The probe cost is the Ritz decomposition of a `k x k` tridiagonal matrix with
+  the pure-Python Jacobi routine, which dominates near `k = 100`, plus full
+  reorthogonalization at `O(k^2 n)`. A tridiagonal eigensolver in
+  `probstat.linalg` would remove it and was not added.
 
 ## References
 
@@ -2188,4 +3069,7 @@ machine, and their timings are not quoted here.
 [REF-ROCKAFELLAR-URYASEV-2002], [REF-POLYAK-JUDITSKY-1992],
 [REF-BECK-TEBOULLE-2009], [REF-BERTSEKAS-1982], [REF-CLOPPER-PEARSON-1934],
 [REF-BLAND-1977], [REF-CHOI-PAIGE-SAUNDERS-2011], [REF-JOHNSON-ZHANG-2013],
-[REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014], [REF-BUI-THANH-ETAL-2013].
+[REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014], [REF-BUI-THANH-ETAL-2013],
+[REF-HESTENES-STIEFEL-1952], [REF-HALKO-MARTINSSON-TROPP-2011],
+[REF-HAIRER-NORSETT-WANNER-1993], [REF-SPANTINI-ETAL-2015], [REF-NIST-FIPS-180-4],
+[REF-PYTHON-DATAMODEL].

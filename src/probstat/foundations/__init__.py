@@ -66,6 +66,20 @@ from .batch import (
     scalar_outputs,
     vector_outputs,
 )
+from .campaign_report import (
+    CAMPAIGN_REPORT_KIND,
+    CAMPAIGN_REPORT_REQUIRED_SECTIONS,
+    CAMPAIGN_REPORT_VERSION,
+    CampaignReport,
+    CampaignReportError,
+    Preregistration,
+    PreregistrationCheck,
+    PreregistrationError,
+    campaign_report_from_stored,
+    check_preregistration,
+    load_stored_campaign_report,
+    validate_campaign_report,
+)
 from .evidence_records import (
     RECORD_SCHEMA_VERSION,
     DesignCandidate,
@@ -127,6 +141,13 @@ from .protocols import (
     SurvivalFunction,
 )
 from .random_streams import RandomStream, derive_seed, resolve_stream, splitmix64
+from .resource_records import (
+    RESOURCE_RECORD_SCHEMA_VERSION,
+    ResourceRecord,
+    RssSnapshot,
+    measure_resources,
+    rss_snapshot,
+)
 from .scales import (
     WEAKEST_SCALE,
     Meaningfulness,
@@ -256,6 +277,23 @@ __all__ = [
     "ObservationBatch",
     "ResultEvidence",
     "SeedLineage",
+    "CAMPAIGN_REPORT_KIND",
+    "CAMPAIGN_REPORT_REQUIRED_SECTIONS",
+    "CAMPAIGN_REPORT_VERSION",
+    "CampaignReport",
+    "CampaignReportError",
+    "Preregistration",
+    "PreregistrationCheck",
+    "PreregistrationError",
+    "campaign_report_from_stored",
+    "check_preregistration",
+    "load_stored_campaign_report",
+    "validate_campaign_report",
+    "RESOURCE_RECORD_SCHEMA_VERSION",
+    "ResourceRecord",
+    "RssSnapshot",
+    "measure_resources",
+    "rss_snapshot",
     "BLOCK_RNG_RULE",
     "CHECKPOINT_SCHEMA_VERSION",
     "THREAD_CAP_VARIABLES",

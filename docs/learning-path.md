@@ -1061,13 +1061,24 @@ cache and declared derivative capabilities, variance-reduced stochastic gradient
 interior-point method on sparse and matrix-free linear algebra, and four
 integrated cases that combine these pieces: inverse diffusion (B1), the design of
 an elastic bar (B2), dynamic model calibration with sensor design (B3) and design
-under a computational budget (B4), with their stored reports and notes.
+under a computational budget (B4), with their stored reports and notes. A fourth
+part records what the audit of the Krylov solvers changed in their results (success
+only on a recomputed residual, breakdown instead of exceptions, a stated numeric
+scope), and covers the worst-case expectation over a Wasserstein ball as an exact
+transport program, the polar retraction with Riemannian limited-memory BFGS, an
+adaptive-step ODE adjoint on a frozen mesh, the Laplace posterior with low-rank
+covariance, samples, information gain and an importance correction, a filter line
+search with a restoration phase and evidence-based infeasibility labels for the
+interior-point method, a smoothed-aggregation multigrid preconditioner, and the
+campaign report with its preregistration check, integration contracts and release
+checklist.
 
 - Requires: C7, U18
 - Lab: none; numbers asserted in [`tests/test_math_infra_contracts.py`](../tests/test_math_infra_contracts.py)
 - Decision record: [ADR-0383](adr/ADR-0383-sparse-storage-core-csr-and-csc.md);
-  the second part starts at [ADR-0420](adr/ADR-0420-inequality-constrained-convex-qp-by-a-primal-active-set-method.md)
-  and the third at [ADR-0428](adr/ADR-0428-sequential-quadratic-programming-reference-method.md)
+  the second part starts at [ADR-0420](adr/ADR-0420-inequality-constrained-convex-qp-by-a-primal-active-set-method.md),
+  the third at [ADR-0428](adr/ADR-0428-sequential-quadratic-programming-reference-method.md)
+  and the fourth at [ADR-0440](adr/ADR-0440-audit-of-the-krylov-layer-true-residual-gate-and-numeric-scope.md)
 
 ## Status
 

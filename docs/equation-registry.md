@@ -897,6 +897,63 @@ derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
 - Source: derived here (the Newton step of `R = 0`; the same device as
   [EQ-IMPL-CERT-001] for the residual routes).
 
+### EQ-IMPL-KKT-008 — Tikhonov-regularized tangent and adjoint of a KKT point
+
+`dz_alpha = -(K'K + alpha I)^-1 K' R_theta d` and, for a goal `Q`,
+`dQ/dtheta = Q_theta - R_theta' a` with `a = K (K'K + alpha I)^-1 Q_z`, for a
+ridge parameter `alpha > 0`. For nonsingular `K` the error against
+`dz = -K^-1 R_theta d` is `alpha (K'K + alpha I)^-1 K^-1 R_theta d`, of norm at
+most `alpha |K^-1|_2^3 |R_theta d|_2`, and it is linear in `alpha` as
+`alpha -> 0`.
+
+- Domain: any finite square `K` and `R_theta` of the KKT map of a record that
+  passes the record test; `K'K + alpha I` is symmetric positive definite, so
+  the regularized system is solvable also for singular `K`.
+- Meaning: an opt-in approximation that exists where [EQ-IMPL-KKT-001] is
+  refused (weakly active rows assigned to one side by a recorded policy,
+  dependent active rows, a singular reduced Hessian). It is not the derivative
+  of the solution map, it can be wrong (a singular `K` with `R_theta d = 0`
+  gives zero), and it is never reported as certified. The pair satisfies the
+  dot identity of [EQ-IMPL-KKT-004] exactly. Both solves are computed as
+  least-squares problems on the stacked matrix `[K; sqrt(alpha) I]` (Householder
+  QR; the tangent for `K`, the adjoint through `K'` since
+  `K (K'K + alpha I)^-1 = (K K' + alpha I)^-1 K`), so `K'K` is not formed.
+- Code: `numerics.solution_derivatives.regularized_kkt_solution_map`,
+  `numerics.solution_derivatives.RegularizedKKTMap`,
+  `numerics.solution_derivatives.BilevelObjective.approximate`.
+- Source: derived here (ADR-0449): `(K'K + alpha I) K^-1 - K' = alpha K^-1`
+  gives the error identity above. The ridge form of Tikhonov regularization is
+  classical and was not read in this work.
+
+### EQ-IMPL-KKT-009 — Operator route: Krylov solves, singularity witness and condition lower bound
+
+Tangent `K dz = -R_theta d` and adjoint `K a = Q_z` solved by MINRES on the
+operator `K = [[H, A'], [A, 0]]`, accepted only if the blockwise residual,
+recomputed from `H`, `Jc`, `JA` separately, is at most the tolerance for every
+block relative to that block's own scale (terms plus right-hand side, and
+`|J|_inf |x|_inf` for a constraint block). Probe: Lanczos steps on `K^2` give the Ritz
+vectors `v` (largest) and `u` (smallest eigenvalue of `K^2`);
+`sigma_max_lower = |K v| / |v|`, `sigma_min_upper = |K u| / |u|`,
+`cond_lower = sigma_max_lower / sigma_min_upper`.
+
+- Domain: symmetric `H` (probed by two vector pairs), finite operators.
+- Meaning: for every vector `v`, `|K v| / |v| <= |K|_2` and, for every `u`,
+  `|K u| / |u| >= sigma_min(K)`, whatever the accuracy of the Krylov solves
+  that produced `u`; so the ratio is a lower bound of `cond_2(K)` in exact
+  arithmetic and a vector `u` with `|K u| / |u| <= tau sigma_max_lower` is a
+  witness that `K` is numerically singular. Failing to find a witness does
+  not prove nonsingularity (the depth the probe needs depends on the spectral
+  gap above the null value of `K^2`; measured: about 100 steps at order 332,
+  200 to 250 up to order 3302), and the inertia (the second-order condition)
+  is not available. The certificate reports `nonsingularity` as "not
+  established", never as established.
+- Code: `numerics.solution_derivatives.operator_kkt_solution_map`,
+  `numerics.solution_derivatives.OperatorSolutionMap`,
+  `numerics.solution_derivatives.OperatorDerivativeCertificate`.
+- Source: derived here (ADR-0449, the two inequalities above are the
+  definitions of the extreme singular values); the Lanczos method is classical
+  and was not read in this work.
+
 ### EQ-IMPL-NLP-001 — Parameter derivative of the Lagrangian gradient of a nonlinear program
 
 `d (grad_x L) / d theta = d (grad_x f) / d theta + d (Jc' lambda) / d theta +
@@ -21379,6 +21436,15 @@ largest round averages form `S_{r+1}`.
 - Code: `risk.dro.worst_case_expectation_kl`, `risk.dro.kl_dual_objective`, `risk.dro.KLWorstCase`.
 - Source: the Gibbs variational inequality and the strong duality on a finite support are classical, not read; derived here (ADR-0391), together with the derivative `d/d eta = rho - KL(q_eta || p)` and the limits are derived here (ADR-0391); checked against a 60-digit bisection that solves for the worst two-point law directly, random feasible laws, a golden-section minimum of the dual and the Pinsker inclusion (classical, not read).
 
+### EQ-RISK-DRO-003 — Worst-case expectation over a type-p Wasserstein ball on a finite support, as a linear program with one budget row
+
+`V(rho) = max { sum_ij pi_ij L_j : pi >= 0, sum_j pi_ij = p_i, sum_ij pi_ij c_ij <= B }` with `c_ij = d_ij^p`, `B = rho^p`; weak duality `V <= lambda B + sum_i p_i max_j (L_j - lambda c_ij)` for every `lambda >= 0`, with equality at the multiplier of an optimal basis
+
+- Domain: an empirical law on `n` atoms with probabilities `p_i`, `m` candidate points `z_j` with finite losses `L_j`, distances `d_ij = d(x_i, z_j) >= 0`, order `p >= 1`, radius `rho >= 0`; the worst-case law is supported on the candidates only, so the ball is `{ q on the candidates : W_p(P, q) <= rho }`; feasible iff `B >= sum_i p_i min_j c_ij`; the value is `max_j L_j` once `B >= sum_i p_i min_{j in argmax L} c_ij`; the value is concave and non-decreasing in `B` and the multiplier is its slope; `rho` is an input and carries no confidence meaning.
+- Meaning: for atoms `{0, 1}` with probability 1/2, candidates `{0, 1}`, losses `(0, 10)`, `p = 1` and `rho = 1/4` the worst law is `(1/4, 3/4)` with value `15/2` and multiplier 10; for one atom, costs `(0, 1, 4)` (`p = 2`), losses `(0, 3, 4)` and `rho = 3/2` the value is `41/12`; with the discrete metric and the candidates equal to the atoms, `W_1(P, q) = ||q - p||_1 / 2` (coupling lemma, derived in ADR-0441), so the value equals the total-variation value of EQ-RISK-DRO-001 with the radius read as a total-variation distance.
+- Code: `risk.wasserstein_dro.worst_case_expectation_wasserstein`, `risk.wasserstein_dro.worst_case_expectation_wasserstein_points`, `risk.wasserstein_dro.wasserstein_dual_bound`, `risk.wasserstein_dro.ground_distance_matrix`, `risk.wasserstein_dro.WassersteinWorstCase`.
+- Source: derived here (ADR-0441): the equivalence of the ball with the coupling program, the weak-duality bound, the feasible starting basis and the structure of the vertices; the simplex method with Bland's rule and strong duality of a feasible bounded linear program are classical, not read; the published closed forms and dual formulas for Wasserstein ambiguity sets (for example for Lipschitz losses on unbounded supports) were not read and are not implemented; checked against an enumeration of all bases in exact fractions, the minimum of the one-parameter dual over its breakpoints, the total-variation module and the exact transport solver of `information`.
+
 ## Rank-based, moment-independent, kernel and active-subspace sensitivity (ADR-0123)
 
 ### EQ-SENS-RANKSOBOL-001 — Rank-based first-order Sobol index
@@ -24595,6 +24661,125 @@ solves `(D + w U)' s = w (2 - w) r`, then `(D + w L)' z = D s`.
   the SPD claim is derived above. Checked against the dense matrix `M` built
   in exact `Fraction` arithmetic from the definition. Experimental.
 
+### EQ-LINALG-AMG-001 — Strength of connection and greedy aggregation
+
+For a symmetric `A` with a positive diagonal and `0 <= theta < 1`, the node
+`j != i` is a strong neighbour of `i` when `a_ij != 0` and
+`|a_ij| >= theta sqrt(a_ii a_jj)`. Aggregation partitions the nodes: phase 1
+visits the nodes in order, and a free node whose strong neighbours are all free
+becomes the root of a new aggregate holding itself and those neighbours; phase 2
+attaches each node still free to the phase-1 aggregate of the strong neighbour
+with the largest `|a_ij|` (the first on ties); phase 3 makes the rest into
+aggregates of their own (a node with its free strong neighbours). A node without
+a strong neighbour is a singleton aggregate.
+
+- Domain: square sparse `A` with a stored positive diagonal; for a symmetric
+  `A` the strong relation is symmetric. Every node lands in exactly one
+  aggregate and every aggregate number is used.
+- Meaning: the strength test is the scale-free (diagonally scaled) size of
+  the coupling; the aggregates are the groups that the piecewise-constant
+  tentative prolongator [EQ-LINALG-AMG-002] maps to one coarse unknown.
+  Aggregates of phase 1 are connected through their root (a star of strong
+  neighbours), a node added in phase 2 is joined to a strong neighbour, and
+  a phase-3 aggregate is again a star, so every aggregate is connected in
+  the strong graph. The result depends on the node numbering.
+- Code: `linalg.amg_strength_of_connection`, `linalg.amg_aggregate`.
+- Source: the definitions here are those of an aggregation-based smoothed
+  aggregation method (Vanek, Mandel and Brezina 1996); the paper was not
+  read, so the details (threshold form, tie rules, handling of leftovers) are
+  this module's own choices and are not claimed to reproduce the paper.
+  Checked on a hand-derived 1D case. Experimental.
+
+### EQ-LINALG-AMG-002 — Smoothed prolongator and Galerkin coarse operator
+
+Let `P0` be the `n x n_c` tentative prolongator with `P0[i, g(i)] = 1` (`g(i)`
+the aggregate of node `i`), `A_F` the matrix `A` with every weak off-diagonal
+entry added to the diagonal of its row, `D_F = diag(A_F)`, and
+`rho >= max_i sum_j |A_F_ij| / (D_F)_ii` (the row-sum bound of the spectral
+radius of `D_F^-1 A_F`). The smoothed prolongator is
+`P = (I - omega D_F^-1 A_F) P0` with `omega = 4 / (3 rho)`, except that a row
+of a node without strong neighbour stays `e_g(i)`. The coarse operator is
+`A_c = P' A P`, symmetrized and with entries `|v| <= tol sqrt(a_cc a_dd)`
+dropped (`tol = 1e-14` by default).
+
+- Domain: symmetric `A` with a positive diagonal and positive filtered
+  diagonal. `A_c` is symmetric positive definite when `A` is and `P` has full
+  column rank; the dense Cholesky of the coarsest level reports a failure.
+- Meaning: filtering keeps the row sums, `A_F 1 = A 1`, so
+  `(P 1)_i = 1 - omega (A 1)_i / (D_F)_ii` for a smoothed row: the constant
+  vector is reproduced exactly (up to rounding) at the nodes where the row sum
+  of `A` is zero, as in the interior of a Dirichlet Laplacian, and only
+  there. For the five-point Laplacian (`rho = 2`, `omega = 2/3`) an edge node
+  gets `5/6` and a corner node `2/3`. The factor `4/3` in `omega` is the
+  customary choice and is not derived here; the symmetry and positive
+  definiteness of the V-cycle [EQ-LINALG-AMG-003] do not depend on `omega`.
+- Code: `linalg.smoothed_aggregation_amg`, `linalg.AMGPreconditioner`
+  (`prolongator_at`, `operator_at`, `AMGLevel`).
+- Source: derived here (the row-sum identity and the Laplacian values); the
+  smoothed-aggregation idea is that of Vanek, Mandel and Brezina (1996), not
+  read. Checked against `P` and `P' A P` recomputed in exact `Fraction`
+  arithmetic on a 1D hand case (`P = [[2/3, 0], [2/3, 1/3], [1/3, 2/3], [0, 1],
+  [0, 1], [0, 2/3]]`, `A_c = [[2/3, -2/9], [-2/9, 8/9]]`) and on the 2D
+  five-point matrix. Experimental.
+
+### EQ-LINALG-AMG-003 — Symmetric V-cycle as an SPD preconditioner
+
+With `A = L + D + U`, `U = L'`, the forward sweep from zero is
+`S = (D + L)^-1` and the backward sweep `S' = (D + U)^-1`. For levels
+`l = 0, ..., c` the cycle `B_l r` for `A_l x = r` from `x = 0` is: `x1 = S r`
+(repeated `nu` times, each time on the residual form `x += S (r - A x)`);
+`x2 = x1 + P B_{l+1} P' (r - A x1)`; `x3 = x2 + S' (r - A x2)` (`nu` times);
+`B_c` solves the coarsest system by the dense Cholesky factor, or by one forward
+and one backward sweep when the hierarchy stopped before `max_coarse_size` was
+reached. The preconditioner is `M^-1 = B_0`.
+
+- Domain: every level matrix exactly symmetric with a positive diagonal; the
+  same number of forward and backward sweeps `nu` on both sides; a coarsest
+  solve that is symmetric positive definite (the dense Cholesky factor, or the
+  Gauss-Seidel pair, which needs only a positive diagonal). The code declares
+  the result SPD from these structural facts; it does not test positive
+  definiteness of `A`.
+- Meaning: symmetric positive definiteness (derived here). With `H = (I - A S)^nu`,
+  `G = I - S' A` and `X_1 = S + S' - S' A S = (D + U)^-1 D (D + L)^-1`
+  (positive definite for `D > 0`, since `A = L + D + U`), one cycle is
+  `B = X_nu + H' P B_c P' H` with `X_nu = sum_{k<nu} G^k X_1 (G^k)'` and
+  `H' = G^nu` (checked numerically on a random indefinite `9 x 9` matrix, error
+  `4e-12` at `nu = 3`). `X_nu` is symmetric positive definite and `H' P B_c P' H`
+  is symmetric positive semidefinite when `B_c` is, so by induction over the
+  levels `B_l` is symmetric positive definite, with no assumption that `A_l`
+  is positive definite. The symmetry is exact in the code: the Galerkin product
+  is averaged into an exactly symmetric matrix, the drop test is symmetric in
+  the pair and never removes a diagonal entry, and restriction uses the
+  prolongation rows. Failure modes of the setup are therefore the ones that
+  break the hypotheses: a non-symmetric matrix, a non-positive diagonal on
+  some level (`ValueError` naming the level; also reachable for an indefinite
+  `A`), a coarsest matrix that is not positive definite (Cholesky), and a
+  stalled hierarchy (reported by `stalled` and a warning). For an indefinite
+  `A` the operator is SPD but can be extremely ill-conditioned (condition
+  numbers beyond `1e20` were seen), so it is useless as a preconditioner.
+  The bound: `B_l <= A_l^-1`, i.e. the eigenvalues of `B_l A_l` lie
+  in `(0, 1]`, if `A_l` is symmetric positive definite, `A_{l+1} >= P' A_l P`
+  (equality, or the compensated drop of the code, which adds `|v|` to both
+  diagonal entries of a dropped pair so that `A_{l+1} - P' A_l P` is positive
+  semidefinite) and `B_{l+1} <= A_{l+1}^-1`. Derivation in the ADR: the error
+  propagation is `E = Q* C Q` in the `A_l`-inner product with `Q = I - S A_l`,
+  whose adjoint is `I - S' A_l`, and `C = I - P B_{l+1} P' A_l` satisfies
+  `0 <= <C z, z>_A <= <z, z>_A`; the Gauss-Seidel sweep is a strict
+  contraction in the `A`-norm for SPD `A` (classical, not read). Without the
+  compensation the bound fails for a large `drop_tolerance` (on the 5-point
+  Laplacian `16 x 16` the largest eigenvalue of `B A` was 1.114 at tolerance
+  0.2 and is below 1 with the compensation). The cost of one cycle, in
+  multiplications, is `sum_{l<c} (2 nu (nnz(A_l) + n_l) + nnz(A_l) + 2 nnz(P_l))`
+  plus `n_c (n_c + 1)` for the dense solves of the coarsest level (or
+  `2 (nnz(A_c) + n_c)` if it is smoothed).
+- Code: `linalg.AMGPreconditioner` (`matvec`, `rmatvec`),
+  `linalg.smoothed_aggregation_amg`.
+- Source: derived here; the multigrid framework is classical, not read.
+  Checked by symmetry and positivity on random vectors, by the exact `L D L'`
+  pivots of the dense operator of a small grid, by the inequality
+  `<A v, B A v> <= <v, A v>`, and against a dense `Fraction` evaluation of the
+  two-level formula. Experimental.
+
 ### EQ-LINALG-KRY-013 — Trace by a deflated subspace plus Hutchinson probes
 
 For a square `A` and `Q` (`n x k`) with orthonormal columns, `P = Q Q'`:
@@ -25919,6 +26104,24 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: the radius, acceptance and forcing rules are those of [EQ-OPT-TR-003] and [EQ-OPT-TR-004] with `||g||_x` for the Euclidean norm; the subproblem is [EQ-OPT-TR-001] on the frame coordinates, so the tangent CG is the Euclidean one. A retraction that raises, leaves the manifold or gives a non-finite value rejects the step. With `escape_saddles`, at a first-order stationary point the dense tangent Hessian `M_ab = <b_a, Hess[b_b]>_x` in a metric-orthonormal basis is formed and, for its smallest eigenpair `(lambda, s)` with `lambda < -tol`, the step `Delta d` (`d = sum_a s_a b_a`, signed so that `<g, d> <= 0`) has model reduction `-Delta <g, d> - Delta^2 lambda / 2 > 0`. The Taylor model `f(R_x(t v)) = f + t <g, v> + t^2 <Hess[v], v> / 2 + O(t^3)` holds for a second-order retraction (the curve has zero covariant acceleration) or at a stationary point; for a first-order retraction elsewhere the `t^2` coefficient has the extra term `<g, a>` with `a` the covariant acceleration of the curve.
 - Code: `optimization.riemannian_trust_region.riemannian_trust_region`, `optimization.riemannian_trust_region.check_second_order`.
 - Source: [REF-NOCEDAL-WRIGHT-2006] and [REF-STEIHAUG-1983] for the Euclidean method; the Riemannian form (tangent model, retraction in the ratio test) is classical, not read; the escape step and the Taylor statement are derived here.
+
+### EQ-OPT-RIEM-011 — Stiefel manifold: polar retraction
+
+`R_X(V) = A (A'A)^(-1/2)`, `A = X + V`; equivalently the orthogonal factor `Z` of the polar decomposition `A = Z P`, `P = (A'A)^(1/2)`.
+
+- Domain: `X'X = I_p`, `X'V + V'X = 0`; for tangent `V`, `A'A = I_p + V'V`, whose eigenvalues are at least one, so `A` has full column rank and `Z` exists and is unique.
+- Meaning: `Z` is the matrix with orthonormal columns closest to `A` in the Frobenius norm and `Z'A = P` is symmetric positive definite. It is a retraction, not the exponential map: `R_X(0) = X`, and `A'A = I + t^2 V'V` for the step `t V`, so `(A'A)^(-1/2) = I - t^2 V'V / 2 + O(t^4)` and `R_X(t V) = X + t V - t^2 X V'V / 2 + O(t^3)` (`D R_X(0) = id`); the `t^2` term lies in the normal space `{X S : S symmetric}` (`X V'V` is symmetric-times-`X`), so the polar retraction is a second-order retraction for the embedded metric (derived here; the limit of `||R_X(tV) - X - tV|| / t^2` is `||X V'V||_F / 2`, checked in the tests). For `p = 1` it equals the sphere retraction `(x + v)/||x + v||`; for `p > 1` it differs from the QR retraction of [EQ-OPT-RIEM-002]. It is computed from the eigendecomposition of the `p x p` matrix `A'A`; forming `A'A` squares the condition number (the orthogonality error before correction is about `eps lambda_max/lambda_min` of `A'A`, i.e. `eps (1 + s_max^2)/(1 + s_min^2)` for a tangent `V` with singular values `s`, which is about `2e-9` at `||V|| = 1e4`), so up to three Newton-Schulz steps `Z <- Z (3 I - Z'Z)/2` (error `e -> 1.5 e^2`) follow, and a result whose residual still exceeds the tolerance of the manifold is refused; a matrix whose smallest `A'A` eigenvalue is at most `1e-13` times the largest is refused too.
+- Code: `optimization.manifolds.Stiefel.polar_retract`, `optimization.manifolds.PolarStiefel`.
+- Source: classical, not read (polar decomposition and closest orthonormal matrix); the expansion above is derived here and checked in `tests/test_riemannian_lbfgs.py` against a Newton-Schulz iteration, the symmetric positive definite `Z'A` and a rotation block in closed form.
+
+### EQ-OPT-RIEM-012 — Riemannian L-BFGS with a transported memory
+
+`d_k = -H_k g_k`, `x_{k+1} = R_{x_k}(t_k d_k)`, `s_k = T(t_k d_k)`, `y_k = g_{k+1} - T(g_k)`; memory pairs `(s_i, y_i) -> (T s_i, T y_i)` at every step; `H` by the two-loop recursion of [EQ-OPT-LBFGS-001] (the existing `optimization.lbfgs.two_loop_direction`) with `gamma = <s, y>/<y, y>` of the newest stored pair.
+
+- Domain: a manifold with metric `<., .>_x`, a retraction `R` and a linear vector transport `T = T_{x_k -> x_{k+1}}` (the projection transport of the embedded manifolds); a pair is used only if `<s, y> > c ||s|| ||y||` (`c = curvature_threshold`).
+- Meaning: the Euclidean limited-memory BFGS with the dot product replaced by the metric and the memory moved to the new tangent space before use. A new pair that fails the curvature condition is skipped; a stored pair that fails it after a transport is dropped; both are counted. The memory is cleared and the steepest descent direction is used (counted as a reset) if `<g, d> >= -1e-10 ||g|| ||d||` or if the Armijo search along the quasi-Newton direction fails; since every stored pair has `<s, y> > 0`, `H` is positive definite and the first cause can arise from rounding only. The newest stored pair is the newest pair that passed the curvature condition, which after a skipped `(s_k, y_k)` is a transported older pair. The recursion uses the ambient dot product, the metric of every manifold of `optimization.manifolds` (the run is refused otherwise). The step is an Armijo backtracking search, not a Wolfe search, so `<s, y> > 0` is not guaranteed and is tested per pair. The projection transport is linear and tangent-valued and the identity for a zero step (`check_vector_transport`), but it is not an isometry and not the differentiated retraction; the convergence analysis of the Riemannian BFGS family (Huang, Gallivan and Absil, 2015, cited, not read) is therefore not claimed, and a stop on the gradient is first-order stationarity only. The secant equation `H y = s` holds for the newest stored pair by construction (not for a skipped pair; checked against the exact `Fraction` BFGS matrix).
+- Code: `optimization.riemannian_lbfgs.riemannian_lbfgs`, `optimization.riemannian_lbfgs.check_vector_transport`, `optimization.lbfgs.two_loop_direction`.
+- Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] for the Euclidean recursion (classical, not read); the Riemannian form follows the idea of Huang, Gallivan and Absil (2015), not read; the pair bookkeeping is derived here.
 
 ### EQ-INV-NTR-001 — Penalized least-squares objective and gradient
 
@@ -42886,7 +43089,7 @@ With slacks `g + s = 0`, `s > 0`, `nu > 0` and barrier parameter `mu > 0` the ba
 
 ### EQ-OPT-NLP-004 — Checked certificate of infeasibility of an affine system
 
-For `A_eq x + b_eq = 0`, `A_in x + b_in <= 0` (bounds are rows of the second system) a vector `y = (y_eq, y_in)` with `y_in >= 0`, `A_eq'y_eq + A_in'y_in = 0` and `b_eq'y_eq + b_in'y_in > 0` is a certificate: a feasible `x` gives `y_eq'(A_eq x + b_eq) = 0` and `y_in'(A_in x + b_in) <= 0`, hence `(A'y)'x + b'y <= 0`, that is `b'y <= 0`. At a stationary point of `1/2 ||(c, [g]_+)||^2` with positive value the violation vector `y = (c, [g]_+)` has `A'y = 0` on the violated rows and `b'y = ||y||^2 > 0`. A certificate needs `A'y = 0` EXACTLY: from a feasible `x` one only gets `b'y <= -(A'y)'x`, so a vector with `A'y` merely small proves infeasibility only in the box `||x||_inf < b'y / ||A'y||_1` (two nearly parallel rows `x + y + 1 <= 0`, `-x - (1 + 10^-10) y <= 0` have such a vector and a feasible point of norm `2 10^10`). The vector found numerically is therefore projected, in rational arithmetic on the stored floats, onto the null space of `A'` restricted to its support (rows leave the support when the projection makes `y_in` negative), and `infeasible_certified` is declared only when the resulting rational `y` has `y_in >= 0`, `A'y = 0` exactly and `b'y > 0`. A vector that satisfies the conditions only by compensated sums (`||A'y|| <= 1e-10` of the sum of absolute terms, `b'y >= 1e-6` of the sum of absolute terms) is evidence: the status is `suspected_infeasible`, the vector and the radius of its box are attached. For a nonlinear system only a local minimizer of the violation with positive value can be reported, and it is called `suspected_infeasible`.
+For `A_eq x + b_eq = 0`, `A_in x + b_in <= 0` (bounds are rows of the second system) a vector `y = (y_eq, y_in)` with `y_in >= 0`, `A_eq'y_eq + A_in'y_in = 0` and `b_eq'y_eq + b_in'y_in > 0` is a certificate: a feasible `x` gives `y_eq'(A_eq x + b_eq) = 0` and `y_in'(A_in x + b_in) <= 0`, hence `(A'y)'x + b'y <= 0`, that is `b'y <= 0`. At a stationary point of `1/2 ||(c, [g]_+)||^2` with positive value the violation vector `y = (c, [g]_+)` has `A'y = 0` on the violated rows and `b'y = ||y||^2 > 0`. A certificate needs `A'y = 0` EXACTLY: from a feasible `x` one only gets `b'y <= -(A'y)'x`, so a vector with `A'y` merely small proves infeasibility only in the box `||x||_inf < b'y / ||A'y||_1` (two nearly parallel rows `x + y + 1 <= 0`, `-x - (1 + 10^-10) y <= 0` have such a vector and a feasible point of norm `2 10^10`). The vector found numerically is therefore projected, in rational arithmetic on the stored floats, onto the null space of `A'` restricted to its support (rows leave the support when the projection makes `y_in` negative), and `infeasible_certified` is declared only when the resulting rational `y` has `y_in >= 0`, `A'y = 0` exactly and `b'y > 0`. A vector that satisfies the conditions only by compensated sums (`||A'y|| <= 1e-10` of the sum of absolute terms, `b'y >= 1e-6` of the sum of absolute terms) is evidence: the status is `suspected_infeasible`, the vector and the radius of its box are attached. For a nonlinear system only a stationary point of the violation with positive value can be reported, and it is called `suspected_infeasible` only when the violation is stationary there at a positive value and no probe decreases it at the stationary point.
 
 - Domain: only for blocks declared `linear` (the declaration is checked at one extra point); a failed search says nothing about feasibility.
 - Meaning: for `x >= 1` and `x <= 0` the rows are `1 - x <= 0` and `x <= 0`, `y = (1/2, 1/2)` gives `A'y = 0` and `b'y = 1/2`.
@@ -42897,7 +43100,7 @@ For `A_eq x + b_eq = 0`, `A_in x + b_in <= 0` (bounds are rows of the second sys
 
 At `(x, lambda, nu)` the subproblem is `min_p grad f' p + 1/2 p'Bp` subject to `c + Jc p = 0`, `g + Jg p <= 0` (the bounds are rows of `g`) with `B` symmetric positive semidefinite. Its Lagrangian `grad f' p + 1/2 p'Bp + lambda_qp'(c + Jc p) + nu_qp'(g + Jg p)` has the sign convention of EQ-OPT-NLP-001, so the KKT conditions of the subproblem are `grad f + B p + Jc'lambda_qp + Jg'nu_qp = 0`, `nu_qp >= 0`, complementarity, and `(lambda_qp, nu_qp)` are used as the new multiplier estimates without conversion (a step of length `a` moves them by `(1 - a) (lambda, nu) + a (lambda_qp, nu_qp)`). If the linearized constraints are inconsistent the elastic subproblem `min grad f' p + 1/2 p'Bp + rho_e (1'u + 1'v + 1'w)` subject to `c + Jc p = u - v`, `g + Jg p <= w`, `u, v, w >= 0` is solved instead: `p = 0`, `u = [c]_+`, `v = [-c]_+`, `w = [g]_+` is feasible, so the subproblem is never infeasible; it is bounded below when `B` is positive definite (positive slack costs), but unbounded when `B` is singular and a direction `d` with `B d = 0`, `Jc d = 0`, `Jg d <= 0` has `grad f' d < 0` (`min x` with `x^2 = 1` from `x = 0`, exact Hessian `W = 0`); the iteration then retries with recorded shifts `B + tau I` (`qp_regularization_shifts`), which are not convexification; its multipliers satisfy `|lambda_i| <= rho_e`, `0 <= nu_i <= rho_e`.
 
-- Domain: `B` positive semidefinite; the subproblem solver is the dense active-set method of EQ-OPT-QP-002. An infeasible QP certificate (status of the subproblem) is a statement about the LINEARIZATION at `x` only: the nonlinear problem may be feasible (`min (x-2)^2` with `x^2 = 1` at `x = 0` has `Jc = 0`, `c = -1`). The status `infeasible_certified` of the nonlinear problem is given only by the exact Farkas vector of EQ-OPT-NLP-004 for constraints declared linear; anything else that ends with a positive stationary violation is `suspected_infeasible`.
+- Domain: `B` positive semidefinite; the subproblem solver is the dense active-set method of EQ-OPT-QP-002. An infeasible QP certificate (status of the subproblem) is a statement about the LINEARIZATION at `x` only: the nonlinear problem may be feasible (`min (x-2)^2` with `x^2 = 1` at `x = 0` has `Jc = 0`, `c = -1`). The status `infeasible_certified` of the nonlinear problem is given only by the exact Farkas vector of EQ-OPT-NLP-004 for constraints declared linear; anything else that ends with a positive stationary violation that no probe decreases at the stationary point is `suspected_infeasible`.
 - Meaning: for `min (x - 2)^2` with `x - 1 <= 0` one full step from `x = 0` gives `x = 1`, `nu = 2`; for `min x^2 + y^2` with `x + y = 1` it gives `(1/2, 1/2)`, `lambda = -1`.
 - Code: `optimization.sqp.minimize_sqp`, `optimization.sqp.SQPResult`.
 - Source: derived here (ADR-0428); the SQP method and the elastic (penalty) subproblem are classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
@@ -42955,3 +43158,48 @@ The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; J
 - Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve.
 - Code: `optimization.interior_point_sparse.minimize_interior_point_sparse`, `optimization.interior_point_sparse.StepSolveRecord`.
 - Source: derived here (ADR-0439); the quasi-definite factorization is EQ-LINALG-SPCHOL-004 and the inertia correction is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
+
+### EQ-INV-LAPPOST-001 — Covariance action by conjugate gradients with a recomputed residual and the prior-preconditioned termination count
+
+`x ~ H^-1 v`, `r = v - H x`, `||x - H^-1 v|| <= ||r|| / lambda_min(H)`, and `Gamma0 H = I + Gamma0 J' Gamma_e^-1 J`.
+
+- Domain: `H = Gamma0^-1 + J' Gamma_e^-1 J` symmetric positive definite (`J'` the adjoint of `J`; a symmetry probe refuses a violation); `lambda_min(H) >= lambda_min(Gamma0^-1)` is the guaranteed lower bound used (needs a library noise covariance and a diagonal prior); `r` is recomputed from the returned `x`.
+- Meaning: with the prior covariance as preconditioner the preconditioned operator is the identity plus an operator of rank at most `m`, so conjugate gradients sees at most `m + 1` distinct eigenvalues and terminates in at most `m + 1` iterations in exact arithmetic. The error bound is `||H^-1 r|| <= ||r|| / lambda_min`, exact in the arithmetic of the residual evaluation. Success is declared only if the recomputed residual meets the tolerance.
+- Code: `inverse.laplace_posterior.posterior_covariance_action`.
+- Source: derived here (ADR-0444); the finite termination of conjugate gradients on a matrix with `k` distinct eigenvalues is classical, not read. Related: [EQ-INV-GOAL-001], [EQ-INV-GOAL-002].
+
+### EQ-INV-LAPPOST-002 — Information gain from the prior-whitened spectrum, with the status of the retained values
+
+`IG = 1/2 sum_i log(1 + lambda_i)` over the nonzero eigenvalues of `K'K`, `K = Gamma_e^-1/2 J P`.
+
+- Domain: linear Gaussian problem; `lambda_i >= 0`. A sum over retained values is a lower bound when the values are exact leading eigenvalues (dropped terms are nonnegative) and when they are Ritz or randomized values, which do not exceed the corresponding eigenvalues in exact arithmetic (Cauchy interlacing, `sigma_i(Q'K) <= sigma_i(K)` for orthonormal `Q`; classical, not read); rounding is not bounded. It stays a lower bound when Lanczos misses a copy of a repeated eigenvalue.
+- Meaning: the mutual information of parameters and data, `1/2 log det(I + K'K)`; labelled `exact` only for a complete exact (dense) spectrum, `lower_bound` otherwise. Fixture value `(ln 50)/2` for `G = I`, `Gamma0 = diag(4, 9)`, `Gamma_e = I`. The low-rank covariance, its square root and the Loewner bound for exact leading pairs are [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-011] and [EQ-INV-LAPX-003]; the bound is not reported (nan) for pairs that are not certified to be the leading ones.
+- Code: `inverse.laplace_posterior.LowRankLaplacePosterior`, `inverse.laplace_posterior.SpectralInformationGain`.
+- Source: classical, not read for this entry; related: [EQ-INV-LG-009], [EQ-OED-LAP-001].
+
+### EQ-INV-LAPPOST-003 — Self-normalized importance sampling around the Laplace Gaussian
+
+`w_i = exp(-Phi(z_i)) / q(z_i)`, `E_pi[f] ~ sum w_i f_i / sum w_i`, `Z ~ mean(w_i)`, `ESS = (sum w_i)^2 / sum w_i^2`, `se^2 = sum w_i^2 (f_i - f_hat)^2 / (sum w_i)^2`.
+
+- Domain: `Phi(z) = 1/2 ||Gamma_e^-1/2 (G(m0 + P z) - y)||^2 + 1/2 ||z||^2`; the proposal `q = N(z*, I - V D V')` (the whitened Laplace covariance of [EQ-INV-LAPX-003]) with density `exp(-1/2 (z - z*)' (I + V Lambda V') (z - z*)) (2 pi)^(-r/2) prod (1 + lambda_i)^(1/2)`; draws with a failed or nonfinite evaluation get weight zero and are counted. The standard error needs a finite weight variance.
+- Meaning: the ratio estimator is consistent for the posterior expectation when the proposal support covers the target; `mean(w)` is unbiased for `int exp(-Phi)`, to be compared with the Laplace evidence `-Phi(z*) + r/2 log 2 pi - 1/2 sum log(1 + lambda_i)` (the unnormalized form of [EQ-INV-LAPX-004]). All values are estimates. A target mode that the proposal does not reach is not detected by the effective sample size (tested case `G(m) = m^2`, `y = 4`), and for a saturating forward map the weight variance can be infinite, which makes the standard error unreliable. The weights are all equal only for a linear `G` with the exact mode and every nonzero eigenvalue retained.
+- Code: `inverse.laplace_posterior.laplace_importance_correction`, `inverse.laplace_posterior.ImportanceCorrection`.
+- Source: derived here (ADR-0444); self-normalized importance sampling and its delta-method variance are classical, not read.
+
+### EQ-OPT-FILTER-001 — Filter acceptance of a barrier step: corners, f and h steps, minimal step length
+
+For the barrier problem at a fixed `mu` let `theta(x, s) = ||T c(x)||_1 + ||T (g(x) + s)||_1` (scaled infeasibility) and `phi(x, s) = omega f(x) - mu sum log s_i`. A filter is a set of corners `(t_j, p_j)`; a pair `(theta, phi)` is acceptable when `theta <= theta_max` and for every corner `theta < t_j` or `phi < p_j`. At the iterate `(theta_k, phi_k)` with `m = grad phi' (dx, ds) = omega grad f' dx - mu sum ds_i / s_i`, a trial of step length `a` is classified as follows. If `theta_k <= theta_min` and `m < 0` and `a (-m)^{s_phi} > delta theta_k^{s_theta}` (switching condition) the step is an f step and needs `phi <= phi_k + eta a m`; otherwise it is an h step and needs `theta <= (1 - gamma_theta) theta_k` or `phi <= phi_k - gamma_phi theta_k`. An h step adds the corner `((1 - gamma_theta) theta_k, phi_k - gamma_phi theta_k)` (corners that it dominates are dropped); an f step does not. The filter is emptied whenever `mu` changes. In the linear model `theta(a) = (1 - a) theta_k`, `phi(a) = phi_k + a m` the h test cannot hold for `a < min(gamma_theta, gamma_phi theta_k / (-m))` (`m < 0`) or `a < gamma_theta` (`m >= 0`), when `theta_k > 0` (at `theta_k = 0` the h test holds for every step with `phi` not increased), and the f test cannot hold for `a <= delta theta_k^{s_theta} / (-m)^{s_phi}`; `a_min = gamma_alpha` times the smallest applicable bound (at least `1e-10`) is the step length below which the line search stops and the restoration phase of EQ-OPT-FILTER-002 starts.
+
+- Domain: `theta_k >= 0`; `0 < gamma_theta, gamma_phi < 1`, `0 < eta < 1/2`, `delta > 0`, `s_theta, s_phi > 1`, `0 < gamma_alpha <= 1`. The default values (`1e-5`, `1e-5`, `1e-4`, `1`, `1.1`, `2.3`, `0.05`, `theta_max = 1e4 max(1, theta_0)`, `theta_min = 1e-4 max(1, theta_0)`) are choices made here. No convergence statement is made; no second-order correction is implemented.
+- Meaning: with `gamma_theta = 1/4`, `gamma_phi = 1/8`, `theta_k = 2`, `phi_k = 5` the added corner is `(3/2, 19/4)`; with `gamma_theta = 1/4`, `gamma_phi = 1/8`, `delta = 1`, `s_theta = s_phi = 2`, `gamma_alpha = 1/2`, `theta_min >= 1/2`, `theta_k = 1/2` and `m = -2` the bounds are `1/4`, `1/32` and `1/16`, so the minimal step is `(1/2)(1/32) = 1/64`.
+- Code: `optimization.filter_line_search.FeasibilityFilter`, `optimization.filter_line_search.FilterOptions`, `optimization.interior_point.minimize_interior_point`.
+- Source: derived here (ADR-0445); the structure follows the filter line-search methods of the literature (Fletcher and Leyffer; Waechter and Biegler 2006), classical, not read in this work.
+
+### EQ-OPT-FILTER-002 — Feasibility restoration by damped Gauss-Newton steps on the violation
+
+When the filter line search finds no acceptable step of length at least `a_min` at an iterate with `theta_k > 0`, the phase minimizes `psi(x) = 1/2 ||r(x)||^2` with `r = (T c, [T g]_+)` from the last valid iterate by steps of `(J'J + d I) p = -J'r` (`J` the Jacobian of the violated rows; `d` starts at `1e-3`, divided by 3 after an accepted step, multiplied by 10 after a rejected one; a step is accepted only if `psi` decreases). At every accepted point the slack is re-initialised, `s = max(-T g, min(slack_floor, mu))`, and the phase ends with success at the first point whose `theta` is at most `kappa_resto theta_k` and whose `(theta, phi)` is acceptable to the filter. It ends without success when `||J'r||_inf <= 1e-6 ||r||_inf` times the largest scaled row norm at the start (`psi` is stationary at a positive value: a local minimizer or a saddle of the violation, no proof of infeasibility), when `d` exceeds `1e12`, or after the step budget. After a success the multipliers are re-estimated, `nu = mu / s` and `lambda` from `(Jc Jc' + 1e-10 I) lambda = -Jc (omega grad f + Jg' nu)`.
+
+- Domain: the entry point is inside the domain of the problem; the violation is that of the scaled rows. A stationary end point is evidence only if no probed direction decreases `psi` (the test used by EQ-OPT-SQP-001); at `x = 0` of `min x^2` subject to `1 - x^2 = 0` the violation `1/2 (1 - x^2)^2` is stationary at the value `1/2` and decreases along both directions, so the problem (feasible at `x = +-1`) is not called infeasible.
+- Meaning: for the single row `c = x1 + x2 - 1` from `(3, 3)` (`theta_k = 5`, `psi = 25/2`, `d = 1e-3`, `|J|^2 = 2`) one step gives `|c| = 5 (1e-3)/(2 + 1e-3) is about 2.5e-3, at most 0.9 theta_k`, so with an empty filter the phase exits after that one step (an exit test of `|c| <= 1e-6`, as in the unit test, needs a second step); for `c = x^2 + 1` the phase stops at `x = 0` with `psi = 1/2`.
+- Code: `optimization.filter_line_search.restore_feasibility`, `optimization.filter_line_search.RestorationOutcome`, `optimization.interior_point.minimize_interior_point`.
+- Source: the exit rule is a design choice made here and the step is the classical damped least-squares step (ADR-0445); a restoration phase is part of the filter methods of the literature (Waechter and Biegler 2006), classical, not read in this work; nothing here claims to reproduce theirs.

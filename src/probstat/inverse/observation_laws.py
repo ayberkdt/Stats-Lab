@@ -72,6 +72,8 @@ from probstat.linalg.operators import ComposedOperator
 _STANDARD_NORMAL = Normal(0.0, 1.0)
 _HALF_LOG_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 _LOG_RATE_BOUND = 700.0
+_LINEAR_SOLVE_ACCEPT = 1e-8
+"""Relative recomputed residual at which a Newton direction is accepted."""
 
 
 def _real_vector(
@@ -1791,7 +1793,15 @@ def maximum_likelihood_linear(
             max_iterations=10 * n + 100,
         )
         total_linear += solve.iterations
-        if not solve.converged:
+        # The whitened systems can be badly scaled (large weights), so the
+        # requested 1e-13 may lie below the residual attainable in rounding
+        # arithmetic; the Newton direction is then accepted on the recomputed
+        # residual it really needs: 1e-8 of the right-hand side.
+        attained = (
+            solve.stop_reason == "true_residual_check"
+            and solve.true_residual_norm <= _LINEAR_SOLVE_ACCEPT * _norm(rhs)
+        )
+        if not (solve.converged or attained):
             stop_reason = "linear_solve_failed"
             break
         candidate = tuple(s + r for s, r in zip(solve.solution, x_ref, strict=True))

@@ -478,3 +478,135 @@ def assert_call_budget(
     if max_transpose is not None and counts.transpose > max_transpose:
         raise AssertionError(f"transpose calls {counts.transpose} > {max_transpose}")
     return counts.forward, counts.transpose
+
+
+# ---------------------------------------------------------------------------
+# Stale-cache check (document 12, MR-12-05)
+# ---------------------------------------------------------------------------
+
+
+class VacuousMutationError(AssertionError):
+    """The mutation did not change what the check observes."""
+
+
+@dataclass(frozen=True)
+class StaleCacheReport:
+    """Outcome of one stale-cache check.
+
+    Attributes:
+        name: Label of the checked mutation.
+        before: Observation of the warmed object before the mutation.
+        after: Observation of the same object after the mutation.
+        expected: Observation of a fresh object with the same mutation applied.
+        stale: ``True`` if ``after`` differs from ``expected`` (the cache was
+            not invalidated).
+
+    """
+
+    name: str
+    before: object
+    after: object
+    expected: object
+    stale: bool
+
+
+def _same(a: object, b: object, rel_tol: float) -> bool:
+    """Compare observations: exact, or element-wise within ``rel_tol``."""
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if a == b or (a != a and b != b):
+            return True
+        return abs(a - b) <= rel_tol * max(abs(a), abs(b))
+    if isinstance(a, (tuple, list)) and isinstance(b, (tuple, list)):
+        return len(a) == len(b) and all(
+            _same(x, y, rel_tol) for x, y in zip(a, b, strict=True)
+        )
+    return bool(a == b)
+
+
+def stale_cache_check(
+    build: Callable[[], object],
+    observe: Callable[[object], object],
+    mutate: Callable[[object], None],
+    *,
+    name: str = "mutation",
+    rel_tol: float = 0.0,
+) -> StaleCacheReport:
+    """Mutate the input of a cached object and compare with a fresh object.
+
+    The object is built, observed twice (so that a cache is filled and hit),
+    mutated, and observed again. A second object is built, given the same
+    mutation, and observed once without any earlier call: that is the value
+    the cache must reproduce. The check is vacuous, and refuses to answer, if
+    the mutation does not change the fresh observation compared with the
+    first one (a mutation that changes nothing proves nothing about a cache).
+
+    Args:
+        build: Makes a new object in its initial state.
+        observe: Returns a comparable observation (numbers, tuples of
+            numbers) of an object; it must use the cached path.
+        mutate: Changes what the observation depends on (an attribute, a key
+            field) in place.
+        name: Label for the report.
+        rel_tol: Relative tolerance of the comparison (``0`` is exact).
+
+    Returns:
+        A :class:`StaleCacheReport`; ``stale`` is the verdict.
+
+    Raises:
+        VacuousMutationError: If the mutation leaves the fresh observation
+            equal to the initial one.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    warmed = build()
+    observe(warmed)
+    before = observe(warmed)
+    mutate(warmed)
+    after = observe(warmed)
+    fresh = build()
+    mutate(fresh)
+    expected = observe(fresh)
+    if _same(before, expected, rel_tol):
+        raise VacuousMutationError(f"{name}: the mutation does not change the output")
+    return StaleCacheReport(
+        name, before, after, expected, not _same(after, expected, rel_tol)
+    )
+
+
+def assert_cache_invalidated(
+    build: Callable[[], object],
+    observe: Callable[[object], object],
+    mutate: Callable[[object], None],
+    *,
+    name: str = "mutation",
+    rel_tol: float = 0.0,
+) -> StaleCacheReport:
+    """Run :func:`stale_cache_check` and raise if the cache served a stale value.
+
+    Args:
+        build: Makes a new object.
+        observe: Returns a comparable observation.
+        mutate: Changes the input in place.
+        name: Label for the report.
+        rel_tol: Relative tolerance of the comparison.
+
+    Returns:
+        The report (``stale`` is ``False``).
+
+    Raises:
+        AssertionError: If the object returned the pre-mutation observation or
+            any value that differs from the fresh object's.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    report = stale_cache_check(build, observe, mutate, name=name, rel_tol=rel_tol)
+    if report.stale:
+        raise AssertionError(
+            f"stale cache after {name}: got {report.after!r}, "
+            f"a fresh object gives {report.expected!r}"
+        )
+    return report

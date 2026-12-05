@@ -324,6 +324,11 @@ class EllipticDiffusion2D:
         solver: ``"pcg"`` or ``"banded_cholesky"``.
         tolerance: Relative residual tolerance of PCG.
 
+    All seven attributes are read-only: the grid, the sensor operator and the
+    right-hand side are built at construction, and the cached evaluation holds
+    a factorization of the chosen solver. Assigning one raises
+    ``AttributeError``; build a new model (or use ``refine``) instead.
+
     References:
         [EQ-INV-PDE2-001], [EQ-INV-PDE2-002], [REF-KAIPIO-SOMERSALO-2007].
 
@@ -369,16 +374,16 @@ class EllipticDiffusion2D:
             [EQ-INV-PDE2-001], [EQ-INV-PDE2-006].
 
         """
-        self.nx = _int_at_least("nx", nx, 2)
-        self.ny = _int_at_least("ny", ny, 2)
+        self._nx = _int_at_least("nx", nx, 2)
+        self._ny = _int_at_least("ny", ny, 2)
         lx, ly = _vector("lengths", lengths, 2)
-        self.lengths = (_positive("lengths[0]", lx), _positive("lengths[1]", ly))
+        self._lengths = (_positive("lengths[0]", lx), _positive("lengths[1]", ly))
         self._hx = self.lengths[0] / self.nx
         self._hy = self.lengths[1] / self.ny
         if solver not in _SOLVERS:
             raise ValueError(f"solver must be one of {_SOLVERS}")
-        self.solver = solver
-        self.tolerance = _positive("tolerance", tolerance)
+        self._solver = solver
+        self._tolerance = _positive("tolerance", tolerance)
         total = self.nx * self.ny
         self._max_iterations = (
             max(200, 4 * total)
@@ -411,8 +416,8 @@ class EllipticDiffusion2D:
             if not (0.0 < sx < self.lengths[0] and 0.0 < sy < self.lengths[1]):
                 raise ValueError(f"sensor ({sx}, {sy}) must lie inside the domain")
             points.append((sx, sy))
-        self.sensors = tuple(points)
-        self.average_radius = (
+        self._sensors = tuple(points)
+        self._average_radius = (
             None
             if average_radius is None
             else _positive("average_radius", average_radius)
@@ -426,6 +431,97 @@ class EllipticDiffusion2D:
         self._linear_failures = 0
         self._last_record: LinearSolveRecord | None = None
         self._worst_residual = 0.0
+
+    @property
+    def nx(self) -> int:
+        """Return the number of cells along ``x`` (read-only).
+
+        Returns:
+            The cell count.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._nx
+
+    @property
+    def ny(self) -> int:
+        """Return the number of cells along ``y`` (read-only).
+
+        Returns:
+            The cell count.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._ny
+
+    @property
+    def lengths(self) -> tuple[float, float]:
+        """Return the side lengths ``(Lx, Ly)`` (read-only).
+
+        Returns:
+            The side lengths.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._lengths
+
+    @property
+    def sensors(self) -> tuple[tuple[float, float], ...]:
+        """Return the sensor positions (read-only).
+
+        Returns:
+            The positions.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._sensors
+
+    @property
+    def average_radius(self) -> float | None:
+        """Return the averaging half-width (read-only).
+
+        Returns:
+            ``None`` for point sensors, else the half-width.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._average_radius
+
+    @property
+    def solver(self) -> str:
+        """Return the linear solver name (read-only).
+
+        Returns:
+            ``"pcg"`` or ``"banded_cholesky"``.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._solver
+
+    @property
+    def tolerance(self) -> float:
+        """Return the PCG relative residual tolerance (read-only).
+
+        Returns:
+            The tolerance.
+
+        References:
+            [EQ-INV-PDE2-001].
+
+        """
+        return self._tolerance
 
     @property
     def cell_centres(self) -> tuple[tuple[float, float], ...]:
