@@ -38,6 +38,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis.core._checks import nonempty_text as _text
 from uncertis.core.observation_protocols import CovarianceLike
 from uncertis.core.units import unit as lookup_unit
 from uncertis.core.validation import require_finite_real
@@ -102,28 +103,6 @@ def sha256_digest(text: str) -> str:
 
     """
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _text(value: object, name: str) -> str:
-    """Return a nonempty text value.
-
-    Args:
-        value: Candidate text.
-        name: Field name for the message.
-
-    Returns:
-        The stripped text.
-
-    Raises:
-        ValueError: If the value is not nonempty text.
-
-    References:
-        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
-
-    """
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{name} must be nonempty text")
-    return value
 
 
 def _texts(values: Sequence[str], name: str) -> tuple[str, ...]:

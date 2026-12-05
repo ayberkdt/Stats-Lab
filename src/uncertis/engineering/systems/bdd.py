@@ -42,6 +42,7 @@ from uncertis.core.validation import (
     require_non_negative_finite_real,
     require_probability,
 )
+from uncertis.engineering.systems._shared import clip as _clip
 
 _TERMINAL_LEVEL = 1 << 62
 _PROBABILITY_SUM_TOLERANCE = 1e-9
@@ -2223,16 +2224,6 @@ def _add_shifted(
     for (j, k), coefficient in source.items():
         key = (j + dj, k + dk)
         target[key] = target.get(key, 0.0) + scale * coefficient
-
-
-def _clip(value: float) -> float:
-    """Clip a probability to ``[0, 1]`` against rounding.
-
-    References:
-        [EQ-PROB-001], [REF-KOLMOGOROV-1956].
-
-    """
-    return min(1.0, max(0.0, value))
 
 
 def _probability(value: object, *, name: str) -> float:

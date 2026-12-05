@@ -33,6 +33,8 @@ import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from uncertis.measurement.frames._shared import is_leap as _is_leap
+
 __all__ = [
     "DayInterval",
     "OrdinalDate",
@@ -130,22 +132,6 @@ class DayInterval:
 
         """
         return self.first <= day <= self.last
-
-
-def _is_leap(year: int) -> bool:
-    """Return whether a year of the Gregorian calendar has 366 days.
-
-    Args:
-        year: Calendar year.
-
-    Returns:
-        ``True`` when divisible by 4, except centuries not divisible by 400.
-
-    References:
-        [EQ-MEAS-TIME-060].
-
-    """
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
 def _check_year(year: int) -> int:

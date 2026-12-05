@@ -42,7 +42,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from uncertis.measurement.estimation.consistency import _dense, _vec
+from uncertis.measurement.estimation._shared import vec as _vec
+from uncertis.measurement.estimation.consistency import _dense
 from uncertis.numerics.linalg import (
     cholesky,
     inverse_spd,

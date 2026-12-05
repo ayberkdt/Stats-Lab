@@ -47,6 +47,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis.core._checks import nonempty_text as _text
 from uncertis.core.evidence_records import (
     RECORD_SCHEMA_VERSION,
     ResultEvidence,
@@ -80,28 +81,6 @@ _SIDES = ("two-sided", "lower-bound", "upper-bound")
 _REACH = ("single", "pointwise", "joint", "simultaneous")
 _EFFECT_KINDS = ("physical", "standardized")
 _VALIDATION = ("none", "calibrated", "validated")
-
-
-def _text(value: object, name: str) -> str:
-    """Return nonempty text.
-
-    Args:
-        value: Candidate text.
-        name: Field name for the message.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If the value is not nonempty text.
-
-    References:
-        [EQ-MEAS-INT-009]. No mathematical equation is evaluated.
-
-    """
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{name} must be nonempty text")
-    return value
 
 
 def _texts(values: Sequence[str], name: str) -> tuple[str, ...]:

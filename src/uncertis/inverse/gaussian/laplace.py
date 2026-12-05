@@ -67,12 +67,15 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import positive_int as _positive_int
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.inverse._shared import normals as _normals
 from uncertis.inverse.gaussian.goal_oriented import (
     LABEL_LINEAR,
     LABEL_LINEARIZED,
@@ -106,40 +109,6 @@ _PSD_ROUNDOFF = 1e-10
 _DENSE_LIMIT = 100
 
 
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [EQ-INV-GOAL-001].
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm without overflow.
-
-    References:
-        [EQ-INV-GOAL-001].
-
-    """
-    return math.hypot(*vector) if vector else 0.0
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Return ``value`` as a positive integer or raise.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be positive")
-    return value
-
-
 def _positive_real(value: object, name: str) -> float:
     """Return ``value`` as a positive finite float or raise.
 
@@ -153,16 +122,6 @@ def _positive_real(value: object, name: str) -> float:
     if not math.isfinite(number) or number <= 0.0:
         raise ValueError(f"{name} must be positive and finite")
     return number
-
-
-def _normals(generator: random.Random, size: int) -> Vector:
-    """Return ``size`` independent standard normal draws.
-
-    References:
-        [EQ-INV-LG-008].
-
-    """
-    return tuple(generator.gauss(0.0, 1.0) for _ in range(size))
 
 
 # ---------------------------------------------------------------------------

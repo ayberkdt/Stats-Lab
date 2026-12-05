@@ -79,6 +79,7 @@ from itertools import repeat
 from operator import mul
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.inverse._shared import int_at_least as _integer
 from uncertis.inverse.forward.elliptic import TridiagonalFactorization
 from uncertis.inverse.gaussian.linear import (
     GaussianLinearPosterior,
@@ -196,32 +197,6 @@ def _positive(name: str, value: object) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
     return number
-
-
-def _integer(name: str, value: object, minimum: int) -> int:
-    """Validate an integer lower bound.
-
-    Args:
-        name: Argument name for messages.
-        value: Candidate.
-        minimum: Smallest admissible value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < minimum``.
-
-    References:
-        [EQ-INV-IHCP-001]. Input validation only.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def _normal_quantile(probability: float) -> float:

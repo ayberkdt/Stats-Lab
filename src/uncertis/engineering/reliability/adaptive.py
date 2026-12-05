@@ -20,6 +20,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
@@ -52,18 +53,6 @@ def _require_limit_state(limit_state: object) -> ModelLimitState:
     if not isinstance(limit_state, ModelLimitState):
         raise TypeError("limit_state must be a ModelLimitState")
     return limit_state
-
-
-def _require_count(value: object, name: str, minimum: int) -> int:
-    """Validate an integer option with a lower limit.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:

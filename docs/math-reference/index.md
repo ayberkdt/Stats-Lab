@@ -116,7 +116,7 @@ Targets with a segment that starts with `_`. They import, but they are implement
 - EQ-INF-GOF-KS-004: `stats.inference.testing.edf._kolmogorov_noe_cdf`
 - EQ-DIST-TN-006: `stats.distributions.bounded.truncated_normal._short_interval_moments`
 - EQ-INF-DIST-NCT-002: `stats.inference.testing.sampling_distributions._adaptive_integral`
-- EQ-INF-DIST-NCT-002: `stats.inference.testing.sampling_distributions._gauss_legendre_rule`
+- EQ-INF-DIST-NCT-002: `stats.inference.testing._shared.gauss_legendre_rule`
 - EQ-INFO-H-001: `stats.information._units.unit_factor`
 - EQ-INFO-DH-003: `stats.distributions._special.beta_entropy_nats`
 - EQ-OT-W1D-001: `stats.information._quantile_quadrature`

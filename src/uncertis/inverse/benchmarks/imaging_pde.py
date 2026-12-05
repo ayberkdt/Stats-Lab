@@ -52,13 +52,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.benchmarks.catalog import (
     BenchmarkCase,
     InverseBenchmark,
     _gaussian_kernel,
     _noise,
-    _positive_int,
 )
 from uncertis.inverse.forward.elliptic import EllipticDiffusion1D
 from uncertis.inverse.forward.heat import HeatEquation1D, heat_semigroup_singular_values
@@ -132,21 +133,6 @@ def _real_positive(value: object, name: str) -> float:
     number = float(value)
     if not math.isfinite(number) or number <= 0.0:
         raise ValueError(f"{name} must be positive and finite")
-    return number
-
-
-def _finite_real(value: object, name: str) -> float:
-    """Validate a finite real number.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
     return number
 
 

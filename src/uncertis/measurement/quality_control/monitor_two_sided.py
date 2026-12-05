@@ -44,10 +44,10 @@ from fractions import Fraction
 from itertools import pairwise
 
 from uncertis.core import require_finite_real
+from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.measurement.quality_control.monitors import (
     _cusum_cell,
     _interval_point,
-    _phi,
     cusum_arl,
 )
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale

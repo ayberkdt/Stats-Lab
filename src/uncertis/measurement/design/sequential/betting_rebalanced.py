@@ -65,7 +65,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis.core import require_finite_real
-from uncertis.measurement.design.power.spending_cost import _count
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential.betting import BettingSequence
 from uncertis.measurement.design.sequential.betting_variants import (
     BetSpec,

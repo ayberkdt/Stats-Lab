@@ -55,6 +55,7 @@ from fractions import Fraction
 from itertools import pairwise
 
 from uncertis.core import require_finite_real
+from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_steady_ar1 import _bracket, _illinois
 from uncertis.measurement.quality_control.monitor_two_sided import (
@@ -65,11 +66,7 @@ from uncertis.measurement.quality_control.monitor_two_sided import (
     _lattice_design,
     _lattice_steps,
 )
-from uncertis.measurement.quality_control.monitors import (
-    _cusum_cell,
-    _interval_point,
-    _phi,
-)
+from uncertis.measurement.quality_control.monitors import _cusum_cell, _interval_point
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
 
 __all__ = [

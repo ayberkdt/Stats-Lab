@@ -55,12 +55,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.inverse.benchmarks.catalog import (
-    BenchmarkCase,
-    _noise,
-    _positive_int,
-)
+from uncertis.inverse.benchmarks.catalog import BenchmarkCase, _noise
 from uncertis.inverse.linear.regularization import tikhonov
 from uncertis.numerics.linalg import (
     DenseCovariance,
@@ -74,21 +72,6 @@ from uncertis.numerics.linalg import (
 )
 
 _TRUTHS = ("two_bodies", "deep_block", "smooth_anomaly")
-
-
-def _finite_real(value: object, name: str) -> float:
-    """Validate a finite real number.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
 
 
 def _positive(value: object, name: str) -> float:

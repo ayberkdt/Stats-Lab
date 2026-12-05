@@ -96,6 +96,7 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.measurement.design.metrology._shared import point as _as_run
 from uncertis.measurement.design.metrology.gain import MeasurementAwareDesignProblem
 from uncertis.measurement.design.metrology.gain_estimators import ChangeoverCostReport
 from uncertis.measurement.design.optimal.classical import ExactDesign
@@ -136,18 +137,6 @@ _TOLERANCE = 1e-12
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
-
-
-def _as_run(value: object) -> Vector:
-    """Normalize a scalar or a sequence into a run vector.
-
-    References:
-        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
-
-    """
-    if isinstance(value, Sequence) and not isinstance(value, str):
-        return tuple(float(x) for x in value)
-    return (float(value),)  # type: ignore[arg-type]
 
 
 def _run_list(runs: Sequence[object] | ExactDesign) -> tuple[Vector, ...]:

@@ -48,9 +48,10 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
-from uncertis.stats.generative._common import Point, positive_integer, positive_real
+from uncertis.stats.generative._common import Point, positive_real
 from uncertis.stats.generative.flow_matching import (
     VelocityNetwork,
     _sigma_min,

@@ -30,40 +30,14 @@ from uncertis.core.validation import require_finite_real
 from uncertis.numerics import gauss_kronrod
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.inference.testing._hypothesis import check_level
+from uncertis.stats.inference.testing._shared import (
+    gauss_legendre_rule as _legendre_rule,
+)
 
 _PANEL_ORDER = 16
 _Z_LIMIT = 9.0
 _SQRT_HALF = math.sqrt(0.5)
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
-
-
-def _legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` by Newton's method.
-
-    References:
-        [EQ-INF-SRANGE-001], [REF-DAVIS-RABINOWITZ-1984, Section 2.7].
-
-    """
-    nodes: list[float] = []
-    weights: list[float] = []
-    for index in range(1, order + 1):
-        x = math.cos(math.pi * (index - 0.25) / (order + 0.5))
-        derivative = 1.0
-        for _ in range(100):
-            previous, current = 1.0, x
-            for degree in range(2, order + 1):
-                previous, current = (
-                    current,
-                    ((2 * degree - 1) * x * current - (degree - 1) * previous) / degree,
-                )
-            derivative = order * (x * current - previous) / (x * x - 1.0)
-            step = current / derivative
-            x -= step
-            if abs(step) <= 1e-16:
-                break
-        nodes.append(x)
-        weights.append(2.0 / ((1.0 - x * x) * derivative * derivative))
-    return tuple(nodes), tuple(weights)
 
 
 def _inner_grid() -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:

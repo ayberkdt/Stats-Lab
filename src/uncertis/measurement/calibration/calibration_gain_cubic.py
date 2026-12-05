@@ -73,6 +73,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_gain_quadratic import (
     QuadraticGainFit,
     _check_terms,
@@ -80,7 +81,6 @@ from uncertis.measurement.calibration.calibration_gain_quadratic import (
     _rows,
     _symmetric,
     _vector,
-    _zeros,
 )
 from uncertis.measurement.calibration.calibration_matrix_gain import MatrixGainInverse
 from uncertis.numerics.linalg import inverse_spd, matmul, matvec, transpose

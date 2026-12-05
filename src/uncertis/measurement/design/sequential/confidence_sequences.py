@@ -40,6 +40,7 @@ from dataclasses import dataclass, replace
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.blocking.protocols import (
     ExperimentProtocol,
     _canonical_json,
@@ -50,10 +51,7 @@ from uncertis.measurement.design.power.sample_size import (
     group_sequential_boundaries,
     normal_assurance,
 )
-from uncertis.measurement.design.power.spending_cost import (
-    _count,
-    alpha_spending_boundaries,
-)
+from uncertis.measurement.design.power.spending_cost import alpha_spending_boundaries
 from uncertis.measurement.design.sequential.futility import (
     confidence_sequence_horizon_miscoverage,
 )

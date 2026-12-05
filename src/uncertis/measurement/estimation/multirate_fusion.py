@@ -48,6 +48,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._dense import symmetric_part as _sym
+from uncertis.measurement.estimation._shared import matrix as _matrix
+from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.consistency import KalmanRun
 from uncertis.numerics.linalg import (
     inverse_spd,
@@ -69,71 +72,6 @@ __all__ = [
     "first_order_discretization",
     "rts_smoother",
 ]
-
-
-def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
-    """Return a finite rectangular matrix as a tuple of tuples.
-
-    Args:
-        values: Nested sequence.
-        name: Name used in diagnostics.
-
-    Returns:
-        The matrix.
-
-    Raises:
-        ValueError: If it is empty, ragged or not finite.
-
-    References:
-        [EQ-MEAS-FUS-011]. No mathematical equation is evaluated.
-
-    """
-    rows = tuple(tuple(float(v) for v in row) for row in values)
-    if not rows or not rows[0] or any(len(r) != len(rows[0]) for r in rows):
-        raise ValueError(f"{name} must be a non-empty rectangular matrix")
-    if any(not math.isfinite(v) for row in rows for v in row):
-        raise ValueError(f"{name} must be finite")
-    return rows
-
-
-def _vector(values: Sequence[float], name: str) -> Vector:
-    """Return a finite non-empty vector as a tuple.
-
-    Args:
-        values: Entries.
-        name: Name used in diagnostics.
-
-    Returns:
-        The vector.
-
-    Raises:
-        ValueError: If it is empty or not finite.
-
-    References:
-        [EQ-MEAS-FUS-011]. No mathematical equation is evaluated.
-
-    """
-    vec = tuple(float(v) for v in values)
-    if not vec or any(not math.isfinite(v) for v in vec):
-        raise ValueError(f"{name} must be a non-empty finite vector")
-    return vec
-
-
-def _sym(m: Matrix) -> Matrix:
-    """Average a square matrix with its transpose.
-
-    Args:
-        m: Square matrix.
-
-    Returns:
-        The symmetric part.
-
-    References:
-        [EQ-MEAS-FUS-011]. No mathematical equation is evaluated.
-
-    """
-    n = len(m)
-    return tuple(tuple(0.5 * (m[i][j] + m[j][i]) for j in range(n)) for i in range(n))
 
 
 def _plus(a: Matrix, b: Matrix, sign: float = 1.0) -> Matrix:

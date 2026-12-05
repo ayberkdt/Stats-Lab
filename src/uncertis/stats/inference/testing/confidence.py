@@ -11,6 +11,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import confidence_probability as _confidence_level
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -492,25 +493,3 @@ def _beta_quantile(probability: float, a: float, b: float) -> float:
 
     return brent_root(excess, 0.0, 1.0, tolerance=1e-15).root
 
-
-def _confidence_level(value: float) -> float:
-    """Validate a confidence level strictly between zero and one.
-
-    Args:
-        value: Candidate confidence level.
-
-    Returns:
-        Validated float confidence level.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If ``value`` is non-finite or outside ``(0, 1)``.
-
-    References:
-        [REF-CASELLA-BERGER-2002, Chapter 9]. No equation is evaluated.
-
-    """
-    confidence = require_probability(value, name="confidence")
-    if confidence in (0.0, 1.0):
-        raise ValueError("confidence must be strictly between zero and one")
-    return confidence

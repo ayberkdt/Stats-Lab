@@ -62,8 +62,9 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
     ModelLimitState,
     form_hlrf,
@@ -111,33 +112,6 @@ class ConstrainedResult:
     constraint_evaluations: int
     converged: bool
     message: str
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite positive float.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
-
-    """
-    checked = require_finite_real(value, name=name)
-    if checked <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return checked
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Return a positive integer.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least 1")
-    return value
 
 
 def minimize_constrained(

@@ -46,6 +46,7 @@ from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
 from uncertis.stats.distributions import Exponential
+from uncertis.stats.processes._shared import draw as _draw
 from uncertis.stats.processes.ctmc import ContinuousTimeMarkovChain, CTMCPath
 
 State = Hashable
@@ -1330,20 +1331,3 @@ def _open_uniform(value: float) -> float:
     """
     return value if value > 0.0 else 2.0**-53
 
-
-def _draw(probabilities: Sequence[float], uniform: float) -> int:
-    """Return an index drawn by inversion of a probability vector.
-
-    References:
-        [REF-DEVROYE-1986, Chapter III]. No named equation is needed.
-
-    """
-    running = 0.0
-    last = 0
-    for index, value in enumerate(probabilities):
-        if value > 0.0:
-            running += value
-            last = index
-            if uniform < running:
-                return index
-    return last

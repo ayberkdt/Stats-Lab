@@ -53,6 +53,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.dynamics._shared import wrap as _wrap
 from uncertis.measurement.dynamics.timing_uncertainty import (
     Sinusoid,
     sinusoid_samples,
@@ -224,22 +225,6 @@ def _check_omegas(omegas: Sequence[float]) -> Vector:
     if len({round(v, 12) for v in w}) != len(w):
         raise ValueError("omegas must be distinct")
     return w
-
-
-def _wrap(angle: float) -> float:
-    """Return an angle reduced to ``(-pi, pi]``.
-
-    Args:
-        angle: Angle in radians.
-
-    Returns:
-        The equivalent angle in ``(-pi, pi]``.
-
-    References:
-        [EQ-MEAS-SIG-094]. No mathematical equation is evaluated.
-
-    """
-    return math.atan2(math.sin(angle), math.cos(angle))
 
 
 def _polar(theta: Vector, offset: bool) -> tuple[Vector, Vector]:

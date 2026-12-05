@@ -68,6 +68,7 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import integer_at_least as _count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.design_optimization import minimize_constrained
@@ -92,20 +93,6 @@ def _unit_open(value: object, name: str) -> float:
     if not 0.0 < checked < 1.0:
         raise ValueError(f"{name} must lie strictly between 0 and 1")
     return checked
-
-
-def _count(value: object, name: str, minimum: int) -> int:
-    """Return an integer of at least ``minimum``.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def _log_binomial(n: int, k: int) -> float:

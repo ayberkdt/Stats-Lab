@@ -110,9 +110,11 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
 from uncertis.measurement.design.bayesian.expected_gain import (
     linear_gaussian_information_gain,
 )
+from uncertis.measurement.design.metrology._shared import point as _point
 from uncertis.measurement.design.metrology.gain import MeasurementAwareDesignProblem
 from uncertis.measurement.design.optimal.classical import ExactDesign
 from uncertis.numerics.linalg import (
@@ -323,18 +325,6 @@ def _scale_setup(
     return rows, variances, cov, a
 
 
-def _point(value: object) -> Vector:
-    """Normalize a scalar or a sequence into a design-point vector.
-
-    References:
-        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
-
-    """
-    if isinstance(value, Sequence) and not isinstance(value, str):
-        return tuple(float(x) for x in value)
-    return (float(value),)  # type: ignore[arg-type]
-
-
 @dataclass(frozen=True, slots=True)
 class UnknownScaleGain:
     """Expected information gain of a design with an unknown noise scale.
@@ -513,17 +503,6 @@ class UnknownScaleGainEstimate:
     standard_error: float
     outer: int
     inner: int
-
-
-def _log_mean_exp(values: Sequence[float]) -> float:
-    """Return ``ln(mean(exp(values)))`` without overflow.
-
-    References:
-        [EQ-MEAS-DES-082]. Evaluates the log-sum-exp.
-
-    """
-    top = max(values)
-    return top + math.log(math.fsum(math.exp(v - top) for v in values) / len(values))
 
 
 def nested_unknown_scale_gain(

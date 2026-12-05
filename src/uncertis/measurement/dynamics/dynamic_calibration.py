@@ -62,6 +62,8 @@ from uncertis.inverse.linear.regularization import (
     generalized_cross_validation,
     tikhonov,
 )
+from uncertis.measurement._shared import add as _add
+from uncertis.measurement.dynamics._shared import wrap as _wrap
 from uncertis.measurement.signal.signal import zoh_first_order
 from uncertis.measurement.signal.spectral import SecondOrderSensor
 from uncertis.numerics.linalg import (
@@ -145,26 +147,6 @@ def _zero_matrix(rows: int, cols: int) -> Matrix:
 
     """
     return tuple((0.0,) * cols for _ in range(rows))
-
-
-def _add(left: Matrix, right: Matrix) -> Matrix:
-    """Return the entrywise sum of two matrices of equal shape.
-
-    Args:
-        left: First matrix.
-        right: Second matrix.
-
-    Returns:
-        ``left + right``.
-
-    References:
-        [EQ-MEAS-SIG-021].
-
-    """
-    return tuple(
-        tuple(a + b for a, b in zip(r1, r2, strict=True))
-        for r1, r2 in zip(left, right, strict=True)
-    )
 
 
 def _check_samples(size: int, max_samples: int) -> None:
@@ -952,22 +934,6 @@ def _per_point(value: float | Sequence[float], count: int, name: str) -> Vector:
     if len(out) != count or any(v <= 0.0 for v in out):
         raise ValueError(f"{name} must be positive, one per frequency")
     return out
-
-
-def _wrap(angle: float) -> float:
-    """Wrap an angle to ``(-pi, pi]``.
-
-    Args:
-        angle: Angle in radians.
-
-    Returns:
-        ``atan2(sin, cos)`` of the angle.
-
-    References:
-        [EQ-MEAS-SIG-023]. No mathematical equation is evaluated.
-
-    """
-    return math.atan2(math.sin(angle), math.cos(angle))
 
 
 def calibrate_second_order_frequency(

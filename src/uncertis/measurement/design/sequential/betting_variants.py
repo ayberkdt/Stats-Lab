@@ -58,7 +58,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
-from uncertis.measurement.design.power.spending_cost import _count
+from uncertis.core._checks import count_at_least as _count
+from uncertis.measurement.design.sequential._shared import raw_moments as _raw_moments
 from uncertis.measurement.design.sequential.betting import (
     BettingSequence,
     _regularised_moments,
@@ -181,24 +182,6 @@ def _lbow(mu_hat: float, var_hat: float, m: float, c: float) -> float:
     denom = omega * abs(gap) + var_hat + gap * gap
     raw = 0.0 if denom == 0.0 else gap / denom
     return max(-c / (1.0 - m), min(c / m, raw))
-
-
-def _raw_moments(previous: Sequence[float]) -> tuple[float, float]:
-    """Return the empirical mean and variance (divisor ``t - 1``).
-
-    Args:
-        previous: ``X_1, ..., X_{t-1}``, at least one.
-
-    Returns:
-        The mean and the mean squared deviation about it.
-
-    References:
-        [EQ-MEAS-PLAN-060]. The unregularised plug-in.
-
-    """
-    k = len(previous)
-    mean = math.fsum(previous) / k
-    return mean, math.fsum((v - mean) ** 2 for v in previous) / k
 
 
 def _checked_m(m: float) -> float:

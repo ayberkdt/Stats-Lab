@@ -87,9 +87,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._dense import infinity_norm as _norm_vector
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff.forward import gradient as _ad_gradient
 from uncertis.numerics.autodiff.forward import jacobian as _ad_jacobian
+from uncertis.numerics.implicit._shared import scaled as _scaled
 from uncertis.numerics.linalg.dense import lu_solve, matvec, transpose
 
 Vector = tuple[float, ...]
@@ -290,22 +292,6 @@ def _matrix(
     return tuple(_vector(name, row, cols) for row in values)
 
 
-def _norm_vector(values: Sequence[float]) -> float:
-    """Return the maximum absolute entry.
-
-    Args:
-        values: Vector entries.
-
-    Returns:
-        ``max |v_i|`` (0 for an empty vector).
-
-    References:
-        [EQ-IMPL-CERT-001].
-
-    """
-    return max((abs(v) for v in values), default=0.0)
-
-
 def _norm_matrix(matrix: Matrix) -> float:
     """Return the infinity norm, the largest absolute row sum.
 
@@ -320,23 +306,6 @@ def _norm_matrix(matrix: Matrix) -> float:
 
     """
     return max((math.fsum(abs(v) for v in row) for row in matrix), default=0.0)
-
-
-def _scaled(numerator: float, scale: float) -> float:
-    """Return ``numerator / scale``, or ``numerator`` when the scale is zero.
-
-    Args:
-        numerator: Non-negative residual norm.
-        scale: Non-negative scale.
-
-    Returns:
-        The scaled residual.
-
-    References:
-        [EQ-IMPL-CERT-001].
-
-    """
-    return numerator / scale if scale > 0.0 else numerator
 
 
 def _check_floor(u_floor: float) -> float:

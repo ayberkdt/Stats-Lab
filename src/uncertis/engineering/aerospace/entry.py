@@ -78,6 +78,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.ascent import (
     EARTH_MU,
@@ -125,54 +127,6 @@ _CHUNK = 32  # integration steps between event checks
 _STATE_TH, _STATE_H, _STATE_V, _STATE_G, _STATE_Q = range(5)
 
 EntryStatus = Literal["landed", "skip_out", "timeout", "numerical_failure"]
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and strictly positive.
-
-    References:
-        [REF-ALLEN-EGGERS-1958]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and non-negative.
-
-    References:
-        [REF-ALLEN-EGGERS-1958]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
 
 
 def _entry_angle(value: object, name: str = "flight_path_angle") -> float:

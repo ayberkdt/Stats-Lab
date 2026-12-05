@@ -81,8 +81,9 @@ from dataclasses import dataclass
 
 from uncertis.core.validation import (
     require_finite_real,
-    require_non_negative_integer,
 )
+from uncertis.measurement.design.metrology._shared import count as _count
+from uncertis.measurement.design.metrology._shared import point as _point
 from uncertis.measurement.design.optimal.classical import (
     ApproximateDesign,
     Basis,
@@ -131,19 +132,6 @@ def _positive(value: float, name: str) -> float:
     number = require_finite_real(value, name=name)
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
-    return number
-
-
-def _count(value: int, name: str, *, minimum: int) -> int:
-    """Return an integer count of at least ``minimum``.
-
-    References:
-        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
-
-    """
-    number = require_non_negative_integer(value, name=name)
-    if number < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
     return number
 
 
@@ -426,18 +414,6 @@ def gaussian_fisher_information(
 # ---------------------------------------------------------------------------
 # Design problem with condition-dependent noise
 # ---------------------------------------------------------------------------
-
-
-def _point(value: object) -> Vector:
-    """Normalize a scalar or a sequence into a design-point vector.
-
-    References:
-        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
-
-    """
-    if isinstance(value, Sequence) and not isinstance(value, str):
-        return tuple(float(x) for x in value)
-    return (float(value),)  # type: ignore[arg-type]
 
 
 @dataclass(frozen=True)

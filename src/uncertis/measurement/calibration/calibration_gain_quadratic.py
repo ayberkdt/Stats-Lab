@@ -61,6 +61,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_gain_eiv import (
     eiv_gain_fit,
     eiv_gain_inverse_prediction,
@@ -216,23 +217,6 @@ def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     return tuple(
         math.fsum(factor[i][k] * z[k] for k in range(i + 1)) for i in range(len(z))
     )
-
-
-def _zeros(rows: int, cols: int) -> list[list[float]]:
-    """Return a mutable zero matrix.
-
-    Args:
-        rows: Number of rows.
-        cols: Number of columns.
-
-    Returns:
-        A list of lists of zeros.
-
-    References:
-        [EQ-MEAS-CAL-080]. No mathematical equation is evaluated.
-
-    """
-    return [[0.0] * cols for _ in range(rows)]
 
 
 def _freeze(rows: Sequence[Sequence[float]]) -> Matrix:

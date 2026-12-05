@@ -98,6 +98,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from uncertis.core._checks import positive_float as _positive
+from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, Dual
 from uncertis.numerics.autodiff.reverse import vector_jacobian_product
 from uncertis.numerics.ode.adjoint import (
@@ -115,9 +117,7 @@ from uncertis.numerics.ode.event_sensitivity import (
     ParametricEvent,
     ParametricRhs,
     UnresolvedEventError,
-    _dot,
     _Model,
-    _positive,
     _screen_step,
     _split_dual,
     _vector,

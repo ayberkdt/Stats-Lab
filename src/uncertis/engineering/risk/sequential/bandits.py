@@ -25,6 +25,7 @@ from uncertis.core.validation import (
     require_non_negative_integer,
     require_probability,
 )
+from uncertis.engineering.risk.sequential._shared import argmax as _argmax
 
 BanditPolicy = Literal["thompson", "greedy"]
 RewardFunction = Callable[[int, random.Random], int]
@@ -122,20 +123,6 @@ class BanditRun:
                 )
             ] += 1
         return tuple(win / count for win in wins)
-
-
-def _argmax(values: Sequence[float]) -> int:
-    """Return the first index of the largest value.
-
-    References:
-        [REF-RUSSO-ETAL-2018, Algorithm 3.1]. No equation is evaluated.
-
-    """
-    best = 0
-    for index in range(1, len(values)):
-        if values[index] > values[best]:
-            best = index
-    return best
 
 
 def _priors(

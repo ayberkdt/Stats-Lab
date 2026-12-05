@@ -58,14 +58,14 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import unit_vector as _unit
 from uncertis.inverse.function_space.matrix_free import MatrixFreeLIS
 from uncertis.inverse.gaussian.linear import (
     LowRankGaussianPosterior,
-    _dot,
     _require_noise,
     _resolve_prior_factor,
     _symmetric_from_columns,
-    _unit,
     _whitened_operator,
 )
 from uncertis.numerics.linalg import (

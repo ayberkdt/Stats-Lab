@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import Literal, cast
 
+from uncertis.core._dense import dot as _dot
 from uncertis.numerics.autodiff.reverse import ReverseVariable, reverse_gradient
 from uncertis.numerics.linalg import (
     Matrix,
@@ -149,23 +150,6 @@ def _vector(values: Sequence[float], name: str) -> Vector:
 
     """
     return tuple(_real(v, f"{name}[{i}]") for i, v in enumerate(values))
-
-
-def _dot(a: Sequence[float], b: Sequence[float]) -> float:
-    """Return the exactly rounded inner product of two vectors.
-
-    Args:
-        a: First vector.
-        b: Second vector of the same length.
-
-    Returns:
-        ``sum_i a_i b_i``.
-
-    References:
-        [EQ-MEAS-SRC-024].
-
-    """
-    return math.fsum(x * y for x, y in zip(a, b, strict=True))
 
 
 def _norm(a: Sequence[float]) -> float:

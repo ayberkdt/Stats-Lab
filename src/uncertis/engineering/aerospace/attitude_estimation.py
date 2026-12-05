@@ -67,6 +67,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import integer_at_least as _count
+from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.filtering import (
@@ -138,56 +140,6 @@ def _positive(value: object, name: str) -> float:
     if not result > 0.0:
         raise ValueError(f"{name} must be positive")
     return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is negative or not finite.
-
-    References:
-        [REF-KALMAN-1960]. Validation only.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
-
-
-def _count(value: object, name: str, minimum: int) -> int:
-    """Return an integer at least ``minimum``.
-
-    Args:
-        value: Candidate integer (booleans rejected).
-        name: Name used in error messages.
-        minimum: Smallest accepted value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If it is below ``minimum``.
-
-    References:
-        [REF-KALMAN-1960]. Validation only.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 # --------------------------------------------------------------------------

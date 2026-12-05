@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
+from uncertis.core._checks import clamp_probability as _clamp_probability
 from uncertis.numerics.special._double_double import (
     LOG_SQRT_TWO_PI,
     STIRLING_SERIES_START,
@@ -1087,23 +1088,6 @@ def gamma_continued_fraction(a: float, x: float) -> float:
             if abs(delta - 1.0) <= _FRACTION_FINE or index - settled >= _FRACTION_EXTRA:
                 return fraction
     raise ArithmeticError("regularized-gamma continued fraction did not converge")
-
-
-def _clamp_probability(value: float) -> float:
-    """Clamp a nearly valid computed probability to the unit interval.
-
-    Args:
-        value: Floating result from a converged special-function expansion.
-
-    Returns:
-        ``value`` restricted to ``[0, 1]``.
-
-    References:
-        [REF-NIST-DLMF-GAMMA]. This is a roundoff guard and introduces no new
-        mathematical equation.
-
-    """
-    return max(0.0, min(1.0, value))
 
 
 def regularized_beta(x: float, a: float, b: float) -> float:

@@ -47,6 +47,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _check_count
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
 
 __all__ = [
@@ -616,29 +617,6 @@ def _check_phi(phi: float) -> float:
     if not -1.0 < phi < 1.0:
         raise ValueError("phi must lie strictly between -1 and 1")
     return phi
-
-
-def _check_count(value: int, name: str, minimum: int) -> int:
-    """Validate a node or quadrature count.
-
-    Args:
-        value: Count.
-        name: Argument name for the message.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The count.
-
-    Raises:
-        ValueError: If it is not an integer of at least ``minimum``.
-
-    References:
-        [EQ-MEAS-QC-051]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _check_span(z_span: float) -> float:

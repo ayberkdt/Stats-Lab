@@ -110,6 +110,7 @@ from uncertis.measurement.design.bayesian.nonlinear import (
     laplace_eig,
     nested_monte_carlo_eig,
 )
+from uncertis.measurement.design.metrology._shared import point as _as_point
 from uncertis.measurement.design.metrology.budgeted_sequential import (
     NuisanceInformationGain,
     nuisance_information_gain,
@@ -160,18 +161,6 @@ _MAX_DISTINCT_POINTS = 14
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
-
-
-def _as_point(value: object) -> Vector:
-    """Normalize a scalar or a sequence into a design-point vector.
-
-    References:
-        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
-
-    """
-    if isinstance(value, Sequence) and not isinstance(value, str):
-        return tuple(float(x) for x in value)
-    return (float(value),)  # type: ignore[arg-type]
 
 
 def _runs(

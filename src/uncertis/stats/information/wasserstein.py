@@ -18,6 +18,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._dense import symmetric_part as _sym
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -100,26 +101,6 @@ def _psd_power(matrix: Matrix, power: float, *, name: str) -> Matrix:
             math.fsum(vectors[i][k] * powered[k] * vectors[j][k] for k in range(size))
             for j in range(size)
         )
-        for i in range(size)
-    )
-
-
-def _sym(matrix: Matrix) -> Matrix:
-    """Return the symmetric part ``(A + A')/2``.
-
-    Args:
-        matrix: Square matrix.
-
-    Returns:
-        Symmetric part, removing rounding asymmetry from products.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 4.2]. No equation is evaluated.
-
-    """
-    size = len(matrix)
-    return tuple(
-        tuple(0.5 * (matrix[i][j] + matrix[j][i]) for j in range(size))
         for i in range(size)
     )
 

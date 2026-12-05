@@ -32,6 +32,7 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.stats.distributions import FisherF
 
 __all__ = [
@@ -47,23 +48,6 @@ __all__ = [
     "one_way_from_summaries",
     "two_way_components",
 ]
-
-
-def _mean(values: Sequence[float]) -> float:
-    """Return the arithmetic mean computed with ``math.fsum``.
-
-    Args:
-        values: Non-empty sequence.
-
-    Returns:
-        The mean.
-
-    References:
-        [REF-SEARLE-CASELLA-MCCULLOCH-1992]. No mathematical equation is
-        evaluated beyond the sample mean.
-
-    """
-    return math.fsum(values) / len(values)
 
 
 def _sample_variance(values: Sequence[float]) -> float:

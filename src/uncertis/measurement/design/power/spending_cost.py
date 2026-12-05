@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import (
     _NORMAL,
     _panel_nodes,
@@ -336,29 +337,6 @@ def alpha_spending_boundaries(
         achieved,
         achieved[-1],
     )
-
-
-def _count(value: int, name: str, minimum: int) -> int:
-    """Validate an integer count.
-
-    Args:
-        value: Candidate integer.
-        name: Argument name for the error message.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The value.
-
-    Raises:
-        ValueError: If it is not an integer of at least ``minimum``.
-
-    References:
-        [EQ-MEAS-PLAN-009]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _nonneg(value: float, name: str) -> float:

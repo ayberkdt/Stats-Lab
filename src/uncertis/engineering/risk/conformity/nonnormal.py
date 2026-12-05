@@ -47,6 +47,7 @@ from statistics import NormalDist
 
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
+from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.scalar import (
     GlobalConformityRisks,
     _legendre_rule,
@@ -1294,25 +1295,6 @@ def vector_decision(
     )
     action, loss = _loss(p_all, spec)
     return VectorDecision(action, loss, p_all)
-
-
-def _after_sd(sd_now: float, noise_sd: float) -> float:
-    """Return the posterior sd after one reading of noise sd ``noise_sd``.
-
-    Args:
-        sd_now: Current posterior standard deviation.
-        noise_sd: Positive standard deviation of the new reading.
-
-    Returns:
-        ``sqrt(sd_now^2 r / (sd_now^2 + r))`` with ``r = noise_sd^2``.
-
-    References:
-        [EQ-MEAS-VOI-001]; precision-weighted combination of two normal
-        sources.
-
-    """
-    r = noise_sd * noise_sd
-    return math.sqrt(sd_now * sd_now * r / (sd_now * sd_now + r))
 
 
 def _accept_half_width(

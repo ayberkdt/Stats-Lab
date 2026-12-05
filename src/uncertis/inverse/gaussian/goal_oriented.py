@@ -84,6 +84,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream
 from uncertis.inverse.gaussian.linear import low_rank_posterior
 from uncertis.inverse.gaussian.qoi_covariance import qoi_low_rank_covariance
@@ -121,16 +122,6 @@ def _norm(vector: Sequence[float]) -> float:
 
     """
     return math.sqrt(math.fsum(x * x for x in vector))
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [EQ-INV-GOAL-002].
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _has_solve(value: object) -> bool:

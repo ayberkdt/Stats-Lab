@@ -61,26 +61,12 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
 
+from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
 
 _UNIT_MARGIN = 2.0**-52
-
-
-def _positive_int(value: object, name: str, minimum: int) -> int:
-    """Return ``value`` as an integer of at least ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def fast_sample_size(dimension: int, harmonics: int = 4) -> int:

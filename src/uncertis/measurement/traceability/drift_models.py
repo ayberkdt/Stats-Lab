@@ -51,6 +51,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.traceability._shared import (
+    two_sided_exceedance as _two_sided_exceedance,
+)
 from uncertis.measurement.traceability.multi_parent_chains import (
     DriftObservation,
     LinearDriftFit,
@@ -65,27 +68,6 @@ __all__ = [
     "holdout_drift_check",
     "recalibration_interval_from_fit",
 ]
-
-
-def _two_sided_exceedance(mean: float, sd: float, tolerance: float) -> float:
-    """Return ``P(|Y| > tolerance)`` for ``Y ~ N(mean, sd^2)``.
-
-    Args:
-        mean: Mean of ``Y``.
-        sd: Positive standard deviation.
-        tolerance: Positive tolerance.
-
-    Returns:
-        The two tail masses added; ``erfc`` keeps small tails accurate.
-
-    References:
-        [EQ-MEAS-TRC-002], [EQ-MEAS-TRC-006].
-
-    """
-    s = sd * math.sqrt(2.0)
-    return 0.5 * math.erfc((tolerance - mean) / s) + 0.5 * math.erfc(
-        (tolerance + mean) / s
-    )
 
 
 def _check_fit(fit: LinearDriftFit, *, need_covariance: bool) -> None:

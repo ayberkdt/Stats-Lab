@@ -14,6 +14,7 @@ import math
 from dataclasses import dataclass
 from typing import Protocol
 
+from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -66,30 +67,6 @@ def _non_negative(value: object, *, name: str) -> float:
     number = require_finite_real(value, name=name)
     if number < 0.0:
         raise ValueError(f"{name} must be non-negative")
-    return number
-
-
-def _positive_integer(value: object, *, name: str) -> int:
-    """Validate a strictly positive integer.
-
-    Args:
-        value: Candidate value.
-        name: Parameter name for error messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If the value is not an integer.
-        ValueError: If the value is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    number = require_non_negative_integer(value, name=name)
-    if number == 0:
-        raise ValueError(f"{name} must be positive")
     return number
 
 

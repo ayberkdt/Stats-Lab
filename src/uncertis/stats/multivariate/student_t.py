@@ -6,6 +6,7 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis.core._dense import log_det_from_lower as log_det_from_factor
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, solve_lower
@@ -14,7 +15,6 @@ from uncertis.stats.distributions._special import log_gamma_ratio
 from uncertis.stats.multivariate._support import (
     chi_square_variate,
     divergent_matrix,
-    log_det_from_factor,
     nan_matrix,
     positive_real,
     scaled,

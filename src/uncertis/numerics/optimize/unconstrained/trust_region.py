@@ -46,6 +46,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import bounded_real as _real
+from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.numerics.linalg import Vector, dot, norm
 
 _EPS = 2.0**-52
@@ -200,64 +202,6 @@ def _vector(values: object, size: int | None, name: str) -> Vector:
     if not all(math.isfinite(v) for v in out):
         raise ValueError(f"{name} must be finite")
     return tuple(out)
-
-
-def _real(
-    value: object, name: str, *, minimum: float = 0.0, strict: bool = False
-) -> float:
-    """Validate a finite real bounded below.
-
-    Args:
-        value: Candidate.
-        name: Name used in messages.
-        minimum: Lower bound.
-        strict: Whether the bound is strict.
-
-    Returns:
-        The float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If non-finite or below the bound.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    if result < minimum or (strict and result == minimum):
-        relation = ">" if strict else ">="
-        raise ValueError(f"{name} must be {relation} {minimum}")
-    return result
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Validate a strictly positive integer.
-
-    Args:
-        value: Candidate.
-        name: Name used in messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < 1``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least 1")
-    return value
 
 
 def _boundary_tau(z: Vector, d: Vector, radius: float) -> float:

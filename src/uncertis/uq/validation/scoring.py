@@ -39,6 +39,7 @@ from uncertis.core import (
     require_finite_real,
     require_probability,
 )
+from uncertis.core._scalar import normal_cdf as _big_phi
 from uncertis.numerics.quadrature.double_exponential import (
     tanh_sinh,
     warn_if_unreliable,
@@ -65,16 +66,6 @@ def _phi(z: float) -> float:
 
     """
     return _INV_SQRT_TWO_PI * math.exp(-0.5 * z * z)
-
-
-def _big_phi(z: float) -> float:
-    """Return the standard normal CDF via ``erfc`` (accurate in the left tail).
-
-    References:
-        [REF-GNEITING-RAFTERY-2007].
-
-    """
-    return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
 def _positive(value: object, *, name: str) -> float:

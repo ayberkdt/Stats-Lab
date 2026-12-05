@@ -68,6 +68,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
+from uncertis.core._scalar import normal_cdf as _standard_normal_cdf
 from uncertis.core.batch import (
     EvaluationRequest,
     Procedure,
@@ -1966,26 +1967,6 @@ def _endpoint_errors(ordered: Sequence[float], p: float) -> tuple[float, float]:
         density = (high - low) / m / spacing
         errors.append(math.sqrt(alpha * (1.0 - alpha) / m) / density)
     return errors[0], errors[1]
-
-
-def _standard_normal_cdf(z: float) -> float:
-    """Return the standard normal distribution function ``Phi(z)``.
-
-    Args:
-        z: Real argument.
-
-    Returns:
-        ``Phi(z)`` through the complementary error function (accurate in the
-        lower tail).
-
-    Equation:
-        [EQ-UQ-BUDGET-008].
-
-    References:
-        [REF-NELSEN-2006] (Gaussian copula).
-
-    """
-    return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
 def _checked_laws(distributions: Sequence[_InputLaw]) -> tuple[_InputLaw, ...]:

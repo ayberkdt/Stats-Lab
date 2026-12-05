@@ -47,6 +47,7 @@ from functools import cache
 from typing import Literal
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.measurement.quality_control.interlaboratory import (
     ConsensusFit,
     consensus_value,
@@ -131,22 +132,6 @@ def _positive(value: float, name: str) -> float:
     if result <= 0.0:
         raise ValueError(f"{name} must be positive")
     return result
-
-
-def _mean(values: Sequence[float]) -> float:
-    """Return the arithmetic mean.
-
-    Args:
-        values: Non-empty sequence.
-
-    Returns:
-        ``sum(values) / len(values)`` with compensated summation.
-
-    References:
-        [EQ-MEAS-MSA-006].
-
-    """
-    return math.fsum(values) / len(values)
 
 
 def _sample_variance(values: Sequence[float]) -> float:

@@ -33,6 +33,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from uncertis.core._checks import positive_float as _positive_real
 from uncertis.inverse.filtering.state_space import NonlinearStateSpace
 from uncertis.numerics import integrate_fixed_step, jacobian
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
@@ -120,23 +121,6 @@ def lorenz96_rhs(
         (state[(i + 1) % size] - state[i - 2]) * state[i - 1] - state[i] + forcing
         for i in range(size)
     )
-
-
-def _positive_real(value: float, name: str) -> float:
-    """Return a finite positive float.
-
-    Raises:
-        ValueError: If ``value`` is not finite and positive.
-
-    References:
-        [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]. No equation is
-        evaluated.
-
-    """
-    number = float(value)
-    if not (math.isfinite(number) and number > 0.0):
-        raise ValueError(f"{name} must be finite and positive, got {value!r}")
-    return number
 
 
 def _positive_int(value: int, name: str, minimum: int = 1) -> int:

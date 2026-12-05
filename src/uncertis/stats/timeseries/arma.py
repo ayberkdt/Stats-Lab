@@ -36,6 +36,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -103,30 +104,6 @@ def _coefficients(values: Sequence[float], name: str) -> Vector:
     """
     items = tuple(values)
     return coerce_finite_sample(items, name=name) if items else ()
-
-
-def _positive(value: object, name: str) -> float:
-    """Validate a finite positive real number.
-
-    Args:
-        value: Candidate value.
-        name: Name used in error messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If the value is not finite and positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
 
 def _harvey_matrices(ar: Vector, ma: Vector) -> tuple[Matrix, Vector]:

@@ -31,6 +31,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -45,25 +46,6 @@ from uncertis.stats.timeseries.descriptive import LjungBoxResult, ljung_box
 Vector = tuple[float, ...]
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 _DISTRIBUTIONS = ("normal", "t")
-
-
-def _logistic(value: float) -> float:
-    """Return ``1 / (1 + exp(-value))`` without overflow.
-
-    Args:
-        value: Real number.
-
-    Returns:
-        Value in ``[0, 1]``.
-
-    References:
-        Project numerical policy [REF-HIGHAM-2002]. No equation is evaluated.
-
-    """
-    if value >= 0.0:
-        return 1.0 / (1.0 + math.exp(-value))
-    exponential = math.exp(value)
-    return exponential / (1.0 + exponential)
 
 
 def _orders(p: int, q: int) -> tuple[int, int]:

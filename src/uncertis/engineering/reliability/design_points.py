@@ -27,8 +27,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import count_at_least as _require_count
+from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
     FORMResult,
     ModelLimitState,
@@ -62,31 +63,6 @@ def _require_limit_state(limit_state: object) -> ModelLimitState:
     if not isinstance(limit_state, ModelLimitState):
         raise TypeError("limit_state must be a ModelLimitState")
     return limit_state
-
-
-def _require_count(value: object, name: str, minimum: int) -> int:
-    """Validate an integer option with a lower limit.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
-
-
-def _require_positive(value: object, name: str) -> float:
-    """Validate a strictly positive finite real option.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    checked = require_finite_real(value, name=name)
-    if checked <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return checked
 
 
 @dataclass(frozen=True, slots=True)

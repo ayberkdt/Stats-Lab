@@ -49,10 +49,10 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
 from uncertis.measurement.design.power.spending_cost import (
     SimulatedPower,
-    _count,
     _nonneg,
     _summarize,
 )

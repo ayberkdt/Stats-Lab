@@ -34,6 +34,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -191,16 +192,6 @@ def _evaluate(model: ModelFunction, inputs: Sequence[Any], index: int) -> list[f
         require_finite_real(model(item), name=f"output of model {index}")
         for item in inputs
     ]
-
-
-def _mean(values: Sequence[float]) -> float:
-    """Return the sample mean of a non-empty sequence.
-
-    References:
-        [EQ-MC-MEAN-001], [REF-ROBERT-CASELLA-2004, Chapter 3].
-
-    """
-    return math.fsum(values) / len(values)
 
 
 def _solve_spd(matrix: Sequence[Sequence[float]], right: Sequence[float]) -> Vector:

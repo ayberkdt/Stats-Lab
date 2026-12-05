@@ -44,6 +44,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
     Convolution1DOperator,
@@ -98,18 +99,6 @@ class InverseBenchmark:
     singular_values: Vector | None
     pathologies: tuple[str, ...]
     seeds: Mapping[str, str] = field(default_factory=dict)
-
-
-def _positive_int(value: object, name: str, minimum: int = 1) -> int:
-    """Validate an integer of at least ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _noise(

@@ -57,10 +57,11 @@ from functools import lru_cache
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
+from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.design.power.sample_size import _positive
 from uncertis.measurement.design.power.spending_cost import (
     SimulatedPower,
-    _count,
     _nonneg,
     _summarize,
     cluster_treatment_power,
@@ -217,25 +218,6 @@ def _order(value: int) -> int:
     if n > _MAX_ORDER:
         raise ValueError(f"order must be at most {_MAX_ORDER}")
     return n
-
-
-def _expit(z: float) -> float:
-    """Return the logistic function without overflow.
-
-    Args:
-        z: Real argument.
-
-    Returns:
-        ``1 / (1 + exp(-z))``.
-
-    References:
-        [EQ-MEAS-PLAN-100].
-
-    """
-    if z >= 0.0:
-        return 1.0 / (1.0 + math.exp(-z))
-    e = math.exp(z)
-    return e / (1.0 + e)
 
 
 def _inverse_link(kind: str, z: float) -> float:

@@ -41,6 +41,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.inference.imputation_vector import (
     MultivariateWaldTest,
     VectorPooledEstimate,
@@ -101,29 +102,6 @@ class LikelihoodRatioTest:
     df_denominator: float
     p_value: float
     warnings: tuple[str, ...]
-
-
-def _count(value: int, name: str, minimum: int) -> int:
-    """Return ``value`` when it is an integer of at least ``minimum``.
-
-    Args:
-        value: Candidate count.
-        name: Label for messages.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The same integer.
-
-    Raises:
-        ValueError: If ``value`` is not an integer of at least ``minimum``.
-
-    References:
-        [EQ-MEAS-QC-040]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _nonnegative(value: float, name: str) -> float:

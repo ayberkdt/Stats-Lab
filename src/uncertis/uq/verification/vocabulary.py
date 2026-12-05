@@ -9,6 +9,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Literal, Protocol, overload, runtime_checkable
 
+from uncertis.core._checks import nonblank_string as _require_non_empty_text
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.verification.evaluation import (
     FailedEvaluation,
@@ -331,28 +332,3 @@ def select_outputs(
             selected[name] = require_finite_real(value, name=f"output[{name!r}]")
     return FrozenMapping(selected)
 
-
-def _require_non_empty_text(value: object, *, name: str) -> str:
-    """Return stripped non-empty text or raise a field-specific error.
-
-    Args:
-        value: Candidate text.
-        name: Field name used in error messages.
-
-    Returns:
-        The original string after validation.
-
-    Raises:
-        TypeError: If ``value`` is not a string.
-        ValueError: If it contains only whitespace.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-        No mathematical equation is evaluated.
-
-    """
-    if not isinstance(value, str):
-        raise TypeError(f"{name} must be a string")
-    if not value.strip():
-        raise ValueError(f"{name} must not be empty")
-    return value

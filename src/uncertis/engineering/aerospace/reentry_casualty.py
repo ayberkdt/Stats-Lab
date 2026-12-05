@@ -89,6 +89,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.entry import (
     SUTTON_GRAVES_EARTH_K,
@@ -131,54 +133,6 @@ _S_TH, _S_H, _S_V, _S_G, _S_Q, _S_E = range(6)
 
 FragmentStatus = Literal["impact", "skip_out", "timeout", "numerical_failure"]
 FragmentShape = Literal["sphere", "cylinder", "plate"]
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and strictly positive.
-
-    References:
-        [REF-ALLEN-EGGERS-1958]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and non-negative.
-
-    References:
-        [REF-ALLEN-EGGERS-1958]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
 
 
 def _name(value: object, label: str) -> str:

@@ -84,6 +84,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.optimize.convex.proximal import project_box
 from uncertis.numerics.optimize.stochastic.adam import StochasticObjective
@@ -265,29 +266,6 @@ class _ExactSum:
 
         """
         return math.fsum(self.partials)
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Return ``value`` as a positive integer.
-
-    Args:
-        value: Candidate.
-        name: Parameter name for the message.
-
-    Returns:
-        The integer.
-
-    Raises:
-        ValueError: If it is not a positive ``int``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-        No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 def _start_vector(x0: Sequence[float]) -> list[float]:

@@ -23,6 +23,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis.core._dense import zeros as _zeros
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.inverse.filtering.extended import (
@@ -381,16 +382,6 @@ def smoothed_lag_one_covariances(smoother: SmootherResult) -> tuple[Matrix, ...]
             )
         )
     return tuple(result)
-
-
-def _zeros(rows: int, columns: int) -> list[list[float]]:
-    """Return a mutable zero matrix.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No equation is evaluated.
-
-    """
-    return [[0.0] * columns for _ in range(rows)]
 
 
 def _accumulate(

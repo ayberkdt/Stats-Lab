@@ -39,6 +39,7 @@ from itertools import islice, repeat
 from operator import add, mul, sub, truediv
 from typing import Protocol, runtime_checkable
 
+from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
 _DEFAULT_MATERIALIZE_LIMIT = 1_000_000
@@ -111,33 +112,6 @@ def _require_dimension(value: object, name: str, *, allow_zero: bool = False) ->
     if value < 0 or (value == 0 and not allow_zero):
         raise ValueError(f"{name} must be positive")
     return value
-
-
-def _real(value: object, name: str) -> float:
-    """Return a finite real scalar.
-
-    Args:
-        value: Candidate scalar.
-        name: Name used in error messages.
-
-    Returns:
-        The scalar as a float.
-
-    Raises:
-        TypeError: If it is not real.
-        ValueError: If it is not finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
 
 
 @runtime_checkable

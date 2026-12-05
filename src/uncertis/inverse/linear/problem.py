@@ -46,6 +46,9 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import hypot_norm as _norm
+from uncertis.inverse._shared import matvec as _matvec
 from uncertis.numerics.linalg import (
     BlockDiagonalCovariance,
     CountingOperator,
@@ -76,26 +79,6 @@ CovarianceFactor = DiagonalCovariance | DenseCovariance | BlockDiagonalCovarianc
 
 _DENSE_LIMIT = 4_000_000
 _RANK_TOLERANCE = 1e-12
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
-
-    """
-    return math.hypot(*vector) if vector else 0.0
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _finite_vector(values: Sequence[float], size: int, name: str) -> Vector:
@@ -968,18 +951,6 @@ def _dense_whitened(
     columns = [noise.whiten([dense[i][j] for i in range(m)]) for j in range(n)]
     wa = [[columns[j][i] for j in range(n)] for i in range(m)]
     return wa, list(noise.whiten(y)), m, n
-
-
-def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:
-    """Return a dense matrix-vector product.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
-
-    """
-    return [
-        math.fsum(a * b for a, b in zip(row, vector, strict=True)) for row in matrix
-    ]
 
 
 def _rmatvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:

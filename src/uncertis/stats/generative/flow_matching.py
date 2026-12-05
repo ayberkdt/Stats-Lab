@@ -39,6 +39,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import MLP, Dual, integrate_fixed_step
 from uncertis.numerics.optimize import AdamResult, adam_minimize
@@ -47,7 +48,6 @@ from uncertis.stats.generative._common import (
     Point,
     as_point,
     as_points,
-    positive_integer,
     positive_real,
     resolve,
     standard_normal_log_density,

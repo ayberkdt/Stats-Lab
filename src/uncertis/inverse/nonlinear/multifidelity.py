@@ -104,6 +104,7 @@ from dataclasses import dataclass
 from itertools import product
 from typing import Literal, Protocol
 
+from uncertis.core._dense import hypot_norm as _norm2
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.nonlinear.approximation_error import ApproximationErrorModel
@@ -1954,16 +1955,6 @@ class SensitivityErrorReport:
     angle_tolerance: float
     fit_for_gradient_use: bool
     failures: tuple[str, ...]
-
-
-def _norm2(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm with ``hypot`` scaling.
-
-    References:
-        [EQ-INV-MFX-012].
-
-    """
-    return math.hypot(*vector) if vector else 0.0
 
 
 def _relative_error(approx: Sequence[float], exact: Sequence[float]) -> float:

@@ -47,6 +47,8 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
+from uncertis.measurement.frames._shared import is_leap as _is_leap
+
 __all__ = [
     "LocalInstant",
     "LocalResolution",
@@ -69,22 +71,6 @@ _NAME = re.compile(r"<([A-Za-z0-9+-]{3,})>|([A-Za-z]{3,})")
 _OFFSET = re.compile(r"([+-]?)(\d{1,2})(?::(\d{2})(?::(\d{2}))?)?")
 _TIME = re.compile(r"([+-]?)(\d{1,3})(?::(\d{2})(?::(\d{2}))?)?")
 _RULE = re.compile(r"M(\d{1,2})\.(\d)\.(\d)|J(\d{1,3})|(\d{1,3})")
-
-
-def _is_leap(year: int) -> bool:
-    """Return whether a Gregorian year has 366 days.
-
-    Args:
-        year: The year.
-
-    Returns:
-        ``True`` for a year divisible by 4 unless by 100 but not by 400.
-
-    References:
-        [EQ-MEAS-TIME-073].
-
-    """
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
 def _month_length(year: int, month: int) -> int:

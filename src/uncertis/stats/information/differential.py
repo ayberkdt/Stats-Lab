@@ -13,6 +13,7 @@ import math
 from collections.abc import Iterable
 
 from uncertis.core import require_finite_real
+from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
 from uncertis.numerics import digamma, log_minus_digamma
 from uncertis.numerics.linalg import (
     Matrix,
@@ -132,25 +133,6 @@ def _spd(matrix: Iterable[Iterable[object]], *, name: str) -> Matrix:
                 raise ValueError(f"{name} must be symmetric")
     cholesky(checked)
     return checked
-
-
-def _log_det_from_lower(lower: Matrix) -> float:
-    """Return ``log det A = 2 sum log L_ii`` from a Cholesky factor.
-
-    Args:
-        lower: Lower Cholesky factor.
-
-    Returns:
-        Log-determinant.
-
-    Equation:
-        [EQ-LINALG-006].
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 4.2].
-
-    """
-    return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
 
 
 def multivariate_normal_entropy(

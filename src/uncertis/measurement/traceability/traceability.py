@@ -53,6 +53,9 @@ from datetime import date
 from enum import StrEnum
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.traceability._shared import (
+    two_sided_exceedance as _normal_two_sided_exceedance,
+)
 from uncertis.uq.sources.graph import (
     EvaluationType,
     MeasurementSource,
@@ -586,27 +589,6 @@ class TraceabilityGraph:
 
 
 # ----------------------------------------------------- recalibration risk
-
-
-def _normal_two_sided_exceedance(mean: float, sd: float, tolerance: float) -> float:
-    """Return ``P(|X| > tolerance)`` for ``X ~ N(mean, sd^2)``.
-
-    Args:
-        mean: Mean.
-        sd: Standard deviation, positive.
-        tolerance: Positive limit.
-
-    Returns:
-        The two tail masses added; ``erfc`` keeps small tails accurate.
-
-    References:
-        [EQ-MEAS-TRC-002].
-
-    """
-    s = sd * math.sqrt(2.0)
-    return 0.5 * math.erfc((tolerance - mean) / s) + 0.5 * math.erfc(
-        (tolerance + mean) / s
-    )
 
 
 @dataclass(frozen=True)

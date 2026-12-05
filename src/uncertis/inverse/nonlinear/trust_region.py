@@ -70,6 +70,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from uncertis.core._checks import bounded_real as _real
 from uncertis.inverse.nonlinear.gauss_newton import DifferentiableForward
 from uncertis.numerics.linalg import (
     IdentityOperator,
@@ -230,39 +231,6 @@ def _raw_vector(values: Sequence[float], size: int, name: str) -> Vector:
     if len(out) != size:
         raise ValueError(f"{name} must have length {size}, got {len(out)}")
     return out
-
-
-def _real(
-    value: object, name: str, *, minimum: float = 0.0, strict: bool = False
-) -> float:
-    """Validate a finite real bounded below.
-
-    Args:
-        value: Candidate.
-        name: Name used in messages.
-        minimum: Lower bound.
-        strict: Whether the bound is strict.
-
-    Returns:
-        The float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If non-finite or below the bound.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    if result < minimum or (strict and result == minimum):
-        relation = ">" if strict else ">="
-        raise ValueError(f"{name} must be {relation} {minimum}")
-    return result
 
 
 def newton_trust_region_inversion(

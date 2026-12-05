@@ -81,6 +81,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.numerics.optimize.manifold.embedded import (
@@ -95,7 +96,6 @@ from uncertis.numerics.optimize.manifold.first_order import (
     _armijo,
     _combine,
     _gradient_of,
-    _positive,
     _positive_count,
     _scale,
 )

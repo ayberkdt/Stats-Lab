@@ -80,7 +80,8 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.core.validation import require_finite_real
+from uncertis.engineering.aerospace._shared import integer as _integer
+from uncertis.engineering.aerospace._shared import real as _real
 from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
 from uncertis.engineering.reliability import (
     ModelLimitState,
@@ -140,18 +141,6 @@ _GL_WEIGHTS = (
 # --------------------------------------------------------------------------
 
 
-def _real(value: object, *, name: str) -> float:
-    """Return a finite real number (``bool`` rejected).
-
-    References:
-        [EQ-AERO-DECAY-001]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        raise TypeError(f"{name} must be a real number")
-    return require_finite_real(value, name=name)
-
-
 def _positive(value: object, *, name: str) -> float:
     """Return a finite strictly positive real number.
 
@@ -176,20 +165,6 @@ def _non_negative(value: object, *, name: str) -> float:
     if number < 0.0:
         raise ValueError(f"{name} must be non-negative")
     return number
-
-
-def _integer(value: object, *, name: str, minimum: int) -> int:
-    """Return an integer at least ``minimum`` (``bool`` rejected).
-
-    References:
-        [EQ-AERO-DECAY-001]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return int(value)
 
 
 def _open_probability(value: object, *, name: str) -> float:

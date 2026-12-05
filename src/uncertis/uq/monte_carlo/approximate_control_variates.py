@@ -25,6 +25,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Matrix, Vector
 from uncertis.numerics.optimize import multi_start
@@ -39,7 +40,6 @@ from uncertis.uq.monte_carlo.multifidelity import (
     _as_covariance,
     _draw_inputs,
     _evaluate,
-    _mean,
     _solve_spd,
 )
 

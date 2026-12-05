@@ -28,6 +28,7 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.adaptive import (
@@ -35,7 +36,6 @@ from uncertis.engineering.reliability.adaptive import (
     _gaussian_draw,
     _kish_effective_size,
     _mean_and_error,
-    _require_count,
     _require_limit_state,
 )
 from uncertis.engineering.reliability.model_based import ModelLimitState

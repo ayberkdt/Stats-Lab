@@ -118,6 +118,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import infinity_norm as _norm_inf
+from uncertis.numerics._shared import matrix_norm_inf as _matrix_norm_inf
+from uncertis.numerics.implicit._shared import is_sequence as _is_sequence
+from uncertis.numerics.implicit._shared import scaled as _scaled
 from uncertis.numerics.linalg.dense import lu_solve
 from uncertis.numerics.linalg.kkt import (
     NumericallySingularError,
@@ -240,55 +245,6 @@ class _Refusal(Exception):  # noqa: N818 - internal control flow, not an error
 # ---------------------------------------------------------------------------
 
 
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated dot product.
-
-    Args:
-        left: First vector.
-        right: Second vector of the same length.
-
-    Returns:
-        ``sum_i left_i right_i``.
-
-    References:
-        No named equation is evaluated. [REF-GOLUB-VANLOAN-2013].
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
-def _norm_inf(values: Sequence[float]) -> float:
-    """Return the maximum absolute entry (0 for an empty vector).
-
-    Args:
-        values: Vector.
-
-    Returns:
-        ``max |v_i|``.
-
-    References:
-        [EQ-IMPL-KKT-003].
-
-    """
-    return max((abs(v) for v in values), default=0.0)
-
-
-def _matrix_norm_inf(matrix: Sequence[Sequence[float]]) -> float:
-    """Return the infinity norm (largest absolute row sum) of a matrix.
-
-    Args:
-        matrix: Rows.
-
-    Returns:
-        ``max_i sum_j |M_ij|``.
-
-    References:
-        [EQ-IMPL-KKT-003].
-
-    """
-    return max((math.fsum(abs(v) for v in row) for row in matrix), default=0.0)
-
-
 def _matrix_norm_one(matrix: Sequence[Sequence[float]]) -> float:
     """Return the 1-norm (largest absolute column sum) of a matrix.
 
@@ -363,42 +319,9 @@ def _transpose(matrix: Sequence[Sequence[float]]) -> Matrix:
     return tuple(zip(*matrix, strict=True))
 
 
-def _scaled(numerator: float, scale: float) -> float:
-    """Return ``numerator / scale``, or ``numerator`` for a zero scale.
-
-    Args:
-        numerator: Non-negative residual norm.
-        scale: Non-negative scale.
-
-    Returns:
-        The scaled residual.
-
-    References:
-        [EQ-IMPL-KKT-003].
-
-    """
-    return numerator / scale if scale > 0.0 else numerator
-
-
 # ---------------------------------------------------------------------------
 # Input validation
 # ---------------------------------------------------------------------------
-
-
-def _is_sequence(value: object) -> bool:
-    """Return whether ``value`` is a sequence that is not text.
-
-    Args:
-        value: Candidate.
-
-    Returns:
-        ``True`` for a list, tuple or similar sequence.
-
-    References:
-        No mathematical equation is evaluated. [REF-PYTHON-DATAMODEL].
-
-    """
-    return isinstance(value, Sequence) and not isinstance(value, str | bytes)
 
 
 def _input_vector(name: str, values: object, size: int | None = None) -> Vector:

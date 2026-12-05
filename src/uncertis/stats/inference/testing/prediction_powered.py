@@ -22,34 +22,13 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import positive_integer as _positive_size
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
 )
 from uncertis.stats.inference.testing._hypothesis import check_level
 from uncertis.stats.inference.testing.confidence import ConfidenceInterval
-
-
-def _positive_size(value: object, *, name: str) -> int:
-    """Validate a positive sample size.
-
-    Args:
-        value: Candidate size.
-        name: Parameter name used in error messages.
-
-    Returns:
-        The size as an integer of at least one.
-
-    Raises:
-        ValueError: If ``value`` is not a positive integer.
-
-    References:
-        [EQ-INF-PPI-002]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 def prediction_powered_variance(

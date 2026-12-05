@@ -810,16 +810,6 @@ class NLPKKTResidual:
         )
 
 
-def _dot(a: Sequence[float], b: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    return math.fsum(u * v for u, v in zip(a, b, strict=True))
-
-
 def _kkt_from_data(
     *,
     n: int,

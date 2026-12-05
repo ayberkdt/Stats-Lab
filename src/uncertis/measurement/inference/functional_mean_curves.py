@@ -79,10 +79,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from uncertis.measurement.inference.functional_two_sample import (
-    _check_grid,
-    _trapezoid_weights,
-)
+from uncertis.measurement.inference._shared import check_grid as _check_grid
+from uncertis.measurement.inference.functional_two_sample import _trapezoid_weights
 
 __all__ = ["MeanCurveTestResult", "mean_curve_permutation_test"]
 

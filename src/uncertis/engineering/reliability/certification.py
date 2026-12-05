@@ -49,6 +49,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis.core._checks import integer_at_least_one as _positive_integer
+from uncertis.core._checks import open_level as _open_level
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions import Binomial, Poisson
 
@@ -158,23 +160,6 @@ class MovingParticlesCertification:
     expected_calls: float
 
 
-def _open_level(value: float, *, name: str) -> float:
-    """Return a finite level strictly inside ``(0, 1)``.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If the value is outside ``(0, 1)``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    level = require_finite_real(value, name=name)
-    if not 0.0 < level < 1.0:
-        raise ValueError(f"{name} must lie strictly between zero and one")
-    return level
-
-
 def _closed_probability(value: float, *, name: str) -> float:
     """Return a finite probability in ``[0, 1]``.
 
@@ -190,24 +175,6 @@ def _closed_probability(value: float, *, name: str) -> float:
     if not 0.0 <= level <= 1.0:
         raise ValueError(f"{name} must lie in [0, 1]")
     return level
-
-
-def _positive_integer(value: object, *, name: str) -> int:
-    """Return a positive integer, rejecting booleans.
-
-    Raises:
-        TypeError: If the value is not an integer.
-        ValueError: If the value is smaller than one.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least one")
-    return value
 
 
 def _check_rule(rule: str) -> str:

@@ -51,6 +51,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Final
 
+from uncertis.core._scalar import logsumexp as _logsumexp
+from uncertis.core._scalar import softplus as _softplus
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.forward.laws import (
     GaussianLaw,
@@ -60,7 +62,6 @@ from uncertis.inverse.forward.laws import (
     _positive_vector,
     _real_vector,
     _scoring_response,
-    _softplus,
     _std_log_pdf,
 )
 from uncertis.numerics.linalg import (
@@ -145,19 +146,6 @@ def _positive(value: float, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be strictly positive")
     return number
-
-
-def _logsumexp(values: Sequence[float]) -> float:
-    """Return ``log(sum(exp(values)))`` without overflow.
-
-    References:
-        [EQ-INV-OLX-005].
-
-    """
-    peak = max(values)
-    if peak == -math.inf:
-        return -math.inf
-    return peak + math.log(math.fsum(math.exp(v - peak) for v in values))
 
 
 def _log_diff_exp(upper: float, lower: float) -> float:

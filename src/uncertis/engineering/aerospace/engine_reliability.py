@@ -86,6 +86,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TypeAlias
 
+from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -220,23 +221,6 @@ def _count(value: object, *, name: str, minimum: int = 0) -> int:
     if result < minimum:
         raise ValueError(f"{name} must be at least {minimum}")
     return result
-
-
-def _log_beta(a: float, b: float) -> float:
-    """Return ``ln B(a, b)``.
-
-    Args:
-        a: First shape.
-        b: Second shape.
-
-    Returns:
-        The log of the beta function.
-
-    References:
-        [REF-JKB-1995, Chapter 25].
-
-    """
-    return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
 
 
 def _binomial_cdf(x: int, n: int, p: float) -> float:

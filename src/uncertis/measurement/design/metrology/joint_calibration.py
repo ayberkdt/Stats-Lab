@@ -120,8 +120,9 @@ from statistics import NormalDist
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
-    require_non_negative_integer,
 )
+from uncertis.measurement.design.metrology._shared import block as _select
+from uncertis.measurement.design.metrology._shared import count as _count
 from uncertis.measurement.design.metrology.budgeted_sequential import (
     schur_complement_information,
 )
@@ -239,30 +240,6 @@ def _non_negative(value: float, name: str) -> float:
     number = require_finite_real(value, name=name)
     if number < 0.0:
         raise ValueError(f"{name} must be non-negative")
-    return number
-
-
-def _count(value: int, name: str, *, minimum: int) -> int:
-    """Return an integer count of at least ``minimum``.
-
-    Args:
-        value: Number to check.
-        name: Argument name for the error message.
-        minimum: Smallest admissible value.
-
-    Returns:
-        The count.
-
-    Raises:
-        ValueError: If the value is not an integer of at least ``minimum``.
-
-    References:
-        [EQ-MEAS-DES-018]. No mathematical equation is evaluated.
-
-    """
-    number = require_non_negative_integer(value, name=name)
-    if number < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
     return number
 
 
@@ -1387,24 +1364,6 @@ class StateSpaceFisher:
     eigenvalues: Vector
     condition_number: float
     observability_rank: int
-
-
-def _select(matrix: Matrix, rows: Sequence[int], cols: Sequence[int]) -> Matrix:
-    """Return a submatrix.
-
-    Args:
-        matrix: Source matrix.
-        rows: Row indices.
-        cols: Column indices.
-
-    Returns:
-        The selected rows and columns.
-
-    References:
-        [EQ-MEAS-DES-021]. No mathematical equation is evaluated.
-
-    """
-    return tuple(tuple(matrix[i][j] for j in cols) for i in rows)
 
 
 def _times(horizon: int, times: Sequence[int] | None) -> tuple[int, ...]:

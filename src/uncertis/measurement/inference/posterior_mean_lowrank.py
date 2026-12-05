@@ -93,6 +93,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.inference._shared import (
+    solve_upper_transpose as _solve_upper_transpose,
+)
 from uncertis.numerics.linalg import (
     cholesky,
     cholesky_solve,
@@ -561,28 +564,6 @@ def _data_covariance(g: Matrix, gamma: Matrix, sigma: Matrix) -> Matrix:
     return symmetrize(
         tuple(tuple(gg[i][j] + sigma[i][j] for j in range(m)) for i in range(m))
     )
-
-
-def _solve_upper_transpose(lower: Matrix, rhs: Vector) -> Vector:
-    """Solve ``L' w = rhs`` for a lower triangular ``L``.
-
-    Args:
-        lower: Lower triangular matrix with a positive diagonal.
-        rhs: Right-hand side.
-
-    Returns:
-        The vector ``w``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. Back substitution is evaluated.
-
-    """
-    n = len(rhs)
-    w = [0.0] * n
-    for i in range(n - 1, -1, -1):
-        total = rhs[i] - math.fsum(lower[k][i] * w[k] for k in range(i + 1, n))
-        w[i] = total / lower[i][i]
-    return tuple(w)
 
 
 def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:

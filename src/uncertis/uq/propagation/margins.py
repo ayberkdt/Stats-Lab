@@ -67,16 +67,13 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis.core._checks import open_level as _level
+from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.descriptive import quantile
 from uncertis.stats.inference import ConfidenceInterval, clopper_pearson_interval
 from uncertis.uq.propagation.mixed import MixedPropagationResult, ProbabilityBox
-from uncertis.uq.propagation.tolerance import (
-    _choice,
-    _level,
-    _z,
-    normal_tolerance_bound,
-)
+from uncertis.uq.propagation.tolerance import _choice, _z, normal_tolerance_bound
 from uncertis.uq.propagation.wilks import wilks_bound
 
 SENSES = ("upper", "lower", "band")
@@ -1527,16 +1524,6 @@ class TechnicalPerformanceMeasure:
             self.name, self.unit, self.requirement, tuple(records), tuple(flags),
             p, gamma, threshold,
         )  # fmt: skip
-
-
-def _phi(x: float) -> float:
-    """Return the standard normal distribution function.
-
-    References:
-        [REF-NIST-DLMF-ELEMENTARY]. No new equation.
-
-    """
-    return 0.5 * math.erfc(-x / math.sqrt(2.0))
 
 
 __all__ = [

@@ -84,7 +84,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._dense import euclidean_norm as _norm
 from uncertis.core.random_streams import resolve_stream
+from uncertis.inverse._shared import int_at_least as _int_at_least
+from uncertis.inverse.forward._shared import positive as _positive
 from uncertis.inverse.forward.elliptic import PDESolveCounts
 from uncertis.inverse.linear.problem import LinearInverseProblem
 from uncertis.numerics.linalg import OperatorBase
@@ -183,58 +186,6 @@ class FineGridData:
     inverse_crime: bool
 
 
-def _int_at_least(name: str, value: object, minimum: int) -> int:
-    """Validate an integer lower bound.
-
-    Args:
-        name: Argument name.
-        value: Candidate.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < minimum``.
-
-    References:
-        [EQ-INV-PDE2-001]. Input validation only.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
-
-
-def _positive(name: str, value: object) -> float:
-    """Validate a positive finite real.
-
-    Args:
-        name: Argument name.
-        value: Candidate.
-
-    Returns:
-        The float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not positive and finite.
-
-    References:
-        [EQ-INV-PDE2-001]. Input validation only.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not (math.isfinite(number) and number > 0.0):
-        raise ValueError(f"{name} must be positive and finite")
-    return number
-
-
 def _vector(name: str, values: Sequence[float], length: int | None) -> list[float]:
     """Validate a vector of finite reals.
 
@@ -269,22 +220,6 @@ def _vector(name: str, values: Sequence[float], length: int | None) -> list[floa
     if not out:
         raise ValueError(f"{name} must not be empty")
     return out
-
-
-def _norm(values: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    Args:
-        values: Vector.
-
-    Returns:
-        ``||values||_2``.
-
-    References:
-        [EQ-INV-PDE2-005].
-
-    """
-    return math.sqrt(math.fsum(v * v for v in values))
 
 
 @dataclass(slots=True)

@@ -51,6 +51,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from uncertis.core._dense import symmetric_part as _symmetric_part
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -295,20 +296,6 @@ def _transpose(matrix: Matrix) -> Matrix:
 
     """
     return tuple(zip(*matrix, strict=True))
-
-
-def _symmetric_part(matrix: Matrix) -> Matrix:
-    """Return ``(M + M') / 2`` of a square matrix.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
-
-    """
-    size = len(matrix)
-    return tuple(
-        tuple(0.5 * (matrix[i][j] + matrix[j][i]) for j in range(size))
-        for i in range(size)
-    )
 
 
 def _frobenius(matrix: Matrix) -> float:

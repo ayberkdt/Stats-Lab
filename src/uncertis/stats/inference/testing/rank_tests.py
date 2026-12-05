@@ -10,19 +10,16 @@ the probability that the null hypothesis is true.
 from __future__ import annotations
 
 import math
-from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.stats.descriptive import ranks
-from uncertis.stats.inference.testing._hypothesis import (
-    Alternative,
-    check_alternative,
-    clamp_probability,
-)
+from uncertis.stats.inference.testing._hypothesis import Alternative, check_alternative
+from uncertis.stats.inference.testing._shared import tie_sum as _tie_sum
 from uncertis.stats.inference.testing.sampling_distributions import (
     standard_normal_cdf,
     standard_normal_sf,
@@ -243,22 +240,6 @@ def _normal_p_value(
         return standard_normal_sf(z), z
     z = (deviation + correction) / sd
     return standard_normal_cdf(z), z
-
-
-def _tie_sum(values: Iterable[float]) -> float:
-    """Return ``sum (t^3 - t)`` over tie groups of equal values.
-
-    Args:
-        values: Values (ranks or observations) to group.
-
-    Returns:
-        Tie-correction sum, zero without ties.
-
-    References:
-        [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 4]. No new equation.
-
-    """
-    return float(sum(t**3 - t for t in Counter(values).values()))
 
 
 def mann_whitney_u_test(

@@ -61,6 +61,7 @@ from operator import mul
 from typing import Literal
 
 from uncertis.core.validation import require_probability
+from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.stats.distributions import Normal, StudentT
 
 __all__ = [
@@ -201,31 +202,6 @@ def _check_group(curves: Sequence[Sequence[float]], name: str) -> list[list[floa
     if any(not math.isfinite(v) for r in rows for v in r):
         raise ValueError(f"{name} curves must be finite")
     return rows
-
-
-def _check_grid(grid: Sequence[float] | None, m: int) -> tuple[float, ...]:
-    """Return the grid values, validated, or ``0, 1, ...``.
-
-    Args:
-        grid: Optional ``m`` finite grid values.
-        m: Number of grid points.
-
-    Returns:
-        The grid as a tuple of floats.
-
-    Raises:
-        ValueError: If the grid has the wrong length or a non-finite value.
-
-    References:
-        [EQ-MEAS-INT-080]. No mathematical equation is evaluated.
-
-    """
-    if grid is None:
-        return tuple(float(j) for j in range(m))
-    pts = tuple(float(g) for g in grid)
-    if len(pts) != m or any(not math.isfinite(g) for g in pts):
-        raise ValueError("grid must be finite with one value per grid point")
-    return pts
 
 
 def _centred(

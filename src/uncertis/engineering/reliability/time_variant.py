@@ -48,6 +48,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import ModelLimitState, _hlrf_iterate
@@ -78,33 +80,6 @@ def _pdf(x: float) -> float:
 
     """
     return _INV_SQRT_TWO_PI * math.exp(-0.5 * x * x)
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive float.
-
-    References:
-        [EQ-REL-TV-001], [REF-DITLEVSEN-MADSEN-1996]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-def _positive_int(value: object, name: str, minimum: int = 1) -> int:
-    """Return an integer at least ``minimum``.
-
-    References:
-        [EQ-REL-TV-001], [REF-DITLEVSEN-MADSEN-1996]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 @functools.lru_cache(maxsize=16)

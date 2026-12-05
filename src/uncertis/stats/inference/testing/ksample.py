@@ -24,20 +24,20 @@ from __future__ import annotations
 import itertools
 import math
 import statistics
-from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from statistics import NormalDist
 
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.stats.descriptive import median, ranks
 from uncertis.stats.inference.testing._hypothesis import (
     Alternative,
     check_alternative,
     check_level,
-    clamp_probability,
 )
+from uncertis.stats.inference.testing._shared import tie_sum as _tie_sum
 from uncertis.stats.inference.testing.confidence import ConfidenceInterval
 from uncertis.stats.inference.testing.multiple_testing import (
     AdjustmentMethod,
@@ -128,16 +128,6 @@ def _groups(
         if len(sample) < minimum:
             raise ValueError(f"groups[{index}] needs at least {minimum} observations")
     return samples
-
-
-def _tie_sum(values: Iterable[float]) -> float:
-    """Return ``sum (t^3 - t)`` over groups of equal values.
-
-    References:
-        [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 6]. No new equation.
-
-    """
-    return float(sum(t**3 - t for t in Counter(values).values()))
 
 
 def _kruskal_exact_p(

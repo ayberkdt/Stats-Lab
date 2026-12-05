@@ -59,7 +59,7 @@ from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
-from uncertis.measurement.design.blocking.incomplete_blocks import _is_prime
+from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.numerics.linalg import inverse_spd, log_det_spd, numerical_rank, solve_spd
 from uncertis.stats.inference import f_sf
 

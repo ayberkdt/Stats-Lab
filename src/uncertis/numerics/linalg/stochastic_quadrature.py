@@ -23,12 +23,9 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.numerics.linalg.krylov import (
-    _lanczos_recurrence,
-    _require_positive_int,
-    _require_tolerance,
-)
+from uncertis.numerics.linalg.krylov import _lanczos_recurrence, _require_tolerance
 from uncertis.numerics.linalg.operators import (
     CountingOperator,
     LinearOperator,

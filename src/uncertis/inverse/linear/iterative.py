@@ -42,6 +42,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.problem import LinearInverseProblem, _finite_vector
 from uncertis.numerics.linalg import (
     CountingOperator,
@@ -56,16 +57,6 @@ from uncertis.numerics.linalg import (
 )
 
 _METHODS = ("cgls", "lsqr", "lsmr")
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
-
-    """
-    return math.hypot(*vector) if vector else 0.0
 
 
 def expected_noise_norm(observations: int) -> float:

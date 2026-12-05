@@ -105,6 +105,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import (
     _check_orders,
     _check_rank,
@@ -117,7 +118,6 @@ from uncertis.measurement.dynamics.armax import (
 )
 from uncertis.measurement.dynamics.output_error_order import (
     OutputErrorCriteria,
-    _grid,
     output_error_criteria,
 )
 from uncertis.measurement.signal.signal import _stable

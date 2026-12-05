@@ -35,11 +35,14 @@ import random
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import nonzero_count as _positive_integer
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.engineering.risk.sequential._shared import argmax as _argmax
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -51,20 +54,6 @@ from uncertis.numerics.linalg import (
 )
 
 ContextSampler = Callable[[random.Random], Sequence[Sequence[float]]]
-
-
-def _positive_integer(value: object, *, name: str) -> int:
-    """Validate a positive integer.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    number = require_non_negative_integer(value, name=name)
-    if number == 0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 def _feature(values: Iterable[object], dimension: int, *, name: str) -> Vector:
@@ -104,30 +93,6 @@ def _features(
     if len(rows) < 2:
         raise ValueError("contexts must hold at least two arms")
     return rows
-
-
-def _argmax(values: Sequence[float]) -> int:
-    """Return the first index of the largest value.
-
-    References:
-        [EQ-RISK-LINUCB-001]. Ties go to the lowest index.
-
-    """
-    best = 0
-    for index in range(1, len(values)):
-        if values[index] > values[best]:
-            best = index
-    return best
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the inner product of two equally long vectors.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No registered equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _identity(dimension: int) -> list[list[float]]:

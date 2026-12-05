@@ -33,6 +33,9 @@ import unittest
 from collections.abc import Callable
 from typing import Any
 
+from uncertis.core._checks import finite_real as _real
+from uncertis.core._checks import positive_int as _require_positive_int
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     cholesky,
@@ -62,8 +65,6 @@ from uncertis.numerics.linalg.dense import as_matrix, as_vector
 from uncertis.numerics.linalg.krylov import (
     _axpy,
     _finish,
-    _norm,
-    _require_positive_int,
     _require_tolerance,
     _scale,
     _setup,
@@ -78,7 +79,6 @@ from uncertis.numerics.linalg.operators import (
     OperatorBase,
     _apply,
     _apply_transpose,
-    _real,
     _require_dimension,
     _vector,
     adjoint_test,

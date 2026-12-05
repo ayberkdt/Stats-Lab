@@ -61,12 +61,15 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import euclidean_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.inverse._shared import normals as _standard_normal
 from uncertis.inverse.function_space.matrix_free import matrix_free_lis
 from uncertis.inverse.nonlinear.gauss_newton import (
     DifferentiableForward,
@@ -119,42 +122,6 @@ _COVARIANCE_TYPES = (
 )
 
 
-# --------------------------------------------------------------------------
-# small helpers
-# --------------------------------------------------------------------------
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the Euclidean inner product.
-
-    Args:
-        left: First vector.
-        right: Second vector of the same length.
-
-    Returns:
-        ``left' right``.
-
-    References:
-        [EQ-INV-LAPX-001].
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    Args:
-        vector: Vector.
-
-    Returns:
-        ``||v||``.
-
-    References:
-        [EQ-INV-LAPX-001].
-
-    """
-    return math.sqrt(math.fsum(a * a for a in vector))
-
-
 def _is_finite(vector: Sequence[float]) -> bool:
     """Return whether every entry is finite.
 
@@ -169,31 +136,6 @@ def _is_finite(vector: Sequence[float]) -> bool:
 
     """
     return all(math.isfinite(v) for v in vector)
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Return a strictly positive integer.
-
-    Args:
-        value: Candidate.
-        name: Argument name.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < 1``.
-
-    References:
-        [EQ-INV-LAPX-001].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least 1")
-    return value
 
 
 def _non_negative_int(value: object, name: str) -> int:
@@ -245,23 +187,6 @@ def _positive_real(value: object, name: str) -> float:
     if not (math.isfinite(number) and number > 0.0):
         raise ValueError(f"{name} must be positive and finite")
     return number
-
-
-def _standard_normal(generator: random.Random, size: int) -> Vector:
-    """Return a standard normal vector.
-
-    Args:
-        generator: Random generator.
-        size: Length.
-
-    Returns:
-        ``xi ~ N(0, I_size)``.
-
-    References:
-        [EQ-INV-LAPX-001].
-
-    """
-    return tuple(generator.gauss(0.0, 1.0) for _ in range(size))
 
 
 def sample_moments(

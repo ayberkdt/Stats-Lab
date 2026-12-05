@@ -50,6 +50,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.numerics.ode._shared import is_real as _is_real
+
 ODE_METHODS = ("euler", "heun", "rk4")
 """Explicit one-step methods of :func:`integrate_to_event` (orders 1, 2, 4)."""
 
@@ -463,17 +465,6 @@ class FixedStepTrajectory:
 
         """
         return self.states[-1]
-
-
-def _is_real(value: object) -> bool:
-    """Return whether a state entry is a plain real number (not an AD variable).
-
-    References:
-        [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]. No equation is
-        evaluated.
-
-    """
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def integrate_fixed_step(

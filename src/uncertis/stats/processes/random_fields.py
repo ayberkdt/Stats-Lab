@@ -26,11 +26,12 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, symmetric_eigen
 from uncertis.numerics.optimize import brent_root
-from uncertis.stats.processes.continuous import _positive, _positive_integer
+from uncertis.stats.processes.continuous import _positive
 
 KERNEL_FAMILIES = ("squared_exponential", "exponential", "matern32", "matern52")
 QUADRATURE_RULES = ("gauss_legendre", "midpoint", "trapezoid")

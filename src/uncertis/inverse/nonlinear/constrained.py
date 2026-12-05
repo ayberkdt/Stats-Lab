@@ -71,6 +71,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from uncertis.core._checks import bounded_real as _real
+from uncertis.inverse._shared import is_finite as _all_finite
 from uncertis.inverse.nonlinear.gauss_newton import DifferentiableForward, ModelCounts
 from uncertis.numerics.linalg import (
     CallbackOperator,
@@ -123,39 +125,6 @@ def _vec(values: object, size: int, name: str, *, infinite: bool = False) -> Vec
                 f"{name} must be finite" if not infinite else f"{name}: nan"
             )
     return tuple(out)
-
-
-def _real(
-    value: object, name: str, *, minimum: float = 0.0, strict: bool = False
-) -> float:
-    """Validate a finite real bounded below.
-
-    Args:
-        value: Candidate.
-        name: Name used in messages.
-        minimum: Lower bound.
-        strict: Whether the bound is strict.
-
-    Returns:
-        The float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If non-finite or below the bound.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    if result < minimum or (strict and result == minimum):
-        relation = ">" if strict else ">="
-        raise ValueError(f"{name} must be {relation} {minimum}")
-    return result
 
 
 def _posint(value: object, name: str) -> int:
@@ -327,16 +296,6 @@ class _Evaluator:
         if isinstance(now, ModelCounts) and isinstance(self._start, ModelCounts):
             inner = now.derivative_value - self._start.derivative_value
         return ModelCounts(self.calls[0], self.calls[1], self.calls[2], inner)
-
-
-def _all_finite(values: Sequence[float]) -> bool:
-    """Return whether every entry is finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    return all(math.isfinite(v) for v in values)
 
 
 # --------------------------------------------------------------------------

@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
     _covariance,
@@ -63,23 +64,6 @@ Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]
 
 _ESTIMATORS = ("ml", "unbiased", "pooled")
-
-
-def _zeros(rows: int, cols: int) -> list[list[float]]:
-    """Return a zero matrix as lists.
-
-    Args:
-        rows: Number of rows.
-        cols: Number of columns.
-
-    Returns:
-        A new ``rows`` by ``cols`` matrix of zeros.
-
-    References:
-        [EQ-MEAS-CAL-090]. No mathematical equation is evaluated.
-
-    """
-    return [[0.0] * cols for _ in range(rows)]
 
 
 def _freeze(rows: Sequence[Sequence[float]]) -> Matrix:

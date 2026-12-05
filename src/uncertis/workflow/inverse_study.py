@@ -79,6 +79,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from uncertis.core._checks import integer_at_least as _integer
+from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse import (
     ChainResult,
@@ -145,28 +147,6 @@ _QUADRATURE_HALF_WIDTH = 8.0
 _DENSE_LIMIT = 2000
 
 
-# --------------------------------------------------------------------------
-# validation and formatting helpers
-# --------------------------------------------------------------------------
-def _integer(value: object, name: str, minimum: int) -> int:
-    """Return ``value`` as an integer at least ``minimum``.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If it is below ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
-
-
 def _real(value: object, name: str, *, positive: bool = False) -> float:
     """Return ``value`` as a finite real, positive if requested.
 
@@ -215,17 +195,6 @@ def _fmt_vector(values: Sequence[float], limit: int = 4) -> str:
     shown = ", ".join(_fmt(v) for v in values[:limit])
     suffix = ", ..." if len(values) > limit else ""
     return f"[{shown}{suffix}]"
-
-
-def _unit(size: int, index: int) -> Vector:
-    """Return the ``index``-th unit vector of length ``size``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    return tuple(1.0 if i == index else 0.0 for i in range(size))
 
 
 def _spread_indices(size: int, count: int) -> tuple[int, ...]:

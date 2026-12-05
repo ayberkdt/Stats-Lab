@@ -28,6 +28,7 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.inverse.nonlinear._shared import sample_variance as _variance
 from uncertis.inverse.nonlinear.calibration import (
     CalibrationPosterior,
     CalibrationProblem,
@@ -180,19 +181,6 @@ class PosteriorPrediction:
         if not 0 <= condition_index < len(matches):
             raise KeyError(f"no prediction for {quantity!r} at {condition_index}")
         return matches[condition_index]
-
-
-def _variance(values: Sequence[float]) -> float:
-    """Return the unbiased sample variance (zero for one value).
-
-    References:
-        [EQ-MC-VAR-001]. No new equation is introduced.
-
-    """
-    if len(values) < 2:
-        return 0.0
-    center = math.fsum(values) / len(values)
-    return math.fsum((v - center) ** 2 for v in values) / (len(values) - 1)
 
 
 def _noise_draw(

@@ -40,6 +40,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg import (
     ComposedOperator,
     CountingOperator,
@@ -110,32 +111,6 @@ def _vector(values: Sequence[float], size: int, name: str) -> Vector:
     return result
 
 
-def _real(value: float, name: str) -> float:
-    """Return a finite real scalar.
-
-    Args:
-        value: Candidate scalar.
-        name: Name used in error messages.
-
-    Returns:
-        The scalar as a float.
-
-    Raises:
-        TypeError: If it is not real.
-        ValueError: If it is not finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
-
-
 def _nonnegative(value: float, name: str) -> float:
     """Return a finite non-negative scalar.
 
@@ -182,22 +157,6 @@ def _positive(value: float, name: str) -> float:
     if result <= 0.0:
         raise ValueError(f"{name} must be positive")
     return result
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    Args:
-        vector: Finite vector.
-
-    Returns:
-        ``||v||_2``.
-
-    References:
-        [EQ-INV-SPARSE-001].
-
-    """
-    return math.hypot(*vector)
 
 
 class _Misfit:

@@ -89,6 +89,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._checks import positive_float as _positive
+from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.autodiff.reverse import reverse_value_and_gradient
 from uncertis.numerics.ode.adjoint import (
@@ -108,12 +110,10 @@ from uncertis.numerics.ode.event_sensitivity import (
     EventNotFoundError,
     ParametricEvent,
     ParametricRhs,
-    _dot,
     _hermite_slope,
     _locate_fraction,
     _matrix,
     _Model,
-    _positive,
     _require_transversal,
     _screen_step,
     _vector,

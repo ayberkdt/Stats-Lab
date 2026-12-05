@@ -52,6 +52,7 @@ from uncertis.numerics.linalg import (
     solve_lower,
 )
 from uncertis.numerics.optimize import minimize_bfgs
+from uncertis.uq._shared import fsum_product as _fsum_product
 from uncertis.uq.modeling import ProbabilisticModel
 from uncertis.uq.propagation import make_design
 from uncertis.uq.surrogates.adapter import ProbabilisticSurrogate
@@ -65,16 +66,6 @@ _BOUND_TOLERANCE = 0.01
 _CONDITION_WARNING = 1e12
 _MAX_ADAPTIVE_NUGGET = 1e-4
 _LIKELIHOOD_CACHE_SIZE = 64
-
-
-def _fsum_product(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return ``sum l_i r_i`` with ``math.fsum`` (fallback for Python 3.11).
-
-    References:
-        [REF-PYTHON-MATH]. No equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=False))
 
 
 # Python 3.12+ ``math.sumprod`` accumulates in extended precision in C.

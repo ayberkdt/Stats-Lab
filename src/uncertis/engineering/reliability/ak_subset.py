@@ -38,14 +38,14 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis.core._checks import count_at_least as _require_count
+from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.active_learning import (
     AKMCS_DESIGNS,
     _design_points,
     _extra_points,
-    _require_count,
-    _require_positive,
 )
 from uncertis.engineering.reliability.learning import (
     BOUNDS_QUANTILE,

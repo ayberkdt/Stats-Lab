@@ -54,12 +54,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.measurement.estimation.bias_dynamics import (
     MeanRevertingBiasModel,
     TrendingBiasModel,
     _check_common,
     _log_likelihood,
-    _positive_int,
 )
 from uncertis.measurement.estimation.multirate_fusion import (
     AsyncFusion,

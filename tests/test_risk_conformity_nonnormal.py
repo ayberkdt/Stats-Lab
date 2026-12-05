@@ -53,10 +53,10 @@ from uncertis.engineering.risk import (
     vector_retest_gain,
     vector_retest_value,
 )
+from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.nonnormal import (
     GaussianItems,
     MeasurementErrorLaw,
-    _after_sd,
     _band,
     _subset_after_loss,
 )

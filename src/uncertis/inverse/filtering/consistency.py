@@ -58,7 +58,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from uncertis.core.validation import require_finite_real
+from uncertis.core._checks import confidence_level as _confidence_level
 from uncertis.inverse.filtering.kalman import KalmanFilterResult
 from uncertis.numerics.linalg import (
     Matrix,
@@ -228,24 +228,6 @@ class CovarianceRealismResult:
     shape_consistent: bool
     verdict: str
     cvm_p_value: float | None = None
-
-
-def _confidence_level(confidence: float) -> float:
-    """Return a confidence strictly inside ``(0, 1)``.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If it is outside ``(0, 1)``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    level = require_finite_real(confidence, name="confidence")
-    if not 0.0 < level < 1.0:
-        raise ValueError("confidence must lie strictly between zero and one")
-    return level
 
 
 def _covariance_factor(covariance: Iterable[Iterable[float]], size: int) -> Matrix:

@@ -48,6 +48,7 @@ from dataclasses import dataclass, replace
 from typing import Protocol
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.measurement.estimation.bias_drift import (
     BiasDriftFusion,
     BiasDriftModel,
@@ -70,28 +71,6 @@ __all__ = [
 _FAST = "fast"
 _REFERENCE = "reference"
 _NORMAL_95 = 1.959963984540054
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Return ``value`` as a positive integer.
-
-    Args:
-        value: The candidate.
-        name: Name used in the message.
-
-    Returns:
-        The integer.
-
-    Raises:
-        ValueError: If it is not an integer of at least one.
-
-    References:
-        [EQ-MEAS-FUS-082]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 def _check_common(

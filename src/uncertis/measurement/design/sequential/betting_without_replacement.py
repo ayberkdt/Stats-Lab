@@ -46,7 +46,8 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis.core import require_finite_real
-from uncertis.measurement.design.power.spending_cost import _count
+from uncertis.core._checks import count_at_least as _count
+from uncertis.measurement.design.sequential._shared import raw_moments as _raw_moments
 from uncertis.measurement.design.sequential.betting import (
     BettingSequence,
     _plugin_bets,
@@ -298,24 +299,6 @@ def _agrapa(mu_hat: float, var_hat: float, m_t: float, c: float) -> float:
     denom = var_hat + gap * gap
     raw = 0.0 if denom == 0.0 else gap / denom
     return max(-c / (1.0 - m_t), min(c / m_t, raw))
-
-
-def _raw_moments(previous: Sequence[float]) -> tuple[float, float]:
-    """Return the empirical mean and variance (divisor ``t - 1``).
-
-    Args:
-        previous: ``X_1, ..., X_{t-1}``, at least one.
-
-    Returns:
-        The mean and the mean squared deviation about it.
-
-    References:
-        [EQ-MEAS-PLAN-051]. The unregularised plug-in of Appendix B.3.
-
-    """
-    k = len(previous)
-    mean = math.fsum(previous) / k
-    return mean, math.fsum((v - mean) ** 2 for v in previous) / k
 
 
 def grapa_bet(previous: Sequence[float], m_t: float, c: float = 0.75) -> float:

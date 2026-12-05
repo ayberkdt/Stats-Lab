@@ -125,6 +125,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis.core._scalar import logistic as _expit
+from uncertis.core._scalar import logit as _logit
 from uncertis.measurement.traceability.oot_covariates_modes import _covariance
 from uncertis.measurement.traceability.oot_cure_checked import (
     _golden,
@@ -172,41 +174,6 @@ _MAX_FREE = 20
 _MIN_HELD = 1e-12
 
 Matrix = tuple[tuple[float, ...], ...]
-
-
-def _expit(x: float) -> float:
-    """Return the logistic function.
-
-    Args:
-        x: Real number.
-
-    Returns:
-        ``1 / (1 + exp(-x))`` computed without overflow.
-
-    References:
-        [EQ-MEAS-TRC-112]. Classical logistic function (not read).
-
-    """
-    if x >= 0.0:
-        return 1.0 / (1.0 + math.exp(-x))
-    e = math.exp(x)
-    return e / (1.0 + e)
-
-
-def _logit(p: float) -> float:
-    """Return the logit of a probability in the open unit interval.
-
-    Args:
-        p: Probability strictly between 0 and 1.
-
-    Returns:
-        ``log(p / (1 - p))``.
-
-    References:
-        [EQ-MEAS-TRC-112]. Classical logit function (not read).
-
-    """
-    return math.log(p / (1.0 - p))
 
 
 # ------------------------------------------------------ detection table

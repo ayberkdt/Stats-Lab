@@ -18,14 +18,10 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
-from uncertis.stats.processes.continuous import (
-    SamplePath,
-    _positive,
-    _positive_integer,
-    uniform_grid,
-)
+from uncertis.stats.processes.continuous import SamplePath, _positive, uniform_grid
 
 SCHEMES = ("euler_maruyama", "milstein")
 

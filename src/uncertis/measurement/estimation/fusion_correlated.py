@@ -43,7 +43,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from uncertis.measurement.estimation.consistency import _dense, _vec
+from uncertis.measurement.estimation._shared import vec as _vec
+from uncertis.measurement.estimation.consistency import _dense
 from uncertis.measurement.estimation.fusion_student_t import (
     _Block,
     _prepare,

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from numbers import Real
 
 from uncertis.core import coerce_finite_sample
+from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -27,7 +28,6 @@ from uncertis.stats.inference.testing._hypothesis import (
     Alternative,
     check_alternative,
     check_level,
-    clamp_probability,
     t_critical,
     t_p_value,
 )

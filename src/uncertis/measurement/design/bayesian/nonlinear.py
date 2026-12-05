@@ -55,6 +55,7 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -276,23 +277,6 @@ def _check_design(model: NonlinearExperimentModel, design: Sequence[float]) -> V
     if not points:
         raise ValueError("design must contain at least one point")
     return points
-
-
-def _log_mean_exp(values: Sequence[float]) -> float:
-    """Return ``log(mean(exp(values)))`` stably.
-
-    Args:
-        values: Finite numbers.
-
-    Returns:
-        The log-mean-exp.
-
-    References:
-        [EQ-DES-NOED-001].
-
-    """
-    top = max(values)
-    return top + math.log(math.fsum(math.exp(v - top) for v in values) / len(values))
 
 
 def _log_kernel(y: Vector, g: Vector, inverse_scale: Vector) -> float:

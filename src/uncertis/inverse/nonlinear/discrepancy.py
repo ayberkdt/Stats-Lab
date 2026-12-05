@@ -48,6 +48,7 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.inverse.nonlinear._shared import sample_variance as _sample_variance
 from uncertis.inverse.nonlinear.calibration import Experiment
 from uncertis.numerics.linalg import (
     Matrix,
@@ -651,22 +652,6 @@ def _mixture_quantile(
         else:
             high = middle
     return 0.5 * (low + high)
-
-
-def _sample_variance(values: Sequence[float]) -> float:
-    """Return the unbiased sample variance (zero for one value).
-
-    Equation:
-        [EQ-MC-VAR-001].
-
-    References:
-        [REF-ROBERT-CASELLA-2004, Chapter 3].
-
-    """
-    if len(values) < 2:
-        return 0.0
-    center = math.fsum(values) / len(values)
-    return math.fsum((v - center) ** 2 for v in values) / (len(values) - 1)
 
 
 @dataclass(frozen=True, slots=True)

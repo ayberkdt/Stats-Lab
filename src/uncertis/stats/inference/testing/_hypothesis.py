@@ -144,18 +144,3 @@ def t_critical(probability: float, df: float) -> float:
     """
     return student_t_quantile(probability, df)
 
-
-def clamp_probability(value: float) -> float:
-    """Clamp a computed tail probability to ``[0, 1]`` against roundoff.
-
-    Args:
-        value: Nearly valid probability.
-
-    Returns:
-        ``value`` restricted to the unit interval.
-
-    References:
-        Project numerical policy [REF-HIGHAM-2002]. No equation is evaluated.
-
-    """
-    return max(0.0, min(1.0, value))

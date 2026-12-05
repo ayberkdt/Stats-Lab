@@ -38,6 +38,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import (
     MLP,
@@ -51,7 +52,6 @@ from uncertis.stats.generative._common import (
     Point,
     as_point,
     as_points,
-    positive_integer,
     positive_real,
     resolve,
 )

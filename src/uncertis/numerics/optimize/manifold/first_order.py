@@ -56,6 +56,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, symmetric_eigen
 from uncertis.numerics.optimize._common import _EPS
@@ -185,20 +186,6 @@ class GradientCheck:
     errors: tuple[tuple[float, float], ...]
     best_error: float
     relative_error: float
-
-
-def _positive(value: object, name: str) -> float:
-    """Validate a finite positive real.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 def _positive_count(value: object, name: str) -> int:

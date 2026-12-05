@@ -30,25 +30,10 @@ from collections.abc import Iterable, Sequence
 from itertools import pairwise
 
 from uncertis.core import require_finite_real
+from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
 
 __all__ = ["CusumMonitor", "EwmaMonitor", "cusum_arl", "ewma_arl"]
-
-
-def _phi(z: float) -> float:
-    """Return the standard normal distribution function.
-
-    Args:
-        z: Argument.
-
-    Returns:
-        ``Phi(z)``.
-
-    References:
-        [EQ-MEAS-QC-012]. Evaluates ``Phi(z) = erfc(-z / sqrt 2) / 2``.
-
-    """
-    return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
 class CusumMonitor:

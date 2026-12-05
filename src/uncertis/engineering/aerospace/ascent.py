@@ -70,6 +70,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import EnginePerformance
@@ -291,54 +293,6 @@ def atmosphere(altitude: float) -> AtmosphereState:
     sound = math.sqrt(_GAMMA_AIR * _AIR_R * temperature)
     extended = _R0_GEOPOTENTIAL * value / (_R0_GEOPOTENTIAL + value) > _TOP_GEOPOTENTIAL
     return AtmosphereState(value, temperature, pressure, density, sound, extended)
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and strictly positive.
-
-    References:
-        [REF-CURTIS-2014]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and non-negative.
-
-    References:
-        [REF-CURTIS-2014]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
 
 
 @dataclass(frozen=True, slots=True)

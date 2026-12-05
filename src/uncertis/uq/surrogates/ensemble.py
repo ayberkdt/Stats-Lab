@@ -39,6 +39,7 @@ from functools import partial
 from operator import mul
 from typing import Any
 
+from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import ACTIVATIONS, MLP
 from uncertis.numerics.optimize import adam_minimize
@@ -386,29 +387,6 @@ def _weight_mask(network: MLP, heteroscedastic: bool) -> tuple[bool, ...]:
     if not heteroscedastic:
         mask.append(False)
     return tuple(mask)
-
-
-def _positive_int(value: object, *, name: str) -> int:
-    """Validate a positive integer that is not a bool.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the message.
-
-    Returns:
-        The integer.
-
-    Raises:
-        ValueError: If ``value`` is not a positive integer.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-        No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 def _standardization(

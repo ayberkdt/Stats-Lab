@@ -61,8 +61,8 @@ from operator import mul
 from typing import Literal
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _NORMAL, _panel_nodes
-from uncertis.measurement.design.power.spending_cost import _count
 from uncertis.measurement.design.sequential.futility import (
     OperatingCharacteristics,
     group_sequential_operating_characteristics,

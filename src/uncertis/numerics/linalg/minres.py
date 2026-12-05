@@ -67,6 +67,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis.core._checks import positive_int as _require_positive_int
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg.krylov import (
     IterationCallback,
@@ -74,9 +76,7 @@ from uncertis.numerics.linalg.krylov import (
     _axpy,
     _dot,
     _finish,
-    _norm,
     _preconditioner_breakdown,
-    _require_positive_int,
     _require_tolerance,
     _setup,
 )

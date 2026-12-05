@@ -63,7 +63,9 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream
+from uncertis.inverse._shared import matvec as _matvec
 from uncertis.inverse.filtering.kalman import (
     KalmanFilterResult,
     Observation,
@@ -192,42 +194,6 @@ def _sym(matrix: Sequence[Sequence[float]]) -> _Rows:
         [0.5 * (a + b) for a, b in zip(r1, r2, strict=True)]
         for r1, r2 in zip(matrix, transposed, strict=True)
     ]
-
-
-def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:
-    """Return ``A x``.
-
-    Args:
-        matrix: Rectangular matrix.
-        vector: Vector with one entry per column.
-
-    Returns:
-        The product.
-
-    References:
-        [EQ-MEAS-DES-063]. The matrix-vector product.
-
-    """
-    return [
-        math.fsum(a * b for a, b in zip(row, vector, strict=True)) for row in matrix
-    ]
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the inner product.
-
-    Args:
-        left: Vector.
-        right: Vector of the same length.
-
-    Returns:
-        ``left' right``.
-
-    References:
-        [EQ-MEAS-DES-063]. The inner product.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _trace_product(

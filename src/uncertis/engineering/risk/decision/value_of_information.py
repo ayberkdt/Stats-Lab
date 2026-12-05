@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real
+from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.numerics import integrate
 from uncertis.numerics.optimize import brent_root
@@ -442,23 +443,6 @@ def lognormal_value_of_information(
         shortfall = _lognormal_shortfall(k * math.exp(-0.5 * post_var), m0, pre_var)
         evsi = _check_evsi(a * math.exp(0.5 * post_var) * shortfall - now)
     return ValueOfInformation(now, evpi, evsi, c, evsi - c, "lognormal-closed-form")
-
-
-def _log_beta(a: float, b: float) -> float:
-    """Return ``log B(a, b)``.
-
-    Args:
-        a: Positive first shape.
-        b: Positive second shape.
-
-    Returns:
-        ``lgamma(a) + lgamma(b) - lgamma(a + b)``.
-
-    References:
-        [EQ-MEAS-VOI-005].
-
-    """
-    return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
 
 
 def beta_binomial_pmf(

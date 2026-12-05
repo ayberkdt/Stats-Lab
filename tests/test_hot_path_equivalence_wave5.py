@@ -44,6 +44,8 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
+from uncertis.core._checks import positive_int as _require_positive_int
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.numerics.linalg import (
     CallbackOperator,
     ComposedOperator,
@@ -68,8 +70,6 @@ from uncertis.numerics.linalg import (
 from uncertis.numerics.linalg.krylov import (
     _axpy,
     _finish,
-    _norm,
-    _require_positive_int,
     _require_tolerance,
     _scale,
     _setup,

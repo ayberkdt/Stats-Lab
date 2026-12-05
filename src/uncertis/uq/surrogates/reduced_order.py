@@ -75,6 +75,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
+from uncertis.core._checks import integer_at_least as _integer
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -131,97 +135,6 @@ _EPS = 2.0**-52
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
-
-
-def _integer(value: object, name: str, minimum: int) -> int:
-    """Return an integer at least ``minimum``.
-
-    Args:
-        value: Candidate integer (booleans are rejected).
-        name: Argument name for messages.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The validated integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value`` is below ``minimum``.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive float.
-
-    Args:
-        value: Candidate real number.
-        name: Argument name for messages.
-
-    Returns:
-        The validated value.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not finite and positive.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative float.
-
-    Args:
-        value: Candidate real number.
-        name: Argument name for messages.
-
-    Returns:
-        The validated value.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is negative or non-finite.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product of two equal-length sequences.
-
-    Args:
-        left: First sequence.
-        right: Second sequence.
-
-    Returns:
-        ``sum_i left_i right_i``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Chapter 1]. No equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _frobenius(rows: Sequence[Sequence[float]]) -> float:

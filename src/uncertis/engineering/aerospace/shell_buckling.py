@@ -78,6 +78,8 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability import ModelLimitState, form_hlrf
 from uncertis.numerics.optimize import brent_root
@@ -122,54 +124,6 @@ SP8007_MAX_RADIUS_TO_THICKNESS = 1500.0
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Argument name for messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not finite and positive.
-
-    References:
-        [REF-PYTHON-DATAMODEL]. A software validator; no equation.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Argument name for messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not finite or is negative.
-
-    References:
-        [REF-PYTHON-DATAMODEL]. A software validator; no equation.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return number
 
 
 def _poisson(value: object) -> float:

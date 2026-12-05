@@ -28,34 +28,10 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis.core import require_probability
+from uncertis.core._checks import nonblank_string as _require_name
 
 GATE_KINDS = ("and", "or", "k_of_n")
 _MAX_MOCUS_ROWS = 200_000
-
-
-def _require_name(value: object, *, name: str) -> str:
-    """Validate a non-empty identifier.
-
-    Args:
-        value: Candidate name.
-        name: Field name for error messages.
-
-    Returns:
-        The name.
-
-    Raises:
-        TypeError: If the name is not text.
-        ValueError: If the name is empty.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(value, str):
-        raise TypeError(f"{name} must be a string")
-    if not value.strip():
-        raise ValueError(f"{name} must not be empty")
-    return value
 
 
 @dataclass(frozen=True, slots=True)

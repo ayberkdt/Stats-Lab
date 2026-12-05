@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize import brent_root
 
@@ -45,30 +46,6 @@ def _require_probability_open(value: object, name: str = "probability") -> float
     if not 0.0 < probability < 1.0:
         raise ValueError(f"{name} must lie strictly inside (0, 1)")
     return probability
-
-
-def _require_count(value: object, name: str, minimum: int = 1) -> int:
-    """Validate an integer count with a lower limit.
-
-    Args:
-        value: Candidate count.
-        name: Argument name used in error messages.
-        minimum: Smallest admissible value.
-
-    Returns:
-        The count.
-
-    Raises:
-        ValueError: If ``value`` is not an integer of at least ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _relative_variance(probability: float, levels: int, budget: float) -> float:

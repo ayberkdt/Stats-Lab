@@ -29,15 +29,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import reverse_value_and_gradient
-from uncertis.stats.generative._common import (
-    Point,
-    as_points,
-    positive_integer,
-    positive_real,
-    resolve,
-)
+from uncertis.stats.generative._common import Point, as_points, positive_real, resolve
 
 LogDensity = Callable[[Sequence[Any]], Any]
 ValueAndGradient = Callable[[Sequence[float]], tuple[float, Sequence[float]]]

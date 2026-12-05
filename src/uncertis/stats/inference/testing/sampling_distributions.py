@@ -21,52 +21,14 @@ from uncertis.stats.distributions._special import (
     regularized_gamma_q,
     stirling_error,
 )
+from uncertis.stats.inference.testing._shared import (
+    gauss_legendre_rule as _gauss_legendre_rule,
+)
 
 _SQRT_HALF = math.sqrt(0.5)
 _GAUSS_ORDER = 10
 _NONCENTRAL_TOLERANCE = 1e-13
 _MAX_BISECTIONS = 48
-
-
-def _gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
-    """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` by Newton's method.
-
-    Each node is a root of ``P_n``, refined from the Tricomi-type starting
-    value ``cos(pi (i - 1/4)/(n + 1/2))`` with the three-term recurrence;
-    the weight is ``2 / ((1 - x^2) P_n'(x)^2)``.
-
-    Args:
-        order: Number of nodes ``n >= 1``.
-
-    Returns:
-        Nodes and positive weights (summing to two).
-
-    Equation:
-        [EQ-INF-DIST-NCT-002].
-
-    References:
-        [REF-DAVIS-RABINOWITZ-1984, Section 2.7].
-
-    """
-    nodes: list[float] = []
-    weights: list[float] = []
-    for index in range(1, order + 1):
-        x = math.cos(math.pi * (index - 0.25) / (order + 0.5))
-        derivative = 1.0
-        for _ in range(100):
-            previous, current = 1.0, x
-            for degree in range(2, order + 1):
-                previous, current = current, (
-                    (2 * degree - 1) * x * current - (degree - 1) * previous
-                ) / degree
-            derivative = order * (x * current - previous) / (x * x - 1.0)
-            step = current / derivative
-            x -= step
-            if abs(step) <= 1e-16:
-                break
-        nodes.append(x)
-        weights.append(2.0 / ((1.0 - x * x) * derivative * derivative))
-    return tuple(nodes), tuple(weights)
 
 
 _GAUSS_NODES, _GAUSS_WEIGHTS = _gauss_legendre_rule(_GAUSS_ORDER)

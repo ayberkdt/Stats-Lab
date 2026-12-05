@@ -34,6 +34,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.blocking.protocols import (
     ExperimentProtocol,
     _canonical_json,
@@ -41,7 +42,6 @@ from uncertis.measurement.design.blocking.protocols import (
     _sha256,
     _shuffled,
 )
-from uncertis.measurement.design.power.spending_cost import _count
 from uncertis.measurement.design.sequential.betting import (
     BettingSequence,
     _truncation,

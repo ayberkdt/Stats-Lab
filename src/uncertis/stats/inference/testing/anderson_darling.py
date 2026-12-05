@@ -24,9 +24,11 @@ References:
 from __future__ import annotations
 
 import math
-from numbers import Real
 
 from uncertis.core.validation import require_non_negative_integer
+from uncertis.stats.inference.testing._shared import (
+    require_statistic as _require_statistic,
+)
 
 _PI_SQUARED_OVER_8 = math.pi * math.pi / 8.0
 _C0_FACTOR = math.pi / math.sqrt(2.0)  # c_0 = pi e^-t (2t)^(-1/2)
@@ -131,31 +133,6 @@ def anderson_darling_cdf(statistic: float, sample_size: int) -> float:
         return 0.0 if z < 0.0 else 1.0
     limit = anderson_darling_asymptotic_cdf(z)
     return min(1.0, max(0.0, limit + _error_correction(count, limit)))
-
-
-def _require_statistic(statistic: object) -> float:
-    """Validate a real, non-NaN statistic argument.
-
-    Args:
-        statistic: Candidate argument.
-
-    Returns:
-        The argument as a float (infinite values allowed).
-
-    Raises:
-        TypeError: If the argument is not real.
-        ValueError: If the argument is NaN.
-
-    References:
-        [EQ-INF-GOF-AD-001].
-
-    """
-    if isinstance(statistic, bool) or not isinstance(statistic, Real):
-        raise TypeError("statistic must be a real number")
-    value = float(statistic)
-    if math.isnan(value):
-        raise ValueError("statistic must not be NaN")
-    return value
 
 
 def _series_term(z: float, index: int) -> float:

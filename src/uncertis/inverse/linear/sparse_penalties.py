@@ -64,12 +64,13 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import finite_real as _real
+from uncertis.core._dense import hypot_norm as _norm2
 from uncertis.inverse.linear.proximal import (
     _default_components,
     _gradient_bound,
     _nonnegative,
     _positive,
-    _real,
     _vector,
     frobenius_norm_bound,
     total_variation_value,
@@ -98,22 +99,6 @@ from uncertis.numerics.optimize.convex.proximal import (
     project_linf_ball,
     project_pointwise_l2_ball,
 )
-
-
-def _norm2(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm of a vector.
-
-    Args:
-        vector: Entries.
-
-    Returns:
-        ``sqrt(sum v_i^2)``.
-
-    References:
-        [EQ-INV-SPX-001].
-
-    """
-    return math.hypot(*vector) if vector else 0.0
 
 
 def _half_misfit(operator: LinearOperator, data: Vector, point: Vector) -> float:

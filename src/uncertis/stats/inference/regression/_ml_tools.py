@@ -431,21 +431,3 @@ def log1pexp(value: float) -> float:
         return value + math.log1p(math.exp(-value))
     return math.log1p(math.exp(value))
 
-
-def logistic(value: float) -> float:
-    """Return ``1 / (1 + exp(-value))`` without overflow.
-
-    Args:
-        value: Real number (``+-inf`` allowed).
-
-    Returns:
-        Logistic distribution function at ``value``.
-
-    References:
-        [REF-AGRESTI-2013]. No named equation is needed.
-
-    """
-    if value >= 0.0:
-        return 1.0 / (1.0 + math.exp(-value))
-    exponential = math.exp(value)
-    return exponential / (1.0 + exponential)

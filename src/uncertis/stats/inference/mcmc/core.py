@@ -44,6 +44,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from statistics import NormalDist
 
+from uncertis.core._dense import symmetric_part as _average_transpose
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -676,20 +677,6 @@ def _checked_covariance(
     except ValueError as error:
         raise ValueError("proposal_covariance must be positive definite") from error
     return matrix
-
-
-def _average_transpose(matrix: Matrix) -> Matrix:
-    """Return ``(A + A') / 2`` to remove rounding asymmetry.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 4.2]. No equation is evaluated.
-
-    """
-    size = len(matrix)
-    return tuple(
-        tuple(0.5 * (matrix[i][j] + matrix[j][i]) for j in range(size))
-        for i in range(size)
-    )
 
 
 def _sample_covariance(points: Sequence[Vector], center: Vector) -> Matrix:

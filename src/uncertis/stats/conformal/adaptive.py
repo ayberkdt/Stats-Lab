@@ -33,6 +33,7 @@ from collections import deque
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -52,19 +53,6 @@ def _level(value: object, name: str) -> float:
     if not 0.0 < level < 1.0:
         raise ValueError(f"{name} must lie strictly inside (0, 1)")
     return level
-
-
-def _positive(value: object, name: str) -> float:
-    """Validate a finite, strictly positive real.
-
-    References:
-        [REF-GIBBS-CANDES-2021, Section 1.1]. No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 class AdaptiveConformalPredictor:

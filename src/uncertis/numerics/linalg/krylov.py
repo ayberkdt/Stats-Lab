@@ -83,6 +83,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis.core._checks import positive_int as _require_positive_int
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg.dense import Matrix, Vector, symmetric_eigen
 from uncertis.numerics.linalg.operators import (
@@ -103,16 +105,6 @@ _TRUE_SLACK = 10.0
 
 _EPS = sys.float_info.epsilon
 """Unit roundoff scale of the rounding floor of the true-residual gate."""
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
-
-    """
-    return math.hypot(*vector) if vector else 0.0
 
 
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
@@ -195,20 +187,6 @@ def _require_own_arithmetic(error: BaseException) -> None:
         if tb.tb_frame.f_globals.get("__name__") != __name__:
             raise error
         tb = tb.tb_next
-
-
-def _require_positive_int(value: object, name: str) -> int:
-    """Validate a positive integer.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be positive")
-    return value
 
 
 def _require_tolerance(value: object, name: str, *, allow_zero: bool = True) -> float:

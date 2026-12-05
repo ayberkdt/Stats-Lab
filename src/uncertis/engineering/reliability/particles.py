@@ -16,6 +16,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
@@ -155,30 +156,6 @@ def moving_particles_interval(
         math.exp(-interval.upper / particles),
         math.exp(-interval.lower / particles),
     )
-
-
-def _require_count(value: object, name: str, minimum: int) -> int:
-    """Validate an integer option with a lower limit.
-
-    Args:
-        value: Candidate value.
-        name: Argument name used in error messages.
-        minimum: Smallest admissible value.
-
-    Returns:
-        The validated integer.
-
-    Raises:
-        ValueError: If ``value`` is not an integer of at least ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def moving_particles(

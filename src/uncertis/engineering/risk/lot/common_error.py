@@ -106,6 +106,7 @@ from dataclasses import dataclass
 from operator import mul
 
 from uncertis.core import require_finite_real
+from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.engineering.risk.conformity.nonnormal import MeasurementErrorLaw
 from uncertis.engineering.risk.lot.nonnormal import _panels
 
@@ -418,24 +419,6 @@ def _lot_sums(
             p_acc += weight * a_val**items
             p_joint += weight * b_val**items
     return p_acc, p_conf, p_joint, len(commons), len(factors), item_nodes, tail_mass
-
-
-def _phi(x: float) -> float:
-    """Return the standard normal distribution function.
-
-    Args:
-        x: Argument.
-
-    Returns:
-        ``Phi(x)`` through the complementary error function, which keeps the
-        accuracy in the tails.
-
-    References:
-        [EQ-MEAS-CONF-121]. No mathematical equation of the registry is
-        evaluated beyond the normal distribution function.
-
-    """
-    return 0.5 * math.erfc(-x / math.sqrt(2.0))
 
 
 def lot_risks_common_error(

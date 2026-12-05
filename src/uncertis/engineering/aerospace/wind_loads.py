@@ -76,6 +76,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.ascent import (
@@ -111,54 +113,6 @@ __all__ = [
     "wind_loads_model",
     "wind_reliability_study",
 ]
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive float.
-
-    Args:
-        value: Candidate real number.
-        name: Argument name for messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If the value is not a real number.
-        ValueError: If it is not finite and positive.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative float.
-
-    Args:
-        value: Candidate real number.
-        name: Argument name for messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If the value is not a real number.
-        ValueError: If it is negative or not finite.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
 
 
 # ---------------------------------------------------------------------------

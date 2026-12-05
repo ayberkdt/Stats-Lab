@@ -83,8 +83,10 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.validation import require_non_negative_integer
-from uncertis.inverse.gaussian.linear import _resolve_prior_factor, _unit
+from uncertis.inverse.gaussian.linear import _resolve_prior_factor
 from uncertis.inverse.gaussian.qoi_covariance import (
     _RESIDUAL_SLACK,
     qoi_posterior_covariance,
@@ -277,16 +279,6 @@ def _weighted_trace(matrix: Matrix, weights: Vector) -> float:
 
     """
     return math.fsum(w * matrix[i][i] for i, w in enumerate(weights))
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the inner product with compensated summation.
-
-    References:
-        [EQ-DES-GSEL-001]. No equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _rank_one_bound(

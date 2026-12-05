@@ -79,6 +79,7 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol, runtime_checkable
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import Gamma
 from uncertis.uq import FailurePolicy, QuantityOfInterest, UncertaintyNature
@@ -178,20 +179,6 @@ def _angle(value: object, *, name: str = "angle") -> float:
     if not 0.0 <= number < _HALF_PI:
         raise ValueError(f"{name} must lie in [0, pi/2) rad from the normal")
     return number
-
-
-def _integer(value: object, *, name: str, minimum: int) -> int:
-    """Return an integer at least ``minimum`` (``bool`` rejected).
-
-    References:
-        [EQ-AERO-MMOD-001]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return int(value)
 
 
 def _open_probability(value: object, *, name: str) -> float:

@@ -32,6 +32,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, inverse_spd
@@ -47,7 +48,6 @@ from uncertis.uq.monte_carlo.multifidelity import (
     _as_covariance,
     _draw_inputs,
     _evaluate,
-    _mean,
     _solve_spd,
     select_mfmc_models,
 )

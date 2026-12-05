@@ -70,7 +70,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis.core._checks import integer_at_least as _int_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.inverse._shared import is_finite as _is_finite
 from uncertis.inverse.benchmarks.imaging_pde import NonlinearBenchmark
 from uncertis.inverse.forward.elliptic import TridiagonalFactorization
 from uncertis.inverse.gaussian.linear import (
@@ -90,20 +92,6 @@ from uncertis.numerics.linalg import (
 # ---------------------------------------------------------------------------
 # validation helpers
 # ---------------------------------------------------------------------------
-
-
-def _int_at_least(value: object, name: str, minimum: int = 1) -> int:
-    """Validate an integer of at least ``minimum`` (``bool`` is rejected).
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def _real(value: object, name: str, *, positive: bool = False) -> float:
@@ -184,16 +172,6 @@ def _dot(a: Sequence[float], b: Sequence[float]) -> float:
 
     """
     return sum(x * y for x, y in zip(a, b, strict=True))
-
-
-def _is_finite(values: Sequence[float]) -> bool:
-    """Return whether every entry is finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    return all(math.isfinite(v) for v in values)
 
 
 def _matvec(a: Sequence[Sequence[float]], v: Sequence[float]) -> list[float]:

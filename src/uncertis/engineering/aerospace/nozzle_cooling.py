@@ -69,6 +69,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
+from uncertis.core._checks import integer_at_least as _integer
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import (
     UNIVERSAL_GAS_CONSTANT,
@@ -113,56 +115,6 @@ DITTUS_BOELTER_COEFFICIENT = 0.023
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Argument name for messages.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not finite and positive.
-
-    References:
-        [REF-PYTHON-DATAMODEL]. A software validator; no equation.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-def _integer(value: object, name: str, minimum: int) -> int:
-    """Return an integer at least ``minimum``.
-
-    Args:
-        value: Candidate integer (booleans rejected).
-        name: Argument name for messages.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < minimum``.
-
-    References:
-        [REF-PYTHON-DATAMODEL]. A software validator; no equation.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 # ---------------------------------------------------------------------------

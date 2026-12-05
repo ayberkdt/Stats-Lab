@@ -54,6 +54,8 @@ import operator
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import DenseOperator, DiagonalCovariance, Matrix, Vector
@@ -75,55 +77,6 @@ _GL_W1 = (322.0 + 13.0 * math.sqrt(70.0)) / 900.0
 _GL_W2 = (322.0 - 13.0 * math.sqrt(70.0)) / 900.0
 _GL_NODES = (-_GL_X2, -_GL_X1, 0.0, _GL_X1, _GL_X2)
 _GL_WEIGHTS = (_GL_W2, _GL_W1, 128.0 / 225.0, _GL_W1, _GL_W2)
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Validate a positive integer.
-
-    Args:
-        value: Candidate.
-        name: Name for messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If not an integer.
-        ValueError: If not positive.
-
-    References:
-        [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least 1")
-    return value
-
-
-def _positive_real(value: object, name: str) -> float:
-    """Validate a strictly positive finite real.
-
-    Args:
-        value: Candidate.
-        name: Name for messages.
-
-    Returns:
-        The value as float.
-
-    Raises:
-        TypeError: If not real.
-        ValueError: If not finite and positive.
-
-    References:
-        [REF-UNCERTIS-VALIDATION].
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
 
 
 class _IntervalBasis(abc.ABC):

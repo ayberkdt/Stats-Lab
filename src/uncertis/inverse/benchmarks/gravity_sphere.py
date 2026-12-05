@@ -102,7 +102,10 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import finite_real as _finite
+from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core.random_streams import resolve_stream
+from uncertis.inverse.benchmarks._shared import gauss_legendre as _gauss_legendre
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -122,21 +125,6 @@ _MAX_DEGREE = 100
 _TRUTHS = ("kaula", "mascon")
 
 
-def _finite(value: object, name: str) -> float:
-    """Return ``value`` as a finite float.
-
-    References:
-        [EQ-INV-APP-GRAV-007]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
-
-
 def _positive(value: object, name: str) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -148,20 +136,6 @@ def _positive(value: object, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
     return number
-
-
-def _integer(value: object, name: str, minimum: int) -> int:
-    """Return ``value`` as an integer at least ``minimum``.
-
-    References:
-        [EQ-INV-APP-GRAV-007]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def _degree(value: object, name: str, minimum: int = 0) -> int:
@@ -234,33 +208,6 @@ def normalized_legendre_table(max_degree: int, colatitude: float) -> list[list[f
             )
             table[ell][m] = a * t * table[ell - 1][m] - b * table[ell - 2][m]
     return table
-
-
-def _gauss_legendre(order: int) -> tuple[Vector, Vector]:
-    """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` (Newton).
-
-    References:
-        [EQ-INV-APP-GRAV-006]. No equation is evaluated.
-
-    """
-    nodes: list[float] = []
-    weights: list[float] = []
-    for i in range(order):
-        x = math.cos(math.pi * (i + 0.75) / (order + 0.5))
-        derivative = 1.0
-        for _ in range(100):
-            p0, p1 = 1.0, x
-            for k in range(2, order + 1):
-                p0, p1 = p1, ((2 * k - 1) * x * p1 - (k - 1) * p0) / k
-            derivative = order * (x * p1 - p0) / (x * x - 1.0)
-            step = p1 / derivative
-            x -= step
-            if abs(step) < 1e-15:
-                break
-        nodes.append(x)
-        weights.append(2.0 / ((1.0 - x * x) * derivative * derivative))
-    pairs = sorted(zip(nodes, weights, strict=True))
-    return tuple(p[0] for p in pairs), tuple(p[1] for p in pairs)
 
 
 def legendre_orthonormality_error(max_degree: int) -> float:

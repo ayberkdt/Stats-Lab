@@ -58,6 +58,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis.core._checks import finite_value as _real
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
@@ -242,29 +244,6 @@ def _output_tilde_grad(
 # ---------------------------------------------------------------------------
 # validation
 # ---------------------------------------------------------------------------
-
-
-def _real(value: object, name: str) -> float:
-    """Return a finite real number.
-
-    References:
-        [REF-PYTHON-DATAMODEL].
-
-    """
-    return require_finite_real(value, name=name)
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real number.
-
-    References:
-        [REF-PYTHON-DATAMODEL].
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 def _nonnegative_time(value: object, name: str) -> float:

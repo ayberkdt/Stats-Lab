@@ -27,6 +27,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis.core._dense import dot_unchecked as _compensated_dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -43,16 +44,6 @@ from uncertis.uq.propagation import make_design
 
 BASES = ("hermite", "legendre")
 MultiIndex = tuple[int, ...]
-
-
-def _compensated_dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return ``sum_i a_i b_i`` with compensated summation.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
-
-    """
-    return math.fsum(map(operator.mul, left, right))
 
 
 # Python 3.12+ ``math.sumprod`` accumulates in extended precision in C; the

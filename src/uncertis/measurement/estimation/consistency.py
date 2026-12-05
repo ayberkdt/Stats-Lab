@@ -32,6 +32,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis.core._dense import symmetric_part as _sym
+from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.numerics.linalg import (
     as_covariance_like,
     cholesky,
@@ -97,29 +99,6 @@ def _dense(covariance: object, name: str = "covariance") -> Matrix:
             "a support-aware treatment"
         ) from error
     return rows
-
-
-def _vec(values: Sequence[float], name: str) -> Vector:
-    """Validate a non-empty finite vector.
-
-    Args:
-        values: Entries.
-        name: Name used in diagnostics.
-
-    Returns:
-        The vector as a tuple of floats.
-
-    Raises:
-        ValueError: If it is empty or not finite.
-
-    References:
-        [EQ-MEAS-FUS-007]. No mathematical equation is evaluated.
-
-    """
-    vec = tuple(float(v) for v in values)
-    if not vec or any(not math.isfinite(v) for v in vec):
-        raise ValueError(f"{name} must be a non-empty finite vector")
-    return vec
 
 
 def _design(design: Sequence[Sequence[float]] | None, n: int) -> Matrix:
@@ -525,23 +504,6 @@ class KalmanRun:
     predicted_covariances: tuple[Matrix, ...]
     filtered_means: tuple[Vector, ...]
     filtered_covariances: tuple[Matrix, ...]
-
-
-def _sym(m: Matrix) -> Matrix:
-    """Average a square matrix with its transpose.
-
-    Args:
-        m: Square matrix.
-
-    Returns:
-        The symmetric part.
-
-    References:
-        [EQ-FILT-KF-003]. No mathematical equation is evaluated.
-
-    """
-    n = len(m)
-    return tuple(tuple(0.5 * (m[i][j] + m[j][i]) for j in range(n)) for i in range(n))
 
 
 def linear_kalman_filter(

@@ -43,6 +43,8 @@ from fractions import Fraction
 from statistics import NormalDist
 from typing import ClassVar
 
+from uncertis.core._scalar import logsumexp as _log_sum_exp
+from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -64,25 +66,13 @@ from uncertis.numerics.linalg import (
 )
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import StudentT
+from uncertis.uq.modeling._shared import indices as _indices
 
 _NORMAL = NormalDist()
 _TINY = 1e-300
 _ONE_MINUS = 1.0 - 2.0**-53
 _MAX_ARCHIMEDEAN_DIMENSION = 100
 _FRANK_THETA_LIMIT = 700.0
-
-
-def _normal_cdf(z: float) -> float:
-    """Return ``Phi(z)`` through the complementary error function.
-
-    Equation:
-        [EQ-DIST-NORM-002].
-
-    References:
-        [REF-NIST-DLMF, Equation 7.2.2].
-
-    """
-    return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
 def _normal_quantile(probability: float) -> float:
@@ -163,24 +153,6 @@ def _pair(i: int, j: int, dimension: int) -> tuple[int, int]:
     return first, second
 
 
-def _indices(indices: Sequence[int], dimension: int) -> tuple[int, ...]:
-    """Validate a non-empty sequence of distinct coordinate indices.
-
-    Raises:
-        ValueError: If it is empty, repeats, or leaves the range.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    chosen = tuple(require_non_negative_integer(i, name="index") for i in indices)
-    if not chosen or len(set(chosen)) != len(chosen):
-        raise ValueError("indices must be a non-empty set of distinct indices")
-    if max(chosen) >= dimension:
-        raise ValueError("an index exceeds the copula dimension")
-    return chosen
-
-
 def _validated_correlation(matrix: Matrix) -> tuple[Matrix, Matrix]:
     """Validate a correlation matrix and return it with its Cholesky factor.
 
@@ -207,19 +179,6 @@ def _validated_correlation(matrix: Matrix) -> tuple[Matrix, Matrix]:
     except ValueError as error:
         raise ValueError("correlation must be positive definite") from error
     return checked, lower
-
-
-def _log_sum_exp(values: Sequence[float]) -> float:
-    """Return ``log sum exp(v_i)`` without overflow.
-
-    References:
-        [REF-BISHOP-2006, Section 9.2]. No new equation is introduced.
-
-    """
-    peak = max(values)
-    if peak == -math.inf:
-        return -math.inf
-    return peak + math.log(math.fsum(math.exp(v - peak) for v in values))
 
 
 def _positive_uniform(generator: random.Random) -> float:

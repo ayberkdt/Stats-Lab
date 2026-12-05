@@ -42,37 +42,13 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import nonblank_string as _text
 
 SEVERITY_CLASSES = MappingProxyType(
     {1: "I Catastrophic", 2: "II Critical", 3: "III Marginal", 4: "IV Minor"}
 )
 
 _RATIO_TOLERANCE = 1e-9
-
-
-def _text(value: object, *, name: str) -> str:
-    """Validate non-empty text.
-
-    Args:
-        value: Candidate label.
-        name: Field name for error messages.
-
-    Returns:
-        The label.
-
-    Raises:
-        TypeError: If it is not a string.
-        ValueError: If it is blank.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(value, str):
-        raise TypeError(f"{name} must be a string")
-    if not value.strip():
-        raise ValueError(f"{name} must not be empty")
-    return value
 
 
 def _rank(value: object, *, name: str) -> int:

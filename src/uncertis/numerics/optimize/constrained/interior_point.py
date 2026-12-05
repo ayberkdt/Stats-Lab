@@ -119,6 +119,8 @@ from collections.abc import Sequence
 from fractions import Fraction
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.implicit.scaling import ConstraintScaling
 from uncertis.numerics.linalg.dense import Matrix, Vector, solve_spd, symmetric_eigen
 from uncertis.numerics.linalg.kkt import (
@@ -168,16 +170,6 @@ class _Breakdown(Exception):
     """
 
 
-def _dot(a: Sequence[float], b: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    return math.fsum(u * v for u, v in zip(a, b, strict=True))
-
-
 def _matvec(rows: Matrix, v: Sequence[float]) -> Vector:
     """Return ``J v``.
 
@@ -208,16 +200,6 @@ def _norm1(values: Sequence[float]) -> float:
 
     """
     return math.fsum(abs(v) for v in values)
-
-
-def _norm_inf(values: Sequence[float]) -> float:
-    """Return the maximum norm (zero for an empty sequence).
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    return max((abs(v) for v in values), default=0.0)
 
 
 def _scale_rows(rows: Matrix, scales: Sequence[float]) -> Matrix:

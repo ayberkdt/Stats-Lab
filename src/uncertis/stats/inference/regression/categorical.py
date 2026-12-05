@@ -18,13 +18,13 @@ import warnings
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._scalar import logistic
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, inverse_spd
 from uncertis.stats.inference.estimation.fitting import information_criteria
 from uncertis.stats.inference.regression._ml_tools import (
     MarginalEffects,
     delta_method_effects,
     inverse_information,
-    logistic,
     newton_maximize,
     normal_intervals,
     resolve_column,

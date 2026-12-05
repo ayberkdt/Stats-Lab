@@ -13,6 +13,7 @@ import random
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis.core._dense import log_det_from_lower as log_det_from_factor
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -23,7 +24,6 @@ from uncertis.stats.multivariate._support import (
     chi_square_variate,
     divergent_matrix,
     gram_lower,
-    log_det_from_factor,
     lower_inverse,
     lower_product,
     nan_matrix,

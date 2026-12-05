@@ -28,16 +28,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import MLP, admath, derivative, reverse_value_and_gradient
 from uncertis.numerics.optimize import AdamResult, adam_minimize
-from uncertis.stats.processes.continuous import (
-    SamplePath,
-    _positive,
-    _positive_integer,
-    uniform_grid,
-)
+from uncertis.stats.processes.continuous import SamplePath, _positive, uniform_grid
 from uncertis.stats.processes.sde import SCHEMES, ScalarSDE, solve_sde
 
 DIFFUSION_MODELS: tuple[str, ...] = ("constant", "mlp")

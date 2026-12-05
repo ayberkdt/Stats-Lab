@@ -60,10 +60,11 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import strict_positive_real as _positive_float
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.iterative import (
     _choose_lambda,
     _counted_problem,
-    _norm,
     _projected_general,
     _projected_tikhonov,
     _target,
@@ -152,21 +153,6 @@ class FlexibleHybridResult:
     penalty_counts: OperatorCounts
     weights: Vector | None
     orthogonality_loss: float
-
-
-def _positive_float(value: object, name: str) -> float:
-    """Validate a finite positive real number.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result) or result <= 0.0:
-        raise ValueError(f"{name} must be finite and positive")
-    return result
 
 
 def _diagonal_from_weights(weights: Vector) -> Vector:

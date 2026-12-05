@@ -82,6 +82,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import positive_real as _positive
+from uncertis.core._dense import infinity_norm as _infinity_norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -142,23 +144,6 @@ def _vector(values: object, size: int, name: str, *, positive: bool = False) -> 
     if positive and any(v <= 0.0 for v in vec):
         raise ValueError(f"{name} must be strictly positive")
     return vec
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-INV-THERM-001]. No new equation is introduced.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 def _count(value: object, name: str) -> int:
@@ -695,16 +680,6 @@ class TransientResponse:
     stop_reason: str
     newton_iterations: int
     max_energy_residual: float
-
-
-def _infinity_norm(values: Sequence[float]) -> float:
-    """Return the maximum absolute entry.
-
-    References:
-        [EQ-INV-THERM-002]. No new equation is introduced.
-
-    """
-    return max((abs(v) for v in values), default=0.0)
 
 
 def _newton(

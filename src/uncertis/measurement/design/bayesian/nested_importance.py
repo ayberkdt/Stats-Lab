@@ -83,7 +83,6 @@ References:
 from __future__ import annotations
 
 import math
-import random
 import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -93,12 +92,13 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
+from uncertis.measurement.design.bayesian._shared import plain_normals as _plain_normals
 from uncertis.measurement.design.bayesian.nested_control import _log_variance_se
 from uncertis.measurement.design.bayesian.nonlinear import (
     NonlinearExperimentModel,
     _check_design,
     _log_kernel,
-    _log_mean_exp,
 )
 from uncertis.numerics.linalg import (
     Matrix,
@@ -730,23 +730,6 @@ def _evidence_from_logs(logs: Sequence[float]) -> InnerEvidence:
     total = math.fsum(shifted)
     ess = total * total / math.fsum(s * s for s in shifted)
     return InnerEvidence(_log_mean_exp(logs), ess, tuple(logs))
-
-
-def _plain_normals(generator: random.Random, dimension: int) -> tuple[float, ...]:
-    """Draw standard normal coordinates as the plain estimator does.
-
-    Args:
-        generator: A ``random.Random``.
-        dimension: Number of coordinates.
-
-    Returns:
-        ``dimension`` draws of ``generator.gauss(0, 1)``.
-
-    References:
-        [EQ-MEAS-DES-102].
-
-    """
-    return tuple(generator.gauss(0.0, 1.0) for _ in range(dimension))
 
 
 def nested_eig_importance(

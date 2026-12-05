@@ -58,6 +58,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis.core import RandomStream, require_finite_real
+from uncertis.measurement.design.blocking._shared import checked_int as _check_int
+from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.measurement.design.blocking.protocols import (
     ExperimentProtocol,
     RandomizationRecord,
@@ -118,28 +120,6 @@ Square = tuple[tuple[int, ...], ...]
 # ======================================================================
 # Balanced incomplete block designs
 # ======================================================================
-
-
-def _check_int(value: int, name: str) -> int:
-    """Validate a plain integer argument.
-
-    Args:
-        value: Candidate integer.
-        name: Name used in messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an ``int`` (a bool is refused).
-
-    References:
-        [EQ-MEAS-DOE-015]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    return value
 
 
 @dataclass(frozen=True)
@@ -481,24 +461,6 @@ def difference_set_bibd(v: int, k: int, lam: int) -> BalancedIncompleteBlockDesi
             f"listed: {sorted(DIFFERENCE_SETS)}"
         ) from None
     return cyclic_bibd(v, base)
-
-
-def _is_prime(n: int) -> bool:
-    """Return whether ``n`` is prime.
-
-    Args:
-        n: Integer to test.
-
-    Returns:
-        ``True`` for a prime.
-
-    References:
-        [EQ-MEAS-DOE-018]. No mathematical equation is evaluated.
-
-    """
-    if n < 2:
-        return False
-    return all(n % d for d in range(2, math.isqrt(n) + 1))
 
 
 def affine_plane_bibd(p: int) -> BalancedIncompleteBlockDesign:

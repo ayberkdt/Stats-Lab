@@ -24,6 +24,7 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.inverse import DiscrepancyCalibration, DiscrepancyPrediction
 from uncertis.visualization.theme import (
     INNER_BAND_ALPHA,
@@ -38,16 +39,6 @@ from uncertis.visualization.theme import (
     themed,
     title_block,
 )
-
-
-def _normal_cdf(z: float) -> float:
-    """Return the standard normal CDF via the complementary error function.
-
-    References:
-        [REF-NIST-DLMF]. Equation [EQ-VIZ-MIXQ-001].
-
-    """
-    return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
 def gaussian_mixture_interval(

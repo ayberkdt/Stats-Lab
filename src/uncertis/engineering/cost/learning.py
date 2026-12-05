@@ -22,33 +22,9 @@ import math
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import integer_at_least_one as _positive_integer
 
 THEORIES = ("unit", "cumulative_average")
-
-
-def _positive_integer(value: object, *, name: str) -> int:
-    """Validate a positive integer unit number.
-
-    Args:
-        value: Candidate integer.
-        name: Field name for error messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer (booleans are rejected).
-        ValueError: If it is below one.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least one")
-    return value
 
 
 def learning_exponent(slope: float) -> float:

@@ -86,6 +86,7 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
 from uncertis.measurement.design.bayesian.expected_gain import (
     linear_gaussian_information_gain,
 )
@@ -620,17 +621,6 @@ def _gaussian_log_density(
         + runs * math.fsum(math.log(gm[k][k]) for k in range(d))
         - 0.5 * quad
     )
-
-
-def _log_mean_exp(values: Sequence[float]) -> float:
-    """Return ``ln(mean(exp(values)))`` without overflow.
-
-    References:
-        [EQ-MEAS-DES-113]. Evaluates the log-sum-exp.
-
-    """
-    top = max(values)
-    return top + math.log(math.fsum(math.exp(v - top) for v in values) / len(values))
 
 
 def _sizes(outer: int, inner: int) -> tuple[int, int]:

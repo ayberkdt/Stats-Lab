@@ -58,6 +58,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_fifth_degree import fifth_degree_rule
 from uncertis.measurement.estimation.cubature_smoother import (
     CubatureFiltered,
@@ -69,7 +70,6 @@ from uncertis.measurement.estimation.unscented_smoother import (
     _moments,
     _right_divide,
     _symmetric,
-    _vector,
     unscented_weights,
 )
 from uncertis.numerics.linalg import cholesky_semidefinite, log_det_spd, solve_spd

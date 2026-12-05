@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.quality_control._shared import wald as _wald
 from uncertis.numerics.linalg import inverse_spd
 from uncertis.stats.distributions import Normal
 
@@ -608,28 +609,6 @@ def _solve_free(
         if moved < _TOL:
             return var, it, True, hit
     return var, _MAX_ITER, False, hit
-
-
-def _wald(value: float, se: float, z: float) -> tuple[float, float]:
-    """Return the log-scale Wald interval ``value * exp(-+ z se)``.
-
-    Args:
-        value: Positive estimate.
-        se: Standard error of its logarithm.
-        z: Normal quantile.
-
-    Returns:
-        The interval; an end that overflows is ``inf`` and one that
-        underflows is 0.
-
-    References:
-        [EQ-MEAS-MSA-042]. No mathematical equation is evaluated.
-
-    """
-    half = z * se
-    if half > 700.0:
-        return 0.0, math.inf
-    return value * math.exp(-half), value * math.exp(half)
 
 
 def fit_nested_reml(

@@ -61,6 +61,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import open_level as _level
+from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize import brent_root
 from uncertis.numerics.quadrature.gauss_kronrod import (
@@ -171,24 +173,6 @@ class NormalityPrice:
     difference: float | None
 
 
-def _level(value: float, *, name: str) -> float:
-    """Return a finite level strictly inside ``(0, 1)``.
-
-    Raises:
-        TypeError: If the value is not real.
-        ValueError: If the value is outside ``(0, 1)``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No mathematical
-        equation is evaluated.
-
-    """
-    level = require_finite_real(value, name=name)
-    if not 0.0 < level < 1.0:
-        raise ValueError(f"{name} must lie strictly between zero and one")
-    return level
-
-
 def _sample_size(value: object) -> int:
     """Return a sample size of at least two, rejecting booleans.
 
@@ -222,16 +206,6 @@ def _choice(value: str, allowed: tuple[str, ...], *, name: str) -> str:
     if value not in allowed:
         raise ValueError(f"{name} must be one of {allowed}")
     return value
-
-
-def _normal_cdf(x: float) -> float:
-    """Return ``Phi(x)`` through ``erfc`` (accurate in both tails).
-
-    References:
-        [REF-NIST-DLMF-ELEMENTARY]. No new equation.
-
-    """
-    return 0.5 * math.erfc(-x / math.sqrt(2.0))
 
 
 def _normal_pdf(x: float) -> float:

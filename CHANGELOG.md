@@ -30,6 +30,15 @@ the mathematics re-derived.
   header `probstat requirement report v1`. Records saved before the rename
   still load and the digests that include an identifier are unchanged.
 
+### Changed (shared private helpers, ADR-0453)
+
+- 320 copies of 80 small helper functions (argument checks, vector kernels,
+  scalar functions such as the logistic and the normal distribution
+  function) are replaced by one definition each: helpers used across domains
+  live in the private modules `core._checks`, `core._dense` and
+  `core._scalar`, helpers used inside one package in its private `_shared`
+  module. The public API is unchanged.
+
 ### Changed (domain subpackages, ADR-0452)
 
 - The 36 packages are grouped into seven domains: `core` (was `foundations`),

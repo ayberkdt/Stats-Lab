@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import nonblank_string as _require_text
 from uncertis.engineering.cost.discounting import COMPOUNDING, discount_factor
 from uncertis.engineering.cost.moments import method_of_moments_total
 from uncertis.uq import QuantityOfInterest
@@ -54,31 +55,6 @@ COST_CATEGORIES = (
 )
 
 _FRACTION_SUM_TOLERANCE = 1e-9
-
-
-def _require_text(value: object, *, name: str) -> str:
-    """Validate non-empty text.
-
-    Args:
-        value: Candidate text.
-        name: Field name for error messages.
-
-    Returns:
-        The text.
-
-    Raises:
-        TypeError: If ``value`` is not a string.
-        ValueError: If it is blank.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(value, str):
-        raise TypeError(f"{name} must be a string")
-    if not value.strip():
-        raise ValueError(f"{name} must not be empty")
-    return value
 
 
 def _is_law(value: object) -> bool:

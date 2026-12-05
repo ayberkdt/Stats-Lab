@@ -59,6 +59,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.filtering import CovarianceRealismResult, covariance_realism
@@ -375,16 +376,6 @@ def _positive(value: float, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
     return number
-
-
-def _dot(a: Sequence[float], b: Sequence[float]) -> float:
-    """Return the Euclidean inner product ``a . b``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Chapter 1]. No equation.
-
-    """
-    return math.fsum(x * y for x, y in zip(a, b, strict=True))
 
 
 def _cross(

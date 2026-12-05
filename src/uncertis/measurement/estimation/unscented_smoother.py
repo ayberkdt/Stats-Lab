@@ -38,6 +38,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
     log_det_spd,
@@ -176,29 +177,6 @@ def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     if any(not math.isfinite(v) for r in rows for v in r):
         raise ValueError(f"{name} must be finite")
     return rows
-
-
-def _vector(values: Sequence[float], name: str) -> Vector:
-    """Validate a non-empty finite vector.
-
-    Args:
-        values: Entries.
-        name: Name used in diagnostics.
-
-    Returns:
-        The vector as a tuple of floats.
-
-    Raises:
-        ValueError: If it is empty or not finite.
-
-    References:
-        [EQ-MEAS-FUS-030]. No mathematical equation is evaluated.
-
-    """
-    vec = tuple(float(v) for v in values)
-    if not vec or any(not math.isfinite(v) for v in vec):
-        raise ValueError(f"{name} must be a non-empty finite vector")
-    return vec
 
 
 def _sigma_points(mean: Vector, covariance: Matrix, lam: float) -> list[Vector]:

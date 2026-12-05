@@ -47,6 +47,7 @@ from uncertis.core import (
     require_finite_real,
     resolve_stream,
 )
+from uncertis.core._scalar import sorted_quantile as _quantile
 from uncertis.measurement.quality_control.msa import (
     CrossedGaugeStudy,
     crossed_gauge_study,
@@ -123,27 +124,6 @@ def _count(value: int, *, name: str, minimum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise ValueError(f"{name} must be an integer of at least {minimum}")
     return value
-
-
-def _quantile(sorted_values: Sequence[float], probability: float) -> float:
-    """Return a quantile of sorted values by linear interpolation.
-
-    Args:
-        sorted_values: Non-empty ascending values.
-        probability: Probability in ``[0, 1]``.
-
-    Returns:
-        The interpolated order statistic at ``(n - 1) probability``.
-
-    References:
-        [EQ-MEAS-MSA-024]. No mathematical equation is evaluated beyond
-        linear interpolation.
-
-    """
-    pos = (len(sorted_values) - 1) * probability
-    lo = math.floor(pos)
-    hi = min(lo + 1, len(sorted_values) - 1)
-    return sorted_values[lo] + (pos - lo) * (sorted_values[hi] - sorted_values[lo])
 
 
 # ------------------------------------------------ Bayesian variance components

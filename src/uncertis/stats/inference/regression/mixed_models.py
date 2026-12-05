@@ -57,6 +57,8 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis.core._dense import symmetric_part as _symmetrized
+from uncertis.core._dense import zeros as _dense_zero
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
     DEFAULT_RANK_TOLERANCE,
@@ -1647,17 +1649,6 @@ class KenwardRogerTest:
     variance: float
 
 
-def _dense_zero(rows: int, columns: int) -> list[list[float]]:
-    """Return a ``rows x columns`` matrix of zeros.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No mathematical equation is
-        evaluated.
-
-    """
-    return [[0.0] * columns for _ in range(rows)]
-
-
 def _kr_components(
     fit: LinearMixedModelResult,
 ) -> list[tuple[list[list[float]], float]]:
@@ -1722,21 +1713,6 @@ def _as_matrix(rows: Sequence[Sequence[float]]) -> Matrix:
 
     """
     return tuple(tuple(float(v) for v in row) for row in rows)
-
-
-def _symmetrized(matrix: Matrix) -> Matrix:
-    """Return ``(A + A') / 2``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No mathematical equation is
-        evaluated.
-
-    """
-    size = len(matrix)
-    return tuple(
-        tuple(0.5 * (matrix[i][j] + matrix[j][i]) for j in range(size))
-        for i in range(size)
-    )
 
 
 def _row_basis(rows: Sequence[Sequence[float]], p: int) -> Matrix:

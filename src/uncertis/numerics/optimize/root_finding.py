@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
-from uncertis.numerics.optimize._common import _finite_value
 from uncertis.numerics.optimize.results import RootResult
 
 

@@ -51,6 +51,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import euclidean_norm as _norm
+from uncertis.core._scalar import softplus as _softplus
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
     DenseCovariance,
@@ -120,16 +122,6 @@ def _positive_vector(values: Sequence[float], name: str) -> Vector:
     if any(value <= 0.0 for value in result):
         raise ValueError(f"{name} must be strictly positive")
     return result
-
-
-def _softplus(value: float) -> float:
-    """Return ``log(1 + exp(value))`` without overflow.
-
-    References:
-        [EQ-INV-OBSLAW-003].
-
-    """
-    return max(value, 0.0) + math.log1p(math.exp(-abs(value)))
 
 
 def _std_log_pdf(z: float) -> float:
@@ -1636,16 +1628,6 @@ class MaximumLikelihoodResult:
     stop_reason: str
     history: tuple[LikelihoodIteration, ...]
     linear_iterations: int
-
-
-def _norm(values: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013].
-
-    """
-    return math.sqrt(math.fsum(v * v for v in values))
 
 
 def maximum_likelihood_linear(

@@ -54,6 +54,8 @@ from collections.abc import Hashable, Iterator, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis.measurement.design.blocking._shared import checked_int as _int
+from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.measurement.design.blocking.incomplete_blocks import (
     BalancedIncompleteBlockDesign,
 )
@@ -280,28 +282,6 @@ def carryover_balance(design: CrossoverDesign) -> CarryoverBalance:
 
 
 # ----------------------------------------------------------- estimation
-
-
-def _int(value: int, name: str) -> int:
-    """Check that ``value`` is an integer and not a boolean.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the message.
-
-    Returns:
-        The same value.
-
-    Raises:
-        TypeError: If it is not an integer.
-
-    References:
-        [EQ-MEAS-DOE-030]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    return value
 
 
 def _effect_row(label: int | None, levels: int) -> list[int]:
@@ -606,24 +586,6 @@ _MODULI: dict[int, tuple[int, int, tuple[int, ...]]] = {
     8: (2, 3, (1, 1, 0, 1)),  # x^3 + x + 1
     9: (3, 2, (1, 0, 1)),  # x^2 + 1
 }
-
-
-def _is_prime(n: int) -> bool:
-    """Return whether ``n`` is prime.
-
-    Args:
-        n: Integer.
-
-    Returns:
-        ``True`` for a prime.
-
-    References:
-        [EQ-MEAS-DOE-032]. No mathematical equation is evaluated.
-
-    """
-    if n < 2:
-        return False
-    return all(n % d for d in range(2, math.isqrt(n) + 1))
 
 
 @dataclass(frozen=True)

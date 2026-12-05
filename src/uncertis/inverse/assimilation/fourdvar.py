@@ -51,6 +51,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._checks import positive_int as _positive_int
+from uncertis.core._dense import symmetric_part as _symmetric
 from uncertis.numerics import (
     AutodiffUnsupportedError,
     admath,
@@ -890,24 +892,6 @@ def four_dimensional_variational_cost(
     )
 
 
-def _positive_int(value: int, name: str) -> int:
-    """Validate a positive iteration count.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If it is not positive.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006, Chapter 2]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be positive")
-    return value
-
-
 def _tolerance(value: float, name: str) -> float:
     """Validate a non-negative finite tolerance.
 
@@ -959,20 +943,6 @@ def _gauss_newton_covariances(
         _symmetric(matmul(matmul(t, inverse), transpose(t))) for t in propagators
     )
     return inverse, blocks, matrix, residual
-
-
-def _symmetric(matrix: Matrix) -> Matrix:
-    """Return ``(A + A') / 2``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No equation is evaluated.
-
-    """
-    size = len(matrix)
-    return tuple(
-        tuple(0.5 * (matrix[i][j] + matrix[j][i]) for j in range(size))
-        for i in range(size)
-    )
 
 
 def _norm(vector: Sequence[float]) -> float:

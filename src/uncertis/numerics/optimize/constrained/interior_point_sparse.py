@@ -122,6 +122,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import Vector
 from uncertis.numerics.linalg.kkt import SaddlePointOperator, solve_saddle_point_minres
 from uncertis.numerics.linalg.operators import (
@@ -151,10 +153,8 @@ from uncertis.numerics.optimize.constrained.interior_point import (
     _STOP_LABELS,
     _barrier_error,
     _bound_step,
-    _dot,
     _merit_model,
     _norm1,
-    _norm_inf,
 )
 from uncertis.numerics.optimize.constrained.nlp import (
     BarrierRecord,

@@ -20,34 +20,16 @@ rank decisions are made only by :func:`numerical_rank` and
 from __future__ import annotations
 
 import math
-import operator
-from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import mul, truediv
 
+from uncertis.core._dense import dot_unchecked as _dot
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg.dense import Matrix, Vector, as_matrix
 from uncertis.numerics.linalg.qr import householder_qr
 
 DEFAULT_JACOBI_TOLERANCE = 1e-15
 _MACHINE_EPSILON = 2.0**-52
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return a correctly rounded inner product of two equal-length sequences.
-
-    Args:
-        left: First vector.
-        right: Second vector.
-
-    Returns:
-        ``sum_i left_i right_i`` accumulated by :func:`math.fsum`.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
-
-    """
-    return math.fsum(map(operator.mul, left, right))
 
 
 @dataclass(frozen=True, slots=True)

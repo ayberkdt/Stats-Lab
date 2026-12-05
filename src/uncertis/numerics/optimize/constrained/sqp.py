@@ -126,16 +126,16 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import Matrix, Vector, symmetric_eigen
 from uncertis.numerics.optimize.constrained.interior_point import (
     _active_diagnostics,
-    _dot,
     _evaluate_all,
     _evaluate_values,
     _linear_certificate,
     _matvec,
     _norm1,
-    _norm_inf,
     _State,
     _violation_evidence,
 )

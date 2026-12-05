@@ -52,6 +52,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.measurement.design.optimal.linear import (
@@ -112,16 +113,6 @@ def _whitened_selection(
     return tuple(
         tuple(value / math.sqrt(variances[i]) for value in rows[i]) for i in indices
     )
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the inner product with compensated summation.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 def _independent_inputs(

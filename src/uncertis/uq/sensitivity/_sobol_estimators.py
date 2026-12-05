@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.stats.distributions import Normal
 
 SOBOL_ESTIMATORS: tuple[str, ...] = (
@@ -57,16 +58,6 @@ def check_estimator(estimator: object) -> str:
     if not isinstance(estimator, str) or estimator not in SOBOL_ESTIMATORS:
         raise ValueError(f"estimator must be one of {SOBOL_ESTIMATORS}")
     return estimator
-
-
-def _mean(values: Sequence[float]) -> float:
-    """Return the arithmetic mean of a non-empty sequence.
-
-    References:
-        [REF-PYTHON-MATH]. No sensitivity equation is evaluated.
-
-    """
-    return math.fsum(values) / len(values)
 
 
 def _sample_variance(values: Sequence[float]) -> float:

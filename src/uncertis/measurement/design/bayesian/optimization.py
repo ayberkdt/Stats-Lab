@@ -37,6 +37,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_integer as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -776,22 +777,6 @@ class BayesianOptimizationResult:
             f"{self.fallback_iterations} fallback iterations); a heuristic "
             "search result, not a certified global optimum."
         )
-
-
-def _positive_integer(value: object, name: str) -> int:
-    """Return ``value`` if it is a positive integer.
-
-    Raises:
-        ValueError: Otherwise.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 def bayesian_optimization(

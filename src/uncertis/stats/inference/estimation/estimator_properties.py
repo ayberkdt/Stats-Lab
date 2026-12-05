@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Matrix, inverse_spd
 from uncertis.stats.information import (
@@ -92,16 +93,6 @@ def _count(value: object, *, name: str, minimum: int = 1) -> int:
     if number < minimum:
         raise ValueError(f"{name} must be at least {minimum}")
     return number
-
-
-def _mean(values: Sequence[float]) -> float:
-    """Return the arithmetic mean by compensated summation.
-
-    References:
-        [REF-CASELLA-BERGER-2002, Section 5.2].
-
-    """
-    return math.fsum(values) / len(values)
 
 
 def _sample_variance(values: Sequence[float]) -> float:

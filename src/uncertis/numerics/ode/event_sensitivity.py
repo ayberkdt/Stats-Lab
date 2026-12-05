@@ -93,7 +93,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from uncertis.core._checks import positive_float as _positive
+from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import Dual
+from uncertis.numerics.ode._shared import is_real as _is_real
 from uncertis.numerics.ode.fixed_step import _hermite, _illinois
 
 Matrix = list[list[float]]
@@ -279,17 +282,6 @@ class EventSensitivity:
     )
 
 
-def _is_real(value: object) -> bool:
-    """Return whether ``value`` is a plain real number (not a bool, not a dual).
-
-    References:
-        [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]. No equation is
-        evaluated.
-
-    """
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
-
-
 def _vector(values: Sequence[float], size: int | None, name: str) -> list[float]:
     """Return a finite real vector of the required length.
 
@@ -351,34 +343,6 @@ def _matrix(
     if len(entries) != rows:
         raise ValueError(f"{name} has {len(entries)} rows, expected {rows}")
     return [_vector(row, cols, f"{name} row {i}") for i, row in enumerate(entries)]
-
-
-def _positive(value: float, name: str) -> float:
-    """Return a finite positive float or raise ``ValueError``.
-
-    References:
-        [REF-HAIRER-NORSETT-WANNER-1993, Section II.1]. No equation is
-        evaluated.
-
-    """
-    number = float(value)
-    if not (math.isfinite(number) and number > 0.0):
-        raise ValueError(f"{name} must be finite and positive, got {value!r}")
-    return number
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return ``sum_i left_i right_i`` (plain left-to-right sum).
-
-    References:
-        [EQ-NUM-ODE-005]. The inner product of the event gradient with the
-        flow is evaluated.
-
-    """
-    total = 0.0
-    for a, b in zip(left, right, strict=True):
-        total += a * b
-    return total
 
 
 def _tangent(a: Matrix, s: Matrix, b: Matrix) -> Matrix:

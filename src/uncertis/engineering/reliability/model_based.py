@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import AutodiffUnsupportedError, Dual
 from uncertis.numerics.linalg import (
@@ -346,19 +347,6 @@ def _require_positive_int(value: object, name: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ValueError(f"{name} must be a positive integer")
     return value
-
-
-def _require_positive(value: object, name: str) -> float:
-    """Validate a strictly positive finite real option.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    checked = require_finite_real(value, name=name)
-    if checked <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return checked
 
 
 def _gradient_at(

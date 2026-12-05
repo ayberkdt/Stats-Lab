@@ -43,10 +43,10 @@ from itertools import pairwise
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _check_count
 from uncertis.measurement.quality_control.monitor_delay_ar1 import (
     _RESIDUAL_QUAD,
     _RESIDUAL_SPAN,
-    _check_count,
     _check_cusum,
     _check_ewma,
     _check_phi,

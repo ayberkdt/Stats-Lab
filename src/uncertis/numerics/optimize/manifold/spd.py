@@ -71,6 +71,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis.core._dense import symmetric_part as _symmetric_part
 from uncertis.numerics.linalg import Matrix, Vector, matmul, symmetric_eigen
 from uncertis.numerics.optimize.manifold.embedded import (
     _checked,
@@ -78,7 +79,6 @@ from uncertis.numerics.optimize.manifold.embedded import (
     _frobenius,
     _positive_int,
     _raise_if_over,
-    _symmetric_part,
     _to_matrix,
     _tolerance,
     _transpose,

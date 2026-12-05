@@ -56,6 +56,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _check_count
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitors import CusumMonitor
 from uncertis.numerics.linalg import inverse_spd
@@ -149,29 +150,6 @@ def _check_positive(value: float, name: str) -> float:
     if out <= 0.0:
         raise ValueError(f"{name} must be positive")
     return out
-
-
-def _check_count(value: int, name: str, minimum: int) -> int:
-    """Validate an integer count.
-
-    Args:
-        value: Candidate count.
-        name: Name for the error message.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The count.
-
-    Raises:
-        ValueError: If it is not an integer at least ``minimum``.
-
-    References:
-        [EQ-MEAS-QC-076]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _check_alpha(alpha: float) -> float:

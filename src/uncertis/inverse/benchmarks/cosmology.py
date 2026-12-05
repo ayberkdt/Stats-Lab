@@ -81,13 +81,11 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import resolve_stream
-from uncertis.inverse.benchmarks.catalog import _noise, _positive_int
-from uncertis.inverse.benchmarks.imaging_pde import (
-    NonlinearBenchmark,
-    _finite_real,
-    _real_positive,
-)
+from uncertis.inverse.benchmarks.catalog import _noise
+from uncertis.inverse.benchmarks.imaging_pde import NonlinearBenchmark, _real_positive
 from uncertis.numerics.linalg import (
     DenseCovariance,
     DiagonalCovariance,

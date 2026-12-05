@@ -34,9 +34,11 @@ References:
 from __future__ import annotations
 
 import math
-from numbers import Real
 
 from uncertis.core.validation import require_non_negative_integer
+from uncertis.stats.inference.testing._shared import (
+    require_statistic as _require_statistic,
+)
 
 _SERIES_SWITCH = 0.6
 _TAIL_TERMS = 3
@@ -227,31 +229,6 @@ def _finite_sf(x: float, count: int) -> float:
     tail = cramer_von_mises_asymptotic_sf(x)
     correction = _psi_one(x) / count
     return min(1.0, max(0.0, tail - correction))
-
-
-def _require_statistic(statistic: object) -> float:
-    """Validate a real, non-NaN statistic argument.
-
-    Args:
-        statistic: Candidate argument.
-
-    Returns:
-        The argument as a float (infinite values allowed).
-
-    Raises:
-        TypeError: If the argument is not real.
-        ValueError: If the argument is NaN.
-
-    References:
-        [EQ-INF-GOF-CVM-001].
-
-    """
-    if isinstance(statistic, bool) or not isinstance(statistic, Real):
-        raise TypeError("statistic must be a real number")
-    value = float(statistic)
-    if math.isnan(value):
-        raise ValueError("statistic must not be NaN")
-    return value
 
 
 def _require_count(sample_size: object) -> int:

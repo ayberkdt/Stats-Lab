@@ -53,6 +53,8 @@ from dataclasses import dataclass
 from itertools import islice
 from operator import add
 
+from uncertis.inverse._shared import int_at_least as _positive_int
+from uncertis.inverse.forward._shared import positive as _positive_real
 from uncertis.inverse.forward.elliptic import TridiagonalFactorization
 from uncertis.numerics.linalg import OperatorBase
 
@@ -78,58 +80,6 @@ class HeatSolveCounts:
     transpose_applications: int
     forward_solves: int
     transpose_solves: int
-
-
-def _positive_int(name: str, value: object, minimum: int) -> int:
-    """Validate an integer lower bound.
-
-    Args:
-        name: Argument name for messages.
-        value: Candidate integer.
-        minimum: Smallest admissible value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < minimum``.
-
-    References:
-        [EQ-INV-HEAT-001]. Input validation only.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
-
-
-def _positive_real(name: str, value: object) -> float:
-    """Validate a positive finite real.
-
-    Args:
-        name: Argument name for messages.
-        value: Candidate real.
-
-    Returns:
-        The value as a float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not positive and finite.
-
-    References:
-        [EQ-INV-HEAT-001]. Input validation only.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not (math.isfinite(number) and number > 0.0):
-        raise ValueError(f"{name} must be positive and finite")
-    return number
 
 
 def _scheme(value: object) -> str:

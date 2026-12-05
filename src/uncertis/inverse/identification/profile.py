@@ -40,6 +40,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core.validation import require_finite_real
+from uncertis.inverse.identification._shared import real as _real
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -264,21 +265,6 @@ def _bounds_vector(
             continue
         out.append(_real(item, name))
     return tuple(out)
-
-
-def _real(value: object, name: str) -> float:
-    """Return a real number (infinity allowed) or raise.
-
-    References:
-        [EQ-INV-PROF-001]; implementation helper.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        raise TypeError(f"{name} entries must be real numbers")
-    result = float(value)
-    if math.isnan(result):
-        raise ValueError(f"{name} entries must not be NaN")
-    return result
 
 
 def profile_likelihood(

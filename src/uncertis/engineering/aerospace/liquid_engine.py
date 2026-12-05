@@ -50,6 +50,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.uq import FailurePolicy, QuantityOfInterest
 from uncertis.uq.modeling import JointInput, ProbabilisticModel, RandomInput
@@ -90,54 +92,6 @@ UNIVERSAL_GAS_CONSTANT = 8314.462618
 
 SUMMERFIELD_RATIO = 0.4
 """Summerfield separation criterion: separation when ``p_e < 0.4 p_a``."""
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and strictly positive.
-
-    References:
-        [REF-SUTTON-BIBLARZ-2017]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and non-negative.
-
-    References:
-        [REF-SUTTON-BIBLARZ-2017]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
 
 
 def _gamma(value: object) -> float:

@@ -60,6 +60,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from operator import mul
 
+from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.numerics.optimize import minimize_nelder_mead
@@ -1620,19 +1621,6 @@ def _log_sigmoid(value: float) -> float:
     if value >= 0.0:
         return -math.log1p(math.exp(-value))
     return value - math.log1p(math.exp(value))
-
-
-def _sigmoid(value: float) -> float:
-    """Return the logistic function without overflow.
-
-    References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Section 3.4]. No equation is evaluated.
-
-    """
-    if value >= 0.0:
-        return 1.0 / (1.0 + math.exp(-value))
-    exponential = math.exp(value)
-    return exponential / (1.0 + exponential)
 
 
 @dataclass(frozen=True, slots=True)

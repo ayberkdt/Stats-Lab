@@ -40,11 +40,13 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_integer
+from uncertis.core._scalar import softplus as _softplus
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import MLP
 from uncertis.numerics.optimize import adam_minimize
 from uncertis.stats.generative import _backprop
-from uncertis.stats.generative._common import Point, positive_integer, positive_real
+from uncertis.stats.generative._common import Point, positive_real
 from uncertis.stats.generative.flow_matching import (
     loss_window_means,
     standardize_columns,
@@ -58,16 +60,6 @@ from uncertis.stats.generative.posterior_estimation import (
 from uncertis.stats.inference import MCMCResult, random_walk_metropolis
 
 LogPrior = Callable[[Sequence[float]], float]
-
-
-def _softplus(value: float) -> float:
-    """Return ``log(1 + exp(value))`` without overflow.
-
-    References:
-        [EQ-GEN-NRE-001]. No new equation is introduced.
-
-    """
-    return max(value, 0.0) + math.log1p(math.exp(-abs(value)))
 
 
 def ratio_loss_and_gradient(

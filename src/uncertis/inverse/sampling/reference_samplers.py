@@ -70,6 +70,7 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._scalar import sorted_quantile as _sample_quantile
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
@@ -1469,21 +1470,6 @@ class ReferenceComparison:
     regions: tuple[RegionReport, ...]
     failures: tuple[str, ...]
     passed: bool
-
-
-def _sample_quantile(sorted_values: Sequence[float], probability: float) -> float:
-    """Return the type-7 sample quantile of sorted values.
-
-    References:
-        [EQ-INV-SMP-006].
-
-    """
-    position = probability * (len(sorted_values) - 1)
-    low = math.floor(position)
-    high = min(low + 1, len(sorted_values) - 1)
-    return sorted_values[low] + (position - low) * (
-        sorted_values[high] - sorted_values[low]
-    )
 
 
 def compare_to_reference(

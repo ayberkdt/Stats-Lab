@@ -92,7 +92,6 @@ from __future__ import annotations
 
 import functools
 import math
-import random
 import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -101,11 +100,12 @@ from typing import Any
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
+from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
+from uncertis.measurement.design.bayesian._shared import plain_normals as _plain_normals
 from uncertis.measurement.design.bayesian.nonlinear import (
     NonlinearExperimentModel,
     _check_design,
     _log_kernel,
-    _log_mean_exp,
 )
 from uncertis.numerics.linalg import Matrix, Vector, cholesky, log_det_spd, solve_lower
 from uncertis.uq.sampling import halton, rank1_lattice
@@ -413,23 +413,6 @@ def _normal_points(
     else:
         design = halton(size, dimension, scramble=True, seed=stream)
     return [tuple(_NORMAL.inv_cdf(u) for u in point) for point in design.points]
-
-
-def _plain_normals(generator: random.Random, dimension: int) -> tuple[float, ...]:
-    """Draw one standard normal vector from a ``random.Random``.
-
-    Args:
-        generator: A ``random.Random`` instance.
-        dimension: Length of the vector.
-
-    Returns:
-        ``dimension`` standard normal numbers.
-
-    References:
-        [EQ-MEAS-DES-094]. No mathematical equation is evaluated.
-
-    """
-    return tuple(generator.gauss(0.0, 1.0) for _ in range(dimension))
 
 
 @dataclass(frozen=True)

@@ -83,6 +83,9 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import integer_at_least as _count
+from uncertis.core._checks import non_negative_real as _non_negative
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import characteristic_velocity
@@ -148,80 +151,6 @@ _STATE_SIZE = 4
 # --------------------------------------------------------------------------
 # validation helpers
 # --------------------------------------------------------------------------
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and positive.
-
-    References:
-        [REF-SUTTON-BIBLARZ-2017]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _non_negative(value: object, name: str) -> float:
-    """Return a finite non-negative real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is negative or not finite.
-
-    References:
-        [REF-SUTTON-BIBLARZ-2017]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result < 0.0:
-        raise ValueError(f"{name} must be non-negative")
-    return result
-
-
-def _count(value: object, name: str, minimum: int = 1) -> int:
-    """Return an integer not below ``minimum``.
-
-    Args:
-        value: Candidate integer.
-        name: Name used in error messages.
-        minimum: Smallest admissible value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an ``int`` (``bool`` is rejected).
-        ValueError: If it is below ``minimum``.
-
-    References:
-        [REF-SUTTON-BIBLARZ-2017]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def _series(values: Sequence[float], name: str) -> tuple[float, ...]:

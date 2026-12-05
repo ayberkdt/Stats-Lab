@@ -51,6 +51,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_smoother import (
     CubatureFiltered,
     CubatureSmoothed,
@@ -63,7 +64,6 @@ from uncertis.measurement.estimation.unscented_smoother import (
     _moments,
     _right_divide,
     _symmetric,
-    _vector,
 )
 from uncertis.numerics.linalg import cholesky_semidefinite, log_det_spd, solve_spd
 from uncertis.numerics.linalg.dense import Matrix, Vector

@@ -115,6 +115,7 @@ from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
 )
+from uncertis.measurement._shared import add as _add
 from uncertis.measurement.design.information.heteroscedastic import (
     HeteroscedasticModel,
     _criterion_value,
@@ -720,26 +721,6 @@ def _push(info: Matrix, g_mu: Vector, g_sd: Vector) -> Matrix:
             for j in range(p)
         )
         for i in range(p)
-    )
-
-
-def _add(left: Matrix, right: Matrix) -> Matrix:
-    """Return the sum of two matrices of the same shape.
-
-    Args:
-        left: First matrix.
-        right: Second matrix.
-
-    Returns:
-        Entrywise sum.
-
-    References:
-        [EQ-MEAS-DES-104].
-
-    """
-    return tuple(
-        tuple(a + b for a, b in zip(r1, r2, strict=True))
-        for r1, r2 in zip(left, right, strict=True)
     )
 
 

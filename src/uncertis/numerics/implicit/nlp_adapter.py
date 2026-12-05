@@ -93,6 +93,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
+from uncertis.numerics.implicit._shared import is_sequence as _is_sequence
 from uncertis.numerics.implicit.kkt import (
     FINITE_DIFFERENCE_STEPS,
     SOLUTION_DERIVATIVE_TOLERANCE,
@@ -858,22 +859,6 @@ class _Gate(Exception):  # noqa: N818 - internal control flow, not an error
         self.reason = reason
 
 
-def _is_sequence(value: object) -> bool:
-    """Return whether ``value`` is a sequence that is not text.
-
-    Args:
-        value: Candidate.
-
-    Returns:
-        ``True`` for a list, tuple or similar.
-
-    References:
-        No mathematical equation is evaluated. [REF-PYTHON-DATAMODEL].
-
-    """
-    return isinstance(value, Sequence) and not isinstance(value, str | bytes)
-
-
 def _vector(what: str, values: object, size: int, *, finite: bool = True) -> Vector:
     """Return ``values`` as a float vector of a given length.
 
@@ -960,23 +945,6 @@ def _call(what: str, function: Callable[..., Any], *args: object) -> Any:
         raise _Gate(
             "nonfinite", "nonfinite_products", f"{what} failed: {error}"
         ) from error
-
-
-def _fsum_dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    Args:
-        left: First vector.
-        right: Second vector of the same length.
-
-    Returns:
-        ``sum_i left_i right_i``.
-
-    References:
-        No mathematical equation is evaluated. [REF-GOLUB-VANLOAN-2013].
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
 # ---------------------------------------------------------------------------

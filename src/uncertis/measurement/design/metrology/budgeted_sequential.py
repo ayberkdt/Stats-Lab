@@ -50,6 +50,7 @@ from uncertis.core.validation import (
 from uncertis.measurement.design.bayesian.expected_gain import (
     linear_gaussian_information_gain,
 )
+from uncertis.measurement.design.metrology._shared import block as _block
 from uncertis.measurement.design.metrology.gain import MeasurementAwareDesignProblem
 from uncertis.measurement.design.optimal.classical import (
     ExactDesign,
@@ -258,16 +259,6 @@ def _indices(values: Sequence[int], size: int, name: str) -> tuple[int, ...]:
     if len(set(out)) != len(out) or any(v >= size for v in out):
         raise ValueError(f"{name} must be distinct and below {size}")
     return out
-
-
-def _block(matrix: Matrix, rows: Sequence[int], cols: Sequence[int]) -> Matrix:
-    """Return the submatrix with the given rows and columns.
-
-    References:
-        [EQ-MEAS-DES-008]. No equation is evaluated.
-
-    """
-    return tuple(tuple(matrix[i][j] for j in cols) for i in rows)
 
 
 @dataclass(frozen=True)

@@ -94,6 +94,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis.core._dense import plain_dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -176,26 +177,6 @@ def _basis(
                 term *= powers[index][power]
         out.append(term)
     return out
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the Euclidean inner product.
-
-    Args:
-        left: First vector.
-        right: Second vector.
-
-    Returns:
-        ``sum_i left_i right_i``.
-
-    References:
-        [EQ-INV-TMAP-001]. Plain arithmetic.
-
-    """
-    total = 0.0
-    for a, b in zip(left, right, strict=True):
-        total += a * b
-    return total
 
 
 @cache

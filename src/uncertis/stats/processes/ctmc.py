@@ -43,6 +43,7 @@ from types import MappingProxyType
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
+from uncertis.stats.processes._shared import draw as _draw
 from uncertis.stats.processes.markov import MarkovChain
 
 _ROW_SUM_TOLERANCE = 1e-10
@@ -2251,28 +2252,3 @@ class ContinuousTimeMarkovChain:
             visited.append(self.states[state])
         return CTMCPath(tuple(visited), tuple(times), end)
 
-
-def _draw(probabilities: Sequence[float], uniform: float) -> int:
-    """Return an index drawn by inversion of a probability vector.
-
-    Args:
-        probabilities: Non-negative weights summing to (about) one.
-        uniform: Draw from ``[0, 1)``.
-
-    Returns:
-        Index whose cumulative probability first exceeds ``uniform``; zero
-        weights are never returned.
-
-    References:
-        [REF-DEVROYE-1986, Chapter III]. No named equation is needed.
-
-    """
-    running = 0.0
-    last = 0
-    for index, value in enumerate(probabilities):
-        if value > 0.0:
-            running += value
-            last = index
-            if uniform < running:
-                return index
-    return last

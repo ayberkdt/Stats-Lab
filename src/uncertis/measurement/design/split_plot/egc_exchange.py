@@ -87,10 +87,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.measurement.design.split_plot._shared import tuple_matrix as _tuple_matrix
 from uncertis.measurement.design.split_plot.ai_criteria import (
     _check_model,
     _check_ratio,
-    _positive_int,
 )
 from uncertis.measurement.design.split_plot.d_optimal import (
     Plots,
@@ -133,22 +134,6 @@ def _is_singular(values: Sequence[float]) -> bool:
     """
     top = max(values)
     return top <= 0.0 or min(values) <= _SINGULAR * top
-
-
-def _tuple_matrix(info: Sequence[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
-    """Convert a nested list into the tuple form the linear algebra expects.
-
-    Args:
-        info: Square matrix as nested sequences.
-
-    Returns:
-        The same matrix as nested tuples.
-
-    References:
-        [EQ-MEAS-DOE-130]. No mathematical equation is evaluated.
-
-    """
-    return tuple(tuple(row) for row in info)
 
 
 def _quadratic_form(inv: Sequence[Sequence[float]], row: Sequence[float]) -> float:

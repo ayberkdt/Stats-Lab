@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.measurement.calibration.calibration import ols_line
 from uncertis.measurement.calibration.detection import FiellerSet, fieller_set
 from uncertis.measurement.calibration.polynomial import (
@@ -1113,25 +1114,6 @@ def poisson_goodness_of_fit(
 # ---------------------------------------------------------------------------
 # A logistic regression whose ratio is the measurand
 # ---------------------------------------------------------------------------
-
-
-def _sigmoid(z: float) -> float:
-    """Return the logistic function without overflow.
-
-    Args:
-        z: Linear predictor.
-
-    Returns:
-        ``1 / (1 + exp(-z))``.
-
-    References:
-        [EQ-MEAS-CAL-011], [REF-MCCULLAGH-NELDER-1989].
-
-    """
-    if z >= 0.0:
-        return 1.0 / (1.0 + math.exp(-z))
-    e = math.exp(z)
-    return e / (1.0 + e)
 
 
 def _log1pexp(z: float) -> float:

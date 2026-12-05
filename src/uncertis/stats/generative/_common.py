@@ -129,22 +129,6 @@ def as_point(value: object, dimension: int, *, name: str = "x") -> Point:
     return point
 
 
-def positive_integer(value: object, *, name: str) -> int:
-    """Validate a positive integer setting.
-
-    Raises:
-        ValueError: If ``value`` is not an integer of at least one.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-        No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
-
-
 def positive_real(value: object, *, name: str) -> float:
     """Validate a positive finite real setting.
 

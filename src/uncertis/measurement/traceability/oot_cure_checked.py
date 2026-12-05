@@ -84,6 +84,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
     _covariance,
@@ -475,25 +476,6 @@ def _softplus(x: float) -> float:
     if x > 30.0:
         return x + math.exp(-x)
     return math.log1p(math.exp(x))
-
-
-def _expit(x: float) -> float:
-    """Return the logistic function without overflow.
-
-    Args:
-        x: Real argument.
-
-    Returns:
-        ``1 / (1 + exp(-x))``.
-
-    References:
-        [EQ-MEAS-TRC-061].
-
-    """
-    if x >= 0.0:
-        return 1.0 / (1.0 + math.exp(-x))
-    e = math.exp(x)
-    return e / (1.0 + e)
 
 
 def _evaluate(prep: _Prepared, theta: Sequence[float]) -> tuple[float, list[float]]:

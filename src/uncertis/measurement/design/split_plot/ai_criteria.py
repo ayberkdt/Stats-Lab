@@ -52,6 +52,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.measurement.design.split_plot._shared import tuple_matrix as _tuple_matrix
 from uncertis.measurement.design.split_plot.d_optimal import (
     split_plot_information,
     split_plot_model_matrix,
@@ -120,29 +122,6 @@ def _check_ratio(value: float, name: str) -> float:
     if eta < 0.0:
         raise ValueError(f"{name} must be nonnegative")
     return eta
-
-
-def _positive_int(value: object, name: str, minimum: int = 1) -> int:
-    """Return an integer at least ``minimum`` or refuse.
-
-    Args:
-        value: Candidate integer.
-        name: Name used in the message.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The integer.
-
-    Raises:
-        ValueError: If ``value`` is a bool, not an int or below ``minimum``.
-
-    References:
-        [EQ-MEAS-DOE-092]. No mathematical equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def model_term_exponents(
@@ -282,22 +261,6 @@ def region_moment_matrix(
                 value *= moment(ea + eb)
             out[a][b] = out[b][a] = value
     return out
-
-
-def _tuple_matrix(info: Sequence[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
-    """Convert a nested list into the tuple form the linear algebra expects.
-
-    Args:
-        info: Square matrix as nested sequences.
-
-    Returns:
-        The same matrix as nested tuples.
-
-    References:
-        [EQ-MEAS-DOE-090]. No mathematical equation is evaluated.
-
-    """
-    return tuple(tuple(row) for row in info)
 
 
 def _a_from_information(info: Sequence[Sequence[float]]) -> float:

@@ -109,14 +109,14 @@ from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_int as _require_positive_int
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.linalg.krylov import (
     IterationCallback,
     KrylovResult,
     _axpy,
     _dot,
-    _norm,
-    _require_positive_int,
     _require_tolerance,
     _setup,
     _sym_ortho,

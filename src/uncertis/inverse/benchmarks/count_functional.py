@@ -61,19 +61,19 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.benchmarks.catalog import (
     BenchmarkCase,
     _gaussian_kernel,
     _noise,
     _piecewise_truth,
-    _positive_int,
     _smooth_truth,
 )
 from uncertis.inverse.benchmarks.imaging_pde import (
     GaussianBlur2DOperator,
     _block_average,
-    _finite_real,
     _phantom_image,
     _real_positive,
 )

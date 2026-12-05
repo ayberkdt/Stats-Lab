@@ -92,6 +92,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -118,23 +119,6 @@ EXCITATION_KINDS = ("single_axis", "sequential", "multi_axis")
 """Torque-sequence families of :func:`excitation_torques`."""
 
 _ENTRY_NAMES = ("Jxx", "Jyy", "Jzz", "Jxy", "Jxz", "Jyz")
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite positive float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-INV-INERTIA-001]. No new equation is introduced.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 def _vec3(value: Sequence[float], name: str) -> Vector:

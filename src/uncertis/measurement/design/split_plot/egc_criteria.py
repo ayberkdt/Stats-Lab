@@ -62,11 +62,12 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.measurement.design.split_plot._shared import tuple_matrix as _tuple_matrix
 from uncertis.measurement.design.split_plot.ai_criteria import (
     Plots,
     _check_model,
     _check_ratio,
-    _positive_int,
     split_split_plot_d_criterion,
 )
 from uncertis.measurement.design.split_plot.d_optimal import (
@@ -86,22 +87,6 @@ __all__ = [
 ]
 
 _MIN_GAIN = 1e-12
-
-
-def _tuple_matrix(info: Sequence[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
-    """Convert a nested list into the tuple form the linear algebra expects.
-
-    Args:
-        info: Square matrix as nested sequences.
-
-    Returns:
-        The same matrix as nested tuples.
-
-    References:
-        [EQ-MEAS-DOE-110]. No mathematical equation is evaluated.
-
-    """
-    return tuple(tuple(row) for row in info)
 
 
 def split_plot_e_criterion(

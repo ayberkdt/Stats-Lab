@@ -77,6 +77,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis.core._checks import positive_float as _positive
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.autodiff.reverse import (
     reverse_value_and_gradient,
@@ -86,7 +87,6 @@ from uncertis.numerics.ode.event_sensitivity import (
     ParametricRhs,
     _matrix,
     _Model,
-    _positive,
     _vector,
 )
 

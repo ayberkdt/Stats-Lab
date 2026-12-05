@@ -227,25 +227,6 @@ def spd_matrix(
     return matrix, lower
 
 
-def log_det_from_factor(lower: Matrix) -> float:
-    """Return ``log det A`` from the lower Cholesky factor of ``A``.
-
-    Args:
-        lower: Lower Cholesky factor with positive diagonal.
-
-    Returns:
-        ``2 sum_i log L_ii``.
-
-    Equation:
-        [EQ-LINALG-006].
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 4.2].
-
-    """
-    return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
-
-
 def trace_of_solve(lower: Matrix, matrix: Matrix) -> float:
     """Return ``tr(A^-1 B)`` from the Cholesky factor of ``A``.
 

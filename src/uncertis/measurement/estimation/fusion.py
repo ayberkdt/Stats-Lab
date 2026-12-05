@@ -29,6 +29,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.measurement.estimation._shared import matrix as _matrix
 from uncertis.numerics.linalg import (
     cholesky,
     inverse_spd,
@@ -56,32 +57,6 @@ __all__ = [
     "random_walk_steady_state",
     "simulate_random_walk_filter",
 ]
-
-
-def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
-    """Validate a finite rectangular real matrix.
-
-    Args:
-        values: Rows of the matrix.
-        name: Name used in diagnostics.
-
-    Returns:
-        The matrix as a tuple of tuples of floats.
-
-    Raises:
-        ValueError: If it is empty, ragged or not finite.
-
-    References:
-        [REF-BAR-SHALOM-LI-KIRUBARAJAN-2001]. No mathematical equation is
-        evaluated.
-
-    """
-    rows = tuple(tuple(float(v) for v in row) for row in values)
-    if not rows or not rows[0] or any(len(r) != len(rows[0]) for r in rows):
-        raise ValueError(f"{name} must be a non-empty rectangular matrix")
-    if any(not math.isfinite(v) for row in rows for v in row):
-        raise ValueError(f"{name} must be finite")
-    return rows
 
 
 def _covariance(values: Sequence[Sequence[float]], name: str) -> Matrix:

@@ -73,11 +73,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from functools import cache
 
-from uncertis.measurement.estimation.unscented_smoother import (
-    _matrix,
-    _moments,
-    _vector,
-)
+from uncertis.measurement.estimation._shared import vec as _vector
+from uncertis.measurement.estimation.unscented_smoother import _matrix, _moments
 from uncertis.numerics.linalg import cholesky_semidefinite
 from uncertis.numerics.linalg.dense import Matrix, Vector
 

@@ -76,11 +76,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._checks import positive_real as _positive_real
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import euclidean_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.inverse.function_space.representation import _positive_int, _positive_real
 from uncertis.inverse.function_space.subspaces import (
     CovarianceFactor,
-    _dot,
     _require_factor,
     _require_noise,
     _weights,
@@ -121,22 +123,6 @@ TraceMethod = Literal["whitened", "coefficient"]
 # ---------------------------------------------------------------------------
 # Shared helpers
 # ---------------------------------------------------------------------------
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    Args:
-        vector: Vector.
-
-    Returns:
-        ``sqrt(v'v)``.
-
-    References:
-        [EQ-INV-LIS-015].
-
-    """
-    return math.sqrt(math.fsum(a * a for a in vector))
 
 
 def jvp_vjp_operator(

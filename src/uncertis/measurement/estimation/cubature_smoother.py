@@ -38,13 +38,13 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.unscented_smoother import (
     _LOG_TWO_PI,
     _matrix,
     _moments,
     _right_divide,
     _symmetric,
-    _vector,
 )
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,

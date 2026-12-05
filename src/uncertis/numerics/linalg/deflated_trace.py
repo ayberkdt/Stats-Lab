@@ -68,13 +68,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
-from uncertis.numerics.linalg.krylov import (
-    _dot,
-    _gaussian_vector,
-    _orthonormal_columns,
-    _require_positive_int,
-)
+from uncertis.numerics.linalg.krylov import _dot, _gaussian_vector, _orthonormal_columns
 from uncertis.numerics.linalg.operators import (
     CountingOperator,
     LinearOperator,

@@ -27,6 +27,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._scalar import logsumexp as _log_sum_exp
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -958,21 +959,3 @@ def _normal_log_pdf(value: float, mean: float, sd: float) -> float:
     z = (value - mean) / sd
     return -0.5 * z * z - math.log(sd) - _LOG_SQRT_TWO_PI
 
-
-def _log_sum_exp(values: Sequence[float]) -> float:
-    """Return ``log(sum(exp(v)))`` without overflow.
-
-    Args:
-        values: Non-empty log terms.
-
-    Returns:
-        Stable log-sum-exp.
-
-    References:
-        [REF-ROBERT-CASELLA-2004]. No named equation is needed.
-
-    """
-    peak = max(values)
-    if peak == -math.inf:
-        return -math.inf
-    return peak + math.log(math.fsum(math.exp(v - peak) for v in values))

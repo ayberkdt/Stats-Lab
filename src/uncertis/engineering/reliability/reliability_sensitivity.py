@@ -40,6 +40,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import integer_at_least as _int_at_least
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import _hlrf_iterate
@@ -52,35 +54,6 @@ ParametricLimitState = Callable[[Vector, Vector], float]
 ScalarLimitState = Callable[[Vector], float]
 
 _INV_SQRT_TWO_PI = 1.0 / math.sqrt(2.0 * math.pi)
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive float.
-
-    References:
-        [EQ-REL-RSENS-001], [REF-HOHENBICHLER-RACKWITZ-1986].
-        No equation is evaluated.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
-
-
-def _int_at_least(value: object, name: str, minimum: int) -> int:
-    """Return an integer at least ``minimum``.
-
-    References:
-        [EQ-REL-RSENS-001], [REF-HOHENBICHLER-RACKWITZ-1986].
-        No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 def normal_parameter_names(inputs: int, design: int = 0) -> tuple[str, ...]:

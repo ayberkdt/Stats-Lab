@@ -45,6 +45,9 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import finite_real as _scalar
+from uncertis.core._checks import positive_int as _positive_int
+from uncertis.core._dense import hypot_norm as _norm
 from uncertis.numerics.linalg import (
     CountingOperator,
     LinearOperator,
@@ -101,32 +104,6 @@ def _as_vector(values: Sequence[float], name: str, size: int | None = None) -> V
     return result
 
 
-def _scalar(value: float, name: str) -> float:
-    """Return a finite real scalar.
-
-    Args:
-        value: Candidate scalar.
-        name: Name used in error messages.
-
-    Returns:
-        The scalar as a float.
-
-    Raises:
-        TypeError: If it is not real.
-        ValueError: If it is not finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
-
-
 def _nonnegative(value: float, name: str) -> float:
     """Return a finite non-negative scalar.
 
@@ -175,31 +152,6 @@ def _positive(value: float, name: str) -> float:
     return result
 
 
-def _positive_int(value: int, name: str) -> int:
-    """Return a strictly positive integer.
-
-    Args:
-        value: Candidate integer.
-        name: Name used in error messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If it is not an integer.
-        ValueError: If it is not positive.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be positive")
-    return value
-
-
 def _per_entry(
     value: float | Sequence[float] | None,
     size: int,
@@ -237,22 +189,6 @@ def _per_entry(
     if nonnegative and any(item < 0.0 for item in result):
         raise ValueError(f"{name} must be non-negative")
     return result
-
-
-def _norm(vector: Sequence[float]) -> float:
-    """Return the Euclidean norm.
-
-    Args:
-        vector: Finite vector.
-
-    Returns:
-        ``||v||_2``.
-
-    References:
-        [EQ-OPT-PROX-007].
-
-    """
-    return math.hypot(*vector)
 
 
 def _check_vector(values: Sequence[float], size: int, name: str) -> Vector:

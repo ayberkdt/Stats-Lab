@@ -45,6 +45,7 @@ from uncertis.core import (
     require_probability,
     resolve_stream,
 )
+from uncertis.core._checks import positive_integer as _positive_integer
 from uncertis.numerics import integrate
 from uncertis.numerics.linalg import cholesky, cholesky_semidefinite, cholesky_solve
 from uncertis.stats.distributions import StudentT
@@ -111,29 +112,6 @@ def _checked_probability(value: float, name: str = "probability") -> float:
     if p <= 0.0 or p >= 1.0:
         raise ValueError(f"{name} must lie strictly between 0 and 1")
     return p
-
-
-def _positive_integer(value: object, name: str) -> int:
-    """Return a positive integer.
-
-    Args:
-        value: Candidate.
-        name: Argument name for the message.
-
-    Returns:
-        The integer.
-
-    Raises:
-        ValueError: If it is not a positive integer.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No mathematical
-        equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ValueError(f"{name} must be a positive integer")
-    return value
 
 
 # ------------------------------------------------------------------- laws

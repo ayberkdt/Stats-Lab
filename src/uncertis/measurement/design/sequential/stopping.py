@@ -50,7 +50,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
-from uncertis.measurement.design.power.spending_cost import _count
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential.betting import (
     BettingSequence,
     empirical_bernstein_confidence_sequence,

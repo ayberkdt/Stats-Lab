@@ -20,33 +20,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import nonblank_string as _require_label
 
 _BRANCH_SUM_TOLERANCE = 1e-9
-
-
-def _require_label(value: object, *, name: str) -> str:
-    """Validate a non-empty text label.
-
-    Args:
-        value: Candidate label.
-        name: Field name for error messages.
-
-    Returns:
-        The label.
-
-    Raises:
-        TypeError: If the label is not text.
-        ValueError: If the label is empty.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if not isinstance(value, str):
-        raise TypeError(f"{name} must be a string")
-    if not value.strip():
-        raise ValueError(f"{name} must not be empty")
-    return value
 
 
 @dataclass(frozen=True, slots=True)

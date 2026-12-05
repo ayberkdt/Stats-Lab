@@ -76,6 +76,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -106,23 +107,6 @@ from uncertis.stats.inference.mcmc.transitional import (
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 _SYMMETRY_TOLERANCE = 1e-10
 _SIMPLE_GAP = 1e-8
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite positive float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If it is not finite and positive.
-
-    References:
-        [EQ-INV-MODAL-006]. No new equation is introduced.
-
-    """
-    number = require_finite_real(value, name=name)
-    if number <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return number
 
 
 def _check_symmetric(matrix: Matrix, name: str) -> None:

@@ -92,6 +92,8 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import Literal
 
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.ascent import EARTH_MU, EARTH_RADIUS
@@ -135,56 +137,6 @@ __all__ = [
 
 _FD_STEP = 1e-5  # forward-difference step of the batch Jacobian (log units)
 _FOURIER_TERMS = 24  # random Fourier features of the synthetic truth field
-
-
-def _positive(value: object, name: str) -> float:
-    """Return a finite strictly positive real.
-
-    Args:
-        value: Candidate number.
-        name: Name used in error messages.
-
-    Returns:
-        The value as ``float``.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If it is not finite and strictly positive.
-
-    References:
-        [EQ-AERO-RECON-001]. No equation is evaluated.
-
-    """
-    result = require_finite_real(value, name=name)
-    if result <= 0.0:
-        raise ValueError(f"{name} must be positive")
-    return result
-
-
-def _positive_int(value: object, name: str, minimum: int = 1) -> int:
-    """Return an integer at least ``minimum``.
-
-    Args:
-        value: Candidate integer.
-        name: Name used in error messages.
-        minimum: Smallest allowed value.
-
-    Returns:
-        The value.
-
-    Raises:
-        TypeError: If ``value`` is not an ``int`` (``bool`` is rejected).
-        ValueError: If it is smaller than ``minimum``.
-
-    References:
-        [EQ-AERO-RECON-001]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
 
 
 @dataclass(frozen=True, slots=True)

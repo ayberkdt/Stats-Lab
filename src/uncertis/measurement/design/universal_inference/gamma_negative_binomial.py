@@ -100,8 +100,8 @@ from dataclasses import dataclass
 from typing import cast
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
-from uncertis.measurement.design.power.spending_cost import _count
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
 from uncertis.measurement.design.universal_inference.one_sided import (
     UniversalProcess,

@@ -59,6 +59,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import ArmaxFit, armax_fit
 from uncertis.measurement.dynamics.arx import ArxFit, arx_fit
 
@@ -204,32 +205,6 @@ def order_criteria(rss: float, n: int, p: int) -> OrderCriteria:
         bic=base + p * math.log(n),
         fpe=(rss / n) * (n + p) / (n - p),
     )
-
-
-def _grid(low: int, high: int, name: str) -> range:
-    """Return the integer range ``low .. high`` of one order.
-
-    Args:
-        low: Smallest order.
-        high: Largest order.
-        name: Name for the message.
-
-    Returns:
-        The range.
-
-    Raises:
-        ValueError: If the bounds are not integers with ``low <= high``.
-
-    References:
-        [EQ-MEAS-SIG-074]. No mathematical equation is evaluated.
-
-    """
-    for value in (low, high):
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError(f"{name} bounds must be non-negative integers")
-    if low > high:
-        raise ValueError(f"{name}: the lower bound exceeds the upper bound")
-    return range(low, high + 1)
 
 
 def _pick(candidates: Sequence[OrderCandidate], criterion: str) -> OrderCandidate:

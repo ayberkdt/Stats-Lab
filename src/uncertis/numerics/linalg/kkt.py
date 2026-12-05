@@ -64,6 +64,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._dense import dot as _fsum_dot
+from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -129,26 +131,6 @@ class NumericallySingularError(ValueError):
         [EQ-LINALG-KKT-001]. No equation is evaluated.
 
     """
-
-
-def _fsum_dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the exactly rounded sum of the rounded products.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No named equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
-def _norm_inf(values: Sequence[float]) -> float:
-    """Return the maximum norm (zero for an empty vector).
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No named equation is evaluated.
-
-    """
-    return max((abs(value) for value in values), default=0.0)
 
 
 # ---------------------------------------------------------------------------

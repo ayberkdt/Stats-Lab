@@ -38,11 +38,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import MLP, reverse_value_and_gradient
 from uncertis.numerics.optimize import AdamResult, adam_minimize
-from uncertis.stats.processes.continuous import _positive, _positive_integer
+from uncertis.stats.processes.continuous import _positive
 
 Point = tuple[float, ...]
 ScoreFunction = Callable[[Point, float], Sequence[float]]

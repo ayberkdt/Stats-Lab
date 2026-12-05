@@ -76,6 +76,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._checks import strict_positive_real as _finite_positive
+from uncertis.core._dense import euclidean_norm as _norm2
 from uncertis.numerics.linalg.dense import Vector
 from uncertis.numerics.linalg.gmres import GMRESResult, gmres
 from uncertis.numerics.linalg.krylov import KrylovResult, conjugate_gradient
@@ -263,22 +265,6 @@ def _as_csr(matrix: CSRMatrix | CSCMatrix, name: str) -> CSRMatrix:
     if rows == 0:
         raise ValueError(f"{name} must be non-empty")
     return matrix
-
-
-def _finite_positive(value: object, name: str) -> float:
-    """Return a finite strictly positive float or raise.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result) or result <= 0.0:
-        raise ValueError(f"{name} must be finite and positive")
-    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1358,16 +1344,6 @@ class PreconditionerStudyRow:
     relative_residual: float
     relative_error: float
     shift: float = 0.0
-
-
-def _norm2(values: Sequence[float]) -> float:
-    """Return the Euclidean norm with a compensated sum of squares.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
-
-    """
-    return math.sqrt(math.fsum(v * v for v in values))
 
 
 def preconditioner_study(

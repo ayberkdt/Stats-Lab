@@ -48,12 +48,14 @@ References:
 from __future__ import annotations
 
 import math
-import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.inverse._shared import normals as _standard_normal
 from uncertis.numerics.linalg import (
     BlockDiagonalCovariance,
     CallbackOperator,
@@ -84,16 +86,6 @@ LinearGaussianMethod = Literal["data_space", "parameter_space"]
 LowRankMethod = Literal["randomized", "lanczos"]
 
 
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the correctly rounded inner product.
-
-    References:
-        [EQ-INV-LG-001].
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
 def _add(left: Sequence[float], right: Sequence[float]) -> Vector:
     """Return ``left + right``.
 
@@ -112,16 +104,6 @@ def _subtract(left: Sequence[float], right: Sequence[float]) -> Vector:
 
     """
     return tuple(a - b for a, b in zip(left, right, strict=True))
-
-
-def _unit(size: int, index: int) -> Vector:
-    """Return the ``index``-th unit vector of length ``size``.
-
-    References:
-        [EQ-INV-LG-001].
-
-    """
-    return tuple(1.0 if i == index else 0.0 for i in range(size))
 
 
 def _symmetric_from_columns(columns: list[Vector]) -> Matrix:
@@ -294,16 +276,6 @@ def _prior_covariance_action(factor: LinearOperator, vector: Vector) -> Vector:
 
     """
     return factor.matvec(factor.rmatvec(vector))
-
-
-def _standard_normal(generator: random.Random, size: int) -> Vector:
-    """Return ``size`` independent standard normal draws from ``generator``.
-
-    References:
-        [EQ-INV-LG-005].
-
-    """
-    return tuple(generator.gauss(0.0, 1.0) for _ in range(size))
 
 
 @dataclass(frozen=True, slots=True)

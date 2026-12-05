@@ -11,14 +11,10 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, transpose
-from uncertis.numerics.optimize._common import (
-    _EPS,
-    ScalarFunction,
-    VectorFunction,
-    _finite_value,
-)
+from uncertis.numerics.optimize._common import _EPS, ScalarFunction, VectorFunction
 
 _FORWARD_FACTOR = math.sqrt(_EPS)
 _CENTRAL_FACTOR = _EPS ** (1.0 / 3.0)

@@ -61,6 +61,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, runtime_checkable
 
+from uncertis.core._checks import bounded_real as _real
+from uncertis.core._checks import integer_at_least as _positive_int
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import euclidean_norm as _norm
+from uncertis.inverse._shared import is_finite as _is_finite
 from uncertis.numerics.linalg import (
     CallbackOperator,
     IdentityOperator,
@@ -80,55 +85,6 @@ _STOP_CONVERGED = frozenset({"gradient", "step", "discrepancy"})
 
 class _NonFiniteError(Exception):
     """Internal signal: a derivative action returned non-finite values."""
-
-
-def _norm(values: Sequence[float]) -> float:
-    """Return the Euclidean norm with a correctly rounded sum of squares.
-
-    Args:
-        values: Real sequence.
-
-    Returns:
-        ``sqrt(sum v_i^2)``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
-
-    """
-    return math.sqrt(math.fsum(v * v for v in values))
-
-
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the correctly rounded inner product.
-
-    Args:
-        left: First vector.
-        right: Second vector of the same length.
-
-    Returns:
-        ``sum_i left_i right_i``.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
-def _is_finite(values: Sequence[float]) -> bool:
-    """Return whether every entry is finite.
-
-    Args:
-        values: Real sequence.
-
-    Returns:
-        ``True`` when all entries are finite.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    return all(math.isfinite(v) for v in values)
 
 
 def _as_vector(values: object, size: int, name: str, *, finite: bool = True) -> Vector:
@@ -163,64 +119,6 @@ def _as_vector(values: object, size: int, name: str, *, finite: bool = True) -> 
     if finite and not _is_finite(out):
         raise ValueError(f"{name} must be finite")
     return tuple(out)
-
-
-def _positive_int(value: object, name: str) -> int:
-    """Validate a strictly positive integer.
-
-    Args:
-        value: Candidate.
-        name: Name used in messages.
-
-    Returns:
-        The integer.
-
-    Raises:
-        TypeError: If ``value`` is not an integer.
-        ValueError: If ``value < 1``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < 1:
-        raise ValueError(f"{name} must be at least 1")
-    return value
-
-
-def _real(
-    value: object, name: str, *, minimum: float = 0.0, strict: bool = False
-) -> float:
-    """Validate a finite real bounded below.
-
-    Args:
-        value: Candidate.
-        name: Name used in messages.
-        minimum: Lower bound.
-        strict: Whether the bound is strict.
-
-    Returns:
-        The float.
-
-    Raises:
-        TypeError: If ``value`` is not real.
-        ValueError: If non-finite or below the bound.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    if result < minimum or (strict and result == minimum):
-        relation = ">" if strict else ">="
-        raise ValueError(f"{name} must be {relation} {minimum}")
-    return result
 
 
 @dataclass(frozen=True, slots=True)

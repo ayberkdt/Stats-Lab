@@ -75,7 +75,9 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream
+from uncertis.inverse._shared import matvec as _matvec
 from uncertis.inverse.filtering.kalman import (
     KalmanFilterResult,
     Observation,
@@ -86,10 +88,8 @@ from uncertis.inverse.filtering.state_space_information import (
     _block_get,
     _block_set,
     _central_matrices,
-    _dot,
     _identity_rows,
     _mask,
-    _matvec,
     _mm,
     _plus,
     _Rows,

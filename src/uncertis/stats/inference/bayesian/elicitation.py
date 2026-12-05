@@ -100,6 +100,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize import brent_root, least_squares
 from uncertis.numerics.quadrature.gauss_kronrod import kronrod_panel
@@ -507,31 +508,6 @@ def _refine(
     if best is None or best[0] >= 0.5 * (_PENALTY * scale) ** 2:
         raise ValueError("no admissible law reproduces these quantile statements")
     return best[1], best[2]
-
-
-def _sigmoid(x: float) -> float:
-    """Return ``1/(1 + exp(-x))`` without overflow.
-
-    References:
-        Project numerical policy [REF-UNCERTIS-VALIDATION]. No mathematical
-        equation is evaluated.
-
-    """
-    if x >= 0.0:
-        return 1.0 / (1.0 + math.exp(-x))
-    e = math.exp(x)
-    return e / (1.0 + e)
-
-
-def _logit(p: float) -> float:
-    """Return ``log(p/(1-p))``.
-
-    References:
-        Project numerical policy [REF-UNCERTIS-VALIDATION]. No mathematical
-        equation is evaluated.
-
-    """
-    return math.log(p / (1.0 - p))
 
 
 def _fit_linear_family(

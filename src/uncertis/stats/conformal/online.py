@@ -38,11 +38,12 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
 )
-from uncertis.stats.conformal.adaptive import _level, _positive
+from uncertis.stats.conformal.adaptive import _level
 from uncertis.stats.conformal.regression import PredictionInterval
 
 

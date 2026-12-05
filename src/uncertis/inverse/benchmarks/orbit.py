@@ -71,6 +71,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from types import MappingProxyType
 
+from uncertis.core._checks import count_at_least as _positive_int
+from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.benchmarks.imaging_pde import NonlinearBenchmark
 from uncertis.inverse.nonlinear.gauss_newton import ModelCounts
@@ -89,21 +91,6 @@ _GEOMETRIES = ("well_observed", "single_station_short_arc")
 _DEFAULT_BIASES = (0.01, -0.015, 0.02)
 
 
-def _finite_real(value: object, name: str) -> float:
-    """Validate a finite real number.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
-
-
 def _positive(value: object, name: str) -> float:
     """Validate a finite strictly positive real number.
 
@@ -115,18 +102,6 @@ def _positive(value: object, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
     return number
-
-
-def _positive_int(value: object, name: str, minimum: int = 1) -> int:
-    """Validate an integer of at least ``minimum``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION].
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-        raise ValueError(f"{name} must be an integer of at least {minimum}")
-    return value
 
 
 def _real_sequence(values: object, name: str) -> tuple[float, ...]:

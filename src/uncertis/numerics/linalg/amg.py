@@ -84,6 +84,7 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -316,22 +317,6 @@ def _integer(value: object, name: str, low: int, high: int | None = None) -> int
         bound = f">= {low}" if high is None else f"in [{low}, {high}]"
         raise ValueError(f"{name} must be {bound}, got {value}")
     return value
-
-
-def _real(value: object, name: str) -> float:
-    """Return a finite float or raise.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is
-        evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    result = float(value)
-    if not math.isfinite(result):
-        raise ValueError(f"{name} must be finite")
-    return result
 
 
 def _rows_of(matrix: CSRMatrix) -> _Rows:

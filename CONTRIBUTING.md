@@ -4,19 +4,19 @@ Every change must preserve four contracts.
 
 ## 1. Dependency contract
 
-Dependencies point downward only:
-
-```text
-visualization
-    |
-distributions    statistics    probability
-          \          |          /
-                 foundations
-```
+Dependencies point downward only. Every area has a layer in
+`tests/test_architecture.py`, from `core` and `numerics` (layer 0) through
+`stats`, `uq`, `inverse`, `measurement` and `engineering` up to
+`visualization` (layer 9); a module may import only from its own or a lower
+layer, and the test fails on any import that points upward or closes a
+cycle.
 
 Sibling domain packages must not import one another merely for convenience.
-Shared primitives belong in `core`. Higher-level systems will be added
-as new layers rather than pushed into lower layers.
+Shared primitives belong in `core`. Before writing a small helper, look for
+it in `core._checks` (argument checks), `core._dense` (tuple vector and
+matrix kernels), `core._scalar` (scalar functions) or the `_shared` module
+of your package (ADR-0453). Higher-level systems will be added as new
+layers rather than pushed into lower layers.
 
 ## 2. Documentation contract
 

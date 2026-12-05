@@ -24,13 +24,10 @@ import math
 from collections.abc import Iterable
 
 from uncertis.core import require_finite_real
+from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
 from uncertis.numerics.linalg import as_vector, cholesky, cholesky_solve, solve_lower
 from uncertis.stats.information._units import InformationUnit, unit_factor
-from uncertis.stats.information.differential import (
-    _log_det_from_lower,
-    _spd,
-    kl_multivariate_normal,
-)
+from uncertis.stats.information.differential import _spd, kl_multivariate_normal
 from uncertis.stats.information.discrete import _pmf, kl_divergence
 
 _SQRT_TWO = math.sqrt(2.0)

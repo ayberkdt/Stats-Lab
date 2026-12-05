@@ -52,19 +52,9 @@ from operator import itemgetter
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions import Gamma
+from uncertis.uq._shared import fsum_product as _fsum_product
 from uncertis.uq.modeling import ProbabilisticModel
 from uncertis.uq.sensitivity.regression_based import _validated_sample, model_sample
-
-
-def _fsum_product(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return ``sum l_i r_i`` with ``math.fsum`` (fallback for Python 3.11).
-
-    References:
-        [REF-PYTHON-MATH]. No equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=False))
-
 
 # Python 3.12+ ``math.sumprod`` accumulates in extended precision in C.
 _sumprod: Callable[[Sequence[float], Sequence[float]], float] = getattr(

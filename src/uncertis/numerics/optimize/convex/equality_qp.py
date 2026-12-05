@@ -58,6 +58,8 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -88,16 +90,6 @@ _EPS = 2.0**-52
 _METHODS = ("auto", "kkt", "schur", "nullspace")
 
 
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No named equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
 def _matvec(matrix: Matrix, vector: Sequence[float]) -> Vector:
     """Return ``A x`` with compensated sums.
 
@@ -106,16 +98,6 @@ def _matvec(matrix: Matrix, vector: Sequence[float]) -> Vector:
 
     """
     return tuple(_dot(row, vector) for row in matrix)
-
-
-def _norm_inf(values: Sequence[float]) -> float:
-    """Return the maximum norm (zero for an empty vector).
-
-    References:
-        [REF-GOLUB-VANLOAN-2013]. No named equation is evaluated.
-
-    """
-    return max((abs(value) for value in values), default=0.0)
 
 
 @dataclass(frozen=True, slots=True)

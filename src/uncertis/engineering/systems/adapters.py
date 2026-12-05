@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from uncertis.engineering.systems._shared import clip as _clip
 from uncertis.engineering.systems.markov import MarkovReliabilityModel
 from uncertis.engineering.systems.semi_markov import SemiMarkovReliabilityModel
 from uncertis.engineering.systems.system import SystemModel
@@ -41,16 +42,6 @@ def _require_time(t: object) -> float:
     if not value >= 0.0 or value == float("inf"):
         raise ValueError("t must be finite and non-negative")
     return value
-
-
-def _clip(value: float) -> float:
-    """Clamp a probability computed with rounding error into ``[0, 1]``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    return min(1.0, max(0.0, value))
 
 
 @dataclass(frozen=True)

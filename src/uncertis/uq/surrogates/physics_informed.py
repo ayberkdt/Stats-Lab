@@ -77,6 +77,7 @@ from fractions import Fraction
 from itertools import combinations_with_replacement
 from typing import Any
 
+from uncertis.core._checks import finite_real as _finite
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import MLP, admath, integrate_fixed_step
 from uncertis.numerics import reverse_value_and_gradient as _reverse_value_and_gradient
@@ -144,32 +145,6 @@ def _positive_int(value: object, name: str) -> int:
     if value < 1:
         raise ValueError(f"{name} must be a positive integer")
     return value
-
-
-def _finite(value: object, name: str) -> float:
-    """Return ``value`` as a finite float or raise.
-
-    Args:
-        value: Candidate real number (``bool`` is rejected).
-        name: Argument name for the error message.
-
-    Returns:
-        The validated float.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not finite.
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
 
 
 def _finite_vector(values: Sequence[float], name: str) -> tuple[float, ...]:

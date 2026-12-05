@@ -91,11 +91,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
+from uncertis.core._checks import count_at_least as _check_count
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_baseline_ar1 import (
     Ar1Fit,
     _check_alpha,
-    _check_count,
     _check_grid,
     _check_phi,
     _check_positive,

@@ -49,6 +49,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
+from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.design.power.mixed_unbalanced import (
     MarDropout,
     UnbalancedPowerRun,
@@ -58,7 +60,7 @@ from uncertis.measurement.design.power.mixed_unbalanced import (
     _row,
 )
 from uncertis.measurement.design.power.sample_size import _positive
-from uncertis.measurement.design.power.spending_cost import _count, _nonneg, _summarize
+from uncertis.measurement.design.power.spending_cost import _nonneg, _summarize
 from uncertis.uq.modeling import gauss_hermite
 
 __all__ = [
@@ -73,25 +75,6 @@ __all__ = [
 _ANALYSES = ("reml", "known")
 _DENOMINATORS = ("asymptotic", "satterthwaite")
 _MAX_ORDER = 80
-
-
-def _expit(z: float) -> float:
-    """Return the logistic function ``1 / (1 + exp(-z))`` without overflow.
-
-    Args:
-        z: Real argument.
-
-    Returns:
-        The logistic function of ``z``.
-
-    References:
-        [EQ-MEAS-PLAN-080].
-
-    """
-    if z >= 0.0:
-        return 1.0 / (1.0 + math.exp(-z))
-    e = math.exp(z)
-    return e / (1.0 + e)
 
 
 @dataclass(frozen=True)

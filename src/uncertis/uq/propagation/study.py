@@ -34,6 +34,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import Executor
 from dataclasses import dataclass, field
 
+from uncertis.core._checks import confidence_level as _check_confidence
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
@@ -203,19 +204,6 @@ def order_statistic_interval(
         level,
         coverage,
     )
-
-
-def _check_confidence(confidence: float) -> float:
-    """Return a validated confidence level strictly inside ``(0, 1)``.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    level = require_finite_real(confidence, name="confidence")
-    if not 0.0 < level < 1.0:
-        raise ValueError("confidence must lie strictly between zero and one")
-    return level
 
 
 def replicate_interval(

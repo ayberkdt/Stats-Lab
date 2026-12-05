@@ -48,13 +48,14 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.mixed_unbalanced import (
     MarDropout,
     UnbalancedPowerRun,
     _check_design,
 )
 from uncertis.measurement.design.power.sample_size import _positive
-from uncertis.measurement.design.power.spending_cost import _count, _nonneg, _summarize
+from uncertis.measurement.design.power.spending_cost import _nonneg, _summarize
 from uncertis.numerics.linalg import Matrix, inverse_spd
 
 __all__ = [

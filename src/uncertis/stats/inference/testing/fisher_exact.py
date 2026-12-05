@@ -40,8 +40,8 @@ import random
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_non_negative_integer
-from uncertis.stats.inference.testing._hypothesis import clamp_probability
 
 _RELATIVE_TIE = 1.0 + 1e-7
 

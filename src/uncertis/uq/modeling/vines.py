@@ -56,6 +56,7 @@ from uncertis.numerics.linalg import Vector
 from uncertis.numerics.optimize import minimize_bfgs
 from uncertis.stats.descriptive import ranks
 from uncertis.stats.distributions import StudentT
+from uncertis.uq.modeling._shared import indices as _chosen_indices
 from uncertis.uq.modeling.copulas import (
     ClaytonCopula,
     Copula,
@@ -666,25 +667,6 @@ class PairCopula(Copula):
         if len(chosen) == 1:
             return IndependenceCopula(1)
         return self if chosen == (0, 1) else self.swapped()
-
-
-def _chosen_indices(indices: Sequence[int], dimension: int) -> tuple[int, ...]:
-    """Validate a non-empty sequence of distinct coordinate indices.
-
-    Raises:
-        TypeError: If an index is not an integer.
-        ValueError: If it is empty, repeats, or leaves the range.
-
-    References:
-        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    chosen = tuple(require_non_negative_integer(i, name="index") for i in indices)
-    if not chosen or len(set(chosen)) != len(chosen):
-        raise ValueError("indices must be a non-empty set of distinct indices")
-    if max(chosen) >= dimension:
-        raise ValueError("an index exceeds the copula dimension")
-    return chosen
 
 
 def _as_pair(value: object) -> PairCopula:

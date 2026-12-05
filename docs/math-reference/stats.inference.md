@@ -6274,7 +6274,7 @@ estimate within the panel's share of `1e-13`; breakpoints at
   `1/|t|`; a fixed 2000-panel Simpson rule erred by up to `7e-4`.
 - Code: `stats.inference.noncentral_t_cdf`,
   `stats.inference.testing.sampling_distributions._adaptive_integral`,
-  `stats.inference.testing.sampling_distributions._gauss_legendre_rule`.
+  `stats.inference.testing._shared.gauss_legendre_rule`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapters 2 and 6].
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
 - Registry: [EQ-INF-DIST-NCT-002](../equation-registry.md#eq-inf-dist-nct-002--adaptive-gauss-legendre-evaluation-of-the-noncentral-t)

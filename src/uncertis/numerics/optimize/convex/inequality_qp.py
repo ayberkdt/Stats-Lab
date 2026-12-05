@@ -96,6 +96,9 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Literal
 
+from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import infinity_norm as _inf
+from uncertis.numerics._shared import matrix_norm_inf as _row_norm
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -130,16 +133,6 @@ _TIE = 1e-12
 # ---------------------------------------------------------------------------
 
 
-def _dot(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return the compensated inner product.
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    return math.fsum(a * b for a, b in zip(left, right, strict=True))
-
-
 def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vector:
     """Return ``A x`` with compensated sums.
 
@@ -163,26 +156,6 @@ def _rmatvec(
         math.fsum(w * row[j] for w, row in zip(weights, rows, strict=True))
         for j in range(size)
     )
-
-
-def _inf(values: Sequence[float]) -> float:
-    """Return the maximum norm (zero for an empty vector).
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    return max((abs(v) for v in values), default=0.0)
-
-
-def _row_norm(matrix: Sequence[Sequence[float]]) -> float:
-    """Return the infinity norm (maximum absolute row sum).
-
-    References:
-        [REF-NOCEDAL-WRIGHT-2006]. No named equation is evaluated.
-
-    """
-    return max((math.fsum(abs(v) for v in row) for row in matrix), default=0.0)
 
 
 # ---------------------------------------------------------------------------

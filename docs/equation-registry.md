@@ -7676,7 +7676,7 @@ estimate within the panel's share of `1e-13`; breakpoints at
   `1/|t|`; a fixed 2000-panel Simpson rule erred by up to `7e-4`.
 - Code: `stats.inference.noncentral_t_cdf`,
   `stats.inference.testing.sampling_distributions._adaptive_integral`,
-  `stats.inference.testing.sampling_distributions._gauss_legendre_rule`.
+  `stats.inference.testing._shared.gauss_legendre_rule`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapters 2 and 6].
 
 ## Causal inference: graphs, interventions, effect estimation, and E-values

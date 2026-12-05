@@ -78,7 +78,11 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from types import MappingProxyType
 
+from uncertis.core._checks import finite_real as _finite
+from uncertis.core._checks import integer_at_least as _count
+from uncertis.core._scalar import sorted_quantile as _quantile
 from uncertis.core.random_streams import RandomStream, resolve_stream
+from uncertis.inverse.benchmarks._shared import gauss_legendre as _gauss_legendre
 from uncertis.inverse.nonlinear.gauss_newton import CallbackForward
 from uncertis.inverse.sampling.reference_samplers import (
     QuadratureReference,
@@ -127,21 +131,6 @@ _LN10 = math.log(10.0)
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
-def _finite(value: object, name: str) -> float:
-    """Return ``value`` as a finite float.
-
-    References:
-        [EQ-INV-APP-COSMO-010]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"{name} must be a real number")
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be finite")
-    return number
-
-
 def _positive(value: object, name: str) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -153,47 +142,6 @@ def _positive(value: object, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be positive")
     return number
-
-
-def _count(value: object, name: str, minimum: int = 1) -> int:
-    """Return ``value`` as an integer at least ``minimum``.
-
-    References:
-        [EQ-INV-APP-COSMO-010]. No equation is evaluated.
-
-    """
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
-    if value < minimum:
-        raise ValueError(f"{name} must be at least {minimum}")
-    return value
-
-
-def _gauss_legendre(order: int) -> tuple[Vector, Vector]:
-    """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` (Newton).
-
-    References:
-        [REF-HOGG-1999]. No cosmological equation is evaluated.
-
-    """
-    nodes: list[float] = []
-    weights: list[float] = []
-    for i in range(order):
-        x = math.cos(math.pi * (i + 0.75) / (order + 0.5))
-        derivative = 1.0
-        for _ in range(100):
-            p0, p1 = 1.0, x
-            for k in range(2, order + 1):
-                p0, p1 = p1, ((2 * k - 1) * x * p1 - (k - 1) * p0) / k
-            derivative = order * (x * p1 - p0) / (x * x - 1.0)
-            step = p1 / derivative
-            x -= step
-            if abs(step) < 1e-15:
-                break
-        nodes.append(x)
-        weights.append(2.0 / ((1.0 - x * x) * derivative * derivative))
-    pairs = sorted(zip(nodes, weights, strict=True))
-    return tuple(p[0] for p in pairs), tuple(p[1] for p in pairs)
 
 
 # ---------------------------------------------------------------------------
@@ -1167,21 +1115,6 @@ class InferenceComparison:
             if item.method == name:
                 return item
         raise KeyError(name)
-
-
-def _quantile(sorted_values: Sequence[float], probability: float) -> float:
-    """Return the type-7 sample quantile of sorted values.
-
-    References:
-        [EQ-INV-APP-COSMO-013].
-
-    """
-    position = probability * (len(sorted_values) - 1)
-    low = math.floor(position)
-    high = min(low + 1, len(sorted_values) - 1)
-    return sorted_values[low] + (position - low) * (
-        sorted_values[high] - sorted_values[low]
-    )
 
 
 def _errors(
