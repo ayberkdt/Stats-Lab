@@ -53,48 +53,80 @@ section 5.5.
    line 28 by the first right reflection. The implementation follows (5.8). A
    test mutant that uses the printed vector fails ten tests.
 2. Line 29 is printed with the condition `k > 2`. The second right reflection
-   `P_(k-1,k)` is already nontrivial at `k = 2` (its off-diagonal
-   `delta_2^(3)` is `-delta_2^(2) = -beta_2` when `epsilon_2 = 0`), and is the
-   identity at `k = 1` (`SymOrtho(0, 0)` below). The implementation applies the
-   reflection for every `k`; the mutant that keeps `k > 2` fails eleven tests.
+   `P_(k-1,k)` is already nontrivial at `k = 2`: from lines 12 to 16 and the
+   initial values of line 3, `delta_2^(2) = beta_2 (alpha_1 + alpha_2) /
+   sqrt(alpha_1^2 + beta_2^2)`, and `delta_2^(3) = -delta_2^(2)` when `epsilon_2 =
+   0`, which is nonzero whenever `alpha_1 + alpha_2 != 0`. At `k = 1` the
+   reflection is the identity (`SymOrtho(0, 0)` below). The implementation applies
+   the reflection for every `k`; the mutant that keeps `k > 2` fails eleven
+   tests.
 3. `SymOrtho(0, 0)` is not defined in the paper; the code takes `(c, s, r) =
    (1, 0, 0)` (the `_sym_ortho` of `linalg.krylov`). With `s = 0` the
    fictitious reflections at `k = 1, 2` change nothing but a sign, which
    cancels between `w` and `gamma^(4)`.
 4. Floating-point rank decisions are thresholds, which the paper leaves to its
-   software: the Lanczos process counts as terminated when `beta_(k+1) <= 256 eps
-   max(A_k, rho_k)`, or when both `beta_(k+1)` and the last diagonal `|gamma_k^(4)|`
-   are at most `singular_tolerance` (default `1e-12`) times that scale; the last
-   diagonal counts as zero (`mu_k = 0`, line 32) when it is at most
-   `singular_tolerance` times the scale. The ordinary NRBE test on `||A r||` is
-   known one iteration late (`psi_(k-1)` is formed in iteration `k`); when it
-   fires, `gamma_k` and `beta_(k+1)` are both negligible, so `mu_k` is set to
-   zero as at an exact termination and `x_k` is returned, not `x_(k-1)` (the two
-   residuals agree, Lemma 6.1, but only `x_k` is minimum-length; returning
-   `x_(k-1)` failed on incompatible systems whose termination was lost in
-   rounding).
+   software. (a) The Lanczos process counts as terminated when `beta_(k+1) <=
+   256 eps max(A_k, rho_k)` (Table 6.1 prints `beta_(k+1) <= n ||A|| eps`), or
+   when both `beta_(k+1)` and `|gamma_k^(4)|` are at most `singular_tolerance`
+   (default `1e-12`) times that scale. (b) **The run also ends when the last
+   pivot `|gamma_k^(4)|` of `L_k` is at most `singular_tolerance` times
+   `max(A_k, rho_k)`, whatever `beta_(k+1)` is** (and `mu_k = 0`, line 32). Reason
+   (derived here): while the Lanczos process has not ended, `beta_2, ...,
+   beta_(k+1)` are nonzero, `T_(k+1,k)` has full column rank and the lower
+   triangular `L_k` satisfies `|gamma_k^(4)| >= sigma_min(L_k) = sigma_min(T_(k+1,k))
+   > 0`; for nonsingular `A` this is at least `sigma_min(A)`. A negligible last
+   pivot therefore occurs only at termination, and cannot fire spuriously above
+   the `singular_tolerance` level. The first version of this module waited for
+   `beta_(k+1)` to be small as well (rule (a) only); on mildly incompatible data
+   the pivot is negligible while `beta_(k+1)` is between `1e-7` and `0.4` of the
+   scale, so the run continued into the loss-of-orthogonality regime, where the
+   recursive residual can fall below the minimum residual and the test `phi <=
+   tol (A chi + beta_1)` becomes vacuous because `A chi` is huge. (c) At a
+   rank-deficient end the NRBE test `||A r|| <= tol ||A|| ||r||` cannot hold
+   when `||r||` (the null part of `b`) is tiny, even for the correct iterate, so
+   the true `||A r||` is also compared with `||A|| (||A|| ||x|| + ||b||)`
+   (factor `10 tol + 64 eps`). This acceptance is a library choice, not from the
+   paper. (d) The second NRBE test is evaluated one iteration late (`psi_(k-1)`
+   is formed in iteration `k`, from `gamma_k` and `delta_(k+1) = -c_(k-1,1)
+   beta_(k+1)`); when it fires, `gamma_k` and `delta_(k+1)` are negligible and
+   `mu_k` is set to zero as at an exact termination, and `x_k` is returned, not
+   `x_(k-1)` (the residuals agree, Lemma 6.1, but only `x_k` is minimum-length: if
+   `A r_(k-1) = 0` with `r_(k-1) != 0` then `K_k(A, b)` contains the null part of
+   `b`, so `K_(k+1) = K_k` and `ell = k`, hence (5.5) applies). Tests with a
+   mutant that returns `x_(k-1)` fail (2 failures for the late test, 17 for the
+   pivot rule).
 5. `max_condition` (default `1e12`) stops the run when the condition estimate
-   reaches it, and the new reason `solution_norm_limit` when `||A|| ||x|| /
-   ||b||` reaches it (a legitimate solution has `||x|| <= ||A^+|| ||b||`, so that
-   quantity is at most `cond(A)`): the Table 6.1 tests of the paper are
-   meaningless for an iterate of huge norm, whose backward error is small
-   trivially. Both reasons have `converged = False` and status `"singular"`.
-   The defaults of `max_condition`, `singular_tolerance` and
-   `transfer_condition` are choices of this library.
+   reaches it (`"condition_limit"`), and `"solution_norm_limit"` stops it when
+   `||A|| ||x|| / ||b||` reaches it: this is the relative form of the
+   `||x_k|| >= maxxnorm` entry of Table 6.1 ("regularization attempts"). A
+   legitimate solution has `||x|| <= ||A^+|| ||b||`, so that quantity is at most
+   `cond(A)`; for an iterate of huge norm the backward-error tests are vacuous.
+   Both reasons have `converged = False` and status `"singular"`. The defaults of
+   `max_condition`, `singular_tolerance` and `transfer_condition` are choices of
+   this library.
+6. `beta_1` and `alpha_k` are formed from unit-size vectors (`u = q_k / beta_k`,
+   `alpha_k = u' A u`, `beta_1` from `b / max|b_i|`, `beta_(k+1)` by `hypot` without a
+   preconditioner), so that `b` at `1e-300` or `1e170` works as in `linalg.minres`;
+   without a preconditioner a failed start is reported as `"breakdown"`, not as
+   `"preconditioner_breakdown"`.
 
 ### Stop reasons and status
 
 `"zero_rhs"`, `"residual_tolerance"`, `"normal_tolerance"` (converged);
 `"condition_limit"`, `"solution_norm_limit"` (status `singular`);
-`"true_residual_check"`, `"preconditioner_breakdown"` (status `breakdown`);
+`"true_residual_check"`, `"preconditioner_breakdown"`, `"breakdown"` (a non-finite
+`rho_k` or `beta_(k+1)`, or a failed start; status `breakdown`);
 `"callback"` (`cancelled`, `converged = False`, ADR-0426); `"max_iterations"`.
 `MinresQlpResult.status` overrides the property of `KrylovResult` with the full
-table; an unknown reason maps to `"unsupported"`. Every success is confirmed by
-the true residual `r = b - A x` and by `||A r||` computed from it (counted
-products, one `P` application each with a preconditioner): the label is
-`"residual_tolerance"` when `||r|| <= 10 tol (||A|| ||x|| + ||b||)`,
-`"normal_tolerance"` when `||A r|| <= 10 tol ||A|| ||r||`, and otherwise
-`"true_residual_check"` with `converged = False`.
+table; an unknown reason maps to `"unsupported"`. Every success is re-checked with the true residual `r = b - A x` and the true `||A r||`
+computed from it (counted products, one `P` application each with a
+preconditioner): the label is `"residual_tolerance"` when `||r|| <= 10 tol (||A||
+||x|| + ||b||) + 64 eps ||b||`, `"normal_tolerance"` when `||A r|| <= (10 tol + 64 eps)
+||A|| ||r||` or, at a rank-deficient end, `||A r|| <= (10 tol + 64 eps) ||A|| (||A||
+||x|| + ||b||)` (deviation 4c), and otherwise `"true_residual_check"` with
+`converged = False`. The check is as strict as its scale `tol (||A|| ||x|| +
+||b||)`, which is why an iterate of huge norm is stopped by `solution_norm_limit`
+and why the pivot rule of deviation 4b matters.
 
 ### Preconditioning
 
@@ -114,21 +146,34 @@ New public names in `probstat.linalg` (experimental, module
 product with `A`, vector updates in about 14 `n` flops as in Table 5.2 of the
 paper plus one extra vector of storage; the Lanczos basis is not stored.
 
-Known limits (measured, not fixed): the Lanczos process is not reorthogonalized
-(as in the paper). In an informal study that is not part of the test suite,
-random symmetric matrices of order 2 to 14 with rank deficiency up to 3 and
-compatible or incompatible data (six seeds of 400 matrices, reference
-`numpy.linalg.pinv` with a relative cutoff of `1e-10`) gave 2387 of 2400 solutions
-within `1e-7` (relative) of the pseudo-inverse solution. Of the other 13, 12
-ended with `solution_norm_limit` (not converged); they are mildly incompatible
-systems with a null component of `b` near `1e-4` and a clustered spectrum
-(`beta_(k+1)` of a few `1e-9` at termination). One case (seed 1, order 8, rank 7)
-ended with `"residual_tolerance"` and an iterate of norm `1.4e11`: the backward
-error of that iterate is small (it is the exact solution of a nearby nonsingular
-system), but it is not the minimum-length solution; the detection limit
-`||A|| ||x|| / ||b|| < 1e12` did not catch it (the quantity was `5e11`). A caller
-who needs the minimum-length solution of nearly singular data should pass a
-tighter `max_condition`.
+Known limits (measured): the Lanczos process is not reorthogonalized (as in the
+paper). Informal studies that are not part of the test suite, with reference
+`numpy.linalg.pinv` (relative cutoff `1e-10`) and "wrong" meaning a result with
+`converged = True` whose solution is more than `1e-7` (relative) from the
+pseudo-inverse solution:
+
+- Six seeds of 400 random symmetric matrices of order 2 to 14 with rank
+  deficiency up to 3 and compatible or incompatible data: 2400 solutions within
+  `1e-7`, 0 wrong acceptances; 2 runs (both in seed 2) ended `true_residual_check` (not
+  converged) and none ended `solution_norm_limit` or `condition_limit`.
+  The first version had 12 `solution_norm_limit` stops and 1 wrong acceptance in the
+  same 2400 systems. Those 12 were strongly incompatible systems (`||N'b||` from
+  0.22 to 2.0), not mildly incompatible ones as an earlier version of this
+  record said: `||A r_k|| / (||A|| ||r_k||)` stalled between `6e-10` and `4e-9`,
+  above `tol = 1e-10`, before orthogonality was lost; the pivot rule ends those
+  runs now.
+- 600 random systems of order 6 to 14, rank deficiency 1 or 2, nonzero
+  eigenvalues in `+-[0.5, 3]`, `b = A z + delta v` with `v` a unit null vector and
+  `delta` from `1e-7` to `1e-4`: 590 converged and correct, 10 ended
+  `true_residual_check` (not converged), 0 wrong. The first version accepted a wrong
+  iterate of norm `1e7` to `1e12` in about half of them (an independent review
+  measured 303 of 600), and failed on the order-6 Neumann matrix with `b = e_1 - e_6 +
+  1e-7 ones` (`||x|| = 1.8e8`); that input is now a regression test.
+
+Not converged results are never wrong in these studies, but some correct
+results are reported as `true_residual_check` because the re-check uses the
+strict tolerance. No advice to tighten `max_condition` is needed for this
+case; the earlier suggestion is withdrawn.
 
 References: [REF-CHOI-PAIGE-SAUNDERS-2011], [EQ-LINALG-QLP-001],
 [EQ-LINALG-KRY-012], [EQ-LINALG-PMR-001].
@@ -138,9 +183,9 @@ References: [REF-CHOI-PAIGE-SAUNDERS-2011], [EQ-LINALG-QLP-001],
 Commands run at the repository root (base 9c55d815):
 
 - `PYTHONPATH="src;tests" python -m pytest tests/test_minres_qlp.py -q -p no:cacheprovider`:
-  24 passed.
+  36 passed.
 - The same module under the Python 3.11 interpreter with `python -m unittest
-  test_minres_qlp`: 24 tests, OK.
+  test_minres_qlp`: 36 tests, OK.
 - Oracles are independent of the module: the pseudo-inverse solution in
   `Fraction` arithmetic, once from a rank-revealing elimination of the normal
   system `(A^2 + P_N) x = A b` (with `P_N` the exact projector on the null
@@ -154,10 +199,17 @@ Commands run at the repository root (base 9c55d815):
   `diag(1, 2, 0)` and on the Neumann matrices (the plain iterate is more than
   `1.0` from the minimum-length solution and not converged, MINRES-QLP within
   `1e-10`); a matrix-free Neumann system of order 30 under the no-dense guard;
-  Example 7.1 of the paper with a preconditioner.
+  Example 7.1 of the paper with its printed scaling `D` and the printed vectors
+  (`x = (3.0092, 2.9908, 3.0000, 3.0092)`, `y = (3.5739, 3.6819, 9.6909, 0.93156)`,
+  agreement to the printed digits); mildly incompatible Neumann matrices and a
+  seeded `8 x 8` Hadamard battery with no wrong acceptance; data scales `1e-300` to
+  `1e170`; the reasons `solution_norm_limit`, `condition_limit`, `true_residual_check`
+  and the status mapping.
 - Deliberate mutants (kept out of the commit) all fail tests: a flipped sign in
-  `delta_k^(3)` (11 failures), `k > 2` on line 29 (11), the printed `w^(3)` of line
-  33 (10), a flipped sign of `tau_k` (11), and no zero decision for the last
-  diagonal (4).
+  `delta_k^(3)` (11 failures of the first 24 tests), `k > 2` on line 29 (11), the printed
+  `w^(3)` of line 33 (10), a flipped sign of `tau_k` (11), no zero decision for the
+  last diagonal (4); and, of the 36 tests, no pivot rule (3), no rank-deficient
+  acceptance (3), `beta_1` from the unscaled dot product (3 failures, 3 errors), the late
+  test returning `x_(k-1)` (2) and the pivot rule returning `x_(k-1)` (17).
 - `ruff check` and `ruff format --check` on the two new files, `mypy --strict`
   on the new module: clean.

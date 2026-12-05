@@ -482,15 +482,34 @@ class StatusAndRefusalTests(unittest.TestCase):
             minres_qlp(a, [1.0, 1.0], preconditioner=DiagonalOperator([1.0]))
 
     def test_nan_callback_never_succeeds(self):
-        """Check: nan callback never succeeds."""
+        """A non-finite product never yields a result, through minres_qlp."""
+
+        class NanOperator:
+            """Minimal operator object whose products are NaN."""
+
+            shape = (2, 2)
+
+            def matvec(self, v):
+                """Return NaNs."""
+                return [math.nan, math.nan]
+
+            def rmatvec(self, v):
+                """Return NaNs."""
+                return [math.nan, math.nan]
+
+        with self.assertRaises(ValueError):
+            minres_qlp(NanOperator(), [1.0, 1.0], symmetry_tolerance=None)
+
+        calls = []
 
         def bad(v):
-            """Check: bad."""
-            return [math.nan for _ in v]
+            """Check: finite for two calls, then NaN."""
+            calls.append(1)
+            return [math.nan for _ in v] if len(calls) > 2 else list(v)
 
         operator = CallbackOperator((2, 2), bad, bad)
         with self.assertRaises(ValueError):
-            minres_qlp(operator, [1.0, 1.0], symmetry_tolerance=None)
+            minres_qlp(operator, [1.0, 2.0], symmetry_tolerance=None)
 
     def test_indefinite_preconditioner_breakdown(self):
         """Check: indefinite preconditioner breakdown."""
@@ -503,6 +522,226 @@ class StatusAndRefusalTests(unittest.TestCase):
         )
         self.assertFalse(r.converged)
         self.assertEqual(r.status, "breakdown")
+
+
+class LimitAndCheckTests(unittest.TestCase):
+    """The reasons that are not a success: limits, re-check and mapping."""
+
+    D = [1.0, 1e-3, 2.0, 3.0, 1e-2]
+
+    def test_solution_norm_limit(self):
+        """A huge ||A|| ||x|| / ||b|| stops the run, not converged."""
+        r = minres_qlp(DiagonalOperator(self.D), [1.0] * 5, max_condition=20.0)
+        self.assertEqual(r.stop_reason, "solution_norm_limit")
+        self.assertFalse(r.converged)
+        self.assertEqual(r.status, "singular")
+
+    def test_condition_limit(self):
+        """A condition estimate above the limit stops the run, not converged."""
+        r = minres_qlp(
+            DiagonalOperator(self.D),
+            [1.0, 1e-6, 1.0, 1.0, 1e-6],
+            max_condition=30.0,
+            tolerance=1e-14,
+        )
+        self.assertEqual(r.stop_reason, "condition_limit")
+        self.assertFalse(r.converged)
+        self.assertEqual(r.status, "singular")
+        self.assertGreaterEqual(r.condition_estimate, 30.0)
+
+    def test_true_residual_check_refuses_a_false_success(self):
+        """Products that change after the iteration end give no success."""
+        calls = []
+
+        def action(v):
+            """Diagonal action that is wrong in the third call only."""
+            calls.append(1)
+            out = [1.0 * v[0], 2.0 * v[1]]
+            if len(calls) == 3:
+                out[0] += 1e-3
+            return out
+
+        operator = CallbackOperator((2, 2), action, action)
+        r = minres_qlp(operator, [1.0, 1.0], symmetry_tolerance=None)
+        self.assertEqual(r.stop_reason, "true_residual_check")
+        self.assertFalse(r.converged)
+        self.assertEqual(r.status, "breakdown")
+
+    def test_breakdown_maps_to_breakdown_never_success(self):
+        """Every reason of the table has a status; breakdown is not success."""
+        r = run([[2, 0], [0, 1]], [1, 1])
+        for reason, status in (
+            ("breakdown", "breakdown"),
+            ("preconditioner_breakdown", "breakdown"),
+            ("true_residual_check", "breakdown"),
+            ("condition_limit", "singular"),
+            ("solution_norm_limit", "singular"),
+        ):
+            fake = MinresQlpResult(
+                **{
+                    f: getattr(r, f)
+                    for f in r.__dataclass_fields__
+                    if f not in ("stop_reason", "converged")
+                },
+                stop_reason=reason,
+                converged=False,
+            )
+            self.assertEqual(fake.status, status)
+
+    def test_no_preconditioner_never_reports_a_preconditioner_breakdown(self):
+        """Without P, a failed start is a plain breakdown, not a P failure."""
+        for scale in (1e-170, 1e-300, 1e170):
+            r = run([[1, 0], [0, 2]], [scale, scale])
+            self.assertNotEqual(r.stop_reason, "preconditioner_breakdown")
+
+
+class ScalingTests(unittest.TestCase):
+    """The solution scales with ``b`` over the whole float range."""
+
+    def test_extreme_scales_of_the_data(self):
+        """Data at 1e-170, 1e-300 and 1e170 gives x = s (1, 1/2)."""
+        for scale in (1e-170, 1e-300, 1e-150, 1.0, 1e150, 1e170):
+            r = run([[1, 0], [0, 2]], [scale, scale])
+            self.assertTrue(r.converged, (scale, r.stop_reason))
+            self.assertLess(
+                abs(r.solution[0] / scale - 1.0) + abs(r.solution[1] / scale - 0.5),
+                1e-12,
+                scale,
+            )
+
+    def test_extreme_scale_on_a_singular_incompatible_system(self):
+        """The minimum-length least-squares solution scales as well."""
+        a = neumann(5)
+        base = pinv_solve(a, [1, 0, 0, 0, 0])
+        for scale in (1e-200, 1e200):
+            r = run(a, [scale, 0, 0, 0, 0])
+            self.assertTrue(r.converged, (scale, r.stop_reason))
+            self.assertLess(dist([v / scale for v in r.solution], base), 1e-9, scale)
+
+
+class MildlyIncompatibleTests(unittest.TestCase):
+    """Data whose null component is tiny (1e-7 to 1e-4 of the norm).
+
+    The Lanczos process does not end cleanly here, so the run stops at a
+    negligible last pivot of ``L_k`` (ADR-0430). No run may report success
+    with an iterate that is not the minimum-length solution.
+    """
+
+    def test_neumann6_with_a_small_constant_component(self):
+        """Regression: b = e_1 - e_6 + 1e-7 ones on the order-6 Neumann matrix."""
+        a = neumann(6)
+        b = [1.0 + 1e-7, 1e-7, 1e-7, 1e-7, 1e-7, -1.0 + 1e-7]
+        expected = pinv_solve(a, b)
+        r = run(a, b)
+        self.assertTrue(r.converged, r.stop_reason)
+        self.assertLess(r.solution_norm, 100.0)
+        self.assertLess(dist(r.solution, expected), 1e-6)
+        self.assertTrue(r.rank_deficient)
+        self.assertEqual(r.stop_reason, "normal_tolerance")
+
+    def test_neumann_orders_and_null_components(self):
+        """Orders 6 to 12 and null components 1e-7 to 1e-4: no wrong success."""
+        accepted = 0
+        total = 0
+        for n in (6, 8, 10, 12):
+            a = neumann(n)
+            for delta in (1e-7, 1e-6, 1e-5, 1e-4):
+                b = [1.0] + [0.0] * (n - 2) + [-1.0]
+                b = [v + delta for v in b]
+                expected = pinv_solve(a, b)
+                r = run(a, b)
+                total += 1
+                if r.converged:
+                    accepted += 1
+                    self.assertLess(dist(r.solution, expected), 1e-6, (n, delta))
+        self.assertGreaterEqual(accepted, 12, accepted)
+
+    def test_hadamard8_battery_has_no_wrong_acceptance(self):
+        """Seeded rational systems of order 8 with one or two zero eigenvalues."""
+        import random
+
+        h = [[1]]
+        for _ in range(3):
+            h = [row + row for row in h] + [row + [-v for v in row] for row in h]
+        accepted = 0
+        total = 0
+        for seed in range(80):
+            rnd = random.Random(seed)
+            d = [rnd.choice([-3, -2, -1, 1, 2, 3, 4]) for _ in range(8)]
+            zeros = rnd.sample(range(8), rnd.choice([1, 2]))
+            for z in zeros:
+                d[z] = 0
+            a = [
+                [
+                    Fraction(sum(d[k] * h[k][i] * h[k][j] for k in range(8)), 8)
+                    for j in range(8)
+                ]
+                for i in range(8)
+            ]
+            delta = 10.0 ** rnd.choice([-7, -6, -5, -4])
+            z0 = [rnd.randint(-3, 3) for _ in range(8)]
+            b = [
+                float(sum(a[i][j] * z0[j] for j in range(8))) + delta * h[zeros[0]][i]
+                for i in range(8)
+            ]
+            expected = pinv_solve(a, b)
+            r = run(a, b)
+            total += 1
+            if r.converged:
+                accepted += 1
+                self.assertLess(
+                    dist(r.solution, expected) / max(1.0, fnorm(expected)),
+                    1e-6,
+                    (seed, r.stop_reason),
+                )
+        self.assertGreaterEqual(accepted, int(0.9 * total))
+
+
+class TerminationIterateTests(unittest.TestCase):
+    """The returned iterate is ``x_k`` with ``mu_k = 0``, not ``x_(k-1)``."""
+
+    def test_solution_is_the_last_iterate_and_the_previous_one_is_not(self):
+        """Kills the variant that returns the previous iterate (deviation 4)."""
+        for n in (5, 6, 8):
+            a = neumann(n)
+            b = [1.0] + [0.0] * (n - 1)  # incompatible
+            expected = pinv_solve(a, b)
+            iterates: list[tuple[float, ...]] = []
+
+            def record(k, x, rn, store=iterates):
+                """Store the iterate and continue."""
+                store.append(tuple(x))
+                return False
+
+            r = run(a, b, callback=record)
+            self.assertTrue(r.converged)
+            self.assertEqual(r.iterations, len(iterates))
+            self.assertEqual(r.solution, iterates[-1])
+            self.assertGreater(dist(iterates[-2], expected), 1e-3)
+
+
+class PaperExampleTests(unittest.TestCase):
+    """Example 7.1 of the paper with the printed scaling and numbers."""
+
+    A = [[1, 1, 0, 0], [1, 1, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0]]
+    B = [6.0, 9.0, 6.0, 3.0]
+    D = [0.84201, 0.81228, 0.30957, 3.2303]
+
+    def test_printed_vectors(self):
+        """Solve with M^-1 = D^2 and compare with the printed x and y."""
+        self.assertEqual(pinv_solve(self.A, self.B), [2, 4, 3, 2])
+        # D A D y = D b has the preconditioner M^-1 = D^2 only for the
+        # system A x = b with x = D y; the paper's printed numbers follow.
+        pre = DiagonalOperator([d * d for d in self.D])
+        r = minres_qlp(op(self.A), self.B, preconditioner=pre)
+        printed_x = [3.0092, 2.9908, 3.0000, 3.0092]
+        printed_y = [3.5739, 3.6819, 9.6909, 0.93156]
+        self.assertLess(dist(r.solution, printed_x), 5e-4)
+        y = [xi / di for xi, di in zip(r.solution, self.D, strict=True)]
+        self.assertLess(dist(y, printed_y), 2e-3)
+        self.assertLess(r.true_residual_norm, 1e-8)
+        # and it is a solution that is not the minimum-length one (2, 4, 3, 2)
+        self.assertGreater(dist(r.solution, [2, 4, 3, 2]), 1.0)
 
 
 if __name__ == "__main__":

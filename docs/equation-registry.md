@@ -24367,8 +24367,11 @@ L_k` (`L_k` lower tridiagonal, `P_k` a product of `2 x 2` reflections
 `x_k = V_k P_k u_k = W_k u_k` with `L_k u_k = t_k`, `t_k = Q_k beta_1 e_1`
 (first `k` entries). The last three columns of `W_k` and the entries
 `mu_(k-2), mu_(k-1), mu_k` of `u_k` are updated by the short recurrences of
-Algorithm 1, lines 8 to 36, of the paper; the entry `mu_k` is set to zero when
-the last diagonal of `L_k` vanishes (`T_k` singular at Lanczos termination).
+Algorithm 1, lines 8 to 36, of the paper; the entry `mu_k` is set to zero, in
+every iteration, when the last diagonal of `L_k` is negligible (`|gamma_k^(4)|
+<= singular_tolerance max(A_k, rho_k)`), and the run then ends: in exact
+arithmetic `|gamma_k^(4)| >= sigma_min(T_(k+1,k)) > 0` before the Lanczos
+process ends, so a negligible pivot means termination (`T_k` singular).
 The residual norm is `phi_k = |s_k| phi_(k-1)` and `||A r_(k-1)|| = phi_(k-1)
 ||[gamma_k, delta_(k+1)]||`; the estimates are `||A||` by (6.2) and `cond` by
 (6.3) of the paper.
@@ -24383,9 +24386,11 @@ The residual norm is `phi_k = |s_k| phi_(k-1)` and `||A r_(k-1)|| = phi_(k-1)
   solution of a compatible system and the minimum-length least-squares
   solution of an incompatible one (Theorem 5.1 of the paper). In floating
   point the termination and the zero decision are thresholds
-  (`singular_tolerance`, a library choice) and the code reports `rank_deficient`,
-  `lanczos_terminated` and the true residual and `||A r||` computed from the
-  operator. The printed line 33 (`w_(k-2)^(3)`) is replaced by `w_(k-2)^(4)` of
+  (`singular_tolerance`, a library choice) and the code reports `rank_deficient`
+  (the decision of the last iteration), `lanczos_terminated` and the true
+  residual and `||A r||` computed from the operator. The acceptance of a
+  rank-deficient end by `||A r|| <= (10 tol + 64 eps) ||A|| (||A|| ||x|| +
+  ||b||)` is a library choice, not from the paper. The printed line 33 (`w_(k-2)^(3)`) is replaced by `w_(k-2)^(4)` of
   equation (5.8) and the condition `k > 2` of line 29 is not applied (ADR-0430).
 - Code: `linalg.minres_qlp`, `linalg.MinresQlpResult`.
 - Source: [REF-CHOI-PAIGE-SAUNDERS-2011], arXiv preprint (Algorithm 1, Table 6.1,

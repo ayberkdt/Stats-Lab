@@ -27,12 +27,28 @@ What was checked against the paper and what was changed:
   the difference.
 - ``SymOrtho(0, 0)`` is taken as ``(c, s, r) = (1, 0, 0)``; the paper does not
   define it. Any ``c = +-1, s = 0`` gives the same ``x``.
-- Stopping tests are those of Table 6.1: the normwise relative backward error
-  tests ``||r_k|| <= tol (||A|| ||x_k|| + ||b||)`` and ``||A r_k|| <= tol
-  ||A|| ||r_k||``, Lanczos termination, and the condition limit. Every
-  "converged" outcome is re-checked against the true residual (see the
-  pitfalls). The default values of ``max_condition``, ``singular_tolerance``
-  and ``transfer_condition`` are choices of this library; the paper has input
+- Stopping tests follow Table 6.1 in kind: the normwise relative backward
+  error test ``||r_k|| <= tol (||A|| ||x_k|| + ||b||)``, Lanczos termination,
+  and the regularization stops ``cond >= maxcond`` and ``||x_k|| >= maxxnorm``
+  (the latter here in the relative form ``||A|| ||x_k|| / ||b|| >=
+  max_condition``). They differ from the table in three places. (i) Lanczos
+  termination is ``beta_(k+1) <= 256 eps max(A_k, rho_k)`` where the table
+  prints ``beta_(k+1) <= n ||A|| eps``. (ii) The run also ends when the last
+  pivot ``|gamma_k^(4)|`` of ``L_k`` is at most ``singular_tolerance`` times
+  ``max(A_k, rho_k)``, whatever ``beta_(k+1)`` is: in exact arithmetic
+  ``|gamma_k^(4)| >= sigma_min(T_(k+1,k)) > 0`` while the Lanczos process has
+  not ended (``T_(k+1,k)`` has full column rank), so a negligible pivot means
+  termination, and the last component is then dropped (``mu_k = 0``) as at an
+  exact termination (Theorem 5.1). Waiting for ``beta_(k+1)`` to be small as
+  well let the run continue into the loss-of-orthogonality regime, where the
+  recursive residual test became vacuous. (iii) The second NRBE test
+  ``||A r_k|| <= tol ||A|| ||r_k||`` is evaluated one iteration late
+  (``psi_(k-1)`` is formed in iteration ``k``); when it fires, ``x_k`` with
+  ``mu_k = 0`` is returned, not ``x_(k-1)``, because only ``x_k`` is
+  minimum-length (the residuals agree, Lemma 6.1). Every "converged"
+  outcome is re-checked against the true residual (see the pitfalls). The
+  default values of ``max_condition``, ``singular_tolerance`` and
+  ``transfer_condition`` are choices of this library; the paper has input
   parameters of those roles but they are not copied.
 - Not implemented: the shift ``sigma``, a start vector ``x_0`` (the minimum-
   length solution refers to ``x_0 = 0``), complex Hermitian systems and the
@@ -53,12 +69,20 @@ Common pitfalls:
     - ``stop_reason = "normal_tolerance"`` is the normal outcome for an
       incompatible singular system: the residual stays positive and
       ``||A r||`` is small. Do not read ``residual_norm`` alone.
-    - The numerical rank decision at Lanczos termination is a threshold
-      (``singular_tolerance`` times the norm estimate). A true eigenvalue
-      below that threshold is treated as zero.
+    - The numerical rank decision is a threshold (``singular_tolerance``
+      times the norm estimate) applied to the last pivot in every iteration:
+      a true eigenvalue below that threshold is treated as zero, and
+      ``rank_deficient`` reports the decision of the last iteration.
     - ``||A r_k||`` is known one iteration late (``psi_(k-1)`` is formed in
-      iteration ``k``); a run that stops on that test returns the iterate
-      ``x_(k-1)``, whose ``iterations`` is ``k - 1``.
+      iteration ``k``): ``normal_residual_history[j]`` is ``||A r_j||`` for
+      ``j`` below the last index. A run that ends at a negligible pivot
+      returns ``x_k`` with ``mu_k = 0`` and ``iterations = k``; the previous
+      iterate ``x_(k-1)`` is generally not the minimum-length solution.
+    - The re-check against the true residual is only as strict as its scale:
+      ``tol (||A|| ||x|| + ||b||)`` is vacuous for an iterate of huge norm,
+      which is why ``solution_norm_limit`` exists. Scale invariance in ``b``
+      holds without a preconditioner; with one, ``A`` and ``M^-1`` of extreme
+      size can still under- or overflow in ``q'z``.
     - A callback stop reports ``converged = False`` (ADR-0426).
 
 Experimental: the module is new and is registered as experimental in
@@ -122,9 +146,10 @@ class MinresQlpResult(KrylovResult):
             diagnostic of when the right reflections began to matter.
         lanczos_terminated: Whether the Lanczos process reached an invariant
             subspace (``beta_(k+1) = 0`` to rounding).
-        rank_deficient: Whether, at Lanczos termination, the last diagonal of
-            ``L_k`` was treated as zero (``T_k`` numerically singular, so
-            ``mu_k = 0``).
+        rank_deficient: Whether, in the last iteration, the last diagonal of
+            ``L_k`` was treated as zero (``|gamma_k^(4)| <=
+            singular_tolerance`` times the norm scale, so ``mu_k = 0``). The
+            decision is taken in every iteration, not only at termination.
         data_norm: ``beta_1``, the (``M^-1``-) norm of ``b``.
 
     References:
@@ -295,21 +320,30 @@ def minres_qlp(
     Stop reasons (``status`` is the document 01 vocabulary through
     :class:`~probstat.linalg.KrylovResult`): ``"zero_rhs"``;
     ``"residual_tolerance"`` (the true residual meets ``||r|| <= 10 tol
-    (||A|| ||x|| + ||b||)``); ``"normal_tolerance"`` (``||A r|| <= 10 tol
-    ||A|| ||r||`` for the true residual: a least-squares solution of an
-    incompatible system); ``"true_residual_check"`` (a recursive test fired
-    but neither true test holds; ``converged`` false, status ``"breakdown"``);
-    ``"condition_limit"`` (estimated condition above ``max_condition``;
-    ``converged`` false, status ``"singular"``); ``"preconditioner_breakdown"``
-    (``q'z <= 0``); ``"solution_norm_limit"`` (``||A|| ||x|| / ||b||`` reached
-    ``max_condition``: the iterate is the product of a near-singular ``T_k``,
-    typically a mildly incompatible system whose Lanczos termination was lost in
-    rounding; ``converged`` false, status ``"singular"``); ``"callback"``;
-    ``"max_iterations"``. A recursive test is
-    the one of Table 6.1: ``phi_k <= tol (A_k chi_k + beta_1)`` or, one
-    iteration late, ``psi_(k-1) <= tol A_k phi_(k-1)``, or Lanczos termination
-    ``beta_(k+1) <= 256 eps max(A_k, rho_k)``. Every success is confirmed by the true
-    residual and by ``||A r||`` computed from it (counted products).
+    (||A|| ||x|| + ||b||) + 64 eps ||b||``); ``"normal_tolerance"`` (the true
+    ``||A r|| <= (10 tol + 64 eps) ||A|| ||r||``, a least-squares solution of
+    an incompatible system, or, when the last pivot was negligible,
+    ``||A r|| <= (10 tol + 64 eps) ||A|| (||A|| ||x|| + ||b||)``, a library
+    choice that is not in the paper: the first form cannot hold when ``||r||``,
+    the null part of ``b``, is tiny); ``"true_residual_check"`` (a recursive
+    test fired but no true test holds; ``converged`` false, status
+    ``"breakdown"``); ``"condition_limit"`` (estimated condition above
+    ``max_condition``; ``converged`` false, status ``"singular"``);
+    ``"solution_norm_limit"`` (``||A|| ||x|| / ||b||`` reached
+    ``max_condition``, the relative form of the ``maxxnorm`` stop of Table 6.1:
+    a legitimate solution has ``||x|| <= ||A^+|| ||b||``; ``converged`` false,
+    status ``"singular"``); ``"preconditioner_breakdown"`` (``q'z <= 0``);
+    ``"breakdown"`` (a non-finite ``rho_k`` or ``beta_(k+1)``, or ``b'M^-1 b``
+    not positive without a preconditioner; status ``"breakdown"``);
+    ``"callback"``; ``"max_iterations"``. The recursive tests are ``phi_k <=
+    tol (A_k chi_k + beta_1)``, Lanczos termination (``beta_(k+1) <= 256 eps
+    max(A_k, rho_k)``, or both ``beta_(k+1)`` and ``|gamma_k^(4)|`` at most
+    ``singular_tolerance`` times that scale), a negligible last pivot
+    ``|gamma_k^(4)| <= singular_tolerance max(A_k, rho_k)`` and the late
+    test ``psi_(k-1) <= tol A_k phi_(k-1)``. Every success is
+    re-checked with the true residual and the true ``||A r||`` (counted
+    products); the check is as strict as its scale ``tol (||A|| ||x|| +
+    ||b||)``, which the ``solution_norm_limit`` stop keeps meaningful.
 
     Args:
         operator: Square symmetric operator.
@@ -318,9 +352,10 @@ def minres_qlp(
         max_iterations: Iteration cap (default ``2 n``; exact Lanczos
             terminates in at most ``n`` steps).
         max_condition: Stop when the condition estimate reaches this value.
-        singular_tolerance: At Lanczos termination the last diagonal of
-            ``L_k`` counts as zero when it is at most this multiple of the
-            norm estimate (then ``mu_k = 0``).
+        singular_tolerance: In every iteration the last diagonal
+            ``|gamma_k^(4)|`` of ``L_k`` counts as zero when it is at most this
+            multiple of ``max(A_k, rho_k)``: then ``mu_k = 0`` and the run
+            ends (library choice).
         transfer_condition: Threshold of the diagnostic ``qlp_switch_iteration``.
         callback: Optional ``callback(k, x_k, phi_k)``; ``True`` stops.
         symmetry_tolerance: ``None`` or ``tol >= 0`` of the symmetry probe.
@@ -420,15 +455,20 @@ def minres_qlp(
             true_residual=0.0,
         )
     z: list[float] = list(b)
-    q: Sequence[float] = apply_pre(z)
-    bq = _dot(b, q)
+    # beta_1 = sqrt(b' M^-1 b) is formed from b / max|b_i| so that neither the
+    # products nor their square root underflow or overflow (as in linalg.minres).
+    b_scale = max(abs(v) for v in b)
+    b_unit = [v / b_scale for v in b]
+    q_unit = apply_pre(b_unit)
+    bq = _dot(b_unit, q_unit)
+    q: Sequence[float] = [b_scale * v for v in q_unit]
     if not (bq > 0.0 and math.isfinite(bq)):
         return _assemble(
             counted,
             pre,
             b,
             [0.0] * n,
-            reason="preconditioner_breakdown",
+            reason="breakdown" if pre is None else "preconditioner_breakdown",
             iterations=0,
             phi=nan,
             psi=nan,
@@ -441,7 +481,7 @@ def minres_qlp(
             deficient=False,
             data_norm=nan,
         )
-    beta1 = math.sqrt(bq)
+    beta1 = b_scale * math.sqrt(bq)
     zeros = [0.0] * n
     z_old: list[float] = list(zeros)
     wa: list[float] = list(zeros)  # w_(k-2)^(3) at the start of iteration k
@@ -475,21 +515,31 @@ def minres_qlp(
     iterations = 0
     psi = nan
     for k in range(1, limit + 1):
-        p = counted.matvec(q)
-        alpha = _dot(q, p) / (beta * beta)
+        # u = q_k / beta_k and zb = z_k / beta_k are formed first, so that the
+        # products below are those of unit-size vectors (alpha_k = u' A u).
+        u = [qi / beta for qi in q]
+        zb = u if pre is None else [zi / beta for zi in z]
+        p_hat = counted.matvec(u)
+        alpha = _dot(u, p_hat)
         z_new = [
-            pi / beta - (alpha / beta) * zi - ((beta / beta_old) * zo if k > 1 else 0.0)
-            for pi, zi, zo in zip(p, z, z_old, strict=True)
+            ph - alpha * zi - ((beta / beta_old) * zo if k > 1 else 0.0)
+            for ph, zi, zo in zip(p_hat, zb, z_old, strict=True)
         ]
         q_new = apply_pre(z_new)
-        zq = _dot(q_new, z_new)
-        if not any(z_new):
-            beta_next = 0.0
-        elif zq > 0.0 and math.isfinite(zq):
-            beta_next = math.sqrt(zq)
+        if pre is None:
+            beta_next = _norm(z_new)
+            if not math.isfinite(beta_next):
+                reason = "breakdown"
+                break
         else:
-            reason = "preconditioner_breakdown"
-            break
+            zq = _dot(q_new, z_new)
+            if not any(z_new):
+                beta_next = 0.0
+            elif zq > 0.0 and math.isfinite(zq):
+                beta_next = math.sqrt(zq)
+            else:
+                reason = "preconditioner_breakdown"
+                break
         rho = _norm([alpha, beta_next] if k == 1 else [beta, alpha, beta_next])
         if not math.isfinite(rho):
             reason = "breakdown"
@@ -557,8 +607,8 @@ def minres_qlp(
         if switch is None and kappa >= transfer:
             switch = k
         # Basis vectors (lines 27-29).
-        wk = [-(c2 / beta) * qi + s2 * a for qi, a in zip(q, wa, strict=True)]
-        w4 = [(s2 / beta) * qi + c2 * a for qi, a in zip(q, wa, strict=True)]
+        wk = [-c2 * ui + s2 * a for ui, a in zip(u, wa, strict=True)]
+        w4 = [s2 * ui + c2 * a for ui, a in zip(u, wa, strict=True)]
         new_wb = [s3 * v - c3 * w for v, w in zip(wb, wk, strict=True)]
         new_wa = [c3 * v + s3 * w for v, w in zip(wb, wk, strict=True)]
         # Solution components (lines 30-32).
@@ -600,14 +650,15 @@ def minres_qlp(
             psi = nan
             break
         threshold_res = tol * (big_a * chi + beta1)
-        if big_a * chi >= max_cond * beta1 and not terminated:
+        if big_a * chi >= max_cond * beta1 and not (terminated or zero_last):
             # A legitimate solution has ||x|| <= ||A^+|| ||b||, so
             # ||A|| ||x|| / ||b|| is at most the condition number; beyond the
             # limit the iterate is the product of a near-singular T_k.
             reason = "solution_norm_limit"
             break
-        late_ok = k > 1 and psi_prev <= tol * big_a * phi_old
-        if terminated:
+        if terminated or zero_last:
+            # A negligible last pivot of L_k ends the run whatever beta_(k+1)
+            # is (ADR-0430): see the module docstring.
             reason = "lanczos_termination"
             psi = 0.0
             normals[k] = 0.0
@@ -616,11 +667,13 @@ def minres_qlp(
             reason = "residual_tolerance"
             psi = nan
             break
-        if late_ok:
-            # psi_(k-1) = ||A r_(k-1)|| ~ 0 means that gamma_k ~ 0 and beta_(k+1)
-            # ~ 0: the Lanczos process has ended with a singular T_k, so the
-            # last component is dropped as at an exact termination (Lemma 6.2,
-            # Theorem 5.1); x_(k-1) itself is generally not minimum-length.
+        if k > 1 and psi_prev <= tol * big_a * phi_old:
+            # Table 6.1, second NRBE test, known one iteration late:
+            # psi_(k-1) = ||A r_(k-1)|| ~ 0 means that gamma_k and
+            # delta_(k+1) are negligible, so the Lanczos process has ended
+            # with a singular T_k; the last component is dropped as at an
+            # exact termination (Lemma 6.2, Theorem 5.1). x_(k-1) itself is
+            # generally not the minimum-length solution.
             mu[k] = 0.0
             x = _axpy(mu[k - 1], new_wa, x_k2)
             deficient = True
@@ -646,9 +699,16 @@ def minres_qlp(
         slack = _SLACK * tol
         res_ok = res_true <= slack * (big_a * chi + beta1) + 64 * _EPS * beta1
         nrm_ok = psi_true <= (slack + 64 * _EPS) * big_a * res_true
+        # Library choice (not from the paper): at a rank-deficient end the
+        # NRBE test of ||A r|| against ||r|| cannot hold when ||r|| (the null
+        # part of b) is tiny, so ||A r|| is also compared with the scale of
+        # the whole system, ||A|| (||A|| ||x|| + ||b||).
+        def_ok = deficient and psi_true <= (slack + 64 * _EPS) * big_a * (
+            big_a * chi + beta1
+        )
         if res_ok:
             reason = "residual_tolerance"
-        elif nrm_ok:
+        elif nrm_ok or def_ok:
             reason = "normal_tolerance"
         else:
             reason = "true_residual_check"
