@@ -30,9 +30,10 @@ caches, and `core.ResourceRecord` that no harness used. Three rows stayed
    - `inverse.ReducedFunctional` (`model_version`, `invalidate`): the same
      contract, shown by the helper (silent change: stale; version bump or
      `invalidate`: fresh). Its key already used the bit pattern of floats.
-   - the data misfit of `inverse.linear.proximal` (`_Misfit`): a defect, not
-     fixed here because the module is outside the files of this package. The
-     test is an `expectedFailure` that states the correct behaviour.
+   - the data misfit of `inverse.linear.proximal` (`_Misfit`): a defect, fixed
+     (see Consequences). The one-entry cache is keyed on the point and on the
+     identity of `data` and `operator`; two tests state the correct behaviour
+     after each rebinding and a third checks the residuals by hand.
    - not reached by a mutation that the helper can apply: the one-entry caches
      keyed on the whole input with private state (`EllipticDiffusion1D`/`2D`,
      `TwoBodyRangeModel`, `AristoffBangerthForward`, the targets of
@@ -97,12 +98,15 @@ No equation is evaluated, no equation record or bibliography key is added.
   `test_counts_are_executions_and_a_hit_is_not_one` and
   `test_finite_difference_counts_follow_the_work_done` fail on the module of
   the base commit (3 failures) and pass on the fixed one.
-- Defect not fixed (outside the owned files): `inverse.linear.proximal._Misfit`
-  keeps a one-entry cache keyed on the point only while `operator` and `data`
-  are public attributes; after `misfit.data = ...` the residual at a warmed
-  point is the old one. The class is private, built inside the functions of
-  that module, and nothing in `src/` or `tests/` assigns either attribute
-  (checked by search), so the defect is latent.
+- Defect fixed: `inverse.linear.proximal._Misfit` kept a one-entry cache keyed
+  on the point only while `operator` and `data` are public attributes; after
+  `misfit.data = ...` the residual at a warmed point was the old one. The class
+  is private, built inside the functions of that module, and nothing in `src/`
+  or `tests/` assigns either attribute (checked by search), so the defect was
+  latent. The entry now also holds `data` and `operator` and is used only while
+  both are the same objects (an identity test: rebinding either drops it; an
+  in-place change of a mutable `data` object is outside the key, and the
+  declared type is a tuple).
 - No mutant survived (thirty of thirty killed, plus the eight of ADR-0447). A
   killed mutant shows that the named test pins the changed behaviour, not that
   the module is correct.
@@ -127,13 +131,16 @@ Commands run at the repository root (base 25052f56) with
   sections, `test_documentation_contract`, `test_api_reference`, `test_stability`,
   `test_ode_models`, `test_verification_m5` and `test_verification_helpers`
   together: 123 passed, 5 skipped (slow tier), 1 expected failure.
-- `tests/test_verification_m5.py`: Python 3.12 default tier 20 passed, 2 skipped,
-  1 expected failure (the `_Misfit` defect); with `UNCERTIS_SLOW=1`,
-  `python -m unittest test_verification_m5`: 23 tests OK, 1 expected failure, 510 s
-  (each of the thirty mutants run against its one named test and killed; the
-  real workload of the harness). Python 3.11.15 (`uv run --python 3.11`),
-  `test_verification_m5`, `test_ode_models`, `test_verification_helpers`: 115
-  tests OK (5 skipped, 1 expected failure).
+- `tests/test_verification_m5.py` after the `_Misfit` fix: Python 3.12 default
+  tier 23 passed, 2 skipped (slow tier), no expected failure; Python 3.11
+  (`uv run --python 3.11`, `unittest test_verification_m5`): 25 tests OK (2
+  skipped). With `tests/test_documentation_contract.py` and the three test
+  modules that name `proximal` (`test_proximal_sparse`, `test_sbi_workflow`,
+  `test_sparse_extended`): 172 passed, 6 skipped. Before the fix, with
+  `UNCERTIS_SLOW=1`, `python -m unittest test_verification_m5` ran 23 tests OK
+  with one expected failure in 510 s (each of the thirty mutants run against its
+  one named test and killed; the real workload of the harness); the slow tier was
+  not repeated after the fix, which touches no mutant or workload.
 - Regression tests on the module of the base commit (`git archive` of the base
   `src`): `SimulatorAdapterStaleCacheTests` 3 failures
   (`test_zero_and_negative_zero_are_different_inputs`,

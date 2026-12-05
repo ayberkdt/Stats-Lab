@@ -56,6 +56,10 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from uncertis.core import ResourceRecord
 
 REPEATS = 3
 
@@ -488,7 +492,7 @@ def time_workloads(
 
 def resource_workloads(
     repeats: int = REPEATS, only: str | None = None, *, trace_memory: bool = False
-) -> dict[str, object]:
+) -> dict[str, ResourceRecord]:
     """Return a ``core.ResourceRecord`` for every workload.
 
     Each workload is measured by :func:`uncertis.core.measure_resources`: an
@@ -509,7 +513,7 @@ def resource_workloads(
     """
     from uncertis.core import measure_resources
 
-    records: dict[str, object] = {}
+    records: dict[str, ResourceRecord] = {}
     for name, task in build_workloads(only).items():
         _, record = measure_resources(
             task,
@@ -601,7 +605,7 @@ def main() -> None:
         )
         with open(args.records, "w", encoding="utf-8") as handle:
             json.dump(
-                [record.to_dict() for record in records.values()],  # type: ignore[attr-defined]
+                [record.to_dict() for record in records.values()],
                 handle,
                 indent=2,
             )

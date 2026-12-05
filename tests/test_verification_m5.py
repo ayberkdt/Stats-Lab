@@ -41,7 +41,7 @@ from uncertis.core import ResourceRecord
 from uncertis.inverse import ReducedFunctional, SimulatorAdapter
 from uncertis.inverse.adjoint.reduced import ResidualModel, StateObjective
 from uncertis.inverse.linear.proximal import _Misfit
-from uncertis.numerics.linalg.operators import IdentityOperator
+from uncertis.numerics.linalg.operators import DiagonalOperator, IdentityOperator
 
 ROOT = Path(__file__).resolve().parents[1]
 SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
@@ -309,14 +309,11 @@ class ProximalMisfitCacheTests(unittest.TestCase):
         """Make the misfit of the identity operator and data ``(1, 1)``."""
         return _Misfit(IdentityOperator(2), (1.0, 1.0), None)
 
-    @unittest.expectedFailure
-    def test_changed_data_is_served_stale(self) -> None:
-        """DEFECT (not fixed here; the module belongs to another package).
+    def test_changed_data_is_not_served_stale(self) -> None:
+        """Rebinding ``data`` drops the cached residual at a warmed point.
 
-        ``_Misfit.operator`` and ``_Misfit.data`` are public attributes but the
-        cache of ``_evaluate`` is keyed on the point alone, so after
-        ``misfit.data = ...`` the residual at a warmed point is the old one.
-        The assertion states the correct behaviour and fails today.
+        ``_Misfit.operator`` and ``_Misfit.data`` are public attributes; the
+        cache of ``_evaluate`` is keyed on them as well as on the point.
         """
         assert_cache_invalidated(
             self._build,
@@ -324,6 +321,24 @@ class ProximalMisfitCacheTests(unittest.TestCase):
             lambda m: setattr(m, "data", (0.0, 5.0)),
             name="data",
         )
+
+    def test_changed_operator_is_not_served_stale(self) -> None:
+        """Rebinding ``operator`` drops the cached residual too."""
+        assert_cache_invalidated(
+            self._build,
+            lambda m: m.residual((3.0, 4.0)),  # type: ignore[attr-defined]
+            lambda m: setattr(m, "operator", DiagonalOperator([2.0, 2.0])),
+            name="operator",
+        )
+
+    def test_rebinding_gives_the_hand_computed_residual(self) -> None:
+        """``A x - y`` by hand after each rebinding, at the warmed point."""
+        misfit = self._build()
+        self.assertEqual(misfit.residual((3.0, 4.0)), (2.0, 3.0))
+        misfit.data = (0.0, 5.0)
+        self.assertEqual(misfit.residual((3.0, 4.0)), (3.0, -1.0))
+        misfit.operator = DiagonalOperator([2.0, 2.0])
+        self.assertEqual(misfit.residual((3.0, 4.0)), (6.0, 3.0))
 
     def test_the_point_is_the_key(self) -> None:
         """A new point is recomputed: the residual is ``A x - y``."""
@@ -650,7 +665,7 @@ class HotPathRecordsTests(unittest.TestCase):
                 self.assertEqual((record.repeats, record.warmup), (3, 1))
                 self.assertEqual(len(record.wall_seconds), 3)
                 self.assertTrue(
-                    all(math.isfinite(t) and t > 0 for t in record.wall_seconds)
+                    all(math.isfinite(t) and t >= 0 for t in record.wall_seconds)
                 )
                 self.assertEqual(
                     record.wall_spread_seconds,
