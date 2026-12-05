@@ -1,7 +1,7 @@
 # ADR-0447: Verification helpers: mutation runner, stale-cache check and resource records
 
 - Status: Accepted (one new tool, one new experimental module, one appended
-  test helper; no existing function changes)
+  test helper; one defect fixed in `EllipticDiffusion1D`, see Consequences)
 - Date: 2026-12-05
 
 ## Context
@@ -82,20 +82,33 @@ tests).
   resident, and the peak never decreases. The record says so.
 - Cost: each mutant run is a subprocess (seconds on the reference machine);
   the full list runs in the slow tier (`PROBSTAT_SLOW=1`).
-- Finding (open, not fixed here, outside the owned files):
-  `EllipticDiffusion1D` documents `boundary` as an attribute but caches the
-  evaluation on `x` alone; assigning `boundary` after a call returns the old
-  state. Recorded as an expected failure in the test module.
+- Defect fixed in existing code, `inverse.pde_models.EllipticDiffusion1D`
+  (found by the stale-cache check, reproduced with a linearity oracle
+  `u_(a,b) = a + (b - a) u_(0,1)` for no source). Two causes: the cached
+  evaluation was keyed on `x` alone, and the boundary term of the sensor
+  readings (non-zero for a sensor in the first or last half-cell, for example
+  0.05 on four cells) was computed once in `__init__`. Assigning `boundary`
+  after construction therefore gave wrong values with or without a warm cache,
+  and `system` and `state` could disagree. The documented attributes `cells`,
+  `length` and `sensors` were also assignable although `_h`, the source vector
+  and the interpolation weights are built at construction. Fix: `boundary` is a
+  validated property whose value is part of the cache key and whose term is
+  computed at each `value` call; `cells`, `length` and `sensors` are read-only
+  (assignment raises `AttributeError`). No code in `src/` or `tests/` assigned
+  any of them. The numbers for an unchanged boundary are unchanged. The
+  regression tests fail on the earlier module (15 failures).
+- Not checked: the caches of `pde_models_2d` (same key pattern as the earlier
+  `pde_models`) and `ode_models`.
 
 ## Verification evidence
 
 Commands run at the repository root (base 9d3ca1af) with
 `PYTHONPATH="src;tests"`.
 
-- `python -m pytest tests/test_verification_helpers.py`: 28 passed, 1 skipped
-  (the slow-tier run of every mutant), 1 expected failure (the open
-  `EllipticDiffusion1D.boundary` finding), 20 subtests; the same module under
-  Python 3.11.15 (`unittest`): 30 tests, OK (skipped 1, expected failures 1).
+- `python -m pytest tests/test_verification_helpers.py`: see the notes for the
+  counts after the review fixes; the real-tree mutant test and the run of every
+  mutant are in the slow tier (`PROBSTAT_SLOW=1`). The module also passes under
+  Python 3.11.15 (`unittest`).
 - `python tools/mutation_check.py`: all eight mutants `killed` (failing tests
   of the named set: 9, 8, 9, 12 of 39; 3 of 18; 1 of 4; 1 of 3; 2 of 4) and
   `source and tests tree unchanged: True` (SHA-256 prefix `48a5e175191a5a09`).

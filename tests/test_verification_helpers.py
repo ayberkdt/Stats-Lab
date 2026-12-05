@@ -4,10 +4,11 @@ Three helpers are checked here:
 
 * ``tools/mutation_check.py``: the textual mutation runner (MR-12-04). A
   synthetic mini repository gives every verdict (killed, survived, invalid,
-  error) in about a second each; the real mutant list is checked for
-  anchors that still apply, a fast pair is run on the real tree with a hash of
-  ``src`` and ``tests`` before and after, and the whole list is run in the slow
-  tier (``PROBSTAT_SLOW=1``).
+  error) in about a second each, including a path outside the copy and a
+  test set whose tests are all skipped; the real mutant list is checked for
+  anchors that still apply, and the whole list is run on the real tree in the
+  slow tier (``PROBSTAT_SLOW=1``) with a hash of ``src`` and ``tests`` before
+  and after.
 * ``tests/linalg_helpers.stale_cache_check`` (MR-12-05): a deliberately stale
   toy cache is caught, the fixed one passes, a mutation that changes nothing
   is refused, and the helper is applied to the real caches found by search.
@@ -22,6 +23,7 @@ import dataclasses
 import importlib.util
 import json
 import os
+import platform
 import statistics
 import sys
 import tempfile
@@ -89,6 +91,12 @@ class AddTests(unittest.TestCase):
 class BrokenTests(unittest.TestCase):
     def test_always_fails(self):
         self.fail("deliberate")
+
+
+class SkippedTests(unittest.TestCase):
+    @unittest.skip("gated")
+    def test_gated(self):
+        self.fail("never runs")
 """
 
 
@@ -179,6 +187,33 @@ class SyntheticRepositoryTests(unittest.TestCase):
         self.assertEqual([r.verdict for r in results], ["error", "killed"])
         self.assertIn("baseline", results[0].detail)
 
+    def test_all_skipped_test_set_is_an_error_not_a_survivor(self) -> None:
+        """A set whose tests are all skipped executes nothing: baseline error."""
+        gated = self.mutant(
+            "g", "return a + b", "return a - b", ("test_calc.SkippedTests",)
+        )
+        (result,) = mc.check_mutants((gated,), self.root, scratch=Path(self._tmp.name))
+        self.assertEqual(result.verdict, "error")
+        self.assertIn("baseline", result.detail)
+        direct = mc.run_mutant(gated, self.root, scratch=Path(self._tmp.name))
+        self.assertEqual(direct.verdict, "error")
+
+    def test_a_path_outside_the_copy_is_invalid_and_nothing_is_touched(self) -> None:
+        """An absolute path or a ``..`` path never reaches a file outside the copy."""
+        victim = Path(self._tmp.name) / "victim.py"
+        victim.write_bytes(b"VALUE = 1\n")
+        stamp = (1_500_000_000, 1_500_000_000)
+        os.utime(victim, stamp)
+        before = (victim.read_bytes(), victim.stat().st_mtime)
+        good = ("test_calc.AddTests",)
+        for path in (str(victim), "../../victim.py", "../victim.py"):
+            with self.subTest(path=path):
+                m = mc.Mutant("esc", path, "VALUE = 1", "VALUE = 2", good)
+                result = mc.run_mutant(m, self.root, scratch=Path(self._tmp.name))
+                self.assertEqual(result.verdict, "invalid", result)
+                self.assertIn("outside", result.detail)
+        self.assertEqual(before, (victim.read_bytes(), victim.stat().st_mtime))
+
     def test_one_copy_is_restored_between_mutants_and_source_is_untouched(
         self,
     ) -> None:
@@ -246,17 +281,18 @@ class DefaultMutantListTests(unittest.TestCase):
                         (ROOT / "tests" / (test_id.split(".")[0] + ".py")).is_file()
                     )
 
-    def test_fast_mutants_are_killed_on_the_real_tree_and_it_is_untouched(self) -> None:
-        """A real mutant is killed; the hash of ``src`` is the same afterwards."""
+    @unittest.skipUnless(SLOW, "slow tier: copies and hashes the real tree")
+    def test_one_real_mutant_is_killed_and_the_trees_are_untouched(self) -> None:
+        """A real mutant is killed; the hash of ``src`` and ``tests`` is unchanged."""
         chosen = [
             m
             for m in mc.DEFAULT_MUTANTS
             if m.name == "evaluation_cache_set_key_keeps_entries"
         ]
         self.assertEqual(len(chosen), 1)
-        before = mc.tree_digest(ROOT / "src")
+        before = mc.tree_digest(ROOT / "src", ROOT / "tests")
         results = mc.check_mutants(chosen, ROOT)
-        self.assertEqual(before, mc.tree_digest(ROOT / "src"))
+        self.assertEqual(before, mc.tree_digest(ROOT / "src", ROOT / "tests"))
         self.assertEqual([r.verdict for r in results], ["killed"], results)
 
     @unittest.skipUnless(SLOW, "slow tier: runs every listed mutant, several minutes")
@@ -404,28 +440,114 @@ class RealCacheTests(unittest.TestCase):
                     rel_tol=1e-12,
                 )
 
-    @unittest.expectedFailure
-    def test_elliptic_diffusion_boundary_attribute_is_not_cached_stale(self) -> None:
-        """FINDING (open): ``EllipticDiffusion1D`` caches on ``x`` only.
-
-        ``boundary`` is a documented public attribute that the state equation
-        reads, but the cached evaluation is keyed on ``x`` alone, so assigning
-        ``boundary`` after a call returns the old state. The test states the
-        contract (a fresh model's value) and is marked as an expected failure;
-        when the class is fixed it turns into an unexpected success, which is
-        the signal to remove the marker. The module is outside this package.
-        """
+    def test_elliptic_diffusion_boundary_is_not_served_stale(self) -> None:
+        """``boundary`` assigned after a call: the helper finds no stale value."""
         x = (0.1, 0.2, 0.3, 0.4)
+        for sensors in ((0.3, 0.6), (0.05, 0.6)):
+            with self.subTest(sensors=sensors):
+                assert_cache_invalidated(
+                    lambda s=sensors: EllipticDiffusion1D(
+                        4, sensors=s, boundary=(0.0, 1.0)
+                    ),
+                    lambda m: m.value(x),  # type: ignore[attr-defined]
+                    lambda m: setattr(m, "boundary", (2.0, 3.0)),
+                    name="boundary",
+                    rel_tol=1e-13,
+                )
 
-        def build() -> EllipticDiffusion1D:
-            return EllipticDiffusion1D(4, sensors=(0.3, 0.6), boundary=(0.0, 1.0))
 
-        assert_cache_invalidated(
-            build,
-            lambda m: m.value(x),  # type: ignore[attr-defined]
-            lambda m: setattr(m, "boundary", (2.0, 3.0)),
-            name="boundary",
-        )
+class EllipticDiffusionBoundaryTests(unittest.TestCase):
+    """Regression tests of ``EllipticDiffusion1D`` after its boundary was fixed.
+
+    Before the fix the cache was keyed on ``x`` only and the boundary term of
+    the readings was computed once in ``__init__``: a sensor in the first or
+    last half-cell (here 0.05 on four cells) returned the construction-time
+    boundary, with or without a warm cache. The oracle is linearity: with no
+    source the state is ``u_(a,b) = a + (b - a) u_(0,1)``, and so are the
+    sensor readings (the interpolation weights sum to one).
+    """
+
+    X = (0.1, 0.2, 0.3, 0.4)
+    SENSORS = (0.05, 0.3, 0.6)
+
+    def model(self, boundary: tuple[float, float]) -> EllipticDiffusion1D:
+        """Build the model with the given boundary."""
+        return EllipticDiffusion1D(4, sensors=self.SENSORS, boundary=boundary)
+
+    def linear_prediction(self, a: float, b: float) -> list[float]:
+        """Return ``a + (b - a) G_(0,1)(x)`` from a model with boundary (0, 1)."""
+        base = self.model((0.0, 1.0)).value(self.X)
+        return [a + (b - a) * v for v in base]
+
+    def assert_close(self, got: tuple[float, ...], want: list[float]) -> None:
+        """Compare element-wise within 1e-12."""
+        self.assertEqual(len(got), len(want))
+        for g, w in zip(got, want, strict=True):
+            self.assertAlmostEqual(g, w, delta=1e-12)
+
+    def test_assigned_before_any_call(self) -> None:
+        """Assignment before the first call is honoured at the 0.05 sensor."""
+        m = self.model((0.0, 1.0))
+        m.boundary = (2.0, 3.0)
+        self.assert_close(m.value(self.X), self.linear_prediction(2.0, 3.0))
+        self.assertEqual(m.value(self.X), self.model((2.0, 3.0)).value(self.X))
+
+    def test_assigned_after_a_call_same_and_new_point(self) -> None:
+        """Assignment after a warm call: same ``x`` and a new ``x`` both follow it."""
+        m = self.model((0.0, 1.0))
+        m.value(self.X)
+        m.boundary = (2.0, 3.0)
+        fresh = self.model((2.0, 3.0))
+        self.assertEqual(m.value(self.X), fresh.value(self.X))
+        self.assert_close(m.value(self.X), self.linear_prediction(2.0, 3.0))
+        other = (0.0, 0.0, 0.0, 0.0)
+        self.assertEqual(m.value(other), fresh.value(other))
+        self.assertEqual(m.state(other), fresh.state(other))
+
+    def test_derivative_routes_follow_the_assignment(self) -> None:
+        """``state``, ``system``, ``jvp`` and ``vjp`` agree with a fresh model."""
+        m = self.model((0.0, 1.0))
+        m.value(self.X)
+        m.vjp(self.X, (1.0, 0.0, 0.0))
+        m.boundary = (-1.0, 4.0)
+        fresh = self.model((-1.0, 4.0))
+        v = (1.0, -0.5, 0.25, 2.0)
+        w = (1.0, 0.0, -1.0)
+        self.assertEqual(m.state(self.X), fresh.state(self.X))
+        self.assertEqual(m.system(self.X), fresh.system(self.X))
+        self.assertEqual(m.jvp(self.X, v), fresh.jvp(self.X, v))
+        self.assertEqual(m.vjp(self.X, w), fresh.vjp(self.X, w))
+
+    def test_unchanged_boundary_still_hits_the_cache(self) -> None:
+        """The key is not too fine: same ``x`` and boundary, one forward solve."""
+        m = self.model((0.0, 1.0))
+        m.value(self.X)
+        m.boundary = (0.0, 1.0)
+        m.value(self.X)
+        m.jvp(self.X, (1.0, 0.0, 0.0, 0.0))
+        self.assertEqual(m.counts.forward, 1)
+        m.boundary = (0.0, 2.0)
+        m.value(self.X)
+        self.assertEqual(m.counts.forward, 2)
+
+    def test_other_documented_attributes_are_read_only(self) -> None:
+        """``cells``, ``length`` and ``sensors`` raise on assignment."""
+        m = self.model((0.0, 1.0))
+        for name, value in (("cells", 5), ("length", 2.0), ("sensors", (0.1,))):
+            with self.subTest(name=name):
+                with self.assertRaises(AttributeError):
+                    setattr(m, name, value)
+        self.assertEqual((m.cells, m.length, m.sensors), (4, 1.0, self.SENSORS))
+        self.assertEqual(m.output_dimension, 3)
+
+    def test_boundary_setter_validates(self) -> None:
+        """A non-finite or wrongly sized boundary is refused and leaves the old one."""
+        m = self.model((0.0, 1.0))
+        for bad in ((0.0, float("nan")), (1.0,), (1.0, 2.0, 3.0), (float("inf"), 0.0)):
+            with self.subTest(bad=bad):
+                with self.assertRaises((ValueError, TypeError)):
+                    m.boundary = bad  # type: ignore[assignment]
+        self.assertEqual(m.boundary, (0.0, 1.0))
 
 
 class RssTests(unittest.TestCase):
@@ -510,8 +632,8 @@ class MeasureResourcesTests(unittest.TestCase):
         self.assertEqual(set(methods), {"rss", "tracemalloc", "wall"})
         self.assertIn("perf_counter", methods["wall"])
         self.assertIn("tracemalloc", methods["tracemalloc"])
-        self.assertGreaterEqual(rec.tracemalloc_peak_bytes or 0, 0)
-        self.assertIn("Python", rec.platform + rec.python + "Python")
+        self.assertIsNotNone(rec.tracemalloc_peak_bytes)
+        self.assertTrue(rec.python.startswith(platform.python_implementation()))
 
     def test_traced_peak_sees_a_known_allocation(self) -> None:
         """A list of 100000 pointers is at least 800 kB of traced memory."""

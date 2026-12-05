@@ -235,7 +235,7 @@ class ResourceRecord:
         methods: Mapping (as sorted pairs) from quantity to the method that
             measured it: ``wall``, ``tracemalloc``, ``rss``.
         platform: ``platform.platform()`` text.
-        python: ``sys.version`` first token and implementation.
+        python: Implementation and version (``CPython 3.12.1``).
         schema_version: Schema version of the record.
 
     References:

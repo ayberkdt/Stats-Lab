@@ -8,9 +8,11 @@ whether the tests noticed:
 * ``killed``: the tests ran and at least one failed or raised an error;
 * ``survived``: every named test passed on the mutated copy (a finding: the
   tests do not pin the behaviour that the mutant changes);
-* ``invalid``: the replacement did not apply (text absent or not unique) or the
-  mutated file no longer compiles, so the run says nothing about the tests;
-* ``error``: the tests could not be run (timeout, import failure, zero tests).
+* ``invalid``: the replacement did not apply (text absent or not unique), the
+  path lies outside the copy, or the mutated file no longer compiles, so the run
+  says nothing about the tests;
+* ``error``: the tests could not be run (timeout, import failure, no test
+  executed; a set whose tests are all skipped counts as none).
 
 The source tree is never edited. Before a mutant is judged, the same tests are
 run on an unmutated copy (the baseline); a failing baseline makes every
@@ -37,8 +39,9 @@ price of one subprocess per mutant.
 
 Assumptions:
     The mutated tree is imported in a fresh interpreter whose ``PYTHONPATH``
-    starts with the copy, so no module of the real ``src/`` is loaded; the
-    runner checks this with a probe before the first judgement.
+    starts with the copy, so no module of the real ``src/`` is loaded;
+    ``check_mutants`` checks this with a probe before the first judgement
+    (``run_mutant`` runs neither the probe nor the baseline).
 
 Common pitfalls:
     - A replacement text must be unique in its file (or ``count`` states how
@@ -187,7 +190,7 @@ def tree_digest(*roots: Path) -> str:
     return digest.hexdigest()
 
 
-_RAN = re.compile(r"^Ran (\d+) tests? in", re.MULTILINE)
+_EXECUTED = re.compile(r"\.\.\. (?:ok|FAIL|ERROR)\s*$", re.MULTILINE)
 _FAIL = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([^)]*)\)", re.MULTILINE)
 _SUMMARY = re.compile(r"^FAILED \((.*)\)", re.MULTILINE)
 
@@ -226,7 +229,7 @@ def _run_tests(
     started = time.perf_counter()
     try:
         done = subprocess.run(
-            [python, "-m", "unittest", *tests],
+            [python, "-m", "unittest", "-v", *tests],
             cwd=root,
             env=_environment(src, root),
             capture_output=True,
@@ -240,9 +243,12 @@ def _run_tests(
 
 
 def _tests_run(output: str) -> int:
-    """Return the number of tests in a unittest report (0 if not found)."""
-    match = _RAN.search(output)
-    return int(match.group(1)) if match else 0
+    """Return how many tests executed (passed, failed or errored) in a report.
+
+    Read from the verbose report (``-v``): a skipped test and a test that did
+    not load do not count, so a set whose tests are all skipped has zero.
+    """
+    return len(_EXECUTED.findall(output))
 
 
 def _probe_copy(src: Path, root: Path, python: str) -> None:
@@ -257,9 +263,7 @@ def _probe_copy(src: Path, root: Path, python: str) -> None:
         check=False,
     )
     where = done.stdout.strip()
-    if done.returncode != 0 or Path(where).resolve().parts[: len(src.parts)] != tuple(
-        src.resolve().parts
-    ):
+    if done.returncode != 0 or not Path(where).resolve().is_relative_to(src.resolve()):
         raise RuntimeError(f"probstat is not imported from the copy: {where!r}")
 
 
@@ -306,7 +310,11 @@ def _judge(
     mutant: Mutant, src: Path, root: Path, python: str, timeout: float
 ) -> MutantResult:
     """Apply ``mutant`` to the copy ``src``, run its tests, restore the file."""
-    target = src / mutant.path
+    target = (src / mutant.path).resolve()
+    if not target.is_relative_to(src.resolve()):
+        return MutantResult(
+            mutant.name, "invalid", f"path {mutant.path!r} lies outside the copy"
+        )
     if not target.is_file():
         return MutantResult(mutant.name, "invalid", f"no file {mutant.path}")
     original = target.read_bytes()
@@ -414,7 +422,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="mean = [a + d / n for a, d in zip(mean, delta, strict=True)]",
         new="mean = [a - d / n for a, d in zip(mean, delta, strict=True)]",
         tests=("test_variance_reduced",),
-        origin="m29 negative control 1 (ADR-0437)",
+        origin="negative control of ADR-0437 (SAGA running mean)",
         meaning="the SAGA running mean of the gradient table moves the wrong way",
     ),
     Mutant(
@@ -423,7 +431,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="table[index] = g_new\n            epochs_done += 1",
         new="table[index] = [-v for v in g_new]\n            epochs_done += 1",
         tests=("test_variance_reduced",),
-        origin="m29 negative control 4 (ADR-0437)",
+        origin="negative control of ADR-0437 (SAGA table)",
         meaning="the SAGA table stores the negated fresh gradient",
     ),
     Mutant(
@@ -432,7 +440,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="delta = [a - b for a, b in zip(g_new, old, strict=True)]",
         new="delta = [b - a for a, b in zip(g_new, old, strict=True)]",
         tests=("test_variance_reduced",),
-        origin="m29 negative control 2 (ADR-0437)",
+        origin="negative control of ADR-0437 (SAGA difference)",
         meaning="the SAGA correction uses old minus new instead of new minus old",
     ),
     Mutant(
@@ -441,7 +449,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="step_size * (a - b + c)",
         new="step_size * (a + b + c)",
         tests=("test_variance_reduced",),
-        origin="m29 negative control 3 (ADR-0437)",
+        origin="negative control of ADR-0437 (SVRG direction)",
         meaning="the SVRG direction adds the snapshot gradient instead of removing it",
     ),
     Mutant(
@@ -450,7 +458,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="self._key = key\n        self._entries.clear()",
         new="self._key = key",
         tests=("test_evaluation_cache",),
-        origin="m24 negative control (ADR-0432)",
+        origin="negative control of ADR-0432 (evaluation context)",
         meaning="a change of environment key leaves the stale entries in place",
     ),
     Mutant(
@@ -459,7 +467,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="            self.steps_per_interval,\n        )\n        if self._cache",
         new="        )\n        if self._cache",
         tests=("test_benchmark_orbit.LinearizationCacheTest",),
-        origin="m19 review (ADR-0393), stale-cache defect",
+        origin="stale-cache defect fixed under ADR-0393",
         meaning="the linearization cache ignores steps_per_interval",
     ),
     Mutant(
@@ -468,7 +476,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="return table.get(name, UNSUPPORTED)",
         new="return table.get(name, CONVERGED)",
         tests=("test_solver_status.MappingTests",),
-        origin="m24 negative control (ADR-0432)",
+        origin="negative control of ADR-0432 (solver status)",
         meaning="an unknown external status name reads as success",
     ),
     Mutant(
@@ -477,7 +485,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="coefficient = alpha - beta",
         new="coefficient = beta - alpha",
         tests=("test_lbfgs_box.TwoLoopTests",),
-        origin="m05 review (L-BFGS two-loop recursion)",
+        origin="review of the L-BFGS two-loop recursion (ADR-0387)",
         meaning="the second loop of the two-loop recursion has the wrong sign",
     ),
 )

@@ -424,6 +424,7 @@ class _Evaluation:
     """Cached state of one parameter vector (internal)."""
 
     x: tuple[float, ...]
+    boundary: tuple[float, float]
     conductance: list[float]
     left_weight: list[float]
     right_weight: list[float]
@@ -444,10 +445,13 @@ class EllipticDiffusion1D:
     forward solve in total.
 
     Attributes:
-        cells: Number ``n`` of cells.
-        length: Domain length ``L``.
-        sensors: Sensor positions in ``(0, L)``.
-        boundary: Dirichlet values ``(u_L, u_R)``.
+        cells: Number ``n`` of cells (read-only).
+        length: Domain length ``L`` (read-only).
+        sensors: Sensor positions in ``(0, L)`` (read-only; the interpolation
+            weights are built at construction).
+        boundary: Dirichlet values ``(u_L, u_R)``. It may be assigned; the
+            cached evaluation is keyed on it and the boundary term of the
+            readings is computed at each call.
 
     References:
         [EQ-INV-PDE-001], [EQ-INV-PDE-002], [REF-KAIPIO-SOMERSALO-2007].
@@ -490,8 +494,8 @@ class EllipticDiffusion1D:
         length = float(length)
         if not (math.isfinite(length) and length > 0.0):
             raise ValueError("length must be positive and finite")
-        self.cells = cells
-        self.length = length
+        self._cells = cells
+        self._length = length
         self._h = length / cells
         centres = [(i + 0.5) * self._h for i in range(cells)]
         if callable(source):
@@ -508,26 +512,110 @@ class EllipticDiffusion1D:
             raise TypeError("source must be a number, a callable, or a sequence")
         self._q = q
         left, right = _finite_vector("boundary", boundary, 2)
-        self.boundary = (left, right)
+        self._boundary = (left, right)
         sensor_list = _finite_vector("sensors", sensors, None)
         for s in sensor_list:
             if not 0.0 < s < length:
                 raise ValueError(f"sensor position {s} must lie in (0, {length})")
-        self.sensors = tuple(sensor_list)
+        self._sensors = tuple(sensor_list)
         nodes = [0.0, *centres, length]
         self._observation: list[tuple[int, float, int, float]] = []
         for s in sensor_list:
             m = min(max(bisect_right(nodes, s) - 1, 0), cells)
             t = (s - nodes[m]) / (nodes[m + 1] - nodes[m])
             self._observation.append((m - 1, 1.0 - t, m, t))
-        self._offset = [
-            (a_w * left if a == -1 else 0.0) + (b_w * right if b == cells else 0.0)
-            for a, a_w, b, b_w in self._observation
-        ]
         self._cache: _Evaluation | None = None
         self._forward_solves = 0
         self._tangent_solves = 0
         self._adjoint_solves = 0
+
+    @property
+    def cells(self) -> int:
+        """Return the number of cells (read-only).
+
+        Returns:
+            The number ``n`` of cells.
+
+        References:
+            [EQ-INV-PDE-001].
+
+        """
+        return self._cells
+
+    @property
+    def length(self) -> float:
+        """Return the domain length (read-only).
+
+        Returns:
+            The length ``L``.
+
+        References:
+            [EQ-INV-PDE-001].
+
+        """
+        return self._length
+
+    @property
+    def sensors(self) -> tuple[float, ...]:
+        """Return the sensor positions (read-only).
+
+        Returns:
+            The positions in ``(0, L)``.
+
+        References:
+            [EQ-INV-PDE-007].
+
+        """
+        return self._sensors
+
+    @property
+    def boundary(self) -> tuple[float, float]:
+        """Return the Dirichlet values ``(u_L, u_R)``.
+
+        Returns:
+            The boundary pair currently in force.
+
+        References:
+            [EQ-INV-PDE-001].
+
+        """
+        return self._boundary
+
+    @boundary.setter
+    def boundary(self, value: Sequence[float]) -> None:
+        """Set the Dirichlet values; the cached evaluation is keyed on them.
+
+        Args:
+            value: Two finite numbers.
+
+        Raises:
+            ValueError: If ``value`` does not hold two finite numbers.
+
+        References:
+            [EQ-INV-PDE-001].
+
+        """
+        left, right = _finite_vector("boundary", value, 2)
+        self._boundary = (left, right)
+
+    @property
+    def _offset(self) -> list[float]:
+        """Return the boundary term of each sensor reading for the current boundary.
+
+        Returns:
+            One value per sensor: the interpolation weight of a boundary node
+            times its Dirichlet value (zero for a sensor away from the ends).
+
+        References:
+            [EQ-INV-PDE-007].
+
+        """
+        left, right = self._boundary
+        cells = self._cells
+        return [
+            (a_w * left if a == -1 else 0.0) + (b_w * right if b == cells else 0.0)
+            for a, a_w, b, b_w in self._observation
+        ]
 
     @property
     def input_dimension(self) -> int:
@@ -621,7 +709,12 @@ class EllipticDiffusion1D:
 
         """
         key = tuple(_finite_vector("x", x, self.cells))
-        if self._cache is not None and self._cache.x == key:
+        boundary = self._boundary
+        if (
+            self._cache is not None
+            and self._cache.x == key
+            and self._cache.boundary == boundary
+        ):
             return self._cache
         n, h = self.cells, self._h
         k = self._conductivity(key)
@@ -648,7 +741,7 @@ class EllipticDiffusion1D:
         jump = [extended[f + 1] - extended[f] for f in range(n + 1)]
         self._forward_solves += 1
         self._cache = _Evaluation(
-            key, conductance, left_w, right_w, state, jump, factorization
+            key, boundary, conductance, left_w, right_w, state, jump, factorization
         )
         return self._cache
 
