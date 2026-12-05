@@ -57,6 +57,11 @@ inspected before writing code.
    the transport cost is `rho`, and the gain is `delta (L(x + (rho/delta) u) - L(x)) =
    rho (L(x + t u) - L(x)) / t` with `t = rho / delta -> infinity`, which tends to
    `rho K`. The supremum is in general not attained.
+   If the start `x0` of the ray has weight zero, mass is moved from an atom `a` of
+   positive weight instead, at distance `D = |x0 - a|` from `x0`: moving `delta` from
+   `a` to `x0 + t u` with `t = (rho - delta D) / delta` costs `delta (D + t) = rho`,
+   and the gain `(rho - delta D) (L(x0 + t u) - L(x0)) / t + delta (L(x0) - L(a))`
+   tends to `rho K` as `delta -> 0` (the extra distance is the constant `D`).
    *Hypotheses as code.* The function has no order argument (type 1 only). It requires
    `support_unbounded` to be passed as `True` (a bool; `False` is refused, a non-bool
    is a `TypeError`), `norm` to be one of `euclidean`, `l1`, `linf` (the norm that
@@ -73,9 +78,10 @@ inspected before writing code.
    this change (`engineering.risk.measures.dro`, `engineering.risk.measures.wasserstein_dro`), so
    `MODULE_STABILITY` is unchanged. New public names, exported from
    `uncertis.engineering.risk`: `SimplexProjection`, `project_onto_simplex`,
-   `LipschitzWorstCase`, `LIPSCHITZ_NORMS`, `worst_case_expectation_wasserstein_lipschitz`. `dro.py`
-   imports the private exact-conversion helper `_exact` of its sibling module (same package;
-   no second copy). The module text of `wasserstein_dro.py` no longer says that no
+   `LipschitzWorstCase`, `LIPSCHITZ_NORMS`, `worst_case_expectation_wasserstein_lipschitz`. The
+   private exact-conversion helper (`exact_fraction`, formerly `_exact` in
+   `wasserstein_dro`) lives in the new `engineering/risk/measures/_shared.py`, and both
+   modules import it from there (ADR-0453). The module text of `wasserstein_dro.py` no longer says that no
    Lipschitz closed form is implemented; it names the new function and says the
    published theorem was not read. EQ-RISK-DRO-003's source line is amended the same way;
    EQ-RISK-DRO-004 and EQ-RISK-DRO-005 are new.
@@ -90,9 +96,12 @@ random feasible points never closer; idempotence and translation invariance; agr
 with `stats.causal.project_to_simplex` to `1e-12`; refusals. Lipschitz: hand cases; the
 finite-support transport program of ADR-0441 on nested integer grids `[-R, R]` for
 `L(z) = sqrt(1 + z^2)` (values strictly increase, stay below the closed form, the gap
-shrinks by a factor below 3/5 per doubling and is below 1/200 at `R = 32`); for `L = |z|`
+shrinks by a factor below 3/5 at each doubling from `R = 4` to `R = 8` on, and is below
+1/200 at `R = 32`); for `L = |z|`
 the program gives exactly the mean `1` on `[-1, 1]` and exactly the closed form `2` from
-`[-2, 2]` on; random `K`-Lipschitz losses never exceed the closed form; a two-dimensional
+`[-2, 2]` on; for 24 random piecewise-linear `K`-Lipschitz losses (`b z + sum_j d_j |z - c_j|` with one
+to four kinks, `K = |b| + sum_j |d_j|`) on random grids and radii the program never
+exceeds the closed form (a check of that family, not of every Lipschitz loss); a two-dimensional
 case where the l1 and linf constants differ (3 and 4, both attained by the program);
 every refusal. Negative controls (mutants kept out of the commit, each failing at least
 one test): wrong threshold, a support test that always holds, no clipping, premium without

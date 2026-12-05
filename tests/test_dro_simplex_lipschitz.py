@@ -434,13 +434,30 @@ class LipschitzClosedForm(unittest.TestCase):
         self.assertEqual(got[6], F(2))
 
     def test_program_never_exceeds_the_closed_form(self) -> None:
-        """For random K-Lipschitz losses and grids the program is at most the form."""
+        """Random piecewise-linear K-Lipschitz losses: the program is at most the form.
+
+        Each loss is ``b z + sum_j d_j |z - c_j|`` with one to four kinks ``c_j``
+        and integer ``b`` and ``d_j``; it is Lipschitz with constant
+        ``K = |b| + sum_j |d_j|`` (the first ``d_j`` is non-zero, so ``K >= 1``).
+        """
         rng = random.Random(4608)
-        for _ in range(12):
+        for _ in range(24):
             atoms = [float(rng.randint(-4, 4)) for _ in range(rng.randint(1, 3))]
-            k = rng.randint(1, 3)
-            centre = float(rng.randint(-3, 3))
-            loss = lambda z, k=k, c=centre: k * abs(z[0] - c)  # noqa: E731
+            slope = rng.randint(-2, 2)
+            kinks = [float(rng.randint(-5, 5)) for _ in range(rng.randint(1, 4))]
+            jumps = [rng.choice([-2, -1, 1, 2]) for _ in kinks]
+            k = abs(slope) + sum(abs(d) for d in jumps)
+
+            def loss(
+                z: tuple[float],
+                b: int = slope,
+                c: list[float] = kinks,
+                d: list[int] = jumps,
+            ) -> float:
+                return b * z[0] + sum(
+                    dj * abs(z[0] - cj) for cj, dj in zip(c, d, strict=True)
+                )
+
             grid = sorted({float(rng.randint(-9, 9)) for _ in range(8)} | set(atoms))
             radius = rng.choice([0.5, 1.0, 2.0])
             program = lp_value(atoms, None, grid, loss, radius)

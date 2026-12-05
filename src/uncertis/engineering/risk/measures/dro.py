@@ -33,9 +33,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis.core import require_finite_real
+from uncertis.engineering.risk.measures._shared import exact_fraction as _exact
 from uncertis.engineering.risk.measures.cvar_optimization import _scenarios
 from uncertis.engineering.risk.measures.loss_measures import value_at_risk
-from uncertis.engineering.risk.measures.wasserstein_dro import _exact
 
 TV_CONVENTIONS = ("l1", "tv")
 ZERO_WEIGHT_POLICIES = ("refuse", "restrict")
@@ -803,7 +803,7 @@ class SimplexProjection:
         radius: The sum the point must have (``1`` for the probability simplex).
         support_size: Number of entries of ``point_exact`` that are positive.
         kkt_violation: Largest violation, in exact arithmetic, of the
-            optimality conditions of ``min |w - v|^2`` over the simplex
+            optimality conditions of ``min (1/2) |w - v|^2`` over the simplex
             (feasibility, sign of the multipliers ``mu_i = w_i - v_i + theta``
             and complementarity ``mu_i w_i = 0``), as a float; zero when the
             conditions hold exactly.
@@ -865,15 +865,16 @@ def _simplex_kkt_violation(
 
 
 def project_onto_simplex(
-    values: Iterable[float], radius: float = 1.0
+    values: Iterable[float | Fraction], radius: float | Fraction = 1.0
 ) -> SimplexProjection:
     """Project a vector onto ``{w >= 0, sum w = radius}`` in the Euclidean norm.
 
-    The point ``w`` closest to ``v`` solves ``min |w - v|^2`` subject to
+    The point ``w`` closest to ``v`` solves ``min (1/2) |w - v|^2`` subject to
     ``w >= 0`` and ``sum w = radius`` (the probability simplex for ``radius =
-    1``). The problem is strictly convex, so the projection is unique, and its
-    optimality conditions are ``w_i = max(v_i - theta, 0)`` with ``theta`` the
-    multiplier of the sum (EQ-RISK-DRO-004). With ``u_1 >= ... >= u_n`` the
+    1``; the factor ``1/2`` does not change the minimizer and makes ``theta``
+    the multiplier of the sum constraint). The problem is strictly convex, so
+    the projection is unique, and its optimality conditions are ``w_i =
+    max(v_i - theta, 0)`` (EQ-RISK-DRO-004). With ``u_1 >= ... >= u_n`` the
     sorted entries and ``S_k = u_1 + ... + u_k``, the support is the largest
     ``k`` with ``u_k > (S_k - radius) / k`` and ``theta = (S_k - radius) / k``.
     All arithmetic is exact (the float inputs are the rationals they denote),
@@ -881,7 +882,8 @@ def project_onto_simplex(
     conditions with zero violation.
 
     Args:
-        values: Finite real entries of ``v``; at least one.
+        values: Finite real entries of ``v`` (floats, ints or ``Fraction``);
+            at least one.
         radius: Finite sum ``z >= 0`` of the point (``z = 0`` gives the zero
             vector).
 

@@ -64,6 +64,7 @@ from uncertis.core.solver_status import (
     INFEASIBLE_CERTIFIED,
     MAX_ITERATIONS,
 )
+from uncertis.engineering.risk.measures._shared import exact_fraction as _exact
 
 __all__ = [
     "LIPSCHITZ_NORMS",
@@ -181,31 +182,6 @@ class WassersteinWorstCase:
 
         """
         return self.status == CONVERGED
-
-
-def _exact(value: object, *, name: str) -> Fraction:
-    """Return a finite real number as the exact fraction it denotes.
-
-    Args:
-        value: A finite real, ``int`` or ``Fraction``.
-        name: Parameter name for error messages.
-
-    Returns:
-        The exact rational value.
-
-    Raises:
-        TypeError: If ``value`` is not a real number.
-        ValueError: If ``value`` is not finite.
-
-    References:
-        [EQ-RISK-DRO-003]. No equation is evaluated.
-
-    """
-    if isinstance(value, Fraction):
-        return value
-    if isinstance(value, int) and not isinstance(value, bool):
-        return Fraction(value)
-    return Fraction(require_finite_real(value, name=name))
 
 
 def _power(base: Fraction, order: float) -> Fraction:
@@ -1095,8 +1071,9 @@ def worst_case_expectation_wasserstein_lipschitz(
     ``sup_Q E_Q[L] = sum_i p_i L(x_i) + rho * K``  (EQ-RISK-DRO-005).
 
     It holds when the loss grows at rate ``K`` at infinity: along some ray from
-    an atom the slope ``(L(x + t u) - L(x)) / t`` tends to ``K``, and the whole
-    ray lies in the support. The function evaluates the formula only when every
+    an atom the slope ``(L(x + t u) - L(x)) / t`` tends to ``K`` (``u`` a
+    direction with ``|u| = 1`` in the declared norm), and the whole ray lies in
+    the support. The function evaluates the formula only when every
     hypothesis is declared and consistent, and raises otherwise:
 
     * ``order`` is one (the function has no order argument);
