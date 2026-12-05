@@ -568,9 +568,9 @@
    },
    "smallest_prior_eigenvalue_lower_bound": 0.003125,
    "wall_seconds": {
-    "dense": 0.15747410000039963,
-    "krylov": 0.2654827000005753,
-    "lbfgs": 0.34130150000419235
+    "dense": 0.2006582999965758,
+    "krylov": 0.2981240000008256,
+    "lbfgs": 0.33147940000344533
    }
   },
   "prior_selection": {
@@ -698,7 +698,7 @@
      -0.350565882723366,
      -0.2512191147850681
     ],
-    "wall_seconds": 0.12050850000377977
+    "wall_seconds": 0.08765039999707369
    },
    {
     "cells": 32,
@@ -710,7 +710,7 @@
      -0.35851596719114454,
      -0.2515408696947932
     ],
-    "wall_seconds": 0.3909891000002972,
+    "wall_seconds": 0.24984730000142008,
     "max_goal_change_from_previous": 0.02920555412860487
    },
    {
@@ -723,7 +723,7 @@
      -0.3576807347923938,
      -0.2529363268378109
     ],
-    "wall_seconds": 0.8447392000016407,
+    "wall_seconds": 0.5928306999994675,
     "max_goal_change_from_previous": 0.006449650105614657
    },
    {
@@ -736,7 +736,7 @@
      -0.3575751868480435,
      -0.2533062387845305
     ],
-    "wall_seconds": 4.054335100001481,
+    "wall_seconds": 1.61676350000198,
     "max_goal_change_from_previous": 0.0016414608727813862
    }
   ],
@@ -943,39 +943,43 @@
   "memory": [
    {
     "cells": 32,
-    "dense_peak_bytes": 82392,
-    "matrix_free_peak_bytes": 12758,
-    "peak_ratio_dense_to_matrix_free": 6.458065527512149,
+    "dense_peak_bytes": 88928,
+    "matrix_free_peak_bytes": 45869,
+    "peak_ratio_dense_to_matrix_free": 1.938738581612854,
     "relative_difference_of_variance": 8.302174638424493e-16,
     "dense_stored_numbers": 2560,
-    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m",
+    "measurement": "one fresh process and one fresh model per route; gc before tracemalloc"
    },
    {
     "cells": 64,
-    "dense_peak_bytes": 295856,
-    "matrix_free_peak_bytes": 23598,
-    "peak_ratio_dense_to_matrix_free": 12.537333672345113,
+    "dense_peak_bytes": 303632,
+    "matrix_free_peak_bytes": 73413,
+    "peak_ratio_dense_to_matrix_free": 4.135943225314318,
     "relative_difference_of_variance": 1.7265779667685883e-16,
     "dense_stored_numbers": 9216,
-    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m",
+    "measurement": "one fresh process and one fresh model per route; gc before tracemalloc"
    },
    {
     "cells": 128,
-    "dense_peak_bytes": 1121544,
-    "matrix_free_peak_bytes": 44222,
-    "peak_ratio_dense_to_matrix_free": 25.361675184297408,
+    "dense_peak_bytes": 1128600,
+    "matrix_free_peak_bytes": 129349,
+    "peak_ratio_dense_to_matrix_free": 8.725231737392635,
     "relative_difference_of_variance": 3.675054180831122e-15,
     "dense_stored_numbers": 34816,
-    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m",
+    "measurement": "one fresh process and one fresh model per route; gc before tracemalloc"
    },
    {
     "cells": 256,
-    "dense_peak_bytes": 4351776,
-    "matrix_free_peak_bytes": 86054,
-    "peak_ratio_dense_to_matrix_free": 50.57029307179213,
+    "dense_peak_bytes": 4358832,
+    "matrix_free_peak_bytes": 241445,
+    "peak_ratio_dense_to_matrix_free": 18.053105262067966,
     "relative_difference_of_variance": 1.2284168054390317e-14,
     "dense_stored_numbers": 135168,
-    "matrix_free_stored_numbers_order": "a few vectors of length n and m"
+    "matrix_free_stored_numbers_order": "a few vectors of length n and m",
+    "measurement": "one fresh process and one fresh model per route; gc before tracemalloc"
    }
   ],
   "replicates": {
@@ -1051,25 +1055,26 @@
   ]
  },
  "unresolved_findings": [
-  "the L-BFGS route stops on the line search (or the resolution test) at a gradient norm of about 1e-6 to 6e-6, above its tolerance 1e-8; the dense route reaches 2e-8 and the Krylov route stops on the step test at 1.6e-7, so the three points agree to about 2e-8 in the parameters but only that far",
-  "the goal z scores of the replicate study are biased for the third block (mean z about 1.7, share within two sd 0.6 for 30 runs): the smoothness prior shrinks the truth and the Gauss-Newton posterior sd does not include the prior bias; the sd is not a coverage statement here",
-  "one noise realization for the selection and the single-run tables; the replicate count is small (30), so shares have a binomial standard error of up to 0.09",
-  "the prior strength is tuned on one mesh and one noise draw and reused on the other meshes",
+  "the routes stop at different gradient norms (dense_gauss_newton: stop 'gradient', converged True, gradient norm 1.8e-08; gauss_newton_krylov: stop 'step', converged True, gradient norm 1.6e-07; lbfgs_reduced_adjoint: stop 'line_search', converged False, gradient norm 6.4e-06); the three points differ by at most 2.2e-08 in the maximum norm, which is all the agreement that is claimed",
+  "routes that did not report convergence: lbfgs_reduced_adjoint",
+  "the goal z scores of the replicate study (30 runs, fine-mesh data) are biased for every block (mean z -0.61, -0.79, 1.75, 0.59; share with |z| <= 2: 0.97, 0.90, 0.60, 1.00): the smoothness prior shrinks the truth and the Gauss-Newton posterior sd does not contain that bias; the sd is not a coverage statement here",
+  "with 30 replicates a share has a binomial standard error of up to 0.09",
+  "one noise realization for the selection and the single-run tables; the prior strength is tuned on one mesh and one noise draw and reused on the other meshes",
   "a two-dimensional case was not run"
  ],
  "timing_seconds": {
-  "setup": 0.0029495999988284893,
-  "verification": 0.017648200002440717,
-  "forward_mesh_refinement": 0.02005780000035884,
-  "taylor": 0.36993129999609664,
-  "prior_selection": 2.8000849000018206,
-  "routes": 1.2927548000006936,
-  "decomposition": 1.3764372000005096,
-  "map_mesh_refinement": 5.4114394999996875,
-  "goals_and_spectrum": 0.1666246999957366,
-  "layouts": 0.5445569000003161,
-  "memory": 19.95245740000246,
-  "replicates": 20.045582099999592,
-  "total": 57.224992600000405
+  "setup": 0.0026591999994707294,
+  "verification": 0.012390900003083516,
+  "forward_mesh_refinement": 0.017482399998698384,
+  "taylor": 0.129116600000998,
+  "prior_selection": 2.126708299998427,
+  "routes": 1.1946884999997565,
+  "decomposition": 0.9502174000008381,
+  "map_mesh_refinement": 2.5477793000027305,
+  "goals_and_spectrum": 0.14444259999436326,
+  "layouts": 0.40874900000198977,
+  "memory": 87.59416559999954,
+  "replicates": 17.64307969999936,
+  "total": 113.64493180000136
  }
 }

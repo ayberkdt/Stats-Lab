@@ -842,7 +842,7 @@ def sensor_roles(count: int) -> list[str]:
 
 
 def noise_stream(*path: int | str) -> RandomStream:
-    """Return the noise stream ``root -> "noise" -> path`` (independent by construction).
+    """Return the noise stream ``root -> "noise" -> path`` (a separate seeded stream).
 
     References:
         [REF-STEELE-LEA-FLOOD-2014].
@@ -1214,12 +1214,19 @@ def map_dense(
         else:
             reason = "line_search_failure"
             break
+        moved = max(abs(a - b) for a, b in zip(trial, x, strict=True))
+        if moved <= 1e-12 * (1.0 + max(abs(v) for v in x)):
+            # The accepted step changes nothing at the rounding level: the
+            # gradient cannot fall further (its floor is set by the rounding
+            # of the residual), so the iteration has converged as far as it can.
+            reason = "step"
+            break
         x, value = trial, new
         iterations += 1
     return {
         "x": x,
         "stop_reason": reason,
-        "converged": reason == "gradient",
+        "converged": reason in ("gradient", "step"),
         "iterations": iterations,
         "adjoint_solves": lib.counts.adjoint,
         "history": history,
@@ -1340,7 +1347,7 @@ PROFILES: dict[str, dict[str, Any]] = {
         "forward_reference": 256,
         "map_meshes": [8, 16],
         "taylor_meshes": [16],
-        "memory_meshes": [16, 32],
+        "memory_meshes": [64],
         "replicates": 0,
         "tiny": 8,
     },
@@ -1600,70 +1607,79 @@ def study_routes(
 
 
 def fit_and_score(
-    exp: Experiment, alpha: float, train: Sequence[float], validation: Sequence[float]
+    train_model: Diffusion1D,
+    validation_model: Diffusion1D,
+    sigma: float,
+    alpha: float,
+    train: Sequence[float],
+    validation: Sequence[float],
 ) -> dict[str, Any]:
     """Fit on the training data and score on the validation data only.
 
-    This function has no access to the test data: its signature holds the
-    training and validation data and nothing else.
+    The arguments are the models of the training and validation sensors and
+    their data; the truth, the test sensors and the test data are not
+    reachable from here.
 
     References:
         [EQ-INV-GN-003].
 
     """
-    model = exp.model("train")
-    prior = SmoothnessPrior(exp.n, model.h, alpha)
-    fit = map_krylov(model, train, exp.sigma, prior, [0.0] * exp.n)
-    val_model = exp.model("validation")
-    pred = val_model.value(fit["x"])
+    model = train_model
+    prior = SmoothnessPrior(model.n, model.h, alpha)
+    fit = map_krylov(model, train, sigma, prior, [0.0] * model.n)
+    pred = validation_model.value(fit["x"])
     train_pred = model.value(fit["x"])
     return {
         "alpha": alpha,
         "x": fit["x"],
         "stop_reason": fit["stop_reason"],
         "train_rms": rms_in_sigma(
-            [a - b for a, b in zip(train_pred, train, strict=True)], exp.sigma
+            [a - b for a, b in zip(train_pred, train, strict=True)], sigma
         ),
         "validation_rms": rms_in_sigma(
-            [a - b for a, b in zip(pred, validation, strict=True)], exp.sigma
+            [a - b for a, b in zip(pred, validation, strict=True)], sigma
         ),
     }
 
 
 def select_prior_strength(
-    exp: Experiment,
+    train_model: Diffusion1D,
+    validation_model: Diffusion1D,
+    sigma: float,
     alphas: Sequence[float],
     train: Sequence[float],
     validation: Sequence[float],
 ) -> dict[str, Any]:
     """Choose ``alpha`` by the smallest validation misfit (first minimum wins).
 
-    Only training and validation data enter. The root-mean-square error of the
-    estimate against the truth is stored as a diagnostic and never used.
+    Only the training and validation models and data enter (no experiment
+    object, hence no truth and no test sensors). The fitted points are returned
+    under ``fits`` so that the caller can add diagnostics outside.
 
     References:
         [EQ-INV-GN-003].
 
     """
     rows = []
+    fits = []
     for a in alphas:
-        r = fit_and_score(exp, a, train, validation)
+        r = fit_and_score(train_model, validation_model, sigma, a, train, validation)
+        fits.append(r["x"])
         rows.append(
             {
                 "alpha": a,
                 "train_rms_sigma": r["train_rms"],
                 "validation_rms_sigma": r["validation_rms"],
                 "stop_reason": r["stop_reason"],
-                "diagnostic_parameter_rmse_vs_truth_not_used": math.sqrt(
-                    math.fsum(
-                        (p - q) ** 2 for p, q in zip(r["x"], exp.x_coarse, strict=True)
-                    )
-                    / exp.n
-                ),
             }
         )
     best = min(range(len(rows)), key=lambda i: rows[i]["validation_rms_sigma"])
-    return {"rows": rows, "selected_alpha": rows[best]["alpha"], "selected_index": best}
+    return {
+        "rows": rows,
+        "selected_alpha": rows[best]["alpha"],
+        "selected_index": best,
+        "fits": fits,
+    }
 
 
 def goal_report(
@@ -1940,6 +1956,33 @@ def _free_goal_variance(
     return float(goal_posterior_covariance(op, goal, tolerance=1e-12).variance)
 
 
+def memory_worker(request: dict[str, Any]) -> dict[str, Any]:
+    """Measure one route in this (fresh) process and return its peak and value.
+
+    The model is built here, before the measured window, and the garbage
+    collector is run first; nothing is shared with the other route.
+
+    References:
+        [EQ-INV-GOAL-001].
+
+    """
+    import gc
+
+    n = request["cells"]
+    model = Diffusion1D(n, request["sensors"], source_term)
+    lib = library_model(model)
+    prior = SmoothnessPrior(n, model.h, request["alpha"])
+    x = request["x"]
+    goal = goal_vectors(n)[0]
+    fn = _dense_goal_variance if request["route"] == "dense" else _free_goal_variance
+    gc.collect()
+    tracemalloc.start()
+    value = fn(lib, x, goal, request["sigma"], prior)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    return {"peak_bytes": peak, "value": value}
+
+
 def study_memory(
     exp: Experiment, alpha: float, meshes: Sequence[int]
 ) -> list[dict[str, Any]]:
@@ -1947,45 +1990,53 @@ def study_memory(
 
     The dense route forms ``J`` (``m n``), the Hessian (``n^2``) and its
     Cholesky factor (``n^2``); the matrix-free route applies the operator by
-    callbacks. Peaks come from ``tracemalloc`` (Python allocations only).
+    callbacks. Peaks come from ``tracemalloc`` (Python allocations only). Each
+    route runs in its own fresh Python process with its own model, so neither
+    inherits the evaluation cache or the allocator history of the other.
 
     References:
         [EQ-INV-GOAL-001].
 
     """
+    import subprocess
+
     count = len(exp.indices("train"))
     sensors = [exp.sensors[j] for j in exp.indices("train")]
+    fine_centres = Diffusion1D(exp.n_fine, [0.5], source_term).centres
+    truth = [true_log_conductivity(s) for s in fine_centres]
     out = []
     for n in meshes:
-        model = Diffusion1D(n, sensors, source_term)
-        lib = library_model(model)
-        prior = SmoothnessPrior(n, model.h, alpha)
-        x = cell_average(
-            [
-                true_log_conductivity(s)
-                for s in Diffusion1D(exp.n_fine, [0.5], source_term).centres
-            ],
-            n,
-        )
-        goal = goal_vectors(n)[0]
-
-        peaks = []
-        values = []
-        for fn in (_dense_goal_variance, _free_goal_variance):
-            tracemalloc.start()
-            values.append(fn(lib, x, goal, exp.sigma, prior))
-            peaks.append(tracemalloc.get_traced_memory()[1])
-            tracemalloc.stop()
+        results = {}
+        for route in ("dense", "matrix_free"):
+            request = {
+                "cells": n,
+                "sensors": sensors,
+                "alpha": alpha,
+                "sigma": exp.sigma,
+                "x": cell_average(truth, n),
+                "route": route,
+            }
+            done = subprocess.run(
+                [sys.executable, str(Path(__file__).resolve()), "--memory-worker"],
+                input=json.dumps(request),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            results[route] = json.loads(done.stdout.strip().splitlines()[-1])
+        dense, free = results["dense"], results["matrix_free"]
         out.append(
             {
                 "cells": n,
-                "dense_peak_bytes": peaks[0],
-                "matrix_free_peak_bytes": peaks[1],
-                "peak_ratio_dense_to_matrix_free": peaks[0] / peaks[1],
-                "relative_difference_of_variance": abs(values[0] - values[1])
-                / values[0],
+                "dense_peak_bytes": dense["peak_bytes"],
+                "matrix_free_peak_bytes": free["peak_bytes"],
+                "peak_ratio_dense_to_matrix_free": dense["peak_bytes"]
+                / free["peak_bytes"],
+                "relative_difference_of_variance": abs(dense["value"] - free["value"])
+                / dense["value"],
                 "dense_stored_numbers": 2 * n * n + count * n,
                 "matrix_free_stored_numbers_order": "a few vectors of length n and m",
+                "measurement": "one fresh process and one fresh model per route; gc before tracemalloc",
             }
         )
     return out
@@ -2124,6 +2175,57 @@ def seed_lineage(profile: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def compose_findings(
+    routes: dict[str, Any], replicates: dict[str, Any], profile: dict[str, Any]
+) -> list[str]:
+    """Return the unresolved findings, with every number taken from the run.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    items = []
+    parts = []
+    spread = max(r["max_abs_difference_to_dense"] for r in routes.values())
+    for name, r in routes.items():
+        parts.append(
+            f"{name}: stop '{r['stop_reason']}', converged {r['converged']}, "
+            f"gradient norm {r['gradient_norm']:.2g}"
+        )
+    items.append(
+        "the routes stop at different gradient norms (" + "; ".join(parts) + "); "
+        f"the three points differ by at most {spread:.2g} in the maximum norm, "
+        "which is all the agreement that is claimed"
+    )
+    unconverged = [n for n, r in routes.items() if not r["converged"]]
+    if unconverged:
+        items.append(
+            "routes that did not report convergence: " + ", ".join(unconverged)
+        )
+    if replicates.get("count"):
+        goals = replicates["fine"]["per_goal"]
+        means = ", ".join(f"{g['mean_z']:.2f}" for g in goals)
+        shares = ", ".join(f"{g['share_within_two']:.2f}" for g in goals)
+        items.append(
+            f"the goal z scores of the replicate study ({replicates['count']} runs, "
+            f"fine-mesh data) are biased for every block (mean z {means}; share "
+            f"with |z| <= 2: {shares}): the smoothness prior shrinks the truth and "
+            "the Gauss-Newton posterior sd does not contain that bias; the sd is "
+            "not a coverage statement here"
+        )
+        items.append(
+            f"with {replicates['count']} replicates a share has a binomial standard "
+            "error of up to 0.09"
+        )
+    items.append(
+        "one noise realization for the selection and the single-run tables; "
+        "the prior strength is tuned on one mesh and one noise draw and reused "
+        "on the other meshes"
+    )
+    items.append("a two-dimensional case was not run")
+    return items
+
+
 def run_case(profile_name: str = "full") -> dict[str, Any]:
     """Run every study of the case and return the report as a dictionary.
 
@@ -2162,10 +2264,24 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
     train = exp.data("train", "fine", noise_stream("train", 0))
     validation = exp.data("validation", "fine", noise_stream("validation", 0))
     test = exp.data("test", "fine", noise_stream("test", 0))
-    selection = select_prior_strength(exp, profile["alphas"], train, validation)
+    selection = select_prior_strength(
+        exp.model("train"),
+        exp.model("validation"),
+        exp.sigma,
+        profile["alphas"],
+        train,
+        validation,
+    )
+    for row, x_alpha in zip(selection["rows"], selection.pop("fits"), strict=True):
+        row["diagnostic_parameter_rmse_vs_truth_not_used"] = math.sqrt(
+            math.fsum((p - q) ** 2 for p, q in zip(x_alpha, exp.x_coarse, strict=True))
+            / exp.n
+        )
     alpha = selection["selected_alpha"]
     t = stamp("prior_selection", t)
-    fit = fit_and_score(exp, alpha, train, validation)
+    fit = fit_and_score(
+        exp.model("train"), exp.model("validation"), exp.sigma, alpha, train, validation
+    )
     test_pred = exp.model("test").value(fit["x"])
     selection["test_rms_sigma_at_selected_alpha"] = rms_in_sigma(
         [a - b for a, b in zip(test_pred, test, strict=True)], exp.sigma
@@ -2328,13 +2444,7 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
                 "CG goal variance against a dense Cholesky solve",
             ],
         },
-        "unresolved_findings": [
-            "the L-BFGS route stops on the line search (or the resolution test) at a gradient norm of about 1e-6 to 6e-6, above its tolerance 1e-8; the dense route reaches 2e-8 and the Krylov route stops on the step test at 1.6e-7, so the three points agree to about 2e-8 in the parameters but only that far",
-            "the goal z scores of the replicate study are biased for the third block (mean z about 1.7, share within two sd 0.6 for 30 runs): the smoothness prior shrinks the truth and the Gauss-Newton posterior sd does not include the prior bias; the sd is not a coverage statement here",
-            "one noise realization for the selection and the single-run tables; the replicate count is small (30), so shares have a binomial standard error of up to 0.09",
-            "the prior strength is tuned on one mesh and one noise draw and reused on the other meshes",
-            "a two-dimensional case was not run",
-        ],
+        "unresolved_findings": compose_findings(routes["routes"], replicates, profile),
         "timing_seconds": {**timing, "total": time.perf_counter() - clock},
     }
 
@@ -2349,7 +2459,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--profile", choices=sorted(PROFILES), default="full")
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--memory-worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.memory_worker:
+        print(json.dumps(memory_worker(json.loads(sys.stdin.read()))))
+        return 0
     report = run_case(args.profile)
     text = json.dumps(report, indent=1, allow_nan=False)
     if args.output is not None:

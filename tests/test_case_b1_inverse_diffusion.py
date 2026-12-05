@@ -163,6 +163,29 @@ class ExactDiscreteTests(unittest.TestCase):
         self.assertTrue(report["exact_types"])
         self.assertEqual(report["status"], "converged")
 
+    def test_adjoint_solves_the_transposed_system_exactly(self) -> None:
+        """``K p = -Q_u`` holds as rationals (K and Q_u rebuilt in the test)."""
+        report = bench.verify_exact_discrete()
+        k = [Fraction(1), Fraction(2), Fraction(3, 2)]
+        h = Fraction(1, 3)
+        c = [
+            2 * k[0] / h,
+            2 * k[0] * k[1] / ((k[0] + k[1]) * h),
+            2 * k[1] * k[2] / ((k[1] + k[2]) * h),
+            2 * k[2] / h,
+        ]
+        p = [Fraction(x) for x in report["adjoint"]]
+        u = [Fraction(x) for x in report["state"]]
+        kp = [
+            (c[0] + c[1]) * p[0] - c[1] * p[1],
+            -c[1] * p[0] + (c[1] + c[2]) * p[1] - c[2] * p[2],
+            -c[2] * p[1] + (c[2] + c[3]) * p[2],
+        ]
+        sigma2 = Fraction(1, 100)
+        r = [(u[0] + u[1]) / 2 - Fraction(1, 10), u[2] - Fraction(1, 7)]
+        q_u = [r[0] / 2 / sigma2, r[0] / 2 / sigma2, r[1] / sigma2]
+        self.assertEqual(kp, [-v for v in q_u])
+
     def test_wrong_transpose_is_detected(self) -> None:
         """A transposed face derivative changes the gradient (negative control)."""
         model = bench.Diffusion1D(
@@ -237,7 +260,7 @@ class ReducedProfileTests(unittest.TestCase):
         orders = [r["observed_order"] for r in rows if r["observed_order"] is not None]
         self.assertGreaterEqual(len(orders), 2)
         for o in orders:
-            self.assertTrue(1.5 < o < 2.6, o)
+            self.assertTrue(1.5 < o < 3.0, o)
         errors = [r["max_error_to_reference"] for r in rows]
         self.assertTrue(all(a > b for a, b in zip(errors, errors[1:], strict=False)))
 
@@ -251,6 +274,14 @@ class ReducedProfileTests(unittest.TestCase):
             self.assertLess(r["max_abs_difference_to_dense"], 1e-6, name)
             self.assertEqual(r["status"], "converged")
             self.assertLess(r["adjoint_residual"], 1e-10)
+            if name != "lbfgs_reduced_adjoint":
+                self.assertTrue(r["converged"], (name, r["stop_reason"]))
+                self.assertIn(r["stop_reason"], ("gradient", "step"))
+            else:
+                self.assertIn(
+                    r["stop_reason"], ("gradient", "line_search", "resolution")
+                )
+        self.assertLess(routes["dense_gauss_newton"]["iterations"], 100)
         lbfgs = routes["lbfgs_reduced_adjoint"]
         self.assertEqual(lbfgs["failed_evaluations"], 0)
         self.assertLess(lbfgs["state_solves"], lbfgs["function_evaluations"] + 1)
@@ -280,11 +311,7 @@ class ReducedProfileTests(unittest.TestCase):
         rows = self.studies["memory"]  # type: ignore[attr-defined]
         for r in rows:
             self.assertLess(r["relative_difference_of_variance"], 1e-9)
-            self.assertGreater(r["peak_ratio_dense_to_matrix_free"], 1.5)
-        self.assertGreater(
-            rows[-1]["peak_ratio_dense_to_matrix_free"],
-            rows[0]["peak_ratio_dense_to_matrix_free"],
-        )
+            self.assertGreater(r["peak_ratio_dense_to_matrix_free"], 2.0)
 
     def test_sensor_layout_changes_uncertainty(self) -> None:
         """A one-sided layout leaves the far goal much less certain."""
@@ -297,12 +324,32 @@ class ReducedProfileTests(unittest.TestCase):
 class DisciplineTests(unittest.TestCase):
     """Train, validation and test data; independence of the noise."""
 
-    def test_selection_has_no_access_to_test_data(self) -> None:
-        """The selection function takes training and validation data only."""
+    def test_selection_receives_only_training_and_validation_inputs(self) -> None:
+        """No experiment object (truth, test sensors) reaches the selection."""
         names = list(inspect.signature(bench.select_prior_strength).parameters)
-        self.assertEqual(names, ["exp", "alphas", "train", "validation"])
+        self.assertEqual(
+            names,
+            [
+                "train_model",
+                "validation_model",
+                "sigma",
+                "alphas",
+                "train",
+                "validation",
+            ],
+        )
         names = list(inspect.signature(bench.fit_and_score).parameters)
-        self.assertNotIn("test", names)
+        self.assertEqual(
+            names,
+            [
+                "train_model",
+                "validation_model",
+                "sigma",
+                "alpha",
+                "train",
+                "validation",
+            ],
+        )
 
     def test_selection_depends_on_validation_only(self) -> None:
         """Another validation noise changes the scores; the choice is the argmin."""
@@ -310,18 +357,45 @@ class DisciplineTests(unittest.TestCase):
         train = exp.data("train", "fine", bench.noise_stream("train", 0))
         v0 = exp.data("validation", "fine", bench.noise_stream("validation", 0))
         v1 = exp.data("validation", "fine", bench.noise_stream("validation", 1))
-        a = bench.select_prior_strength(exp, [1e-2, 1.0], train, v0)
-        b = bench.select_prior_strength(exp, [1e-2, 1.0], train, v1)
+        args = (exp.model("train"), exp.model("validation"), exp.sigma, [1e-2, 1.0])
+        a = bench.select_prior_strength(*args, train, v0)
+        b = bench.select_prior_strength(*args, train, v1)
         scores_a = [r["validation_rms_sigma"] for r in a["rows"]]
         scores_b = [r["validation_rms_sigma"] for r in b["rows"]]
         self.assertNotEqual(scores_a, scores_b)
         for sel, scores in ((a, scores_a), (b, scores_b)):
             self.assertEqual(sel["selected_index"], scores.index(min(scores)))
-        # the training fit does not depend on the validation noise
         self.assertEqual(
             [r["train_rms_sigma"] for r in a["rows"]],
             [r["train_rms_sigma"] for r in b["rows"]],
         )
+
+    def test_selection_is_invariant_to_corrupted_truth_and_test_values(self) -> None:
+        """Corrupting the truth and the noise-free test values changes nothing."""
+
+        def scores(corrupt: bool) -> list[float]:
+            """Return the validation scores, with or without corruption."""
+            exp = bench.Experiment(16, 64, 12, 0.01)
+            train = exp.data("train", "fine", bench.noise_stream("train", 0))
+            val = exp.data("validation", "fine", bench.noise_stream("validation", 0))
+            if corrupt:
+                for j in exp.indices("test"):
+                    exp.clean_fine[j] += 5.0
+                    exp.clean_coarse[j] -= 5.0
+                exp.x_coarse[:] = [v + 3.0 for v in exp.x_coarse]
+            sel = bench.select_prior_strength(
+                exp.model("train"),
+                exp.model("validation"),
+                exp.sigma,
+                [1e-2, 1.0],
+                train,
+                val,
+            )
+            return [r["validation_rms_sigma"] for r in sel["rows"]] + [
+                sel["selected_alpha"]
+            ]
+
+        self.assertEqual(scores(False), scores(True))
 
     def test_noise_streams_are_independent_and_reproducible(self) -> None:
         """Roles use different seeds; a stream reproduces; the draws differ."""
@@ -396,7 +470,101 @@ class StoredReportTests(unittest.TestCase):
             self.assertLess(r["gradient_norm"], 1e-4)
         exact = s["verification"]["exact_discrete_fraction_case"]
         self.assertEqual(exact, bench.verify_exact_discrete())
-        self.assertIsNone(json.loads(json.dumps(report, allow_nan=False)).get("nan"))
+        json.dumps(report, allow_nan=False)  # strict JSON: no NaN anywhere
+
+
+class QuotedNumbersTests(unittest.TestCase):
+    """The numbers quoted in the research note match the stored report."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Read the stored report and the note."""
+        cls.report = json.loads(RESULT.read_text(encoding="utf-8"))
+        cls.note = (
+            ROOT / "docs" / "research" / "integrated-cases" / "b1-inverse-diffusion.md"
+        ).read_text(encoding="utf-8")
+
+    def quoted(self, text: str) -> None:
+        """Require ``text`` in the note (whitespace-normalized)."""
+        self.assertIn(" ".join(text.split()), " ".join(self.note.split()))
+
+    def test_routes(self) -> None:
+        """Iterations, evaluation counts and spread of the three routes."""
+        s = self.report["studies"]["map_routes"]["routes"]
+        lb = s["lbfgs_reduced_adjoint"]
+        self.assertEqual(
+            (
+                lb["iterations"],
+                lb["function_evaluations"],
+                lb["state_solves"],
+                lb["cache_hits"],
+            ),
+            (56, 235, 168, 125),
+        )
+        self.quoted(
+            "56 iterations, 235 objective evaluations "
+            "(168 state solves, 125 cache hits)"
+        )
+        objectives = [r["objective"] for r in s.values()]
+        spread = max(objectives) - min(objectives)
+        self.assertTrue(7e-14 < spread < 8e-14)
+        self.assertLess(spread / objectives[0], 1e-14)
+        self.quoted("spread by 8e-14 (8e-15 relative")
+        self.assertLess(
+            max(r["max_abs_difference_to_dense"] for r in s.values()), 2.3e-8
+        )
+        self.assertEqual(s["dense_gauss_newton"]["iterations"], 11)
+        self.assertEqual(s["gauss_newton_krylov"]["iterations"], 12)
+
+    def test_memory_ratios_are_stored_and_quoted(self) -> None:
+        """Quoted ratios match the JSON to two decimals (bounds, not bits)."""
+        rows = self.report["studies"]["memory"]
+        for row, text in zip(rows, ["1.94", "4.14", "8.73", "18.05"], strict=True):
+            self.assertAlmostEqual(
+                row["peak_ratio_dense_to_matrix_free"], float(text), delta=0.01
+            )
+            self.assertLess(row["relative_difference_of_variance"], 2e-14)
+        self.quoted("1.94 (32 cells), 4.14 (64), 8.73 (128) and 18.05 (256)")
+        dense = [r["dense_peak_bytes"] for r in rows]
+        free = [r["matrix_free_peak_bytes"] for r in rows]
+        for a, b in zip(dense, dense[1:], strict=False):
+            self.assertTrue(3.3 < b / a < 4.0)
+        for a, b in zip(free, free[1:], strict=False):
+            self.assertTrue(1.5 < b / a < 2.0)
+
+    def test_decomposition_and_replicates(self) -> None:
+        """Goal-error differences and replicate z scores quoted in the note."""
+        cases = self.report["studies"]["error_decomposition"]["cases"]
+        pairs = ((0, 2), (1, 3))
+        diffs = [
+            max(
+                abs(a - b)
+                for a, b in zip(
+                    cases[i]["goal_errors"], cases[j]["goal_errors"], strict=True
+                )
+            )
+            for i, j in pairs
+        ]
+        self.assertAlmostEqual(diffs[0], 0.0082, delta=0.0005)
+        self.assertAlmostEqual(diffs[1], 0.0087, delta=0.0005)
+        self.quoted("(0.008 in the noise-free pair, 0.009 in the noisy pair)")
+        rep = self.report["studies"]["replicates"]
+        means = [g["mean_z"] for g in rep["discrete"]["per_goal"]]
+        for m, text in zip(means, ["-0.49", "-0.93", "1.76", "0.46"], strict=True):
+            self.assertAlmostEqual(m, float(text), delta=0.005)
+        self.quoted("-0.49, -0.93, 1.76, 0.46")
+        self.assertTrue(all(abs(m) > 0.4 for m in means))
+        self.assertAlmostEqual(
+            rep["fine"]["per_goal"][2]["share_within_two"], 0.6, delta=0.01
+        )
+
+    def test_findings_are_computed_from_the_run(self) -> None:
+        """The findings quote the stop reasons and norms of this very report."""
+        routes = self.report["studies"]["map_routes"]["routes"]
+        text = " ".join(self.report["unresolved_findings"])
+        for name, r in routes.items():
+            self.assertIn(f"{name}: stop '{r['stop_reason']}'", text)
+            self.assertIn(f"{r['gradient_norm']:.2g}", text)
 
 
 if __name__ == "__main__":

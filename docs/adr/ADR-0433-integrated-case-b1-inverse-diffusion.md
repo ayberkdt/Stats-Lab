@@ -40,15 +40,16 @@ Files: `benchmarks/case_b1_inverse_diffusion.py` (study and report writer),
    instance for exact verification.
 4. **Noise and seeds.** Known Gaussian noise; the noise of each role (train, validation, test),
    of the error-decomposition fit and of each replicate comes from its own child of
-   `RandomStream(20261205)` (path `noise/<role>/<index>`), so the streams are independent by
-   construction. Sensor `j` validates when `j % 6 == 2`, tests when `j % 6 == 5`, trains otherwise.
+   `RandomStream(20261205)` (path `noise/<role>/<index>`), so the streams are separate seeded
+   streams. Sensor `j` validates when `j % 6 == 2`, tests when `j % 6 == 5`, trains otherwise.
 5. **Prior.** `P = alpha (beta h I + D'D / h)` with `beta = 0.1`: the midpoint rule of the `H^1`
    energy `alpha int (beta x^2 + x'^2)`, so prior and misfit keep their meaning under refinement. The
    strength `alpha` is chosen from a grid by the smallest validation misfit; the selection function
-   receives only training and validation data. The test misfit is computed once at the chosen value.
+   receives only the training and validation models and data (no experiment object, so no truth and no test sensors); a test also shows that corrupting the truth and the test values leaves it unchanged. The test misfit is computed once at the chosen value.
 6. **Routes to the MAP point**, compared through one objective and one gradient (the reduced adjoint
    functional): dense Gauss-Newton (dense Jacobian from adjoint products, dense Hessian, Cholesky,
-   Armijo search), `gauss_newton_krylov` (matrix-free), and L-BFGS on the reduced functional. The
+   Armijo search, stopping on the gradient or when an accepted step changes nothing at the rounding level), `gauss_newton_krylov` (matrix-free), and L-BFGS on the reduced functional. The
+   memory of the dense and the matrix-free goal variance is measured with `tracemalloc` in a fresh process and with a fresh model per route (a shared library model charged its evaluation cache to one route only). The
    evidence for an unconstrained problem is the gradient norm and the state and adjoint residuals of
    the reduced functional.
 7. **Uncertainty.** The Gauss-Newton Hessian at the MAP point, `J'J/sigma^2 + P`, is a
@@ -80,11 +81,10 @@ Files: `benchmarks/case_b1_inverse_diffusion.py` (study and report writer),
 Commands run at the repository root (base 9c55d815) with `PYTHONPATH="src;tests"`.
 
 - `python benchmarks/case_b1_inverse_diffusion.py --profile full --output benchmarks/results/case_b1_inverse_diffusion.json`:
-  completes in about one minute; the stored JSON is the output.
-- `python -m pytest tests/test_case_b1_inverse_diffusion.py -q`: 16 passed; the reduced profile takes about
-  six seconds (`python -m unittest tests.test_case_b1_inverse_diffusion` under Python 3.11.15: 16 tests, OK, 6.1 s).
+  completes in about two minutes on a loaded machine (the memory study starts four fresh processes); the stored JSON is the output.
+- `python -m pytest tests/test_case_b1_inverse_diffusion.py tests/test_oracle_registry.py -q`: all passed (22 tests of this case, Python 3.12.1); `python -m unittest tests.test_case_b1_inverse_diffusion` under Python 3.11.15: 22 tests, OK. The tests include a table that ties the numbers quoted in the research note to the stored JSON.
 - Independent routes in the test: exact elimination and forward-mode dual numbers over `Fraction` for the
-  three-cell case (state, value, gradient equal as rationals); the library model and its adjoint for the
+  three-cell case (state, value, gradient equal as rationals, and `K p = -Q_u` for the adjoint); the library model and its adjoint for the
   float model (forward 3e-14, gradient 4e-12 relative); a central difference; the Taylor test; a dense
   Cholesky solve for the goal variances (relative difference below 1e-15 in the stored run); a dense
   `n x n` eigenvalue computation for the spectrum (relative difference 9e-12).
