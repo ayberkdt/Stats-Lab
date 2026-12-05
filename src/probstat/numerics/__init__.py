@@ -126,6 +126,21 @@ from .autodiff import (
     value_gradient_and_hessian,
 )
 from .de_transforms import exp_sinh, sinh_sinh, tanh_sinh_interval
+from .derivative_capabilities import (
+    CAPABILITIES,
+    SECOND_APPROXIMATED,
+    SECOND_EXACT,
+    SECOND_UNAVAILABLE,
+    CapabilityCheck,
+    CapabilityError,
+    ProductEvaluation,
+    ProductPairCheck,
+    ProductProvider,
+    autodiff_provider,
+    dot_test,
+    finite_difference_provider,
+    symmetry_test,
+)
 from .derivative_products import (
     DerivativeProduct,
     jacobian_vector_product,
@@ -134,6 +149,15 @@ from .derivative_products import (
     value_and_vjp,
 )
 from .double_exponential import DEQuadrature, tanh_sinh
+from .evaluation_cache import (
+    CacheStatistics,
+    EvaluationContext,
+    EvaluationKey,
+    EvaluationRecord,
+    StaleEvaluationError,
+    ThreadOwnershipError,
+    point_bytes,
+)
 from .gauss_kronrod import gauss_kronrod
 from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
 from .gradient_provider import (
@@ -397,4 +421,24 @@ __all__ = [
     "classify_active_set",
     "finite_difference_study",
     "kkt_solution_map",
+    "CAPABILITIES",
+    "SECOND_APPROXIMATED",
+    "SECOND_EXACT",
+    "SECOND_UNAVAILABLE",
+    "CapabilityCheck",
+    "CapabilityError",
+    "ProductEvaluation",
+    "ProductPairCheck",
+    "ProductProvider",
+    "autodiff_provider",
+    "dot_test",
+    "finite_difference_provider",
+    "symmetry_test",
+    "CacheStatistics",
+    "EvaluationContext",
+    "EvaluationKey",
+    "EvaluationRecord",
+    "StaleEvaluationError",
+    "ThreadOwnershipError",
+    "point_bytes",
 ]
