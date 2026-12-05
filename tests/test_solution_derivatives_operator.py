@@ -374,6 +374,39 @@ class RegularizedNonKKTRecordTests(unittest.TestCase):
         reg = regularized_kkt_solution_map(flat_problem(), point, regularization=1e-6)
         self.assertEqual(reg.solve_status, "unsupported", reg.reason)
 
+    def test_rounding_level_residual_at_a_degenerate_point_is_accepted(self):
+        """A weakly active row with stationarity residual 1e-12 at |grad f| scale 1e3.
+
+        ``f = x'Hx/2 - t'x``, ``H = [[2, 1], [1, 2]]``, ``x1 >= 0``, record
+        ``x = (0, 1000)``, ``nu = 0``, ``t = (1000 - e, 2000)``: the residual is
+        ``e`` in the first row, rounding level against ``|H| |x| = 3000``. Both
+        weak-row policies must accept it (the multiplier limit is in multiplier
+        units, not the primal floor); the genuine non-KKT records of the
+        neighbouring tests are still refused.
+        """
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (
+                2.0 * x[0] + x[1] - th[0],
+                x[0] + 2.0 * x[1] - th[1],
+            ),
+            lagrangian_hessian=lambda x, lam, nu, th: ((2.0, 1.0), (1.0, 2.0)),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1.0, 0.0), (0.0, -1.0)),
+            inequality=lambda x, th: (-x[0],),
+            inequality_jacobian=lambda x, th: ((-1.0, 0.0),),
+            inequality_theta=lambda x, th: ((0.0, 0.0),),
+        )
+        for residual in (0.0, 1e-12, 1e-10):
+            point = KKTPoint((0.0, 1000.0), (1000.0 - residual, 2000.0), (), (0.0,))
+            self.assertEqual(
+                kkt_solution_map(problem, point).status, "nondifferentiable"
+            )
+            for policy in ("active", "inactive"):
+                with self.subTest(residual=residual, policy=policy):
+                    reg = regularized_kkt_solution_map(
+                        problem, point, regularization=1e-8, weak_rows=policy
+                    )
+                    self.assertEqual(reg.solve_status, "converged", reg.reason)
+
     def test_true_solutions_of_the_same_problems_are_still_differentiated(self):
         """The closeness test does not refuse genuine degenerate solutions."""
         on_set = regularized_kkt_solution_map(
@@ -674,6 +707,88 @@ class OperatorParityTests(unittest.TestCase):
         self.assertLessEqual(abs(adjoint.gradient[0] - want.gradient[0]), self.TOL)
         self.assertEqual(oper.dot_test().status, "converged")
 
+    def test_opaque_jacobians_are_not_refused(self):
+        """Jacobians whose row norms cannot be read still give a converged map.
+
+        A plain class with ``shape``, ``matvec`` and ``rmatvec`` has no row
+        norms; the blockwise scale then uses a power-iteration estimate of
+        ``|J|_2``. The result agrees with the dense route (MI-32 equality and
+        MI-33 active bound).
+        """
+
+        class Opaque:
+            """Operator that only exposes the products."""
+
+            def __init__(self, inner):
+                self.inner = inner
+                self.shape = inner.shape
+
+            def matvec(self, vector):
+                return self.inner.matvec(vector)
+
+            def rmatvec(self, vector):
+                return self.inner.rmatvec(vector)
+
+        def opaque(problem):
+            base = operator_problem_from_dense(problem)
+            return OperatorKKTProblem(
+                gradient=base.gradient,
+                lagrangian_hessian=base.lagrangian_hessian,
+                lagrangian_mixed=base.lagrangian_mixed,
+                equality=base.equality,
+                equality_jacobian=(
+                    None
+                    if base.equality_jacobian is None
+                    else lambda x, th: Opaque(base.equality_jacobian(x, th))
+                ),
+                equality_theta=base.equality_theta,
+                inequality=base.inequality,
+                inequality_jacobian=(
+                    None
+                    if base.inequality_jacobian is None
+                    else lambda x, th: Opaque(base.inequality_jacobian(x, th))
+                ),
+                inequality_theta=base.inequality_theta,
+            )
+
+        # A generic equality problem whose record has rounding noise in the
+        # constraint (the Newton right-hand side is not exactly zero), solved in
+        # fractions: the case that an unreadable row norm must not refuse.
+        generic = ParametricKKTProblem(
+            gradient=lambda x, th: (
+                x[0] + 0.5 * x[1] - th[0],
+                3.0 * x[1] + 0.5 * x[0] - th[1],
+            ),
+            lagrangian_hessian=lambda x, lam, nu, th: ((1.0, 0.5), (0.5, 3.0)),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1.0, 0.0), (0.0, -1.0)),
+            equality=lambda x, th: (x[0] + 2.0 * x[1] - th[1],),
+            equality_jacobian=lambda x, th: ((1.0, 2.0),),
+            equality_theta=lambda x, th: ((0.0, -1.0),),
+        )
+        kkt = [
+            [Q(1), Q(1, 2), Q(1)],
+            [Q(1, 2), Q(3), Q(2)],
+            [Q(1), Q(2), Q(0)],
+        ]
+        z = [float(v) for v in oracles.solve(kkt, [Q(1), Q(2), Q(2)])]
+        for problem, point, direction in (
+            (equality_problem(), KKTPoint((1.5, 1.5), (3.0,), (-1.5,)), (1.0,)),
+            (bound_problem(), bound_point(-1.5), (1.0,)),
+            (generic, KKTPoint((z[0], z[1]), (1.0, 2.0), (z[2],)), (1.0, 0.5)),
+        ):
+            dense = kkt_solution_map(problem, point)
+            oper = operator_kkt_solution_map(opaque(problem), point)
+            self.assertEqual(oper.status, "converged", oper.reason)
+            self.assertEqual(
+                oper.certificate.scale_source[:4], "unit", oper.certificate.scale_source
+            )
+            want = dense.jvp(direction)
+            got = oper.jvp(direction)
+            self.assertEqual(got.status, "converged", got.reason)
+            for g, w in zip(got.dz, want.dz, strict=True):
+                self.assertLessEqual(abs(g - w), self.TOL)
+            self.assertEqual(oper.dot_test().status, "converged")
+
     def test_mi_33_bound_active_inactive_and_kink(self):
         """MI-33: derivatives 1 (inactive), (0, -1) (active); refusal at the kink."""
         o = oracles.mi_33()
@@ -943,7 +1058,10 @@ class OperatorSolveHonestyTests(unittest.TestCase):
         constraint-row error of 0.008 is a relative backward error of about 1.6e-8,
         below the tolerance 1e-7 used here. The quantity ``d(x1 + x2)`` then
         has an absolute error of 0.008 against its true value 1 (reviewer
-        case): a backward-stable solve cannot be better than this.
+        case). It is the acceptance tolerance that admits this: an accepted
+        solve is guaranteed only to about ``tol |J| |x|``; a rounding-level
+        solve would be off by about 2e-10. The case also passes at the default
+        tolerance 1e-8.
         """
         big = 1e6
         problem = ParametricKKTProblem(
@@ -1196,7 +1314,9 @@ class OperatorLargeSystemTests(unittest.TestCase):
     def test_tangent_and_adjoint_agree_with_the_sparse_cholesky_reference(self):
         """At order 10^4: dx, dlambda, dnu, goal gradient within 1e-7; no dense."""
         with no_dense_guard() as guard, no_dense_assembly():
-            oper = operator_kkt_solution_map(self.problem, self.point)
+            # 10 probe steps: the probe is not the subject here (the default 30
+            # costs about 7 s at this order) and its bounds are valid at any depth.
+            oper = operator_kkt_solution_map(self.problem, self.point, probe_steps=10)
             self.assertEqual(oper.status, "converged", oper.reason)
             d = (0.7, -0.4)
             tangent = oper.jvp(d)
@@ -1322,8 +1442,8 @@ class OperatorDependentRowsTests(OperatorLargeSystemTests):
         self.assertIsNone(oper.vjp([1.0] * self.N).gradient)
 
     def test_the_same_construction_without_the_copy_has_no_witness(self):
-        """The regular problem is converged at the same depth."""
-        regular = operator_kkt_solution_map(self.problem, self.point, probe_steps=100)
+        """The regular problem is converged, with no witness, at 40 steps."""
+        regular = operator_kkt_solution_map(self.problem, self.point, probe_steps=40)
         self.assertEqual(regular.status, "converged", regular.reason)
         self.assertFalse(regular.certificate.singular_witness)
 

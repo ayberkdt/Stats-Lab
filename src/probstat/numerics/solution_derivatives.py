@@ -3478,6 +3478,7 @@ def _regularized_record_test(
     nu_eff: Vector,
     active: tuple[int, ...],
     k: Matrix,
+    hess: Matrix,
     jc: Matrix,
     jg: Matrix,
     alpha: float,
@@ -3502,6 +3503,7 @@ def _regularized_record_test(
         nu_eff: Inequality multipliers of the rows used (others zero).
         active: Rows used as active constraints.
         k: The KKT matrix of those rows.
+        hess: The Lagrangian Hessian.
         jc: Equality Jacobian.
         jg: Inequality Jacobian.
         alpha: Ridge parameter.
@@ -3552,7 +3554,16 @@ def _regularized_record_test(
             "system, and regularization cannot repair that"
         )
     duals = _norm_inf(delta[n:])
-    dual_limit = kkt_tol * max(_norm_inf((*lam, *nu_eff)), floor)
+    # Multiplier units: a stationarity residual of rounding size relative to
+    # |H| |x| + |grad f| is worth that over the largest constraint row in
+    # multiplier. With every multiplier zero there is no multiplier scale of
+    # its own, and the primal floor is not in these units.
+    rowmax = max(
+        (_norm_inf(row) for row in (*jc, *(jg[r] for r in active))), default=0.0
+    )
+    stat_size = _norm_inf(grad) + _matrix_norm_inf(hess) * _norm_inf(x)
+    dual_size = max(_norm_inf((*lam, *nu_eff)), stat_size / rowmax if rowmax else 0.0)
+    dual_limit = kkt_tol * max(dual_size, floor)
     if not duals <= dual_limit:
         return (
             f"the regularized Newton correction of the record has multiplier "
@@ -3722,7 +3733,7 @@ def regularized_kkt_solution_map(
         # here, with the regularized correction.
         try:
             refusal_reason = _regularized_record_test(
-                problem, x, theta, lam, nu_eff, active, k, jc, jg, alpha, options
+                problem, x, theta, lam, nu_eff, active, k, hess, jc, jg, alpha, options
             )
         except _Refusal as refusal:
             refused = replace(base, solve_status=refusal.status, reason=refusal.reason)
@@ -4251,8 +4262,11 @@ class OperatorSolutionMap:
             self.check_products += 1
             block = rhs[start:stop]
             residual = _norm_inf([u - v for u, v in zip(jx, block, strict=True)])
+            norm, two = parts[key + "_norm"]
             scale = (
-                _norm_inf(jx) + _norm_inf(block) + parts[key + "_norm"] * _norm_inf(x)
+                _norm_inf(jx)
+                + _norm_inf(block)
+                + norm * (_two_norm(x) if two else _norm_inf(x))
             )
             worst = max(worst, _scaled(residual, scale))
         return worst
@@ -4550,6 +4564,38 @@ def _two_norm(values: Sequence[float]) -> float:
 
     """
     return math.hypot(*values) if values else 0.0
+
+
+def _two_norm_estimate(operator: Any, rng: random.Random, steps: int = 8) -> float:
+    """Return a lower bound of ``|J|_2`` from power iteration on ``J'J``.
+
+    ``|J v|`` for a unit ``v`` never exceeds ``|J|_2``; a few steps of the
+    power method from a random unit vector make it close to it, from products
+    only.
+
+    Args:
+        operator: Operator with ``matvec`` and ``rmatvec``.
+        rng: Random generator of the start vector.
+        steps: Power iterations.
+
+    Returns:
+        ``|J v|`` for the final unit vector ``v``.
+
+    Raises:
+        ValueError: If a product is not finite.
+
+    References:
+        [EQ-IMPL-KKT-009], [REF-GOLUB-VANLOAN-2013].
+
+    """
+    v = _unit_random(operator.shape[1], rng)
+    for _ in range(steps):
+        w = list(operator.rmatvec(list(operator.matvec(v))))
+        norm = _two_norm(w)
+        if not norm > 0.0:
+            return 0.0
+        v = [t / norm for t in w]
+    return _two_norm(list(operator.matvec(v)))
 
 
 def _extreme_singular_probe(
@@ -4972,11 +5018,29 @@ def operator_kkt_solution_map(
         "hess": hess,
         "jc": jc if m else None,
         "ja": ja,
-        "jc_norm": max(eq_one, default=0.0) if eq_one is not None and m else 0.0,
-        "ja_norm": max(ineq_one, default=0.0) if ineq_one is not None and a else 0.0,
         "kkt": _KKTOperator(hess, jc if m else None, ja),
         "rtheta": VStackOperator(r_blocks),
     }
+    # Scale of ``J x`` in the blockwise residual: ``|J|_inf`` from the row norms
+    # when they can be read; otherwise a lower bound of ``|J|_2`` from power
+    # iteration on ``J'J`` (products only), used with ``|x|_2``.
+    for key, operator, one in (("jc", parts["jc"], eq_one), ("ja", ja, ineq_one)):
+        if operator is None:
+            parts[key + "_norm"] = (0.0, False)
+        elif one is not None:
+            parts[key + "_norm"] = (max(one, default=0.0), False)
+        else:
+            try:
+                parts[key + "_norm"] = (_two_norm_estimate(operator, rng), True)
+            except ValueError as error:
+                return refuse(
+                    "nonfinite",
+                    f"a Jacobian product failed: {error}",
+                    classification,
+                    sizes,
+                    **fields,
+                    **margins,
+                )
     size = n + m + a
     settings: dict[str, Any] = {
         "tolerance": tol,

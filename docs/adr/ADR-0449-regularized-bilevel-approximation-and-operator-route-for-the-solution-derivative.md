@@ -59,7 +59,11 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
    the certified route stopped before its own test, and refuses with
    `unsupported` if the primal part exceeds `kkt_tolerance` times the size of
    `x` or the multiplier part exceeds `kkt_tolerance` times the size of the
-   multipliers (both floored by `solution_floor`). Genuine degenerate solutions
+   multipliers, where the multiplier size is the larger of the multipliers and
+   `(|grad f| + |H| |x|) / (largest constraint row)` (multiplier units; a
+   rounding-level stationarity residual at a weakly active row with all
+   multipliers zero was refused by the first version), floored by
+   `solution_floor`. Genuine degenerate solutions
    (the weakly active kink, a point of the solution set of the singular
    problem) pass.
 5. **Silently wrong results are documented where a caller reads them.** On the
@@ -80,13 +84,19 @@ the data are not a strict KKT point (weak activity: `nondifferentiable`; singula
    residual (`H x + Jc' lambda + JA' nu`, `Jc x`, `JA x`, from the unsolved
    blocks, a code path different from the stacked operator) is divided by its
    own scale (the norms of its terms and right-hand side, plus `|J|_inf |x|_inf`
-   for a constraint block when the row norms are known), and the largest
-   quotient must be at most the tolerance. The first version divided by the
+   for a constraint block: `|J|_inf |x|_inf` from the row norms when they can be
+   read, else a power-iteration lower bound of `|J|_2` from products times
+   `|x|_2`; with no scale at all a rounding-level residual divided by a
+   rounding-level scale refused every constrained problem with an opaque
+   Jacobian in the first review fix), and the largest quotient must be at most
+   the tolerance. The first version divided by the
    largest block scale, so a 2e-6 constraint error under a 1e6 stationarity
    term was accepted; the test now refuses it. The limit of the method: an
    absolute error that is small against `|J| |x|` passes (reviewer case,
-   solution entries 5e5 and an error of 0.008 in `d(x1 + x2)`); it is pinned by
-   a test as a documented limit.
+   solution entries 5e5 and an error of 0.008 in `d(x1 + x2)`, accepted also at
+   the default tolerance 1e-8); it is the tolerance that admits it, since a
+   rounding-level solve would be off by about 2e-10. A test pins it as a
+   documented limit.
 8. **What the operator certificate says.** `OperatorDerivativeCertificate`
    extends `SolutionDerivativeCertificate` but its docstring overrides the
    meaning of `status`: `"converged"` means that the record passed its tests and
