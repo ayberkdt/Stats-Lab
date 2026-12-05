@@ -111,9 +111,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Normal
-from probstat.inference import kolmogorov_smirnov_two_sample_test
-from probstat.validation import (
+from uncertis.distributions import Normal
+from uncertis.inference import kolmogorov_smirnov_two_sample_test
+from uncertis.validation import (
     brier_decomposition,
     crps_ensemble,
     crps_normal,
@@ -157,7 +157,7 @@ def save(figure_or_axes: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     figure = getattr(figure_or_axes, "figure", figure_or_axes)
     path = save_figure(figure, OUTPUT / name)
@@ -215,14 +215,14 @@ def figures(
         [REF-HODGES-1958].
 
     """
-    from probstat.visualization.hierarchical_plots import plot_pit_histogram
-    from probstat.visualization.scoring_plots import (
+    from uncertis.visualization.hierarchical_plots import plot_pit_histogram
+    from uncertis.visualization.scoring_plots import (
         plot_coverage,
         plot_distribution_shift,
         plot_reliability_diagram,
         plot_score_comparison,
     )
-    from probstat.visualization.theme import share_limits
+    from uncertis.visualization.theme import share_limits
 
     print("\nFigures (examples/generated/):")
     diagram = reliability_diagram(

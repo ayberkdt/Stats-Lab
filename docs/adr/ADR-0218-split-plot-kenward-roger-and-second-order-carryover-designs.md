@@ -20,7 +20,7 @@ treatments at distance two or any extra-period construction.
 
 1. **New module `design.split_plot_kr`**,
    standard library only, importing `inference.mixed_models` through
-   `probstat.inference` and `design.crossover` without editing either:
+   `uncertis.inference` and `design.crossover` without editing either:
    - `analyze_split_plot_kr`: REML fit of the cell-means model with a random
      whole-plot intercept and Kenward-Roger tests of the whole-plot factor A,
      the split-plot factor B and A:B on unweighted-mean contrasts, with the

@@ -5,14 +5,14 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     Ensemble,
     ensemble_analysis,
     ensemble_kalman_filter,
     inflate,
     three_dimensional_variational,
 )
-from probstat.filtering import (
+from uncertis.filtering import (
     GaussianState,
     LinearGaussianStateSpace,
     NonlinearStateSpace,
@@ -29,9 +29,9 @@ from probstat.filtering import (
     unscented_kalman_filter,
     unscented_transform,
 )
-from probstat.inference import condition_linear_gaussian
-from probstat.linalg import add, identity, matmul, sandwich, transpose
-from probstat.multivariate import MultivariateNormal
+from uncertis.inference import condition_linear_gaussian
+from uncertis.linalg import add, identity, matmul, sandwich, transpose
+from uncertis.multivariate import MultivariateNormal
 
 
 def _random_walk(q: float = 0.5, r: float = 2.0) -> LinearGaussianStateSpace:

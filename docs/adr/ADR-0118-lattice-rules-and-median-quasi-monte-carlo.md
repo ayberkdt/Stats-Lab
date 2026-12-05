@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-21
-- Extends: the sampling designs of `probstat.sampling` (Halton and Sobol
+- Extends: the sampling designs of `uncertis.sampling` (Halton and Sobol
   points with their randomizations, [EQ-SAMP-RQMC-001])
 
 ## Context

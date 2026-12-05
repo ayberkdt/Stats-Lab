@@ -10,7 +10,7 @@ Oracles, all independent of the code path of the library:
 - dense central finite differences of the exact interpolated attitude for the
   Jacobian of the interpolation error, in both error frames;
 - the polynomial-trajectory result of
-  ``probstat.measurement.attitude_error_covariance`` for a constant-rate
+  ``uncertis.measurement.attitude_error_covariance`` for a constant-rate
   rotation, and the sample covariance at the sample times;
 - exact Gauss-Hermite quadrature of the rotated vector and of the composed
   rotation vector (the first-order covariance must fall like the square of the
@@ -37,8 +37,8 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.linalg import cholesky, matmul, transpose
-from probstat.measurement import (
+from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.measurement import (
     AttitudePolynomial,
     FramedVector,
     Quaternion,
@@ -54,11 +54,11 @@ from probstat.measurement import (
     rotation_vector_of,
     slerp,
 )
-from probstat.measurement.attitude_interpolation import (
+from uncertis.measurement.attitude_interpolation import (
     _left_jacobian,
     _left_jacobian_inverse,
 )
-from probstat.modeling.inputs import gauss_hermite
+from uncertis.modeling.inputs import gauss_hermite
 
 Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]

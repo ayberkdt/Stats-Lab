@@ -28,9 +28,9 @@ checked by an independent route in the tests.
 ## Decision
 
 1. **New module `measurement.proficiency_correlated` (layer 5)**, standard
-   library only, using `probstat.linalg` and `measurement.proficiency`. It
+   library only, using `uncertis.linalg` and `measurement.proficiency`. It
    changes no existing module; the public names are exported from
-   `probstat.measurement`:
+   `uncertis.measurement`:
    - `stated_covariance` and `shared_standard_covariance`: the joint
      covariance `U = D R D` from stated correlations, or from reference
      standards shared by groups of laboratories [EQ-MEAS-MSA-070];

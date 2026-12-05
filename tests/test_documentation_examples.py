@@ -38,11 +38,11 @@ from _documentation import (
 )
 from test_learning_paths import heading_anchors
 
-import probstat
+import uncertis
 
 DOCS = REPOSITORY_ROOT / "docs"
 README = REPOSITORY_ROOT / "README.md"
-SOURCE = REPOSITORY_ROOT / "src" / "probstat"
+SOURCE = REPOSITORY_ROOT / "src" / "uncertis"
 MAX_EXEMPTIONS = 3
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)|!\[[^\]]*\]\(([^)\s]+)\)")
 HTML_SOURCE = re.compile(r"""(?:src|srcset)="([^"]+)\"""")
@@ -101,7 +101,7 @@ PACKAGE_GUIDES: dict[str, str] = {
 
 
 def package_names() -> tuple[str, ...]:
-    """Return the top-level ``probstat`` packages.
+    """Return the top-level ``uncertis`` packages.
 
     Returns:
         Sorted names of the public subpackages.
@@ -113,7 +113,7 @@ def package_names() -> tuple[str, ...]:
     return tuple(
         sorted(
             info.name
-            for info in pkgutil.iter_modules(probstat.__path__)
+            for info in pkgutil.iter_modules(uncertis.__path__)
             if info.ispkg and not info.name.startswith("_")
         )
     )
@@ -153,7 +153,7 @@ def exported_names() -> dict[str, object]:
     """
     found: dict[str, object] = {}
     for name in package_names():
-        module = importlib.import_module(f"probstat.{name}")
+        module = importlib.import_module(f"uncertis.{name}")
         for item in getattr(module, "__all__", ()):
             found.setdefault(item, getattr(module, item))
     return found
@@ -163,7 +163,7 @@ def resolve(dotted: str, exported: dict[str, object]) -> bool | None:
     """Resolve a dotted name written in a guide.
 
     Args:
-        dotted: Name such as ``probstat.reliability.form_hlrf``,
+        dotted: Name such as ``uncertis.reliability.form_hlrf``,
             ``reliability.form_hlrf``, or ``UQStudy.reliability``.
         exported: Public names of every package.
 
@@ -177,14 +177,14 @@ def resolve(dotted: str, exported: dict[str, object]) -> bool | None:
 
     """
     parts = dotted.split(".")
-    if parts[0] == "probstat":
+    if parts[0] == "uncertis":
         parts = parts[1:]
         if not parts:
             return True
     packages = set(package_names())
     target: object
     if parts[0] in packages:
-        module_path = f"probstat.{parts[0]}"
+        module_path = f"uncertis.{parts[0]}"
         target = importlib.import_module(module_path)
         for part in parts[1:]:
             if hasattr(target, part):
@@ -213,7 +213,7 @@ def _standard_library_name(parts: list[str]) -> bool:
     """Return whether a dotted name exists in the standard library instead.
 
     ``statistics.NormalDist`` names the standard-library module that shares
-    its name with ``probstat.statistics``.
+    its name with ``uncertis.statistics``.
 
     Args:
         parts: Segments of the dotted name.
@@ -350,9 +350,9 @@ class DocumentationContractTests(unittest.TestCase):
         """Dotted library names in prose and imports in code resolve.
 
         Inline code such as ``reliability.form_hlrf``,
-        ``probstat.modeling.JointInput``, or ``UQStudy.reliability`` must
+        ``uncertis.modeling.JointInput``, or ``UQStudy.reliability`` must
         name an existing module, function, class, or attribute; every
-        ``from probstat... import`` in any fenced block must import.
+        ``from uncertis... import`` in any fenced block must import.
 
         References:
             [REF-PYTHON-AST]. No mathematical equation is evaluated.
@@ -370,7 +370,7 @@ class DocumentationContractTests(unittest.TestCase):
                     continue
                 for node in ast.walk(ast.parse(block.body)):
                     source = node.module if isinstance(node, ast.ImportFrom) else None
-                    if not (source or "").startswith("probstat"):
+                    if not (source or "").startswith("uncertis"):
                         continue
                     assert isinstance(node, ast.ImportFrom) and source is not None
                     module = importlib.import_module(source)
@@ -568,7 +568,7 @@ class ReadmeTests(unittest.TestCase):
             [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
         """
-        from probstat.workflow import UQStudy
+        from uncertis.workflow import UQStudy
 
         section = self.text.split("## One study, every question", 1)[1]
         rows = section.split("\n## ", 1)[0].splitlines()
@@ -682,14 +682,14 @@ class ReadmeTests(unittest.TestCase):
         """
         from test_architecture import LAYER
 
-        from probstat.workflow import UQStudy
+        from uncertis.workflow import UQStudy
 
         record = json.loads(
             (DOCS / "images" / "readme-diagrams.json").read_text(encoding="utf-8")
         )
         expected: dict[str, list[str]] = {}
         for module, layer in LAYER.items():
-            if module != "probstat":
+            if module != "uncertis":
                 expected.setdefault(str(layer), []).append(module.split(".", 1)[1])
         self.assertEqual(record["layers"]["packages"], expected)
         for stage in record["workflow"]["stages"]:
@@ -697,7 +697,7 @@ class ReadmeTests(unittest.TestCase):
                 self.assertTrue(callable(getattr(UQStudy, stage, None)))
         for name, package in record["workflow"]["classes"].items():
             with self.subTest(name=name):
-                module = importlib.import_module(f"probstat.{package}")
+                module = importlib.import_module(f"uncertis.{package}")
                 self.assertIn(name, getattr(module, "__all__", ()))
         for diagram in ("workflow", "layers"):
             for image in record[diagram]["images"]:

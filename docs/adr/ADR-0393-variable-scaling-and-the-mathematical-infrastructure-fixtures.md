@@ -12,7 +12,7 @@ independent expected values for its fixtures M01 to M58, and a ledger. The
 fixtures are written MI-01 to MI-58 here because `M01` to `M23` already name
 measurement benchmark rows.
 
-A search of `src/probstat/{linalg,numerics,optimization,inverse}` for
+A search of `src/uncertis/{linalg,numerics,optimization,inverse}` for
 `def .*scal` found no variable-scaling helper. The existing building blocks
 that were reused are `linalg.adjoint_test`, `linalg.materialize`,
 `linalg.CountingOperator`, `numerics.value_and_hvp`, `value_and_vjp`,
@@ -21,8 +21,8 @@ the oracles are compared with are listed in the ledger.
 
 ## Decision
 
-1. **Module.** `probstat.numerics.variable_scaling` (registered experimental in
-   `MODULE_STABILITY`, exported from `probstat.numerics`):
+1. **Module.** `uncertis.numerics.variable_scaling` (registered experimental in
+   `MODULE_STABILITY`, exported from `uncertis.numerics`):
    `VariableScaling(scales)` and `ConstraintScaling(row_scales,
    objective_scale=1.0)`, both frozen. Scales must be positive and finite; a
    product that overflows is refused rather than returned as infinity.
@@ -48,13 +48,13 @@ the oracles are compared with are listed in the ledger.
    with slopes, and an exact flag for remainders that vanish), `adjoint_probe`
    (the library's `adjoint_test` over a deterministic and several seeded pairs),
    `no_dense_guard` (a context manager that replaces `materialize` in every
-   `probstat` module that holds it, records and refuses calls above an
+   `uncertis` module that holds it, records and refuses calls above an
    allowance and restores it on exit), `counted` and `assert_call_budget`.
-   The guard patches the name `materialize` in `probstat` modules, also in
+   The guard patches the name `materialize` in `uncertis` modules, also in
    modules first imported inside the block (they are restored on exit). It
    sees calls of `materialize` only: a dense matrix built through `matvec` or
    `to_dense`, and an aliased import, are not seen; the tests call
-   `probstat.linalg.materialize` through the package.
+   `uncertis.linalg.materialize` through the package.
 5. **Oracles** (`tests/math_infra_oracles.py`): one function per fixture,
    standard library only (checked by a syntax-tree test and a clean
    interpreter), with exact `Fraction` values or 60-digit `Decimal`
@@ -119,7 +119,7 @@ the oracles are compared with are listed in the ledger.
 Commands from the repository root with `PYTHONPATH="src;tests"` (base 63c6e0a5).
 
 - `python -m unittest tests.test_math_infra_contracts`: OK with 1 skipped (the
-  `PROBSTAT_SLOW=1` case at n = 100000) and no expected failure, on Windows
+  `UNCERTIS_SLOW=1` case at n = 100000) and no expected failure, on Windows
   Python 3.12.1 and 3.11.15; `python -m unittest tests.test_benchmark_orbit`.
 - Negative controls (kept out of the commit, results in the package notes):
   a gradient map that divides by `S`, a Hessian scaled on rows only, a

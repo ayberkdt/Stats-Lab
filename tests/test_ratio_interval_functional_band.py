@@ -29,8 +29,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal
-from probstat.measurement import (
+from uncertis.distributions import Normal
+from uncertis.measurement import (
     ratio_interval_coverage,
     ratio_noninferiority_test,
     ratio_score_interval,

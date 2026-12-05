@@ -23,8 +23,8 @@ import sys
 import unittest
 from pathlib import Path
 
-from probstat.foundations import RandomStream
-from probstat.measurement import (
+from uncertis.foundations import RandomStream
+from uncertis.measurement import (
     WhiteNoise,
     allan_deviation_interval,
     rotation_matrix,
@@ -44,7 +44,7 @@ def _load_lab():  # type: ignore[no-untyped-def]
         [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
     """
-    name = "_probstat_imu_attitude_measurement_lab"
+    name = "_uncertis_imu_attitude_measurement_lab"
     spec = importlib.util.spec_from_file_location(name, LAB_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -66,7 +66,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -83,7 +83,7 @@ def fixture(identifier: str) -> dict:  # type: ignore[type-arg]
         The record.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     data = json.loads(FIXTURES.read_text(encoding="utf-8"))

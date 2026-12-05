@@ -30,7 +30,7 @@ def _lab(name: str) -> Any:
     """Import a laboratory script of ``examples/`` once and return it.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     key = f"_guide_example_{name}"

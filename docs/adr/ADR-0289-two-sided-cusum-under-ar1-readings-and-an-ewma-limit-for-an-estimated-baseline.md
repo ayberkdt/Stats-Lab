@@ -27,7 +27,7 @@ and were not read; both are checked in the tests.
    library only, using the private helpers of `measurement.monitor_two_sided`,
    `measurement.monitors` and `measurement.monitor_steady_ar1`; it changes no
    existing module and its public names are exported from
-   `probstat.measurement`:
+   `uncertis.measurement`:
    - `cusum_markov_lattice_arl`, `cusum_markov_lattice_signal_probabilities`,
      `dar1_chain`, `cusum_lattice_dar1_arl`,
      `cusum_lattice_dar1_signal_probabilities` and

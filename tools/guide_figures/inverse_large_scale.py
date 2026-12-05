@@ -7,7 +7,7 @@ principle and the error-optimal iteration that only a synthetic benchmark
 can know. The facts are the numbers the caption in the guide quotes.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-PAIGE-SAUNDERS-1982],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-PAIGE-SAUNDERS-1982],
     [REF-ENGL-HANKE-NEUBAUER-1996], [REF-MOROZOV-1966].
 
 """
@@ -19,12 +19,12 @@ import math
 import random
 from typing import Any
 
-from probstat.design import (
+from uncertis.design import (
     exhaustive_linear_design,
     greedy_linear_design,
     linear_design_criteria,
 )
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem,
     correlated_gaussian_benchmark,
     credible_bands,
@@ -35,8 +35,8 @@ from probstat.inverse import (
     second_derivative_problem,
     total_variation_regularized_least_squares,
 )
-from probstat.linalg import FirstDifferenceOperator, ScaledIdentityCovariance
-from probstat.visualization import theme
+from uncertis.linalg import FirstDifferenceOperator, ScaledIdentityCovariance
+from uncertis.visualization import theme
 
 from . import GuideFigure
 

@@ -18,7 +18,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     NormalMeanPriors,
     assurance_sample_size,
     decision_loss_assurance,
@@ -34,8 +34,8 @@ from probstat.design import (
     width_assurance,
     width_sample_size,
 )
-from probstat.design.assurance_criteria import _loss_g
-from probstat.distributions import ChiSquare, StudentT
+from uncertis.design.assurance_criteria import _loss_g
+from uncertis.distributions import ChiSquare, StudentT
 
 N01 = NormalDist()
 PRIORS = NormalMeanPriors(0.5, 0.3, 1.0, 0.0, 2.0)

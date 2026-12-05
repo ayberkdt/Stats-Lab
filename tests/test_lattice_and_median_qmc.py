@@ -19,8 +19,8 @@ import unittest
 from collections.abc import Callable
 from fractions import Fraction
 
-from probstat.foundations import RandomStream
-from probstat.sampling import (
+from uncertis.foundations import RandomStream
+from uncertis.sampling import (
     LatticeRule,
     RQMCResult,
     cbc_generating_vector,

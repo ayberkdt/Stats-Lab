@@ -83,7 +83,7 @@ The median absolute deviation is zero whenever more than half of the values are 
   - The mean is 4.28 µg/g with standard error 1.08. A Huber M-estimate (k = 1.5, MAD scale) gives 3.21 µg/g with u = 0.14 µg/g (FX-09-TN1900-E22: 4.2804, 1.081, 3.2067, 0.142).
   - Deleting the value gives the same numbers here, but the robust estimate keeps the record and needs no deletion decision.
   - The report gives the estimator, its tuning constant and the scale estimator, because the default k = 1.5 is a choice.
-- For telemetry, detect shifts and drift against a held-out nominal baseline. Use Page's CUSUM (R152) and EWMA (R153) through the existing monitors after they move to `probstat.signal` (01 B0), and the GP anomaly tools.
+- For telemetry, detect shifts and drift against a held-out nominal baseline. Use Page's CUSUM (R152) and EWMA (R153) through the existing monitors after they move to `uncertis.signal` (01 B0), and the GP anomaly tools.
 - Report false-alarm rate and detection delay under temporal dependence.
 - Avoid data leakage. Calibration and training, threshold tuning, and validation are separated by independent run or session, not by random points from the same trajectory.
 

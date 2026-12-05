@@ -38,7 +38,7 @@ import unittest
 from decimal import Decimal, getcontext
 from itertools import product
 
-from probstat.design import (
+from uncertis.design import (
     bernoulli_log_e_process,
     exponential_log_e_process,
     gamma_rate_e_process,
@@ -49,7 +49,7 @@ from probstat.design import (
     negative_binomial_log_numerator,
     simulate_gamma_nb_study,
 )
-from probstat.design.universal_inference_gamma_nb import _nb_draw
+from uncertis.design.universal_inference_gamma_nb import _nb_draw
 
 REL = 1e-12
 SIDES = ("two-sided", "greater", "less")

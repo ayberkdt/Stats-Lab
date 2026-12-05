@@ -43,14 +43,14 @@ method below fail quietly.
 ```python
 import math
 
-from probstat.inverse import (
+from uncertis.inverse import (
     NonlinearBayesProblem,
     check_derivatives,
     compute_map,
     laplace_approximation,
     quadrature_reference,
 )
-from probstat.linalg import DenseOperator, DiagonalCovariance
+from uncertis.linalg import DenseOperator, DiagonalCovariance
 
 
 class Curved:
@@ -224,7 +224,7 @@ spent in the post-burn-in phase.
 import math
 import random
 
-from probstat.inverse import EllipticDiffusion1D, dili_chain, gpcn_chain, pcn_chain
+from uncertis.inverse import EllipticDiffusion1D, dili_chain, gpcn_chain, pcn_chain
 
 n, sigma = 8, 0.005
 sensors = (0.1, 0.25, 0.4, 0.55, 0.7, 0.85)
@@ -303,7 +303,7 @@ problem. Both form dense `r x r` Jacobians, so they are meant for a moderate
 number of whitened coordinates.
 
 ```python
-from probstat.inverse import (
+from uncertis.inverse import (
     compare_samples_to_reference,
     randomize_then_optimize,
     randomized_maximum_likelihood,
@@ -354,7 +354,7 @@ and `Var[w] / 2` is a small-variance estimate of the divergence
 along a kernelized score, with the bandwidth chosen by the median rule.
 
 ```python
-from probstat.inverse import (
+from uncertis.inverse import (
     fit_triangular_map_from_density,
     svgd_posterior,
 )
@@ -422,8 +422,8 @@ evaluation per iteration.
 import math
 import random
 
-from probstat.inference import effective_sample_size
-from probstat.inverse import (
+from uncertis.inference import effective_sample_size
+from uncertis.inverse import (
     local_approximation_delayed_acceptance,
     local_approximation_metropolis,
 )
@@ -538,12 +538,12 @@ linear-Gaussian model is `N(y; 0, sigma^2 I + tau^2 X X')`, so the exact
 log evidence is available as an oracle.
 
 ```python
-from probstat.inference import (
+from uncertis.inference import (
     decompose_log_evidence,
     model_class_selection,
     transitional_mcmc,
 )
-from probstat.linalg import log_det_spd, solve_spd
+from uncertis.linalg import log_det_spd, solve_spd
 
 xs = [-1.0 + 2.0 * i / 11 for i in range(12)]
 errors = (0.3, -0.5, 0.2, 0.6, -0.4, -0.1, 0.5, -0.3, 0.1, -0.6, 0.4, -0.2)
@@ -650,7 +650,7 @@ search is the reference for the myopic greedy one. The standard errors are
 Monte Carlo errors and omit the bias.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     contrastive_lower_bound_eig,
     exhaustive_nonlinear_design,
     exponential_decay_model,
@@ -734,7 +734,7 @@ a sensor at depth `x` after about `x^2 / (2 alpha)` seconds
 weaker, later and smoother copy of the flux.
 
 ```python
-from probstat.inverse import (
+from uncertis.inverse import (
     SlabFluxOperator,
     beck_sequential_estimate,
     bayesian_flux_posterior,
@@ -745,7 +745,7 @@ from probstat.inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from probstat.inverse.parameter_selection import logarithmic_grid
+from uncertis.inverse.parameter_selection import logarithmic_grid
 
 slab = synthetic_ablator_slab()
 rows = sensitivity_summary(
@@ -882,7 +882,7 @@ likelihood the target is the prior alone, `ln theta ~ N(4, 4)`, whose mean of
 `ln theta` is 4; without the factor the chain would centre at 0.
 
 ```python
-from probstat.inverse import benchmark_aristoff_bangerth as benchmark
+from uncertis.inverse import benchmark_aristoff_bangerth as benchmark
 
 
 class FlatLikelihood:
@@ -950,7 +950,7 @@ reference when there are at most two whitened parameters
 [EQ-WF-INVSTUDY-005]. Here it runs on the `Curved` model of section 1.
 
 ```python
-from probstat.workflow import InverseStudy
+from uncertis.workflow import InverseStudy
 
 
 def run_study():

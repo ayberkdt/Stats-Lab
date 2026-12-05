@@ -26,9 +26,9 @@ are named as general references only.
 ## Decision
 
 1. **A new module `design.frequency_information` (layer 5)**, standard
-   library only, using `probstat.linalg` and `design.covariance_design`. It
+   library only, using `uncertis.linalg` and `design.covariance_design`. It
    changes no existing module. The new public names are exported from
-   `probstat.design`:
+   `uncertis.design`:
    - `ArmaNoise`: a stationary Gaussian ARMA noise law with autocovariance
      and spectrum [EQ-MEAS-DES-070];
    - `InputSpectrum`, `arma_input` and `multisine_input`: the second-order

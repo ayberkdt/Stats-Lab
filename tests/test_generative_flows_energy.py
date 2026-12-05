@@ -7,8 +7,8 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.foundations import RandomStream
-from probstat.generative import (
+from uncertis.foundations import RandomStream
+from uncertis.generative import (
     ActNorm,
     AffineCoupling,
     EnergyModel,
@@ -28,8 +28,8 @@ from probstat.generative import (
     sample_langevin,
     score_matching_objective,
 )
-from probstat.inference import monte_carlo_standard_error
-from probstat.numerics import reverse_value_and_gradient
+from uncertis.inference import monte_carlo_standard_error
+from uncertis.numerics import reverse_value_and_gradient
 
 Point = tuple[float, ...]
 BANANA_CURVATURE = 0.5
@@ -608,7 +608,7 @@ class LangevinTests(unittest.TestCase):
 
         def log_density(x: Sequence[object]) -> object:
             """Log-density with support x > 0."""
-            from probstat.numerics import admath
+            from uncertis.numerics import admath
 
             return admath.log(x[0])
 

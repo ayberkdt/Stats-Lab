@@ -25,7 +25,7 @@ independent route in the tests.
 1. **New module `design.mixed_power_cluster_response` (layer 5)**, standard
    library only, using `modeling.gauss_hermite`, `inference.t_test_power`,
    `distributions.StudentT` and `design.cluster_treatment_power`. It changes
-   no existing module except the exports of `probstat.design`.
+   no existing module except the exports of `uncertis.design`.
    - `cluster_summary_moments` and `ClusterSummaryMoments`: the mean and
      variance of the proportion or rate of a cluster, `E g(eta + u)` and
      `Var g(eta + u) + E v(g(eta + u)) / m`, by Gauss-Hermite quadrature,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.statistics import (
+from uncertis.statistics import (
     covariance,
     empirical_cdf,
     gaussian_kde,

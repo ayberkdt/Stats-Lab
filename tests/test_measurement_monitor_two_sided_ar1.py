@@ -28,8 +28,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.foundations.random_streams import derive_seed
-from probstat.measurement import (
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.measurement import (
     RunLengthStudy,
     cusum_arl_ar1,
     cusum_lattice_arl,

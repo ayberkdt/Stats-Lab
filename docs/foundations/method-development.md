@@ -2,7 +2,7 @@
 
 The other guides explain methods the library contains. This one explains how
 to build a method that it does not contain, and how to find out whether the
-new method does what you claim. The tools are in `probstat.methodlab`
+new method does what you claim. The tools are in `uncertis.methodlab`
 (ADR-0131).
 
 Three limits apply throughout, and no software removes them:
@@ -37,8 +37,8 @@ would for an integrand with no shortcut.
 ```python
 import math
 
-from probstat.methodlab import check_unbiasedness, estimator_from_function
-from probstat.numerics import integrate
+from uncertis.methodlab import check_unbiasedness, estimator_from_function
+from uncertis.numerics import integrate
 
 
 def trapezoid(z, level):
@@ -102,7 +102,7 @@ a base term of variance `0.59` and cost 5. Evaluating it with probability
 `q` and weighting by `1/q` keeps its expectation ([EQ-MLAB-THIN-001]).
 
 ```python
-from probstat.methodlab import (
+from uncertis.methodlab import (
     Draw,
     geometric_levels,
     single_term_estimator,
@@ -142,7 +142,7 @@ a control variate ([EQ-MLAB-CV-001]); its coefficient is estimated once from
 a pilot and then frozen, which keeps the estimator exactly unbiased.
 
 ```python
-from probstat.methodlab import control_variate_estimator
+from uncertis.methodlab import control_variate_estimator
 
 control = estimator_from_function(
     "level0", lambda g: trapezoid(g.gauss(0.0, 1.0), 0), cost=0.0
@@ -175,7 +175,7 @@ confidence interval, and one of four verdicts ([EQ-MLAB-VERDICT-001]):
 | `inconclusive` | the interval overlaps the edge of the tolerance band |
 
 ```python
-from probstat.methodlab import (
+from uncertis.methodlab import (
     check_efficiency_gain,
     check_variance_stability,
     method_card,
@@ -226,7 +226,7 @@ base cost `c`, correction second moment `m`, and correction cost `c'`; it is
 smallest near `q = sqrt((m / c') / (V / c))`.
 
 ```python
-from probstat.methodlab import rank_by_efficiency
+from uncertis.methodlab import rank_by_efficiency
 
 candidates = [
     sum_of_estimators(f"q={q}", (base_cv, thinned_estimator("rare", correction, q)))
@@ -266,7 +266,7 @@ dropped.
 ```python
 import statistics
 
-from probstat.methodlab import (
+from uncertis.methodlab import (
     DataGeneratingMechanism,
     Method,
     MethodOutput,
@@ -319,7 +319,7 @@ infinitesimal-jackknife standard error ([EQ-MLAB-IF-001],
 without a hand derivation.
 
 ```python
-from probstat.methodlab import empirical_influence, jackknife_bias_corrected
+from uncertis.methodlab import empirical_influence, jackknife_bias_corrected
 
 data = [2.1, 3.4, 1.9, 5.6, 4.2, 3.3, 2.8]
 
@@ -355,7 +355,7 @@ most `alpha`, whatever the stopping rule ([EQ-INF-CS-001],
 [REF-WAUDBY-SMITH-RAMDAS-2024]).
 
 ```python
-from probstat.methodlab import compare_sequentially
+from uncertis.methodlab import compare_sequentially
 
 
 def loss(scale):
@@ -375,12 +375,12 @@ For a mean estimated from several correlated models of different cost, the
 linear unbiased estimators form a family in which multifidelity Monte
 Carlo, approximate control variates, and the multilevel best linear
 unbiased estimator are members ([REF-SCHADEN-ULLMANN-2020]).
-`probstat.monte_carlo.compare_multifidelity_estimators` evaluates the
+`uncertis.monte_carlo.compare_multifidelity_estimators` evaluates the
 predicted variance of each member for one covariance matrix, cost vector,
 and budget, which turns "which estimator should I build?" into a table.
 
 ```python
-from probstat.monte_carlo import compare_multifidelity_estimators
+from uncertis.monte_carlo import compare_multifidelity_estimators
 
 covariance = ((1.0, 0.95, 0.8), (0.95, 1.0, 0.85), (0.8, 0.85, 1.0))
 table = compare_multifidelity_estimators(covariance, (1.0, 0.1, 0.01), 100.0)

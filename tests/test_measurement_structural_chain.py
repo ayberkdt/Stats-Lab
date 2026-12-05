@@ -12,7 +12,7 @@ within half a unit of their last digit, analytic values at relative 1e-12.
 References:
     [EQ-MEAS-LAB-120], [EQ-MEAS-LAB-121], [EQ-MEAS-LAB-122],
     [EQ-MEAS-LAB-123], [EQ-MEAS-LAB-124], [EQ-MEAS-LAB-125],
-    [REF-JCGM-100-2008], [REF-PROBSTAT-VALIDATION].
+    [REF-JCGM-100-2008], [REF-UNCERTIS-VALIDATION].
 
 """
 
@@ -25,8 +25,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from probstat.linalg import inverse_spd
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd
+from uncertis.measurement import (
     ThreeDofChain,
     TwoDofChain,
     calibrate_chain_modal,
@@ -61,7 +61,7 @@ def fixture(fixture_id: str) -> dict[str, Any]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return _ALL[fixture_id]
@@ -77,7 +77,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return 0.5 * 10.0 ** -(len(text.split(".")[1]) if "." in text else 0)
@@ -94,7 +94,7 @@ class StoredValueMixin(unittest.TestCase):
             stored: Stored value (a float parsed from the fixture).
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

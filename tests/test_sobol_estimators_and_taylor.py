@@ -6,8 +6,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal, Uniform
-from probstat.modeling import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.modeling import (
     FLOOD_INPUT_NAMES,
     FLOOD_NOMINAL,
     FLOOD_NOMINAL_STANDARD_DEVIATIONS,
@@ -20,7 +20,7 @@ from probstat.modeling import (
     ishigami,
     ishigami_model,
 )
-from probstat.sensitivity import (
+from uncertis.sensitivity import (
     SOBOL_ESTIMATORS,
     estimate_sobol_indices,
     morris_screening,
@@ -29,7 +29,7 @@ from probstat.sensitivity import (
     sobol_analysis_all,
     taylor_importance_factors,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 ALTERNATIVES = tuple(name for name in SOBOL_ESTIMATORS if name != "saltelli2010")
 
@@ -112,7 +112,7 @@ class DefaultEstimatorUnchangedTests(unittest.TestCase):
         libraries; equality would test the platform, not the estimator.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
 
         """
         self.assertEqual(len(actual), len(expected))

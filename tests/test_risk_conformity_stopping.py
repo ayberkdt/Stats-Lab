@@ -25,9 +25,9 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from probstat.distributions import StudentT
-from probstat.numerics import integrate
-from probstat.risk import (
+from uncertis.distributions import StudentT
+from uncertis.numerics import integrate
+from uncertis.risk import (
     DiscreteConformityProblem,
     NormalInverseGamma,
     SkewNormalError,
@@ -46,9 +46,9 @@ from probstat.risk import (
     two_sided_retest_gain,
     unknown_variance_stopping,
 )
-from probstat.risk.conformity import _legendre_rule
-from probstat.risk.conformity_nonnormal import _band
-from probstat.risk.conformity_stopping import _angle_rule
+from uncertis.risk.conformity import _legendre_rule
+from uncertis.risk.conformity_nonnormal import _band
+from uncertis.risk.conformity_stopping import _angle_rule
 
 N01 = NormalDist()
 

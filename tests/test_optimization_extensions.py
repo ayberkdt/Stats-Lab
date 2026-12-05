@@ -10,8 +10,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.foundations import RandomStream
-from probstat.optimization import (
+from uncertis.foundations import RandomStream
+from uncertis.optimization import (
     BoxTransform,
     central_gradient,
     central_jacobian,
@@ -20,7 +20,7 @@ from probstat.optimization import (
     minimize_nelder_mead,
     multi_start,
 )
-from probstat.optimization.quasi_newton import _strong_wolfe
+from uncertis.optimization.quasi_newton import _strong_wolfe
 
 
 def quadratic(constant: float):

@@ -143,16 +143,16 @@ def _public_names(module: ModuleType) -> tuple[str, ...]:
 
 
 def _packages() -> frozenset[str]:
-    """Return the names of the top-level ``probstat`` subpackages.
+    """Return the names of the top-level ``uncertis`` subpackages.
 
     References:
         Project documentation tooling. No equation is evaluated.
 
     """
-    import probstat
+    import uncertis
 
     return frozenset(
-        info.name for info in pkgutil.iter_modules(probstat.__path__) if info.ispkg
+        info.name for info in pkgutil.iter_modules(uncertis.__path__) if info.ispkg
     )
 
 
@@ -165,12 +165,12 @@ def resolve_targets(
         evidence: Evidence text of one ledger row.
 
     Returns:
-        Modules (dotted name relative to ``probstat``) mapped to their
+        Modules (dotted name relative to ``uncertis``) mapped to their
         public names, and the references that name a single object inside a
         module (``"uq.SourceGraph"``).
 
     Raises:
-        ValueError: If a reference starts with a ``probstat`` subpackage and
+        ValueError: If a reference starts with a ``uncertis`` subpackage and
             resolves to neither a module nor an attribute of one.
 
     References:
@@ -184,11 +184,11 @@ def resolve_targets(
         if token.split(".")[0] not in packages:
             continue
         try:
-            module = importlib.import_module(f"probstat.{token}")
+            module = importlib.import_module(f"uncertis.{token}")
         except ModuleNotFoundError:
             parent, _, name = token.rpartition(".")
             try:
-                owner = importlib.import_module(f"probstat.{parent}")
+                owner = importlib.import_module(f"uncertis.{parent}")
             except ModuleNotFoundError as error:
                 raise ValueError(f"cannot resolve `{token}`") from error
             if not hasattr(owner, name):
@@ -283,10 +283,10 @@ def render() -> str:
             )
         for dotted, names in modules.items():
             listed = ", ".join(f"`{n}`" for n in names) if names else "none"
-            details.append(f"- `probstat.{dotted}` ({len(names)} public): {listed}")
+            details.append(f"- `uncertis.{dotted}` ({len(names)} public): {listed}")
         if objects:
             details.append(
-                "- Named objects: " + ", ".join(f"`probstat.{o}`" for o in objects)
+                "- Named objects: " + ", ".join(f"`uncertis.{o}`" for o in objects)
             )
         open_items = _open_items(row.evidence)
         details.append(

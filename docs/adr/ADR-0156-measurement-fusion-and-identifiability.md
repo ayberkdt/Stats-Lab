@@ -18,7 +18,7 @@ exercise and the checks that sit in front of the existing engines.
 ## Decision
 
 1. **New module `measurement.fusion` (layer 5)**, standard library and
-   `probstat.linalg` only:
+   `uncertis.linalg` only:
    - `fuse_independent` and `FusionResult`: information-form fusion
      `P = (sum P_i^-1)^-1` [EQ-MEAS-FUS-001]; the result states that it
      assumes independent errors;
@@ -105,8 +105,8 @@ information matrix.
 ### Decision
 
 1. **New module `measurement.consistency` (layer 5)**, standard library,
-   `probstat.linalg`, `probstat.inference` (chi-square tail) and
-   `probstat.uq` (source graphs) only; `fusion.py` is not changed.
+   `uncertis.linalg`, `uncertis.inference` (chi-square tail) and
+   `uncertis.uq` (source graphs) only; `fusion.py` is not changed.
    - `gls_fusion` and `gls_fusion_from_source_graph`: BLUE of one or several
      quantities with a full covariance, given as a dense matrix or any
      `CovarianceLike` (including `LowRankPlusDiagonalCovariance` and the

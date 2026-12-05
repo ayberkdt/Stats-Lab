@@ -29,7 +29,7 @@ idempotents built from them.
 1. **New module `design.three_class_blocks` (layer 5)**, standard library only,
    reusing `ibd_concurrence_matrix`, `ibd_information_matrix` and
    `analyze_ibd_intrablock` from `design.partially_balanced_blocks` without
-   changing that module. The public names are exported from `probstat.design`:
+   changing that module. The public names are exported from `uncertis.design`:
    - `AssociationScheme`, `SchemeEigenspace`, `rectangular_scheme`,
      `cubic_scheme`: a scheme stored as its class matrix, valencies and the
      eigenvalue table on the three nontrivial common eigenspaces

@@ -23,7 +23,7 @@ exact Farkas search of linear constraints and the active-set diagnostics.
 
 ## Decision
 
-1. **Method** (`probstat.optimization.sqp.minimize_sqp`, EQ-OPT-SQP-001): at
+1. **Method** (`uncertis.optimization.sqp.minimize_sqp`, EQ-OPT-SQP-001): at
    each iterate solve `min grad f'p + 1/2 p'Bp` subject to `c + Jc p = 0`,
    `g + Jg p <= 0` (bounds stacked as rows, as in `CountedProblem`); the QP
    multipliers are the new multiplier estimates, moved by the step length
@@ -95,7 +95,7 @@ exact Farkas search of linear constraints and the active-set diagnostics.
    counts, Hessian shifts, BFGS updates, damped and skipped updates and resets,
    the last matrix of the subproblem, and the penalty history.
 8. **Registration.** `optimization.sqp` is registered experimental; `minimize_sqp`,
-   `SQPResult`, `SQPRecord` are exported from `probstat.optimization`
+   `SQPResult`, `SQPRecord` are exported from `uncertis.optimization`
    (no existing exported name is reused).
 
 Derivations (all checked by tests):

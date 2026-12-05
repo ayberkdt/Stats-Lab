@@ -6,7 +6,7 @@
 ## Context
 
 ADR-0035 (experimental design) and ADR-0036 (extremes and information theory)
-added `probstat.design`, `probstat.risk.extremes`, and `probstat.information`.
+added `uncertis.design`, `uncertis.risk.extremes`, and `uncertis.information`.
 None of them could be reached from `workflow.UQStudy` (ADR-0025). A user had
 to pull samples out of a study, call each package by hand, and track seeds
 and model-run counts alone. That is exactly what `UQStudy` exists to remove.
@@ -56,7 +56,7 @@ and model-run counts alone. That is exactly what `UQStudy` exists to remove.
    - `design` to `CALIBRATION` (it plans the inverse problem).
 
    The guide's library-call lists name the new methods.
-6. **No causal stage.** `probstat.causal` estimates effects from
+6. **No causal stage.** `uncertis.causal` estimates effects from
    observational data under a causal graph. In a study the model is a
    simulator: an intervention `do(X_i = x)` is just a model run, and the
    input law is known. Adjustment, propensity, or backdoor estimators have no

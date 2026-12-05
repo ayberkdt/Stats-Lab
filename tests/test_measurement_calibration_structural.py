@@ -25,7 +25,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ConditionalLaw,
     EivPrior,
     EivState,
@@ -55,7 +55,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -73,7 +73,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -91,7 +91,7 @@ def solve(matrix: list[list[float]]) -> list[list[float]]:
         Its inverse.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated
         beyond the elimination.
 
     """
@@ -173,7 +173,7 @@ def fisher_covariance(
             The product.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         return [
@@ -421,7 +421,7 @@ def trapezoid_moments(
         ``(mean, variance)`` by the trapezoid rule.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Trapezoid quadrature of a density; no other
+        [REF-UNCERTIS-VALIDATION]. Trapezoid quadrature of a density; no other
         equation is evaluated.
 
     """
@@ -439,7 +439,7 @@ def trapezoid_moments(
             The integral.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated
             beyond the trapezoid rule.
 
         """
@@ -461,7 +461,7 @@ def with_state(**changes: float | tuple[float, ...]) -> EivState:
         The new state.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     fields = {
@@ -578,7 +578,7 @@ class FullConditionalTests(unittest.TestCase):
                 The integral.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No mathematical equation is
+                [REF-UNCERTIS-VALIDATION]. No mathematical equation is
                 evaluated beyond the trapezoid rule.
 
             """

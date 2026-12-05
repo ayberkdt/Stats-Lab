@@ -25,8 +25,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import StudentT
-from probstat.measurement import (
+from uncertis.distributions import StudentT
+from uncertis.measurement import (
     matrix_gain_fit,
     matrix_gain_inverse_prediction,
     per_standard_coverage_study,

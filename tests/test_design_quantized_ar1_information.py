@@ -21,7 +21,7 @@ import math
 import random
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     HeteroscedasticModel,
     Quantizer,
     ar1_covariance,
@@ -39,7 +39,7 @@ from probstat.design import (
     simulate_quantized_readings,
     subtractive_density,
 )
-from probstat.linalg import inverse_spd, log_det_spd
+from uncertis.linalg import inverse_spd, log_det_spd
 
 
 def cdf(x: float) -> float:

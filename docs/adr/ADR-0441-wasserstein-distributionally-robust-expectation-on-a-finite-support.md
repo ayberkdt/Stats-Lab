@@ -18,8 +18,8 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
 
 ## Decision
 
-1. **Module.** `probstat.risk.wasserstein_dro` (experimental, exported from
-   `probstat.risk`): `worst_case_expectation_wasserstein` (losses, distance
+1. **Module.** `uncertis.risk.wasserstein_dro` (experimental, exported from
+   `uncertis.risk`): `worst_case_expectation_wasserstein` (losses, distance
    matrix), `worst_case_expectation_wasserstein_points` (points, a loss callable
    or values, a metric), `ground_distance_matrix` (`euclidean`, `l1`, `linf`,
    `discrete`, or a callable), `wasserstein_dual_bound` and the result class
@@ -124,7 +124,7 @@ mass, a stated ground distance, an order `p >= 1` and a radius `rho`.
     exact values in `value_exact`, `plan_exact`, `weights_exact`,
     `multiplier_exact`.
 11. **Registration.** `risk.wasserstein_dro` is registered experimental; the
-    seven names are exported from `probstat.risk`; new equation record
+    seven names are exported from `uncertis.risk`; new equation record
     EQ-RISK-DRO-003.
 
 ## Consequences

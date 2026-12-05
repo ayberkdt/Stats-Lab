@@ -10,8 +10,8 @@ import unittest
 from dataclasses import replace
 from functools import cache
 
-from probstat.distributions import StudentT
-from probstat.surrogates.gp_anomaly import (
+from uncertis.distributions import StudentT
+from uncertis.surrogates.gp_anomaly import (
     FAULT_KINDS,
     ChannelSpec,
     NominalModel,
@@ -688,7 +688,7 @@ class FailureTests(unittest.TestCase):
         self.assertGreater(_rms(bad.z), 2.0 * _rms(good.z))
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudyTests(unittest.TestCase):
     """Larger operating-characteristic and calibration studies."""
 

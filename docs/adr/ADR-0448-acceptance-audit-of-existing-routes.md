@@ -30,9 +30,9 @@ status proposed for the row.
    `inverse.nonlinear.laplace_posterior`, the Laplace step of
    `workflow.inverse_study`, and domain fits such as `thermal_laplace` and
    `modal_laplace`.
-   - `probstat.inverse.benchmark_inference.laplace_fit` (record `LaplaceFit`):
+   - `uncertis.inverse.benchmark_inference.laplace_fit` (record `LaplaceFit`):
      the function the ledger text calls `inference.laplace_fit`; there is no
-     `laplace_fit` in `probstat.inference`. It is the benchmark fit of the
+     `laplace_fit` in `uncertis.inference`. It is the benchmark fit of the
      expansion-history problem: it accepts only an `ExpansionInferenceProblem`
      (anything else raises `TypeError`), forms a dense Gauss-Newton Hessian
      `H = J'J + I` and inverts it. The tests reach it by building that record
@@ -40,10 +40,10 @@ status proposed for the row.
      model-name dimension map (`"cpl"` has two parameters, `"wcdm"` one), so
      they depend on that map.
    - `design.laplace_information_gain` (`design/bayesian.py`).
-   - `probstat.inverse.laplace_approximation` (`inverse/laplace_nonlinear.py`):
+   - `uncertis.inverse.laplace_approximation` (`inverse/laplace_nonlinear.py`):
      the matrix-free Gauss-Newton Laplace at the MAP, which matches the
      description of document 08. Audited on a linear Gaussian problem.
-   - `probstat.inference.laplace_approximation` (`inference/mcmc.py`): the
+   - `uncertis.inference.laplace_approximation` (`inference/mcmc.py`): the
      general route (BFGS mode, exact Hessian). Audited on a Gaussian-shaped
      target.
 
@@ -114,7 +114,7 @@ status proposed for the row.
 
 4. **MR-10-07, bounded confidence sequences.** Code: `design.betting_sequences`
    (`hoeffding_confidence_sequence`, `empirical_bernstein_confidence_sequence`,
-   `hedged_capital_confidence_sequence`; exported from `probstat.design`). The
+   `hedged_capital_confidence_sequence`; exported from `uncertis.design`). The
    other `design.betting_*` modules (`betting_wor`, `betting_appendix_b`,
    `betting_rebalanced`, `betting_protocol`) were run but not given new tests.
    Evidence for the formulas is the existing

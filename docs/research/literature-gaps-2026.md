@@ -133,7 +133,7 @@ Romera-Paredes et al. 2024, doi:10.1038/s41586-023-06924-6; AlphaEvolve,
 Novikov et al. 2025, arXiv:2506.13131) found new combinatorial
 constructions where a cheap, trusted, automatic scorer exists. The survey
 found no demonstrated automated discovery of a statistical estimator that
-comes with guarantees. `probstat.methodlab` is therefore built as
+comes with guarantees. `uncertis.methodlab` is therefore built as
 mechanized recombination plus disciplined falsification, and says so.
 
 ## 3. Open questions, and what the library can do about each

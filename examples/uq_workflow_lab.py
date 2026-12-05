@@ -14,7 +14,7 @@ genuine model-form error. The script
 6. predicts the QoI outside the validation domain with parametric,
    numerical, and model-form uncertainty reported separately,
 
-recording every step in a :class:`~probstat.uq.UQWorkflowRecord`.
+recording every step in a :class:`~uncertis.uq.UQWorkflowRecord`.
 
 Run with ``PYTHONPATH=src python examples/uq_workflow_lab.py``. With
 Matplotlib installed the propagation and calibration stages of
@@ -109,18 +109,18 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from probstat.distributions import Uniform
-from probstat.foundations.random_streams import RandomStream
-from probstat.inverse import (
+from uncertis.distributions import Uniform
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inverse import (
     CalibrationPosterior,
     CalibrationProblem,
     Experiment,
     NoiseModel,
     predict,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.propagation import OutputDistribution
-from probstat.uq import (
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.propagation import OutputDistribution
+from uncertis.uq import (
     QuantityOfInterest,
     SolutionVerification,
     StepStatus,
@@ -131,7 +131,7 @@ from probstat.uq import (
     WorkflowStep,
     refinement_study,
 )
-from probstat.validation import (
+from uncertis.validation import (
     ComponentPrediction,
     DiscrepancyEstimate,
     DiscrepancyExtrapolation,
@@ -141,8 +141,8 @@ from probstat.validation import (
     estimate_discrepancy,
     predict_with_uncertainty_components,
 )
-from probstat.visualization.theme import matplotlib_available
-from probstat.workflow import UQStudy
+from uncertis.visualization.theme import matplotlib_available
+from uncertis.workflow import UQStudy
 
 # Root seed of every random draw in the workflow.
 SEED = 2026
@@ -409,7 +409,7 @@ def write_figures(results: WorkflowResults) -> None:
     """
     if not matplotlib_available():
         return
-    from probstat.visualization.study import save_study_figures
+    from uncertis.visualization.study import save_study_figures
 
     save_study_figures(results.study, OUTPUT)
 

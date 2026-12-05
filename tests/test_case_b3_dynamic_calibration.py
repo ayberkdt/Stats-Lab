@@ -33,7 +33,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks import case_b3_dynamic_calibration as b3  # noqa: E402
-from probstat.inverse import Rk4ReducedFunctional, taylor_test  # noqa: E402
+from uncertis.inverse import Rk4ReducedFunctional, taylor_test  # noqa: E402
 
 RESULT = ROOT / "benchmarks" / "results" / "case_b3_dynamic_calibration.json"
 THETA = (Fraction(7, 20), Fraction(4))
@@ -546,7 +546,7 @@ class StoredReportTests(unittest.TestCase):
         walk(rest, "")
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class ReducedCaseTests(unittest.TestCase):
     """The whole reduced case runs and serializes (about 15 s)."""
 

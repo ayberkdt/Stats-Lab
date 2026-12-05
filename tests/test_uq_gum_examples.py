@@ -23,9 +23,9 @@ import unittest
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from probstat.distributions import Normal, StudentT, Triangular, Uniform
-from probstat.numerics import admath
-from probstat.uq import (
+from uncertis.distributions import Normal, StudentT, Triangular, Uniform
+from uncertis.numerics import admath
+from uncertis.uq import (
     ArcsineLaw,
     CurvilinearTrapezoid,
     adaptive_monte_carlo_budget,

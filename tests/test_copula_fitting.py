@@ -13,7 +13,7 @@ import math
 import unittest
 import warnings
 
-from probstat.modeling import (
+from uncertis.modeling import (
     ClaytonCopula,
     GaussianCopula,
     StudentTCopula,

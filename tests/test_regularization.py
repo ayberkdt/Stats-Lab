@@ -13,8 +13,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.foundations import RandomStream
-from probstat.inverse import (
+from uncertis.foundations import RandomStream
+from uncertis.inverse import (
     DiscreteIllPosedProblem,
     backward_heat_problem,
     discrepancy_principle,
@@ -26,8 +26,8 @@ from probstat.inverse import (
     tikhonov,
     truncated_svd,
 )
-from probstat.inverse.regularization import _curvature, _Curve
-from probstat.linalg import (
+from uncertis.inverse.regularization import _curvature, _Curve
+from uncertis.linalg import (
     matmul,
     matvec,
     pseudo_inverse,

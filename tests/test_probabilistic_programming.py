@@ -1,4 +1,4 @@
-"""Tests for the probabilistic-programming interface ``probstat.inference.ppl``."""
+"""Tests for the probabilistic-programming interface ``uncertis.inference.ppl``."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import math
 import unittest
 from dataclasses import dataclass
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     Binomial,
     Exponential,
@@ -17,14 +17,14 @@ from probstat.distributions import (
     TruncatedNormal,
     Uniform,
 )
-from probstat.inference import (
+from uncertis.inference import (
     MCMCResult,
     PosteriorPredictivePValues,
     hierarchical_normal_posterior,
     ppl,
     split_rhat,
 )
-from probstat.inference.ppl import ModelHandle, ModelSpecificationError
+from uncertis.inference.ppl import ModelHandle, ModelSpecificationError
 
 SCHOOLS_Y = (28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0)
 SCHOOLS_S = (15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0)

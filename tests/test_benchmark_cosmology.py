@@ -14,12 +14,12 @@ import math
 import unittest
 from collections.abc import Callable
 
-from probstat.inverse import (
+from uncertis.inverse import (
     check_derivatives,
     gauss_newton_krylov,
     spectral_diagnostics,
 )
-from probstat.inverse.benchmark_cosmology import (
+from uncertis.inverse.benchmark_cosmology import (
     BaoDistanceModel,
     CalibrationNoise,
     ExpansionHistoryModel,
@@ -36,7 +36,7 @@ from probstat.inverse.benchmark_cosmology import (
     synthetic_expansion_history_benchmark,
     whitened_spectrum,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     DiagonalCovariance,
     ScaledIdentityCovariance,
     inverse_spd,

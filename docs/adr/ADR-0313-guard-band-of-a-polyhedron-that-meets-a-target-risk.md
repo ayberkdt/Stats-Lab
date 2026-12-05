@@ -27,7 +27,7 @@ read; the tests check its consequence, not the theorem.
 1. **New module `risk.conformity_polyhedron_guard` (layer 6)**, standard
    library only, using `risk.conformity_polyhedron` for the lattice
    probabilities and `optimization.brent_root` for the root. It changes no
-   existing module; the public names are exported from `probstat.risk`:
+   existing module; the public names are exported from `uncertis.risk`:
    - `inset_polyhedron`: every face moved inward by a common distance, the
      erosion of the base polyhedron by a ball for a distance that is not
      negative (a negative distance widens it); the other shrinking, by a

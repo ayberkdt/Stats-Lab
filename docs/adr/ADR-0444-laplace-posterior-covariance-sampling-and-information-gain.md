@@ -28,8 +28,8 @@ callable (no `NonlinearBayesProblem`).
 
 ## Decision
 
-`probstat.inverse.laplace_posterior` (experimental, exported from
-`probstat.inverse`), a thin layer over the code above:
+`uncertis.inverse.laplace_posterior` (experimental, exported from
+`uncertis.inverse`), a thin layer over the code above:
 
 1. `posterior_covariance_action(hessian, v)` (EQ-INV-LAPPOST-001): after
    `check_operator_symmetry` (the error bound assumes that `J'` is the adjoint

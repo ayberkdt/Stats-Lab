@@ -23,8 +23,8 @@ import math
 import random
 import unittest
 
-from probstat.linalg import inverse_spd, matmul, solve_spd, transpose
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd, matmul, solve_spd, transpose
+from uncertis.measurement import (
     ArxFit,
     arx_denominator_stable,
     arx_fit,

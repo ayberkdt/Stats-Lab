@@ -11,8 +11,8 @@ preconditioner to carry a declared property (SPD, fixed), application counters
 and a setup cost (MR-03-21). Jacobi, block Jacobi, SSOR, ILU(0) and IC(0)
 exist (ADR-0426); the iteration count of CG with any of them grows with the
 mesh on the two-dimensional Poisson matrix `sparse_poisson_2d`. No multigrid
-code exists in `src/probstat` (a search for `multigrid`, `aggregat` and
-`prolong` in `src/probstat` finds only unrelated words). Counters and setup
+code exists in `src/uncertis` (a search for `multigrid`, `aggregat` and
+`prolong` in `src/uncertis` finds only unrelated words). Counters and setup
 cost follow the incomplete factorizations: `declared_property`,
 `applications`, `transpose_applications` and an operation-count record. The
 sources named for the method (Vanek, Mandel and Brezina 1996) were not read in
@@ -23,8 +23,8 @@ a smoothed-aggregation method in the sense of its own definitions
 
 ## Decision
 
-New module `probstat.linalg.amg` (experimental, exported from
-`probstat.linalg`): `smoothed_aggregation_amg`, `AMGPreconditioner`,
+New module `uncertis.linalg.amg` (experimental, exported from
+`uncertis.linalg`): `smoothed_aggregation_amg`, `AMGPreconditioner`,
 `AMGLevel`, `AMGSetupCost`, `amg_strength_of_connection`, `amg_aggregate`.
 
 ### Setup (EQ-LINALG-AMG-001, EQ-LINALG-AMG-002)
@@ -163,7 +163,7 @@ the tests). The counts are operation counts, not timings.
 
 ## Consequences
 
-New names in `probstat.linalg`: `smoothed_aggregation_amg`,
+New names in `uncertis.linalg`: `smoothed_aggregation_amg`,
 `AMGPreconditioner`, `AMGLevel`, `AMGSetupCost`, `amg_strength_of_connection`,
 `amg_aggregate` (and `linalg.amg.MAX_COARSE_LIMIT`), registered as
 `linalg.amg: experimental`. The preconditioner works with `preconditioned_cg`,
@@ -204,7 +204,7 @@ added for it.
 
 Commands run at the repository root (base 9d3ca1af):
 
-- `PYTHONPATH="src;tests" python -m pytest tests/test_amg.py -q -p no:cacheprovider`: all tests pass (one slow-tier case is skipped without `PROBSTAT_SLOW=1`; with it the table above is reproduced for Jacobi, IC(0), SSOR and AMG at `128^2` and the ratios are asserted).
+- `PYTHONPATH="src;tests" python -m pytest tests/test_amg.py -q -p no:cacheprovider`: all tests pass (one slow-tier case is skipped without `UNCERTIS_SLOW=1`; with it the table above is reproduced for Jacobi, IC(0), SSOR and AMG at `128^2` and the ratios are asserted).
 - The same module under the Python 3.11 interpreter with `python -m unittest test_amg`.
 - `tests/test_documentation_contract.py`, `tests/test_architecture.py`, `tests/test_stability.py`, `tests/test_api_reference.py`, `tests/test_math_reference.py`, `tests/test_oracle_registry.py`, and the existing `tests/test_incomplete_factorization.py`.
 - Oracles independent of the module: a two-level hierarchy of the 1D Laplacian derived by hand (aggregates `{0,1}`, `{2,3,4,5}`; `omega = 2/3`; `P` with the columns `(2/3, 2/3, 1/3, 0, 0, 0)` and `(0, 1/3, 2/3, 1, 1, 2/3)`; `P'AP = [[2/3, -2/9], [-2/9, 8/9]]`; application cost 70) and recomputed in `Fraction`; a dense `Fraction` evaluation of the two-level V-cycle with the triangular solves of the smoother; the exact `L D L'` pivots of the dense operator of a `6 x 6` grid; the inequality `<A v, B A v> <= <v, A v>`; closed-form row sums of the five-point Laplacian; an independent count of the Galerkin multiply-adds; residuals recomputed from the returned iterates.

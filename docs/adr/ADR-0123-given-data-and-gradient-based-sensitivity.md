@@ -7,7 +7,7 @@
 
 ## Context
 
-`probstat.sensitivity` covered variance shares (pick-freeze Sobol, the
+`uncertis.sensitivity` covered variance shares (pick-freeze Sobol, the
 class-partition estimator `given_data_first_order`, Shapley effects),
 screening (Morris, DGSM), regression coefficients, and HSIC. Four gaps
 remained:

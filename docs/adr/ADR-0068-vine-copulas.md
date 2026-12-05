@@ -17,8 +17,8 @@ negative dependence between a load and a resistance.
 
 ## Decision
 
-1. **Pair copulas** (`probstat.modeling.vines.PairCopula`). A pair copula is
-   a bivariate base copula from `probstat.modeling.copulas` plus a rotation
+1. **Pair copulas** (`uncertis.modeling.vines.PairCopula`). A pair copula is
+   a bivariate base copula from `uncertis.modeling.copulas` plus a rotation
    of 0, 90, 180 or 270 degrees. Only Clayton and Gumbel may be rotated; the
    Gaussian, t and Frank copulas are radially symmetric and reach negative
    dependence through their parameter. A rotation is a pair of reflections
@@ -65,7 +65,7 @@ negative dependence between a load and a resistance.
      user `order` replaces both heuristics.
    - Edge selection: an edge becomes independence when the asymptotic
      Kendall's tau test gives `p >= level` (EQ-MOD-VINE-006). Otherwise every
-     candidate is fitted by bounded BFGS (`probstat.optimization.
+     candidate is fitted by bounded BFGS (`uncertis.optimization.
      minimize_bfgs`) from its tau inversion, and the smallest AIC wins
      (EQ-MOD-VINE-007). Clayton and Gumbel enter with rotations 0/180 when
      tau > 0 and 90/270 when tau < 0. The t pair copula is fitted by profile
@@ -81,7 +81,7 @@ negative dependence between a load and a resistance.
      `VineEdgeFit` per edge (family, rotation, parameters, sample tau,
      independence p-value, log-likelihood, AIC, candidate AICs, boundary
      flag) and the totals: log-likelihood, AIC, BIC and parameter count.
-4. New public names in `probstat.modeling`: `PairCopula`, `VineCopula`,
+4. New public names in `uncertis.modeling`: `PairCopula`, `VineCopula`,
    `CVineCopula`, `DVineCopula`, `VineEdge`, `VineEdgeFit`, `VineCopulaFit`,
    `fit_vine_copula`, `kendall_independence_p_value`, and
    `PAIR_COPULA_FAMILIES`.

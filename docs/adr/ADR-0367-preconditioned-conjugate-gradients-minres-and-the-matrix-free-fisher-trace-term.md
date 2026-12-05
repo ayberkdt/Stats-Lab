@@ -167,10 +167,10 @@ derived here (EQ-MEAS-DES-140).
    solve in `inverse.qoi_covariance` are untouched. The existing diagonal-plus-
    rank structure of `linalg.covariance_operators` was not given a preconditioner
    adapter; a caller passes a Jacobi or block-Jacobi operator.
-7. **Stability.** `probstat.linalg` is stable and `probstat.design` is
+7. **Stability.** `uncertis.linalg` is stable and `uncertis.design` is
    experimental. `linalg.preconditioners` and `linalg.minres` are new modules in a
    stable package and should be registered as experimental in
-   `probstat.foundations.stability.MODULE_STABILITY` by integration (the file was
+   `uncertis.foundations.stability.MODULE_STABILITY` by integration (the file was
    not edited here); until then `docs/api-signatures.json` lists their names as
    stable. The new keyword `preconditioner` of the stable `conjugate_gradient`, the
    stop reason `"preconditioner_breakdown"` and `PreconditionedKrylovResult` are
@@ -204,9 +204,9 @@ All commands from the repository root with `PYTHONPATH="src;tests"`.
 
 - Bit identity of the default call. `tests/krylov_cg_base_snapshot.py` holds
   `conjugate_gradient`, `KrylovResult`, `_finish` and the helpers copied from
-  `src/probstat/linalg/krylov.py` at base commit `fc630761`; an `ast` comparison of
+  `src/uncertis/linalg/krylov.py` at base commit `fc630761`; an `ast` comparison of
   every definition in the copy with the base text (the file was read with
-  `git show fc630761:src/probstat/linalg/krylov.py`) gave `True` for all 11
+  `git show fc630761:src/uncertis/linalg/krylov.py`) gave `True` for all 11
   definitions. `test_default_call_on_69_cases` compares every field of the result
   by `repr` on 69 problems (SPD, ill-conditioned, indefinite, zero right-hand
   side, with `verify_residual`, start vectors, tight and loose tolerances,

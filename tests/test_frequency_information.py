@@ -37,8 +37,8 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.design import gaussian_fisher_information
-from probstat.design.frequency_information import (
+from uncertis.design import gaussian_fisher_information
+from uncertis.design.frequency_information import (
     ArmaNoise,
     InputSpectrum,
     TransferFunctionModel,
@@ -48,7 +48,7 @@ from probstat.design.frequency_information import (
     multisine_input,
     rank_input_spectra,
 )
-from probstat.linalg import cholesky, inverse_spd, lu_solve
+from uncertis.linalg import cholesky, inverse_spd, lu_solve
 
 REL = 1e-10
 Mat = list[list[float]]

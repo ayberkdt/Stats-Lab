@@ -237,7 +237,7 @@ class MathReferenceTests(unittest.TestCase):
         self.assertTrue(problems[6])
         self.assertEqual(problems[7], "")
         self.assertTrue(targets[7].private)
-        self.assertEqual(targets[0].module, "probstat.distributions.lognormal")
+        self.assertEqual(targets[0].module, "uncertis.distributions.lognormal")
 
 
 if __name__ == "__main__":

@@ -26,10 +26,10 @@ from collections.abc import Callable, Sequence
 from fractions import Fraction
 from typing import NamedTuple
 
-from probstat.foundations import derive_seed
-from probstat.inference import chi_square_sf, f_sf
-from probstat.linalg import cholesky, inverse_spd, solve_spd
-from probstat.measurement import (
+from uncertis.foundations import derive_seed
+from uncertis.inference import chi_square_sf, f_sf
+from uncertis.linalg import cholesky, inverse_spd, solve_spd
+from uncertis.measurement import (
     LikelihoodRatioTest,
     MultivariateWaldTest,
     VectorPooledEstimate,

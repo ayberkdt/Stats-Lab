@@ -5,9 +5,9 @@
 
 ## Context
 
-The packages `probstat.systems`, `probstat.processes`, `probstat.risk`,
-`probstat.cost`, `probstat.surrogates`, `probstat.filtering`,
-`probstat.data_assimilation`, and `probstat.timeseries` (about 40 000 lines)
+The packages `uncertis.systems`, `uncertis.processes`, `uncertis.risk`,
+`uncertis.cost`, `uncertis.surrogates`, `uncertis.filtering`,
+`uncertis.data_assimilation`, and `uncertis.timeseries` (about 40 000 lines)
 were reviewed for results that are wrong, misleading, or poorly explained.
 Each public function was checked against its cited formula and convention,
 at edge cases, against exact answers, and for the honesty of its reported

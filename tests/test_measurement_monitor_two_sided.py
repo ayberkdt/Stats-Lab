@@ -10,9 +10,9 @@ routes:
   float propagation written in this file;
 * ``ORACLE-SRW``: the closed form ``h (h + 1)`` of a reflected symmetric
   random walk and the geometric run length of a chart with ``h = 1``;
-* ``ORACLE-LIB``: the existing :func:`probstat.measurement.cusum_arl`, one-sided
+* ``ORACLE-LIB``: the existing :func:`uncertis.measurement.cusum_arl`, one-sided
   and its joint two-sided chain, and the library's
-  :class:`probstat.measurement.CusumMonitor` as the simulation engine;
+  :class:`uncertis.measurement.CusumMonitor` as the simulation engine;
 * ``ORACLE-SIM``: seeded run-length simulation, only a check within its
   standard error, never an expected value.
 
@@ -29,8 +29,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.foundations.random_streams import derive_seed
-from probstat.measurement import (
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.measurement import (
     CusumMonitor,
     combine_one_sided_arls,
     cusum_arl,

@@ -1,6 +1,6 @@
 # Information Theory
 
-`probstat.information` (layer 2) measures uncertainty and dependence. It has
+`uncertis.information` (layer 2) measures uncertainty and dependence. It has
 three parts:
 
 - Shannon quantities for finite PMFs;
@@ -206,8 +206,8 @@ estimates above sit inside them.
   variables; the sample estimators reject duplicated points.
 
 ```python
-from probstat.distributions import Uniform
-from probstat.information import (
+from uncertis.distributions import Uniform
+from uncertis.information import (
     conditional_entropy, differential_entropy, entropy, kl_divergence,
     kl_normal,
 )

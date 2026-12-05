@@ -30,7 +30,7 @@ without further code.
 
 New module `filtering/extended_score.py`; public names
 `ExtendedKalmanObjective` (frozen dataclass) and `ExtendedKalmanScoreResult`
-(frozen dataclass), exported from `probstat.filtering`, registered as
+(frozen dataclass), exported from `uncertis.filtering`, registered as
 experimental in `MODULE_STABILITY`. Equation record EQ-FILT-EKF-002.
 `extended_kalman_filter`, `StateSpaceObservationModel` and the dual-number
 modules are unchanged.
@@ -164,4 +164,4 @@ Commands run at the repository root (base 88d0ac61), `PYTHONPATH="src;tests"`.
   item 7, and the constructor cases.
 - `python -m ruff check` and `python -m ruff format` on the module, the test and
   `__init__`, `python -m mypy --strict
-  src/probstat/filtering/extended_score.py`: clean.
+  src/uncertis/filtering/extended_score.py`: clean.

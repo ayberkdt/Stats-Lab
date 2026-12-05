@@ -66,9 +66,9 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from probstat.distributions import Weibull
-from probstat.inference import select_distribution
-from probstat.visualization import plot_fitted_cdf, save_figure
+from uncertis.distributions import Weibull
+from uncertis.inference import select_distribution
+from uncertis.visualization import plot_fitted_cdf, save_figure
 
 CANDIDATES = ("Weibull", "Gamma", "LogNormal", "Gumbel", "Normal", "Exponential")
 SAMPLE_SIZE = 250

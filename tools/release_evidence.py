@@ -24,7 +24,7 @@ Usage::
         --test-log windows=pytest-windows.log --out-dir release-evidence
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-NIST-FIPS-180-4], [REF-PYTHON-AST],
+    [REF-UNCERTIS-REPORTING], [REF-NIST-FIPS-180-4], [REF-PYTHON-AST],
     [REF-CYCLONEDX-BOM-1-6].
 
 """
@@ -66,7 +66,7 @@ COUNT_DEFINITIONS = {
     "equations": "headings '### EQ-' in docs/equation-registry.md",
     "references": "headings '## REF-' in docs/references.md",
     "adrs": "files docs/adr/ADR-*.md",
-    "packages": "top-level directories of src/probstat with an __init__.py",
+    "packages": "top-level directories of src/uncertis with an __init__.py",
     "public_names": "names in the __all__ of every package and public "
     "subpackage, as in docs/api-signatures.json",
 }
@@ -104,7 +104,7 @@ def _load(name: str, filename: str) -> ModuleType:
         The imported module.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -168,7 +168,7 @@ def _git(root: Path, *args: str) -> str | None:
         Standard output, or ``None`` if git is missing or the command fails.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -201,7 +201,7 @@ def parse_numstat(text: str) -> dict[str, Any]:
         the root counts under ``.``).
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -249,7 +249,7 @@ def git_state(root: Path, baseline: str | None = None) -> dict[str, Any]:
         ``{"requested": ..., "sha": None}`` instead of a guess.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -293,7 +293,7 @@ def environment_versions() -> dict[str, str]:
         version) and ``machine`` (architecture).
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -312,26 +312,26 @@ def package_version(root: Path) -> dict[str, Any]:
         root: Repository root.
 
     Returns:
-        ``pyproject`` (text), ``imported`` (``probstat.__version__``),
+        ``pyproject`` (text), ``imported`` (``uncertis.__version__``),
         ``consistent`` (they are equal) and ``import_inside_checkout`` (the
         imported package lives under ``root/src``).
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
-    import probstat
+    import uncertis
 
     text = (root / "pyproject.toml").read_text(encoding="utf-8")
     found = re.search(r'^version = "([^"]+)"', text, flags=re.MULTILINE)
     declared = found.group(1) if found else None
-    location = Path(probstat.__file__ or "").resolve()
+    location = Path(uncertis.__file__ or "").resolve()
     inside = (root / "src").resolve() in location.parents
     return {
         "pyproject": declared,
-        "imported": probstat.__version__,
-        "consistent": declared == probstat.__version__,
+        "imported": uncertis.__version__,
+        "consistent": declared == uncertis.__version__,
         "import_inside_checkout": inside,
     }
 
@@ -348,11 +348,11 @@ def stability_matrix(snapshot: Mapping[str, Any]) -> dict[str, Any]:
         per label, counting a module-level override by the module's label).
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
-    from probstat.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
+    from uncertis.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
 
     names = Counter(
         entry["stability"]
@@ -385,7 +385,7 @@ def benchmark_records(root: Path) -> list[dict[str, Any]]:
 
     References:
         [REF-NIST-FIPS-180-4], Project documentation tooling
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     records: list[dict[str, Any]] = []
@@ -421,7 +421,7 @@ def _cells(line: str) -> list[str]:
         The cell texts.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -449,7 +449,7 @@ def parse_queue_table(text: str) -> list[dict[str, str]]:
             line, which would silently drop the rows below it).
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -506,7 +506,7 @@ def ledger_queue(root: Path) -> dict[str, Any]:
         and ``by_status``.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -551,7 +551,7 @@ def _summary_at(tail: Sequence[str], index: int) -> dict[str, Any] | None:
         the start of a summary.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING], pytest and
+        Project documentation tooling [REF-UNCERTIS-REPORTING], pytest and
         unittest report formats [REF-PYTHON-UNITTEST]. No mathematical
         equation is evaluated.
 
@@ -643,7 +643,7 @@ def parse_test_log(text: str) -> dict[str, Any]:
         ``None`` (an unrecognised log, a run of no tests, a missing verdict).
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING], pytest and
+        Project documentation tooling [REF-UNCERTIS-REPORTING], pytest and
         unittest report formats [REF-PYTHON-UNITTEST]. No mathematical
         equation is evaluated.
 
@@ -691,7 +691,7 @@ def summarise_test_logs(specs: Sequence[str]) -> list[dict[str, Any]]:
         FileNotFoundError: If a log file does not exist.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING],
+        Project documentation tooling [REF-UNCERTIS-REPORTING],
         [REF-NIST-FIPS-180-4]. No mathematical equation is evaluated.
 
     """
@@ -784,7 +784,7 @@ def sbom_record_and_text(
             "kind": next(
                 p["value"]
                 for p in c["properties"]
-                if p["name"] == "probstat:artifact-kind"
+                if p["name"] == "uncertis:artifact-kind"
             ),
             "name": c["name"],
             "sha256": c["hashes"][0]["content"],
@@ -837,12 +837,12 @@ def build_manifest(
         ``benchmark_results``, ``ledger_queue``, ``sbom`` and ``test_logs``.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING],
-        [REF-PROBSTAT-API], [REF-CYCLONEDX-BOM-1-6]. No mathematical equation is
+        Project documentation tooling [REF-UNCERTIS-REPORTING],
+        [REF-UNCERTIS-API], [REF-CYCLONEDX-BOM-1-6]. No mathematical equation is
         evaluated.
 
     """
-    if importlib.util.find_spec("probstat") is None:
+    if importlib.util.find_spec("uncertis") is None:
         sys.path.insert(0, str(root / "src"))
     signatures = _load("generate_api_signatures", "generate_api_signatures.py")
     presentation = _load("build_presentation_data", "build_presentation_data.py")
@@ -882,7 +882,7 @@ def render_json(manifest: Mapping[str, Any]) -> str:
         JSON text with a final newline.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -900,7 +900,7 @@ def render_markdown(manifest: Mapping[str, Any]) -> str:
         stability matrix, benchmark digests, queue statuses and test logs.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """
@@ -988,7 +988,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         input is refused.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-REPORTING]. No
+        Project documentation tooling [REF-UNCERTIS-REPORTING]. No
         mathematical equation is evaluated.
 
     """

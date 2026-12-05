@@ -69,17 +69,17 @@ No equation is added.
    `--reason TEXT` is given, and then keeps the previous digest and the reason
    in the file record.
 4. **Producer independence by syntax tree.** The producer file of a Python
-   entry is scanned for an import of `probstat` at any depth, a relative
+   entry is scanned for an import of `uncertis` at any depth, a relative
    import, a dynamic import call, `eval` or `exec`, and a string constant that
-   starts with `probstat`. Imports that resolve to a file of the repository
+   starts with `uncertis`. Imports that resolve to a file of the repository
    (next to the producer, in `tests`, `tools`, `benchmarks` or the root) are
-   followed recursively, so a helper module that imports `probstat` makes the
-   producer fail. The result must equal the `imports_probstat` that the entry
+   followed recursively, so a helper module that imports `uncertis` makes the
+   producer fail. The result must equal the `imports_uncertis` that the entry
    declares, in both directions. For a producer declared independent, the
    third-party modules reached must be within its `allowed_third_party` list
    (none for `tests/engineering_oracles.py`, `mpmath` for the quantized and
    batch generators, `mpmath`, `numpy` and `scipy` for the tail generator).
-   The modules found and the repository files reached are stored. The R script is declared `not applicable`: it names probstat
+   The modules found and the repository files reached are stored. The R script is declared `not applicable`: it names uncertis
    targets as text labels (167 lines of the script contain the word) and does not call it.
 5. **Consumers.** For an acceptance fixture the generator finds the consumers:
    a test file that calls `fixture("AF-NN")` or defines a test named
@@ -96,7 +96,7 @@ No equation is added.
    consumer, to be read with that limit; the check is not a proof that every
    assertion uses it.
 7. **Evidence axes and coverage matrix.** `docs/oracle-coverage.md` is
-   generated: oracle types by `probstat` package, then each fixture with the
+   generated: oracle types by `uncertis` package, then each fixture with the
    axes E1 to E4 of the certification ladder, the data files with digests, the
    unregistered files with a reason, and the mutation outcomes. The rule that
    maps a tag to an axis is stored in the registry: exact and metamorphic to
@@ -109,7 +109,7 @@ No equation is added.
    a registered fixture with no consumer; a duplicate or malformed ID; a data
    file whose digest differs from the registry (the message quotes the
    regeneration command and the registry command); a producer that imports
-   `probstat` where the registry says it does not (directly or through a
+   `uncertis` where the registry says it does not (directly or through a
    repository module), or imports a third-party module that is not allowed; a
    deleted consumer, tolerance or evidence file (reported, not raised); a tolerance, tag evidence
    or package claim that no longer holds; and a JSON file under `tests/data`

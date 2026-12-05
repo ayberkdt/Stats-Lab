@@ -10,7 +10,7 @@ rank-deficient problem) and a matrix-free case with ``n = 10^4`` (and
 Oracles are independent of the module: closed forms (the root, the Rosenbrock
 minimizer), exact ``fractions.Fraction`` normal equations for linear problems,
 central differences of the residual for the Jacobian and for the stationarity
-of the gradient, the dense ``probstat.optimization.least_squares`` as a second
+of the gradient, the dense ``uncertis.optimization.least_squares`` as a second
 implementation, wrapper counters for the product counts, and a bisection for
 the trust-region boundary root.
 """
@@ -23,21 +23,21 @@ import tracemalloc
 import unittest
 from fractions import Fraction
 
-from probstat.linalg import adjoint_test
-from probstat.optimization import (
+from uncertis.linalg import adjoint_test
+from uncertis.optimization import (
     central_jacobian,
     least_squares,
     steihaug_cg,
     trust_region_newton_cg,
 )
-from probstat.optimization.operator_least_squares import (
+from uncertis.optimization.operator_least_squares import (
     OperatorLeastSquaresResult,
     derivative_product_callbacks,
     jacobian_operator,
     operator_least_squares,
 )
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def mi15_residual(x):

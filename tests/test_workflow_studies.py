@@ -12,7 +12,7 @@ Every number is synthetic. The expected values are recomputed in the test
 from the data-generating line, never taken from the implementation.
 
 References:
-    [REF-JCGM-100-2008], [REF-MONTGOMERY-2017], [REF-PROBSTAT-REPORTING].
+    [REF-JCGM-100-2008], [REF-MONTGOMERY-2017], [REF-UNCERTIS-REPORTING].
 
 """
 
@@ -27,7 +27,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from probstat.workflow import (
+from uncertis.workflow import (
     CampaignBudget,
     CampaignBudgetError,
     CampaignInputError,

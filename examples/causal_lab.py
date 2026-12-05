@@ -75,7 +75,7 @@ import statistics
 import time
 from pathlib import Path
 
-from probstat.causal import (
+from uncertis.causal import (
     bootstrap_effect,
     e_value,
     estimate_aipw,
@@ -84,9 +84,9 @@ from probstat.causal import (
     risk_ratio_from_standardized_difference,
     standardized_mean_differences,
 )
-from probstat.foundations import RandomStream
-from probstat.visualization import save_figure
-from probstat.visualization.causal_plots import (
+from uncertis.foundations import RandomStream
+from uncertis.visualization import save_figure
+from uncertis.visualization.causal_plots import (
     plot_covariate_balance,
     plot_e_value_contour,
     plot_effect_estimates,

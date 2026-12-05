@@ -1,6 +1,6 @@
 # Multivariate Analysis
 
-`probstat.inference` provides the classical tools for a data matrix with
+`uncertis.inference` provides the classical tools for a data matrix with
 several correlated columns: principal component analysis (PCA) to find the
 directions of largest variance, maximum-likelihood factor analysis with
 varimax rotation to explain correlations by a few latent factors, linear
@@ -48,8 +48,8 @@ is the same as standardizing every column first.
 ```python
 import math
 
-from probstat.foundations import resolve_stream
-from probstat.inference import principal_components
+from uncertis.foundations import resolve_stream
+from uncertis.inference import principal_components
 
 generator = resolve_stream(1936).generator()
 rows = []
@@ -98,7 +98,7 @@ factor so that each variable loads on few factors (EQ-MVA-003; Kaiser
 1958). Rotation does not change the fitted correlations.
 
 ```python
-from probstat.inference import factor_analysis
+from uncertis.inference import factor_analysis
 
 pattern = [[0.9, 0.0], [0.8, 0.1], [0.7, 0.0], [0.0, 0.8], [0.1, 0.7], [0.0, 0.6]]
 data = []
@@ -142,7 +142,7 @@ canonical directions, the projections that maximize between-class over
 within-class variance (EQ-MVA-007; Fisher 1936), at most `K - 1` of them.
 
 ```python
-from probstat.inference import fit_linear_discriminant, fit_quadratic_discriminant
+from uncertis.inference import fit_linear_discriminant, fit_quadratic_discriminant
 
 centres = {"a": (0.0, 0.0), "b": (2.5, 0.5), "c": (0.5, 2.5)}
 train, labels = [], []
@@ -181,7 +181,7 @@ mean distance to its own cluster, `a`, with that to the nearest other
 cluster, `b` (EQ-MVA-009; Rousseeuw 1987); its average helps choose `k`.
 
 ```python
-from probstat.inference import kmeans, silhouette_score
+from uncertis.inference import kmeans, silhouette_score
 
 for k in (2, 3, 4, 5):
     result = kmeans(train, k, seed=1)

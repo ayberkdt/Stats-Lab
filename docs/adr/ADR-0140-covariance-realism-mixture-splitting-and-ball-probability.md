@@ -15,7 +15,7 @@ falls inside a disc (the short-encounter collision probability)?
 
 ## Decision
 
-1. **Consistency in `probstat.filtering.consistency`.** NEES per step and its
+1. **Consistency in `uncertis.filtering.consistency`.** NEES per step and its
    Monte-Carlo average with chi-square bounds (`nees_test`), NIS per step and
    its time average (`nis_test`), helpers that read a `KalmanFilterResult`
    (`nees_from_filter`, `nees_test_from_filters`, `nis_test_from_filter`;
@@ -31,15 +31,15 @@ falls inside a disc (the short-encounter collision probability)?
    innovations; counting lags outside a per-lag bound was tried and had too
    little power against one large lag-1 correlation. Covariance realism
    reports the Kolmogorov-Smirnov, the Cramer-von Mises and the
-   Anderson-Darling p-value of `probstat.inference` against `chi2(n)` (fully
+   Anderson-Darling p-value of `uncertis.inference` against `chi2(n)` (fully
    specified null; see the amendment below for the Cramer-von Mises test) and the
    scale factor `mean(d^2)/n` with a chi-square interval that assumes
    independent pairs.
-2. **Splitting in `probstat.filtering.gaussian_mixture`.** The univariate
+2. **Splitting in `uncertis.filtering.gaussian_mixture`.** The univariate
    library approximates `N(0, 1)` by an odd number of equally spaced
    components of equal standard deviation `s`. For a chosen `s` the weights
    minimise the integrated squared density difference (closed-form Gaussian
-   product integrals) with BFGS from `probstat.optimization`; the spacing is
+   product integrals) with BFGS from `uncertis.optimization`; the spacing is
    fixed by `h^2 sum_i w_i i^2 = 1 - s^2` and the mean is zero by symmetry, so
    mean and variance are exact for every candidate (the unknowns are softmax
    logits, so positivity and the sum are also exact). `s` cannot be free: the
@@ -55,7 +55,7 @@ falls inside a disc (the short-encounter collision probability)?
    `unscented_transform` to every component and returns a
    `GaussianMixtureState` with moment-matched mean and covariance, density and
    seeded sampling (the density and sampler reuse
-   `probstat.inference.GaussianMixture`). Recursive splitting is driven by the
+   `uncertis.inference.GaussianMixture`). Recursive splitting is driven by the
    *relative curvature index*, the largest norm of
    `(g(m+s_i)+g(m-s_i))/2 - g(m)` over the sigma axes divided by
    `sqrt(tr C_y)`: zero for affine maps, free of extra evaluations, and a
@@ -70,7 +70,7 @@ falls inside a disc (the short-encounter collision probability)?
    exist once. The tests verify that for a quadratic map the mixture is closer
    to the exact moments than a single transform; this is a property of the test
    map, not a general guarantee.
-4. **Ball probability in `probstat.multivariate.ball_probability`.**
+4. **Ball probability in `uncertis.multivariate.ball_probability`.**
    - `gaussian_disc_probability`: rotation to principal axes, outer
      quadrature (`u = R sin(theta)` removes the edge singularity, ranges cut at
      the mode and at the chord crossing, window `a1 +/- 40 s1`), inner chord in
@@ -196,15 +196,15 @@ confirmed bibliographically at most):
 - The mixture record accepts positive-semidefinite component covariances;
   density and sampling need positive definite ones.
 - New public names (functions and result records counted together, original
-  decision only): 22 in `probstat.filtering` (15 functions and 7 result
-  records) and 8 in `probstat.multivariate`. The Cramer-von Mises amendment
-  below adds its names to `probstat.inference`.
+  decision only): 22 in `uncertis.filtering` (15 functions and 7 result
+  records) and 8 in `uncertis.multivariate`. The Cramer-von Mises amendment
+  below adds its names to `uncertis.inference`.
 
 ## Amendment: the Cramer-von Mises goodness-of-fit test (2026-11-25)
 
 The first version offered Kolmogorov-Smirnov and Anderson-Darling only,
-because `probstat.inference.cramer_von_mises_statistic` carried no p-value.
-`probstat.inference.cramer_von_mises_test(values, distribution)` now returns a
+because `uncertis.inference.cramer_von_mises_statistic` carried no p-value.
+`uncertis.inference.cramer_von_mises_test(values, distribution)` now returns a
 `CramerVonMisesResult` (statistic, sample size, p-value, method label), with
 the call shape and record of `anderson_darling_test`, for a **fully specified**
 continuous null (no estimated parameter; the docstring and the registry say so,

@@ -32,7 +32,7 @@ or polar integrals of the library.
 ## Decision
 
 1. **Producer** `tests/engineering_oracles.py`: standard library only, no
-   import of `probstat`, NumPy or SciPy. Rational targets are `Fraction`;
+   import of `uncertis`, NumPy or SciPy. Rational targets are `Fraction`;
    irrational targets are rounded once from 60-digit `decimal` values. Every
    fixture function verifies its own algebra with assertions. A registry
    `FIXTURES` maps the ten identifiers to producer functions.
@@ -42,9 +42,9 @@ or polar integrals of the library.
    are exact binary numbers, four Monte Carlo standard errors with fixed seeds
    for simulated checks. NumPy and SciPy are optional comparators guarded by
    `importlib.util.find_spec`.
-3. **Meta-tests**: the producer has no `probstat` import by syntax tree, a
+3. **Meta-tests**: the producer has no `uncertis` import by syntax tree, a
    clean interpreter that imports the producer and runs every fixture function
-   loads no `probstat` module, the registry is exactly the ten identifiers, each
+   loads no `uncertis` module, the registry is exactly the ten identifiers, each
    has a test carrying its identifier, and the documentation table
    `docs/research/engineering-acceptance-fixtures.md` lists AF-01 to AF-15
    once, with the five uncovered fixtures marked "not covered here".

@@ -46,5 +46,5 @@ a number after the computation changed.
 
 ## References
 
-- [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-PNG-SPEC-2003],
+- [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-PNG-SPEC-2003],
   [REF-W3C-WCAG21-2018].

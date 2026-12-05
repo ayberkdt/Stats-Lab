@@ -1,8 +1,8 @@
-"""Tests for latent force models (``probstat.surrogates.latent_force``).
+"""Tests for latent force models (``uncertis.surrogates.latent_force``).
 
 Oracles: Gauss-Legendre double integration of the Green's function convolution
 (independent of the closed form), Monte Carlo of the ODE driven by sampled
-forces, a dense GP evidence/posterior from ``probstat.linalg``, and a plain
+forces, a dense GP evidence/posterior from ``uncertis.linalg``, and a plain
 multi-output GP baseline. No NumPy is used.
 """
 
@@ -12,10 +12,10 @@ import math
 import os
 import unittest
 
-from probstat.foundations.random_streams import resolve_stream
-from probstat.linalg import cholesky, log_det_spd, solve_spd
-from probstat.surrogates import StationaryKernel, fit_multi_output_gp
-from probstat.surrogates.latent_force import (
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.linalg import cholesky, log_det_spd, solve_spd
+from uncertis.surrogates import StationaryKernel, fit_multi_output_gp
+from uncertis.surrogates.latent_force import (
     LatentForceChannel,
     _expm,
     _mm,
@@ -1074,9 +1074,9 @@ class FailureCaseTests(unittest.TestCase):
             self.assertAlmostEqual(result.force_variance[k], fvar, delta=1e-4)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowReplicationStudy(unittest.TestCase):
-    """Replicated coverage and extrapolation ratios (set PROBSTAT_SLOW=1)."""
+    """Replicated coverage and extrapolation ratios (set UNCERTIS_SLOW=1)."""
 
     def test_coverage_and_extrapolation_over_replicates(self) -> None:
         """Measured 95% coverage of the heat input and plain/LFM error ratio."""

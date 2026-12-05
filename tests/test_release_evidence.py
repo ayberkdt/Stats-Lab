@@ -52,17 +52,17 @@ REGENERATE = "PYTHONPATH=src python tools/generate_api_signatures.py"
 def exported_modules() -> dict[str, list[str]]:
     """Return ``__all__`` of every package and public subpackage.
 
-    This walks ``probstat`` with ``pkgutil`` and does not use the generator.
+    This walks ``uncertis`` with ``pkgutil`` and does not use the generator.
     """
     import pkgutil
 
-    import probstat
+    import uncertis
 
     found: dict[str, list[str]] = {}
-    for info in pkgutil.iter_modules(probstat.__path__):
+    for info in pkgutil.iter_modules(uncertis.__path__):
         if not info.ispkg or info.name.startswith("_"):
             continue
-        package = importlib.import_module(f"probstat.{info.name}")
+        package = importlib.import_module(f"uncertis.{info.name}")
         found[package.__name__] = list(package.__all__)
         for child in pkgutil.iter_modules(package.__path__):
             if child.ispkg and not child.name.startswith("_"):
@@ -80,7 +80,7 @@ def oracle_label(dotted: str, name: str) -> str | None:
     experimental is experimental. A constant has no defining module, so its
     label cannot be derived this way and ``None`` is returned.
     """
-    from probstat.foundations.stability import package_stability
+    from uncertis.foundations.stability import package_stability
 
     value = getattr(importlib.import_module(dotted), name)
     if not (
@@ -92,7 +92,7 @@ def oracle_label(dotted: str, name: str) -> str | None:
     origin = getattr(value, "__module__", None)
     if (
         isinstance(origin, str)
-        and origin.startswith("probstat.")
+        and origin.startswith("uncertis.")
         and package_stability(origin) == "experimental"
     ):
         return "experimental"
@@ -389,22 +389,22 @@ class SnapshotSyncTests(unittest.TestCase):
         """Three stable signatures, written from the source files."""
         modules = self.committed["modules"]
         self.assertEqual(
-            modules["probstat.statistics"]["variance"]["signature"],
+            modules["uncertis.statistics"]["variance"]["signature"],
             "(values, *, ddof=0)",
         )
         self.assertEqual(
-            modules["probstat.numerics"]["integrate"]["signature"],
+            modules["uncertis.numerics"]["integrate"]["signature"],
             "(function, lower, upper, *, method='auto', abs_tol=0.0, "
             "rel_tol=1e-10, limit=200, max_level=9)",
         )
         self.assertEqual(
-            modules["probstat.distributions"]["Normal"]["signature"],
+            modules["uncertis.distributions"]["Normal"]["signature"],
             "(mu=0.0, sigma=1.0)",
         )
         for module, name in (
-            ("probstat.statistics", "variance"),
-            ("probstat.numerics", "integrate"),
-            ("probstat.distributions", "Normal"),
+            ("uncertis.statistics", "variance"),
+            ("uncertis.numerics", "integrate"),
+            ("uncertis.distributions", "Normal"),
         ):
             self.assertEqual(modules[module][name]["stability"], "stable")
 
@@ -454,9 +454,9 @@ class ModuleLabelTests(unittest.TestCase):
     def _exported_from(self, module_name: str) -> list[tuple[str, str]]:
         """Return ``(package, name)`` pairs defined in a labelled module."""
         package = module_name.split(".")[0]
-        dotted = f"probstat.{package}"
+        dotted = f"uncertis.{package}"
         owner = importlib.import_module(dotted)
-        full = f"probstat.{module_name}"
+        full = f"uncertis.{module_name}"
         found = []
         for name in owner.__all__:
             origin = getattr(getattr(owner, name), "__module__", None)
@@ -468,7 +468,7 @@ class ModuleLabelTests(unittest.TestCase):
 
     def test_each_labelled_module_end_to_end(self) -> None:
         """Snapshot, fresh snapshot and API reference agree for each module."""
-        from probstat.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
+        from uncertis.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
 
         fresh = SIGNATURES.build_snapshot()
         for module_name, label in sorted(MODULE_STABILITY.items()):
@@ -493,12 +493,12 @@ class ModuleLabelTests(unittest.TestCase):
 
     def test_names_that_were_mislabelled_before_the_fix(self) -> None:
         """Regression: these names came out stable or provisional."""
-        labels = self.reference._module_labels("probstat.numerics", "stable")
+        labels = self.reference._module_labels("uncertis.numerics", "stable")
         for name in ("AdjointGradient", "rk4_adjoint_gradient", "EventSensitivity"):
             self.assertEqual(labels.get(name), "experimental", name)
-        labels = self.reference._module_labels("probstat.statistics", "stable")
+        labels = self.reference._module_labels("uncertis.statistics", "stable")
         self.assertEqual(labels.get("LogWeightAccumulator"), "experimental")
-        labels = self.reference._module_labels("probstat.monte_carlo", "provisional")
+        labels = self.reference._module_labels("uncertis.monte_carlo", "provisional")
         self.assertEqual(labels.get("defensive_mixture"), "experimental")
 
 
@@ -514,7 +514,7 @@ class ExperimentalChangeTests(unittest.TestCase):
 
     def test_new_experimental_name_is_tolerated(self) -> None:
         """A name added to an experimental package is not a problem."""
-        import probstat.aerospace as aerospace
+        import uncertis.aerospace as aerospace
 
         def fragment() -> None:
             """Scratch function."""
@@ -526,24 +526,24 @@ class ExperimentalChangeTests(unittest.TestCase):
         ):
             fresh = SIGNATURES.build_snapshot()
             self.assertEqual(listing_problems(self.committed), [])
-        self.assertIn("FragmentAlias", fresh["modules"]["probstat.aerospace"])
+        self.assertIn("FragmentAlias", fresh["modules"]["uncertis.aerospace"])
         self.assertEqual(SIGNATURES.compare_snapshots(self.committed, fresh), [])
 
     def test_removed_experimental_name_is_tolerated(self) -> None:
         """A name removed from an experimental package is not a problem."""
-        import probstat.aerospace as aerospace
+        import uncertis.aerospace as aerospace
 
         names = list(aerospace.__all__)
         removed = names.pop(0)
         with mock.patch.object(aerospace, "__all__", names):
             fresh = SIGNATURES.build_snapshot()
             self.assertEqual(listing_problems(self.committed), [])
-        self.assertNotIn(removed, fresh["modules"]["probstat.aerospace"])
+        self.assertNotIn(removed, fresh["modules"]["uncertis.aerospace"])
         self.assertEqual(SIGNATURES.compare_snapshots(self.committed, fresh), [])
 
     def test_new_stable_name_is_reported_with_the_command(self) -> None:
         """A name added to a stable package fails and says how to regenerate."""
-        import probstat.statistics as statistics
+        import uncertis.statistics as statistics
 
         def brand_new(values: list[float]) -> None:
             """Scratch function."""
@@ -557,7 +557,7 @@ class ExperimentalChangeTests(unittest.TestCase):
             listed = listing_problems(self.committed)
         compared = SIGNATURES.compare_snapshots(self.committed, fresh)
         self.assertEqual(len(listed), 1)
-        self.assertIn("probstat.statistics.brand_new", listed[0])
+        self.assertIn("uncertis.statistics.brand_new", listed[0])
         self.assertIn(REGENERATE, listed[0])
         self.assertEqual(len(compared), 1)
         self.assertIn(REGENERATE, compared[0])
@@ -565,7 +565,7 @@ class ExperimentalChangeTests(unittest.TestCase):
     def test_removed_stable_name_message_ends_with_the_command(self) -> None:
         """The deprecation rule comes first, the regeneration command last."""
         fresh = copy.deepcopy(self.committed)
-        del fresh["modules"]["probstat.statistics"]["variance"]
+        del fresh["modules"]["uncertis.statistics"]["variance"]
         (message,) = SIGNATURES.compare_snapshots(self.committed, fresh)
         self.assertIn("deprecated(since=", message)
         self.assertTrue(message.endswith(REGENERATE), message)
@@ -584,7 +584,7 @@ class ExperimentalChangeTests(unittest.TestCase):
             SIGNATURES.describe(rule, "constant"),
             {"kind": "function", "signature": "(order, *, mode='a')"},
         )
-        entry = self.committed["modules"]["probstat.uq"]["gauss_hermite_rule"]
+        entry = self.committed["modules"]["uncertis.uq"]["gauss_hermite_rule"]
         self.assertEqual(entry["kind"], "function")
         self.assertEqual(entry["signature"], "(order)")
 
@@ -592,7 +592,7 @@ class ExperimentalChangeTests(unittest.TestCase):
         """Replace a provisional cached function by one with a new parameter."""
         import functools
 
-        import probstat.uq as uq
+        import uncertis.uq as uq
 
         @functools.cache
         def gauss_hermite_rule(order: int, extra: int) -> int:
@@ -603,7 +603,7 @@ class ExperimentalChangeTests(unittest.TestCase):
             fresh = SIGNATURES.build_snapshot()
         problems = SIGNATURES.compare_snapshots(self.committed, fresh)
         self.assertEqual(len(problems), 1)
-        self.assertIn("probstat.uq.gauss_hermite_rule (provisional)", problems[0])
+        self.assertIn("uncertis.uq.gauss_hermite_rule (provisional)", problems[0])
         self.assertIn("(order, extra)", problems[0])
 
 
@@ -638,12 +638,12 @@ class SnapshotDetectionTests(unittest.TestCase):
 
     def test_changed_stable_signature_is_reported_with_the_rule(self) -> None:
         """Edit one stable signature in a copy; the message names the rule."""
-        module, name = "probstat.statistics", "variance"
+        module, name = "uncertis.statistics", "variance"
         fresh = copy.deepcopy(self.committed)
         fresh["modules"][module][name]["signature"] = "(values, *, ddof=1)"
         problems = SIGNATURES.compare_snapshots(self.committed, fresh)
         self.assertEqual(len(problems), 1)
-        self.assertIn("probstat.statistics.variance", problems[0])
+        self.assertIn("uncertis.statistics.variance", problems[0])
         self.assertIn("(values, *, ddof=0)", problems[0])
         self.assertIn("(values, *, ddof=1)", problems[0])
         self.assertIn("deprecated(", problems[0])
@@ -653,7 +653,7 @@ class SnapshotDetectionTests(unittest.TestCase):
         self,
     ) -> None:
         """Remove ``variance`` and add ``variance2``: both are reported."""
-        module = "probstat.statistics"
+        module = "uncertis.statistics"
         fresh = copy.deepcopy(self.committed)
         entry = fresh["modules"][module].pop("variance")
         fresh["modules"][module]["variance2"] = entry
@@ -702,7 +702,7 @@ class SnapshotDetectionTests(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn("from experimental to provisional", problems[0])
         demoted = copy.deepcopy(self.committed)
-        module, name = "probstat.statistics", "variance"
+        module, name = "uncertis.statistics", "variance"
         demoted["modules"][module][name]["stability"] = "experimental"
         problems = SIGNATURES.compare_snapshots(self.committed, demoted)
         self.assertEqual(len(problems), 1)
@@ -711,7 +711,7 @@ class SnapshotDetectionTests(unittest.TestCase):
     def test_removed_module_with_stable_names_is_reported(self) -> None:
         """Dropping a whole stable module lists every one of its names."""
         fresh = copy.deepcopy(self.committed)
-        removed = fresh["modules"].pop("probstat.statistics")
+        removed = fresh["modules"].pop("uncertis.statistics")
         problems = SIGNATURES.compare_snapshots(self.committed, fresh)
         promised = [n for n, e in removed.items() if e["stability"] != "experimental"]
         self.assertGreater(len(promised), 10)
@@ -719,16 +719,16 @@ class SnapshotDetectionTests(unittest.TestCase):
 
     def test_monkeypatched_stable_function_is_detected_end_to_end(self) -> None:
         """Replace a stable function by one with another signature."""
-        import probstat.numerics
+        import uncertis.numerics
 
         def integrate(function, lower, upper, extra=1):  # type: ignore[no-untyped-def]
             """Scratch replacement with a different signature."""
 
-        with mock.patch.object(probstat.numerics, "integrate", integrate):
+        with mock.patch.object(uncertis.numerics, "integrate", integrate):
             fresh = SIGNATURES.build_snapshot()
         problems = SIGNATURES.compare_snapshots(self.committed, fresh)
         self.assertEqual(len(problems), 1)
-        self.assertIn("probstat.numerics.integrate (stable)", problems[0])
+        self.assertIn("uncertis.numerics.integrate (stable)", problems[0])
         self.assertIn("(function, lower, upper, extra=1)", problems[0])
 
     def test_monkeypatched_experimental_function_is_tolerated(self) -> None:
@@ -1121,14 +1121,14 @@ class ManifestTests(unittest.TestCase):
 
     def test_package_version(self) -> None:
         """The version equals the line in ``pyproject.toml`` read here."""
-        import probstat
+        import uncertis
 
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         found = re.search(r'^version = "([^"]+)"', pyproject, flags=re.MULTILINE)
         assert found is not None
         package = self.manifest["package"]
         self.assertEqual(package["pyproject"], found.group(1))
-        self.assertEqual(package["imported"], probstat.__version__)
+        self.assertEqual(package["imported"], uncertis.__version__)
         self.assertTrue(package["consistent"])
 
     def test_counts_equal_an_independent_recount(self) -> None:
@@ -1150,7 +1150,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(counts["adrs"], len(adr_files))
         packages = [
             p
-            for p in (ROOT / "src" / "probstat").iterdir()
+            for p in (ROOT / "src" / "uncertis").iterdir()
             if p.is_dir() and (p / "__init__.py").is_file()
         ]
         self.assertEqual(counts["packages"], len(packages))
@@ -1192,7 +1192,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_stability_matrix(self) -> None:
         """Tables equal ``foundations.stability``; name counts sum to the total."""
-        from probstat.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
+        from uncertis.foundations.stability import MODULE_STABILITY, PACKAGE_STABILITY
 
         stability = self.manifest["stability"]
         self.assertEqual(stability["packages"], dict(PACKAGE_STABILITY))

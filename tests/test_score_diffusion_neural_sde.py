@@ -7,7 +7,7 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.processes import (
+from uncertis.processes import (
     GaussianScore,
     NeuralSDE,
     NeuralSDEFit,

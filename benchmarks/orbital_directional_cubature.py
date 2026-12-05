@@ -12,13 +12,13 @@ argument of perigee 40 deg, mean anomaly 0) with a diagonal initial covariance
 propagated for a whole number of periods, and the propagated mean and
 covariance are computed with:
 
-* ``positive-3/5/7``: ``probstat.measurement.positive_gaussian_rule`` (degrees
+* ``positive-3/5/7``: ``uncertis.measurement.positive_gaussian_rule`` (degrees
   3, 5, 7 in six dimensions; 12, 44, 137 points);
 * ``symmetric-7/9``: ``seventh_degree_rule`` and ``ninth_degree_rule`` (244,
   429 points);
-* ``directional-m-k``: ``probstat.measurement.directional_gaussian_rule`` along
+* ``directional-m-k``: ``uncertis.measurement.directional_gaussian_rule`` along
   the whitened semi-major-axis gradient
-  (``probstat.aerospace.semi_major_axis_gradient``) with ``m`` Gauss-Hermite
+  (``uncertis.aerospace.semi_major_axis_gradient``) with ``m`` Gauss-Hermite
   points and a positive degree-``k`` rule on the complement.
 
 Errors are measured against a reference, ``directional-91-7`` (two-body) or
@@ -37,7 +37,7 @@ nominal time of closest approach with a chosen crossing angle and zero miss;
 the hard-body radius is set so that the linear estimate is about 2e-3.
 Compared: Monte Carlo (each sample's closest approach refined by Newton
 steps on ``r.v = 0``), the linearized covariance (finite-difference state
-transition matrix) in ``probstat.aerospace.collision_probability``, and the
+transition matrix) in ``uncertis.aerospace.collision_probability``, and the
 same Gaussian formula fed with the exactly propagated mean and covariance.
 
 Nothing here is part of ``benchmarks/run.py``; timings describe one machine
@@ -63,12 +63,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from probstat.aerospace import (  # noqa: E402
+from uncertis.aerospace import (  # noqa: E402
     collision_probability,
     plane_encounter,
     semi_major_axis_gradient,
 )
-from probstat.measurement import (  # noqa: E402
+from uncertis.measurement import (  # noqa: E402
     directional_gaussian_rule,
     ninth_degree_rule,
     positive_gaussian_rule,

@@ -1,4 +1,4 @@
-"""Tests for ``probstat.aerospace.entry``: capsule entry, heating and TPS sizing.
+"""Tests for ``uncertis.aerospace.entry``: capsule entry, heating and TPS sizing.
 
 Verification order: closed forms first (Sutton-Graves value, Allen-Eggers
 formulas against their own consistency identities and against quadrature,
@@ -10,7 +10,7 @@ agreement, the steep-versus-shallow trade-off, the entry corridor) and the
 failure cases. All vehicle and material numbers are synthetic.
 
 Tolerances are stated next to each assertion with their justification. The
-studies of the slow tier run only with ``PROBSTAT_SLOW=1``.
+studies of the slow tier run only with ``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -19,8 +19,8 @@ import math
 import os
 import unittest
 
-from probstat.aerospace.ascent import EARTH_MU, EARTH_RADIUS, STANDARD_GRAVITY
-from probstat.aerospace.entry import (
+from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS, STANDARD_GRAVITY
+from uncertis.aerospace.entry import (
     SUTTON_GRAVES_EARTH_K,
     AllenEggersEntry,
     EntryVehicle,
@@ -32,14 +32,14 @@ from probstat.aerospace.entry import (
     simulate_entry,
     sutton_graves_heat_flux,
 )
-from probstat.distributions import Normal
-from probstat.reliability import (
+from uncertis.distributions import Normal
+from uncertis.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from probstat.sensitivity import sobol_analysis_all
+from uncertis.sensitivity import sobol_analysis_all
 
 # Synthetic Apollo-/Orion-like capsule class (order of magnitude only):
 # 5000 kg, C_D = 1.3, A = 12 m^2 -> beta = 320.5 kg/m^2, R_n = 4.7 m, L/D = 0.3.
@@ -111,7 +111,7 @@ def _model(
 
 
 class SuttonGravesTests(unittest.TestCase):
-    """Tests of ``probstat.aerospace.entry``: SuttonGravesTests."""
+    """Tests of ``uncertis.aerospace.entry``: SuttonGravesTests."""
 
     def test_closed_value_and_scalings(self) -> None:
         """Check ``q = k sqrt(rho/R) V^3`` exactly, with the documented constant."""
@@ -531,7 +531,7 @@ class ModelIdentityTests(unittest.TestCase):
 
 
 class HeatShieldTests(unittest.TestCase):
-    """Tests of ``probstat.aerospace.entry``: HeatShieldTests."""
+    """Tests of ``uncertis.aerospace.entry``: HeatShieldTests."""
 
     def test_recession_and_insulation_closed_forms(self) -> None:
         """Recession f Q / (rho H_eff); insulation 2 sqrt(alpha t) erfc^-1(theta)."""
@@ -598,7 +598,7 @@ class HeatShieldTests(unittest.TestCase):
 
 
 class SimulateEntryTests(unittest.TestCase):
-    """Tests of ``probstat.aerospace.entry``: SimulateEntryTests."""
+    """Tests of ``uncertis.aerospace.entry``: SimulateEntryTests."""
 
     def test_landing_and_outputs(self) -> None:
         """A lunar-return entry lands at 10 km with consistent outputs."""
@@ -704,7 +704,7 @@ class SimulateEntryTests(unittest.TestCase):
 
 
 class EntryModelTests(unittest.TestCase):
-    """Tests of ``probstat.aerospace.entry``: EntryModelTests."""
+    """Tests of ``uncertis.aerospace.entry``: EntryModelTests."""
 
     def test_nominal_matches_the_direct_simulation(self) -> None:
         """The model's nominal output equals simulate_entry plus the sizing."""
@@ -972,9 +972,9 @@ class EntryModelTests(unittest.TestCase):
             entry_corridor(_VEHICLE, **{**base, "g_limit": 0.0})
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudies(unittest.TestCase):
-    """Larger studies, run only with PROBSTAT_SLOW=1."""
+    """Larger studies, run only with UNCERTIS_SLOW=1."""
 
     def test_exceedance_probability_reference(self) -> None:
         """3000-run MC reference with FORM and subset simulation (500 per level)."""

@@ -1,7 +1,7 @@
 """Generate ``docs/math-reference/`` from ``docs/equation-registry.md``.
 
 The registry is the authoritative list of equations evaluated by code. This
-tool regroups it by implementation: one page per top-level ``probstat``
+tool regroups it by implementation: one page per top-level ``uncertis``
 package lists every record whose ``- Code:`` line names that package, grouped
 by the module that defines the first named object, with the equation, its
 domain, meaning, code line, source keys resolved to their bibliography
@@ -15,7 +15,7 @@ target that does not resolve. Run from the repository root::
 
 Code targets are read from the backticked spans of a ``- Code:`` line:
 
-1. A dotted path whose first segment is a top-level ``probstat`` package,
+1. A dotted path whose first segment is a top-level ``uncertis`` package,
    such as ``distributions.Normal.quantile``, optionally followed by a call
    argument list, such as ``sampling.sobol(scramble=True)``. It must import:
    the longest importable module prefix is imported and the remaining
@@ -208,28 +208,28 @@ def parse_references(text: str) -> dict[str, str]:
 
 
 def _packages() -> tuple[str, ...]:
-    """Return the top-level public packages of ``probstat``.
+    """Return the top-level public packages of ``uncertis``.
 
     References:
         [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
     """
-    import probstat
+    import uncertis
 
     return tuple(
         sorted(
             info.name
-            for info in pkgutil.iter_modules(probstat.__path__)
+            for info in pkgutil.iter_modules(uncertis.__path__)
             if info.ispkg and not info.name.startswith("_")
         )
     )
 
 
 def _resolve_object(path: str) -> tuple[str, str]:
-    """Import ``probstat.<path>`` and return its defining module or a problem.
+    """Import ``uncertis.<path>`` and return its defining module or a problem.
 
     Args:
-        path: Dotted path below ``probstat``.
+        path: Dotted path below ``uncertis``.
 
     Returns:
         ``(module, "")`` with the dotted name of the module that defines the
@@ -245,14 +245,14 @@ def _resolve_object(path: str) -> tuple[str, str]:
     used = 0
     for count in range(len(parts), 0, -1):
         try:
-            value = importlib.import_module("probstat." + ".".join(parts[:count]))
+            value = importlib.import_module("uncertis." + ".".join(parts[:count]))
         except ImportError:
             continue
         used = count
         break
     if used == 0:
-        return "", f"no module probstat.{parts[0]}"
-    home = "probstat." + ".".join(parts[:used])
+        return "", f"no module uncertis.{parts[0]}"
+    home = "uncertis." + ".".join(parts[:used])
     for name in parts[used:]:
         if value is not None and hasattr(value, name):
             value = getattr(value, name)
@@ -265,7 +265,7 @@ def _resolve_object(path: str) -> tuple[str, str]:
             home = value.__name__
         elif (inspect.isclass(value) or inspect.isroutine(value)) and str(
             defined
-        ).startswith("probstat."):
+        ).startswith("uncertis."):
             home = str(defined)
     return home, ""
 
@@ -325,7 +325,7 @@ def code_targets(record: Record, packages: tuple[str, ...]) -> list[Target]:
 
     Args:
         record: Registry record.
-        packages: Top-level ``probstat`` package names.
+        packages: Top-level ``uncertis`` package names.
 
     Returns:
         Targets in the order they are written on the ``- Code:`` line.
@@ -414,7 +414,7 @@ def build_entries() -> list[Entry]:
         objects = [t for t in targets if t.kind == "object" and t.package]
         if objects:
             page = objects[0].package
-            module = objects[0].module or f"probstat.{page}"
+            module = objects[0].module or f"uncertis.{page}"
         else:
             page = REPOSITORY_PAGE
             module = targets[0].path.split("::")[0] if targets else "no target"
@@ -519,9 +519,9 @@ def _page(
             "used as test oracles, grouped by the first file named."
         )
     else:
-        title = f"`probstat.{name}`"
+        title = f"`uncertis.{name}`"
         blurb = (
-            f"Records whose first code target lies in `probstat.{name}`, "
+            f"Records whose first code target lies in `uncertis.{name}`, "
             "grouped by the module that defines that target."
         )
     lines = [
@@ -549,7 +549,7 @@ def _page(
         lines += [
             "## Records placed on other pages",
             "",
-            f"These records also name `probstat.{name}` in their `- Code:` line.",
+            f"These records also name `uncertis.{name}` in their `- Code:` line.",
             "",
         ]
         for entry in shared:

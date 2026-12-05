@@ -15,7 +15,7 @@ from typing import Any
 
 from benchmarks.harness import SE_FLOOR_RELATIVE
 from benchmarks.problems import Problem
-from probstat.numerics import (
+from uncertis.numerics import (
     DataProfile,
     PerformanceProfile,
     data_profile,

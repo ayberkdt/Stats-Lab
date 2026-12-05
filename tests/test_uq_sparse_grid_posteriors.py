@@ -10,7 +10,7 @@ with ``FX-``. The oracles are:
   shown to fail at ``2 L + 2``;
 * the one-dimensional Gauss rules mapped to the input scale (the rule must
   equal them in one input) and the tensor rule of
-  :func:`probstat.uq.propagate_correlated_quadrature` for three inputs;
+  :func:`uncertis.uq.propagate_correlated_quadrature` for three inputs;
 * closed forms for a linear model and for products of independent inputs;
 * a seeded Monte Carlo estimate for six inputs, compared within four standard
   errors. A simulation is never an expected value.
@@ -29,7 +29,7 @@ import unittest
 from collections.abc import Sequence
 from fractions import Fraction
 
-from probstat.uq import (
+from uncertis.uq import (
     NormalPosterior,
     SparseGridOutput,
     UniformPosterior,

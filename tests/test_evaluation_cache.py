@@ -6,7 +6,7 @@ import math
 import threading
 import unittest
 
-from probstat.numerics import (
+from uncertis.numerics import (
     EvaluationContext,
     EvaluationKey,
     StaleEvaluationError,

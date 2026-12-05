@@ -4,11 +4,11 @@ One module covers the nine guides of the UQ path: uncertainty modeling and
 fitting, propagation, advanced Monte Carlo, sensitivity analysis, surrogate
 models, VV-UQ foundations, model validation, forecast calibration, and
 conformal prediction. Every ``draw`` function runs a seeded computation of
-``probstat`` and returns the figure with the formatted facts its caption
+``uncertis`` and returns the figure with the formatted facts its caption
 quotes; titles reuse the same strings.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
 
 """
 
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from guide_figures import GuideFigure
-from probstat.visualization import theme
+from uncertis.visualization import theme
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -137,7 +137,7 @@ def _quiet(function: Callable[[], Any]) -> Any:
     no number.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     with warnings.catch_warnings():
@@ -149,7 +149,7 @@ def _two(value: float) -> str:
     """Format a number with two decimals and no negative zero.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     text = f"{value:.2f}"
@@ -176,9 +176,9 @@ def draw_fitting_bootstrap_calibration() -> tuple[Any, dict[str, str]]:
         [REF-DAVISON-HINKLEY-1997, Chapter 4].
 
     """
-    from probstat.distributions import Normal
-    from probstat.foundations.random_streams import RandomStream
-    from probstat.inference import (
+    from uncertis.distributions import Normal
+    from uncertis.foundations.random_streams import RandomStream
+    from uncertis.inference import (
         NORMAL_FAMILY,
         bootstrap_goodness_of_fit,
         fit_normal_mle,
@@ -269,13 +269,13 @@ def draw_fitting_bearing_tails() -> tuple[Any, dict[str, str]]:
         [REF-LIEBLEIN-ZELEN-1956], [REF-BURNHAM-ANDERSON-2002, Chapter 2].
 
     """
-    from probstat.inference import (
+    from uncertis.inference import (
         GAMMA_FAMILY,
         LOGNORMAL_FAMILY,
         WEIBULL_FAMILY,
         fit_distribution,
     )
-    from probstat.statistics.datasets import LIEBLEIN_ZELEN_BALL_BEARINGS
+    from uncertis.statistics.datasets import LIEBLEIN_ZELEN_BALL_BEARINGS
 
     values = tuple(LIEBLEIN_ZELEN_BALL_BEARINGS.values())
     fits = sorted(
@@ -374,8 +374,8 @@ def draw_fitting_parameter_bands() -> tuple[Any, dict[str, str]]:
     """
     from matplotlib.ticker import NullLocator
 
-    from probstat.distributions import Weibull
-    from probstat.inference import (
+    from uncertis.distributions import Weibull
+    from uncertis.inference import (
         GEV_FAMILY,
         NORMAL_FAMILY,
         fit_distribution,
@@ -478,7 +478,7 @@ def draw_maximum_entropy_constraints() -> tuple[Any, dict[str, str]]:
         [REF-JAYNES-1957], [REF-MEAD-PAPANICOLAOU-1984].
 
     """
-    from probstat.distributions import maximum_entropy
+    from uncertis.distributions import maximum_entropy
 
     lower, upper = -5.0, 5.0
     steps = (
@@ -549,7 +549,7 @@ def draw_kde_bandwidth_selection() -> tuple[Any, dict[str, str]]:
         [REF-SILVERMAN-1986], [REF-DUIN-1976].
 
     """
-    from probstat.statistics import gaussian_kde, kde_bandwidth, select_kde_bandwidth
+    from uncertis.statistics import gaussian_kde, kde_bandwidth, select_kde_bandwidth
 
     generator = random.Random(2026)
     sample = [
@@ -654,11 +654,11 @@ def draw_propagation_design_convergence() -> tuple[Any, dict[str, str]]:
         [REF-OWEN-2013, Section 17.2], [REF-ROBERT-CASELLA-2004, Chapter 3].
 
     """
-    from probstat.distributions import Normal, Uniform
-    from probstat.foundations.random_streams import RandomStream
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.propagation import compare_designs
-    from probstat.uq import QuantityOfInterest
+    from uncertis.distributions import Normal, Uniform
+    from uncertis.foundations.random_streams import RandomStream
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.propagation import compare_designs
+    from uncertis.uq import QuantityOfInterest
 
     model = ProbabilisticModel(
         JointInput(
@@ -773,7 +773,7 @@ def draw_variance_reduction_budget() -> tuple[Any, dict[str, str]]:
         [REF-OWEN-2013, Chapters 8 and 9].
 
     """
-    from probstat.monte_carlo import (
+    from uncertis.monte_carlo import (
         allocate_stratified_budget,
         compare_efficiency,
         estimate_antithetic_uniform,
@@ -934,7 +934,7 @@ def draw_mlmc_level_variances() -> tuple[Any, dict[str, str]]:
         [REF-GILES-2008], [REF-GILES-2015].
 
     """
-    from probstat.monte_carlo import adaptive_multilevel_monte_carlo
+    from uncertis.monte_carlo import adaptive_multilevel_monte_carlo
 
     eps = 0.02
     result = adaptive_multilevel_monte_carlo(
@@ -1035,8 +1035,8 @@ def draw_ishigami_sobol_indices() -> tuple[Any, dict[str, str]]:
         [REF-SALTELLI-2010], [REF-SOBOL-1993].
 
     """
-    from probstat.sensitivity import estimate_sobol_indices
-    from probstat.visualization.uq import plot_sobol_indices
+    from uncertis.sensitivity import estimate_sobol_indices
+    from uncertis.visualization.uq import plot_sobol_indices
 
     generator = random.Random(2026)
     size = 50_000
@@ -1082,7 +1082,7 @@ def draw_gp_variance_beyond_data() -> tuple[Any, dict[str, str]]:
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
 
     """
-    from probstat.surrogates import fit_gaussian_process
+    from uncertis.surrogates import fit_gaussian_process
 
     def truth(x: float) -> float:
         """Return the target ``sin(x) + 0.3 x``.
@@ -1185,10 +1185,10 @@ def draw_pce_loo_by_degree() -> tuple[Any, dict[str, str]]:
         [REF-BLATMAN-SUDRET-2011], [REF-SUDRET-2008].
 
     """
-    from probstat.distributions import Uniform
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.surrogates import fit_polynomial_chaos
-    from probstat.uq import QuantityOfInterest
+    from uncertis.distributions import Uniform
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.surrogates import fit_polynomial_chaos
+    from uncertis.uq import QuantityOfInterest
 
     model = ProbabilisticModel(
         JointInput(
@@ -1281,8 +1281,8 @@ def draw_grid_convergence_order() -> tuple[Any, dict[str, str]]:
         [REF-ECA-HOEKSTRA-2014], [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
 
     """
-    from probstat.numerics.quadrature import composite_trapezoid
-    from probstat.uq import least_squares_convergence
+    from uncertis.numerics.quadrature import composite_trapezoid
+    from uncertis.uq import least_squares_convergence
 
     intervals = (8, 12, 16, 24, 32)
     spacings = [1.0 / n for n in intervals]
@@ -1346,7 +1346,7 @@ def _load_example(name: str) -> Any:
     """Import a laboratory script of ``examples/`` as a module.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     key = f"_guide_example_{name}"
@@ -1384,7 +1384,7 @@ def draw_prediction_components() -> tuple[Any, dict[str, str]]:
         """Format an interval with three decimals.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         return f"[{interval[0]:.3f}, {interval[1]:.3f}]"
@@ -1470,10 +1470,10 @@ def _spring_assessments() -> tuple[Any, Any]:
         [REF-FERSON-OBERKAMPF-GINZBURG-2008].
 
     """
-    from probstat.distributions import Normal
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.uq import NumericalErrorBudget, QuantityOfInterest
-    from probstat.validation import ValidationExperiment, assess_validation
+    from uncertis.distributions import Normal
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq import NumericalErrorBudget, QuantityOfInterest
+    from uncertis.validation import ValidationExperiment, assess_validation
 
     model = ProbabilisticModel(
         JointInput.independent(RandomInput("k", Normal(2.0, 0.1))),
@@ -1730,7 +1730,7 @@ def _forecast_cases() -> tuple[dict[str, list[Any]], list[float]]:
         [REF-GNEITING-BALABDAOUI-RAFTERY-2007].
 
     """
-    from probstat.distributions import Normal
+    from uncertis.distributions import Normal
 
     generator = random.Random(20261012)
     size = 2000
@@ -1759,8 +1759,8 @@ def draw_forecast_pit_histograms() -> tuple[Any, dict[str, str]]:
         [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-DAWID-1984].
 
     """
-    from probstat.validation import pit_histogram, pit_values
-    from probstat.visualization.hierarchical_plots import binomial_band
+    from uncertis.validation import pit_histogram, pit_values
+    from uncertis.visualization.hierarchical_plots import binomial_band
 
     laws, outcomes = _forecast_cases()
     names = ("ideal", "overconfident", "climatology")
@@ -1864,7 +1864,7 @@ def draw_forecast_reliability() -> tuple[Any, dict[str, str]]:
         [REF-BROCKER-SMITH-2007], [REF-MURPHY-1973].
 
     """
-    from probstat.validation import reliability_diagram
+    from uncertis.validation import reliability_diagram
 
     laws, outcomes = _forecast_cases()
     events = [y > 0.0 for y in outcomes]
@@ -1981,7 +1981,7 @@ def draw_conformal_coverage_staircase() -> tuple[Any, dict[str, str]]:
         [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018].
 
     """
-    from probstat.conformal import conformal_rank, split_conformal_regression
+    from uncertis.conformal import conformal_rank, split_conformal_regression
 
     size, test, replicates = 10, 40, 2000
     alphas = [round(0.05 * k, 2) for k in range(1, 11)]
@@ -2081,7 +2081,7 @@ def draw_conformal_normalized_scores() -> tuple[Any, dict[str, str]]:
         [REF-LEI-ETAL-2018].
 
     """
-    from probstat.conformal import empirical_coverage, split_conformal_regression
+    from uncertis.conformal import empirical_coverage, split_conformal_regression
 
     generator = random.Random(2026)
     x_cal, y_cal = _conformal_draw(generator, 200)

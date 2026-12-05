@@ -14,14 +14,14 @@ apparently precise parameter estimates.
 
 ## Decision
 
-1. `probstat.inference.regression` owns ordinary least squares and descriptive
+1. `uncertis.inference.regression` owns ordinary least squares and descriptive
    fit diagnostics.
-2. `probstat.inference.bayesian` owns a general finite-dimensional conjugate
+2. `uncertis.inference.bayesian` owns a general finite-dimensional conjugate
    linear-Gaussian update, posterior sampling, posterior prediction, and
    predictive checking.
-3. `probstat.inverse` owns observation-model semantics, calibration
+3. `uncertis.inverse` owns observation-model semantics, calibration
    orchestration, design identifiability, and the calibration/prediction split.
-4. `probstat.validation` owns discrepancy records and scientific applicability
+4. `uncertis.validation` owns discrepancy records and scientific applicability
    scope. Lower inverse/inference layers accept scalar discrepancy variance and
    therefore never import upward from validation.
 5. The conjugate update requires a proper positive-definite Gaussian prior and

@@ -9,8 +9,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.statistics import (
+from uncertis.foundations import RandomStream
+from uncertis.statistics import (
     ExceedanceCounter,
     LogWeightAccumulator,
     ModelCallCounter,

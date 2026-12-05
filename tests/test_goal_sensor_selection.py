@@ -17,7 +17,7 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from probstat import design, inverse, linalg
+from uncertis import design, inverse, linalg
 
 Q = Fraction
 

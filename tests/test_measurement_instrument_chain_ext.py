@@ -16,7 +16,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     CrossChannelNoiseStage,
     ExtendedMeasurementChain,

@@ -25,7 +25,7 @@ import statistics
 import unittest
 import warnings
 
-from probstat.causal import (
+from uncertis.causal import (
     PositivityWarning,
     adjust_for_confounder,
     did_two_by_two,
@@ -48,9 +48,9 @@ from probstat.causal import (
     synthetic_control_weights,
     two_stage_least_squares,
 )
-from probstat.distributions import StudentT
-from probstat.inference import RankDeficientDesignError, fit_linear_model
-from probstat.linalg import lu_solve, matmul, transpose
+from uncertis.distributions import StudentT
+from uncertis.inference import RankDeficientDesignError, fit_linear_model
+from uncertis.linalg import lu_solve, matmul, transpose
 
 
 def confounded_regression(

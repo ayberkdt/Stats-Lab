@@ -40,10 +40,10 @@ removed without a failure. `tools/release_evidence.py` writes the release eviden
 manifest (`--help` lists its options).
 
 Every top-level package carries a stability label (`stable`, `provisional`,
-`experimental`) in `probstat.foundations.stability` (ADR-0048). A new package
+`experimental`) in `uncertis.foundations.stability` (ADR-0048). A new package
 starts as `experimental`. Removing or changing a name in a `stable` package
 requires a deprecation period of at least one minor release: wrap the old
-name with `probstat.foundations.deprecated(since=..., removal=...,
+name with `uncertis.foundations.deprecated(since=..., removal=...,
 alternative=...)` and record it in the changelog.
 
 ## 3. Equation contract

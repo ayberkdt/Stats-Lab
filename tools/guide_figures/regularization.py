@@ -8,7 +8,7 @@ principle. The facts are the numbers
 the caption in the guide quotes.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-HANSEN-2008],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-HANSEN-2008],
     [REF-HANSEN-OLEARY-1993], [REF-MOROZOV-1966].
 
 """
@@ -19,8 +19,8 @@ import functools
 import math
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.inverse import (
+from uncertis.foundations import RandomStream
+from uncertis.inverse import (
     backward_heat_problem,
     discrepancy_principle,
     generalized_cross_validation,
@@ -28,8 +28,8 @@ from probstat.inverse import (
     picard_coefficients,
     tikhonov,
 )
-from probstat.linalg import singular_value_decomposition
-from probstat.visualization import theme
+from uncertis.linalg import singular_value_decomposition
+from uncertis.visualization import theme
 
 from . import GuideFigure
 

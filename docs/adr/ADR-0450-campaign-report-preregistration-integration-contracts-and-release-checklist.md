@@ -60,8 +60,8 @@ script that wants its protocol checked against a report would write a
 
 ## Decision
 
-1. **Module.** `probstat.foundations.campaign_report` (experimental, exported
-   from `probstat.foundations`): `CampaignReport`, `Preregistration`,
+1. **Module.** `uncertis.foundations.campaign_report` (experimental, exported
+   from `uncertis.foundations`): `CampaignReport`, `Preregistration`,
    `PreregistrationCheck`, `CampaignReportError`, `PreregistrationError`,
    `validate_campaign_report`, `check_preregistration`,
    `campaign_report_from_stored`, `load_stored_campaign_report`, and the
@@ -144,7 +144,7 @@ script that wants its protocol checked against a report would write a
    behaviours each with a named test class, a section on the report and the
    preregistration, an executable example with a dummy two-state model and an
    external solver (gradient by hand `(1/5, 0)`), and what is not relied on. The
-   contract test resolves every name of the form `probstat.<...>` in the
+   contract test resolves every name of the form `uncertis.<...>` in the
    document, runs the example, checks that every "Contract test: X" names a
    class of the test module, and tests each relied-on behaviour.
 6. **Release checklist** (`release-checklist.md`): gates G0 to G5 of document
@@ -161,7 +161,7 @@ script that wants its protocol checked against a report would write a
    MI-58 with the status vocabulary `pass`, `fail`, `skip`, `not implemented`.
    The test compares the matrix ids with the ledger's fixture table.
 8. **Registration.** `foundations.campaign_report` is registered experimental
-   in `MODULE_STABILITY`; the names are exported from `probstat.foundations`;
+   in `MODULE_STABILITY`; the names are exported from `uncertis.foundations`;
    `docs/api-reference.md` and `docs/api-signatures.json` are regenerated.
 
 ## Consequences
@@ -200,7 +200,7 @@ Commands run at the repository root (base 9d3ca1af) with
   stored B4 report with a record dated 2030), a report with no run start, a stripped
   digest, or without seeds or level is refused; the known-answer digest uses a literal
   document; the validator and the constructor agree on eight malformed documents; every
-  `probstat.` name of the contract document resolves, its stability table equals the
+  `uncertis.` name of the contract document resolves, its stability table equals the
   registry, and the example gives the hand gradient `(1/5, 0)`, value `1/10`, state
   `(2/5, 1/5)`; the contract behaviours include GMRES, provider sources and the KKT
   fields recomputed from the returned point (converged and `max_iterations` runs); the

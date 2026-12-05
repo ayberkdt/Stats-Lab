@@ -5,7 +5,7 @@ correlation; a hand-computed Welch-Satterthwaite example with the Student-t
 quantile pinned from R 4.6.2; the exact lognormal law of a product/quotient
 model; the Irwin-Hall law of a sum of rectangular inputs (the additive model
 of JCGM 101:2008 Section 9.2.3); the multivariate delta method of
-``probstat.multivariate``. Monte Carlo results are judged on their own
+``uncertis.multivariate``. Monte Carlo results are judged on their own
 standard errors, never on pinned digits. The tests never call R.
 
 References:
@@ -28,15 +28,15 @@ from collections.abc import Sequence
 from dataclasses import replace
 from statistics import NormalDist
 
-from probstat.distributions import Exponential, LogNormal, Normal, Triangular, Uniform
-from probstat.foundations import (
+from uncertis.distributions import Exponential, LogNormal, Normal, Triangular, Uniform
+from uncertis.foundations import (
     AskTellSession,
     RandomStream,
     batch_from_pointwise,
     run_procedure,
 )
-from probstat.multivariate import delta_method
-from probstat.uq import (
+from uncertis.multivariate import delta_method
+from uncertis.uq import (
     AdaptiveMonteCarloResult,
     BudgetEntry,
     CombinedUncertainty,
@@ -52,7 +52,7 @@ from probstat.uq import (
     numerical_tolerance,
     sample_coverage_intervals,
 )
-from probstat.uq.budget import (
+from uncertis.uq.budget import (
     ADEQUACY_OTHER_INTERVAL,
     ADEQUACY_PROXY,
     ADEQUACY_STABILIZATION,
@@ -178,7 +178,7 @@ class BudgetEntryTests(unittest.TestCase):
         """Bad fields are rejected with the right exception type.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):
@@ -837,7 +837,7 @@ class BudgetFromModelTests(unittest.TestCase):
         """Shape, type and range errors.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(TypeError):
@@ -1145,7 +1145,7 @@ class MonteCarloTests(unittest.TestCase):
         """Argument errors.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         law = [Normal(0.0, 1.0)]
@@ -1294,7 +1294,7 @@ class ValidationOfGumTests(unittest.TestCase):
         """Argument errors.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         result = monte_carlo_budget(
@@ -1498,7 +1498,7 @@ class AdaptiveStoppingRuleTests(unittest.TestCase):
         """Argument errors of the pure functions.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):
@@ -1868,7 +1868,7 @@ class AdaptiveMonteCarloTests(unittest.TestCase):
         """A non-finite value or a constant model is an error, not a result.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION];
+            Project validation policy [REF-UNCERTIS-VALIDATION];
             [REF-JCGM-101-2008, Section 7.9.2] (``delta`` needs ``u(y) > 0``).
 
         """
@@ -1892,7 +1892,7 @@ class AdaptiveMonteCarloTests(unittest.TestCase):
         """Arguments are checked when the function or procedure is called.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         laws = [Normal(0.0, 1.0)]
@@ -1901,7 +1901,7 @@ class AdaptiveMonteCarloTests(unittest.TestCase):
             """Build the procedure with one argument replaced.
 
             References:
-                Project validation policy [REF-PROBSTAT-VALIDATION].
+                Project validation policy [REF-UNCERTIS-VALIDATION].
 
             """
             arguments: dict[str, object] = {"seed": 1}

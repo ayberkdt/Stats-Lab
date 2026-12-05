@@ -23,7 +23,7 @@ gamma polynomials are classical and were not read.
 
 1. **New module `uq.sparse_grid_extended` (layer 2)**, standard library only,
    built on `uq.gum_bayes_correlated`, `uq.sparse_grid_posteriors` and
-   `probstat.linalg` without changing them, and exported from `probstat.uq`:
+   `uncertis.linalg` without changing them, and exported from `uncertis.uq`:
    - `correlated_sparse_grid_rule` and `propagate_correlated_sparse_grid`: the
      rule of `d` standard normal inputs mapped by `x = m + A z` with
      `A A' = S`, `A` the lower Cholesky factor or the symmetric square root;

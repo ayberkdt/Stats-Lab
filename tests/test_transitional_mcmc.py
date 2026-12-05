@@ -3,7 +3,7 @@
 Oracles are closed forms: the conjugate Gaussian model (evidence, posterior
 moments, relative entropy), a bimodal target with known mass, nested linear
 models whose evidences follow from ``y ~ N(0, sigma^2 I + tau^2 X X')``
-evaluated with the dense routines of :mod:`probstat.linalg`, and a
+evaluated with the dense routines of :mod:`uncertis.linalg`, and a
 linear-Gaussian hierarchy with a closed-form evidence and posterior.
 Stochastic results use fixed seeds and bands of several seed-to-seed standard
 deviations measured for these exact settings (recorded next to each band);
@@ -18,8 +18,8 @@ import random
 import statistics
 import unittest
 
-from probstat.inference import sequential_monte_carlo
-from probstat.inference.transitional_mcmc import (
+from uncertis.inference import sequential_monte_carlo
+from uncertis.inference.transitional_mcmc import (
     STOP_REASONS,
     TMCMCResult,
     _coefficient_of_variation,
@@ -30,7 +30,7 @@ from probstat.inference.transitional_mcmc import (
     model_class_selection,
     transitional_mcmc,
 )
-from probstat.linalg import log_det_spd, solve_spd
+from uncertis.linalg import log_det_spd, solve_spd
 
 LOG_2PI = math.log(2.0 * math.pi)
 
@@ -772,7 +772,7 @@ class FailureTest(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowReplicationTest(unittest.TestCase):
     """Calibration of the evidence estimator over many seeds."""
 

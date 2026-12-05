@@ -6,7 +6,7 @@ import math
 import random
 import unittest
 
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     Ensemble,
     Localization,
     Relaxation,
@@ -22,7 +22,7 @@ from probstat.data_assimilation import (
     relax_to_prior_perturbations,
     relax_to_prior_spread,
 )
-from probstat.filtering import (
+from uncertis.filtering import (
     GaussianState,
     LinearGaussianStateSpace,
     kalman_filter,
@@ -34,7 +34,7 @@ from probstat.filtering import (
     rts_smoother,
     simulate,
 )
-from probstat.numerics import integrate_fixed_step, reverse_gradient
+from uncertis.numerics import integrate_fixed_step, reverse_gradient
 
 
 def _constant_velocity(

@@ -30,7 +30,7 @@ Korobov lattice rule are classical and were not read for this work.
 1. **New module `risk.conformity_polyhedron` (layer 6)**, standard library
    only, using `risk.conformity_ellipsoid` for the posterior and
    `risk.conformity_lot` for the lattice generators. It changes no existing
-   module; the public names are exported from `probstat.risk`:
+   module; the public names are exported from `uncertis.risk`:
    - `Polyhedron`: a set of inequalities `a_i' x <= b_i`, with `box` and
      `scaled` (a guard band about a point) [EQ-MEAS-CONF-080];
    - `polyhedron_probability` and `PolyhedronProbability`: `P(X in P)` for a

@@ -47,7 +47,7 @@ checked on Python 3.11 to 3.13; Python 3.14 is untested, and a constant that
 holds a ``typing`` alias records a private class name that may differ there.
 
 References:
-    [REF-PROBSTAT-API].
+    [REF-UNCERTIS-API].
 
 """
 
@@ -79,7 +79,7 @@ def _load_reference_generator() -> ModuleType:
         always cover the same names.
 
     References:
-        Project documentation tooling [REF-PROBSTAT-API]. No mathematical
+        Project documentation tooling [REF-UNCERTIS-API]. No mathematical
         equation is evaluated.
 
     """
@@ -103,7 +103,7 @@ def render_default(value: object) -> str:
         ``<TypeName>`` for every other object.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
@@ -150,7 +150,7 @@ def render_signature(signature: inspect.Signature) -> str:
         the rendered default for each parameter that has one.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No
+        Project API policy [REF-UNCERTIS-API]. No
         mathematical equation is evaluated.
 
     """
@@ -200,7 +200,7 @@ def describe(value: object, kind: str) -> dict[str, Any]:
         ``"type"`` for a constant.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
@@ -222,7 +222,7 @@ def describe(value: object, kind: str) -> dict[str, Any]:
 
 
 def build_snapshot() -> dict[str, Any]:
-    """Return the public signature snapshot of the installed ``probstat``.
+    """Return the public signature snapshot of the installed ``uncertis``.
 
     Returns:
         A dictionary with the schema number, the count of public names and
@@ -237,19 +237,19 @@ def build_snapshot() -> dict[str, Any]:
             label.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
     import pkgutil
 
-    import probstat
-    from probstat.foundations.stability import PACKAGE_STABILITY
+    import uncertis
+    from uncertis.foundations.stability import PACKAGE_STABILITY
 
     reference = _load_reference_generator()
     packages = sorted(
         info.name
-        for info in pkgutil.iter_modules(probstat.__path__)
+        for info in pkgutil.iter_modules(uncertis.__path__)
         if info.ispkg and not info.name.startswith("_")
     )
     grouped = [name for _, _, names in reference.GROUPS for name in names]
@@ -289,7 +289,7 @@ def render(snapshot: dict[str, Any] | None = None) -> str:
         one signature is a one-line change in a diff, and a final newline.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
@@ -314,7 +314,7 @@ def render(snapshot: dict[str, Any] | None = None) -> str:
 DEPRECATION_RULE = (
     "A stable name is removed, renamed or changed only after a deprecation "
     "period of at least one minor release: keep the old name working, wrap "
-    "it with probstat.foundations.deprecated(since=..., removal=..., "
+    "it with uncertis.foundations.deprecated(since=..., removal=..., "
     "alternative=...) and record the change in CHANGELOG.md (CONTRIBUTING.md "
     "section 2, ADR-0048). A provisional name is deprecated first wherever a "
     "shim is practical."
@@ -343,7 +343,7 @@ def compare_snapshots(
         snapshot to be regenerated.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """
@@ -402,7 +402,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         reports a difference.
 
     References:
-        Project API policy [REF-PROBSTAT-API]. No mathematical equation is
+        Project API policy [REF-UNCERTIS-API]. No mathematical equation is
         evaluated.
 
     """

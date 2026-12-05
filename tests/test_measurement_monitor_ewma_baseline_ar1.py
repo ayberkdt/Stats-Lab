@@ -30,8 +30,8 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.foundations.random_streams import derive_seed
-from probstat.measurement import (
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.measurement import (
     EstimatedEwmaChart,
     EstimatedEwmaStudy,
     EwmaLimitCurve,

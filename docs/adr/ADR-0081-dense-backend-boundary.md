@@ -30,7 +30,7 @@ Constraints:
 
 ## Decision
 
-1. **Boundary in `probstat.linalg.backend` (layer 0).** Two structural
+1. **Boundary in `uncertis.linalg.backend` (layer 0).** Two structural
    protocols describe the dense kernels the library needs:
    - `DenseBackend`: `name`, `cholesky(matrix, *, jitter=0.0)`,
      `factorize(matrix, *, jitter=0.0)`, `solve_lower`, `solve_upper`,
@@ -64,7 +64,7 @@ Constraints:
    constructed only on explicit selection. It imports NumPy through
    `importlib.import_module`, typed `Any`, so mypy never resolves NumPy and
    checks identically with or without it; an absent NumPy raises
-   `ImportError` naming the `probstat-library[numerics]` extra, and the
+   `ImportError` naming the `uncertis[numerics]` extra, and the
    active backend is left unchanged. Cholesky is
    `numpy.linalg.cholesky` (LAPACK, lower triangle read), eigenvalues
    `numpy.linalg.eigh`, products BLAS [REF-HARRIS-ETAL-2020],
@@ -103,14 +103,14 @@ Constraints:
      `linalg.dense` directly; they solve systems of the parameter or state
      dimension, not of the sample size.
 
-Public names added to `probstat.linalg`: `DenseBackend`,
+Public names added to `uncertis.linalg`: `DenseBackend`,
 `CholeskyFactorization`, `PythonBackend`, `NumPyBackend`,
 `available_backends`, `get_backend`, `set_backend`, `use_backend`.
 
 ## Consequences
 
 - The base installation remains dependency free, and importing any
-  `probstat` module never imports NumPy (verified in a fresh interpreter
+  `uncertis` module never imports NumPy (verified in a fresh interpreter
   with the import blocked).
 - Default results are unchanged: the reference backend is the existing code,
   and the full suite passes without modification.
@@ -140,7 +140,7 @@ Public names added to `probstat.linalg`: `DenseBackend`,
   `NumPyBackend()`, `set_backend("numpy")`, and `use_backend("numpy")`
   raise `ImportError` naming the extra, and the active backend is unchanged.
   In a fresh interpreter with a meta-path finder that blocks NumPy:
-  `probstat.linalg`, `multivariate`, and `surrogates` import, an MVN density
+  `uncertis.linalg`, `multivariate`, and `surrogates` import, an MVN density
   and samples and a GP fit run, selecting `"numpy"` raises, and NumPy is
   absent from `sys.modules`.
 - **Reference backend.** Every `PythonBackend` method and factorization

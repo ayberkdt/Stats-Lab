@@ -17,7 +17,7 @@ independent of the code under test:
   inverse;
 * the intra-block effects are compared with a least-squares fit of block and
   treatment dummies by Householder QR, and with
-  :func:`probstat.design.analyze_bibd` when the two concurrences are equal;
+  :func:`uncertis.design.analyze_bibd` when the two concurrences are equal;
 * the combined estimate, its covariance and the REML objective are compared
   with a dense generalized least-squares solve written here with its own
   Gaussian elimination (no call to the code under test), and the REML
@@ -42,7 +42,7 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     GroupDivisibleDesign,
     all_subsets_bibd,
     analyze_bibd,
@@ -55,7 +55,7 @@ from probstat.design import (
     ibd_reml_objective,
     transversal_group_divisible,
 )
-from probstat.linalg import householder_qr
+from uncertis.linalg import householder_qr
 
 # ----------------------------------------------------------------------
 # Independent dense helpers (no call to the code under test)

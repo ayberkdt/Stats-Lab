@@ -9,7 +9,7 @@ is cited. Oracles, all independent of the library code path:
 - the generalised least-squares solution recomputed in exact rational
   arithmetic (``fractions.Fraction``) from a dense design with explicit step
   indicators, compared at relative 1e-12;
-- the existing :func:`probstat.measurement.fit_clock_model` when no step is
+- the existing :func:`uncertis.measurement.fit_clock_model` when no step is
   given;
 - the exact covariance of a discretised integrated random walk for the model
   error of an extrapolation, and a seeded simulation of 3000 refits for the
@@ -31,8 +31,8 @@ import unittest
 from datetime import date, timedelta
 from fractions import Fraction
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     DayInterval,
     date_from_ordinal_date,
     days_in_year,

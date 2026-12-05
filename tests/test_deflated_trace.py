@@ -46,14 +46,14 @@ import unittest
 from fractions import Fraction
 from functools import cache
 
-from probstat.foundations import derive_seed
-from probstat.foundations.random_streams import RandomStream, resolve_stream
-from probstat.linalg import (
+from uncertis.foundations import derive_seed
+from uncertis.foundations.random_streams import RandomStream, resolve_stream
+from uncertis.linalg import (
     DeflatedTraceEstimate,
     DenseOperator,
     hutchinson_trace,
 )
-from probstat.linalg import deflated_hutchinson_trace as deflated
+from uncertis.linalg import deflated_hutchinson_trace as deflated
 
 
 def reflector_orthogonal(n, count=4):

@@ -5,8 +5,8 @@
 
 ## Context
 
-A review of `probstat.workflow` (`UQStudy`, chaining, mission),
-`probstat.inference.ppl`, `probstat.generative`, and `probstat.visualization`
+A review of `uncertis.workflow` (`UQStudy`, chaining, mission),
+`uncertis.inference.ppl`, `uncertis.generative`, and `uncertis.visualization`
 (all modules except `visualization/foundations.py`) looked for results that
 are wrong, misleading, or poorly explained. A defect counts only when a test
 with an independent oracle fails on the code before the change. The review

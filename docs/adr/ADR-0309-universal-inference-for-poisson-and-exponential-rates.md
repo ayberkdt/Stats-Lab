@@ -23,7 +23,7 @@ here and checked by independent routes in the tests.
 1. **New module `design.universal_inference_rates` (layer 5)**, standard
    library only, reusing `UniversalProcess` and its stopping rule from
    `design.universal_inference_one_sided`; it changes no existing module and
-   its public names are exported from `probstat.design`:
+   its public names are exported from `uncertis.design`:
    - `poisson_log_numerator`, `poisson_log_e_process`, `poisson_e_process`,
      `exponential_log_numerator`, `exponential_log_e_process` and
      `exponential_e_process` [EQ-MEAS-PLAN-110]: one kernel `lambda^k

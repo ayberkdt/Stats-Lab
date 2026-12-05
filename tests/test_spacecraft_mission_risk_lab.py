@@ -30,15 +30,15 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from probstat.aerospace import debris_risk as dr
-from probstat.aerospace.shell_buckling import (
+from uncertis.aerospace import debris_risk as dr
+from uncertis.aerospace.shell_buckling import (
     classical_buckling_load,
     koiter_coefficient,
     koiter_knockdown,
     shell_buckling_model,
     sp8007_axial_knockdown,
 )
-from probstat.distributions import Normal
+from uncertis.distributions import Normal
 
 LAB_PATH = Path(__file__).parents[1] / "examples" / "spacecraft_mission_risk_lab.py"
 

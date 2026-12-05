@@ -77,7 +77,7 @@ set the two interpretations of the same numbers side by side.
 
 ## Consequences
 
-- Seven public names are added to `probstat.probability`:
+- Seven public names are added to `uncertis.probability`:
   `FiniteMeasurableSpace`, `FiniteMeasure`, `FubiniCheck`,
   `CompletenessCheck`, `check_completeness`, `is_complete_statistic`, and
   `is_sigma_algebra`. The generated API reference is stale until it is

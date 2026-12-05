@@ -240,9 +240,9 @@ def docstring_sections(docstring: str) -> dict[str, str]:
 
 
 class ModuleGraph:
-    """Import graph of ``probstat`` that follows names to their definitions.
+    """Import graph of ``uncertis`` that follows names to their definitions.
 
-    ``from probstat.inference import f`` depends on the module that defines
+    ``from uncertis.inference import f`` depends on the module that defines
     ``f``, not on the whole ``inference`` package: re-exports in package
     ``__init__`` files are followed to the defining module. A module depends
     on every name it imports, at module level or lazily inside a function.
@@ -251,9 +251,9 @@ class ModuleGraph:
     """
 
     def __init__(self) -> None:
-        """Index and parse every ``probstat`` module once."""
+        """Index and parse every ``uncertis`` module once."""
         self.paths: dict[str, Path] = {}
-        for path in (SOURCE_ROOT / "probstat").rglob("*.py"):
+        for path in (SOURCE_ROOT / "uncertis").rglob("*.py"):
             parts = list(path.relative_to(SOURCE_ROOT).with_suffix("").parts)
             if parts[-1] == "__init__":
                 parts.pop()
@@ -289,7 +289,7 @@ class ModuleGraph:
             depth: Recursion guard.
 
         Returns:
-            Defining module, or ``None`` for a name outside ``probstat``.
+            Defining module, or ``None`` for a name outside ``uncertis``.
 
         """
         if f"{module}.{name}" in self.paths:
@@ -315,7 +315,7 @@ class ModuleGraph:
             module: Its dotted name (``""`` for a lab script).
 
         Returns:
-            ``probstat`` modules the tree depends on.
+            ``uncertis`` modules the tree depends on.
 
         """
         found: set[str] = set()
@@ -483,8 +483,8 @@ class LabContractTests(unittest.TestCase):
                     if isinstance(node, ast.ImportFrom) and node.module
                 }
                 self.assertTrue(
-                    any(name.startswith("probstat.visualization") for name in modules),
-                    f"{stem}: does not import probstat.visualization",
+                    any(name.startswith("uncertis.visualization") for name in modules),
+                    f"{stem}: does not import uncertis.visualization",
                 )
                 calls = called_names(tree)
                 self.assertTrue(calls & FIGURE_WRITERS, f"{stem}: no figure writer")
@@ -512,7 +512,7 @@ class LabContractTests(unittest.TestCase):
         """Importing a lab defines its entry point and seed without side output."""
         for stem, path in self.labs.items():
             with self.subTest(lab=stem):
-                name = f"_probstat_lab_{stem}"
+                name = f"_uncertis_lab_{stem}"
                 spec = importlib.util.spec_from_file_location(name, path)
                 assert spec is not None and spec.loader is not None
                 module = importlib.util.module_from_spec(spec)

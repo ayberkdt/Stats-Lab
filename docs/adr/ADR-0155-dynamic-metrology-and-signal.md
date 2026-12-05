@@ -63,7 +63,7 @@ change.
   DFT covariance, deconvolution, effective degrees of freedom and confidence
   intervals for the Allan family, noise-type identification, and
   `DynamicMeasurementStudy`.
-- The move of the kernels to a layer-1 `probstat.signal` package and the
+- The move of the kernels to a layer-1 `uncertis.signal` package and the
   thin aerospace re-exports are not done; until then `oavar` and the
   aerospace routine are two implementations of one formula, and the
   duplication should be removed when the package exists.

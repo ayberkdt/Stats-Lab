@@ -2,7 +2,7 @@
 
 Oracles: exhaustive enumeration of the bound-activity patterns of a linear
 box-constrained least-squares problem (dense normal equations from
-``probstat.linalg.solve_spd``), a golden-section profile search over the one
+``uncertis.linalg.solve_spd``), a golden-section profile search over the one
 free variable of a nonlinear bounded problem, the closed-form clamp of a
 scalar bounded fit, bisection on the Huber score for the robust location
 problem, central differences of the reduced residual for the variable
@@ -17,8 +17,8 @@ import os
 import random
 import unittest
 
-from probstat.inverse.gauss_newton import CallbackForward, gauss_newton_krylov
-from probstat.inverse.nonlinear_extended import (
+from uncertis.inverse.gauss_newton import CallbackForward, gauss_newton_krylov
+from uncertis.inverse.nonlinear_extended import (
     BoundedGaussNewtonResult,
     bounded_gauss_newton,
     robust_gauss_newton,
@@ -27,7 +27,7 @@ from probstat.inverse.nonlinear_extended import (
     variable_projection,
     variable_projection_reduced_system,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     ScaledIdentityCovariance,
     dot,
     matvec,
@@ -181,7 +181,7 @@ class BoundedClosedFormTests(unittest.TestCase):
         """Random 3-variable boxes against the exhaustive oracle (fast tier)."""
         self._sweep(12)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_random_linear_problems_slow_tier(self) -> None:
         """200 random boxes against the exhaustive oracle."""
         self._sweep(200)

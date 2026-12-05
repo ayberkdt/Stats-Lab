@@ -26,9 +26,9 @@ difference quotient of the log-gamma function).
 ## Decision
 
 1. **A new module `design.measurement_design_scale` (layer 5)**, standard
-   library only, using `probstat.linalg`, `design.classical`,
+   library only, using `uncertis.linalg`, `design.classical`,
    `design.bayesian` and `design.measurement_design`. It changes no existing
-   module. The new public names are exported from `probstat.design`.
+   module. The new public names are exported from `uncertis.design`.
 2. **Gain with an unknown noise scale.** The readings are
    `y = F theta + e`, `e | s ~ N(0, s R)` with the relative variances `R` of the
    problem, `s ~ InvGamma(a, b)` and `theta | s ~ N(m, s V)`:

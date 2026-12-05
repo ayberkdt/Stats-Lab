@@ -19,7 +19,7 @@ import math
 import unittest
 from itertools import combinations_with_replacement, permutations
 
-from probstat.design import (
+from uncertis.design import (
     ChangeoverCosts,
     ExactDesign,
     MeasurementAwareDesignProblem,
@@ -35,14 +35,14 @@ from probstat.design import (
     shared_offset_information_gain,
     shared_offset_joint_information_gain,
 )
-from probstat.linalg import inverse_spd, log_det_spd
+from uncertis.linalg import inverse_spd, log_det_spd
 
 
 def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -56,7 +56,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert ``actual`` equals the decimal ``text`` to its last digit.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -67,7 +67,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert a relative agreement.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

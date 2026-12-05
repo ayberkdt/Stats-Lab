@@ -29,14 +29,14 @@ import math
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     cubature7_transform,
     cubature9_expectation,
     cubature9_transform,
     ninth_degree_rule,
     solve_ninth_degree_rule,
 )
-from probstat.uq.gum_bayes_correlated import gauss_hermite_rule
+from uncertis.uq.gum_bayes_correlated import gauss_hermite_rule
 
 REL = 1e-12
 

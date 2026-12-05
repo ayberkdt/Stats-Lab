@@ -31,13 +31,13 @@ Nothing selected sensors for a goal from operator actions, so a problem with
 
 ## Decision
 
-`probstat.design.goal_sensor_selection` adds two public names, experimental
+`uncertis.design.goal_sensor_selection` adds two public names, experimental
 like the rest of `design`: `greedy_goal_sensor_design` and
 `GoalSensorDesignResult`. It reuses `inverse.qoi_posterior_covariance` for
 every candidate evaluation and the existing operators `SelectionOperator`,
 `ComposedOperator` and `DiagonalCovariance`; it does not reimplement the CG
 solve, the whitening or the QoI algebra. No existing module changes except the
-export list of `probstat.design`.
+export list of `uncertis.design`.
 
 1. **Criterion (EQ-DES-GSEL-001).** `J(S) = sum_i w_i (G C_S G')_ii`, weights
    `w_i >= 0` with at least one positive (all one by default). For `w = 1` this
@@ -158,7 +158,7 @@ valid), nonlinear forward maps beyond a Jacobian wrapped as an operator.
   bounds still decide.
 - The greedy path can be suboptimal by a large margin; the exhaustive oracle is
   available through the dense reduction used in the larger test.
-- `probstat.design` is already experimental; no change to `MODULE_STABILITY`.
+- `uncertis.design` is already experimental; no change to `MODULE_STABILITY`.
   `docs/api-reference.md` and `docs/api-signatures.json` list the names and the
   new keywords `method` and `chunk_size` (regenerated).
 - Corrections to the first version: the rank-one route replaces the claim that

@@ -1,9 +1,9 @@
 # Extreme Value Analysis
 
-`probstat.risk.extremes` (re-exported from `probstat.risk`) estimates the far
+`uncertis.risk.extremes` (re-exported from `uncertis.risk`) estimates the far
 tail of a series: how high the 100-year flood, load, or loss is, and how
 uncertain that number is. The generalized Pareto law it needs lives in
-`probstat.distributions.GeneralizedPareto`. Every number below was computed
+`uncertis.distributions.GeneralizedPareto`. Every number below was computed
 with the library in this repository; the closed forms are re-derived in
 `tests/test_extreme_value_analysis.py`.
 
@@ -233,7 +233,7 @@ threshold or a shorter run length when exceedances are frequent.
   falls below one for independent data (Section 6).
 
 ```python
-from probstat.risk import block_maxima, decluster_runs, exceedance_rate, fit_gpd
+from uncertis.risk import block_maxima, decluster_runs, exceedance_rate, fit_gpd
 
 series = [0, 5, 6, 0, 0, 7, 0, 0, 0, 8, 9, 0]
 round(exceedance_rate(series, 4.0).annual_rate, 4)                    # 0.4167

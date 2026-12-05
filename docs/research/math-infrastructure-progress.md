@@ -53,7 +53,7 @@ The identifier is `MR-<document>-<number>`. The last column is the status.
 | MR-01-13 | Test helper: adjoint dot-product probe | m11: `tests/linalg_helpers.py` `adjoint_probe`, with a wrong-transpose negative control | verified |
 | MR-01-14 | Test helper: Taylor remainder scan, first and second order, HVP gradient remainder | m11: `tests/linalg_helpers.py` `taylor_scan`, `hessian_vector_scan`; slopes 1, 2, 3 on a non-polynomial function, exact-zero detection, wrong-gradient control. `inverse.check_derivatives` also exists | verified |
 | MR-01-15 | Test helper: operator-call counters | `linalg.CountingOperator`; m11 `counted`, `assert_call_budget` | verified |
-| MR-01-16 | Test helper: forbidden dense materialization | m11: `tests/linalg_helpers.py` `no_dense_guard` (patches the name `materialize` in `probstat` modules, restores it also in modules first imported inside the block); matrix-free LSQR runs under it. Scope: only calls of `materialize` are seen; a dense matrix built through `matvec` or `to_dense` is not, and an aliased import is not patched | partial |
+| MR-01-16 | Test helper: forbidden dense materialization | m11: `tests/linalg_helpers.py` `no_dense_guard` (patches the name `materialize` in `uncertis` modules, restores it also in modules first imported inside the block); matrix-free LSQR runs under it. Scope: only calls of `materialize` are seen; a dense matrix built through `matvec` or `to_dense` is not, and an aliased import is not patched | partial |
 | MR-01-17 | Test helper: seeded exact fixture generator independent of the library | m11: `tests/math_infra_oracles.py` (standard library only; syntax-tree check and clean-interpreter test), `seeded_integer_matrix`, `seeded_integer_vector` | verified |
 | MR-01-18 | NaN and wrong-length callback output rejected | `tests/test_linalg_operators_krylov.py`; m11: `NanNeverSucceedsTest` (CG, MINRES, LSQR and `adjoint_test` never report success on a NaN or infinite callback; all raised `ValueError` when run). NaN-returning objectives in the derivative routes are not refused (not covered) | verified |
 | MR-01-19 | Fixtures MI-01 to MI-05 | See the fixture table | verified |
@@ -280,7 +280,7 @@ the rank-deficient problem makes no claim about rank or uniqueness. MI-11 is
 parts are compared, and near-dependent Arnoldi vectors are compared on five
 matrices with an exact rational residual of every returned iterate. MI-17 is `partial`: the default tier runs n = 4000
 (L-BFGS) and n = 10^4 (Levenberg-Marquardt); the n = 10^5 cases run in the
-slow tier (`PROBSTAT_SLOW=1`), which the default run skips, and a skip is not a
+slow tier (`UNCERTIS_SLOW=1`), which the default run skips, and a skip is not a
 pass.
 
 Fixture status totals (58 fixtures): before the first wave of packages, 11
@@ -997,7 +997,7 @@ are pinned, and the Linux check of that test was not run in this wave.
 ### m38: smoothed-aggregation algebraic multigrid (ADR-0446)
 
 Module `linalg.amg`; tests `tests/test_amg.py`: 37 tests, OK (one skipped: the
-128 x 128 table, which runs with `PROBSTAT_SLOW=1`). MR-03-22 moves to `verified`
+128 x 128 table, which runs with `UNCERTIS_SLOW=1`). MR-03-22 moves to `verified`
 for the scope stated in the row and MR-03-21 stays `partial`. Fixtures: the
 symmetric and positive definite V-cycle (exact `L D L'` pivots and the inequality
 `B <= A^-1`), counts of conjugate gradients at `32^2`, `64^2` and `128^2` against

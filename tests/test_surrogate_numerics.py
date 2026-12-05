@@ -12,11 +12,11 @@ import math
 import unittest
 import warnings
 
-from probstat.distributions import Normal
-from probstat.linalg import inverse_spd, log_det_spd
-from probstat.modeling import JointInput, RandomInput
-from probstat.sampling import latin_hypercube
-from probstat.surrogates import (
+from uncertis.distributions import Normal
+from uncertis.linalg import inverse_spd, log_det_spd
+from uncertis.modeling import JointInput, RandomInput
+from uncertis.sampling import latin_hypercube
+from uncertis.surrogates import (
     GaussianProcessConditioningWarning,
     GaussianProcessJitterWarning,
     fit_gaussian_process,
@@ -24,7 +24,7 @@ from probstat.surrogates import (
     kernel_value,
     polynomial_chaos_from_samples,
 )
-from probstat.surrogates import gaussian_process as gp_module
+from uncertis.surrogates import gaussian_process as gp_module
 
 
 class PolynomialChaosQRTests(unittest.TestCase):

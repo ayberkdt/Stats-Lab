@@ -28,7 +28,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ConditionalLaw,
     EivPrior,
     EivReplicateState,
@@ -78,7 +78,7 @@ def moments_of_v(log_v: list[float], log_density: list[float]) -> tuple[float, f
         carries the Jacobian ``v``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Trapezoid quadrature of a density; no other
+        [REF-UNCERTIS-VALIDATION]. Trapezoid quadrature of a density; no other
         equation is evaluated.
 
     """
@@ -98,7 +98,7 @@ def moments_of_v(log_v: list[float], log_density: list[float]) -> tuple[float, f
             The integral.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated
             beyond the trapezoid rule.
 
         """
@@ -123,7 +123,7 @@ def trapezoid_moments(
         ``(mean, variance)`` by the trapezoid rule.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Trapezoid quadrature of a density; no other
+        [REF-UNCERTIS-VALIDATION]. Trapezoid quadrature of a density; no other
         equation is evaluated.
 
     """
@@ -141,7 +141,7 @@ def trapezoid_moments(
             The integral.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated
             beyond the trapezoid rule.
 
         """
@@ -163,7 +163,7 @@ def with_state(**changes: float | tuple[float, ...]) -> EivReplicateState:
         The new state.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     fields = {
@@ -325,7 +325,7 @@ class ReplicateConditionalTests(unittest.TestCase):
                 The product of the one-dimensional trapezoid weights.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No mathematical equation is
+                [REF-UNCERTIS-VALIDATION]. No mathematical equation is
                 evaluated beyond the trapezoid rule.
 
             """
@@ -1008,7 +1008,7 @@ def invert(matrix: list[list[float]]) -> list[list[float]]:
         Its inverse.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated
         beyond the elimination.
 
     """

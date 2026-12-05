@@ -30,8 +30,8 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from probstat.linalg import cholesky_semidefinite
-from probstat.measurement import (
+from uncertis.linalg import cholesky_semidefinite
+from uncertis.measurement import (
     eiv_gain_fit,
     eiv_gain_inverse_prediction,
     full_quadratic_terms,
@@ -67,7 +67,7 @@ def fixture(identifier: str) -> dict[str, object]:
         The record.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     data = json.loads((ROADMAP / "data" / "fixtures.json").read_text(encoding="utf-8"))
@@ -88,7 +88,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -146,7 +146,7 @@ def solve(a: list[list[float]], b: list[float]) -> list[float]:
         The solution.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(b)
@@ -174,7 +174,7 @@ def inv(a: list[list[float]]) -> list[list[float]]:
         Its inverse.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(a)
@@ -193,7 +193,7 @@ def mm(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:
         The product.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [
@@ -212,7 +212,7 @@ def tr(a: list[list[float]]) -> list[list[float]]:
         Its transpose.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [list(r) for r in zip(*a, strict=True)]
@@ -228,7 +228,7 @@ def lists(a: object) -> list[list[float]]:
         The matrix as lists.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [list(r) for r in a]  # type: ignore[attr-defined]
@@ -245,7 +245,7 @@ def scaled_gap(a: object, b: object) -> float:
         ``max |a - b| / max |b|``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     ra, rb = lists(a), lists(b)
@@ -268,7 +268,7 @@ def schur(h: list[list[float]], keep: int) -> list[list[float]]:
         ``H_kk - H_ke H_ee^-1 H_ek``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     hkk = [r[:keep] for r in h[:keep]]
@@ -501,7 +501,7 @@ def hessian(f: object, v: list[float], h: float) -> list[list[float]]:
         The dense Hessian.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     fn = f  # type: ignore[assignment]
@@ -521,7 +521,7 @@ def hessian(f: object, v: list[float], h: float) -> list[list[float]]:
             The value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         w = list(v)
@@ -567,7 +567,7 @@ class JointCovarianceTests(unittest.TestCase):
                 The new matrix.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+                [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
             """
             out = [r[:] for r in rows]

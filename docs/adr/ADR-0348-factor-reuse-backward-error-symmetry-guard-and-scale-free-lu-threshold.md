@@ -60,7 +60,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    verified only when mypy is run on that file by hand
    (`MYPYPATH=src python -m mypy --strict --follow-imports=silent
    tests/test_linalg_factor_reuse.py`), because CI runs
-   `python -m mypy src/probstat` (`.github/workflows/ci.yml`, line 25) and so
+   `python -m mypy src/uncertis` (`.github/workflows/ci.yml`, line 25) and so
    does not type-check the tests. `SymmetryGuardedBackend` inherits the runtime
    check of `DenseBackend`: `isinstance` accepts it but tests method names
    only, so it returns `True` for an old-style backend too and cannot tell
@@ -119,7 +119,7 @@ symmetry test is a definition [EQ-LINALG-FACT-002].
    `linalg.dense.lu_solve_probability_scale(matrix, rhs)` (its name has no
    leading underscore; it is only not re-exported) that applies
    `1e-14 * max(1, max|A|)`, the pre-ADR threshold. It is not exported from
-   `probstat.linalg`, `lu_solve` has no new keyword, and the two functions
+   `uncertis.linalg`, `lu_solve` has no new keyword, and the two functions
    share one elimination loop, so the helper refuses exactly what the old
    `lu_solve` refused and returns the same bits otherwise.
    The threshold is relative to the largest entry, so uniform scaling does not

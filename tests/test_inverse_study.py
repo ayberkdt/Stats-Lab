@@ -1,10 +1,10 @@
 """Tests for the end-to-end ``InverseStudy`` workflow.
 
 Oracles, in the order used: the closed-form dense linear-Gaussian posterior,
-evidence and resolution matrix (``probstat.linalg`` Cholesky/inverse), a brute
+evidence and resolution matrix (``uncertis.linalg`` Cholesky/inverse), a brute
 force two-dimensional grid for a mildly nonlinear two-parameter posterior, and
 a long reference chain on the 1D elliptic problem (slow tier,
-``PROBSTAT_SLOW=1``). Stochastic checks use fixed seeds and bands in units of
+``UNCERTIS_SLOW=1``). Stochastic checks use fixed seeds and bands in units of
 the Monte Carlo standard error or of the reference standard deviation.
 """
 
@@ -15,23 +15,23 @@ import os
 import random
 import unittest
 
-from probstat.inverse import (
+from uncertis.inverse import (
     EvaluationCounts,
     LinearInverseProblem,
     NonlinearBayesProblem,
 )
-from probstat.inverse.pde_models import EllipticDiffusion1D
-from probstat.linalg import (
+from uncertis.inverse.pde_models import EllipticDiffusion1D
+from uncertis.linalg import (
     DenseOperator,
     DiagonalCovariance,
     inverse_spd,
     log_det_spd,
     solve_spd,
 )
-from probstat.workflow import inverse_study as module
-from probstat.workflow.inverse_study import InverseStudy
+from uncertis.workflow import inverse_study as module
+from uncertis.workflow.inverse_study import InverseStudy
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 Vec = tuple[float, ...]
 Mat = tuple[Vec, ...]
 
@@ -781,7 +781,7 @@ def elliptic_study(n: int, *, sigma: float = 0.005, seed: int = 3) -> InverseStu
     )
 
 
-@unittest.skipUnless(SLOW, "slow tier: set PROBSTAT_SLOW=1")
+@unittest.skipUnless(SLOW, "slow tier: set UNCERTIS_SLOW=1")
 class SlowStudyTests(unittest.TestCase):
     """Long runs: tight agreement with quadrature and a long-chain reference."""
 

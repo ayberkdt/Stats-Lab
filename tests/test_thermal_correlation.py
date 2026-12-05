@@ -16,7 +16,7 @@ import math
 import os
 import unittest
 
-from probstat.inverse.thermal_correlation import (
+from uncertis.inverse.thermal_correlation import (
     DEMO_BASE_POWER,
     DEMO_SENSORS,
     STEFAN_BOLTZMANN,
@@ -412,7 +412,7 @@ class IdentifiabilityTests(unittest.TestCase):
         # measured 5.8 at +0.2 (and 9.4 at -0.2); chi2_{1,0.95} = 3.84
         self.assertGreater(self._short_transient_profile((0.0, 0.2)), 3.84)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_profile_likelihood_full_transient(self) -> None:
         """The full 120-step transient over a six-point grid (measured 13.7)."""
         lap = self.laplace["transient"]
@@ -493,7 +493,7 @@ class FlightPredictionTests(unittest.TestCase):
         self.assertGreaterEqual(with_disc / n, 0.85)
         self.assertGreater(with_disc, plain)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_discrepancy_coverage_forty_seeds(self) -> None:
         """Forty seeds; the measured fractions are printed."""
         plain, n = self._coverage(range(40), discrepancy=False, grid=15)
@@ -505,7 +505,7 @@ class FlightPredictionTests(unittest.TestCase):
         self.assertLess(plain / n, 0.75)
         self.assertGreaterEqual(with_disc / n, 0.85)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_tmcmc_posterior_predictive_with_discrepancy(self) -> None:
         """TMCMC samples ``tau`` too; its flight band covers the truth."""
         data = simulate_thermal_data(

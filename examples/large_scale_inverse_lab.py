@@ -95,7 +95,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem,
     correlated_gaussian_benchmark,
     deconvolution_benchmark,
@@ -107,7 +107,7 @@ from probstat.inverse import (
     select_regularization,
     total_variation_regularized_least_squares,
 )
-from probstat.linalg import CountingOperator
+from uncertis.linalg import CountingOperator
 
 # Root seed of the benchmark noise (L04) and of the truth and noise of L06.
 SEED = 2026
@@ -468,7 +468,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -482,7 +482,7 @@ def deblurring_figure(result: LabResult) -> str:
         [EQ-INV-BENCH-001], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     axes = theme.new_axes(figsize=(7.2, 4.4))
     truth_style = theme.entity_style("truth")
@@ -542,7 +542,7 @@ def posterior_figure(result: LabResult) -> str:
         [EQ-INV-LG-001], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     gaussian = result.gaussian
     axes = theme.new_axes(figsize=(7.2, 4.4))

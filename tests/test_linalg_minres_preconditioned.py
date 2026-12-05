@@ -18,7 +18,7 @@ from fractions import Fraction
 
 import minres_base_snapshot as base
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     CountingOperator,
     DenseOperator,

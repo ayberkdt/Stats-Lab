@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-24
-- Extends: the Wilks order-statistic bounds of `probstat.propagation.wilks`.
+- Extends: the Wilks order-statistic bounds of `uncertis.propagation.wilks`.
 
 ## Context
 
@@ -19,12 +19,12 @@ often ambiguous and whose probabilistic content is unstated.
 1. **Tolerance factors in `propagation/tolerance.py`.**
    - One-sided exact factor `k = t'(gamma; n-1, z_p sqrt(n)) / sqrt(n)`
      ([EQ-PROP-TOL-001]). The library has no noncentral `t` and none is added
-     to `probstat.distributions`: the distribution function is a private
+     to `uncertis.distributions`: the distribution function is a private
      integral of `Phi(t s - delta)` against the chi density of
      `S = sqrt(V / nu)` ([EQ-PROP-TOL-002]), evaluated by the adaptive
-     Gauss-Kronrod rule of `probstat.numerics` over the range holding all but
+     Gauss-Kronrod rule of `uncertis.numerics` over the range holding all but
      `2e-17` of the mass, and inverted by Brent's method from
-     `probstat.optimization`.
+     `uncertis.optimization`.
    - Two-sided exact factor: the integral equation over the standardized
      sample-mean deviation `z` with the chi-square survival function
      ([EQ-PROP-TOL-003]). The half-width `r(z)` does not depend on `k`, so it
@@ -55,7 +55,7 @@ often ambiguous and whose probabilistic content is unstated.
      QMU literature; the inner-loop sampling error and the coverage of the
      epistemic region by the outer points are not accounted for.
    - `compliance_probability` reuses
-     `probstat.inference.clopper_pearson_interval` and adds the one-sided
+     `uncertis.inference.clopper_pearson_interval` and adds the one-sided
      exact lower bound (the two-sided interval at level `2 conf - 1`).
    - Contingency arithmetic is explicit ([EQ-PROP-MARGIN-002]):
      `predicted = basic (1 + g)`, margin relative to the estimate or to the

@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     Sp1065Edf,
     allan_confidence_interval,
     allan_edf,

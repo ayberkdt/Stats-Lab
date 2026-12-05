@@ -1,4 +1,4 @@
-# ADR-0062: Cost-analysis package `probstat.cost`
+# ADR-0062: Cost-analysis package `uncertis.cost`
 
 - Status: Accepted
 - Date: 2026-10-16
@@ -7,13 +7,13 @@
 
 Systems engineers need life-cycle cost (LCC), cost-risk, and maintenance-cost
 analysis that sit on the same probabilistic model as the rest of the library.
-`probstat` had risk measures and decision analysis, but no discounting, no
+`uncertis` had risk measures and decision analysis, but no discounting, no
 cost breakdown structure, no S-curves or reserves, and no maintenance or
 spares economics.
 
 ## Decision
 
-1. **New package `probstat.cost` at layer 6** (same as `risk`). It may import
+1. **New package `uncertis.cost` at layer 6** (same as `risk`). It may import
    `modeling`, `distributions`, `numerics`, `optimization`, `monte_carlo`,
    `uq`, and `risk`. Only `workflow` and `visualization` may import it. It is
    added to `LAYER` (tests/test_architecture.py), to `GROUPS` as a new

@@ -23,8 +23,8 @@ import sys
 import unittest
 from pathlib import Path
 
-from probstat.foundations import RandomStream
-from probstat.measurement import gls_fusion, heater_step_response
+from uncertis.foundations import RandomStream
+from uncertis.measurement import gls_fusion, heater_step_response
 
 LAB_PATH = (
     Path(__file__).parents[1] / "examples" / "thermal_correlation_measurement_lab.py"
@@ -38,7 +38,7 @@ def _load_lab():  # type: ignore[no-untyped-def]
         [REF-PYTHON-AST]. No mathematical equation is evaluated.
 
     """
-    name = "_probstat_thermal_correlation_measurement_lab"
+    name = "_uncertis_thermal_correlation_measurement_lab"
     spec = importlib.util.spec_from_file_location(name, LAB_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -60,7 +60,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -78,7 +78,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

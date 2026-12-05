@@ -43,7 +43,7 @@ and an E-value is a curve of confounder strengths.
    and `information_lab.py` use `RandomStream(2026)`, print their key numbers,
    save to `examples/generated/`, and run in under 25 s each.
 5. Modules are imported by path (as `statistics_plots` and `uq`), not
-   re-exported from `probstat.visualization`.
+   re-exported from `uncertis.visualization`.
 
 ## Consequences
 

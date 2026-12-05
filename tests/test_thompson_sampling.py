@@ -14,7 +14,7 @@ import math
 import random
 import unittest
 
-from probstat.risk import BanditRun, bernoulli_bandit
+from uncertis.risk import BanditRun, bernoulli_bandit
 
 
 def _beta_exceeds(a1: int, b1: int, a2: int, b2: int) -> float:

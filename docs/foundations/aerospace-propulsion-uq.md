@@ -9,7 +9,7 @@ engineering questions, five about propulsion hardware (sections 3 to 7) and five
 about the flight and space environment around it (sections 8 to 12: ascent,
 entry, nozzle cooling, debris penetration and conjunction), and shows what each
 tool is for and where it stops being trustworthy. The physical models live in
-`probstat.aerospace` (experimental since 0.28); each is a textbook
+`uncertis.aerospace` (experimental since 0.28); each is a textbook
 idealization with stated units, assumptions and validity range.
 
 **Every case in this guide is synthetic.** The propellant table, the motor,
@@ -134,9 +134,9 @@ ratio (normal); the nozzle exhausts to vacuum with a 15 degree cone. The
 spreads are assumptions, not measurements.
 
 ```python
-from probstat.aerospace import liquid_engine_model
-from probstat.distributions import Normal, TruncatedNormal
-from probstat.workflow import UQStudy
+from uncertis.aerospace import liquid_engine_model
+from uncertis.distributions import Normal, TruncatedNormal
+from uncertis.workflow import UQStudy
 
 engine = liquid_engine_model(
     chamber_pressure=Normal(7.0e6, 0.2e6),
@@ -199,11 +199,11 @@ of [EQ-AERO-SRM-002] predicts at ignition:
 
 ```python
 from dataclasses import replace
-from probstat.aerospace import (
+from uncertis.aerospace import (
     BatesGrain, SolidMotorParameters, equilibrium_pressure,
     simulate_solid_motor, solid_motor_model,
 )
-from probstat.reliability import ModelLimitState, subset_simulation
+from uncertis.reliability import ModelLimitState, subset_simulation
 
 grain = BatesGrain(0.100, 0.030, 0.150, 4)
 motor = SolidMotorParameters(
@@ -267,7 +267,7 @@ normal; everything else fixed). The elasticity `theta d beta / d theta` is
 dimensionless and comparable across parameters:
 
 ```python
-from probstat.reliability.reliability_sensitivity import (
+from uncertis.reliability.reliability_sensitivity import (
     form_sensitivities, normal_input_limit_state,
 )
 
@@ -310,9 +310,9 @@ the likelihood and returns the log evidence `log Z` of each class
 
 ```python
 import math
-from probstat.aerospace import BatesGrain, equilibrium_pressure
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inference.transitional_mcmc import model_class_selection, transitional_mcmc
+from uncertis.aerospace import BatesGrain, equilibrium_pressure
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inference.transitional_mcmc import model_class_selection, transitional_mcmc
 
 grain = BatesGrain(0.100, 0.030, 0.150, 4)
 Kn0 = grain.burning_area(0.0)
@@ -412,10 +412,10 @@ and the question is the probability that the first mode grows. The library's
 polynomial-chaos surrogate, and FORM:
 
 ```python
-from probstat.aerospace import ChamberConfig, instability_probability, thermoacoustic_model
-from probstat.sampling import latin_hypercube
-from probstat.surrogates.gaussian_process import fit_gaussian_process
-from probstat.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
+from uncertis.aerospace import ChamberConfig, instability_probability, thermoacoustic_model
+from uncertis.sampling import latin_hypercube
+from uncertis.surrogates.gaussian_process import fit_gaussian_process
+from uncertis.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
 
 chamber = ChamberConfig(1.0, 400.0, 0.25, 0.05, 0.003, damping_rate=20.0,
                         heat_release_ratio=2.0, outlet="choked", nozzle_mach=0.1)
@@ -510,11 +510,11 @@ common-cause beta factor and a catastrophic fraction that are also uncertain,
 has a distribution of its success probability, not a number:
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     ClusterUncertainty, cluster_reliability_distribution,
     cluster_reliability_moments, heritage_prior,
 )
-from probstat.distributions import Beta
+from uncertis.distributions import Beta
 
 prior = heritage_prior(99, 1, weight=0.5)
 outage = Beta(prior.beta, prior.alpha)
@@ -553,12 +553,12 @@ guidance closed on the orbit (the kick is open loop) and any structural or
 control limit. The vehicle below is invented and is not a real launcher.
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     DragModel, GuidanceSpec, InsertionWindow, StageSpec, VehicleSpec,
     ascent_model, dispersion_budget, dispersion_ellipse, dispersion_intervals,
     simulate_ascent,
 )
-from probstat.distributions import Normal
+from uncertis.distributions import Normal
 
 drag = DragModel.tabulated(
     [(0.0, 0.3), (0.8, 0.3), (1.2, 0.5), (2.0, 0.4), (5.0, 0.25), (50.0, 0.2)]
@@ -689,12 +689,12 @@ load tends to `k V_e^2 sqrt(pi beta H / (R_n sin|gamma|))`.
 
 ```python
 import math
-from probstat.aerospace import (
+from uncertis.aerospace import (
     AllenEggersEntry, EntryVehicle, ExponentialAtmosphere, HeatShield,
     entry_corridor, entry_model, heat_shield_sizing, simulate_entry,
     sutton_graves_heat_flux,
 )
-from probstat.reliability import ModelLimitState, form_hlrf, model_monte_carlo
+from uncertis.reliability import ModelLimitState, form_hlrf, model_monte_carlo
 
 round(sutton_graves_heat_flux(1.0e-4, 1.0e4, 1.0) / 1e6, 4)  # 1.7483
 atm = ExponentialAtmosphere()
@@ -776,7 +776,7 @@ A negative margin is a burn-through. Its probability is estimated by crude
 Monte Carlo and by FORM, which also reports which inputs drive it:
 
 ```python
-from probstat.distributions import Normal
+from uncertis.distributions import Normal
 model_entry = entry_model(
     capsule, shield,
     entry_speed=Normal(11000.0, 100.0),
@@ -810,7 +810,7 @@ skipped or recorded.
 ## 10. Nozzle cooling: wall temperature under correlation uncertainty
 
 A regeneratively cooled chamber survives because coolant carries away the heat
-that the hot gas delivers to the wall. `probstat.aerospace` provides three
+that the hot gas delivers to the wall. `uncertis.aerospace` provides three
 layers: the gas-side coefficient of Bartz ([EQ-AERO-COOL-001],
 [EQ-AERO-COOL-002], [REF-BARTZ-1957]) with the recovery temperature
 ([EQ-AERO-COOL-003]); a thermal-resistance network through the wall with the
@@ -821,13 +821,13 @@ station has a closed form when the gas coefficient is constant, which is the
 first check:
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     ChannelGeometry, CoolantProperties, GasProperties, conical_contour,
     nozzle_cooling_model, solve_regenerative_cooling, solve_wall_network,
     station_profile,
 )
-from probstat.distributions import LogNormal, TruncatedNormal
-from probstat.sensitivity import sobol_analysis
+from uncertis.distributions import LogNormal, TruncatedNormal
+from uncertis.sensitivity import sobol_analysis
 
 wall = solve_wall_network(
     recovery_temperature=3000.0, coolant_temperature=400.0,
@@ -948,7 +948,7 @@ The first case can be done by hand. With `d_c = t / 2` and a flux
 years has `d_c = 2 mm`, `F = 2.5e-4` and `N = 10 * 5 * 2.5e-4 = 0.0125`:
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     DualWallShield, EpistemicFactors, ImpactEnvironment, PowerLawBallisticLimit,
     PowerLawFlux, SingleWallShield, Surface, demonstration_dual_wall_limit,
     demonstration_flux, demonstration_single_wall_limit, gamma_prior_from_mean_cv,
@@ -1137,7 +1137,7 @@ m, far larger than any spacecraft, so that crude Monte Carlo sees thousands of
 hits; the geometry is projected from three-dimensional covariances:
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     chan_series_probability, collision_probability, collision_probability_sensitivity,
     dilution_analysis, encounter_plane_geometry, monte_carlo_collision_probability,
     pc_under_scale_uncertainty, plane_encounter,

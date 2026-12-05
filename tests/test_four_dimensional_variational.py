@@ -6,14 +6,14 @@ import math
 import random
 import unittest
 
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     FourDimensionalVariationalResult,
     four_dimensional_variational,
     four_dimensional_variational_cost,
     incremental_four_dimensional_variational,
     weak_constraint_four_dimensional_variational,
 )
-from probstat.filtering import (
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     kalman_filter,
     lorenz63,
@@ -21,7 +21,7 @@ from probstat.filtering import (
     rts_smoother,
     simulate,
 )
-from probstat.numerics import AutodiffUnsupportedError, integrate_fixed_step
+from uncertis.numerics import AutodiffUnsupportedError, integrate_fixed_step
 
 PRIOR_MEAN = (0.0, 1.0)
 PRIOR_COVARIANCE = ((1.0, 0.0), (0.0, 0.5))

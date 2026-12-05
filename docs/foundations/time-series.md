@@ -1,7 +1,7 @@
 # Time Series: Correlograms, ARIMA, Smoothing, Volatility, VAR, Unit Roots, and Change Points
 
 A time series is a set of observations whose order matters: today's value
-carries information about tomorrow's. This guide covers `probstat.timeseries`.
+carries information about tomorrow's. This guide covers `uncertis.timeseries`.
 Every number below was computed by the library with the seed shown, and the
 cross-checks named in each section were run against NumPy/SciPy in a separate
 script (those packages are not dependencies of the library).
@@ -213,7 +213,7 @@ Start by checking that there is something to model: Engle's LM test
 [EQ-TS-ARCHLM-001] regresses squared values on their own lags.
 
 ```python
-from probstat.timeseries import arch_lm_test, fit_garch, simulate_garch
+from uncertis.timeseries import arch_lm_test, fit_garch, simulate_garch
 
 returns = simulate_garch(0.05, (0.1,), (0.85,), 1500, mean=0.02, seed=2026)
 arch_lm_test(returns.series, 5).p_value   # 2.7e-21 (strong ARCH effects)
@@ -284,7 +284,7 @@ lags. Here the data come from a VAR(2) whose second lag has a single
 coefficient, `0.25`:
 
 ```python
-from probstat.timeseries import fit_var, select_var_order, simulate_var
+from uncertis.timeseries import fit_var, select_var_order, simulate_var
 
 A1 = ((0.5, 0.1), (0.4, 0.5))
 A2 = ((0.0, 0.0), (0.25, 0.0))
@@ -391,7 +391,7 @@ Schwert's `floor(12 (n/100)^(1/4))`. Critical values come from MacKinnon's
 (row `N = 1`) [EQ-TS-ADF-002]:
 
 ```python
-from probstat.timeseries import adf_critical_values
+from uncertis.timeseries import adf_critical_values
 
 {level: round(value, 4) for level, value in adf_critical_values(249, "c").items()}   # {0.01: -3.4569, 0.05: -2.8732, 0.1: -2.573}
 ```
@@ -417,7 +417,7 @@ formula, not by interpolating four tabulated points.
 ```python
 import random
 
-from probstat.timeseries import adf_test, kpss_test, simulate_arma
+from uncertis.timeseries import adf_test, kpss_test, simulate_arma
 
 generator = random.Random(5)
 walk = [0.0]
@@ -469,7 +469,7 @@ optimal, so the answer is exactly that of optimal partitioning, which the
 tests confirm by brute force and by exhaustive enumeration.
 
 ```python
-from probstat.timeseries import cusum_test, pelt
+from uncertis.timeseries import cusum_test, pelt
 
 generator = random.Random(2012)
 segments = (
@@ -529,7 +529,7 @@ posterior mass that was dropped.
 ```python
 import random
 
-from probstat.timeseries import NormalInverseGammaPrior, bayesian_online_changepoint
+from uncertis.timeseries import NormalInverseGammaPrior, bayesian_online_changepoint
 
 generator = random.Random(2007)
 shifted = [generator.gauss(0.0, 1.0) for _ in range(150)] + [
@@ -580,7 +580,7 @@ data. `hierarchy_summing_matrix` builds `S` from a parent-to-children
 mapping (list every aggregate of every grouping for grouped series).
 
 ```python
-from probstat.timeseries import (
+from uncertis.timeseries import (
     hierarchy_summing_matrix,
     reconcile_forecasts,
     shrink_covariance,
@@ -681,7 +681,7 @@ non-negativity constraints, and temporal hierarchies are outside the scope.
   then `None`.
 
 ```python
-from probstat.timeseries import (
+from uncertis.timeseries import (
     acf, is_invertible, is_stationary, simulate_arma,
 )
 
@@ -699,8 +699,8 @@ unit_root   # 'AR polynomial is not stationary (a root has |z| <= 1)'
 ```python
 import math
 
-from probstat.inference import fit_simple_linear_regression
-from probstat.timeseries import difference
+from uncertis.inference import fit_simple_linear_regression
+from uncertis.timeseries import difference
 
 
 def slope_t(x, y):

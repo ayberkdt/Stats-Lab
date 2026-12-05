@@ -104,7 +104,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from probstat.inference import (
+from uncertis.inference import (
     GaussianMixture,
     HierarchicalNormalPosterior,
     HierarchicalNormalSamples,
@@ -145,7 +145,7 @@ def save(axes: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     figure = getattr(axes, "figure", axes)
     path = save_figure(figure, OUTPUT / name)
@@ -161,7 +161,7 @@ def mixture_figures() -> None:
         [REF-SCHWARZ-1978].
 
     """
-    from probstat.visualization.hierarchical_plots import (
+    from uncertis.visualization.hierarchical_plots import (
         plot_mixture_fit,
         plot_mixture_selection,
     )
@@ -198,7 +198,7 @@ def schools_figures(
         [REF-GELMAN-ETAL-2013, Chapter 5].
 
     """
-    from probstat.visualization.hierarchical_plots import (
+    from uncertis.visualization.hierarchical_plots import (
         plot_pit_histogram,
         plot_predictive_check,
         plot_shrinkage,

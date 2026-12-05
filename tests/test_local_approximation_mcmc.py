@@ -14,8 +14,8 @@ import os
 import random
 import unittest
 
-from probstat.inference.mcmc import effective_sample_size
-from probstat.inverse.local_approximation_mcmc import (
+from uncertis.inference.mcmc import effective_sample_size
+from uncertis.inverse.local_approximation_mcmc import (
     LocalApproximationChainResult,
     LocalDelayedAcceptanceResult,
     local_approximation_delayed_acceptance,
@@ -424,7 +424,7 @@ class Validation(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowLongChain(unittest.TestCase):
     """Long chains: accuracy and savings at a larger sample size."""
 

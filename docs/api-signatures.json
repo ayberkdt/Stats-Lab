@@ -1,6 +1,6 @@
 {
  "modules": {
-  "probstat.aerospace": {
+  "uncertis.aerospace": {
    "AllanFit": {"kind": "class", "signature": "(sigma_v, sigma_u, sigma_v_error, sigma_u_error, converged, stop_reason, residual_rms)", "stability": "experimental"},
    "AllanResult": {"kind": "class", "signature": "(cluster_sizes, taus, variances, deviations, terms, samples, dt)", "stability": "experimental"},
    "AllenEggersEntry": {"kind": "class", "signature": "(ballistic_coefficient, flight_path_angle, entry_speed, nose_radius, atmosphere=<ExponentialAtmosphere>, sutton_graves_constant=0.0001748263387, entry_altitude=inf)", "stability": "experimental"},
@@ -350,7 +350,7 @@
    "wind_loads_model": {"kind": "function", "signature": "(vehicle, guidance, drag, field, *, q_alpha_limit, thrust_scale=1.0, drag_scale=1.0, wind_amplitude=1.0, max_step=2.0, min_speed=50.0, name='wind_loads', on_failure='raise')", "stability": "experimental"},
    "wind_reliability_study": {"kind": "function", "signature": "(model, *, mc_samples=2000, samples_per_level=300, seed=None)", "stability": "experimental"}
   },
-  "probstat.causal": {
+  "uncertis.causal": {
    "AdjustmentComparison": {"kind": "class", "signature": "(outcome_value, naive_treated, naive_control, adjusted_treated, adjusted_control, naive_difference, adjusted_difference, reversal)", "stability": "experimental"},
    "AggregatedEffect": {"kind": "class", "signature": "(kind, exposure, estimate, standard_error, weights)", "stability": "experimental"},
    "BalanceTable": {"kind": "class", "signature": "(covariates, weighted)", "stability": "experimental"},
@@ -409,7 +409,7 @@
    "synthetic_control_weights": {"kind": "function", "signature": "(treated_predictors, donor_predictors, *, importance=None, tolerance=1e-10, max_iterations=20000)", "stability": "experimental"},
    "two_stage_least_squares": {"kind": "function", "signature": "(outcome, endogenous, instruments, *, exogenous=None, intercept=True, robust='HC0', endogenous_names=None, exogenous_names=None)", "stability": "experimental"}
   },
-  "probstat.conformal": {
+  "uncertis.conformal": {
    "AdaptiveConformalPredictor": {"kind": "class", "signature": "(alpha=0.1, gamma=0.005, *, calibration_scores=(), window=None, initial_alpha=None)", "stability": "experimental"},
    "AdaptiveConformalResult": {"kind": "class", "signature": "(intervals, alphas, errors, alpha, gamma, long_run_bound)", "stability": "experimental"},
    "CVPlusRegressor": {"kind": "class", "signature": "(fold_predictors, fold_of, residuals, alpha)", "stability": "experimental"},
@@ -450,7 +450,7 @@
    "weighted_conformal_quantile": {"kind": "function", "signature": "(scores, weights, test_weight, alpha)", "stability": "experimental"},
    "weighted_split_conformal_regression": {"kind": "function", "signature": "(predictor, x_calibration, y_calibration, weight, *, alpha=0.1, scale=None)", "stability": "experimental"}
   },
-  "probstat.cost": {
+  "uncertis.cost": {
    "Activity": {"kind": "class", "signature": "(name, duration, predecessors=(), description='')", "stability": "experimental"},
    "ActivityNetwork": {"kind": "class", "signature": "(activities)", "stability": "experimental"},
    "ActivityRisk": {"kind": "class", "signature": "(name, mean_duration, standard_deviation, criticality, criticality_interval, cruciality, rank_cruciality, sensitivity)", "stability": "experimental"},
@@ -535,7 +535,7 @@
    "spare_demand_mean": {"kind": "function", "signature": "(failure_rate, units, period)", "stability": "experimental"},
    "spare_plan_cost": {"kind": "function", "signature": "(mean, spares, unit_cost, shortage_cost)", "stability": "experimental"}
   },
-  "probstat.data_assimilation": {
+  "uncertis.data_assimilation": {
    "ANALYSIS_METHODS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "AdditiveGaussianModel": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "provisional"},
    "Ensemble": {"kind": "class", "signature": "(members)", "stability": "provisional"},
@@ -571,7 +571,7 @@
    "three_dimensional_variational": {"kind": "function", "signature": "(background, background_covariance, observation, observation_function, observation_covariance, *, observation_jacobian=None, gradient_tolerance=1e-10, max_iterations=500)", "stability": "provisional"},
    "weak_constraint_four_dimensional_variational": {"kind": "function", "signature": "(background, background_covariance, observations, transition, observation_function, observation_covariance, process_covariance, *, observation_jacobian=None, gradient='reverse', gradient_tolerance=1e-10, max_iterations=1000)", "stability": "provisional"}
   },
-  "probstat.design": {
+  "uncertis.design": {
    "ACQUISITIONS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "AliasEffectTable": {"kind": "class", "signature": "(mean, effects, residual_sd)", "stability": "experimental"},
    "AliasedEffect": {"kind": "class", "signature": "(words, estimates, effect, coefficient)", "stability": "experimental"},
@@ -1355,7 +1355,7 @@
    "wor_log_capital_from_bets": {"kind": "function", "signature": "(observations, population_size, m, bets)", "stability": "experimental"},
    "word_from_nist_label": {"kind": "function", "signature": "(label)", "stability": "experimental"}
   },
-  "probstat.distributions": {
+  "uncertis.distributions": {
    "Affine": {"kind": "class", "signature": "(base, loc=0.0, scale=1.0)", "stability": "stable"},
    "Bernoulli": {"kind": "class", "signature": "(p)", "stability": "stable"},
    "Beta": {"kind": "class", "signature": "(alpha, beta)", "stability": "stable"},
@@ -1398,7 +1398,7 @@
    "Weibull": {"kind": "class", "signature": "(shape, scale=1.0)", "stability": "stable"},
    "maximum_entropy": {"kind": "function", "signature": "(lower=-inf, upper=inf, *, mean=None, variance=None, skewness=None, excess_kurtosis=None, raw_moments=None, constraints=(), constraint_names=None, initial=None, location=None, scale=None, method='newton', tolerance=1e-12, max_iterations=200)", "stability": "stable"}
   },
-  "probstat.filtering": {
+  "uncertis.filtering": {
    "CovarianceRealismResult": {"kind": "class", "signature": "(count, dimension, squared_distances, scale_factor, scale_interval, confidence, test, p_value, ks_p_value, ad_p_value, shape_consistent, verdict, cvm_p_value=None)", "stability": "provisional"},
    "EMResult": {"kind": "class", "signature": "(model, log_likelihood_trace, iterations, converged, estimated)", "stability": "provisional"},
    "ExtendedKalmanObjective": {"kind": "class", "signature": "(transition, observation, transition_jacobian, observation_jacobian, process_covariance, observation_covariance, initial_mean, initial_covariance, n_parameters, state_dimension, observation_dimension)", "stability": "experimental"},
@@ -1477,7 +1477,7 @@
    "unscented_transform": {"kind": "function", "signature": "(function, mean, covariance, *, weights=None)", "stability": "provisional"},
    "unscented_update": {"kind": "function", "signature": "(model, predicted, observation, weights=None)", "stability": "provisional"}
   },
-  "probstat.foundations": {
+  "uncertis.foundations": {
    "AskTellSession": {"kind": "class", "signature": "(procedure)", "stability": "stable"},
    "BASE_DIMENSIONS": {"kind": "constant", "stability": "stable", "type": "tuple"},
    "BLOCK_RNG_RULE": {"kind": "constant", "stability": "experimental", "type": "str"},
@@ -1625,7 +1625,7 @@
    "validate_campaign_report": {"kind": "function", "signature": "(doc)", "stability": "experimental"},
    "vector_outputs": {"kind": "function", "signature": "(values, count, *, width=None)", "stability": "stable"}
   },
-  "probstat.generative": {
+  "uncertis.generative": {
    "ActNorm": {"kind": "class", "signature": "(dimension)", "stability": "experimental"},
    "AffineCoupling": {"kind": "class", "signature": "(dimension, hidden=(16,), split=None, scale_bound=2.0, activation='tanh')", "stability": "experimental"},
    "EnergyFit": {"kind": "class", "signature": "(model, parameters, losses, method, objective, noise_scale, iterations, batch_size)", "stability": "experimental"},
@@ -1665,7 +1665,7 @@
    "sample_langevin": {"kind": "function", "signature": "(log_density, initial, *, n_samples, step_size, adjusted=True, burn_in=0, thin=1, seed=0, value_and_gradient=None)", "stability": "experimental"},
    "score_matching_objective": {"kind": "function", "signature": "(model, parameters, data)", "stability": "experimental"}
   },
-  "probstat.inference": {
+  "uncertis.inference": {
    "ABCResult": {"kind": "class", "signature": "(names, parameters, weights, distances, tolerances, simulations, simulations_per_generation, acceptance_rates, method, stopped_by)", "stability": "provisional"},
    "AdditiveModelFit": {"kind": "class", "signature": "(intercept, intercept_standard_error, terms, method, criterion, edf, scale, fitted, residuals, iterations)", "stability": "provisional"},
    "AdditiveTerm": {"kind": "class", "signature": "(name, knots, degree, penalty_order, coefficients, covariance, smoothing, edf)", "stability": "provisional"},
@@ -2122,7 +2122,7 @@
    "z_test_power": {"kind": "function", "signature": "(effect_size, sample_size, *, alpha=0.05, alternative='two-sided', design='one-sample')", "stability": "provisional"},
    "zero_failure_sample_size": {"kind": "function", "signature": "(confidence, violation_level)", "stability": "provisional"}
   },
-  "probstat.inference.ppl": {
+  "uncertis.inference.ppl": {
    "Bijection": {"kind": "class", "signature": "(kind, lower=None, upper=None)", "stability": "provisional"},
    "DiscreteDraws": {"kind": "class", "signature": "(supports, draws, probabilities, structures=(), structure_probabilities=(), absent=(), absence=<_HAS_DEFAULT_FACTORY_CLASS>)", "stability": "provisional"},
    "LogDensityTerms": {"kind": "class", "signature": "(log_prior, log_likelihood, log_jacobian, values)", "stability": "provisional"},
@@ -2149,7 +2149,7 @@
    "trace": {"kind": "function", "signature": "(model)", "stability": "provisional"},
    "tune_pseudo_priors": {"kind": "function", "signature": "(posterior, *, names=None)", "stability": "provisional"}
   },
-  "probstat.inference.survival": {
+  "uncertis.inference.survival": {
    "CoxModelResult": {"kind": "class", "signature": "(covariate_names, coefficients, standard_errors, covariance, z_statistics, p_values, hazard_ratios, hazard_ratio_lower, hazard_ratio_upper, confidence, log_partial_likelihood, null_log_partial_likelihood, likelihood_ratio, likelihood_ratio_p_value, score_statistic, score_p_value, ties, size, events, iterations, converged, baseline_times, baseline_cumulative_hazard, baseline_reference=0.0)", "stability": "provisional"},
    "CumulativeIncidenceEstimate": {"kind": "class", "signature": "(cause, times, at_risk, cause_events, all_events, overall_survival, incidence, variance, lower, upper, confidence, last_time, size)", "stability": "provisional"},
    "KaplanMeierEstimate": {"kind": "class", "signature": "(times, at_risk, events, survival, greenwood_sums, variance, lower, upper, confidence, last_time, size)", "stability": "provisional"},
@@ -2174,7 +2174,7 @@
    "restricted_mean_survival": {"kind": "function", "signature": "(data, tau, *, confidence=0.95)", "stability": "provisional"},
    "survival_data": {"kind": "function", "signature": "(times, events)", "stability": "provisional"}
   },
-  "probstat.information": {
+  "uncertis.information": {
    "GaussianBarycenter": {"kind": "class", "signature": "(mean, covariance, iterations, converged, residual, trace)", "stability": "experimental"},
    "InformationUnit": {"kind": "constant", "stability": "experimental", "type": "_LiteralGenericAlias"},
    "OptimalityCertificate": {"kind": "class", "signature": "(primal_cost, dual_cost, duality_gap, marginal_error, negativity, dual_infeasibility, complementary_slackness, tolerance, optimal)", "stability": "experimental"},
@@ -2252,7 +2252,7 @@
    "unbalanced_sinkhorn": {"kind": "function", "signature": "(source_weights, target_weights, cost, *, epsilon, marginal_penalty, tolerance=1e-09, max_iterations=10000, translation_step=True)", "stability": "experimental"},
    "uniform_entropy": {"kind": "function", "signature": "(lower, upper, *, unit='nats')", "stability": "experimental"}
   },
-  "probstat.inverse": {
+  "uncertis.inverse": {
    "ABCOutcome": {"kind": "class", "signature": "(status, parameters, weights, tolerance, simulations, accepted, result, approximate=True)", "stability": "provisional"},
    "ActiveSurrogateResult": {"kind": "class", "signature": "(design, values, surrogate, training_evaluations, validation_evaluations, fine_evaluations, history, stop_reason, converged, validation_points)", "stability": "provisional"},
    "AdaptiveAdjointProvider": {"kind": "class", "signature": "(rhs, y0, t_end, objective, **options)", "stability": "experimental"},
@@ -2922,7 +2922,7 @@
    "whitened_spectrum": {"kind": "function", "signature": "(model, x, noise, *, parameters=None, rank_tolerance=1e-08)", "stability": "provisional"},
    "zero_count_upper_limit": {"kind": "function", "signature": "(exposure, confidence=0.95)", "stability": "provisional"}
   },
-  "probstat.linalg": {
+  "uncertis.linalg": {
    "AMGLevel": {"kind": "class", "signature": "(level, size, nnz, strong_entries, coarse_size, prolongator_nnz, omega, spectral_bound, unsmoothed_rows, galerkin_multiply_adds, fallback_rows=0)", "stability": "experimental"},
    "AMGPreconditioner": {"kind": "class", "signature": "(data, matrices, prolongators, levels, cost, coarse_lower, sweeps, theta, smoothed, symmetrized, stalled)", "stability": "experimental"},
    "AMGSetupCost": {"kind": "class", "signature": "(stored_entries, multiply_adds, divisions, square_roots, attempts, apply_multiply_adds, index_probes, levels, operator_complexity, grid_complexity)", "stability": "experimental"},
@@ -3124,7 +3124,7 @@
    "use_backend": {"kind": "function", "signature": "(backend)", "stability": "stable"},
    "weighted_adjoint": {"kind": "function", "signature": "(operator, *, domain_metric, range_metric)", "stability": "stable"}
   },
-  "probstat.measurement": {
+  "uncertis.measurement": {
    "AccuracyStatement": {"kind": "class", "signature": "(half_width, distribution, provenance, coverage_factor=None)", "stability": "experimental"},
    "AdaptiveBin": {"kind": "class", "signature": "(estimate, weights, dof, iterations, converged)", "stability": "experimental"},
    "AdaptiveSpectrum": {"kind": "class", "signature": "(frequencies, density, per_sample, fs, nw, n_tapers, variance, eigenvalues, eigenspectra, weights, dof, iterations, converged)", "stability": "experimental"},
@@ -4674,7 +4674,7 @@
    "zeta_score": {"kind": "function", "signature": "(x, u_x, x_pt, u_pt, *, warning=2.0, action=3.0)", "stability": "experimental"},
    "zoh_first_order": {"kind": "function", "signature": "(tau, dt)", "stability": "experimental"}
   },
-  "probstat.methodlab": {
+  "uncertis.methodlab": {
    "CheckResult": {"kind": "class", "signature": "(check, claim, estimate, standard_error, lower, upper, target, tolerance, confidence, replicates, verdict)", "stability": "experimental"},
    "DataGeneratingMechanism": {"kind": "class", "signature": "(name, generate, truth)", "stability": "experimental"},
    "Draw": {"kind": "class", "signature": "(value, cost)", "stability": "experimental"},
@@ -4739,7 +4739,7 @@
    "thinned_estimator": {"kind": "function", "signature": "(name, estimator, probability)", "stability": "experimental"},
    "truncation_design": {"kind": "function", "signature": "(second_moments, costs, probabilities=None)", "stability": "experimental"}
   },
-  "probstat.modeling": {
+  "uncertis.modeling": {
    "ArchimedeanCopula": {"kind": "class", "signature": "()", "stability": "provisional"},
    "CVineCopula": {"kind": "class", "signature": "(pair_copulas, order=None)", "stability": "provisional"},
    "ClaytonCopula": {"kind": "class", "signature": "(theta, dimension=2)", "stability": "provisional"},
@@ -4810,7 +4810,7 @@
    "standard_normal_cdf": {"kind": "function", "signature": "(z)", "stability": "provisional"},
    "standard_normal_quantile": {"kind": "function", "signature": "(probability)", "stability": "provisional"}
   },
-  "probstat.monte_carlo": {
+  "uncertis.monte_carlo": {
    "ACVAllocation": {"kind": "class", "signature": "(design, continuous_samples, continuous_variance, budget, converged, message)", "stability": "provisional"},
    "ACVDesign": {"kind": "class", "signature": "(kind, samples, weights, variance, mc_variance, cost)", "stability": "provisional"},
    "CLTSimulation": {"kind": "class", "signature": "(n, replications, ks_distance, sampling_scale)", "stability": "provisional"},
@@ -4885,7 +4885,7 @@
    "stein_polynomial_controls": {"kind": "function", "signature": "(point, score, *, degree=2)", "stability": "provisional"},
    "two_phase_contribution": {"kind": "function", "signature": "(weight, low, high, selected, selection_probability)", "stability": "experimental"}
   },
-  "probstat.multivariate": {
+  "uncertis.multivariate": {
    "BallProbability": {"kind": "class", "signature": "(probability, error_estimate, method, rigorous, converged, terms)", "stability": "provisional"},
    "BatchLogDensity": {"kind": "class", "signature": "(values, labels, blocks, max_block)", "stability": "experimental"},
    "DeltaMethodResult": {"kind": "class", "signature": "(mean, covariance, jacobian, evaluations)", "stability": "provisional"},
@@ -4919,7 +4919,7 @@
    "small_disc_probability": {"kind": "function", "signature": "(mean, covariance, radius)", "stability": "provisional"},
    "transformed_density": {"kind": "function", "signature": "(log_pdf, inverse_map, jacobian_of_inverse=None, *, relative_step=1e-06)", "stability": "provisional"}
   },
-  "probstat.numerics": {
+  "uncertis.numerics": {
    "ACTIVATIONS": {"kind": "constant", "stability": "stable", "type": "tuple"},
    "ACTIVE_SET_TOLERANCE": {"kind": "constant", "stability": "experimental", "type": "float"},
    "ActiveSetClassification": {"kind": "class", "signature": "(status, reason, active, inactive, weakly_active, primal_margins, dual_margins, active_tolerance)", "stability": "experimental"},
@@ -5115,7 +5115,7 @@
    "value_gradient_and_hessian": {"kind": "function", "signature": "(function, x)", "stability": "stable"},
    "vector_jacobian_product": {"kind": "function", "signature": "(function, x, cotangent)", "stability": "stable"}
   },
-  "probstat.optimization": {
+  "uncertis.optimization": {
    "ADMMResult": {"kind": "class", "signature": "(solution, split, scaled_dual, objective, objective_history, primal_residual_norm, dual_residual_norm, primal_residual_history, dual_residual_history, iterations, stop_reason, converged, rho, rho_updates, operator_counts)", "stability": "stable"},
    "AdamResult": {"kind": "class", "signature": "(x, final_iterate, losses, iterations, gradient_evaluations, averaged_over)", "stability": "stable"},
    "BarrierRecord": {"kind": "class", "signature": "(iteration, mu, barrier_residual, kkt_residual, objective, infeasibility, primal_step, dual_step, primal_shift, dual_shift, trials, accepted)", "stability": "experimental"},
@@ -5257,7 +5257,7 @@
    "verify_infeasibility_certificate": {"kind": "function", "signature": "(equality_jacobian, equality_rhs, inequality_jacobian, inequality_rhs, equality_y, inequality_y)", "stability": "experimental"},
    "verify_recession_direction": {"kind": "function", "signature": "(hessian, linear, equality_jacobian, inequality_jacobian, direction)", "stability": "experimental"}
   },
-  "probstat.probability": {
+  "uncertis.probability": {
    "BERRY_ESSEEN_CONSTANT": {"kind": "constant", "stability": "stable", "type": "float"},
    "CLTErrorRow": {"kind": "class", "signature": "(n, kolmogorov_normal, kolmogorov_edgeworth, berry_esseen)", "stability": "stable"},
    "CompletenessCheck": {"kind": "class", "signature": "(statistic_values, parameter_count, rank, is_complete, witness, exact)", "stability": "stable"},
@@ -5299,7 +5299,7 @@
    "sample_mean_upper_tail": {"kind": "function", "signature": "(summand, n, t)", "stability": "stable"},
    "standardized_mean_cdf": {"kind": "function", "signature": "(summand, n, z)", "stability": "stable"}
   },
-  "probstat.processes": {
+  "uncertis.processes": {
    "AbsorptionAnalysis": {"kind": "class", "signature": "(transient_states, absorbing_states, fundamental, absorption_probabilities, expected_steps)", "stability": "provisional"},
    "BoundedValue": {"kind": "class", "signature": "(value, error_bound)", "stability": "provisional"},
    "BrownianMotion": {"kind": "class", "signature": "(drift=0.0, volatility=1.0)", "stability": "provisional"},
@@ -5367,7 +5367,7 @@
    "uniform_grid": {"kind": "function", "signature": "(horizon, steps)", "stability": "provisional"},
    "weak_convergence_study": {"kind": "function", "signature": "(sde, initial, horizon, exact_expectation, *, functional=None, step_counts=(8, 16, 32, 64), paths=2000, scheme='euler_maruyama', seed=None)", "stability": "provisional"}
   },
-  "probstat.propagation": {
+  "uncertis.propagation": {
    "ComplianceProbability": {"kind": "class", "signature": "(successes, trials, probability, interval, lower_bound, confidence, requirement)", "stability": "provisional"},
    "ContingencyBudget": {"kind": "class", "signature": "(basic_estimate, growth_fraction, growth_allowance, predicted, margin_fraction, margin_basis, system_margin, allocation)", "stability": "provisional"},
    "ContingencyLevel": {"kind": "class", "signature": "(estimate, level, value, contingency, contingency_fraction, statistical_confidence, method, size)", "stability": "provisional"},
@@ -5421,7 +5421,7 @@
    "wilks_sample_size": {"kind": "function", "signature": "(probability, confidence, *, order=1, sided='upper')", "stability": "provisional"},
    "wilks_tolerance_interval": {"kind": "function", "signature": "(values, coverage, confidence)", "stability": "provisional"}
   },
-  "probstat.reliability": {
+  "uncertis.reliability": {
    "AKMCSIteration": {"kind": "class", "signature": "(training_size, population, probability, min_learning, coefficient_of_variation, lower_probability=nan, upper_probability=nan)", "stability": "provisional"},
    "AKMCSResult": {"kind": "class", "signature": "(limit_state, probability, standard_error, coefficient_of_variation, population, predicted_failures, evaluations, initial_size, added, min_learning, converged, message, history, surrogate, refits, reference_probability, reference_evaluations, misclassified, learning='U', learning_threshold=2.0, stopping='learning', lower_probability=nan, upper_probability=nan, training_points=(), training_values=())", "stability": "provisional"},
    "AKMCS_DESIGNS": {"kind": "constant", "stability": "provisional", "type": "tuple"},
@@ -5616,7 +5616,7 @@
    "system_failure_probability": {"kind": "function", "signature": "(components, *, kind='series', method='mc', samples=10000, seed=None, forms=None)", "stability": "provisional"},
    "verify_design_reliability": {"kind": "function", "signature": "(design, limit_states, target_betas, *, method='sorm', samples=2000, seed=0)", "stability": "provisional"}
   },
-  "probstat.risk": {
+  "uncertis.risk": {
    "ActionRegion": {"kind": "class", "signature": "(action, lower, upper)", "stability": "provisional"},
    "AllConformance": {"kind": "class", "signature": "(probability, standard_error, method, marginals, independent_product)", "stability": "provisional"},
    "BanditRun": {"kind": "class", "signature": "(policy, actions, rewards, posterior_alpha, posterior_beta, pulls, cumulative_regret)", "stability": "provisional"},
@@ -5955,7 +5955,7 @@
    "worst_case_expectation_wasserstein": {"kind": "function", "signature": "(losses, distances, weights, radius, *, order=1.0, max_variables=2500, max_pivots=20000)", "stability": "experimental"},
    "worst_case_expectation_wasserstein_points": {"kind": "function", "signature": "(atoms, weights, support, loss, radius, *, order=1.0, metric='euclidean', max_variables=2500, max_pivots=20000)", "stability": "experimental"}
   },
-  "probstat.sampling": {
+  "uncertis.sampling": {
    "HALTON_MAX_DIMENSION": {"kind": "constant", "stability": "stable", "type": "int"},
    "LatticeRule": {"kind": "class", "signature": "(size, generating_vector, weights, squared_error, squared_error_by_dimension, construction, multiplier, candidates_evaluated)", "stability": "stable"},
    "RQMCResult": {"kind": "class", "signature": "(estimate, estimator, method, replicate_estimates, standard_error, interval, confidence, interval_method, replicate_standard_deviation, replicates, size, dimension, evaluations, generating_vectors, seed)", "stability": "stable"},
@@ -5981,7 +5981,7 @@
    "sobol": {"kind": "function", "signature": "(size, dimension, *, seed=None, scramble=False, skip=0, centered=None)", "stability": "stable"},
    "star_discrepancy_bound": {"kind": "function", "signature": "(design, *, grid=16)", "stability": "stable"}
   },
-  "probstat.sensitivity": {
+  "uncertis.sensitivity": {
    "ActiveSubspaceResult": {"kind": "class", "signature": "(input_names, eigenvalues, eigenvectors, matrix, gaps, dimension, dimension_rule, activity_scores, eigenvalue_intervals, subspace_errors, bootstrap, confidence, sample_size, evaluations, gradient_method, space, points=None, values=None, gradient_fallback_reason=None)", "stability": "provisional"},
    "BorgonovoResult": {"kind": "class", "signature": "(input_names, delta, corrected, null_level, p_values, density, partitions, bins, permutations, sample_size)", "stability": "provisional"},
    "ChatterjeeResult": {"kind": "class", "signature": "(input_names, xi, p_values, test, permutations, sample_size, output_ties, tied_inputs=())", "stability": "provisional"},
@@ -6044,7 +6044,7 @@
    "tornado_analysis": {"kind": "function", "signature": "(model, quantity, *, low=0.1, high=0.9, baseline='median', values=None)", "stability": "provisional"},
    "tornado_function": {"kind": "function", "signature": "(function, low, base, high, *, names=None)", "stability": "provisional"}
   },
-  "probstat.statistics": {
+  "uncertis.statistics": {
    "AccumulatorStateError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "BORTKIEWICZ_HORSE_KICKS": {"kind": "constant", "stability": "stable", "type": "DataSet"},
    "BandwidthSelection": {"kind": "class", "signature": "(bandwidth, method, criterion, lower, upper, at_boundary, evaluations)", "stability": "stable"},
@@ -6111,7 +6111,7 @@
    "variance": {"kind": "function", "signature": "(values, *, ddof=0)", "stability": "stable"},
    "z_scores": {"kind": "function", "signature": "(values, *, ddof=0)", "stability": "stable"}
   },
-  "probstat.surrogates": {
+  "uncertis.surrogates": {
    "BASES": {"kind": "constant", "stability": "provisional", "type": "tuple"},
    "BayesianGPPrediction": {"kind": "class", "signature": "(mean, variance, mean_of_variances, variance_of_means, component_means, component_variances)", "stability": "provisional"},
    "BayesianGPRegression": {"kind": "class", "signature": "(kernel, points, values, prior, draws, output_mean, output_scale, nugget, mcmc, failed_factorizations)", "stability": "provisional"},
@@ -6308,7 +6308,7 @@
    "validate_gp_emulator": {"kind": "function", "signature": "(gp, points, values, *, include_noise=False, level=0.95, alpha=0.05)", "stability": "provisional"},
    "validate_nargp": {"kind": "function", "signature": "(model, points, values, *, samples=300, seed=None, level=0.95)", "stability": "provisional"}
   },
-  "probstat.systems": {
+  "uncertis.systems": {
    "AlphaFactorGroup": {"kind": "class", "signature": "(components, alphas, testing='non-staggered')", "stability": "experimental"},
    "BDD": {"kind": "class", "signature": "(order=(), *, max_nodes=5000000)", "stability": "experimental"},
    "BetaFactorGroup": {"kind": "class", "signature": "(components, beta)", "stability": "experimental"},
@@ -6390,7 +6390,7 @@
    "structural_importance": {"kind": "function", "signature": "(structure)", "stability": "experimental"},
    "vote_gate": {"kind": "function", "signature": "(name, k, *inputs)", "stability": "experimental"}
   },
-  "probstat.timeseries": {
+  "uncertis.timeseries": {
    "ADFResult": {"kind": "class", "signature": "(statistic, p_value, p_value_standard_error, lags, nobs, gamma, critical_values, regression, criterion, simulations)", "stability": "experimental"},
    "ARCHTestResult": {"kind": "class", "signature": "(statistic, degrees_of_freedom, p_value)", "stability": "experimental"},
    "ARIMAFit": {"kind": "class", "signature": "(order, ar, ma, mean, variance, log_likelihood, aic, aicc, bic, parameter_names, estimates, standard_errors, covariance, converged, message, evaluations, series, differenced, innovations, innovation_variances, state_mean, state_covariance)", "stability": "experimental"},
@@ -6476,7 +6476,7 @@
    "white_noise_band": {"kind": "function", "signature": "(sample_size, level=0.95)", "stability": "experimental"},
    "yule_walker": {"kind": "function", "signature": "(series, order)", "stability": "experimental"}
   },
-  "probstat.uq": {
+  "uncertis.uq": {
    "AdaptiveMonteCarloResult": {"kind": "class", "signature": "(estimate, standard_uncertainty, coverage, symmetric_interval, shortest_interval, size, skewness, kurtosis, estimate_standard_error, uncertainty_standard_error, endpoint_standard_errors, correlated, batches, batch_size, estimate_deviation, uncertainty_deviation, low_deviation, high_deviation, delta, significant_digits, tolerance_divisor, interval, stabilized)", "stability": "provisional"},
    "ArcsineLaw": {"kind": "class", "signature": "(center, halfwidth)", "stability": "provisional"},
    "BayesianTypeA": {"kind": "class", "signature": "(evaluation, n, mean, u_gum, posterior, u_bayes, ratio)", "stability": "provisional"},
@@ -6788,7 +6788,7 @@
    "welch_satterthwaite": {"kind": "function", "signature": "(contributions, dofs, *, probability=0.95)", "stability": "provisional"},
    "welch_satterthwaite_correlated": {"kind": "function", "signature": "(contributions, correlation, dofs, *, probability=0.95)", "stability": "provisional"}
   },
-  "probstat.validation": {
+  "uncertis.validation": {
    "AdditiveGaussianDiscrepancy": {"kind": "class", "signature": "(standard_deviation, description, applicability_domain)", "stability": "provisional"},
    "AsmeComparison": {"kind": "class", "signature": "(simulation, data, comparison_error, numerical_uncertainty, input_uncertainty, data_uncertainty, validation_uncertainty, coverage_factor, model_error_interval, numerical_uncertainty_source)", "stability": "provisional"},
    "BayesFactorResult": {"kind": "class", "signature": "(log_evidence_model, log_evidence_alternative, log_bayes_factor, kernel_standard_deviation, kernel_source, alternative)", "stability": "provisional"},
@@ -6915,7 +6915,7 @@
    "weighted_evidence_review_level": {"kind": "function", "signature": "(evidence, review, review_weight)", "stability": "provisional"},
    "weighted_interval_score": {"kind": "function", "signature": "(observation, median, intervals)", "stability": "provisional"}
   },
-  "probstat.visualization": {
+  "uncertis.visualization": {
    "ChartPalette": {"kind": "class", "signature": "(name, canvas, ink, muted, rule, accent, series, sequential)", "stability": "provisional"},
    "GRAPHITE": {"kind": "constant", "stability": "provisional", "type": "ChartPalette"},
    "PORCELAIN": {"kind": "constant", "stability": "provisional", "type": "ChartPalette"},
@@ -6941,7 +6941,7 @@
    "plot_waiting_count_pmfs": {"kind": "function", "signature": "(geometric, negative_binomial, *, upper=20, ax=None)", "stability": "provisional"},
    "save_figure": {"kind": "function", "signature": "(figure, path, *, dpi=200, description=None)", "stability": "provisional"}
   },
-  "probstat.workflow": {
+  "uncertis.workflow": {
    "CAMPAIGN_DATA_REPORT_SCHEMA": {"kind": "constant", "stability": "experimental", "type": "str"},
    "CalibrationReport": {"kind": "class", "signature": "(title, unit, reference_unit, plan, table, fit, holdout=None, conformity=None, value_of_information=<_HAS_DEFAULT_FACTORY_CLASS>, source_graph=None, notes=())", "stability": "provisional"},
    "CampaignBudget": {"kind": "class", "signature": "(cost=None, evaluations=None)", "stability": "provisional"},

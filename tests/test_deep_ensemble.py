@@ -15,10 +15,10 @@ import random
 import unittest
 from functools import cache
 
-from probstat.distributions import Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.numerics import MLP, admath, reverse_value_and_gradient
-from probstat.surrogates import (
+from uncertis.distributions import Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.numerics import MLP, admath, reverse_value_and_gradient
+from uncertis.surrogates import (
     DeepEnsemble,
     DeepEnsemblePrediction,
     Surrogate,
@@ -26,8 +26,8 @@ from probstat.surrogates import (
     fit_deep_ensemble_to_model,
     surrogate_probabilistic_model,
 )
-from probstat.surrogates.ensemble import _member_loss_and_gradient, _weight_mask
-from probstat.uq import QuantityOfInterest
+from uncertis.surrogates.ensemble import _member_loss_and_gradient, _weight_mask
+from uncertis.uq import QuantityOfInterest
 
 TINY = {
     "members": 3,

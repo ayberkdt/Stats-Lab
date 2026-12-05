@@ -14,10 +14,10 @@ import itertools
 import math
 import unittest
 
-from probstat.distributions import Beta, Gamma
-from probstat.modeling import ProbabilisticModel, RandomInput
-from probstat.propagation import propagate
-from probstat.systems import (
+from uncertis.distributions import Beta, Gamma
+from uncertis.modeling import ProbabilisticModel, RandomInput
+from uncertis.propagation import propagate
+from uncertis.systems import (
     BetaFactorGroup,
     Component,
     DemandComponent,
@@ -36,7 +36,7 @@ from probstat.systems import (
     parallel,
     series,
 )
-from probstat.workflow import UQStudy
+from uncertis.workflow import UQStudy
 
 
 def phi(expression, state) -> bool:

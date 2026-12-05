@@ -90,7 +90,7 @@ def load_fixture_ids() -> list[str]:
         IDs in catalogue order.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     document = json.loads(FIXTURES.read_text(encoding="utf-8"))
@@ -104,7 +104,7 @@ def covering_files() -> list[Path]:
         Sorted paths of ``tests/**/*.py`` other than this file.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return sorted(p for p in TESTS.rglob("*.py") if p != Path(__file__).resolve())
@@ -117,7 +117,7 @@ def ids_by_file() -> dict[Path, set[str]]:
         Mapping of path to the set of ``FX-..`` strings found in its text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     found: dict[Path, set[str]] = {}
@@ -140,7 +140,7 @@ def trap_sources(fixture_id: str) -> str:
         The concatenated source segments; empty when no test names it.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     needle = fixture_id.lower().replace("-", "_")

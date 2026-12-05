@@ -21,7 +21,7 @@ questions with the library and with checks whose answers are known:
    verification* then estimates the error of Euler, with the ground crossing
    interpolated linearly in the last step, on the real model, which has no
    closed form: the observed order, Richardson extrapolation, and the Grid
-   Convergence Index (GCI) come from ``probstat.uq`` and are checked against
+   Convergence Index (GCI) come from ``uncertis.uq`` and are checked against
    an RK4 reference whose crossing is located on the cubic Hermite
    interpolant. ``dt`` is the largest step whose verified error bound stays
    below 5% of the parametric standard deviation and inside the Euler
@@ -198,16 +198,16 @@ from itertools import product
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Normal, Uniform
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference import condition_linear_gaussian
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.multivariate import MultivariateNormal
-from probstat.numerics import EventSolution, integrate_to_event
-from probstat.propagation import OutputDistribution, QuantileInterval
-from probstat.sensitivity import IndexInterval, ModelSobolResult
-from probstat.statistics import quantile
-from probstat.uq import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference import condition_linear_gaussian
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.multivariate import MultivariateNormal
+from uncertis.numerics import EventSolution, integrate_to_event
+from uncertis.propagation import OutputDistribution, QuantileInterval
+from uncertis.sensitivity import IndexInterval, ModelSobolResult
+from uncertis.statistics import quantile
+from uncertis.uq import (
     GridConvergenceResult,
     LeastSquaresConvergence,
     QuantityOfInterest,
@@ -220,15 +220,15 @@ from probstat.uq import (
     richardson_extrapolation,
     verify_solution,
 )
-from probstat.validation import (
+from uncertis.validation import (
     ValidationAssessment,
     ValidationExperiment,
     assess_predictions,
     estimate_discrepancy,
     predict_at_conditions,
 )
-from probstat.visualization import save_figure, theme
-from probstat.workflow import UQStudy
+from uncertis.visualization import save_figure, theme
+from uncertis.workflow import UQStudy
 
 # Root seed of every random draw: designs, campaigns, truth, and noise.
 SEED = 2026
@@ -905,7 +905,7 @@ def step_bound(
     """Return the verified error bound ``B(dt)`` of a production step.
 
     ``B(dt) = |y(dt) - y_ext| + U`` with ``y_ext`` and ``U`` from
-    :func:`~probstat.uq.verify_solution` on the grids ``dt, dt/2, dt/4``.
+    :func:`~uncertis.uq.verify_solution` on the grids ``dt, dt/2, dt/4``.
 
     Args:
         parameters: Inputs of one drop.

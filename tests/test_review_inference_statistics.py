@@ -13,14 +13,14 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.conformal import AdaptiveConformalPredictor, conformal_quantile
-from probstat.design import d_optimal_design, efficient_rounding, polynomial_basis
-from probstat.inference.goodness_of_fit import (
+from uncertis.conformal import AdaptiveConformalPredictor, conformal_quantile
+from uncertis.design import d_optimal_design, efficient_rounding, polynomial_basis
+from uncertis.inference.goodness_of_fit import (
     kolmogorov_exact_sf,
     smirnov_one_sided_sf,
 )
-from probstat.information import conditional_entropy, entropy, joint_entropy
-from probstat.statistics import empirical_cdf, quantile, trimmed_mean
+from uncertis.information import conditional_entropy, entropy, joint_entropy
+from uncertis.statistics import empirical_cdf, quantile, trimmed_mean
 
 
 class SampleQuantileTypeOneTests(unittest.TestCase):

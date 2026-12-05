@@ -22,7 +22,7 @@ import warnings
 from fractions import Fraction
 from unittest import mock
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CSRMatrix,
     IdentityOperator,
     from_triplets,
@@ -37,7 +37,7 @@ from probstat.linalg import (
     sparse_poisson_2d,
     ssor,
 )
-from probstat.linalg.amg import (
+from uncertis.linalg.amg import (
     MAX_COARSE_LIMIT,
     AMGPreconditioner,
     AMGSetupCost,
@@ -45,13 +45,13 @@ from probstat.linalg.amg import (
     amg_strength_of_connection,
     smoothed_aggregation_amg,
 )
-from probstat.linalg.incomplete_factorization import declared_property
+from uncertis.linalg.incomplete_factorization import declared_property
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 # ---------------------------------------------------------------------------
-# Independent exact tools (no probstat code in the algorithms)
+# Independent exact tools (no uncertis code in the algorithms)
 # ---------------------------------------------------------------------------
 
 
@@ -733,7 +733,7 @@ class ConventionTests(unittest.TestCase):
         """The only dense factorization has the order of the coarsest matrix."""
         a = sparse_poisson_2d(64)
         recorded = []
-        import probstat.linalg.amg as module
+        import uncertis.linalg.amg as module
 
         original = module.cholesky
 
@@ -759,7 +759,7 @@ class ConventionTests(unittest.TestCase):
         d = [1.0 + (i % 7) for i in range(n)]
         a = from_triplets((n, n), [(i, i, d[i]) for i in range(n)]).to_csr()
         with (
-            mock.patch("probstat.linalg.amg.cholesky", side_effect=AssertionError),
+            mock.patch("uncertis.linalg.amg.cholesky", side_effect=AssertionError),
             self.assertWarns(RuntimeWarning),
         ):
             amg = smoothed_aggregation_amg(a, max_coarse_size=100)

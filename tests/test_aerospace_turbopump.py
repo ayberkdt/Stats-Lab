@@ -11,8 +11,8 @@ import math
 import os
 import unittest
 
-from probstat.aerospace.liquid_engine import G0, PumpSpec, pump_power
-from probstat.aerospace.turbopump import (
+from uncertis.aerospace.liquid_engine import G0, PumpSpec, pump_power
+from uncertis.aerospace.turbopump import (
     DEMONSTRATION_VAPOUR_MODEL,
     VapourPressureModel,
     clausius_clapeyron_model,
@@ -28,14 +28,14 @@ from probstat.aerospace.turbopump import (
     suction_specific_speed_from_dimensional,
     turbopump_cavitation_model,
 )
-from probstat.distributions import LogNormal, Normal
-from probstat.reliability import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from probstat.sensitivity import sobol_analysis
+from uncertis.sensitivity import sobol_analysis
 
 RHO = 1140.0
 Q = 0.1
@@ -504,7 +504,7 @@ class ModelTests(unittest.TestCase):
         self.assertLess(low["margin"], 0.0)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowTests(unittest.TestCase):
     """Larger Monte Carlo cross-check of the FORM probability."""
 

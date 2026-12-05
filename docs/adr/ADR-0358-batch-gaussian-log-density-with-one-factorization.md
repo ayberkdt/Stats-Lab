@@ -21,7 +21,7 @@ says so.
 
 ## Decision
 
-1. **`probstat.multivariate.batch_log_pdf(law, points, *, labels=None,
+1. **`uncertis.multivariate.batch_log_pdf(law, points, *, labels=None,
    max_block=1024)`** returns a frozen `BatchLogDensity` (`values`, `labels`,
    `blocks`, `max_block`; `labelled()` gives `(label or index, value)` pairs).
    It reads the factor the law retained at construction, so the covariance is
@@ -82,7 +82,7 @@ says so.
 - New public names `batch_log_pdf`, `BatchLogDensity` (in `multivariate`, a
   provisional package) and `WhiteningCholeskyFactorization` (in `linalg`, a
   stable package) are experimental; the integration step registers
-  `probstat.multivariate.batch_normal` as an experimental module.
+  `uncertis.multivariate.batch_normal` as an experimental module.
 - Accuracy in the ill-conditioned case is the accuracy of the Cholesky factor:
   for `Sigma = 1 1' + 2^-40 I` (condition number about `3.3e12`) the observed
   relative error against the 40-digit mpmath values was `5.4e-13` or smaller
@@ -114,7 +114,7 @@ Commands run in the worktree with `PYTHONPATH="src;tests"`.
   files I created or changed (code, test, benchmark, oracle script): all
   checks passed, 7 files already formatted. `python -m mypy --strict` on
   `batch_normal.py`, `backend.py` and the two `__init__.py`: no issues.
-- `import probstat` leaves no numpy or scipy module in `sys.modules`
+- `import uncertis` leaves no numpy or scipy module in `sys.modules`
   (fresh interpreter, empty list).
 
 What the tests check, against independent routes: a 3 by 3 rational covariance

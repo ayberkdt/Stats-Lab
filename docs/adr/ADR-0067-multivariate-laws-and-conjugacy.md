@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.multivariate` offered only the multivariate normal and change-of-
+`uncertis.multivariate` offered only the multivariate normal and change-of-
 variable tools. The Phase 2 roadmap lists the Dirichlet and multinomial laws
 as missing, and Bayesian work in higher layers needs the standard conjugate
 families for categorical data and for a normal vector with unknown mean and
@@ -18,7 +18,7 @@ in a sibling package of the same layer, so it cannot be the shared home.
 
 1. **New laws in layer 2.** `Dirichlet`, `Multinomial`,
    `DirichletMultinomial`, `MultivariateStudentT`, `Wishart` and
-   `InverseWishart` are frozen dataclasses in `probstat.multivariate`
+   `InverseWishart` are frozen dataclasses in `uncertis.multivariate`
    (modules `dirichlet`, `multinomial`, `student_t`, `wishart`). They import
    only `foundations`, `linalg`, `numerics` and `distributions` (layers 0-1);
    nothing in `multivariate` imports `inference`. Method names follow

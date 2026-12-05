@@ -18,8 +18,8 @@ import math
 import random
 import unittest
 
-from probstat.linalg import LowRankPlusDiagonalCovariance
-from probstat.measurement import (
+from uncertis.linalg import LowRankPlusDiagonalCovariance
+from uncertis.measurement import (
     chi_square_quantile,
     eliminate_nuisance,
     fisher_information,
@@ -34,7 +34,7 @@ from probstat.measurement import (
     random_walk_steady_state,
     screen_inconsistent,
 )
-from probstat.uq import (
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceObservation,

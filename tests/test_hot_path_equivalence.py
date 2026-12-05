@@ -1,6 +1,6 @@
 """Bit-for-bit equivalence of the optimized numerical kernels with the originals.
 
-The linear-algebra kernels (``probstat.linalg``) and the Gaussian-process
+The linear-algebra kernels (``uncertis.linalg``) and the Gaussian-process
 likelihood were rewritten for speed with the promise that no result changes:
 ``math.fsum`` is exactly rounded, so ``fsum(map(mul, a, b))`` equals the former
 ``fsum(x * y for ...)`` whatever the order, and every other rewrite keeps the
@@ -33,8 +33,8 @@ import unittest
 from collections.abc import Callable
 from typing import Any
 
-from probstat.foundations.validation import require_finite_real
-from probstat.linalg import (
+from uncertis.foundations.validation import require_finite_real
+from uncertis.linalg import (
     cholesky,
     cholesky_semidefinite,
     cholesky_solve,
@@ -52,14 +52,14 @@ from probstat.linalg import (
     solve_spd,
     solve_upper,
 )
-from probstat.linalg import dense as dense_module
-from probstat.linalg.covariance_operators import (
+from uncertis.linalg import dense as dense_module
+from uncertis.linalg.covariance_operators import (
     DenseCovariance,
     DiagonalCovariance,
     _CovarianceBase,
 )
-from probstat.linalg.dense import as_matrix, as_vector
-from probstat.linalg.krylov import (
+from uncertis.linalg.dense import as_matrix, as_vector
+from uncertis.linalg.krylov import (
     _axpy,
     _finish,
     _norm,
@@ -69,8 +69,8 @@ from probstat.linalg.krylov import (
     _setup,
     _sym_ortho,
 )
-from probstat.linalg.krylov import lsqr as new_lsqr
-from probstat.linalg.operators import (
+from uncertis.linalg.krylov import lsqr as new_lsqr
+from uncertis.linalg.operators import (
     _CONVOLUTION_BOUNDARIES,
     AdjointTestResult,
     Convolution1DOperator,
@@ -84,14 +84,14 @@ from probstat.linalg.operators import (
     adjoint_test,
     require_operator,
 )
-from probstat.linalg.qr import DEFAULT_RANK_TOLERANCE, HouseholderQR
-from probstat.linalg.svd import DEFAULT_JACOBI_TOLERANCE, SingularValueDecomposition
-from probstat.surrogates import (
+from uncertis.linalg.qr import DEFAULT_RANK_TOLERANCE, HouseholderQR
+from uncertis.linalg.svd import DEFAULT_JACOBI_TOLERANCE, SingularValueDecomposition
+from uncertis.surrogates import (
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
 )
-from probstat.surrogates import gaussian_process as gp
-from probstat.surrogates.gaussian_process import (
+from uncertis.surrogates import gaussian_process as gp
+from uncertis.surrogates.gaussian_process import (
     _LOG_TWO_PI,
     _SQRT3,
     _SQRT5,

@@ -18,8 +18,8 @@ import struct
 import unittest
 from fractions import Fraction
 
-from probstat.foundations.stability import package_stability
-from probstat.linalg import (
+from uncertis.foundations.stability import package_stability
+from uncertis.linalg import (
     CallbackOperator,
     CountingOperator,
     DenseOperator,
@@ -35,7 +35,7 @@ from probstat.linalg import (
     power_iteration,
     randomized_svd,
 )
-from probstat.linalg.krylov import _lanczos_recurrence
+from uncertis.linalg.krylov import _lanczos_recurrence
 
 HAVE_NUMPY = importlib.util.find_spec("numpy") is not None
 
@@ -1156,7 +1156,7 @@ class ReviewFixTests(unittest.TestCase):
         estimate, iteration count. The solve is accepted on its recomputed
         residual (1e-8 of the right-hand side), so the fits are unchanged.
         """
-        from probstat.inverse.benchmark_catalog import poisson_image_benchmark
+        from uncertis.inverse.benchmark_catalog import poisson_image_benchmark
 
         cases = (
             (
@@ -1210,7 +1210,7 @@ class StabilityLabelTests(unittest.TestCase):
     def test_label_is_stable(self) -> None:
         """No module override exists; the package label applies."""
         self.assertEqual(package_stability("linalg.krylov"), "stable")
-        self.assertEqual(package_stability("probstat.linalg"), "stable")
+        self.assertEqual(package_stability("uncertis.linalg"), "stable")
 
 
 if __name__ == "__main__":

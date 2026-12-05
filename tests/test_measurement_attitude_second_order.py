@@ -47,8 +47,8 @@ import unittest
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from probstat.linalg import cholesky, matmul, transpose
-from probstat.measurement import (
+from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.measurement import (
     Quaternion,
     SampledAttitude,
     SecondOrderAttitude,
@@ -61,7 +61,7 @@ from probstat.measurement import (
     squad_attitude_second_order,
     squad_control_point,
 )
-from probstat.modeling.inputs import gauss_hermite
+from uncertis.modeling.inputs import gauss_hermite
 
 Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]

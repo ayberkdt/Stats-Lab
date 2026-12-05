@@ -23,7 +23,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     DirectionalRule,
     directional_cubature_transform,
     directional_gaussian_rule,

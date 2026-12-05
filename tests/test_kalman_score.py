@@ -36,13 +36,13 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from probstat.design import LinearStateSpaceModel, state_space_fisher_information
-from probstat.filtering import (
+from uncertis.design import LinearStateSpaceModel, state_space_fisher_information
+from uncertis.filtering import (
     StateSpaceObservationModel,
     dual_matrix_derivatives,
     dual_vector_derivatives,
 )
-from probstat.numerics import AutodiffUnsupportedError, Dual, admath
+from uncertis.numerics import AutodiffUnsupportedError, Dual, admath
 
 Rows = list[list[object]]
 LOG_TWO_PI = math.log(2.0 * math.pi)

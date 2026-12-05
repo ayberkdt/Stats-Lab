@@ -134,7 +134,7 @@ Commands, exit codes and elapsed times of the verification runs
 | targeted re-run: guide figures, documentation examples, presentation, learning paths, the two timing tests, and the three late test files | 214 passed, 2 failed (`test_presentation`, which ran while the deck data were being regenerated), 866 s |
 | `pytest tests/test_presentation.py tests/test_architecture.py tests/test_documentation_contract.py tests/test_api_reference.py tests/test_math_reference.py` | 30 passed, 4,911 subtests, exit 0, 348 s |
 | `python -m ruff check .` | All checks passed, exit 0 |
-| `python -m mypy src/probstat` | no issues in 506 source files, exit 0 |
+| `python -m mypy src/uncertis` | no issues in 506 source files, exit 0 |
 | `python benchmarks/run.py --quick` | exit 0, 337 s: 322 runs, 20 failed (0 unexpected), 18 skipped |
 | `python tools/build_guide_figures.py --group inverse_large_scale` | 2 figures, datawiz audit passed in both palettes (the first after one fix of an annotation that overlapped a tick label) |
 | second round (observation laws, regularized ensemble, posterior targets, function space, heat models, trust region): their six test files with presentation, benchmarks, guide figures, architecture, API and math reference tests | 176 passed, 5,711 subtests, exit 0, 134 s |
@@ -151,7 +151,7 @@ Commands, exit codes and elapsed times of the verification runs
 | final full run after the laboratory and benchmark cases (246 test files, six parallel shards) | 4,563 passed, 1 skipped, 0 failed; every shard exit 0; 16 min wall |
 | second and third rounds: new and modified test files with documentation contract and architecture | 612 passed, 20 skipped (round 2, 106 s); 310 passed, 13 skipped (round 3, 171 s) |
 | slow tiers run once: 1000-replicate estimator covariance (0.15 s, now always run); 3 x 10 parameter-choice study | passed; 107.7 s for the study |
-| `python -m ruff check .`; `python -m mypy src/probstat`; `ruff format --check` on the 54 Python files of this work | all checks passed; no issues in 531 source files; 54 files already formatted (158 older files are not ruff-formatted, CI does not require it) |
+| `python -m ruff check .`; `python -m mypy src/uncertis`; `ruff format --check` on the 54 Python files of this work | all checks passed; no issues in 531 source files; 54 files already formatted (158 older files are not ruff-formatted, CI does not require it) |
 | `uv build --offline` (cached setuptools 84), `twine check --strict dist/*` | wheel and sdist built; both PASSED |
 | wheel smoke test `tools/smoke_test_wheel.py -I` in clean venvs | Python 3.11.15 and 3.13.14: 525 modules imported, smoke test passed |
 | `python -m unittest discover -s tests` on Python 3.11.15 (started before the third round) | 5,072 tests: 6 failures, none in new code: 3 guide-figure/README checks (figures added during the run), 1 wall-clock limit under load, `visual-language.md` (matplotlib not installed in the bare venv), `experimental-design.md` prints 0.14264 instead of 0.1425 on 3.11 (pre-existing; the design and surrogate code is unchanged here) |

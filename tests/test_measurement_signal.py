@@ -20,8 +20,8 @@ import random
 import statistics
 import unittest
 
-from probstat.linalg import solve_spd
-from probstat.measurement import (
+from uncertis.linalg import solve_spd
+from uncertis.measurement import (
     FirstOrderSensor,
     arma_mean_fit,
     continuous_first_order_step,

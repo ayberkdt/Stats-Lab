@@ -18,14 +18,14 @@ a data file and a test.
 | Evaluation points | mass in the lower or upper tail of 1e-12, 1e-300, 1e-320 (the subnormal band, where a probability keeps only a few digits), 1e-400 and 1e-1000 (beyond the double range), and the median; a point whose root is not a double is skipped; `quantile`/`isf` at p = 1e-300, 1e-12, 1e-6, 0.5, 1-1e-6, 1-1e-12 (exact doubles) |
 | Primary oracle | mpmath 1.3.0 at 60 digits, repeated at 90 digits; a record is kept only if the two agree to 45 significant digits. That is precision stability, not accuracy (two runs on the same path agree even when both are wrong), so every continuous inverse also carries the residual of its stored root: `|T(x) - p| / p` at 90 digits, at least 39 digits down for the 257 records, and below 1e-42 plus the rounding of the root to 50 digits, or the generator stops |
 | Second library | SciPy 1.14.1 (NumPy 2.2.6), stored beside the mpmath value |
-| Generator | `tools/oracles/generate_distribution_tail_oracles.py` (Python 3.12.1), generator version 1, imports nothing from `probstat`; `--output PATH` writes elsewhere than the fixture |
+| Generator | `tools/oracles/generate_distribution_tail_oracles.py` (Python 3.12.1), generator version 1, imports nothing from `uncertis`; `--output PATH` writes elsewhere than the fixture |
 | Data | `tests/data/distribution_tail_oracles.json` (502 kB; a second run with `--output` to a scratch path gave identical bytes, SHA-256 prefix 657713bf) |
 | Test | `tests/test_distribution_tail_parity.py` |
 
 The generator and the test both treat arguments as exact doubles and
 probability levels as exact doubles (for a level above one half `1 - p` is
 exact in mpmath; below one half `p` itself is used), so the reference is the
-value at the double that `probstat` receives. Evaluation points are found by
+value at the double that `uncertis` receives. Evaluation points are found by
 the generator's own bisection and Newton iteration; a point whose root is not
 a normal or subnormal double (or is 1.0 for the beta law) is skipped, the
 search range covering `exp(-746)` to `exp(746)` for the positive and unit
@@ -33,7 +33,7 @@ supports.
 
 ### Parameter conventions
 
-| Family | `probstat` parameters | mpmath formula | SciPy call |
+| Family | `uncertis` parameters | mpmath formula | SciPy call |
 |---|---|---|---|
 | normal | `mu`, `sigma` | `erfc` of `(x - mu)/(sigma sqrt 2)` | `norm(loc=mu, scale=sigma)` |
 | lognormal | `mu`, `sigma` of `log X` | normal law of `log x` | `lognorm(s=sigma, scale=exp(mu))` |
@@ -185,7 +185,7 @@ values stated. `Exponential(1.0).isf(1.0)` and `Rayleigh(1.0).isf(1.0)` return
 The stored SciPy values are a second opinion, not a target. Against the same
 declared minimums SciPy 1.14.1 is below the threshold on 155 of the 1943
 records (normal 0, lognormal 0, gamma 25, beta 17, Student t 46, Weibull 11,
-exponential 10, binomial 14, Poisson 32) and `probstat` on 103; the SciPy
+exponential 10, binomial 14, Poisson 32) and `uncertis` on 103; the SciPy
 shortfalls are mostly `logcdf`/`logsf` in the tails (LRE 4.7 or 0), `logpdf`
 values, and some inverses (beta `ppf` and Student t `ppf`/`isf` at
 p = 1e-300, and discrete `ppf`/`isf` at the extreme levels, where the
@@ -203,7 +203,7 @@ from that mapping as well as from SciPy, so none of it is a claim about SciPy.
 - The grid has three or four regimes per family, not five to ten, and one
   point per tail level; it is a preregistered probe, not a certification.
 - mpmath's incomplete gamma and beta share their algorithms with no
-  `probstat` code, but they share a library with each other. The independent
+  `uncertis` code, but they share a library with each other. The independent
   checks are the 60/90 digit agreement (precision stability, not accuracy),
   the residual of every continuous inverse root, the integration of the
   density over the smaller tail for the `cdf` and `sf` records only (agreement

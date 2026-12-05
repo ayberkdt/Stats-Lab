@@ -19,7 +19,7 @@ No published method is implemented. The reference formulas are the classical
 closed forms of each family (error function, regularized incomplete gamma and
 beta functions, elementary functions, exact binomial and direct Poisson sums,
 and the identity `I_x(a, b) = 1 - I_(1-x)(b, a)`), written out in the
-generator from the parameter definitions in the `probstat` docstrings. They
+generator from the parameter definitions in the `uncertis` docstrings. They
 are classical and were not read from a source in this change (the DLMF keys
 name the topic only; no equation number is cited), and the evaluation
 functions are those of mpmath 1.3.0 (installed; its documentation was not
@@ -30,7 +30,7 @@ registered as an equation record (nothing in the library computes it).
 
 1. **A generator**, `tools/oracles/generate_distribution_tail_oracles.py`,
    run offline (`--output PATH` writes elsewhere than the fixture). It imports
-   nothing from `probstat` (asserted by a test that parses its imports). For
+   nothing from `uncertis` (asserted by a test that parses its imports). For
    nine families (normal, lognormal, gamma, beta, Student t, Weibull,
    exponential, binomial, Poisson), three regimes per continuous family (four
    for the exponential) and four per discrete family, it takes points at tail
@@ -58,7 +58,7 @@ registered as an equation record (nothing in the library computes it).
    decimal string, SciPy value, digits used, agreement, residual for
    continuous inverses, id).
 3. **A test**, `tests/test_distribution_tail_parity.py`, that evaluates every
-   record with the `probstat` function and requires a minimum log relative
+   record with the `uncertis` function and requires a minimum log relative
    error (LRE, capped at 15.95; absolute error where the reference is zero or
    below the smallest normal double) per function group and region. The
    minimums (12, 10, 8 for plain values and inverses; 12, 10, 10 for
@@ -140,7 +140,7 @@ Commands run in the worktree for this change (Python 3.12.1 unless stated).
   and 24 Poisson records in the earlier, smaller data set; not repeated), and replacing
   `Exponential.log_sf` by `-rate * x * 1.001` is flagged (32 entries).
 - SciPy 1.14.1 is below the same declared minimums on 155 of the 1943 records
-  (against 103 for `probstat`); the mapping of parameters is in the research
+  (against 103 for `uncertis`); the mapping of parameters is in the research
   note and none of this is a claim about SciPy.
 - Not checked: the other families of the inventory, further regimes and
   points, and the density at points outside the support beyond the cases in

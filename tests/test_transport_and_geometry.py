@@ -1,4 +1,4 @@
-"""Tests for optimal transport and information geometry in ``probstat.information``.
+"""Tests for optimal transport and information geometry in ``uncertis.information``.
 
 Exact transport is compared with brute force over permutations and checked
 through its complementary-slackness certificate; Sinkhorn is checked for
@@ -17,7 +17,7 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Bernoulli,
     Beta,
     Binomial,
@@ -26,7 +26,7 @@ from probstat.distributions import (
     Normal,
     Poisson,
 )
-from probstat.information import (
+from uncertis.information import (
     alpha_divergence,
     alpha_divergence_gaussian,
     bhattacharyya_coefficient,
@@ -67,8 +67,8 @@ from probstat.information import (
     total_variation_normal,
     transport_certificate,
 )
-from probstat.linalg import matmul
-from probstat.numerics import composite_simpson
+from uncertis.linalg import matmul
+from uncertis.numerics import composite_simpson
 
 SEED = 20261012
 
@@ -625,15 +625,15 @@ class SixthReviewRegressionTests(unittest.TestCase):
 
     def test_heavy_tailed_quantile_wasserstein(self) -> None:
         """W2(t(2.2), N(0,1)) = 2.81613710369 (scipy quad of the cross term)."""
-        from probstat.distributions import Normal, StudentT
-        from probstat.information import quantile_wasserstein
+        from uncertis.distributions import Normal, StudentT
+        from uncertis.information import quantile_wasserstein
 
         value = quantile_wasserstein(StudentT(2.2), Normal(0.0, 1.0), p=2.0)
         self.assertAlmostEqual(value / 2.81613710369, 1.0, places=9)
 
     def test_large_order_renyi_and_overflowing_alpha_divergences(self) -> None:
         """Renyi of order 200 is finite (mpmath 3.90853985376704)."""
-        from probstat.information import (
+        from uncertis.information import (
             alpha_divergence,
             alpha_divergence_gaussian,
             renyi_divergence,
@@ -648,7 +648,7 @@ class SixthReviewRegressionTests(unittest.TestCase):
 
     def test_fisher_rao_categorical_for_nearby_laws(self) -> None:
         """Nearby laws keep full relative accuracy (closed form 2 asin form)."""
-        from probstat.information import fisher_rao_categorical
+        from uncertis.information import fisher_rao_categorical
 
         p = [0.25, 0.25, 0.5]
         q = [0.25 + 1e-12, 0.25 - 1e-12, 0.5]

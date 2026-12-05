@@ -43,7 +43,7 @@ import math
 import unittest
 from collections.abc import Sequence
 
-from probstat.design import (
+from uncertis.design import (
     split_plot_c_criterion,
     split_plot_e_criterion,
     split_plot_egc_exchange,
@@ -51,7 +51,7 @@ from probstat.design import (
     split_plot_g_criterion,
     split_plot_g_maximum,
 )
-from probstat.design.split_plot_exchange_criteria import _is_singular
+from uncertis.design.split_plot_exchange_criteria import _is_singular
 
 Mat = list[list[float]]
 GRID = (-1.0, 0.0, 1.0)

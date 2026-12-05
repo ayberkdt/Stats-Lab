@@ -32,13 +32,13 @@ from dataclasses import dataclass
 from typing import Any
 from unittest import mock
 
-import probstat.linalg.backend as backend_module
-import probstat.linalg.covariance_like as covariance_like_module
-import probstat.linalg.covariance_operators as covariance_operators_module
-from probstat.linalg import dense as dense_module
-from probstat.measurement import reliability
-from probstat.numerics import derivative_products, implicit_derivatives
-from probstat.uq import gum, measurement_sources, source_covariance
+import uncertis.linalg.backend as backend_module
+import uncertis.linalg.covariance_like as covariance_like_module
+import uncertis.linalg.covariance_operators as covariance_operators_module
+from uncertis.linalg import dense as dense_module
+from uncertis.measurement import reliability
+from uncertis.numerics import derivative_products, implicit_derivatives
+from uncertis.uq import gum, measurement_sources, source_covariance
 
 
 def _bindings(original: object) -> list[tuple[Any, str]]:
@@ -48,7 +48,7 @@ def _bindings(original: object) -> list[tuple[Any, str]]:
         original: The function or class to find.
 
     Returns:
-        Pairs ``(module, attribute name)`` for ``probstat`` modules and test
+        Pairs ``(module, attribute name)`` for ``uncertis`` modules and test
         modules, so that a replacement reaches the names imported by value.
 
     References:
@@ -58,7 +58,7 @@ def _bindings(original: object) -> list[tuple[Any, str]]:
     found: list[tuple[Any, str]] = []
     for name, module in list(sys.modules.items()):
         if module is None or not (
-            name.split(".")[0] == "probstat" or name.startswith("test_")
+            name.split(".")[0] == "uncertis" or name.startswith("test_")
         ):
             continue
         for attribute, value in list(vars(module).items()):

@@ -1,4 +1,4 @@
-"""Tests for right-censored survival analysis in ``probstat.inference.survival``.
+"""Tests for right-censored survival analysis in ``uncertis.inference.survival``.
 
 Reference values are recomputed inside each test from the defining formulas:
 the product-limit and Greenwood sums by hand, the log-rank hypergeometric
@@ -13,9 +13,9 @@ import math
 import unittest
 from statistics import NormalDist
 
-from probstat.foundations import RandomStream
-from probstat.inference import fit_weibull_mle
-from probstat.inference.survival import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import fit_weibull_mle
+from uncertis.inference.survival import (
     SurvivalData,
     cox_partial_likelihood,
     fit_cox_model,

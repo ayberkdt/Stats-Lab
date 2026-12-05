@@ -23,7 +23,7 @@ by independent routes in the tests.
 
 1. **New module `design.universal_inference_gamma_nb` (layer 5)**, standard
    library only. It changes no existing module and its public names are
-   exported from `probstat.design`:
+   exported from `uncertis.design`:
    - `gamma_rate_log_numerator`, `gamma_rate_log_e_process` and
      `gamma_rate_e_process` [EQ-MEAS-PLAN-120]. The gamma density has the
      kernel `lambda^k exp(-lambda x)`, which is the kernel of the Poisson and

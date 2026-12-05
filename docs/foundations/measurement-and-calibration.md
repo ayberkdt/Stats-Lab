@@ -6,7 +6,7 @@ A recorded indication is what the instrument showed; a measurement result is
 the value attributed to the measurand together with its uncertainty
 ([REF-JCGM-200-2012], entries 2.9 and 4.1). Between the two sit a unit, a
 calibration and a model of where the uncertainty comes from. The
-`probstat.measurement` package keeps these pieces apart: the raw indication is
+`uncertis.measurement` package keeps these pieces apart: the raw indication is
 never overwritten, a missing cell stays missing, and every conversion or
 correction is an explicit step.
 
@@ -18,7 +18,7 @@ an absolute temperature and a temperature difference, or energy and torque.
 Conversion between kinds is refused.
 
 ```python
-from probstat.foundations import convert_covariance, convert_value
+from uncertis.foundations import convert_covariance, convert_value
 
 convert_value(20.0, "degC", "K")
 # 293.15
@@ -38,7 +38,7 @@ a reference of standard uncertainty 2 and a repeatability of 1 per reading,
 the covariance is `A Sigma_s A^T` ([EQ-MEAS-SRC-001]):
 
 ```python
-from probstat.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
+from uncertis.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
 
 graph = SourceGraph(
     [
@@ -65,7 +65,7 @@ mean of 2.5 instead of 4.5.
 ## 4. Calibration lines
 
 Calibration relates reference values to indications ([REF-JCGM-200-2012],
-entry 2.39). The ladder in `probstat.measurement` goes from exact references
+entry 2.39). The ladder in `uncertis.measurement` goes from exact references
 (`ols_line`, [EQ-MEAS-CAL-001]) to errors in both variables with a known
 variance ratio (`deming_line`, [EQ-MEAS-CAL-002]) and to point-by-point
 uncertainties with optional correlation (`york_line`, [EQ-MEAS-CAL-003]).
@@ -75,7 +75,7 @@ The York fit of Pearson's data with York's weights is the standard test case
 
 ```python
 import math
-from probstat.measurement import york_line
+from uncertis.measurement import york_line
 
 x = [0.0, 0.9, 1.8, 2.6, 3.3, 4.4, 5.2, 6.1, 6.5, 7.4]
 z = [5.9, 5.4, 4.4, 4.6, 3.5, 3.7, 2.8, 2.8, 2.4, 1.5]
@@ -102,7 +102,7 @@ stimulus `x = (z - b) / a` ([EQ-MEAS-CAL-004]). The coefficients are
 correlated, so their covariance enters the budget:
 
 ```python
-from probstat.measurement import inverse_prediction
+from uncertis.measurement import inverse_prediction
 
 result = inverse_prediction(2.0, 1.0, ((0.01, -0.004), (-0.004, 0.0064)), 7.0, 0.05)
 result.x
@@ -128,7 +128,7 @@ with mean 505 and standard deviation 5 and a lower limit of 500, the specific
 probability of nonconformity is `Phi(-1)` ([EQ-MEAS-CONF-001]):
 
 ```python
-from probstat.risk import conformance_probability, decide_conformity
+from uncertis.risk import conformance_probability, decide_conformity
 
 1 - conformance_probability(505.0, 5.0, lower=500.0)
 # 0.158655
@@ -146,7 +146,7 @@ an effective noise variance of 0.6, while two repeats and one calibration of
 variance 0.05 leave `0.5 + 1/22`:
 
 ```python
-from probstat.risk import effective_noise_variance, normal_value_of_information
+from uncertis.risk import effective_noise_variance, normal_value_of_information
 
 effective_noise_variance(10, 1.0, 0.5)
 # 0.6
@@ -164,11 +164,11 @@ measurement to compare options.
 Not every number is a measurement on an interval or ratio scale. The order of
 two means of ordinal codes can reverse under a strictly increasing recoding,
 while the order of their medians cannot ([EQ-MEAS-SCALE-001],
-[REF-STEVENS-1946]). `probstat.foundations.meaningfulness` returns a warning,
+[REF-STEVENS-1946]). `uncertis.foundations.meaningfulness` returns a warning,
 not a prohibition ([REF-VELLEMAN-WILKINSON-1993]):
 
 ```python
-from probstat.foundations import meaningfulness
+from uncertis.foundations import meaningfulness
 
 meaningfulness("mean", "ordinal").meaningful
 # False
@@ -178,9 +178,9 @@ meaningfulness("median", "ordinal").meaningful
 
 ## 8. One campaign, one report
 
-`probstat.design.randomized_run_order` gives a seeded, replicated run plan;
-`probstat.measurement.read_indications_csv` imports the indications with their
-source identifiers; `probstat.workflow.calibration_report` combines plan,
+`uncertis.design.randomized_run_order` gives a seeded, replicated run plan;
+`uncertis.measurement.read_indications_csv` imports the indications with their
+source identifiers; `uncertis.workflow.calibration_report` combines plan,
 records, fit, held-out check, conformity decision and value of information
 into one report. `to_json` keeps every number at full precision with content
 hashes of the inputs; `to_markdown` rounds estimates to the two significant
@@ -196,8 +196,8 @@ to eleven corrections around `t_0 = 20 degC`; a prediction at 30 degC lies
 outside the calibrated range and says so instead of being refused:
 
 ```python
-from probstat.measurement import fieller_set, poisson_critical_count, polynomial_calibration
-from probstat.risk import global_conformity_risks
+from uncertis.measurement import fieller_set, poisson_critical_count, polynomial_calibration
+from uncertis.risk import global_conformity_risks
 
 t = [21.521, 22.012, 22.512, 23.003, 23.507, 23.999, 24.513, 25.002, 25.503, 26.01, 26.511]
 b = [-0.171, -0.169, -0.166, -0.159, -0.164, -0.165, -0.156, -0.157, -0.159, -0.161, -0.16]
@@ -263,8 +263,8 @@ measurement standard deviation proportional to the measured value is
 in the measured value, and the normalizing constant is returned.
 
 ```python
-from probstat.distributions import LogNormal
-from probstat.measurement import (
+from uncertis.distributions import LogNormal
+from uncertis.measurement import (
     chi_square_from_rmsr,
     information_criteria,
     logistic_ratio_fit,
@@ -272,7 +272,7 @@ from probstat.measurement import (
     origin_line_posterior,
     poisson_jeffreys_posterior,
 )
-from probstat.risk import global_conformity_risks_relative_noise
+from uncertis.risk import global_conformity_risks_relative_noise
 
 x = [0.101, 0.201, 0.305, 0.501, 1.001, 3.0, 4.001, 5.007]
 ybar = [0.095, 0.1966, 0.3016, 0.4983, 1.0083, 3.0266, 4.0466, 5.0666]
@@ -314,7 +314,7 @@ computed, and the gauge ratios ([EQ-MEAS-MSA-002]) say which components they
 set to zero:
 
 ```python
-from probstat.measurement import bland_altman, concordance_correlation, crossed_gauge_study
+from uncertis.measurement import bland_altman, concordance_correlation, crossed_gauge_study
 
 study = crossed_gauge_study(
     [
@@ -355,7 +355,7 @@ level, which reveals a proportional bias that the mean difference hides.
 
 ## 11. Propagating uncertainty through the measurement model
 
-`probstat.uq` evaluates the inputs and propagates them through the model.
+`uncertis.uq` evaluates the inputs and propagates them through the model.
 Type A and Type B evaluations and the Welch-Satterthwaite degrees of freedom
 follow the GUM ([EQ-MEAS-GUM-001], [EQ-MEAS-GUM-002]). `propagate_gum`
 returns the full output covariance with the derivative method named
@@ -365,7 +365,7 @@ one standard uncertainty.
 ```python
 import math
 
-from probstat.uq import (
+from uncertis.uq import (
     implicit_propagation,
     propagate_gum,
     type_b_standard_uncertainty,
@@ -438,9 +438,9 @@ correlation matrix is classified from its eigenvalues
 ```python
 import math
 
-from probstat.distributions import StudentT, Uniform
-from probstat.numerics import admath
-from probstat.uq import (
+from uncertis.distributions import StudentT, Uniform
+from uncertis.numerics import admath
+from uncertis.uq import (
     linearization_table,
     matrix_definiteness,
     monte_carlo_vector,
@@ -497,7 +497,7 @@ integer code with its saturation status and gives the exact probability of
 each code, the tails assigned to the end codes ([EQ-MEAS-INST-001]):
 
 ```python
-from probstat.measurement import Quantizer, resolution_assessment
+from uncertis.measurement import Quantizer, resolution_assessment
 
 adc = Quantizer(1.0, code_min=-2, code_max=2)
 adc.quantize(3.4).status                       # 'high_saturated'
@@ -545,7 +545,7 @@ including a shared calibration term that no resampling removes
 clocks with their correlation ([EQ-MEAS-QC-002]).
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     check_covariance,
     huber_location,
     interpolate_with_covariance,
@@ -593,8 +593,8 @@ the procedure names the source that carries the incompleteness of the
 definition.
 
 ```python
-from probstat.foundations import TimeScale, TimeStamp, elapsed_seconds, parse_unit, power_level_db
-from probstat.measurement import MeasurementProcedure, variance_shares
+from uncertis.foundations import TimeScale, TimeStamp, elapsed_seconds, parse_unit, power_level_db
+from uncertis.measurement import MeasurementProcedure, variance_shares
 
 parse_unit("uV").scale                                         # 1e-06
 parse_unit("kN*mm", kind="torque").scale                       # 1.0
@@ -641,7 +641,7 @@ powder, against 0.0100 g if the two weighings were entered as unrelated.
 
 ## 15. Spectra, Allan-family stability and dynamic uncertainty
 
-A measured series is not a list of independent readings. `probstat.measurement`
+A measured series is not a list of independent readings. `uncertis.measurement`
 therefore carries a few kernels for uniformly sampled records. The Fourier
 transform follows `X_k = sum_n x_n exp(-2 pi i k n / N)` with no forward scale
 factor, so bin `k` sits at `k fs / N` hertz and a unit-amplitude DC level gives
@@ -661,7 +661,7 @@ order was itself chosen by a criterion, so record `aicc` with the result.
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     dft,
     first_order_step_response,
     hann_window,
@@ -696,7 +696,7 @@ Two questions recur when several people or laboratories measure the same
 thing. How much of the spread between ratings is real difference between the
 targets, and which agreement is meant? And when laboratories disagree by more
 than their stated uncertainties, what is the consensus value and how large is
-its uncertainty? `probstat.measurement` answers the first with named
+its uncertainty? `uncertis.measurement` answers the first with named
 reliability coefficients and the second with a random-effects consensus whose
 estimator is part of the result.
 
@@ -716,7 +716,7 @@ with its method ([EQ-MEAS-ILC-001], [EQ-MEAS-ILC-002]). The proficiency scores `
 questions, and a result can pass one and fail the other ([EQ-MEAS-ILC-004]).
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     GeneralizabilityStudy,
     consensus_value,
     cronbach_alpha,
@@ -751,7 +751,7 @@ study.minimum_conditions(0.9)         # 4
 
 Two estimates of the same quantity are combined by adding information, and
 the variance that comes out is only as honest as the assumption that their
-errors are independent. `probstat.measurement` therefore offers both
+errors are independent. `uncertis.measurement` therefore offers both
 `fuse_independent` and `covariance_intersection`. For two diagonal
 covariances `diag(1, 4)` and `diag(4, 1)` independent fusion claims `0.8 I`;
 covariance intersection, which makes no assumption about the
@@ -767,7 +767,7 @@ every reading as `c + b` give a Jacobian of rank 1 with null direction
 verdict is local and says nothing about signal size.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     covariance_intersection, fuse_independent, identifiability_report,
     offset_intercept_jacobian, random_walk_steady_state,
 )
@@ -810,7 +810,7 @@ c-optimal designs for one prediction point put mass `(1 +- x0) / 2` on the
 ends of a line.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     ApproximateDesign,
     MeasurementAwareDesignProblem,
     calibration_information_gain,
@@ -878,7 +878,7 @@ standard uncertainty of 3.78e-07, about 14 standard uncertainties
 ([EQ-MEAS-INT-005]); the printed estimates of the example are not reproduced.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     attenuated_slope,
     difference_significance,
     equivalence_from_summary,
@@ -957,7 +957,7 @@ Weibull scale (characteristic strength) and the mean strength, 18 MPa apart.
 ```python
 import math
 from datetime import date
-from probstat.measurement import (
+from uncertis.measurement import (
     LinearDriftModel, TraceabilityGraph, TraceabilityNode, TwoDofChain,
     heater_step_response, lag_peak, pixel_mean_uncertainty,
     recalibration_interval, tilt_uncertainty, weibull_strength_summary,
@@ -1008,7 +1008,7 @@ The formulas are recorded as [EQ-MEAS-TRC-001] to [EQ-MEAS-TRC-003] and [EQ-MEAS
 
 Observation chains, source graphs and covariance factors were written
 separately, so a routine that needs "a covariance" or "an observation model"
-used to import a concrete class. `probstat.foundations` now names the shared
+used to import a concrete class. `uncertis.foundations` now names the shared
 capabilities as structural protocols: `CovarianceOperator` (`dimension`,
 `apply`), `CovarianceLike` (plus `diagonal`, `to_dense`),
 `SolvableCovariance` (`solve`, `log_det`), `SubsettableCovariance`
@@ -1030,13 +1030,13 @@ subsetting by observation identifier is the exact marginal covariance. The
 formulas are recorded as [EQ-MEAS-OBS-001] to [EQ-MEAS-OBS-004].
 
 ```python
-from probstat.foundations import (
+from uncertis.foundations import (
     CovarianceLike,
     covariance_capabilities,
     observation_capabilities,
 )
-from probstat.linalg import DiagonalCovariance, LowRankPlusDiagonalCovariance
-from probstat.uq import (
+from uncertis.linalg import DiagonalCovariance, LowRankPlusDiagonalCovariance
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceObservation,
@@ -1102,7 +1102,7 @@ through an `AccuracyStatement` with a distribution and a provenance. The
 formulas are recorded as [EQ-MEAS-NOISE-001] to [EQ-MEAS-NOISE-006].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     Dither,
     DriftStage,
@@ -1173,9 +1173,9 @@ observations, so check the false-alarm rate on a held-out baseline. The
 formulas are recorded as [EQ-MEAS-QC-007] to [EQ-MEAS-QC-012].
 
 ```python
-from probstat.foundations import ScaleType
-from probstat.foundations.timescales import TimeScale
-from probstat.measurement import (
+from uncertis.foundations import ScaleType
+from uncertis.foundations.timescales import TimeScale
+from uncertis.measurement import (
     ChannelSpec,
     CovarianceSidecar,
     MeasurementDataset,
@@ -1233,7 +1233,7 @@ constant within an individual ([EQ-MEAS-PT-006]); the case of a true value that
 varies within an individual is not implemented.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     classify_score,
     concordance_interval,
     gwet_ac1,
@@ -1284,7 +1284,7 @@ rb.limits[1]                              # 11.667
 
 ## 25. Uneven sampling, coherence, STFT, Allan intervals and second-order sensors
 
-`probstat.measurement.spectral` adds to the kernels of section 15. For
+`uncertis.measurement.spectral` adds to the kernels of section 15. For
 unevenly sampled data `lomb_scargle` fits one sinusoid (with a floating mean by
 default, or the classical zero-mean form) at each trial frequency; `power` is a
 squared amplitude that equals `|X_k|^2 / N` on even sampling, and it is not a
@@ -1307,7 +1307,7 @@ discretization. The formulas are recorded as [EQ-MEAS-SIG-009] to
 
 ```python
 import math
-from probstat.measurement import (
+from uncertis.measurement import (
     SecondOrderSensor,
     allan_deviation_interval,
     cross_spectrum,
@@ -1364,7 +1364,7 @@ reports its discrepancy from the corresponding block of the inverse. The
 formulas are recorded as [EQ-MEAS-FUS-007] to [EQ-MEAS-FUS-010].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     eliminate_nuisance,
     fisher_information,
     gls_fusion,
@@ -1420,7 +1420,7 @@ recorded as [EQ-MEAS-CAL-015] to [EQ-MEAS-CAL-018].
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     calibration_inverse_interval,
     correlated_standards_study,
     four_parameter_logistic,
@@ -1493,7 +1493,7 @@ a linear-Gaussian model the chosen points do not depend on the readings. The
 formulas are recorded as [EQ-MEAS-DES-007] to [EQ-MEAS-DES-011].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     budgeted_exchange_design,
     next_measurement_choice,
@@ -1565,7 +1565,7 @@ hardware.
 
 ```python
 import math
-from probstat.workflow import CampaignBudget, ExperimentCampaign, QCPolicy
+from uncertis.workflow import CampaignBudget, ExperimentCampaign, QCPolicy
 
 def bench_csv(plan):
     rows = ["record_id,run_id,reference,indication,unit,session"]
@@ -1660,18 +1660,18 @@ the steady-state attitude knowledge of the filter.
 
 ```python
 import math
-from probstat.aerospace import (
+from uncertis.aerospace import (
     GyroStarTrackerModel,
     allan_model_variance,
     steady_state_attitude_closed_form,
 )
-from probstat.measurement import (
+from uncertis.measurement import (
     gls_fusion_from_source_graph,
     heater_step_response,
     stability_suite,
     tilt_uncertainty,
 )
-from probstat.uq import (
+from uncertis.uq import (
     EvaluationType,
     MeasurementSource,
     SourceGraph,
@@ -1714,7 +1714,7 @@ The GUM evaluates the mean of `n` readings with `s / sqrt(n)`. JCGM 101
 clause 6.4.9 treats the same readings as a scaled and shifted `t` law with
 `n - 1` degrees of freedom, whose standard deviation is larger by
 `sqrt((n - 1) / (n - 3))` and does not exist for `n <= 3`.
-`probstat.uq.bayesian_type_a` names the evaluation (the reference prior
+`uncertis.uq.bayesian_type_a` names the evaluation (the reference prior
 `p(mu, sigma) ~ 1 / sigma`), returns both numbers and their ratio, and holds
 `None` where the variance does not exist. The credible interval of the
 reference posterior is the GUM interval `mean +- t u`; only the number called
@@ -1737,13 +1737,13 @@ search limit. The result holds only under the stated prior, value and cost.
 The formulas are recorded as [EQ-MEAS-VOI-003] to [EQ-MEAS-VOI-006].
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     beta_binomial_optimal_sample_size,
     beta_binomial_value_of_information,
     lognormal_value_of_information,
     normal_prior_value_of_information,
 )
-from probstat.uq import (
+from uncertis.uq import (
     bayesian_type_a,
     credible_interval,
     normal_inverse_gamma_prior,
@@ -1817,7 +1817,7 @@ depends on the declared noise. The formulas are recorded as [EQ-MEAS-QS-001]
 to [EQ-MEAS-QS-004].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     DiscriminationModel,
     best_discriminating_design,
     constant_shift_divergence,
@@ -1827,7 +1827,7 @@ from probstat.design import (
     simulate_correct_selection,
     t_criterion,
 )
-from probstat.measurement import (
+from uncertis.measurement import (
     assess_additivity,
     conjoint_report,
     independence_count,
@@ -1905,7 +1905,7 @@ Miller and Hamilton is not implemented (the roadmap states its property, not its
 formula); use `calibration_inverse_interval` with `multiple_use`.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     MeasurementChain,
     NoiseStage,
@@ -1978,7 +1978,7 @@ cal.chain.predict_latent([2.5])[0]  # 6.02278
 
 ## 35. Unbalanced gauge studies, control charts, varying-truth agreement and noninferiority
 
-`probstat.measurement.msa_ext` extends the gauge study, the agreement
+`uncertis.measurement.msa_ext` extends the gauge study, the agreement
 analysis and the interpretation checks. `unbalanced_gauge_study` fits the
 crossed part x operator model with unequal replicates or missing cells by
 REML, through the library's mixed-model code. A component that the moment
@@ -2012,7 +2012,7 @@ interval beside the pooled value, with the estimator named. These two are
 recorded as [EQ-MEAS-INT-007] and [EQ-MEAS-INT-008].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     chart_constants,
     individuals_chart,
     noninferiority_test,
@@ -2129,14 +2129,14 @@ its standard error of it.
 ```python
 import random
 
-from probstat.design import (
+from uncertis.design import (
     anova_power_with_dropout,
     confidence_sequence_horizon_miscoverage,
     futility_boundaries,
     normal_mixture_confidence_sequence,
     tune_prior_count,
 )
-from probstat.risk import (
+from uncertis.risk import (
     ThreeActionSpec,
     nested_evsi_expectation,
     regression_partial_evpi,
@@ -2227,7 +2227,7 @@ sensor that is silent at a time simply does not update. The formulas are recorde
 as [EQ-MEAS-FUS-011] to [EQ-MEAS-FUS-014].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     SensorMeasurement,
     async_fusion,
     constant_velocity_discretization,
@@ -2313,7 +2313,7 @@ the interval entries biases the rate down. Check `converged`, and refuse to
 interpret a fit from a history with two or fewer exact entries.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     DagNode,
     DriftObservation,
     MeanConclusion,
@@ -2414,7 +2414,7 @@ the total cost, and `enumerate_changeover_design` checks the exchange by
 scoring every design on a small grid.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     ChangeoverCosts,
     MeasurementAwareDesignProblem,
     changeover_exchange_design,
@@ -2504,8 +2504,8 @@ provenance digest, the leakage check, the vector pooling and the false-alarm
 rate are recorded as [EQ-MEAS-QC-015] to [EQ-MEAS-QC-018].
 
 ```python
-from probstat.foundations import ObservationBatch, SeedLineage
-from probstat.measurement import (
+from uncertis.foundations import ObservationBatch, SeedLineage
+from uncertis.measurement import (
     CusumMonitor,
     ExperimentRun,
     ProvenanceGraph,
@@ -2582,7 +2582,7 @@ temperature, hysteresis and likelihood status as [EQ-MEAS-INST-007] to
 `ExtendedMeasurementChain` reports the new capabilities and refuses a
 likelihood without a closed form. Noise before a hysteresis is refused; noise
 after it is refused unless `path_known=True` states that the input path is the
-actual one. `chain_inverse_problem` in `probstat.workflow` turns a chain
+actual one. `chain_inverse_problem` in `uncertis.workflow` turns a chain
 whose response depends on parameters into the forward model, the Gaussian
 noise covariance and the prior that `InverseStudy` expects; the chain that
 simulates the data is the one the study consumes. For a response affine in
@@ -2591,7 +2591,7 @@ posterior. The adapter is recorded as [EQ-WF-CHAININV-001].
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     CrossChannelNoiseStage,
     ExtendedMeasurementChain,
@@ -2604,7 +2604,7 @@ from probstat.measurement import (
     TemperatureResponseStage,
     WhiteNoise,
 )
-from probstat.workflow import chain_inverse_problem
+from uncertis.workflow import chain_inverse_problem
 
 HeteroscedasticNoiseStage(0.2, 0.1).sd(-2.0)  # 0.4
 OutlierMixtureNoiseStage(1.0, 0.1, 5.0).variance  # 3.4
@@ -2674,8 +2674,8 @@ profile, the robust fusion and the rank test are recorded as [EQ-MEAS-FUS-015]
 to [EQ-MEAS-FUS-017].
 
 ```python
-from probstat.measurement import conjugate_normal_sbc, profile_adapter, robust_fusion
-from probstat.uq import (
+from uncertis.measurement import conjugate_normal_sbc, profile_adapter, robust_fusion
+from uncertis.uq import (
     common_variance_inputs,
     gaussian_band,
     linear_output_posterior,
@@ -2783,7 +2783,7 @@ inverse are recorded as [EQ-MEAS-SIG-024] and [EQ-MEAS-SIG-025].
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     SecondOrderSensor,
     calibrate_second_order_step,
     fir_filter_covariance,
@@ -2854,14 +2854,14 @@ given order, the experimental study checks a design and then issues it with a
 randomized order. Both keep the campaign record and resume from its JSON.
 
 ```python
-from probstat.measurement import TwoDofChain
-from probstat.inverse import (
+from uncertis.measurement import TwoDofChain
+from uncertis.inverse import (
     ModalStructure,
     ModalData,
     ModalUpdatingProblem,
     modal_laplace,
 )
-from probstat.workflow import ExperimentalStudy, MeasurementStudy
+from uncertis.workflow import ExperimentalStudy, MeasurementStudy
 
 chain = TwoDofChain()
 chain.modes().omega[0]  # 0.618034
@@ -2933,7 +2933,7 @@ The exact Lieberman-Miller-Hamilton interval and the Bayesian
 errors-in-variables posterior with latent reference values are not implemented.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     InversePrior,
     bayesian_inverse_prediction,
     calibration_coverage_study,
@@ -3046,7 +3046,7 @@ new readings. The gauge intervals, the nested
 layout and the charts are recorded as [EQ-MEAS-MSA-011] to [EQ-MEAS-MSA-014].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     check_standard_monitor,
     crossed_mls_intervals,
     crossed_parametric_bootstrap,
@@ -3135,7 +3135,7 @@ the plan is fixed before the first run. The formulas are recorded as
 implemented.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     ExperimentProtocol,
     MixtureDesignPrior,
     ProtocolFactor,
@@ -3186,7 +3186,7 @@ A number is not yet a scientific statement. `ScientificObjective` fixes what the
 The record has a canonical JSON form and a SHA-256 digest, and `interpretation_report` writes a Markdown report from it. A post-hoc or exploratory objective cannot be labelled confirmatory, and the label `validated` is refused unless a run-level leakage report (`check_run_leakage`) shows no shared run, no shared record and no missing run identifier. The report contains no confirmation phrase. The decision rule is recorded as [EQ-MEAS-INT-009].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     InterpretationRecord,
     ScientificObjective,
     check_run_leakage,
@@ -3296,14 +3296,14 @@ threshold. These two are recorded as [EQ-MEAS-TRC-006] and
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     DriftObservation,
     fit_linear_drift,
     fitted_drift_risks,
     holdout_drift_check,
     recalibration_interval_from_fit,
 )
-from probstat.risk import (
+from uncertis.risk import (
     ThreeActionSpec,
     conformity_decision_problem,
     conformity_retest_value,
@@ -3388,13 +3388,13 @@ The common term does not average away. For the baseline of ten pixels with commo
 
 ```python
 import math
-from probstat.measurement import (
+from uncertis.measurement import (
     interpolate_with_covariance,
     pixel_covariance,
     pixel_mean_uncertainty,
 )
-from probstat.numerics import admath
-from probstat.uq import propagate_gum
+from uncertis.numerics import admath
+from uncertis.uq import propagate_gum
 
 baseline = pixel_mean_uncertainty(10, 0.1, 0.2, 2.0, 0.3)
 cov = pixel_covariance(6, 0.1, 0.2, 2.0, 0.3)
@@ -3455,7 +3455,7 @@ deviation 0.091347433 of that set on the 150 degrees of freedom of Table 7
 (`T / tau = 100`) has a 95 % interval that contains it.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     allan_confidence_interval,
     deviation_edf,
     modified_total_variance_edf,
@@ -3514,8 +3514,8 @@ the record are recorded as [EQ-MEAS-TIME-002] to [EQ-MEAS-TIME-004] and
 
 ```python
 import math
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     FrameRotation,
     FramedVector,
     LeapSecondTable,
@@ -3523,7 +3523,7 @@ from probstat.measurement import (
     convert_scale,
     elapsed_converted,
 )
-from probstat.uq import MeasurementSource, SourceScope
+from uncertis.uq import MeasurementSource, SourceScope
 
 gps = TimeStamp(100.0, TimeScale.GPS, "run-1 start")
 convert_scale(gps, TimeScale.TAI).seconds  # 119.0
@@ -3585,7 +3585,7 @@ of the squared transfer function; a time-domain criterion ranks sampling
 schedules exactly on a small candidate set (`best_sampling_times`).
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     LinearStateSpaceModel,
     SharedNuisanceModel,
     compare_marginal_purchase,
@@ -3600,7 +3600,7 @@ from probstat.design import (
     state_space_negative_log_likelihood,
     with_first_order_sensor,
 )
-from probstat.measurement.inference_ext import profile_adapter
+from uncertis.measurement.inference_ext import profile_adapter
 
 # R-A: repeats saturate under a shared offset (FX-12-EIG-SHARED-OFFSET).
 fx12 = SharedNuisanceModel(4.0, 1.0, 0.5)
@@ -3700,14 +3700,14 @@ neither the study nor the design problem takes that as a fixed covariance.
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     MeasurementChain,
     NoiseStage,
     ResponseStage,
     WhiteNoise,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     LikelihoodAdapter,
     NoiseInferenceProblem,
     coverage_study,
@@ -3799,7 +3799,7 @@ record and a triplet that is not concave; the sample maximum and its
 uncertainty are still returned.
 
 ```python
-from probstat.uq import (
+from uncertis.uq import (
     functional_cross_covariance,
     integral_of_curve,
     peak_of_curve,
@@ -3860,7 +3860,7 @@ equation error.
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     arx_fit,
     theo1_bias,
     theo1_bias_corrected,
@@ -3930,7 +3930,7 @@ published diagnostic.
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     conjugate_mvn_sbc,
     power_scaled_normal_posterior,
     power_scaling_importance,
@@ -4005,7 +4005,7 @@ the fact fails even with repaired hashes.
 
 ```python
 import math
-from probstat.workflow import CampaignBudget, ExperimentCampaign, QCPolicy
+from uncertis.workflow import CampaignBudget, ExperimentCampaign, QCPolicy
 
 
 def bench_csv(plan):
@@ -4119,13 +4119,13 @@ the probe sampling only. A matrix that is not positive definite is refused, not
 regularized.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     design_ranking_probability,
     eig_budget_study,
     log_log_slope,
 )
-from probstat.measurement import (
+from uncertis.measurement import (
     SymmetricToeplitz,
     covariance_trace_estimate,
     diagonal_plus_low_rank,
@@ -4182,7 +4182,7 @@ and the structured covariances as [EQ-MEAS-COV-001] to [EQ-MEAS-COV-004].
 Assurance is the prior expectation of the probability of success. The z-test rejection is one success criterion; `design.assurance_criteria` adds three more for the mean of normal readings with known standard deviation, with the design prior (what the planner believes) kept apart from the analysis prior (what the analysis will use; an infinite standard deviation is the flat prior). Under the design prior the posterior mean is normal, so "the posterior probability of `theta > theta_0` exceeds `gamma`" is one normal probability. The width of a credible interval does not depend on the data when the standard deviation is known, so its assurance is zero or one and the sample size is a threshold; for an unknown standard deviation the width of the t interval is random through the sample variance, whose scaled law is chi-square, and the probability is evaluated at a planning value. For a two-action linear loss the expected loss of the action the analyst would choose is increasing then decreasing in the posterior mean, so success is two tails found by bisection. `NormalMeanPriors` carries both priors; each criterion has a seeded simulation of whole studies with a binomial standard error, and a sample-size search scans every size and reports whether the curve was monotone. The assurance is a probability averaged over the design prior; it is not the power at any one effect.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     NormalMeanPriors,
     decision_loss_assurance,
     decision_loss_sample_size,
@@ -4216,7 +4216,7 @@ The three criteria and the sample-size scan are recorded as
 A confidence sequence is an interval after every observation that covers the
 parameter at all sample sizes at once, so it may be read after each new
 reading and at any stopping rule. For readings in `[0, 1]`
-(`probstat.design.betting_sequences`) three constructions are available, all
+(`uncertis.design.betting_sequences`) three constructions are available, all
 from Waudby-Smith and Ramdas. The predictable plug-in Hoeffding sequence
 needs only the range. The predictable plug-in empirical-Bernstein sequence
 adapts to the spread of the data and has a closed form: the centre is the
@@ -4241,7 +4241,7 @@ size, `gaussian_t_tuning_scale(n, alpha)` gives the closed-form scale `c` of the
 paper's equation (38), which approximately (not exactly) minimises the radius.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     empirical_bernstein_confidence_sequence,
     gaussian_t_confidence_sequence,
     gaussian_t_log_e_process,
@@ -4294,7 +4294,7 @@ to have reasonable power. `nu_1` is the large-sample value: the small-sample
 correction of Reiter (2007), recommended for `n < 100`, is not implemented.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     multivariate_wald_d1,
     pool_chi_square_d2,
     rubin_pool_vector,
@@ -4357,7 +4357,7 @@ samples and the algorithm) agree to 1e-9, and the modified-Allan values of NIST
 `allan_confidence_interval(deviation, edf)`.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     allan_confidence_interval,
     allan_edf,
     greenhall_riley_edf,
@@ -4410,7 +4410,7 @@ use: latitude explains most of the heterogeneity of the log relative risk,
 and the `tau^2` that remains is still not zero.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     difference_interval,
     exact_likelihood_score_test,
     log_risk_ratio_effects,
@@ -4475,7 +4475,7 @@ is dense in the number of observations, so use it for the small studies it
 is meant for. The example below has five batches of unequal size.
 
 ```python
-from probstat.inference import (
+from uncertis.inference import (
     fit_linear_mixed_model,
     kenward_roger_covariance,
     kenward_roger_test,
@@ -4547,7 +4547,7 @@ A digital calibration certificate is an XML file. `measurement.dcc_io` reads the
 `measurement.calibration_intervals` implements the rules of ILAC-G24:2007 / OIML D 10:2007 section 3 that state a decision: the staircase of Method 1 (extend the interval when the as-found error is within about 80 % of the maximum permissible error, shorten it when it is outside), the same rule in hours of use and the return at a specified indicator value (Method 3), and a full calibration after an in-service check outside the error (Method 4). The guide gives no extension or reduction factor, so you supply them together with a minimum and a maximum interval; between 80 % and 100 % of the error the interval is kept, which is a reading of the text. The control-chart method (Method 2) and the statistical approaches (Method 5) are described without a formula and are not implemented; `OIML_D10_METHODS` says so. Only the 2007 English text was read. Every result is a recommendation for a person to review.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     DccQuantity,
     check_trigger,
     read_dcc,
@@ -4617,7 +4617,7 @@ a rotated vector when the rotation has a small-angle error.
 import math
 from datetime import date
 
-from probstat.measurement import (
+from uncertis.measurement import (
     FramedVector,
     FrameGraph,
     Quaternion,
@@ -4685,7 +4685,7 @@ true slope at a fixed truth, with its binomial standard error and the prior
 it used (0.9425 of 400 data sets of 20 points, standard error 0.0116).
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     EivPrior,
     bayesian_eiv_line,
     structural_bootstrap,
@@ -4739,7 +4739,7 @@ affine planes, and decides exactly whether a block design splits into
 parallel classes.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     affine_plane_from_mols,
     analyze_crossover,
     carryover_balance,
@@ -4807,7 +4807,7 @@ reported.
 ```python
 import math
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     arx_fit,
     armax_fit,
     cascade_frequency_response,
@@ -4889,7 +4889,7 @@ blocks. With a handful of blocks the degrees of freedom are weakly
 determined and may run to the Gaussian limit.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     independent_blocks,
     student_t_fusion,
     unscented_rts_smoother,
@@ -4964,7 +4964,7 @@ the risk of one item taken alone does not depend on the correlation, the lot
 risks do.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     PairModel,
     TwoSidedSpec,
     central_fraction_for_conformance,
@@ -5055,7 +5055,7 @@ intervals of the noise parameters hold the truth [EQ-MEAS-INST-014].
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     HeteroscedasticNoiseStage,
     InfluenceResponseStage,
@@ -5073,7 +5073,7 @@ from probstat.measurement import (
     quantized_code_law,
     quantized_law_moments,
 )
-from probstat.workflow import chain_holdout
+from uncertis.workflow import chain_holdout
 
 quant = Quantizer(1.0, 0.0, -5, 5)
 comps = [NoiseComponent(0.7, 0.3, 0.1), NoiseComponent(0.3, 1.2, 0.0, 0.4)]
@@ -5172,7 +5172,7 @@ of 3, a difference has variance 0.4 within blocks, 3.5 from block totals and
 0.358974 combined.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     all_subsets_bibd,
     alias_effect_table,
     foldover_aliasing,
@@ -5246,7 +5246,7 @@ A sensor with a known impulse response `h` turns a signal `x` into `y = H x + e`
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     circulant_matrix,
     regularized_deconvolution,
     tikhonov_deconvolution,
@@ -5338,7 +5338,7 @@ maximum; the exact stopping probabilities come from the recursive integral of
 `group_sequential_operating_characteristics`.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     binomial_sequential_exact,
     binomial_sequential_plan,
     binomial_wald_approximation,
@@ -5421,7 +5421,7 @@ weights belong to the decorrelated residuals, and a different order of the
 readings is a different Cholesky factor and a different model.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     cholesky_t_fusion,
     common_mode_covariance,
     correlated_gls_fusion,
@@ -5528,7 +5528,7 @@ variance, and the dark variance is what remains; with zero reference
 uncertainty the fit is the existing one.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     boundary_lr_critical_value,
     boundary_lr_p_value,
     consensus_with_reference_uncertainty,
@@ -5619,7 +5619,7 @@ series are not implemented.
 ```python
 from datetime import date
 
-from probstat.measurement import (
+from uncertis.measurement import (
     Ut1Epoch,
     Ut1UtcTable,
     UtcCalendar,
@@ -5694,7 +5694,7 @@ use this as a check. The book's printed `D1()` output for `nhanes2` (`k = 2`,
 11.84 for those inputs and the difference is not explained.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     barnard_rubin_df,
     d1_degrees_of_freedom,
     likelihood_ratio_d3,
@@ -5750,7 +5750,7 @@ refuses a record whose replay differs. The data are model values and the report
 says so.
 
 ```python
-from probstat.workflow import LaboratoryWorkflow
+from uncertis.workflow import LaboratoryWorkflow
 
 run = LaboratoryWorkflow(
     "thermal",
@@ -5855,7 +5855,7 @@ seeded simulation.
 
 ```python
 import math
-from probstat.uq import (
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceObservation,
@@ -5950,7 +5950,7 @@ same chain, so the regret of the look-ahead rule is computed, not assumed
 [EQ-MEAS-CONF-024].
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     TwoSidedSpec,
     VectorSpec,
     all_conform_probability,
@@ -6056,8 +6056,8 @@ around the exact 0.13005, and the product bounds at 0.5 are 0.8372 and 0.8568
 around the exact 0.846574.
 
 ```python
-from probstat.distributions import Uniform
-from probstat.uq import (
+from uncertis.distributions import Uniform
+from uncertis.uq import (
     frechet_cdf_bounds,
     law_moments,
     linear_curve_moments,
@@ -6127,7 +6127,7 @@ Q-profile interval is 0.1197 to 1.1115), and with seeded replications at
 0.9271 (MCSE 0.0098) of 700 sets.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     log_risk_ratio_effects,
     tau2_estimate,
     tau2_hs_eb,
@@ -6200,7 +6200,7 @@ infinite when the degrees of freedom are too few (`finite_expectation` flags
 the tail condition, a Laplace argument, not a theorem for the EWMA chart).
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     InverseGammaPrior,
     crossed_cluster_bootstrap,
     crossed_layout,
@@ -6278,7 +6278,7 @@ are balanced (2 each) with each treatment following itself twice, and its lag-2
 pairs are balanced too.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     analyze_crossover_carryover,
     analyze_split_plot_kr,
     classical_split_plot_anova,
@@ -6382,7 +6382,7 @@ uncertainty. At zero reference uncertainty the results are the weighted line
 and `consensus_with_reference_uncertainty`.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     EivPrior,
     EivVariancePrior,
     bayesian_eiv_line_replicates,
@@ -6494,7 +6494,7 @@ recommendation for review.
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     CostModel,
     DriftHistory,
     OotRecord,
@@ -6613,7 +6613,7 @@ changes with every setting. The boundaries are recorded, not enforced: the
 betting sequence is valid at every sample size on its own.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     ExperimentProtocol,
     ProtocolFactor,
     agrapa_bet,
@@ -6681,7 +6681,7 @@ of chi-square(3) with probability 0.95. The negative case is the unreplicated
 as one gives 0.0932 against 0.0021, because that residual is interaction.
 
 ```python
-from probstat.design import full_factorial, two_level_effects
+from uncertis.design import full_factorial, two_level_effects
 
 y1 = [1.7, 4.57, 0.55, 3.39, 1.51, 4.59, 0.67, 4.29]
 d = [0.02, -0.03, 0.05, -0.01, 0.04, -0.02, 0.03, -0.04]
@@ -6716,7 +6716,7 @@ cached by earlier cases are not counted again. `python benchmarks/measurement.py
 runs, at full size, the rows that the first full run did not hold (all except
 M01, M04, M08, M10, M14 and M18) and writes
 `benchmarks/results/measurement-full-newer.json`; the test suite runs one
-such row at full size and the whole set only with `PROBSTAT_SLOW=1`.
+such row at full size and the whole set only with `UNCERTIS_SLOW=1`.
 
 ## 95. The equation of the equinoxes, apparent and local sidereal time, and polar motion in longitude
 
@@ -6753,7 +6753,7 @@ not a published pair.
 ```python
 from datetime import date
 
-from probstat.measurement import (
+from uncertis.measurement import (
     Ut1UtcTable,
     UtcCalendar,
     equation_of_equinoxes_arcsec,
@@ -6821,7 +6821,7 @@ invertible on the zero-sum vectors, so `w` is the negative cumulative sum of
 (total sum, sign at the jumps, bound at the flat steps) in units of `w`. The
 estimate was compared with the exhaustive optimum over all `3^(N-1)` sign
 patterns in exact rational arithmetic (agreement to `2e-16`) and with the
-total-variation routine of `probstat.inverse` (agreement to `8e-9`, the
+total-variation routine of `uncertis.inverse` (agreement to `8e-9`, the
 tolerance of that routine).
 
 For noiseless data that are constant on segments and `H = I`, a weight small
@@ -6860,7 +6860,7 @@ chosen model.
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     order_criteria,
     select_arx_order,
     tv_certificate,
@@ -6956,7 +6956,7 @@ third-degree ones and the linear smoother.
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     cubature5_expectation,
     cubature_expectation,
     fifth_degree_rule,
@@ -7042,7 +7042,7 @@ level (0.883 in 60 replications), as is usual with few studies. The models are
 recorded as [EQ-MEAS-INT-050], [EQ-MEAS-INT-051] and [EQ-MEAS-INT-052].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     multivariate_between_moment,
     multivariate_meta,
     three_level_fit,
@@ -7122,7 +7122,7 @@ tail; a reading close to the upper limit then carries a smaller conformance
 probability than the normal error with the same standard deviation gives.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     DiscreteConformityProblem,
     NormalInverseGamma,
     SkewNormalError,
@@ -7244,7 +7244,7 @@ EQ-MEAS-MSA-034) and checked in the tests against dense projection matrices,
 exact rational algebra and seeded simulation.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     correlated_consensus,
     destructive_gauge_intervals,
     nested_gauge_intervals,
@@ -7334,7 +7334,7 @@ variates cut the variance to 0.107 of the plain value, against the closed form
 
 ```python
 import math
-from probstat.design import (
+from uncertis.design import (
     control_variate_normal_mean,
     gain_integrand,
     importance_sampling_normal_mean,
@@ -7417,7 +7417,7 @@ fit. The records are [EQ-MEAS-DOE-060] to [EQ-MEAS-DOE-064].
 ```python
 import random
 
-from probstat.design import (
+from uncertis.design import (
     analyze_crossover_random_subjects,
     bounded_mixture_candidates,
     compare_with_fixed_subject_ls,
@@ -7505,8 +7505,8 @@ copulas, whose empirical distribution functions stay inside. The cell
 ends must be finite (clip an unbounded law to a quantile range first).
 
 ```python
-from probstat.distributions import Triangular, Uniform
-from probstat.uq import (
+from uncertis.distributions import Triangular, Uniform
+from uncertis.uq import (
     minmax_cdf_bounds,
     pbox_from_law,
     pbox_quotient,
@@ -7573,7 +7573,7 @@ and slightly anti-conservative for small samples, and every interval is a
 recommendation for a person to review, never an expiry date.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     DriftHistory,
     brownian_interval,
     brownian_stay_probability,
@@ -7650,7 +7650,7 @@ section 140, and the estimated `phi` and the steady-state delay are in the
 sections that follow.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     cusum_arl,
     cusum_arl_ar1,
     cusum_delay_ar1,
@@ -7720,7 +7720,7 @@ too small a process variance is too confident.
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgingModel,
     StateProcess,
     aging_filter,
@@ -7798,7 +7798,7 @@ fixed text and its `digest` the SHA-256 of that text, so two reports have the
 same digest exactly when every recorded field has the same printed form.
 
 ```python
-from probstat.risk import LotModel, lot_global_risks, requirement_report
+from uncertis.risk import LotModel, lot_global_risks, requirement_report
 
 single = LotModel((10.0,), (1.0,), ((1.0,),), (0.25,), ((1.0,),))
 one = lot_global_risks(
@@ -7893,8 +7893,8 @@ the wrapper refuses a pair with different covariances.
 
 ```python
 import math
-from probstat.design import ParameterGaussianModel, fixed_covariance_model, rank_designs
-from probstat.uq import (
+from uncertis.design import ParameterGaussianModel, fixed_covariance_model, rank_designs
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceLikelihood,
@@ -7902,7 +7902,7 @@ from probstat.uq import (
     SourceScope,
     Transformation,
 )
-from probstat.workflow import SourceInverseRun, source_inverse_problem
+from uncertis.workflow import SourceInverseRun, source_inverse_problem
 
 
 # Readings y_i ~ N(beta x_i, s^2 + 0.8 beta^2 x_i^2): the noise grows with the signal.
@@ -8022,7 +8022,7 @@ cell. The paper's remark that the number of strategies should grow with `t` and
 the portfolio of Appendix B.8 are not implemented.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     BetSpec,
     appendix_b_bets,
     appendix_b_confidence_sequence,
@@ -8105,7 +8105,7 @@ bin is refused.
 
 ```python
 import math
-from probstat.measurement import (
+from uncertis.measurement import (
     SecondOrderSection,
     Sinusoid,
     cascade_covariance,
@@ -8197,7 +8197,7 @@ correlation is ignored.
 
 ```python
 import math
-from probstat.measurement import (
+from uncertis.measurement import (
     ar1_index_covariance,
     correlated_gls_fusion,
     exponential_decay_covariance,
@@ -8283,7 +8283,7 @@ compare it with enumeration of every distinct order on thirty random cost
 tables and with the weighted Hamming model of `best_run_order`.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     LevelChangeoverCosts,
     RampCost,
     best_level_run_order,
@@ -8394,7 +8394,7 @@ small discrete design by full enumeration, and seeded power on a leaky and a
 clean design within Monte Carlo standard errors.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     leakage_permutation_test,
     ratio_noninferiority_test,
     ratio_test_size,
@@ -8482,8 +8482,8 @@ covers the fitted parameters only; it does not include a model error.
 ```python
 from datetime import date
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     fit_clock_model,
     iso_week_date,
     offset_text_to_tai,
@@ -8573,7 +8573,7 @@ records.
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgingModel,
     StateProcess,
     aging_filter,
@@ -8681,7 +8681,7 @@ posteriors for any number of inputs and returns batch standard errors, and
 truth to report how often the interval contains `f(truth)`.
 
 ```python
-from probstat.uq import (
+from uncertis.uq import (
     half_cauchy_prior,
     half_normal_prior,
     log_uniform_prior,
@@ -8765,7 +8765,7 @@ EQ-MEAS-MSA-044) and checked against exact rational algebra, dense projection
 matrices and seeded simulation.
 
 ```python
-from probstat.measurement import destructive_operator_study, fit_nested_reml
+from uncertis.measurement import destructive_operator_study, fit_nested_reml
 
 readings = [
     [[9.7, 9.8], [10.3, 9.9, 10.1], [9.0]],
@@ -8849,7 +8849,7 @@ the smaller the block variance.
 ```python
 import random
 
-from probstat.design import (
+from uncertis.design import (
     analyze_ibd_combined,
     analyze_ibd_intrablock,
     cyclic_group_divisible,
@@ -8927,7 +8927,7 @@ equals the target; it depends on a planning `phi` and on `n`, and it does not
 guarantee one chart.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     ewma_delay_ar1,
     ewma_estimated_phi_study,
     ewma_limit_correction,
@@ -9002,7 +9002,7 @@ global consumer's risk is 1.36 % and the producer's 2.72 %; with the band
 to 17.2 %.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     ConvexPolygon,
     Ellipse,
     guard_banded_region,
@@ -9070,7 +9070,7 @@ no finite age is better, as for a non-increasing hazard or without a failure
 cost. The age is a recommendation for a person to review.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeReplacementCosts,
     DriftHistory,
     age_replacement_cost_rate,
@@ -9153,7 +9153,7 @@ criterion (smaller `tr(I^-1)`). The information is local: it is evaluated at
 one parameter value, and the two criteria can choose different schedules.
 
 ```python
-from probstat.filtering import (
+from uncertis.filtering import (
     StateSpaceDesign,
     StateSpaceParameterModel,
     rank_state_space_designs,
@@ -9225,7 +9225,7 @@ degree six: the result is accurate for angle standard deviations up to about
 used.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     FramedVector,
     Quaternion,
     UncertainLink,
@@ -9284,7 +9284,7 @@ uncertainty of the inverse prediction grows with the variance of the deviation
 ```python
 from math import sin
 
-from probstat.measurement import (
+from uncertis.measurement import (
     functional_calibration_posterior,
     matrix_gain_fit,
     matrix_gain_inverse_prediction,
@@ -9373,14 +9373,14 @@ the same pattern, while those onto five columns fall into two classes
 [EQ-MEAS-DOE-085].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     generalized_word_length_pattern,
     projection_aberration_ranking,
     split_plot_coordinate_exchange,
     split_plot_d_criterion,
     split_plot_information,
 )
-from probstat.design.factorial import plackett_burman_12
+from uncertis.design.factorial import plackett_burman_12
 
 pb = plackett_burman_12()
 gwlp = generalized_word_length_pattern(pb)
@@ -9411,7 +9411,7 @@ A timing error moves the parameters of a fit through the linear map `theta = L y
 
 ```python
 import math
-from probstat.measurement import (
+from uncertis.measurement import (
     Sinusoid,
     adaptive_combine,
     ar_autocovariance,
@@ -9490,7 +9490,7 @@ and over 300 seeded records its 95 % interval for the final bias covers in 0.313
 against 0.963 for the model with the drift.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     BiasDriftModel,
     likelihood_informed_subspace_linear,
 )
@@ -9557,7 +9557,7 @@ coverage is only about 0.77 on eight grid points, and no wider than the
 Bonferroni band in expectation.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     ratio_interval_coverage,
     ratio_score_interval,
     simultaneous_mean_band,
@@ -9595,7 +9595,7 @@ When an instrument can go out of tolerance in several ways (drift, a contaminate
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     IntervalOotRecord,
     ModeRecord,
     fit_competing_weibull,
@@ -9688,8 +9688,8 @@ run cannot reveal how the frequency will wander after it.
 ```python
 from datetime import date
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     fit_stepped_clock_model,
     format_ordinal_date,
     format_reduced_date,
@@ -9801,7 +9801,7 @@ line: ignoring the correlation of the intercept and the slope (-0.899) triples
 the uncertainty of the abscissa read from an ordinate of 9.
 
 ```python
-from probstat.uq import (
+from uncertis.uq import (
     gaussian_joint_posterior,
     laplace_errors,
     location_posterior,
@@ -9853,7 +9853,7 @@ For the destructive layout of section 117 (operators reading different parts of 
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     correlated_consensus,
     destructive_operator_intervals,
     destructive_operator_study,
@@ -9931,7 +9931,7 @@ simulation is checked against; with dropout the likelihood analysis stays
 unbiased but loses power.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     BetSpec,
     MarDropout,
     dkelly_log_capital,
@@ -9988,7 +9988,7 @@ The jackknife deletes one taper at a time: `S_(j)` is the weighted mean of the o
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ar_spectrum,
     harmonic_f_critical,
     harmonic_f_power,
@@ -10038,7 +10038,7 @@ A position, an orientation error or a vector of coefficients has a tolerance reg
 The second question is scalar. After a first reading the item is accepted or rejected, or one more reading is bought and the decision is taken on the posterior after both; with a flat prior and equal noise levels that posterior mean is the mean of the two readings. The expected cost of reading again is one integral over the predictive law of the second reading, cut where the action changes [EQ-MEAS-CONF-062], and the first readings at which it pays, with the value of the option under a normal prior, follow from the gain [EQ-MEAS-CONF-063]. The specification may be open at one end. For a two-sided interval the results equal the bivariate normal closed form of `two_sided_retest_value` to rounding.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Ellipsoid,
     RetestProblem,
     ellipsoid_probability,
@@ -10115,7 +10115,7 @@ noise: a short record prefers a multisine and a long record, like the limit,
 prefers the filtered noise.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     ArmaNoise,
     TransferFunctionModel,
     arma_input,
@@ -10157,7 +10157,7 @@ When the instrument reports a code of step `h`, each reading is known only to li
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     InfluenceResponseStage,
     MeasurementChain,
     NoiseStage,
@@ -10167,7 +10167,7 @@ from probstat.measurement import (
     quantize_readings,
     rounded_aging_study,
 )
-from probstat.workflow import UncertainInput, chain_input_inverse
+from uncertis.workflow import UncertainInput, chain_input_inverse
 
 # a gain and an offset measured at an uncertain temperature and pressure
 q = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
@@ -10271,7 +10271,7 @@ much less (0.960 and 0.960). The uncertainty of the scales is not propagated.
 ```python
 from math import sin
 
-from probstat.measurement import (
+from uncertis.measurement import (
     eiv_gain_fit,
     eiv_gain_inverse_prediction,
     estimate_functional_scales,
@@ -10385,7 +10385,7 @@ squares of the three error strata are `sigma^2 (1 + r eta_s + s r eta_w)`,
 noncentrality to the error mean square of its own stratum [EQ-MEAS-DOE-095].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     balanced_three_stratum_mean_squares,
     split_plot_a_criterion,
     split_plot_criterion_exchange,
@@ -10436,7 +10436,7 @@ When the readings are autocorrelated and the baseline is estimated, the chart li
 import random
 from fractions import Fraction
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ar1_simulate,
     combine_one_sided_arls,
     cusum_arl,
@@ -10531,7 +10531,7 @@ reversion time and the noise variances are taken as known.
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     MeanRevertingBiasModel,
     TrendingBiasModel,
     bias_misspecification_study,
@@ -10675,7 +10675,7 @@ the runs as independent readings; a whole-plot variance component is in
 `design.split_plot_optimal`.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     WholePlotCosts,
     best_whole_plot_order,
@@ -10738,7 +10738,7 @@ When a failure is not seen when it happens but at the next periodic check, a rep
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     CheckedReplacementCosts,
     CovariatePath,
     IntervalOotRecord,
@@ -10841,7 +10841,7 @@ seconds, and the rule is applied to every year, so a zone whose rule changed
 matches the tz database only from the year the rule began.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     AttitudePolynomial,
     FramedVector,
     angular_velocity_at,
@@ -10888,7 +10888,7 @@ A balanced nested layout with `s` stages has `a_l` units of stage `l` in each un
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     fit_unbalanced_operator_reml,
     multistage_nested_study,
     unbalanced_operator_anova,
@@ -10977,7 +10977,7 @@ needs no reduced filtration and extends to any family with a computable
 null maximum.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     InformativeDropout,
     expected_retained_size,
     observation_probabilities,
@@ -11041,7 +11041,7 @@ A step response sampled with a timing error is fitted with the nominal times, so
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     delay_gain_effect,
     estimate_delay,
     fit_step_response,
@@ -11144,7 +11144,7 @@ process correlation and independent errors; correlated errors or other
 correlation structures keep using `lot_global_risks` for a normal error.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Ellipsoid,
     ellipsoid_global_risks,
     ellipsoid_guard_band,
@@ -11242,7 +11242,7 @@ left.
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     cubature5_expectation,
     cubature7_expectation,
     cubature7_transform,
@@ -11322,14 +11322,14 @@ and the pilot control (not shown) costs more evaluations than it saves.
 
 ```python
 import math
-from probstat.design import (
+from uncertis.design import (
     NonlinearExperimentModel,
     linearize_experiment,
     nested_eig_with_control,
     nested_monte_carlo_eig,
     variance_reduction_study,
 )
-from probstat.filtering import StateSpaceObservationModel
+from uncertis.filtering import StateSpaceObservationModel
 
 sensor = StateSpaceObservationModel(
     [[0.8]],
@@ -11431,8 +11431,8 @@ compare two levels.
 ```python
 import math
 
-from probstat.distributions import Exponential, Normal, Uniform
-from probstat.uq import (
+from uncertis.distributions import Exponential, Normal, Uniform
+from uncertis.uq import (
     NormalPosterior,
     UniformPosterior,
     dependency_free_cdf_bounds,
@@ -11519,7 +11519,7 @@ estimate by several standard errors while the quadratic fit is not
 [EQ-MEAS-CAL-085].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     eiv_gain_fit,
     joint_eiv_gain_fit,
     joint_eiv_inverse_prediction,
@@ -11568,7 +11568,7 @@ The generalized word-length pattern of `design.nonregular_aberration` is defined
 The second part constructs nonregular two-level designs. A Hadamard matrix of order `N` (Sylvester doubling, the Paley constructions or a doubling of a smaller one, each verified by `H H' = N I`) with one column normalized to ones leaves `N - 1` balanced, orthogonal columns [EQ-MEAS-DOE-102]. Choosing `k` of them with the lexicographically smallest pattern `(A_1, ..., A_k)` gives a minimum-aberration design from that matrix. The product of columns is the XOR of their bit masks, so a subset costs `2^k` operations [EQ-MEAS-DOE-103]. When the subsets are too many a swap search with random restarts is used; it is a heuristic [EQ-MEAS-DOE-104]. The 16-run Sylvester matrix only gives regular fractions, so the nonregular designs come from orders such as 12, 20, 24, 28 and 36.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     hadamard_matrix,
     minimum_aberration_hadamard,
     mixed_word_length_pattern,
@@ -11631,7 +11631,7 @@ the clock rate along with the signal's [EQ-MEAS-SIG-123].
 
 ```python
 import math
-from probstat.measurement import (
+from uncertis.measurement import (
     fit_sine_unknown_frequency,
     sine_fit,
     sine_fit_ar1_clock_effect,
@@ -11673,7 +11673,7 @@ Section 128 gave a simultaneous band for the mean of one group of curves on a co
 ```python
 import math
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     functional_permutation_test,
     mean_difference_band,
     simultaneous_mean_band,
@@ -11732,7 +11732,7 @@ The checked policy of section 143 assumed that a check always finds a failure th
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ImperfectCheckCosts,
     IntervalOotRecord,
     fit_frailty_weibull,
@@ -11821,7 +11821,7 @@ points by exhaustive enumeration [EQ-MEAS-DES-107]. In the example a noise of
 
 ```python
 import math
-from probstat.design import (
+from uncertis.design import (
     HeteroscedasticModel,
     NonlinearExperimentModel,
     best_heteroscedastic_design,
@@ -11918,7 +11918,7 @@ gives the error of the rotation, not of a vector rotated through it; use
 `propagate_through_links` for the vector.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     AttitudePolynomial,
     FramedVector,
     Quaternion,
@@ -12019,7 +12019,7 @@ interior estimates it equals the moment estimators; `nested_depth_reml_study`
 measures bias and coverage by seeded simulation [EQ-MEAS-MSA-076].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     fit_nested_depth_reml,
     joint_consensus,
     joint_score_study,
@@ -12107,7 +12107,7 @@ variance raises the variance of the contrast, which the first expression below
 shows against the same design without a slope.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     ArmVariance,
     MarDropout,
     bernoulli_e_process,
@@ -12242,7 +12242,7 @@ same `n_states`.
 
 ```python
 from fractions import Fraction
-from probstat.measurement import (
+from uncertis.measurement import (
     cusum_lattice_dar1_arl,
     cusum_lattice_dar1_limit,
     cusum_two_sided_arl,
@@ -12347,7 +12347,7 @@ interval runs from zero to infinity, which is the honest answer.
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     cubature7_kalman_filter,
     cubature7_rts_smoother,
     cubature_rts_smoother,
@@ -12439,7 +12439,7 @@ otherwise. `nested_goal_gain` estimates the gain of the smoothed target
 designs [EQ-MEAS-DES-117].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     best_goal_design,
     linear_target_information_gain,
@@ -12506,7 +12506,7 @@ The regions of sections 107, 120, 135 and 148 are boxes, polygons, ellipses and 
 A lot of `N` items is inspected one at a time. Its nonconforming fraction has a beta prior, the lot conforms when it holds at most `c` nonconforming items, and a measurement flags a nonconforming item with probability `s` and a conforming one with probability `f < s` (for a Gaussian reading these are probabilities of falling outside the acceptance interval, computed by the caller). After `n` items with `j` flags the number of nonconforming items among those read has a posterior through a beta-binomial prior and a convolution of two binomial laws, the unread items hold a beta-binomial number given it, and `lot_conformance_probability` is the probability that the total is at most `c` [EQ-MEAS-CONF-083]. The rule accepts the lot when this probability reaches an upper bound, rejects it when it falls to a lower bound, and after `n_max` items accepts when it is at least a cutoff; without early bounds it is the fixed-sample rule of `n_max` items. The probability depends on `(n, j)` only, so the walk of `(n, j)` is a Markov chain and `lot_stopping_analysis` gives the probabilities of acceptance and rejection, the expected number of items and the exact consumer's and producer's risks by one forward recursion, and `lot_stopping_operating_characteristic` gives the acceptance probability and expected items at a fixed nonconforming fraction [EQ-MEAS-CONF-084]. The bounds are posterior probabilities of conformity, not likelihood ratios as in section 79.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     LotInspectionModel,
     LotStoppingPlan,
     Polyhedron,
@@ -12580,7 +12580,7 @@ Independent posteriors that are not normal or uniform enter through `propagate_m
 ```python
 import math
 
-from probstat.uq import (
+from uncertis.uq import (
     GammaPosterior,
     NormalPosterior,
     StudentTPosterior,
@@ -12696,7 +12696,7 @@ here (0.995 against 0.955 for the weighted fit, with predicted variances far
 above the sample variances) [EQ-MEAS-CAL-093].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     matrix_gain_fit,
     per_standard_gain_fit,
     replicate_gain_fit,
@@ -12785,7 +12785,7 @@ one run per sub-plot the search is the split-plot search at ratio
 `eta_w / (1 + eta_s)`, with the log-determinant lowered by `p log(1 + eta_s)`.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     split_plot_a_criterion,
     split_plot_c_criterion,
     split_plot_e_criterion,
@@ -12865,7 +12865,7 @@ orders with their Monte Carlo standard errors [EQ-MEAS-SIG-134].
 ```python
 import math
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     asymptotic_overfit_probability,
     known_reference_response,
     output_error_criteria,
@@ -12972,7 +12972,7 @@ With only eight curves the studentized constant has no finite-sample
 guarantee, and the leverage of the design is not corrected for.
 
 ```python
-from probstat.measurement import concurrent_functional_band, functional_pca
+from uncertis.measurement import concurrent_functional_band, functional_pca
 
 grid = [0.0, 0.25, 0.5, 0.75, 1.0]
 curves = [
@@ -13012,7 +13012,7 @@ For an instrument whose covariates are known, the fitted law is `Weibull(eta_z, 
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeReplacementCosts,
     IntervalOotRecord,
     covariate_replacement_age,
@@ -13070,7 +13070,7 @@ The two-mass chain of laboratory 4 has a closed-form eigenproblem. With a third 
 Damping that is proportional to mass and stiffness, `C = alpha M + beta K`, is diagonal in the mass-normalized shapes and gives each mode the ratio `zeta = alpha / (2 omega) + beta omega / 2`; two prescribed ratios fix `alpha` and `beta`, and the third ratio follows from them [EQ-MEAS-LAB-123]. The calibration takes the three frequencies and three damping ratios as data and the three stiffness scalings (and, if asked, `alpha` and `beta`) as parameters. A model never reproduces the structure exactly, so each datum carries an additive zero-mean Gaussian discrepancy of stated scale next to its reading error. The discrepancy is marginalized (the data variance becomes `R + D`) and the model is linearized at the mode, which gives a Gaussian posterior for the parameters [EQ-MEAS-LAB-124] and for the discrepancies themselves [EQ-MEAS-LAB-125]. With every scale zero the result is the fit without a discrepancy. The example below gives the frequencies the offsets of a model error: both fits give nearly the same first scaling (0.9887 and 0.9881 for a true 0.93), but the plain fit reports a standard deviation of 0.0352 and the fit with the stated scales reports 0.0786, which covers the distance of 0.059 to the true value.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     ThreeDofChain,
     TwoDofChain,
     calibrate_chain_modal,
@@ -13137,7 +13137,7 @@ Readings that follow the triangular law (the sum of two rectangular errors) or t
 `reading_posterior(readings, law, scale, prior)` serves the same laws and the Student t, Laplace and rectangular laws of section 131 with a known scale, and accepts a Student t prior of the location, `student_t_location_prior(mean, scale, df)`, besides the flat and normal priors [EQ-MEAS-GUM-102]. The prior has the tail exponent `df + 1`: Laplace readings with a t prior of 3 degrees of freedom have a posterior with tail exponent 4, whose mean and standard deviation exist, and a moment that does not exist is `None`. The prior tends to the flat prior as its scale grows, with differences in the mean and the standard deviation of order `s^-2` (coefficient `-(nu + 1) / (2 nu) Cov(mu, (mu - m)^2)` under the flat posterior for the mean), and to the normal prior with the same location and scale as its degrees of freedom grow, with differences of order `1 / nu` (coefficient `Cov(mu, z^4 / 4 - z^2 / 2)` under the normal-prior posterior, `z = (mu - m) / s`) [EQ-MEAS-GUM-103]. The half-width or scale is known here; an unknown half-width of the triangular or arcsine law is not covered.
 
 ```python
-from probstat.uq import (
+from uncertis.uq import (
     arcsine_posterior,
     laplace_reading_law,
     normal_location_prior,
@@ -13227,7 +13227,7 @@ which `gaussian_limit_power` evaluates at the delta-method components; the
 gap falls like `tau^2` [EQ-MEAS-PLAN-103].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     cluster_summary_moments,
     cluster_summary_power,
     gaussian_limit_power,
@@ -13290,7 +13290,7 @@ in the example the points 0 and 0.4 have 0.426 for smoothness 5/2 and 0.307 for 
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     RevertingTrendBiasModel,
     gibbs_matern_correlation,
 )
@@ -13379,7 +13379,7 @@ design moves with the guess of the rate.
 ```python
 import math
 
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     NonlinearForwardProblem,
     best_tail_event_design,
@@ -13467,7 +13467,7 @@ The stopping indicator is integrated to first order only, so check a result by
 doubling `reading_panels`.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Ellipse,
     laplace_reading_error,
     normal_reading_error,
@@ -13539,7 +13539,7 @@ density over the pieces that equals `brownian_stay_probability` for one piece or
 for pieces with equal parameters [EQ-MEAS-TRC-094].
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeDetection,
     DriftHistory,
     ImperfectCheckCosts,
@@ -13628,7 +13628,7 @@ straight line are not the two ends and the two next to them that serve
 independent readings (0, 1, 8, 9) but the evenly spread 0, 3, 6, 9.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     HeteroscedasticModel,
     Quantizer,
     ar1_information,
@@ -13703,7 +13703,7 @@ within the step while the spherical linear rule jumps by 0.583 rad per unit
 time, and at the sample time the covariance is the sample covariance.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     Quaternion,
     SampledAttitude,
     interpolate_attitude,
@@ -13783,7 +13783,7 @@ transversals that the pure Python listing does not finish within a test budget,
 so the search returns `not_found_within_budget` there.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     count_graeco_latin_pairs,
     enumerate_transversals,
     find_orthogonal_mate,
@@ -13846,7 +13846,7 @@ time-uniform guarantee [EQ-MEAS-PLAN-112]. `simulate_rate_study` and
 their standard errors [EQ-MEAS-PLAN-113].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     exponential_e_process,
     poisson_e_process,
     poisson_exact_crossing,
@@ -13928,7 +13928,7 @@ against 1.64.
 ```python
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ar1_simulate,
     estimated_ewma_chart,
     ewma_ar1_variance,
@@ -13996,7 +13996,7 @@ variance is 0.249091.
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     box_jenkins_fit,
     box_jenkins_prediction_errors,
     output_error_fit,
@@ -14042,7 +14042,7 @@ The maximum-likelihood fit of a mean-reverting bias gives a Wald interval of the
 With `R` unknown the likelihood is the same recursion evaluated for any `R >= 0` [EQ-MEAS-FUS-122]. `R` and the stationary variance `sigma^2` are separated only by the correlation of neighbouring readings: when `tau` is small against the gaps every reading is an independent draw with variance `sigma^2 + R` and any split of that sum has the same likelihood, so the fit cannot identify `R`; the fit often reports the boundary, and it reports `identified = False` when the condition number of the information exceeds 1e3 (a threshold chosen here), but a few records of such a design still pass it. `fit_bias_reversion_unknown_noise` maximizes the level-profiled likelihood over `log tau`, `log sigma` and `log R`, compares it with the maximum at the boundary `R = 0`, and reports the boundary when the interior is not larger by more than `1e-8` (`boundary` is true and `R` has no interval); the covariance of the log parameters is the inverse Hessian of the profile, which is the corresponding block of the inverse full information [EQ-MEAS-FUS-123]. The level interval uses the standard error given the covariance parameters and ignores their estimation. In the example below 60 readings give an estimate of `R` of 0.067 (true 0.25) with a very wide interval, and the interval of the level covers 0.85 of 80 seeded records (built at the true parameters it covers 0.9875, so the plug-in variance, too small because `tau` is estimated low, is the cause), so the example is a warning about how little 60 readings say about `R` and not a recommendation of the fit.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     fit_bias_reversion,
     fit_bias_reversion_unknown_noise,
     noisy_reversion_log_likelihood,
@@ -14104,7 +14104,7 @@ unbounded acceptance region is refused, and a base region that already meets
 the target is returned unchanged.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Polyhedron,
     inset_polyhedron,
     polyhedron_guard_band,
@@ -14180,7 +14180,7 @@ error for readings without noise (with noisy readings it is not calibrated)
 below `1 / (B + 1)`.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     DriftHistory,
     break_likelihood_ratio_test,
     fit_break_time,
@@ -14276,7 +14276,7 @@ In the block the sample errors have a standard deviation of 0.3 rad per
 component.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     Quaternion,
     SampledAttitude,
     interpolate_attitude,
@@ -14309,8 +14309,8 @@ The bounds hold for every joint law with the stated marginals and are wide: belo
 
 ```python
 import math
-from probstat.distributions import Normal
-from probstat.uq import (
+from uncertis.distributions import Normal
+from uncertis.uq import (
     PBox,
     pbox_from_law,
     pbox_from_quantile_bounds,
@@ -14356,7 +14356,7 @@ signed_quotient_cdf_bounds(load, width, [0.0]).upper[0]  # 0.35
 The criteria of [EQ-MEAS-DOE-110] only score a design that is already given. `split_plot_egc_exchange` searches for one: from random starts it visits every hard-to-change setting of a whole plot and every easy-to-change setting of a run, moves it to the candidate level with the best criterion and repeats until nothing moves [EQ-MEAS-DOE-130]. It compares criterion values only, with no gradient, so a tie of eigenvalues (E) or a largest prediction variance that jumps between region points (G) needs no special case, and a design is never worse than its start. A design with a singular information has no finite G or c value; it is ranked below every nonsingular design and by its rank among the singular ones, so a start can leave the singular set. The search is a heuristic: on a small case the G search reaches the enumerated optimum from only a few of 60 starts, so use many starts or several seeds. `split_plot_g_maximum` replaces the candidate grid of the G criterion by a box or a ball and returns the largest prediction variance found by a multistart compass search [EQ-MEAS-DOE-131]; the value is attained at the reported point, so it is a lower bound of the supremum. In the block below the three optima are those of 4 whole plots of 2 runs, one hard-to-change and one easy-to-change factor, at a variance ratio of 1; the last three lines take a one-factor quadratic model whose prediction variance peaks inside the interval, where the grid `{-1, 0, 1}` misses the maximum.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     split_plot_egc_exchange,
     split_plot_g_criterion,
     split_plot_g_maximum,
@@ -14409,7 +14409,7 @@ within 0.63 and 0.44 reported standard errors and BIC selects `n = 2` on the gri
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     select_state_space_order,
     state_space_fit,
     state_space_predictor_stable,
@@ -14474,7 +14474,7 @@ at `n = 3` the error of the expectation is 8.9e-6 against 2.1e-4 for degree seve
 ```python
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     cubature5_expectation,
     cubature7_expectation,
     cubature9_expectation,
@@ -14508,7 +14508,7 @@ The principal components of the curves are the eigenfunctions of the covariance 
 ```python
 import math
 
-from probstat.measurement import functional_pca, mean_curve_permutation_test
+from uncertis.measurement import functional_pca, mean_curve_permutation_test
 
 grid = [0.0, 0.1, 0.3, 0.45, 0.6, 0.65, 0.9, 1.0]
 pairs_a = [(-1.2, 0.3), (0.4, -0.5), (0.9, 0.8), (-0.3, 0.1), (1.1, -0.2), (0.5, 0.6)]
@@ -14557,7 +14557,7 @@ A lot of items is accepted when every reading lies in its acceptance region, and
 The acceptance regions can be shrunk by a common factor `g` on the semi-axes. The accepted set grows with `g`, so the lot's consumer's risk is non-decreasing in `g` and the producer's falls; `ellipsoid_lot_guard_band` finds the `g` that gives a target consumer's risk by bracketing from `g = 1` and Brent's method [EQ-MEAS-CONF-111]. The scale is a ratio and does not depend on the unit of length. A target at or above `1 - P(conform)`, the risk of accepting every lot, cannot be met and is refused before any search. A target close to that ceiling needs regions far wider than the reading law, where a fixed-order cubature is inaccurate; the search then refuses when the cubature indicator exceeds 10 % of the distance of the target to 0 and to the ceiling, and the remedy is higher orders. In the example three plane items have a tilted elliptical tolerance region and a shifted acceptance ellipse of the same shape, correlated true values and correlated reading errors; shrinking the acceptance region to 0.825 of its semi-axes brings the lot's consumer's risk from 0.0491 down to 0.02 and raises the producer's risk from 0.254 to 0.384.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Ellipsoid,
     LotEllipsoidItem,
     ellipsoid_global_risks,
@@ -14638,7 +14638,7 @@ boundary mixture `(chi2_0 + chi2_1) / 2` [EQ-MEAS-TRC-113]; a 50-record level
 check is weak evidence, since it cannot detect a level below about 0.14.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     CheckCountDetection,
     ImperfectCheckCosts,
     check_count_cost_rate,
@@ -14689,7 +14689,7 @@ trend.p_value  # 0.00384264
 
 The sparse grids of sections 151 and 165 take independent input
 posteriors one dimension at a time. Two more kinds are available in
-`probstat.uq`, mixed freely with the normal, uniform, gamma and Student t
+`uncertis.uq`, mixed freely with the normal, uniform, gamma and Student t
 kinds. A proportion or a fraction known to lie between two limits has a beta
 posterior `BetaPosterior(alpha, beta, lower, upper)`; its Gauss rule,
 `beta_gauss_rule(n, alpha, beta)` on `[0, 1]`, is the set of eigenvalues of
@@ -14720,7 +14720,7 @@ The last model mixes a beta, a lognormal, a gamma and a normal input.
 ```python
 import math
 
-from probstat.uq import (
+from uncertis.uq import (
     BetaPosterior,
     GammaPosterior,
     LognormalPosterior,
@@ -14804,7 +14804,7 @@ starts at zero. The three ratios are monotone functions of one another draw
 by draw and carry one coverage.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     crossed_pivotal_intervals,
     mls_interval,
     pivotal_combination_interval,
@@ -14880,7 +14880,7 @@ stored eigenvalue table exactly, so a wrong table is refused.
 ```python
 import itertools
 
-from probstat.design import (
+from uncertis.design import (
     check_three_class,
     cubic_product_design,
     rectangular_product_design,
@@ -14939,7 +14939,7 @@ second proposal of the paper, its variants for dependent data or the
 small-sample degrees of freedom.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     common_mean_dimensions,
     fit_common_mean,
     impute_normal_rows,
@@ -15011,7 +15011,7 @@ it, and both numbers depend on the grid [EQ-MEAS-SIG-163].
 import cmath
 import math
 
-from probstat.measurement import (
+from uncertis.measurement import (
     SecondOrderSensor,
     aligned_reference,
     butterworth_lowpass,
@@ -15112,7 +15112,7 @@ and the risk of a given map is evaluated to an absolute error of about
 about a minute in pure Python, of 150 readings and 2 parameters about 0.1 s.
 
 ```python
-from probstat.measurement import posterior_mean_low_rank
+from uncertis.measurement import posterior_mean_low_rank
 
 forward = ((1.0, 0.5, 0.2, 0.1), (0.0, 1.0, 0.4, 0.3), (0.2, 0.1, 0.05, 0.02))
 noise = ((0.04, 0.01, 0.0), (0.01, 0.09, 0.0), (0.0, 0.0, 0.0625))
@@ -15168,7 +15168,7 @@ variance give a consumer's risk of 0.00486632, the shared ones 0.00948019, a
 factor of 1.95 more.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     lot_risks_common_error,
     lot_risks_nonnormal,
     normal_error,
@@ -15208,7 +15208,7 @@ The shared frailty of section 156 is gamma, which fixes the shape of the margina
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     IntervalOotRecord,
     compare_frailty_laws,
     fit_gamma_frailty_covariate,
@@ -15328,7 +15328,7 @@ in closed form here. Only the Gaussian copula is provided: a Student t or an
 Archimedean copula and tail dependence are not.
 
 ```python
-from probstat.uq import (
+from uncertis.uq import (
     BetaPosterior,
     GammaPosterior,
     NormalPosterior,
@@ -15362,7 +15362,7 @@ A response that bends twice, or a quadratic correction that is not enough over a
 `cubic_gain_inverse_prediction` recovers `x` from a new reading by Newton iteration on the weighted least-squares condition and returns the first-order covariance by the implicit-function theorem, `Jt cov(theta) Jt' + M Se0 M'` [EQ-MEAS-CAL-101]. A cubic in one channel can be non-monotone, so a reading can be produced by more than one `x`. The function therefore scans a grid over the calibrated range of the fit, starts Newton from the best grid basins and from the linear start, and keeps the converged runs inside the range [EQ-MEAS-CAL-102]. Two points fit equally well when their objectives differ by no more than a few times an error bound of the objective itself (at rounding level for the default `tolerance`, growing as `tolerance` squared when it is loosened), not by a fraction of the size of the readings; the estimate is the equal-fit point nearest the start (the linear inverse of `G` and `b`, or a stated `start`), the others are `alternatives`, local minima with a larger residual are `worse_minima`, and for `p = q` a minimum with a non-zero residual is reported as such and not as a root (`reproduces_reading`). `unique` is true only when the scan ran, the estimate is in the calibrated range and its run converged, no other equal point was found, Newton was started from every basin of the grid (`grid_basins`, `scan_starts`; `n_starts` limits the number of starts), every run converged, the grid has at least five points per quantity (so never for 7 to 9 quantities, where it has 4, 3 and 3), and the estimate reproduces the reading when `p = q`; `note` states each condition that fails. The step of the iteration is measured in units of the calibrated width of each quantity, so the answer does not depend on the units of `x`. The covariance belongs to the returned point and says nothing about the others, and the scan finds the roots whose basins the grid separates, so two roots closer than a grid cell can be missed whatever the flags say. In the example the curve `x^3 - 3 x` is fitted on [-2, 1.2]; a reading of 1.9 has two roots in that range and a third at 1.98881 outside it, which is not searched for.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     cube_terms,
     cubic_gain_fit,
     cubic_gain_inverse_prediction,
@@ -15396,7 +15396,7 @@ A rate measured by waiting times that follow a gamma law with a known shape `k` 
 `simulate_gamma_nb_study` draws seeded sequences and reports the crossing rate with its standard error, the mean first crossing time, the share of sequences that had crossed by chosen reading counts and the reading counts by which chosen shares had crossed, which is the stopping-time distribution [EQ-MEAS-PLAN-122].
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     exponential_log_e_process,
     gamma_rate_e_process,
     gamma_rate_log_e_process,
@@ -15439,7 +15439,7 @@ Section 141 differentiates the posterior mean and covariance along a perturbatio
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     perturbed_quantile,
     power_scaled_normal_posterior,
     power_scaling_quantile_sensitivity,
@@ -15511,7 +15511,7 @@ Chebyshev-ball linear program with no limit on the number of faces), is
 refused when the group is built.
 
 ```python
-from probstat.risk import Polyhedron, PolytopeLotItem, polytope_lot_risks
+from uncertis.risk import Polyhedron, PolytopeLotItem, polytope_lot_risks
 
 tolerance = Polyhedron(((-1.0, 0.0), (0.0, -1.0), (1.0, 1.0)), (0.0, 0.0, 2.0))
 acceptance = tolerance.scaled(0.9, (2 / 3, 2 / 3))
@@ -15564,7 +15564,7 @@ The result carries an error estimate, the summed difference of the group log-lik
 import math
 import random
 
-from probstat.measurement import (
+from uncertis.measurement import (
     IntervalOotRecord,
     fit_quadrature_frailty,
     frailty_variance_slope,
@@ -15629,7 +15629,7 @@ Standards that are read several times often differ in spread, and one error cova
 `pool=True` replaces every `S_j` by the pooled covariance (the same fit as `replicate_gain_fit(estimator="pooled")`, whose `replicate_gain_inverse_prediction` is the better inverse for it); the estimate stays unbiased, but its stated covariance is right only when the covariances are equal; with standard deviations that differ by a factor of 32 the pooled fit covered 0.775 to 0.86 for the same replicate counts and does not approach 0.95. `equal_covariance_test` uses `M = nu ln det S_p - sum nu_j ln det S_j`, the likelihood-ratio form written with the unbiased covariances (divisors `r_j - 1`); it is classical and was not read, and it is not the exact likelihood ratio [EQ-MEAS-CAL-113]. `M` is unchanged by a common affine change of the readings, so its null law is simulated (derived here) with covariance `I` and the same `r_j`, and the p-value is `(1 + #{M_b >= M}) / (B + 1)` with `B` = 999 by default and an error `sqrt(p (1 - p) / B)` reported. The level of such a test is exactly `k / (B + 1)`; measured rates for equal normal covariances were 0.042, 0.050, 0.070 and 0.054 at four sizes (`B` = 199, 500 data sets each, standard error 0.0097), and an independent review run at (2, 4, 6) over 6000 data sets gave 0.0508 (standard error 0.0028). The fit never pools by itself, and a failure to reject is not a proof of equality. `separate_gain_inverse_prediction` recovers `x` from a reading, or from the mean of `m` readings whose covariance is stated or estimated from them (`Sigma_0 / m`), with the implicit-function covariance of the existing inverse [EQ-MEAS-CAL-112]; its region uses the chi-square reference and inherits the understatement. In the example five standards are read four times, with the spread rising along the range.
 
 ```python
-from probstat.measurement import (
+from uncertis.measurement import (
     equal_covariance_test,
     separate_covariance_coverage_study,
     separate_covariance_fit,
@@ -15679,7 +15679,7 @@ The lot of section 207 treats the items as independent, so each reading has only
 `polytope_lot_risks_shared_error` evaluates the expectation by a tensor Gauss-Hermite rule in the whitened `u` and calls the single-item routine of section 207 at each node [EQ-MEAS-CONF-141]. The rank of `Su` is limited to 3 and the number of calls to 1000 because the cost grows as `order**rank`; the number of components of the items is not limited by that. It runs the rule at `order` and at `order - 1` and reports the differences as quadrature errors, next to the lattice errors of the single-item routine. Both are estimates and neither is a bound, and a difference between two orders can be small where both are wrong. For `Su = 0` the result is that of `polytope_lot_risks`.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Polyhedron,
     PolytopeLotItem,
     polytope_lot_risks,
@@ -15729,7 +15729,7 @@ The size and power were measured in a scratch study with `frailty_law_level_stud
 
 ```python
 import random
-from probstat.measurement import (
+from uncertis.measurement import (
     IntervalOotRecord,
     frailty_law_bootstrap_test,
     simulate_frailty_groups,
@@ -15758,7 +15758,7 @@ The bootstrap world is the fitted model, so the sampling error of the `S_j` them
 
 ```python
 import random
-from probstat.measurement import separate_covariance_bootstrap
+from uncertis.measurement import separate_covariance_bootstrap
 
 design = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]
 sds = [0.05, 0.1, 0.2, 0.4, 0.8, 1.6]
@@ -15794,7 +15794,7 @@ spread of 0.25, tolerance [9, 11], acceptance [9.2, 10.8], and a lot effect of
 standard deviation 0.3.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     Polyhedron,
     PolytopeLotItem,
     polytope_lot_risks,
@@ -15846,7 +15846,7 @@ The measurement benchmark now runs every row of the validation matrix
 (M01 to M23); row M13 runs only when the pinned public PTB sample is supplied. Each row is compared with the oracle values stored in the
 fixture catalogue, so the benchmark answers "does the code still reproduce
 the stored number" and not "does it agree with another program". Row M13 (digital certificate) reads the public PTB mass-set example only
-when `PROBSTAT_DCC_SAMPLE` names it and its SHA-256 matches the pinned
+when `UNCERTIS_DCC_SAMPLE` names it and its SHA-256 matches the pinned
 digest; the file carries no licence statement and is not in the repository,
 so the row reports "not run: sample not supplied" otherwise, and the external references that need other software (R,
 PyDynamic, NIST Consensus Builder) were not run for any row. Deterministic

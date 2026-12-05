@@ -96,7 +96,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from probstat.filtering import (
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     auxiliary_particle_filter,
     bootstrap_particle_filter,
@@ -109,7 +109,7 @@ from probstat.filtering import (
     rts_smoother,
     simulate,
 )
-from probstat.numerics import composite_simpson
+from uncertis.numerics import composite_simpson
 
 # Root seed: the data use SEED, filter replication i uses SEED + 1 + i, the
 # PMMH run SEED + 1000, and the smoothing run SEED + 2000 and SEED + 2001.
@@ -396,7 +396,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -410,7 +410,7 @@ def em_figure(estimation: dict[str, Any]) -> str:
         [EQ-FILT-EM-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     trace = estimation["em"].log_likelihood_trace
     maximum = max(estimation["mle"].log_likelihood, max(trace))
@@ -443,7 +443,7 @@ def pmmh_figure(pmmh: dict[str, Any]) -> str:
         [EQ-FILT-PMMH-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     axes = theme.new_axes(figsize=(7.2, 4.2))
     palette = theme.active_palette()
@@ -510,7 +510,7 @@ def smoothing_figure(smoothing: dict[str, Any]) -> str:
         [EQ-FILT-FFBS-001], [EQ-FILT-RTS-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     rts_mean, rts_sd = smoothing["rts"]
     ffbs_mean, _ = smoothing["ffbs"]

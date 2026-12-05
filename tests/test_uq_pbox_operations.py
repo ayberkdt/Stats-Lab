@@ -33,9 +33,9 @@ import unittest
 from bisect import bisect_right
 from collections.abc import Callable, Iterator, Sequence
 
-from probstat.distributions import Normal, Triangular, Uniform
-from probstat.foundations import RandomStream
-from probstat.uq import (
+from uncertis.distributions import Normal, Triangular, Uniform
+from uncertis.foundations import RandomStream
+from uncertis.uq import (
     PBox,
     dependency_bounds,
     frechet_cdf_bounds,

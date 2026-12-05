@@ -33,7 +33,7 @@ The implementation uses `log1p(-p)` and `expm1` to preserve small differences
 near zero. `p=1` is treated as an exact degenerate law at zero.
 
 ```python
-from probstat.distributions import Geometric
+from uncertis.distributions import Geometric
 
 attempts = Geometric(p=0.2)
 print(attempts.pmf(3))       # three failures, then success
@@ -62,7 +62,7 @@ a continued fraction, and selects its symmetry branch according to the DLMF
 convergence boundary.
 
 ```python
-from probstat.distributions import NegativeBinomial
+from uncertis.distributions import NegativeBinomial
 
 failures = NegativeBinomial(r=5, p=0.4)
 print(failures.mean)
@@ -122,7 +122,7 @@ for accuracy near zero; the quantile and sampler use `log1p`:
 [EQ-DIST-EXP-006].
 
 ```python
-from probstat.distributions import Exponential
+from uncertis.distributions import Exponential
 
 waiting_time = Exponential(rate=2.0)
 print(waiting_time.sf(1.5))
@@ -161,7 +161,7 @@ be easier to draw but conceptually wrong.
   source quoting a mean waiting time of 2 means `Exponential(rate=0.5)`.
 
 ```python
-from probstat.distributions import Normal, Uniform
+from uncertis.distributions import Normal, Uniform
 
 attempts.pmf(0), attempts.mean, attempts.mean + 1  # (0.2, 4.0, 5.0)
 type(attempts.quantile(0.9)).__name__, attempts.quantile(1.0) == float("inf")  # ('float', True)

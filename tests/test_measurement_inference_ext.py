@@ -23,8 +23,8 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.distributions import ChiSquare
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare
+from uncertis.measurement import (
     conjugate_normal_sbc,
     identifiability_report,
     numerical_hessian,

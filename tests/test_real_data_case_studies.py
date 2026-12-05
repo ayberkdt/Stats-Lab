@@ -22,8 +22,8 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from probstat.distributions import NegativeBinomial, Poisson
-from probstat.inference import (
+from uncertis.distributions import NegativeBinomial, Poisson
+from uncertis.inference import (
     CountFit,
     count_goodness_of_fit,
     fit_gamma_mle,
@@ -32,7 +32,7 @@ from probstat.inference import (
     fit_weibull_mle,
     poisson_mean_interval,
 )
-from probstat.statistics import (
+from uncertis.statistics import (
     BORTKIEWICZ_HORSE_KICKS,
     DATASETS,
     LIEBLEIN_ZELEN_BALL_BEARINGS,
@@ -46,7 +46,7 @@ from probstat.statistics import (
     median,
     trimmed_mean,
 )
-from probstat.visualization.fit_plots import hanging_rootogram_bars
+from uncertis.visualization.fit_plots import hanging_rootogram_bars
 
 ROOT = Path(__file__).parents[1]
 LAB_PATH = ROOT / "examples" / "real_data_fitting_lab.py"
@@ -370,8 +370,8 @@ class RobustAndPlotHelperTests(unittest.TestCase):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-        from probstat.distributions import Normal
-        from probstat.visualization.fit_plots import plot_qq, plot_rootogram
+        from uncertis.distributions import Normal
+        from uncertis.visualization.fit_plots import plot_qq, plot_rootogram
 
         axes = plot_rootogram((109, 65, 22, 3, 1), (108.7, 66.3, 20.2, 4.1, 0.6))
         self.assertEqual(len(axes.patches), 5)

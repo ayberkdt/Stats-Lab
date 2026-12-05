@@ -29,7 +29,7 @@ change reuses it (`_whitened_operator`, `_require_noise`,
 
 ## Decision
 
-`probstat.inverse.qoi_covariance` adds four public names.
+`uncertis.inverse.qoi_covariance` adds four public names.
 
 1. **`qoi_posterior_covariance`** (exact route). In whitened coordinates
    `x = mu + P z` the posterior covariance of `z` is `(I + K'K)^-1`
@@ -103,7 +103,7 @@ posterior at one point), sampling comparisons and differentiable design.
 - `KrylovResult.converged` rests on the recursive residual only. The new
   routine adds the true-residual check itself; `conjugate_gradient` is not
   changed.
-- Register `probstat.inverse.qoi_covariance` as experimental in
+- Register `uncertis.inverse.qoi_covariance` as experimental in
   `MODULE_STABILITY`; `docs/api-signatures.json` then labels the four names
   experimental.
 

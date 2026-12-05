@@ -1,6 +1,6 @@
 """Tests for Steihaug CG, trust-region Newton-CG and the Newton inversion.
 
-Oracles: the dense Cholesky solve ``probstat.linalg.solve_spd`` for the
+Oracles: the dense Cholesky solve ``uncertis.linalg.solve_spd`` for the
 Steihaug interior step, the stacked-QR Tikhonov solution for the linear
 inverse problem, BFGS on the Rosenbrock function, central differences of an
 analytic gradient for the residual-weighted Hessian term, and evaluation
@@ -13,15 +13,15 @@ import math
 import random
 import unittest
 
-from probstat.inverse.gauss_newton import CallbackForward
-from probstat.inverse.newton_trust_region import (
+from uncertis.inverse.gauss_newton import CallbackForward
+from uncertis.inverse.newton_trust_region import (
     NewtonTrustRegionResult,
     newton_trust_region_inversion,
 )
-from probstat.inverse.regularization import tikhonov
-from probstat.linalg import ScaledIdentityCovariance, dot, matvec, norm, solve_spd
-from probstat.optimization import minimize_bfgs
-from probstat.optimization.trust_region import (
+from uncertis.inverse.regularization import tikhonov
+from uncertis.linalg import ScaledIdentityCovariance, dot, matvec, norm, solve_spd
+from uncertis.optimization import minimize_bfgs
+from uncertis.optimization.trust_region import (
     steihaug_cg,
     trust_region_newton_cg,
 )

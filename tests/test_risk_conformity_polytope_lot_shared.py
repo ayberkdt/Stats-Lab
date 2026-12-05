@@ -2,8 +2,8 @@
 
 No roadmap fixture covers this module, so no test name carries an ``FX-``
 identifier and no expected number is a stored value. Every expected number is
-recomputed here by another route: ``probstat.risk.polytope_lot_risks`` (no
-shared error), ``probstat.risk.lot_risks_common_error`` (one component, normal
+recomputed here by another route: ``uncertis.risk.polytope_lot_risks`` (no
+shared error), ``uncertis.risk.lot_risks_common_error`` (one component, normal
 laws, an adaptive panel rule written elsewhere), a calculation written in this
 file from one-dimensional normal terms with its own Simpson rule (boxes
 rotated by an orthogonal matrix, with the shared error rotated with them and
@@ -27,7 +27,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.risk import (
+from uncertis.risk import (
     Polyhedron,
     PolytopeLotItem,
     SharedErrorPolytopeLotRisks,

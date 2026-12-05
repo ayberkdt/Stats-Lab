@@ -15,7 +15,7 @@ serve as references for filtering and MCMC.
 
 ## Decision
 
-1. New layer-2 package `probstat.processes`. It may import `foundations`,
+1. New layer-2 package `uncertis.processes`. It may import `foundations`,
    `linalg`, and `optimization` (Brent roots). It does not import `uq`,
    `inference`, `multivariate`, or any layer of 3 or higher. Modules:
    - `markov`: finite discrete-time chains.
@@ -53,7 +53,7 @@ serve as references for filtering and MCMC.
    - Eigenvector signs are fixed so that the component of largest magnitude
      is positive. Results are therefore reproducible, but signs can differ
      from textbook conventions.
-6. Random-field adapter in `probstat.modeling.random_field`. Layer 3 may
+6. Random-field adapter in `uncertis.modeling.random_field`. Layer 3 may
    import layer 2.
    - `RandomFieldInput` exposes `<prefix>_1..<prefix>_M` as independent
      `Normal(0, 1)` `RandomInput`s.

@@ -16,7 +16,7 @@ without a declaration by the user.
 ## Decision
 
 1. **New module `uq.interval_pbox` (layer 2)**, standard library only. It
-   imports `probstat.distributions` and the existing `uq` modules and edits
+   imports `uncertis.distributions` and the existing `uq` modules and edits
    none of them.
 2. **Non-normal inputs** [EQ-MEAS-GUM-040]. `rectangular_law`,
    `triangular_law` and `student_t_law` build the laws of clauses 6.4.2,

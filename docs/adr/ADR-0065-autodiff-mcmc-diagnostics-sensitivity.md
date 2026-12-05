@@ -13,12 +13,12 @@ Sobol error bars are wrong under quasi-random designs (the row bootstrap of
 a scrambled Sobol design gave coverage 1.00), that second-order indices that
 were never computed were reported as 0.0, that every QoI re-ran a full
 pick-freeze design, and that there was no DGSM or given-data estimator.
-`probstat.optimization` is not changed by this decision (its numerical core
+`uncertis.optimization` is not changed by this decision (its numerical core
 is covered by ADR-0059).
 
 ## Decision
 
-1. **`probstat.numerics.autodiff`** (exported from `probstat.numerics`):
+1. **`uncertis.numerics.autodiff`** (exported from `uncertis.numerics`):
    `Dual(value, tangent)` with vector tangents and nesting (`order`),
    operators `+ - * / **`, comparisons/`bool`/`hash` on the innermost value,
    `abs`; `admath` (a namespace class mirroring `math`: exp, expm1, log
@@ -74,12 +74,12 @@ is covered by ADR-0059).
    the inlined normal density, non-centred sites, deterministic sites,
    `log_pdf` results are no longer forced to `float`). `ModelIR.gradient`
    gains `method=` and `ModelIR.gradient_evaluator()` is new. *Limit:* the
-   classes of `probstat.distributions` validate their parameters as reals,
+   classes of `uncertis.distributions` validate their parameters as reals,
    so `Normal(mu, 1.0)` with a latent `mu` rejects duals and the PPL falls
    back to finite differences (recorded, reason "mu must be a real
    number"). Models built from dual-aware duck-typed distributions are
    differentiated exactly. Making the distribution constructors accept
-   duals is future work in `probstat.distributions`.
+   duals is future work in `uncertis.distributions`.
 6. **MCMC diagnostics** (`inference.mcmc`): `effective_sample_size` splits
    chains by default (`split=False` gives the old whole-chain value);
    new `bulk_effective_sample_size`, `quantile_effective_sample_size`,
@@ -208,7 +208,7 @@ recover the Ishigami first-order indices within 0.02 (n = 20000) and
   conservative under drift).
 - The workflow (`UQStudy.sensitivity`) still passes `bootstrap=200` with the
   Sobol design; it now gets 8 replicate intervals at the same cost.
-  Switching it to `sobol_analysis_all` is future work in `probstat.workflow`.
+  Switching it to `sobol_analysis_all` is future work in `uncertis.workflow`.
 - Stability: `numerics` is labelled stable package-wide (ADR-0048); the
   autodiff module states in its docstring that it is experimental within
   that package until the next minor release.
@@ -216,7 +216,7 @@ recover the Ishigami first-order indices within 0.02 (n = 20000) and
 ## Not done
 
 - Reverse mode; sparse tangents; `gamma`, `erfinv`, `trigamma` of duals.
-- Dual support in `probstat.distributions` and `ProbabilisticModel.evaluate`
+- Dual support in `uncertis.distributions` and `ProbabilisticModel.evaluate`
   (both validate reals), which would let the PPL and calibration
   log-densities use autodiff.
 - Stan's generalized (momentum-sum) U-turn criterion; PSIS-LOO/WAIC.

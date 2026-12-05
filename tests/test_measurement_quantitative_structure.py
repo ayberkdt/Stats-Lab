@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     INTERVAL_STRUCTURE_STATEMENT,
     additive_fit,
     assess_additivity,
@@ -44,7 +44,7 @@ def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -108,7 +108,7 @@ class IndependenceTests(unittest.TestCase):
             """Return the arithmetic mean.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. Evaluates ``sum(v) / n``.
+                [REF-UNCERTIS-VALIDATION]. Evaluates ``sum(v) / n``.
 
             """
             return sum(values) / len(values)

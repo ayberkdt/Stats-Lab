@@ -3,7 +3,7 @@
 Every operator is compared with its explicitly materialized matrix, and every
 transpose with the dot-product identity [EQ-LINALG-OP-001]. The least-squares
 solvers are compared with an independent dense oracle: Householder QR of the
-stacked matrix ``[A; damp I]`` (``probstat.linalg.householder_qr``) or, for a
+stacked matrix ``[A; damp I]`` (``uncertis.linalg.householder_qr``) or, for a
 wide matrix, the minimum-norm solution from the pseudo-inverse.
 """
 
@@ -13,7 +13,7 @@ import math
 import random
 import unittest
 
-from probstat.linalg import (
+from uncertis.linalg import (
     BlockDiagonalCovariance,
     BlockDiagonalOperator,
     CallbackOperator,

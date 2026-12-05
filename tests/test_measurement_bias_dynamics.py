@@ -25,7 +25,7 @@ import unittest
 from collections.abc import Callable, Sequence
 from decimal import Decimal, getcontext
 
-from probstat.linalg import (
+from uncertis.linalg import (
     add,
     inverse_spd,
     log_det_spd,
@@ -34,14 +34,14 @@ from probstat.linalg import (
     solve_spd,
     transpose,
 )
-from probstat.linalg.dense import Matrix, Vector
-from probstat.measurement import (
+from uncertis.linalg.dense import Matrix, Vector
+from uncertis.measurement import (
     BiasDriftModel,
     MeanRevertingBiasModel,
     TrendingBiasModel,
     bias_misspecification_study,
 )
-from probstat.measurement.fusion_ext import AsyncFusion
+from uncertis.measurement.fusion_ext import AsyncFusion
 
 INF = float("inf")
 

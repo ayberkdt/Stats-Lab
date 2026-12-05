@@ -141,10 +141,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import ChiSquare
-from probstat.filtering import effective_sample_size
-from probstat.inference import standard_normal_cdf
-from probstat.linalg import (
+from uncertis.distributions import ChiSquare
+from uncertis.filtering import effective_sample_size
+from uncertis.inference import standard_normal_cdf
+from uncertis.linalg import (
     Matrix,
     cholesky,
     inverse_spd,
@@ -153,15 +153,15 @@ from probstat.linalg import (
     symmetric_eigen,
     transpose,
 )
-from probstat.optimization import (
+from uncertis.optimization import (
     LeastSquaresResult,
     brent_root,
     gauss_newton_covariance,
     least_squares,
 )
-from probstat.processes import gauss_legendre
-from probstat.statistics import covariance, quantile
-from probstat.visualization import save_figure, theme
+from uncertis.processes import gauss_legendre
+from uncertis.statistics import covariance, quantile
+from uncertis.visualization import save_figure, theme
 
 # Seed of every random stream in the laboratory.
 SEED = 2031
@@ -367,7 +367,7 @@ def solve_fix(
         start: Starting position.
 
     Returns:
-        The :class:`probstat.optimization.LeastSquaresResult`.
+        The :class:`uncertis.optimization.LeastSquaresResult`.
 
     References:
         [REF-NOCEDAL-WRIGHT-2006, Section 10.3].
@@ -460,7 +460,7 @@ def linearized_covariance(
     ``Sigma_e = (s_sat^2 + s_range^2) I + s_clock^2 1 1'``: the satellite and
     range terms are independent across readings, the clock term is common.
     The independent part equals the Gauss-Newton covariance
-    ``s^2 (G'G)^-1`` of :func:`probstat.optimization.gauss_newton_covariance`.
+    ``s^2 (G'G)^-1`` of :func:`uncertis.optimization.gauss_newton_covariance`.
 
     Args:
         centres: Broadcast satellite centres.
@@ -577,7 +577,7 @@ def sample_covariance(points: Sequence[Sequence[float]]) -> list[list[float]]:
 
     References:
         [REF-OWEN-2013, Chapter 2]. No equation is evaluated here; the
-        entries come from :func:`probstat.statistics.covariance`.
+        entries come from :func:`uncertis.statistics.covariance`.
 
     """
     size = len(points[0])
@@ -1055,7 +1055,7 @@ def solve_clock_fix(
         start: Starting ``(E, N, U, beta)``.
 
     Returns:
-        The :class:`probstat.optimization.LeastSquaresResult`.
+        The :class:`uncertis.optimization.LeastSquaresResult`.
 
     References:
         [REF-MISRA-ENGE-2006, Chapter 6], [REF-NOCEDAL-WRIGHT-2006,
@@ -1210,7 +1210,7 @@ def minimal_detectable_bias(
     """Return the fault on satellite ``k`` detected with probability ``level``.
 
     Solves ``detection_probability(lambda, T) = level`` for ``sqrt(lambda)``
-    with :func:`probstat.optimization.brent_root`, then
+    with :func:`uncertis.optimization.brent_root`, then
     ``bias = sigma_k sqrt(lambda / S_kk)``.
 
     References:

@@ -151,7 +151,7 @@ above do not change.
      actual cost, charged model evaluations, failed attempts, refusals and
      child seeds come from the record (`CampaignLedger`). A plan or a
      charge above the declared budget is refused and recorded.
-   - Persistence: `to_json` writes sorted keys, `probstat.campaign/1` as the
+   - Persistence: `to_json` writes sorted keys, `uncertis.campaign/1` as the
      schema version, the SHA-256 of the configuration, of the evidence
      (plans, raw data, reclassifications, amendments) and of the chain head.
      `from_json` replays the events and refuses on a configuration, chain,

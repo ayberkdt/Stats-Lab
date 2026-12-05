@@ -18,8 +18,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.inference import chi_square_sf, f_sf
-from probstat.measurement import (
+from uncertis.inference import chi_square_sf, f_sf
+from uncertis.measurement import (
     d1_degrees_of_freedom,
     multivariate_wald_d1,
     pool_chi_square_d2,

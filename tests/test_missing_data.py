@@ -7,8 +7,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference import (
     NormalInverseWishartPrior,
     complete_cases,
     fit_incomplete_multivariate_normal,
@@ -22,7 +22,7 @@ from probstat.inference import (
     sample_inverse_wishart,
     student_t_quantile,
 )
-from probstat.multivariate import MultivariateNormal
+from uncertis.multivariate import MultivariateNormal
 
 TRUE_MEAN = (1.0, 2.0, -1.0)
 TRUE_COVARIANCE = (

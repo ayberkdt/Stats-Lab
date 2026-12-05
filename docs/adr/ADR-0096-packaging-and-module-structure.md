@@ -7,7 +7,7 @@
 
 ### Packaging
 
-The distribution `probstat-library` had never been built and installed
+The distribution `uncertis` had never been built and installed
 outside the source tree in CI. Building version 0.19.0 with `python -m build`
 in a fresh environment showed:
 
@@ -21,7 +21,7 @@ in a fresh environment showed:
   `tests/test*.py` by default) but not `docs/`, `examples/`, or
   `benchmarks/`, which the tests read, so the packaged tests could not run;
   it did not contain `CHANGELOG.md` or `CITATION.cff`;
-- `probstat.__version__`, `pyproject.toml`, and `CITATION.cff` each carry the
+- `uncertis.__version__`, `pyproject.toml`, and `CITATION.cff` each carry the
   version, and nothing checked that they agree.
 
 The wheel itself was sound: the package, `py.typed`, `LICENSE`, and
@@ -38,13 +38,13 @@ other visualization modules are handled separately.
   Levenberg-Marquardt, Brent, the box transformation, and four result
   records.
 - `visualization/foundations.py` (1,153 lines) shared its name with the
-  `probstat.foundations` package and did not say what it draws.
+  `uncertis.foundations` package and did not say what it draws.
 
 Neither module path is public API. Neither module defines `__all__`; both
 packages re-export every public name from their `__init__`;
-`docs/api-reference.md` lists only `probstat.optimization` and
-`probstat.visualization`. Outside the two `__init__` modules the repository
-referred to the paths in one test (`from probstat.optimization.solvers
+`docs/api-reference.md` lists only `uncertis.optimization` and
+`uncertis.visualization`. Outside the two `__init__` modules the repository
+referred to the paths in one test (`from uncertis.optimization.solvers
 import _strong_wolfe`), two equation-registry `- Code:` lines
 (`visualization.foundations.plot_empirical_cdf` and
 `...plot_categorical_pmf`), six evidence paths of the ATHENS coverage
@@ -83,7 +83,7 @@ these documents the path as an import location for users.
 understated the state: 2,151 tests, strict typing, and CI on three Python
 versions back a library whose results are checked against independent
 oracles. "Beta" would overstate API stability: of the 33 top-level packages
-in `probstat.foundations.stability.PACKAGE_STABILITY`, 8 are *stable*,
+in `uncertis.foundations.stability.PACKAGE_STABILITY`, 8 are *stable*,
 17 *provisional*, and 8 *experimental*, the version is 0.x, and module
 paths still move (ADR-0073 and this record). "Alpha" (usable, API still
 changing) matches. The classifier should move to Beta when the provisional
@@ -91,7 +91,7 @@ packages are promoted.
 
 The version stays static in `pyproject.toml`, as the release procedure
 expects; `tests/test_packaging_metadata.py` now fails when `pyproject.toml`,
-`probstat.__version__`, and `CITATION.cff` disagree, when the Python
+`uncertis.__version__`, and `CITATION.cff` disagree, when the Python
 classifiers and `requires-python` differ from the CI matrix, when a project
 URL leaves the repository, or when a licence file is missing.
 
@@ -101,18 +101,18 @@ A new `MANIFEST.in` adds `CHANGELOG.md` and `CITATION.cff` and prunes
 `tests/`. The suite depends on `docs/`, `examples/`, and `benchmarks/`;
 shipping those would turn the sdist into a copy of the repository, and
 shipping the tests without them ships tests that fail. The complete tree is
-the tagged repository. The sdist now holds `src/probstat` (identical to the
+the tagged repository. The sdist now holds `src/uncertis` (identical to the
 source tree), `pyproject.toml`, `README.md`, `LICENSE`, `LICENSES/`,
 `CHANGELOG.md`, `CITATION.cff`, `MANIFEST.in`, and the files setuptools
-generates (`PKG-INFO`, `setup.cfg`, `src/probstat_library.egg-info/`).
+generates (`PKG-INFO`, `setup.cfg`, `src/uncertis.egg-info/`).
 
 ### 3. Wheel smoke test and CI job
 
 `tools/smoke_test_wheel.py` runs in an environment into which the wheel was
 installed, in isolated mode (`python -I`) so that neither the working
 directory nor `PYTHONPATH` can supply the source tree. It fails when
-`probstat` is imported from `src/`; when `probstat.__version__` differs from
-`importlib.metadata.version("probstat-library")`
+`uncertis` is imported from `src/`; when `uncertis.__version__` differs from
+`importlib.metadata.version("uncertis")`
 [REF-PYTHON-IMPORTLIB-METADATA]; when `py.typed` or a licence file is not
 installed; when any module of the package fails to import or a name in a
 package's `__all__` does not resolve (modules that need a missing optional
@@ -127,7 +127,7 @@ sdist and wheel in a dedicated environment (`build` and `twine` only), run
 with no extras, and run the smoke test from outside the checkout. The `test`
 job is unchanged.
 
-### 4. `probstat.optimization`: one module per solver family
+### 4. `uncertis.optimization`: one module per solver family
 
 | Module | Contents |
 |---|---|
@@ -144,27 +144,27 @@ job is unchanged.
 `stochastic.py` (Adam) is unchanged. A module is not named after the
 function it holds (`least_squares`, `multi_start`): a submodule of that name
 would shadow the function as an attribute of the package for
-`import probstat.optimization.least_squares` and for the registry resolver,
+`import uncertis.optimization.least_squares` and for the registry resolver,
 which imports the longest importable prefix of a `- Code:` target.
 Every definition and its docstring moved verbatim, with its preceding
 comment; only the import blocks and the module docstrings are new.
-`probstat.optimization.__all__` is unchanged, and the package docstring
+`uncertis.optimization.__all__` is unchanged, and the package docstring
 now carries the former module docstring and the module map.
 
 ### 5. `visualization/foundations.py` becomes `visualization/foundation_plots.py`
 
 The file was renamed with its history (`git mv`); the code is unchanged and
 the module docstring gains one paragraph listing what it draws.
-`probstat.visualization.__init__`, the two registry `- Code:` lines (edited
+`uncertis.visualization.__init__`, the two registry `- Code:` lines (edited
 in place), the ATHENS evidence paths (ATHENS-10.5 now points at the
-`src/probstat/optimization` package), `docs/architecture.md` (module
+`src/uncertis/optimization` package), `docs/architecture.md` (module
 layout), and `docs/foundations/visual-language.md` (new section "Foundation
 figures") follow. No laboratory imported the module path; every laboratory
-imports from `probstat.visualization`.
+imports from `uncertis.visualization`.
 
 ### 6. Removal without aliases
 
-`probstat.optimization.solvers` and `probstat.visualization.foundations` are
+`uncertis.optimization.solvers` and `uncertis.visualization.foundations` are
 removed without deprecated alias modules, as ADR-0073 did for
 `simple_families` and `more_families`: neither path appears in an `__all__`,
 in the API reference, or in any document as a place to import from. The
@@ -175,20 +175,20 @@ The release notes of the next version should list the two removed paths.
 
 - Public names, results, and figures are unchanged.
 - Introspection reports the defining modules, for example
-  `minimize_bfgs.__module__ == "probstat.optimization.quasi_newton"` and
-  `plot_normal_pdf.__module__ == "probstat.visualization.foundation_plots"`.
+  `minimize_bfgs.__module__ == "uncertis.optimization.quasi_newton"` and
+  `plot_normal_pdf.__module__ == "uncertis.visualization.foundation_plots"`.
   The generated mathematical reference groups records by that module, so
   its `index.md`, `optimization.md`, `statistics.md`, and `distributions.md`
   pages need regenerating; `docs/api-reference.md` is unchanged.
 - Pickles of `OptimizationResult`, `LeastSquaresResult`, `RootResult`,
   `MultiStartResult`, and `BoxTransform` written by earlier versions name
-  `probstat.optimization.solvers` and no longer load (checked: a 0.19.0
+  `uncertis.optimization.solvers` and no longer load (checked: a 0.19.0
   pickle raises `ModuleNotFoundError`). The canonical descriptions of
   `workflow.chaining` include the module of a dataclass, so a hash over a
   value that contains one of these records would change; input-law hashes
   cover distributions only and are unaffected.
 - Code that imported either old path, or the private `_strong_wolfe` from
-  `solvers`, must import from `probstat.optimization` (or the new private
+  `solvers`, must import from `uncertis.optimization` (or the new private
   module).
 - The largest optimization module is now `quasi_newton.py` (580 lines).
 - The sdist no longer contains the tests. The README links to repository
@@ -203,17 +203,17 @@ The release notes of the next version should list the two removed paths.
 ## Verification
 
 - Distributions: `python -m build` in a fresh virtual environment
-  (`build` 1.6.1, `twine` 7.0.0) built `probstat_library-0.19.0.tar.gz` and
-  `probstat_library-0.19.0-py3-none-any.whl`. A script compared their
-  contents with `git ls-files src/probstat`: the wheel holds exactly the 337
+  (`build` 1.6.1, `twine` 7.0.0) built `uncertis-0.19.0.tar.gz` and
+  `uncertis-0.19.0-py3-none-any.whl`. A script compared their
+  contents with `git ls-files src/uncertis`: the wheel holds exactly the 337
   package files (336 modules and `py.typed`) plus `METADATA`, `WHEEL`,
   `RECORD`, `top_level.txt`, and both licence files; the sdist's
-  `src/probstat` equals the source tree, with no `__pycache__` or `.pyc`
+  `src/uncertis` equals the source tree, with no `__pycache__` or `.pyc`
   file and none of the removed modules. `twine check --strict` passed for
   both files.
 - Installed wheel: in a second fresh environment containing only `pip` and
   the wheel (no Matplotlib, no NumPy), `python -I tools/smoke_test_wheel.py`,
-  run from outside the checkout, imported `probstat` 0.19.0 from
+  run from outside the checkout, imported `uncertis` 0.19.0 from
   `site-packages`, imported all 335 modules (none skipped), and reported
   `mean 1.9780 (exact 2), FORM beta 3.123475 (exact 3.123475)`; the
   metadata version matched. Run against the source tree (`PYTHONPATH=src`),
@@ -250,5 +250,5 @@ The release notes of the next version should list the two removed paths.
   pages named above. Regenerating the mathematical reference changes
   exactly those four pages, and only in module grouping and the renamed
   `- Code:` line. `tests/test_api_reference.py` passes unchanged.
-- `python -m ruff check .` and `python -m mypy src/probstat` (strict) pass;
+- `python -m ruff check .` and `python -m mypy src/uncertis` (strict) pass;
   all 34 scripts in `examples/` run with `MPLBACKEND=Agg`.

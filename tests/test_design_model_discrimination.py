@@ -19,7 +19,7 @@ import unittest
 from itertools import combinations_with_replacement
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     DiscriminationModel,
     best_discriminating_design,
     constant_shift_divergence,

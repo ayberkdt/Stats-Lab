@@ -20,7 +20,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     adaptive_combine,
     adaptive_multitaper_psd,
     adaptive_weight_squares,
@@ -30,7 +30,7 @@ from probstat.measurement import (
     slepian_multitaper_psd,
     slepian_tapers,
 )
-from probstat.timeseries import arma_autocovariance
+from uncertis.timeseries import arma_autocovariance
 
 N = 128
 BASIS = slepian_tapers(N, 4.0)
@@ -50,7 +50,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -114,7 +114,7 @@ def moments(values: list[float]) -> tuple[float, float, float, float]:
         the variance from the fourth central moment.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(values)

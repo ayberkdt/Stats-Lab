@@ -23,9 +23,9 @@ import math
 import unittest
 from collections.abc import Sequence
 
-from probstat.aerospace import orbital_cubature_transform, semi_major_axis_gradient
-from probstat.linalg import cholesky_semidefinite
-from probstat.measurement import (
+from uncertis.aerospace import orbital_cubature_transform, semi_major_axis_gradient
+from uncertis.linalg import cholesky_semidefinite
+from uncertis.measurement import (
     directional_cubature_transform,
     positive_cubature_transform,
 )

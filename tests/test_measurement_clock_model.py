@@ -7,7 +7,7 @@ code path:
 - the generalised least-squares solution recomputed in exact rational
   arithmetic (``fractions.Fraction``) from the same binary inputs, with a dense
   non-diagonal covariance, compared at relative 1e-12;
-- the existing closed-form straight-line fit ``probstat.measurement.fit_clock``
+- the existing closed-form straight-line fit ``uncertis.measurement.fit_clock``
   for the offset-and-rate case;
 - a central finite-difference Jacobian for the inverse conversion;
 - seeded simulations compared within a few Monte Carlo standard errors.
@@ -25,8 +25,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     NTP_EPOCH,
     ClockModel,
     fit_clock,

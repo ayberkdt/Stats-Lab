@@ -27,7 +27,7 @@ dense Gaussian likelihood, a brute-force maximization or seeded simulation.
    library only, using `measurement.bias_reversion_estimate`
    (`fit_bias_reversion`, `simulate_bias_readings`), `linalg` and
    `optimization`. It changes no existing module except the exports of
-   `probstat.measurement`.
+   `uncertis.measurement`.
 2. **Profile log-likelihood** `reversion_profile_log_likelihood`
    [EQ-MEAS-FUS-120]. The Kalman recursion is run on the readings and on a
    record of ones; the innovation variances do not depend on the level or the

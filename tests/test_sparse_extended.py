@@ -7,12 +7,12 @@ import os
 import random
 import unittest
 
-from probstat.inverse import sparse_extended as sparse_module
-from probstat.inverse.sparse import (
+from uncertis.inverse import sparse_extended as sparse_module
+from uncertis.inverse.sparse import (
     l1_regularized_least_squares,
     total_variation_regularized_least_squares,
 )
-from probstat.inverse.sparse_extended import (
+from uncertis.inverse.sparse_extended import (
     huber_total_variation_least_squares,
     huber_total_variation_value,
     irls_regularized_least_squares,
@@ -24,7 +24,7 @@ from probstat.inverse.sparse_extended import (
     tgv2_least_squares_1d,
     tgv2_least_squares_2d,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseOperator,
     DiagonalCovariance,
     FirstDifferenceOperator,
@@ -386,7 +386,7 @@ class TGVTests(unittest.TestCase):
         self.assertGreaterEqual(tv_flat, 10)
         self.assertLessEqual(tgv_flat, 2)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_tgv_avoids_staircasing_seeds(self) -> None:
         """Five noise seeds at n = 60: TGV beats the oracle-tuned TV every time."""
         wins = 0
@@ -964,7 +964,7 @@ class TGV2DTests(unittest.TestCase):
         self.assertGreaterEqual(tv_flat, 8)
         self.assertLessEqual(tgv_flat, 2)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_tgv_avoids_staircasing_2d_seeds(self) -> None:
         """Six seeds on 4 x 20: TGV beats oracle-tuned TV and has no plateaus."""
         ratios = []

@@ -6,7 +6,7 @@ import math
 import statistics
 import unittest
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Bernoulli,
     Binomial,
     Exponential,
@@ -16,8 +16,8 @@ from probstat.distributions import (
     Poisson,
     Uniform,
 )
-from probstat.distributions._special import regularized_beta
-from probstat.foundations import (
+from uncertis.distributions._special import regularized_beta
+from uncertis.foundations import (
     ContinuousProbabilityLaw,
     DiscreteProbabilityLaw,
     HazardFunction,

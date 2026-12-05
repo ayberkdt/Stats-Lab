@@ -28,15 +28,15 @@ from collections.abc import Callable
 from types import ModuleType
 from unittest import mock
 
-from probstat.linalg import Matrix, lu_solve
-from probstat.linalg.dense import lu_solve_probability_scale
-from probstat.measurement import monitor_two_sided, monitor_two_sided_ar1, monitors
-from probstat.measurement.monitor_two_sided import cusum_two_sided_arl
-from probstat.measurement.monitor_two_sided_ar1 import cusum_two_sided_residual_arl
-from probstat.measurement.monitors import cusum_arl, ewma_arl
-from probstat.processes.markov import MarkovChain
-from probstat.risk.markov_decision import FiniteMDP, policy_evaluation
-from probstat.systems.phased_markov import discrete_mission_outcome
+from uncertis.linalg import Matrix, lu_solve
+from uncertis.linalg.dense import lu_solve_probability_scale
+from uncertis.measurement import monitor_two_sided, monitor_two_sided_ar1, monitors
+from uncertis.measurement.monitor_two_sided import cusum_two_sided_arl
+from uncertis.measurement.monitor_two_sided_ar1 import cusum_two_sided_residual_arl
+from uncertis.measurement.monitors import cusum_arl, ewma_arl
+from uncertis.processes.markov import MarkovChain
+from uncertis.risk.markov_decision import FiniteMDP, policy_evaluation
+from uncertis.systems.phased_markov import discrete_mission_outcome
 
 SINGULAR = "matrix is singular to working precision"
 

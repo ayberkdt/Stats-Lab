@@ -2,7 +2,7 @@
 
 Oracles: closed forms; ``scipy.linalg.expm`` of the two-state generator and
 ``mpmath`` at 50 digits (values pasted from the verification environment);
-an independent numerical integration with ``probstat.numerics``; the
+an independent numerical integration with ``uncertis.numerics``; the
 NUREG/CR-5485 normalisation identity; and brute-force enumeration over all
 independent CCF basic events.
 """
@@ -14,9 +14,9 @@ import math
 import random
 import unittest
 
-from probstat.distributions import LogNormal, Weibull
-from probstat.numerics import integrate
-from probstat.systems import (
+from uncertis.distributions import LogNormal, Weibull
+from uncertis.numerics import integrate
+from uncertis.systems import (
     AlphaFactorGroup,
     BetaFactorGroup,
     ComponentModel,

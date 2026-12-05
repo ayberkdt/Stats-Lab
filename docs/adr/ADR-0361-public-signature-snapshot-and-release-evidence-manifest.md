@@ -71,7 +71,7 @@ and says nothing about who produced them.
    are all experimental: experimental names carry no compatibility promise.
    The message for a removed or changed stable or provisional name quotes the
    deprecation rule (keep the old name working, wrap it with
-   `probstat.foundations.deprecated(since=..., removal=..., alternative=...)`,
+   `uncertis.foundations.deprecated(since=..., removal=..., alternative=...)`,
    record it in the changelog, ADR-0048, `CONTRIBUTING.md` section 2) and the
    command that regenerates the file (the message for a removal gives the rule
    first and the command last). A label change in either direction
@@ -97,7 +97,7 @@ and says nothing about who produced them.
    - `environment`: Python version, implementation, `platform.platform()` and
      machine. No user name, host name, path or environment variable is read.
    - `package`: the version in `pyproject.toml`, the imported
-     `probstat.__version__`, whether they agree and whether the import comes
+     `uncertis.__version__`, whether they agree and whether the import comes
      from the checkout.
    - `counts`: public names, equations, tests, references, ADRs and packages.
      `build_presentation_data.exact_counts` is new and returns the exact
@@ -140,7 +140,7 @@ and says nothing about who produced them.
    suite or any benchmark, uses no network and states that it is evidence of
    what was checked, not a certification. The Markdown rendering carries the
    same statement.
-6. **Nothing in `src/probstat` changes**, so no module registration, export or
+6. **Nothing in `src/uncertis` changes**, so no module registration, export or
    stability entry is needed. `CONTRIBUTING.md` section 2 gained a paragraph on
    regenerating the snapshot.
 
@@ -208,11 +208,11 @@ others). The first snapshot inherited the error, and a change to
 deprecation period.
 
 - Reproducer on `dea6915b`: `generate_api_reference._module_labels(
-  "probstat.numerics", "stable")` returns 18 names and none of
+  "uncertis.numerics", "stable")` returns 18 names and none of
   `AdjointGradient`, `EventSensitivity`, `FixedTimeSensitivity`,
   `rk4_adjoint_gradient`, `rk4_event_sensitivity`, `rk4_state_sensitivity`,
   `NonTransversalEventError`, `UnresolvedEventError`; for
-  `("probstat.statistics", "stable")` it returns an empty dict (it should name
+  `("uncertis.statistics", "stable")` it returns an empty dict (it should name
   `LogWeightAccumulator`).
 - Fix: for a labelled module, besides the names in its `__all__`, every
   exported class or routine whose `__module__` is that module or below it gets
@@ -248,7 +248,7 @@ Commands run in the worktree (based on `dea6915b`) with
   the image has no git.
 - Detection on real code: with `ddof: int = 0` of `statistics.variance`
   changed to `1` in the source, `python tools/generate_api_signatures.py
-  --check` printed `probstat.statistics.variance (stable) changed from
+  --check` printed `uncertis.statistics.variance (stable) changed from
   (values, *, ddof=0) to (values, *, ddof=1)` followed by the deprecation rule
   and exited 1; with the source restored it exited 0. Two further source
   mutations: changing the `nonfinite` default of
@@ -256,7 +256,7 @@ Commands run in the worktree (based on `dea6915b`) with
   `__all__`) is now tolerated (`--check` exit 0; before the label fix it was
   reported as a stable change), and adding a required parameter to the
   provisional, `functools.cache`-wrapped `uq.gauss_hermite_rule` is reported
-  (`probstat.uq.gauss_hermite_rule (provisional) changed from (order) to
+  (`uncertis.uq.gauss_hermite_rule (provisional) changed from (order) to
   (order, extra)`; before the fix `--check` printed nothing).
 - Counts refactor: `repository_counts(root)` of the tool at `dea6915b`
   (`git show dea6915b:tools/build_presentation_data.py`) and of the new tool,

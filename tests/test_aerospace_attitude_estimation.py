@@ -14,7 +14,7 @@ import os
 import unittest
 from fractions import Fraction
 
-from probstat.aerospace.attitude_estimation import (
+from uncertis.aerospace.attitude_estimation import (
     ARCSEC,
     POINTING_SOURCES,
     GyroStarTrackerModel,
@@ -32,13 +32,13 @@ from probstat.aerospace.attitude_estimation import (
     steady_state_attitude_closed_form,
     steady_state_attitude_riccati,
 )
-from probstat.filtering import (
+from uncertis.filtering import (
     kalman_filter,
     nees_test_from_filters,
     nis_test_from_filter,
 )
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def _residual(model: GyroStarTrackerModel, predicted: tuple) -> tuple[float, float]:
@@ -705,7 +705,7 @@ class GradeTests(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowAttitudeTests(unittest.TestCase):
     """Larger studies: NEES with many runs and the Allan fit calibration."""
 

@@ -13,7 +13,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.systems import BDD, ReorderResult, SystemStructure, parallel, series
+from uncertis.systems import BDD, ReorderResult, SystemStructure, parallel, series
 
 
 def interleaved(n: int) -> tuple[BDD, int]:

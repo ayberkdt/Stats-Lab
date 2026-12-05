@@ -8,8 +8,8 @@ import unittest
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 
-from probstat.distributions import Normal
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.modeling import (
     OSCILLATOR_INPUT_NAMES,
     OSCILLATOR_REFERENCE_PROBABILITY,
     RASTRIGIN_REFERENCE_PROBABILITY,
@@ -22,7 +22,7 @@ from probstat.modeling import (
     rastrigin,
     rastrigin_model,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     AKMCS_DESIGNS,
     LEARNING_FUNCTIONS,
     LEARNING_THRESHOLDS,
@@ -39,14 +39,14 @@ from probstat.reliability import (
     select_learning_point,
     stopping_satisfied,
 )
-from probstat.surrogates import (
+from uncertis.surrogates import (
     GaussianProcessFactory,
     GaussianProcessRegularization,
     ProbabilisticSurrogate,
     SurrogateFactory,
     fit_gaussian_process,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 SQRT2 = math.sqrt(2.0)

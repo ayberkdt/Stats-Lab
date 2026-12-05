@@ -9,10 +9,10 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.foundations.random_streams import resolve_stream
-from probstat.linalg import lu_solve, symmetric_eigen
-from probstat.numerics import integrate_fixed_step
-from probstat.surrogates import reduced_order as ro
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.linalg import lu_solve, symmetric_eigen
+from uncertis.numerics import integrate_fixed_step
+from uncertis.surrogates import reduced_order as ro
 
 SIGMA, RHO, BETA = 10.0, 28.0, 8.0 / 3.0
 
@@ -1159,7 +1159,7 @@ class EnsembleSINDyTests(unittest.TestCase):
             ro.fit_ensemble_sindy(self.noisy, self.ders, dup, threshold=0.1, models=3)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowEnsembleStudy(unittest.TestCase):
     """Larger noisy ensemble with the full-length record."""
 

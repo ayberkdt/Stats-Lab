@@ -34,7 +34,7 @@ no paper cited and no named method implemented.
 
 1. **`linalg.stochastic_lanczos_logdet`** and `linalg.LogDetEstimate`, in
    the new module `linalg/stochastic_quadrature.py`, registered as
-   experimental in `MODULE_STABILITY` and re-exported from `probstat.linalg`
+   experimental in `MODULE_STABILITY` and re-exported from `uncertis.linalg`
    (EQ-LINALG-KRY-010). For each of `s` Rademacher probes
    `z` (probe `k` drawn from the stream child `("slq", k)`), `m` Lanczos
    steps from `z / sqrt(n)` give a tridiagonal `T_m`; the per-probe value is
@@ -101,7 +101,7 @@ no paper cited and no named method implemented.
    the hash). The protocol, the development run (5 percent of the replicates,
    timing only, nothing stored) and the stored results are in one commit, so
    git cannot show their order; the order is the author's statement.
-8. **Stability.** `probstat.linalg` is stable. Registering
+8. **Stability.** `uncertis.linalg` is stable. Registering
    `linalg.krylov` as experimental would demote 13 existing stable names
    (`krylov.py` has no `__all__`, so the label follows the defining module),
    so the new estimator lives in its own module, registered in

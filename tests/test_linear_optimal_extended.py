@@ -8,12 +8,12 @@ import random
 import unittest
 from typing import Any
 
-from probstat.design.linear_optimal import (
+from uncertis.design.linear_optimal import (
     exhaustive_linear_design,
     greedy_linear_design,
     linear_design_criteria,
 )
-from probstat.design.linear_optimal_extended import (
+from uncertis.design.linear_optimal_extended import (
     DesignScenario,
     greedy_operator_a_design,
     jacobian_scenarios,
@@ -22,9 +22,9 @@ from probstat.design.linear_optimal_extended import (
     robust_linear_design,
     sequential_linear_design,
 )
-from probstat.foundations.random_streams import RandomStream
-from probstat.linalg import matmul, matvec, transpose
-from probstat.linalg.covariance_operators import DenseCovariance, DiagonalCovariance
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.linalg import matmul, matvec, transpose
+from uncertis.linalg.covariance_operators import DenseCovariance, DiagonalCovariance
 
 Matrix = tuple[tuple[float, ...], ...]
 
@@ -606,9 +606,9 @@ class RobustDesignTests(unittest.TestCase):
             jacobian_scenarios(1, ((0.0,),), (1.0,), ((1.0,),))  # type: ignore[arg-type]
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudies(unittest.TestCase):
-    """Measured replicate studies (run with PROBSTAT_SLOW=1)."""
+    """Measured replicate studies (run with UNCERTIS_SLOW=1)."""
 
     def test_sequential_vs_batch_replicates(self) -> None:
         """Adaptive-goal sequential versus A batch over 200 truths."""

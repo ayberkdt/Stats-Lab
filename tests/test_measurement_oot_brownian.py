@@ -25,7 +25,7 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     BrownianDriftFit,
     DriftHistory,
     IntervalOotRecord,
@@ -40,13 +40,13 @@ from probstat.measurement import (
     interval_weibull_loglikelihood,
     weibull_interval,
 )
-from probstat.measurement.oot_interval_brownian import (
+from uncertis.measurement.oot_interval_brownian import (
     _group,
     _loglik_grad,
     _stay_eigen,
     _stay_images,
 )
-from probstat.optimization import minimize_nelder_mead
+from uncertis.optimization import minimize_nelder_mead
 
 N01 = NormalDist()
 CHECKS = [0.5 * k for k in range(1, 7)]

@@ -22,7 +22,7 @@ factorisation is classical and was not read.
 ## Decision
 
 1. **New module `risk.conformity_polytope_lot_exchangeable`**, standard
-   library only. Public names, exported from `probstat.risk`:
+   library only. Public names, exported from `uncertis.risk`:
    `polytope_lot_risks_exchangeable` and `ExchangeablePolytopeLotRisks`
    [EQ-MEAS-CONF-142]. It imports the private `_factor` and `_nodes` and the
    limits of `risk.conformity_polytope_lot_shared` and changes no existing

@@ -6,8 +6,8 @@ import cmath
 import math
 import unittest
 
-from probstat.filtering import KalmanFilterResult, kalman_filter
-from probstat.timeseries import (
+from uncertis.filtering import KalmanFilterResult, kalman_filter
+from uncertis.timeseries import (
     ARIMAFit,
     acf,
     ar_root_check,

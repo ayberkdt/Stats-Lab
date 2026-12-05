@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.propagation import (
+from uncertis.propagation import (
     WilksBound,
     order_statistic_interval,
     wilks_bound,
@@ -28,7 +28,7 @@ from probstat.propagation import (
     wilks_sample_size,
     wilks_tolerance_interval,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     CertificationProbability,
     certification_margin,
     certification_probability,
@@ -269,7 +269,7 @@ class WilksBoundTests(unittest.TestCase):
         """Too-small samples, bad levels, and bad arguments raise.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaisesRegex(ValueError, "at least 59"):
@@ -477,7 +477,7 @@ class CertificationTests(unittest.TestCase):
         """Invalid arguments raise.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):

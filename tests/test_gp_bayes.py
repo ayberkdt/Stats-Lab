@@ -1,7 +1,7 @@
-"""Tests for probstat.surrogates.gp_bayes (Bayesian GP emulator extensions).
+"""Tests for uncertis.surrogates.gp_bayes (Bayesian GP emulator extensions).
 
 Oracles: the existing exact-gradient marginal likelihood of
-``probstat.surrogates.gaussian_process``, dense ``probstat.linalg`` solves, the
+``uncertis.surrogates.gaussian_process``, dense ``uncertis.linalg`` solves, the
 univariate Student-t density, the analytic Ishigami indices, and scalar root
 finding for the Laplace mode. Stochastic tests use fixed seeds.
 """
@@ -12,16 +12,16 @@ import math
 import os
 import unittest
 
-from probstat.distributions import ChiSquare, FisherF
-from probstat.foundations.random_streams import resolve_stream
-from probstat.linalg import solve_spd
-from probstat.modeling.benchmarks import ishigami
-from probstat.surrogates import (
+from uncertis.distributions import ChiSquare, FisherF
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.linalg import solve_spd
+from uncertis.modeling.benchmarks import ishigami
+from uncertis.surrogates import (
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
     kernel_value,
 )
-from probstat.surrogates.gp_bayes import (
+from uncertis.surrogates.gp_bayes import (
     GPHyperPrior,
     _cholesky,
     _LogPosterior,
@@ -40,7 +40,7 @@ from probstat.surrogates.gp_bayes import (
     validate_gp_emulator,
 )
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def _grid_1d(count: int, low: float = 0.0, high: float = 1.0) -> list[tuple[float]]:

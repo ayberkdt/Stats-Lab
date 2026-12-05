@@ -13,7 +13,7 @@ in the test or comes from an independent dense route:
 * ``search``: seeded random maps of rank ``r`` and seeded perturbations of the
   factors of the optimum, which must not have a lower risk;
 * ``existing subspace``: the eigenpairs and the posterior mean of
-  :func:`probstat.measurement.likelihood_informed_subspace_linear`.
+  :func:`uncertis.measurement.likelihood_informed_subspace_linear`.
 
 Test names start with ``wp11q``.
 
@@ -31,8 +31,8 @@ import time
 import unittest
 from fractions import Fraction
 
-from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.linalg import (
+from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
+from uncertis.linalg import (
     cholesky,
     inverse_spd,
     matmul,
@@ -40,9 +40,9 @@ from probstat.linalg import (
     symmetric_eigen,
     transpose,
 )
-from probstat.linalg.covariance_operators import DenseCovariance
-from probstat.linalg.dense import Matrix, Vector
-from probstat.measurement import (
+from uncertis.linalg.covariance_operators import DenseCovariance
+from uncertis.linalg.dense import Matrix, Vector
+from uncertis.measurement import (
     LowRankMeanBasis,
     likelihood_informed_subspace_linear,
     posterior_mean_low_rank,
@@ -59,7 +59,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -495,7 +495,7 @@ class FullRankTests(unittest.TestCase):
         """Both approximations at order ``n`` equal the exact mean at 1e-12.
 
         Compared with the data-space mean of
-        :func:`probstat.inverse.linear_gaussian.linear_gaussian_posterior`
+        :func:`uncertis.inverse.linear_gaussian.linear_gaussian_posterior`
         (a nonzero prior mean, seeded data) and with the normal-equation
         map; also for the order ``triplets``.
         """

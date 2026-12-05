@@ -15,7 +15,7 @@ could cut it.
 
 ## Decision
 
-1. `ANNOTATION_SIZE` and `SOURCE_SIZE` in `probstat.visualization.theme` are
+1. `ANNOTATION_SIZE` and `SOURCE_SIZE` in `uncertis.visualization.theme` are
    9 pt. Tick labels were already 9 pt, so no text on a themed figure is
    smaller.
 2. `save_figure` calls the new `fit_text_to_canvas` before writing. It

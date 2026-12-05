@@ -8,10 +8,10 @@ import random
 import statistics
 import unittest
 
-from probstat.inference import condition_linear_gaussian
-from probstat.linalg import identity, inverse_spd, solve_spd
-from probstat.multivariate import MultivariateNormal
-from probstat.risk import (
+from uncertis.inference import condition_linear_gaussian
+from uncertis.linalg import identity, inverse_spd, solve_spd
+from uncertis.multivariate import MultivariateNormal
+from uncertis.risk import (
     FiniteMDP,
     LinearThompsonSampling,
     LinUCB,

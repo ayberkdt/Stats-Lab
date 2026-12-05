@@ -15,7 +15,7 @@ import random
 import statistics
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     column_randomization_test,
     effect_column,
     fit_scheffe,
@@ -33,9 +33,9 @@ from probstat.design import (
     split_plot_randomization_test,
     split_plot_reml,
 )
-from probstat.design.factorial import aberration_vector, check_estimability
-from probstat.design.mixtures import check_mixture
-from probstat.design.split_plot import analyze_split_plot
+from uncertis.design.factorial import aberration_vector, check_estimability
+from uncertis.design.mixtures import check_mixture
+from uncertis.design.split_plot import analyze_split_plot
 
 
 def close(test: unittest.TestCase, a: float, b: float, rel: float = 1e-12) -> None:
@@ -48,7 +48,7 @@ def close(test: unittest.TestCase, a: float, b: float, rel: float = 1e-12) -> No
         rel: Relative tolerance (absolute near zero).
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     test.assertLessEqual(abs(a - b), rel * max(1.0, abs(b)), msg=f"{a} vs {b}")

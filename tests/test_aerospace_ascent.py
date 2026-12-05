@@ -14,7 +14,7 @@ import os
 import unittest
 from collections.abc import Mapping
 
-from probstat.aerospace.ascent import (
+from uncertis.aerospace.ascent import (
     EARTH_MU,
     EARTH_RADIUS,
     STANDARD_GRAVITY,
@@ -37,21 +37,21 @@ from probstat.aerospace.ascent import (
     stage_from_engine,
     vertical_burn_closed_form,
 )
-from probstat.aerospace.liquid_engine import (
+from uncertis.aerospace.liquid_engine import (
     DEMONSTRATION_MIXTURE_TABLE,
     ideal_rocket_performance,
 )
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.numerics import integrate_fixed_step
-from probstat.reliability import (
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.numerics import integrate_fixed_step
+from uncertis.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from probstat.sensitivity import sobol_analysis
-from probstat.uq import QuantityOfInterest
+from uncertis.sensitivity import sobol_analysis
+from uncertis.uq import QuantityOfInterest
 
 _DRAG = DragModel.tabulated(
     [(0.0, 0.3), (0.8, 0.3), (1.2, 0.5), (2.0, 0.4), (5.0, 0.25), (50.0, 0.2)]
@@ -929,9 +929,9 @@ class DispersionTests(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowDispersionTests(unittest.TestCase):
-    """Larger studies, run only with PROBSTAT_SLOW=1."""
+    """Larger studies, run only with UNCERTIS_SLOW=1."""
 
     def test_empirical_three_sigma_coverage(self) -> None:
         """About 99.7% of 3000 perigee draws lie inside the normal 3-sigma interval."""

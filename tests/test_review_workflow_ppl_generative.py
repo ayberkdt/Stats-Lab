@@ -1,11 +1,11 @@
 """Regression tests of the workflow, generative, and figure defect review (ADR-0094).
 
-Oracles: direct recomputation with :func:`probstat.sensitivity.sobol_analysis`
+Oracles: direct recomputation with :func:`uncertis.sensitivity.sobol_analysis`
 on the documented stage stream (identical numbers, counted model runs);
 the type-7 quantile identity ``quantile(-y, p) = -quantile(y, 1 - p)``;
-50-digit decimal evaluations (:mod:`probstat.numerics.reference`) of the
+50-digit decimal evaluations (:mod:`uncertis.numerics.reference`) of the
 planar and radial log-determinants; exact constant data for ActNorm; and
-the limits stored in a :class:`probstat.risk.ReturnLevel`.
+the limits stored in a :class:`uncertis.risk.ReturnLevel`.
 """
 
 from __future__ import annotations
@@ -18,14 +18,14 @@ import unittest
 import warnings
 from decimal import Decimal, localcontext
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.generative import ActNorm, NormalizingFlow, PlanarFlow, RadialFlow
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.numerics import reference_exp, reference_log
-from probstat.sensitivity import sobol_analysis
-from probstat.statistics import quantile
-from probstat.uq import EvaluationBudgetExceeded, QuantityOfInterest
-from probstat.workflow import UQStudy
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.generative import ActNorm, NormalizingFlow, PlanarFlow, RadialFlow
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.numerics import reference_exp, reference_log
+from uncertis.sensitivity import sobol_analysis
+from uncertis.statistics import quantile
+from uncertis.uq import EvaluationBudgetExceeded, QuantityOfInterest
+from uncertis.workflow import UQStudy
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 DIGITS = 50
@@ -313,8 +313,8 @@ class ReturnLevelTitleTests(unittest.TestCase):
 
     def title_of(self, lower: float, upper: float, method: str) -> tuple[str, str]:
         """Return the title and subtitle for one shape of interval limits."""
-        from probstat.risk import ReturnLevel
-        from probstat.visualization.extremes_plots import plot_return_levels
+        from uncertis.risk import ReturnLevel
+        from uncertis.visualization.extremes_plots import plot_return_levels
 
         levels = [
             ReturnLevel(t, 5.0 + math.log(t), math.nan, lower, upper, 0.95, method)

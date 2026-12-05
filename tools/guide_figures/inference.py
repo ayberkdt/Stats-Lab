@@ -4,7 +4,7 @@ One module for the nine guides on descriptive statistics, tests and the
 bootstrap, frequentist and Bayesian interpretation, regression and GLMs,
 count and categorical regression, robust and quantile regression, smoothing
 and additive models, multivariate analysis, and mixed models. Every figure
-runs a seeded computation of ``probstat`` and returns the strings its
+runs a seeded computation of ``uncertis`` and returns the strings its
 caption quotes.
 
 Figure brief (message; chart type; why):
@@ -54,7 +54,7 @@ Figure brief (message; chart type; why):
   are seen as a spread of slopes.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
 
 """
 
@@ -65,9 +65,9 @@ import statistics
 from collections.abc import Sequence
 from typing import Any
 
-from probstat.distributions import Beta, Binomial, Exponential, LogNormal, Poisson
-from probstat.foundations import resolve_stream
-from probstat.inference import (
+from uncertis.distributions import Beta, Binomial, Exponential, LogNormal, Poisson
+from uncertis.foundations import resolve_stream
+from uncertis.inference import (
     bootstrap_confidence_interval,
     clopper_pearson_interval,
     cross_validate_elastic_net,
@@ -91,11 +91,11 @@ from probstat.inference import (
     theil_sen_slope,
     wilson_score_interval,
 )
-from probstat.statistics import empirical_cdf
-from probstat.statistics import mean as sample_mean
-from probstat.statistics import median as sample_median
-from probstat.visualization import theme
-from probstat.visualization.accessibility import legible_colour
+from uncertis.statistics import empirical_cdf
+from uncertis.statistics import mean as sample_mean
+from uncertis.statistics import median as sample_median
+from uncertis.visualization import theme
+from uncertis.visualization.accessibility import legible_colour
 
 from . import GuideFigure
 

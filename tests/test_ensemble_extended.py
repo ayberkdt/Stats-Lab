@@ -7,7 +7,7 @@ import os
 import random
 import unittest
 
-from probstat.inverse.ensemble_extended import (
+from uncertis.inverse.ensemble_extended import (
     adaptive_inflation,
     ensemble_transform_particle_filter,
     estimate_inflation,
@@ -15,8 +15,8 @@ from probstat.inverse.ensemble_extended import (
     localized_ensemble_kalman_update,
     square_map_reference,
 )
-from probstat.inverse.regularized_ensemble import ensemble_kalman_update
-from probstat.linalg import (
+from uncertis.inverse.regularized_ensemble import ensemble_kalman_update
+from uncertis.linalg import (
     DenseCovariance,
     DiagonalCovariance,
     cholesky,
@@ -600,7 +600,7 @@ class MultimodalComparisonTest(unittest.TestCase):
         """J=60 over six predeclared seeds."""
         self._check(_compare_on_square_map(60, range(6)))
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_slow_tier(self) -> None:
         """J=100 over eight predeclared seeds; prints measured numbers."""
         stats = _compare_on_square_map(100, range(8))

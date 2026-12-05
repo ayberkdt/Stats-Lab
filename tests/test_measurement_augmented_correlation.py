@@ -25,8 +25,8 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.linalg import cholesky, inverse_spd, symmetric_eigen
-from probstat.measurement import (
+from uncertis.linalg import cholesky, inverse_spd, symmetric_eigen
+from uncertis.measurement import (
     ar1_correlation,
     ar1_index_covariance,
     augmented_transform,
@@ -62,7 +62,7 @@ def close(
         ``True`` if ``|actual - expected| <= rel |expected| + tiny``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(actual - expected) <= rel * abs(expected) + tiny
@@ -79,7 +79,7 @@ def worst_gap(a: Sequence[object], b: Sequence[object]) -> float:
         The largest ``|a - b|`` over all leaves.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     worst = 0.0
@@ -436,7 +436,7 @@ def mat_mul(a: Mat, b: Mat) -> Mat:
         The product.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [
@@ -455,7 +455,7 @@ def mat_t(a: Mat) -> Mat:
         ``a'``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [list(r) for r in zip(*a, strict=True)]
@@ -472,7 +472,7 @@ def mat_add(a: Mat, b: Mat) -> Mat:
         The sum.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [
@@ -718,7 +718,7 @@ def normal_pdf(x: float, m: float, s: float) -> float:
         ``N(x; m, s^2)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. The normal density.
+        [REF-UNCERTIS-VALIDATION]. The normal density.
 
     """
     return math.exp(-0.5 * ((x - m) / s) ** 2) / (s * math.sqrt(2.0 * math.pi))
@@ -813,7 +813,7 @@ def grid_reference(
         """Return the mean and variance of a grid density.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Moments by the rectangle rule.
+            [REF-UNCERTIS-VALIDATION]. Moments by the rectangle rule.
 
         """
         m = step * sum(x * q for x, q in zip(xs, p, strict=True))

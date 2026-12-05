@@ -27,7 +27,7 @@ Bland's rule) is classical and was not read.
 
 1. **New module `risk.conformity_polytope_lot` (layer 6)**, standard library
    only, reusing `polyhedron_global_risks` and `Polyhedron`; it changes no
-   existing module. Public names, exported from `probstat.risk`:
+   existing module. Public names, exported from `uncertis.risk`:
    `PolytopeLotItem` (a group of `count` identical items with tolerance and
    acceptance polytopes, prior mean, process covariance and reading error
    covariance, the components of an item possibly correlated),

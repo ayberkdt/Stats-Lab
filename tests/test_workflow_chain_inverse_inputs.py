@@ -29,7 +29,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     InfluenceResponseStage,
     MeasurementChain,
@@ -37,7 +37,7 @@ from probstat.measurement import (
     ResponseStage,
     WhiteNoise,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     ChainInputInverse,
     InverseStudy,
     UncertainInput,

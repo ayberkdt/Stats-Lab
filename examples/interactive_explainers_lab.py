@@ -1,7 +1,7 @@
 """Interactive explanations laboratory: three offline HTML explainers.
 
 Writes the central-limit-theorem, Bayesian-updating, and Monte Carlo error
-explainers of ``probstat.visualization.interactive`` (ADR-0085) to
+explainers of ``uncertis.visualization.interactive`` (ADR-0085) to
 ``examples/generated/`` in English and in Turkish, prints the numbers each
 page opens with, and saves one static themed figure (the convergence trace
 of the first Monte Carlo seed) so the run also leaves a figure with an
@@ -90,8 +90,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from probstat.visualization import plot_monte_carlo_convergence, save_figure
-from probstat.visualization.interactive import (
+from uncertis.visualization import plot_monte_carlo_convergence, save_figure
+from uncertis.visualization.interactive import (
     bayesian_updating_explainer,
     clt_explainer,
     monte_carlo_error_explainer,

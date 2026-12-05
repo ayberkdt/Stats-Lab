@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.inference` covered two-sample location tests (t, Welch,
+`uncertis.inference` covered two-sample location tests (t, Welch,
 Mann-Whitney, Wilcoxon signed-rank), the one-way ANOVA, count-data tests,
 EDF normality tests, the bootstrap, and multiple-testing adjustment
 (`adjust_p_values`), but an inventory of the `inference` and `statistics`
@@ -73,7 +73,7 @@ document the methods with a which-test-when table and pitfalls.
 
 ## Consequences
 
-- 29 public names are added to `probstat.inference`; 16 equation records
+- 29 public names are added to `uncertis.inference`; 16 equation records
   and 24 bibliography entries are appended. The README equation count and
   the generated API and mathematical references must be regenerated.
 - `inference.robust` imports `inference.quantile_regression` for the

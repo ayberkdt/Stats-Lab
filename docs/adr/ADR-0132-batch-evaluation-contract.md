@@ -30,7 +30,7 @@ implementations of each method that must agree.
    the outputs in request order ([EQ-BATCH-001]); its `return` value is the
    result record. `label` names the model or fidelity (`"high"`, `"low"`),
    so a multifidelity procedure needs no knowledge of the models.
-2. **Three drivers, one code path** in `probstat.foundations.batch`:
+2. **Three drivers, one code path** in `uncertis.foundations.batch`:
    `run_procedure(procedure, models)` with a batch callable or a mapping
    from label to batch callable (optional `max_batch_size` splits a request
    into chunks and concatenates the outputs); `AskTellSession(procedure)`
@@ -46,8 +46,8 @@ implementations of each method that must agree.
    failed run means is the algorithm's decision.
 4. **Placement.** The module lives in `foundations` (layer 0) because
    packages on several layers are meant to use it, and a lower layer cannot
-   import a higher one. Its users today are `probstat.uq` and
-   `probstat.filtering`. `foundations` is labelled stable; the batch names
+   import a higher one. Its users today are `uncertis.uq` and
+   `uncertis.filtering`. `foundations` is labelled stable; the batch names
    are new after 0.27.0 (unreleased) and follow the deprecation policy of
    ADR-0048 from the release that ships them.
 5. **Rule for new code.** A new algorithm that evaluates a model adaptively
@@ -66,11 +66,11 @@ implementations of each method that must agree.
   negligible next to any simulator worth batching.
 - The 0.27 pointwise algorithms are not rewritten; the pointwise functions
   remain the reference in their tests. Two procedures are written against
-  the contract so far: `probstat.uq.adaptive_monte_carlo_budget_procedure`
-  (ADR-0133) and `probstat.filtering.propagate_gaussian_mixture_procedure`
+  the contract so far: `uncertis.uq.adaptive_monte_carlo_budget_procedure`
+  (ADR-0133) and `uncertis.filtering.propagate_gaussian_mixture_procedure`
   (ADR-0140). There is no batch form of the rare-event estimators
-  (`probstat.reliability`) or of the pick-freeze designs
-  (`probstat.sensitivity`); both are not implemented.
+  (`uncertis.reliability`) or of the pick-freeze designs
+  (`uncertis.sensitivity`); both are not implemented.
 - A generator can be driven only once. A procedure function must be called
   again for a second run; the wrappers do this.
 - The contract says nothing about failures of individual evaluations,

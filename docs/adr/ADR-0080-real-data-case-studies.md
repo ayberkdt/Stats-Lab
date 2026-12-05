@@ -18,10 +18,10 @@ interval for a Poisson mean.
 ## Decision
 
 1. **Location of the data.** The records live in
-   `probstat.statistics.datasets`, not in a new top-level package. A data set
+   `uncertis.statistics.datasets`, not in a new top-level package. A data set
    is a finite sample with units and provenance; `statistics` (layer 1)
    already owns finite samples, the module imports only
-   `probstat.foundations`, and any layer from 1 upward can therefore use it.
+   `uncertis.foundations`, and any layer from 1 upward can therefore use it.
    A separate `datasets` package would add a layer entry and a stability label
    for five frozen records. `inference` (layer 2) was rejected because the
    records are independent of any estimator. No package was created, so
@@ -83,7 +83,7 @@ interval for a Poisson mean.
   `inference.CountFit`, `CountGoodnessOfFit`, `fit_poisson_counts`,
   `fit_negative_binomial_counts`, `poisson_mean_interval`,
   `count_goodness_of_fit`. The module `visualization.fit_plots` follows the
-  other plot modules and is not re-exported from `probstat.visualization`.
+  other plot modules and is not re-exported from `uncertis.visualization`.
   `docs/api-reference.md` must be regenerated for the new names.
 - The case studies reproduce what the sources state: Bortkiewicz's expected
   column to the printed decimal, the agreement Rutherford and Geiger reported,

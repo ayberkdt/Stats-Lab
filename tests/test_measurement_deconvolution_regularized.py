@@ -20,8 +20,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.linalg import cholesky, inverse_spd, matmul, matvec, solve_spd, transpose
-from probstat.measurement import (
+from uncertis.linalg import cholesky, inverse_spd, matmul, matvec, solve_spd, transpose
+from uncertis.measurement import (
     circulant_matrix,
     convolution_matrix,
     regularized_deconvolution,

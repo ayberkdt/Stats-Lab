@@ -9,14 +9,14 @@ Usage (from the repository root)::
 For every dimension ``d`` in 6, 9, 12, 20 and degree 5, 7, 9 the script builds
 the rules that integrate every polynomial of that degree for ``N(0, I_d)``:
 
-* ``positive``: ``probstat.measurement.positive_gaussian_rule`` (degrees 5, 7);
+* ``positive``: ``uncertis.measurement.positive_gaussian_rule`` (degrees 5, 7);
 * ``stroud``: Stroud 5-3 with the whole cube (``2^d + 2d`` points), the
   smallest positive rule closed under signs and permutations (Lean,
   ``min_card_eq``); degree 5, built only while ``2^d <= 2^13``;
 * ``symmetric``: the library's fully symmetric rules (``fifth_degree_rule``,
   ``seventh_degree_rule``, ``ninth_degree_rule`` for ``d <= 6``);
 * ``smolyak``: the Smolyak combination of Gauss-Hermite rules of level
-  ``(degree - 1) / 2``, the formula of ``probstat.uq.sparse_grid_rule``
+  ``(degree - 1) / 2``, the formula of ``uncertis.uq.sparse_grid_rule``
   (re-implemented here with NumPy because the library caps it at ten inputs;
   the node counts agree with the library for ``d <= 10``, checked below);
 * ``monte_carlo`` and ``sobol``: plain Monte Carlo and scrambled Sobol points
@@ -69,7 +69,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.measurement import (  # noqa: E402
+from uncertis.measurement import (  # noqa: E402
     cubature_ninth_degree,
     fifth_degree_rule,
     ninth_degree_rule,
@@ -77,7 +77,7 @@ from probstat.measurement import (  # noqa: E402
     positive_gaussian_rule,
     seventh_degree_rule,
 )
-from probstat.uq import NormalPosterior, sparse_grid_rule  # noqa: E402
+from uncertis.uq import NormalPosterior, sparse_grid_rule  # noqa: E402
 
 DIMENSIONS = (6, 9, 12, 20)
 DEGREES = (5, 7, 9)

@@ -34,7 +34,7 @@ contains one of the fragments.
 The whole script finishes in well under two minutes on a quiet machine.
 
 References:
-    [REF-PROBSTAT-API]. Timing harness only; no equation is evaluated.
+    [REF-UNCERTIS-API]. Timing harness only; no equation is evaluated.
 
 """
 
@@ -111,7 +111,7 @@ def _gp_predict_workload(
         Zero-argument callable evaluating ``predict_with_variance`` 500 times.
 
     """
-    from probstat.surrogates import fit_gaussian_process
+    from uncertis.surrogates import fit_gaussian_process
 
     fitted = fit_gaussian_process(
         points,
@@ -131,7 +131,7 @@ def _gp_fit_4d_workload() -> Callable[[], object]:
         Zero-argument callable running ``fit_gaussian_process``.
 
     """
-    from probstat.surrogates import fit_gaussian_process
+    from uncertis.surrogates import fit_gaussian_process
 
     rng = random.Random(23)
     pts = [[rng.random() for _ in range(4)] for _ in range(120)]
@@ -158,9 +158,9 @@ def build_workloads(only: str | None = None) -> dict[str, Callable[[], object]]:
         Mapping from workload name to a zero-argument callable.
 
     """
-    import probstat.linalg as la
-    from probstat.distributions import Normal
-    from probstat.linalg import (
+    import uncertis.linalg as la
+    from uncertis.distributions import Normal
+    from uncertis.linalg import (
         Convolution1DOperator,
         cholesky,
         householder_qr,
@@ -169,13 +169,13 @@ def build_workloads(only: str | None = None) -> dict[str, Callable[[], object]]:
         singular_value_decomposition,
         solve_spd,
     )
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.reliability import ModelLimitState, subset_simulation
-    from probstat.surrogates import (
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.reliability import ModelLimitState, subset_simulation
+    from uncertis.surrogates import (
         fit_gaussian_process,
         gaussian_process_log_marginal_likelihood,
     )
-    from probstat.uq import QuantityOfInterest
+    from uncertis.uq import QuantityOfInterest
 
     del la
     rng = random.Random(7)
@@ -238,18 +238,18 @@ def _add_sampling_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from probstat.distributions import LogNormal, Normal
-    from probstat.inference.mcmc import random_walk_metropolis
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.modeling.benchmarks import ishigami
-    from probstat.reliability import (
+    from uncertis.distributions import LogNormal, Normal
+    from uncertis.inference.mcmc import random_walk_metropolis
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.modeling.benchmarks import ishigami
+    from uncertis.reliability import (
         ModelLimitState,
         model_monte_carlo,
         subset_simulation,
     )
-    from probstat.sampling import latin_hypercube, sobol
-    from probstat.sensitivity import estimate_sobol_indices
-    from probstat.uq import QuantityOfInterest
+    from uncertis.sampling import latin_hypercube, sobol
+    from uncertis.sensitivity import estimate_sobol_indices
+    from uncertis.uq import QuantityOfInterest
 
     def limit_state(dimension: int, lognormal: bool) -> ModelLimitState:
         """Return a linear limit state on normal or lognormal inputs."""
@@ -307,12 +307,12 @@ def _add_validation_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from probstat.foundations.validation import (
+    from uncertis.foundations.validation import (
         coerce_finite_sample,
         require_non_negative_integer,
         require_probability,
     )
-    from probstat.uq import QuantityOfInterest, select_outputs
+    from uncertis.uq import QuantityOfInterest, select_outputs
 
     rng = random.Random(5)
     probabilities = [rng.random() for _ in range(50000)]
@@ -343,13 +343,13 @@ def _add_inverse_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from probstat.inverse.heat_conduction_inverse import (
+    from uncertis.inverse.heat_conduction_inverse import (
         SlabFluxOperator,
         synthetic_ablator_slab,
     )
-    from probstat.inverse.heat_models import HeatSource1D
-    from probstat.inverse.pde_models import EllipticDiffusion1D
-    from probstat.linalg import (
+    from uncertis.inverse.heat_models import HeatSource1D
+    from uncertis.inverse.pde_models import EllipticDiffusion1D
+    from uncertis.linalg import (
         Convolution1DOperator,
         FirstDifferenceOperator,
         GridGradientOperator,
@@ -423,7 +423,7 @@ def _add_krylov_workloads(work: dict[str, Callable[[], object]]) -> None:
         work: Mapping the workloads are added to, in place.
 
     """
-    from probstat.linalg import (
+    from uncertis.linalg import (
         Convolution1DOperator,
         CountingOperator,
         DenseOperator,

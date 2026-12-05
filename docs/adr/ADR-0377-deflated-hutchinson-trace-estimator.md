@@ -27,7 +27,7 @@ of a deflated operator.
 
 ## Decision
 
-`probstat.linalg.deflated_hutchinson_trace(operator, *, budget, deflation_rank=None,
+`uncertis.linalg.deflated_hutchinson_trace(operator, *, budget, deflation_rank=None,
 exact_when_covered=True, seed=0)` in the new module `linalg/deflated_trace.py`,
 returning the frozen dataclass `DeflatedTraceEstimate`. `hutchinson_trace` and
 `stochastic_lanczos_logdet` are untouched (the module imports private helpers

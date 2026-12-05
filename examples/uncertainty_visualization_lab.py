@@ -74,21 +74,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from probstat.foundations import RandomStream
-from probstat.inference import wilson_score_interval
-from probstat.monte_carlo import estimate_mean
-from probstat.processes import GeometricBrownianMotion
-from probstat.propagation import OutputDistribution
-from probstat.visualization import save_figure
-from probstat.visualization.theme import share_limits
-from probstat.visualization.uncertainty import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import wilson_score_interval
+from uncertis.monte_carlo import estimate_mean
+from uncertis.processes import GeometricBrownianMotion
+from uncertis.propagation import OutputDistribution
+from uncertis.visualization import save_figure
+from uncertis.visualization.theme import share_limits
+from uncertis.visualization.uncertainty import (
     dkw_epsilon,
     plot_ecdf_band,
     plot_fan_chart,
     plot_quantile_dots,
     plot_spaghetti,
 )
-from probstat.visualization.uq import plot_exceedance_curves, plot_output_distribution
+from uncertis.visualization.uq import plot_exceedance_curves, plot_output_distribution
 
 CAPACITY = 160.0
 # Root seed of the 400 spawned path streams.

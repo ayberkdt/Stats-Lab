@@ -54,7 +54,7 @@ snippet paired with its output block.
 
 [Probability and statistics refresher](prerequisites/probability-and-statistics-refresher.md):
 a concept map from events, conditioning, random variables, parametric
-distributions, sample statistics, and the limit theorems to the `probstat`
+distributions, sample statistics, and the limit theorems to the `uncertis`
 objects that compute them.
 
 - Requires: none
@@ -65,7 +65,7 @@ objects that compute them.
 
 [Linear algebra](prerequisites/linear-algebra.md): Cholesky factors of a
 covariance, LU solves and determinants, conditioning numbers, and symmetric
-eigen-decompositions on the dependency-free `probstat.linalg` layer.
+eigen-decompositions on the dependency-free `uncertis.linalg` layer.
 
 - Requires: none
 - Lab: none; snippets run in [`tests/test_documentation_examples.py`](../tests/test_documentation_examples.py)
@@ -277,7 +277,7 @@ Brown-Forsythe, Bartlett, Shapiro-Wilk, Cochran's Q, Tukey HSD, Dunn).
 
 [R bridge](prerequisites/r-bridge.md): R calls for distributions, descriptive
 statistics, classical tests, optimization, regression, random numbers, the
-bootstrap, Sobol indices, and the multivariate normal, with their `probstat`
+bootstrap, Sobol indices, and the multivariate normal, with their `uncertis`
 equivalents and the parameterization and default differences.
 
 - Requires: S3
@@ -595,7 +595,7 @@ U1-U9 follow the ATHENS 2026 verification, validation, and UQ sequence
 (UQ-0 to UQ-7); the topic ledger and implementation status live in the
 [ATHENS 2026 coverage matrix](curriculum/athens-2026-coverage.md). U10-U16
 extend the sequence with validation, discrepancy, figures, and the integrated
-toolset in which `probstat.workflow.UQStudy` runs every method on one model
+toolset in which `uncertis.workflow.UQStudy` runs every method on one model
 with one seed and produces a single report; U17 adds deterministic
 regularization of ill-posed inverse problems and U18 its large-scale,
 non-smooth and Bayesian continuation.

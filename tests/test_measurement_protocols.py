@@ -22,7 +22,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from probstat.foundations import (
+from uncertis.foundations import (
     CapabilityDeclaring,
     CovarianceLike,
     CovarianceOperator,
@@ -37,8 +37,8 @@ from probstat.foundations import (
     covariance_capabilities,
     observation_capabilities,
 )
-from probstat.inverse import GaussianLaw, PoissonLaw
-from probstat.linalg import (
+from uncertis.inverse import GaussianLaw, PoissonLaw
+from uncertis.linalg import (
     BlockDiagonalCovariance,
     CovarianceFactorView,
     DenseCovariance,
@@ -50,8 +50,8 @@ from probstat.linalg import (
     log_det_spd,
     solve_spd,
 )
-from probstat.measurement import GaussianQuantizedChain, Quantizer
-from probstat.uq import (
+from uncertis.measurement import GaussianQuantizedChain, Quantizer
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceGraphCovariance,
@@ -561,8 +561,8 @@ class LayerTests(unittest.TestCase):
     """The protocol module stays at the lowest layer."""
 
     def test_protocol_module_imports_only_the_standard_library(self) -> None:
-        """``foundations.observation_protocols`` has no ``probstat`` import."""
-        path = ROOT / "src" / "probstat" / "foundations" / "observation_protocols.py"
+        """``foundations.observation_protocols`` has no ``uncertis`` import."""
+        path = ROOT / "src" / "uncertis" / "foundations" / "observation_protocols.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         modules: list[str] = []
         for node in ast.walk(tree):
@@ -576,9 +576,9 @@ class LayerTests(unittest.TestCase):
         )
 
     def test_protocols_are_exported_from_foundations(self) -> None:
-        """Every protocol and helper is in ``probstat.foundations.__all__``."""
-        import probstat.foundations as foundations
-        import probstat.foundations.observation_protocols as module
+        """Every protocol and helper is in ``uncertis.foundations.__all__``."""
+        import uncertis.foundations as foundations
+        import uncertis.foundations.observation_protocols as module
 
         for name in module.__all__:
             self.assertIn(name, foundations.__all__)

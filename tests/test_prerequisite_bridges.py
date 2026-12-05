@@ -6,8 +6,8 @@ import math
 import statistics
 import unittest
 
-from probstat.distributions import LogNormal, Normal
-from probstat.linalg import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.linalg import (
     determinant,
     log_abs_determinant,
     log_det_spd,
@@ -17,7 +17,7 @@ from probstat.linalg import (
     sandwich,
     transpose,
 )
-from probstat.multivariate import (
+from uncertis.multivariate import (
     MultivariateNormal,
     TransformedDensity,
     delta_method,

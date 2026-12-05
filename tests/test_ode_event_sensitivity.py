@@ -10,9 +10,9 @@ Expected values come from routes that do not use the code under test:
   ``x'' = -theta x`` (``x = cos(w t)``, ``w = sqrt(theta)``), with their
   derivatives and event times written out by hand;
 - central finite differences of the very same discrete map
-  (:func:`probstat.numerics.integrate_fixed_step`), and
+  (:func:`uncertis.numerics.integrate_fixed_step`), and
 - the existing forward-sensitivity routine
-  :func:`probstat.inverse.ode_sensitivity`, which integrates the augmented
+  :func:`uncertis.inverse.ode_sensitivity`, which integrates the augmented
   system by RK4.
 
 Orders are read from least-squares slopes of log error against log step over
@@ -26,8 +26,8 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from probstat.inverse import ode_sensitivity
-from probstat.numerics import (
+from uncertis.inverse import ode_sensitivity
+from uncertis.numerics import (
     AutodiffUnsupportedError,
     EventSensitivity,
     FixedTimeSensitivity,
@@ -74,7 +74,7 @@ def complex_locator_derivative(
     An RK4 run, the cubic Hermite interpolant of the last step and a complex
     secant root are evaluated with ``theta_0 + 1e-30 i``; the imaginary part
     of ``t*`` over ``1e-30`` is the derivative of the computed time to
-    rounding. Nothing here uses ``probstat``.
+    rounding. Nothing here uses ``uncertis``.
 
     References:
         [EQ-NUM-ODE-005]. The cubic Hermite basis of [EQ-NUM-ODE-002] and the

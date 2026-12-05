@@ -15,7 +15,7 @@ import statistics
 import time
 import unittest
 
-from probstat.aerospace.solid_motor import (
+from uncertis.aerospace.solid_motor import (
     BatesGrain,
     EndBurningGrain,
     SolidMotorParameters,
@@ -31,9 +31,9 @@ from probstat.aerospace.solid_motor import (
     simulate_solid_motor,
     solid_motor_model,
 )
-from probstat.optimization import brent_root
-from probstat.reliability import ModelLimitState, model_monte_carlo, subset_simulation
-from probstat.sensitivity import sobol_analysis_all
+from uncertis.optimization import brent_root
+from uncertis.reliability import ModelLimitState, model_monte_carlo, subset_simulation
+from uncertis.sensitivity import sobol_analysis_all
 
 G0 = 9.80665
 
@@ -738,7 +738,7 @@ class ProbabilisticModelTests(unittest.TestCase):
         self.assertLess(abs(subset.probability - crude.probability), 4.0 * spread)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowBurstProbabilityTests(unittest.TestCase):
     """Rare burst event: subset simulation needs far fewer runs than crude MC."""
 

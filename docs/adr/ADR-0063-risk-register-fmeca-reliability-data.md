@@ -5,9 +5,9 @@
 
 ## Context
 
-`probstat.risk` had risk measures, fault and event trees, and a generic
+`uncertis.risk` had risk measures, fault and event trees, and a generic
 `RiskMatrix`. It had no register, no FMECA, and no societal-risk curves.
-`probstat.reliability` covered structural reliability, but not estimation
+`uncertis.reliability` covered structural reliability, but not estimation
 from test and field data or allocation of targets to subsystems.
 
 ## Decision

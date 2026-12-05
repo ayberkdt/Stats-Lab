@@ -16,12 +16,12 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from probstat.visualization.accessibility import (
+from uncertis.visualization.accessibility import (
     contrast_ratio,
     palette_contrast,
     relative_luminance,
 )
-from probstat.visualization.theme import GRAPHITE, PORCELAIN
+from uncertis.visualization.theme import GRAPHITE, PORCELAIN
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 TEXT_MINIMUM = 4.5
@@ -86,7 +86,7 @@ class PaletteContrastTests(unittest.TestCase):
 
     def test_report_stylesheet_colours_meet_text_contrast(self) -> None:
         """Text colours of the HTML report reach 4.5:1 on canvas and surface."""
-        from probstat.visualization.study import _HTML_STYLE
+        from uncertis.visualization.study import _HTML_STYLE
 
         blocks = re.findall(r":root\s*\{([^}]*)\}", _HTML_STYLE)
         self.assertEqual(len(blocks), 2, "light and dark custom properties")
@@ -100,7 +100,7 @@ class PaletteContrastTests(unittest.TestCase):
 
     def test_report_light_tokens_match_the_chart_palette(self) -> None:
         """The report and its embedded figures share one set of colours."""
-        from probstat.visualization.study import _HTML_STYLE
+        from uncertis.visualization.study import _HTML_STYLE
 
         blocks = re.findall(r":root\s*\{([^}]*)\}", _HTML_STYLE)
         for palette, block in zip((PORCELAIN, GRAPHITE), blocks, strict=True):
@@ -129,7 +129,7 @@ class FigureDescriptionTests(unittest.TestCase):
 
     def themed_axes(self):
         """Return one themed axes with a title block, labels, and a log axis."""
-        from probstat.visualization.theme import (
+        from uncertis.visualization.theme import (
             axis_labels,
             chart_theme,
             line,
@@ -147,7 +147,7 @@ class FigureDescriptionTests(unittest.TestCase):
 
     def test_description_repeats_titles_axes_and_scales(self) -> None:
         """The description names the title, subtitle, axes, ranges, and scale."""
-        from probstat.visualization.accessibility import describe_figure, figure_title
+        from uncertis.visualization.accessibility import describe_figure, figure_title
 
         ax = self.themed_axes()
         text = describe_figure(ax.figure)
@@ -162,7 +162,7 @@ class FigureDescriptionTests(unittest.TestCase):
         """Multi-panel figures number their panels; colour bars are named."""
         import matplotlib.pyplot as plt
 
-        from probstat.visualization.accessibility import describe_figure
+        from uncertis.visualization.accessibility import describe_figure
 
         figure, (left, right) = plt.subplots(1, 2)
         left.set_title("Left finding")
@@ -179,7 +179,7 @@ class FigureDescriptionTests(unittest.TestCase):
         """An empty figure is described as such rather than left blank."""
         import matplotlib.pyplot as plt
 
-        from probstat.visualization.accessibility import describe_figure
+        from uncertis.visualization.accessibility import describe_figure
 
         self.assertEqual(
             describe_figure(plt.figure()), "Figure without titles or axes."
@@ -189,8 +189,8 @@ class FigureDescriptionTests(unittest.TestCase):
         """``save_figure`` writes the PNG ``Title`` and ``Description`` chunks."""
         from PIL import Image
 
-        from probstat.visualization.accessibility import describe_figure
-        from probstat.visualization.theme import save_figure
+        from uncertis.visualization.accessibility import describe_figure
+        from uncertis.visualization.theme import save_figure
 
         ax = self.themed_axes()
         expected = describe_figure(ax.figure)
@@ -209,8 +209,8 @@ class FigureDescriptionTests(unittest.TestCase):
 
     def test_metadata_follows_the_file_format(self) -> None:
         """PDF uses ``Subject``; formats without a text field get none."""
-        from probstat.visualization.accessibility import image_metadata
-        from probstat.visualization.theme import save_figure
+        from uncertis.visualization.accessibility import image_metadata
+        from uncertis.visualization.theme import save_figure
 
         ax = self.themed_axes()
         self.assertIn("Description", image_metadata(ax, "a.svg") or {})
@@ -259,11 +259,11 @@ class StudyReportAccessibilityTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.distributions import LogNormal, Normal
-        from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-        from probstat.uq import QuantityOfInterest
-        from probstat.visualization.study import study_html
-        from probstat.workflow import UQStudy
+        from uncertis.distributions import LogNormal, Normal
+        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.uq import QuantityOfInterest
+        from uncertis.visualization.study import study_html
+        from uncertis.workflow import UQStudy
 
         inputs = JointInput.independent(
             RandomInput("R", LogNormal(math.log(5.0), 0.1)),

@@ -19,8 +19,8 @@ import json
 import math
 import unittest
 
-from probstat.foundations.timescales import TimeScale, TimeStamp, elapsed_seconds
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp, elapsed_seconds
+from uncertis.measurement import (
     FramedVector,
     FrameRotation,
     LeapSecondTable,
@@ -30,7 +30,7 @@ from probstat.measurement import (
     elapsed_converted,
     subtract_framed,
 )
-from probstat.uq import (
+from uncertis.uq import (
     EvaluationType,
     MeasurementSource,
     SourceLaw,

@@ -13,8 +13,8 @@ import os
 import random
 import unittest
 
-from probstat.aerospace import conjunction as cj
-from probstat.multivariate import isotropic_gaussian_ball_probability
+from uncertis.aerospace import conjunction as cj
+from uncertis.multivariate import isotropic_gaussian_ball_probability
 
 DIAG = ((1.0e4, 0.0, 0.0), (0.0, 4.0e4, 0.0), (0.0, 0.0, 9.0e4))  # m^2
 SMALL = ((25.0, 0.0, 0.0), (0.0, 25.0, 0.0), (0.0, 0.0, 25.0))
@@ -530,7 +530,7 @@ class MonteCarloTest(unittest.TestCase):
         self.assertEqual(mc.probability, 0.0)
         self.assertGreater(mc.upper, 0.0)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_slow_high_precision_agreement(self) -> None:
         """Slow tier: 2e6 samples agree with the integral to three SE."""
         r, v = self.scene()

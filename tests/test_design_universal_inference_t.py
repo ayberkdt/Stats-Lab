@@ -25,7 +25,7 @@ import math
 import random
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     UniversalTProcess,
     gaussian_t_confidence_sequence,
     predictable_normal_estimates,
@@ -35,7 +35,7 @@ from probstat.design import (
     universal_t_log_e_process,
     universal_t_log_numerator,
 )
-from probstat.modeling import gauss_hermite
+from uncertis.modeling import gauss_hermite
 
 REL = 1e-12
 PRIOR = {"prior_mean": 0.3, "prior_scale": 1.4, "prior_weight": 2.0, "prior_df": 3.0}

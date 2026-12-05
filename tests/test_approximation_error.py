@@ -6,13 +6,13 @@ import math
 import random
 import unittest
 
-from probstat.inverse.approximation_error import (
+from uncertis.inverse.approximation_error import (
     estimate_approximation_error,
 )
-from probstat.inverse.heat_models import HeatEquation1D
-from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.linalg import matvec
-from probstat.linalg.covariance_operators import DenseCovariance, DiagonalCovariance
+from uncertis.inverse.heat_models import HeatEquation1D
+from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
+from uncertis.linalg import matvec
+from uncertis.linalg.covariance_operators import DenseCovariance, DiagonalCovariance
 
 M, N = 3, 4
 A_FINE = (

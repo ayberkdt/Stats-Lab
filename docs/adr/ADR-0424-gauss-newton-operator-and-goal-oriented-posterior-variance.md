@@ -8,8 +8,8 @@
 Fixture MI-41 asks for the posterior variance of a linear goal `q = c'm` of a
 Gaussian inverse problem from the Gauss-Newton Hessian
 `H = J' Gamma^-1 J + C0^-1`, without a dense Jacobian, without a dense `n x n`
-Hessian and without inverting a covariance. A search of `src/probstat/linalg`
-and `src/probstat/inverse` found these pieces, which were reused and not
+Hessian and without inverting a covariance. A search of `src/uncertis/linalg`
+and `src/uncertis/inverse` found these pieces, which were reused and not
 rewritten:
 
 - `linalg.LinearOperator`, `OperatorBase`, `CountingOperator` (operator
@@ -48,7 +48,7 @@ by `gauss_newton_krylov` passes that Jacobian to `GaussNewtonOperator`.
 ## Decision
 
 New module `inverse/goal_posterior.py` (experimental in `MODULE_STABILITY`,
-exported from `probstat.inverse`), equation records EQ-INV-GOAL-001 to
+exported from `uncertis.inverse`), equation records EQ-INV-GOAL-001 to
 EQ-INV-GOAL-003.
 
 1. **`GaussNewtonOperator`** (EQ-INV-GOAL-001, classical, not read for this
@@ -192,7 +192,7 @@ EQ-INV-GOAL-003.
 Commands run at the repository root (base b19a6e28) with `PYTHONPATH="src;tests"`.
 
 - `python -m pytest tests/test_goal_posterior.py -q`: 40 passed, 1 skipped (the
-  slow-tier test, skipped unless `PROBSTAT_SLOW=1`; with it set the n = 10^4
+  slow-tier test, skipped unless `UNCERTIS_SLOW=1`; with it set the n = 10^4
   memory test passes).
 - `python -m unittest tests.test_goal_posterior` under Python 3.11.15 and
   3.13.14: 41 tests, OK (skipped=1) in both.
@@ -211,7 +211,7 @@ Commands run at the repository root (base b19a6e28) with `PYTHONPATH="src;tests"
   variances 3, 6 and 1e-3 then exceed the exact `1/variance`).
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   the new test file and the edited `__init__.py` and `stability.py`: clean;
-  `python -m mypy --strict src/probstat/inverse/goal_posterior.py`: no issues.
+  `python -m mypy --strict src/uncertis/inverse/goal_posterior.py`: no issues.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py
   tests/test_stability.py tests/test_api_reference.py tests/test_math_reference.py
   tests/test_oracle_registry.py -q`: 83 passed (7811 subtests).

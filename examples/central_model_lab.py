@@ -94,19 +94,19 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.propagation import compare_designs, propagate
-from probstat.reliability import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.propagation import compare_designs, propagate
+from uncertis.reliability import (
     ModelLimitState,
     compare_reliability_methods,
     form_hlrf,
 )
-from probstat.risk import assess_risk, custom_loss
-from probstat.sensitivity import morris_screening, sobol_analysis
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import save_figure
-from probstat.visualization.uq import (
+from uncertis.risk import assess_risk, custom_loss
+from uncertis.sensitivity import morris_screening, sobol_analysis
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import save_figure
+from uncertis.visualization.uq import (
     plot_design_comparison,
     plot_form_geometry,
     plot_loss_exceedance,

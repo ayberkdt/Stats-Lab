@@ -23,7 +23,7 @@ here. The pivoted Cholesky factorisation is classical and was not read.
 1. **New module `risk.conformity_polytope_lot_shared`**, standard library
    only, reusing `polytope_lot_risks`, `polyhedron_global_risks`, `Polyhedron`
    and `PolytopeLotItem`; it changes no existing module. Public names,
-   exported from `probstat.risk`: `polytope_lot_risks_shared_error` and
+   exported from `uncertis.risk`: `polytope_lot_risks_shared_error` and
    `SharedErrorPolytopeLotRisks` [EQ-MEAS-CONF-140].
 2. **Conditioning.** Every reading is `y_i = q_i + e_i + u` with one `u ~ N(0,
    Su)` of the dimension `k` of the items (so all groups must have one

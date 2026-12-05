@@ -23,7 +23,7 @@ read; it is used only as a check.
 1. **New module `measurement.structural_chain` (layer 5)**, standard library
    only, using `inverse.modal_updating.generalized_eigen` for the eigenproblem
    and `measurement.laboratories.TwoDofChain` for the limit. It changes no
-   existing module except the exports of `probstat.measurement`; the
+   existing module except the exports of `uncertis.measurement`; the
    laboratory 4 script and its outputs are unchanged.
    - `ThreeDofChain` and `ThreeDofModes`: the chain
      `wall -k1- m1 -k2- m2 -k3- m3`, its eigenvalues, frequencies and

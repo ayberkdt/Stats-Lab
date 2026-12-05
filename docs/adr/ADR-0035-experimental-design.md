@@ -6,7 +6,7 @@
 ## Context
 
 `docs/roadmap.md` lists "optimal experiment design" as an open UQ-6 item.
-Calibration (`probstat.inverse.CalibrationProblem`) already declares a prior
+Calibration (`uncertis.inverse.CalibrationProblem`) already declares a prior
 through `ProbabilisticModel.inputs`, experimental conditions, and
 `NoiseModel`s. Design means choosing those conditions *before* the data
 exist. Two traditions are needed:
@@ -20,7 +20,7 @@ the cost of every estimator has to be visible.
 
 ## Decision
 
-1. **New package `probstat.design` at layer 5.** It imports `inverse` (4),
+1. **New package `uncertis.design` at layer 5.** It imports `inverse` (4),
    `modeling` (3), `uq`, `optimization`, `linalg`, and `foundations`. It
    imports no sibling layer-5 package, and nothing imports it. It has two
    modules: `classical` and `bayesian`.

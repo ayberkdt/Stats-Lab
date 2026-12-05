@@ -6,13 +6,13 @@ with ``FX-``. The oracles are:
 * the recurrence coefficients of the monic beta polynomials computed from the
   exact moments by the Stieltjes procedure in rational arithmetic, a route
   that shares nothing with the closed forms of
-  :func:`probstat.uq.beta_recurrence`;
+  :func:`uncertis.uq.beta_recurrence`;
 * the exact moments ``prod_(i < r) (alpha + i) / (alpha + beta + i)`` of the
   beta law (and the normal, gamma and uniform moments for the mixed cases) in
   rational arithmetic;
 * closed forms for polynomial models (expansion of the model and its square
   in monomials, then exact moments of each monomial);
-* the existing uniform rule of :func:`probstat.uq.sparse_grid_rule` for a beta
+* the existing uniform rule of :func:`uncertis.uq.sparse_grid_rule` for a beta
   law with shapes ``(1, 1)``;
 * the lognormal moments ``exp(r m + r^2 s^2 / 2)`` and the Gaussian moments of
   powers of the log;
@@ -32,7 +32,7 @@ import unittest
 from fractions import Fraction
 from itertools import product
 
-from probstat.uq import (
+from uncertis.uq import (
     BetaPosterior,
     GammaPosterior,
     LognormalPosterior,

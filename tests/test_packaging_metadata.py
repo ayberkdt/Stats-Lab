@@ -7,7 +7,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-import probstat
+import uncertis
 
 REPOSITORY_ROOT = Path(__file__).parents[1]
 PYPROJECT = REPOSITORY_ROOT / "pyproject.toml"
@@ -36,14 +36,14 @@ class PackagingMetadataTests(unittest.TestCase):
     """The metadata a release publishes agrees with the code and the CI."""
 
     def test_versions_agree(self) -> None:
-        """``pyproject.toml``, ``probstat.__version__``, and CITATION.cff agree."""
+        """``pyproject.toml``, ``uncertis.__version__``, and CITATION.cff agree."""
         citation = re.search(
             r"^version:\s*(\S+)\s*$", CITATION.read_text(encoding="utf-8"), re.M
         )
         self.assertIsNotNone(citation)
         assert citation is not None
-        self.assertEqual(project_table()["version"], probstat.__version__)
-        self.assertEqual(citation.group(1), probstat.__version__)
+        self.assertEqual(project_table()["version"], uncertis.__version__)
+        self.assertEqual(citation.group(1), uncertis.__version__)
 
     def test_python_classifiers_match_the_ci_matrix(self) -> None:
         """Every tested Python version is declared, and only those."""
@@ -62,7 +62,7 @@ class PackagingMetadataTests(unittest.TestCase):
         self.assertEqual(declared, tested)
         self.assertEqual(project_table()["requires-python"], f">={min(tested)}")
         self.assertIn("Typing :: Typed", classifiers)
-        self.assertTrue((REPOSITORY_ROOT / "src" / "probstat" / "py.typed").is_file())
+        self.assertTrue((REPOSITORY_ROOT / "src" / "uncertis" / "py.typed").is_file())
 
     def test_project_urls_point_to_the_repository(self) -> None:
         """Every project URL lives under the public repository."""

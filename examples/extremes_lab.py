@@ -71,16 +71,16 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from probstat.distributions import GeneralizedPareto
-from probstat.foundations import RandomStream
-from probstat.risk import (
+from uncertis.distributions import GeneralizedPareto
+from uncertis.foundations import RandomStream
+from uncertis.risk import (
     block_maxima,
     fit_gev,
     fit_pot,
     mean_residual_life,
 )
-from probstat.visualization import save_figure
-from probstat.visualization.extremes_plots import (
+from uncertis.visualization import save_figure
+from uncertis.visualization.extremes_plots import (
     plot_mean_residual_life,
     plot_return_levels,
     plot_tail_quantiles,

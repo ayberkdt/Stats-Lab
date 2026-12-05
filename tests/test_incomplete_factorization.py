@@ -28,7 +28,7 @@ from linalg_helpers import (
     taylor_scan,
 )
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CSRMatrix,
     DenseOperator,
     IdentityOperator,
@@ -52,17 +52,17 @@ from probstat.linalg import (
     sparse_poisson_2d,
     ssor,
 )
-from probstat.linalg.incomplete_factorization import (
+from uncertis.linalg.incomplete_factorization import (
     IncompleteFactorizationError,
     declared_property,
 )
-from probstat.linalg.operators import CountingOperator
+from uncertis.linalg.operators import CountingOperator
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 # ---------------------------------------------------------------------------
-# Independent exact tools (no probstat code)
+# Independent exact tools (no uncertis code)
 # ---------------------------------------------------------------------------
 
 
@@ -1062,7 +1062,7 @@ class NoDenseTests(unittest.TestCase):
                     )
         self.assertEqual(record.calls, [])
 
-    @unittest.skipUnless(SLOW, "n = 10^4 solves; set PROBSTAT_SLOW=1")
+    @unittest.skipUnless(SLOW, "n = 10^4 solves; set UNCERTIS_SLOW=1")
     def test_solves_at_ten_thousand_unknowns(self) -> None:
         """CG with IC(0) and GMRES with ILU(0) reach the tolerance at n = 10^4."""
         matrix = sparse_poisson_2d(100)

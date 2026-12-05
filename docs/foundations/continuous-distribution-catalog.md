@@ -2,7 +2,7 @@
 
 Input uncertainty in a UQ study is only as credible as the marginal laws
 chosen for it. This guide lists the continuous families in
-`probstat.distributions`, states each parameterization exactly, describes how
+`uncertis.distributions`, states each parameterization exactly, describes how
 fast each tail decays, and says when each family is a sensible choice. Every
 family follows one contract: frozen dataclass, validated parameters,
 `support`, `log_pdf`, `pdf`, `cdf`, `sf`, `quantile`, `isf`, `mean`,
@@ -125,8 +125,8 @@ safeguarded Newton iteration [EQ-INF-MLE-GAM-001], [EQ-INF-MLE-WEIB-001].
 Both equations are monotone in the shape, so the root is unique.
 
 ```python
-from probstat.distributions import Gamma, Weibull
-from probstat.inference import fit_gamma_mle, fit_weibull_mle
+from uncertis.distributions import Gamma, Weibull
+from uncertis.inference import fit_gamma_mle, fit_weibull_mle
 
 fit_gamma_mle(Gamma(2.5, 0.5).sample(2000, seed=1))
 # Gamma(shape=2.5038, rate=0.4996)
@@ -165,7 +165,7 @@ bootstrap or a Bayesian posterior).
 ```python
 import math
 
-from probstat.distributions import (
+from uncertis.distributions import (
     PERT,
     Cauchy,
     Exponential,

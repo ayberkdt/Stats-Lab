@@ -158,7 +158,7 @@ arithmetic), again with and without the second pass.
 
 ## Consequences
 
-New public names in `probstat.linalg` (experimental, module
+New public names in `uncertis.linalg` (experimental, module
 `linalg.incomplete_factorization`): `ilu0`, `ic0`, `ssor`, `ILU0Preconditioner`,
 `IC0Preconditioner`, `SSORPreconditioner`, `IncompleteSetupCost`,
 `ShiftAttempt`, `IncompleteFactorizationError`, `declared_property`, `preconditioned_cg`,
@@ -189,7 +189,7 @@ bibliography key is added for them.
 
 Commands run at the repository root (base b19a6e28):
 
-- `PYTHONPATH="src;tests" python -m pytest tests/test_incomplete_factorization.py -q -p no:cacheprovider`: see the notes for the counts (one slow-tier case skipped without `PROBSTAT_SLOW=1`).
+- `PYTHONPATH="src;tests" python -m pytest tests/test_incomplete_factorization.py -q -p no:cacheprovider`: see the notes for the counts (one slow-tier case skipped without `UNCERTIS_SLOW=1`).
 - The same module under the Python 3.11 interpreter with `python -m unittest test_incomplete_factorization`: OK.
 - Existing tests that touch the edited files: `tests/test_linalg_minres_preconditioned.py`, `tests/test_linalg_gmres.py`, `tests/test_linalg_operators_krylov.py`, `tests/test_math_infra_contracts.py` (with `-W error::RuntimeWarning`).
 - Oracles are independent of the module: a rational LU, a rational IKJ ILU(0), a square-root-free rational incomplete `L D L'` (the Cholesky factor is `L sqrt(D)`), the dense SSOR matrix built from its definition in `Fraction` arithmetic and solved exactly, an integer bidiagonal factor whose product `L L'` is exactly representable (the IC(0) factor is then reproduced bit for bit), and exact rational residuals of the returned iterates.

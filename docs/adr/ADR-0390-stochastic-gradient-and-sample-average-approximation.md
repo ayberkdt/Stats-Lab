@@ -28,7 +28,7 @@ declared treatment of a failed sample. The deterministic solvers
 
 Two new modules, `optimization/sgd.py` and `optimization/saa.py`, both
 registered experimental in `MODULE_STABILITY` and exported from
-`probstat.optimization`. `stochastic.py`, `quasi_newton.py`, `proximal.py` and
+`uncertis.optimization`. `stochastic.py`, `quasi_newton.py`, `proximal.py` and
 the executor are not edited.
 
 ### SGD (`sgd.py`)
@@ -201,7 +201,7 @@ Commands run at the repository root (base 63c6e0a5), with
 - `python -m unittest test_sgd_saa`: 51 tests run, OK, 1 skipped (the 10^5 tier)
   under Python 3.12.1 (about 12 s); under Python 3.11.15 (uv interpreter) 52
   tests, OK, 1 skipped (about 17 s). `python -m pytest tests/test_sgd_saa.py`:
-  51 passed, 1 skipped. With `PROBSTAT_SLOW=1`,
+  51 passed, 1 skipped. With `UNCERTIS_SLOW=1`,
   `python -m unittest test_sgd_saa.SlowLargeBatchTests` (10^5 scenarios): OK in
   12.0 s.
 - `python -m pytest tests/test_documentation_contract.py tests/test_architecture.py

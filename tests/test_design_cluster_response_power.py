@@ -13,7 +13,7 @@ as expected numbers.
 
 References:
     [EQ-MEAS-PLAN-100], [EQ-MEAS-PLAN-101], [EQ-MEAS-PLAN-102],
-    [EQ-MEAS-PLAN-103], [REF-PROBSTAT-VALIDATION].
+    [EQ-MEAS-PLAN-103], [REF-UNCERTIS-VALIDATION].
 
 """
 
@@ -25,7 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     ClusterResponsePowerRun,
     ClusterSummaryMoments,
     cluster_summary_distribution,
@@ -35,11 +35,11 @@ from probstat.design import (
     gaussian_limit_power,
     simulate_cluster_response_power,
 )
-from probstat.design.mixed_power_cluster_response import (
+from uncertis.design.mixed_power_cluster_response import (
     _draw_binomial,
     _draw_poisson,
 )
-from probstat.inference import t_test_power
+from uncertis.inference import t_test_power
 
 
 def expit(z: float) -> float:

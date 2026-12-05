@@ -22,7 +22,7 @@ import random
 import unittest
 from statistics import median
 
-from probstat.measurement import (
+from uncertis.measurement import (
     GeneralizabilityStudy,
     cohen_kappa,
     combine_results,
@@ -75,7 +75,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

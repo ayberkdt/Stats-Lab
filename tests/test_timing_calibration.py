@@ -17,7 +17,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     Sinusoid,
     dynamic_calibration_timing_effect,
     first_order_parameters,
@@ -103,7 +103,7 @@ def moments(values: list[float]) -> tuple[float, float, float]:
         fourth central moment.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(values)

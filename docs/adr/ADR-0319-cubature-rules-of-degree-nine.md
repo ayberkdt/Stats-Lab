@@ -22,7 +22,7 @@ rules are derived here.
 
 1. **New module `measurement.cubature_ninth_degree` (layer 5)**, standard
    library only, changing no existing module; the public names are exported
-   from `probstat.measurement`:
+   from `uncertis.measurement`:
    - `ninth_degree_rule(n)` and `NinthDegreeRule`: the stored rule for
      `n = 1 .. 6` with its points, weights, orbit structure, the relative
      residual of every moment equation evaluated on the points, whether a

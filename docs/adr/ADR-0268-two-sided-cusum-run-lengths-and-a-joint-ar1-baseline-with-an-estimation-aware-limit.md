@@ -25,8 +25,8 @@ independent routes in the tests.
 ## Decision
 
 1. **A new module `measurement.monitor_two_sided` (layer 5)**, standard
-   library only, using `probstat.linalg` and `measurement.monitors`. It changes
-   no existing module. Public names, exported from `probstat.measurement`:
+   library only, using `uncertis.linalg` and `measurement.monitors`. It changes
+   no existing module. Public names, exported from `uncertis.measurement`:
    - `cusum_two_sided_arl` and `cusum_signal_probabilities`: the joint
      Brook-Evans chain of `(C+, C-)` with separate allowances and thresholds,
      either side switchable off, the run length and `P(RL <= t)`
@@ -37,7 +37,7 @@ independent routes in the tests.
    - `cusum_lattice_arl` and `cusum_lattice_signal_probabilities`: the exact
      chain for integer readings in rational arithmetic [EQ-MEAS-QC-072].
 2. **A new module `measurement.monitor_baseline_ar1` (layer 5)**, standard
-   library only, using `probstat.linalg`, `foundations.random_streams` and
+   library only, using `uncertis.linalg`, `foundations.random_streams` and
    `measurement.monitors`:
    - `ar1_log_likelihood`, `ar1_score`, `ar1_simulate`: the exact Gaussian
      likelihood of a stationary AR(1) record, its analytic score and a

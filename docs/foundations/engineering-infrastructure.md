@@ -42,7 +42,7 @@ are 1/17, ln 17, 17/4, 0.5 ln(35/11) and -expm1(-0.005). A model that drops
 the shared offset gives 5/4 instead of 17/4 for the variance of the mean.
 
 ```python
-from probstat import aerospace, design, uq
+from uncertis import aerospace, design, uq
 
 graph = uq.SourceGraph(
     [
@@ -85,7 +85,7 @@ forward and reverse mode. The policy is a context variable, so:
 - a generator that yields inside the block keeps it on in the caller.
 
 ```python
-from probstat.numerics import (
+from uncertis.numerics import (
     admath,
     jacobian_vector_product,
     reverse_gradient,
@@ -149,7 +149,7 @@ condition number and refactorizes for each solve, so it is meant for small
 dense systems.
 
 ```python
-from probstat.numerics import (
+from uncertis.numerics import (
     linear_implicit_adjoint,
     residual_implicit_adjoint,
     residual_implicit_tangent,
@@ -233,7 +233,7 @@ on the oscillator at `h = 0.2`. The integration then returns a later root of
 ```python
 import math
 
-from probstat.numerics import rk4_event_sensitivity, rk4_state_sensitivity
+from uncertis.numerics import rk4_event_sensitivity, rk4_state_sensitivity
 
 
 def decay(t, x, theta):
@@ -305,8 +305,8 @@ model `H` only on some. Run `H` on a draw `z` with a known probability `s(z)`
 most `1/alpha`.
 
 ```python
-from probstat.inference import clopper_pearson_bound, clopper_pearson_interval
-from probstat.monte_carlo import (
+from uncertis.inference import clopper_pearson_bound, clopper_pearson_interval
+from uncertis.monte_carlo import (
     defensive_mixture,
     estimate_two_phase_importance,
     two_phase_contribution,
@@ -371,7 +371,7 @@ with `shared_offset_model`. It enumerates integer splits and does not assume
 that calibration readings add up.
 
 ```python
-from probstat.uq import (
+from uncertis.uq import (
     LinearSourceModel,
     MeasurementSource,
     SourceData,
@@ -454,7 +454,7 @@ chain whose escape is spread over many states can still pass it with a large
 error, as before.
 
 ```python
-from probstat.linalg import PythonBackend, cholesky, lu_solve, scaled_residual
+from uncertis.linalg import PythonBackend, cholesky, lu_solve, scaled_residual
 
 a = ((4.0, 1.0), (1.0, 3.0))
 factor = PythonBackend().factorize(a)
@@ -486,7 +486,7 @@ inverses, at points in the bulk and at tail masses of 1e-12, 1e-300, 1e-320,
 The values come from mpmath at 60 and at 90 digits. A record is kept only if
 the two agree to 45 digits, which shows stable arithmetic, not accuracy; each
 continuous inverse also stores the residual of its root. The generator does
-not import `probstat`, and SciPy's value is stored beside each record as a
+not import `uncertis`, and SciPy's value is stored beside each record as a
 second opinion. The test measures the log relative error
 `-log10(|x - r| / |r|)`, capped at 15.95 (the score of a correctly rounded
 double), and requires 12 digits in the bulk, 10 in the tails and 8 for the most
@@ -503,7 +503,7 @@ only a few digits in the subnormal band. Section 11 describes the repair.
 ```python
 import math
 
-from probstat.distributions import Binomial, Exponential, Normal, Poisson
+from uncertis.distributions import Binomial, Exponential, Normal, Poisson
 
 Exponential(1.0).sf(40.0)  # 4.24835e-18
 math.exp(-40.0)  # 4.24835e-18
@@ -533,7 +533,7 @@ JSON data. A block that raises stops the run with `BlockExecutionError` naming
 the block.
 
 ```python
-from probstat.foundations import block_ranges, block_seed, merge_tree, run_blocks
+from uncertis.foundations import block_ranges, block_seed, merge_tree, run_blocks
 
 
 def total(index, stream):
@@ -591,8 +591,8 @@ in 1000 trials is 0.00383. The run does not cover sequential stopping, MCMC
 diagnostics, multilevel estimators or probabilities below 1e-3.
 
 ```python
-from probstat.inference import wilson_score_interval
-from probstat.methodlab import interval_verdict
+from uncertis.inference import wilson_score_interval
+from uncertis.methodlab import interval_verdict
 
 passed = wilson_score_interval(947, 1000)
 failed = wilson_score_interval(927, 1000)
@@ -651,7 +651,7 @@ exists, with a closed form: the survival function of the gamma law with shape
 ```python
 import math
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     Binomial,
     Cauchy,
@@ -722,7 +722,7 @@ not covered here; the event derivative is `rk4_event_sensitivity`, in forward
 mode.
 
 ```python
-from probstat.numerics import rk4_adjoint_gradient, rk4_state_sensitivity
+from uncertis.numerics import rk4_adjoint_gradient, rk4_state_sensitivity
 lv = lambda t, x, th: [th[0]*x[0] - th[1]*x[0]*x[1], -th[2]*x[1] + th[3]*x[0]*x[1]]
 theta = [1.1, 0.4, 0.4, 0.1]
 common = dict(step=0.1, steps=12, terminal_cost=lambda x, th: 0.5 * x[0]**2, observations={6: [12.0, 3.0]})
@@ -767,7 +767,7 @@ An estimate built that way describes the finite part of the stream only.
 
 ```python
 import math
-from probstat.statistics import LogWeightAccumulator, RunningMoments
+from uncertis.statistics import LogWeightAccumulator, RunningMoments
 
 logs = [800.0, 799.0, 797.5, -math.inf, 790.0]
 acc = LogWeightAccumulator(logs)
@@ -815,7 +815,7 @@ a changed file or setting gives a new key.
 import tempfile
 from pathlib import Path
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ColumnSpec, CsvFormat, DatasetManifest, RawFile, SourceInfo,
     assign_rows, derived_cache_key, plan_unit_split, read_dataset_csv, table_units,
 )
@@ -824,7 +824,7 @@ root = Path(tempfile.mkdtemp())
 text = "id,day,temp\nr1,d1,280.5\nr2,d1,\nr3,d2,0\nr4,d3,281.25\nr5,d4,279.0\nr6,d4,NA\n"
 (root / "raw.csv").write_text(text, newline="")
 cols = (ColumnSpec("id", "text"), ColumnSpec("day", "text"), ColumnSpec("temp", "float", "K", ("", "NA")))
-manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1", cols)
+manifest = DatasetManifest("demo", "simulated", SourceInfo(), "synthetic, no restriction", (RawFile.from_file(root, "raw.csv"),), "uncertis.measurement.dataset_csv", "1", "1", cols)
 table = read_dataset_csv(manifest, root, format=CsvFormat(id_column="id"))
 manifest.files[0].size  # 73
 table.column("temp")  # (280.5, None, 0.0, 281.25, 279.0, None)
@@ -870,8 +870,8 @@ and has no control input in the score; nonlinear filters and smoothers are not
 covered.
 
 ```python
-from probstat.filtering import StateSpaceObservationModel, dual_matrix_derivatives
-from probstat.numerics import admath
+from uncertis.filtering import StateSpaceObservationModel, dual_matrix_derivatives
+from uncertis.numerics import admath
 F = lambda th: [[admath.tanh(th[0])]]
 Q = lambda th: [[admath.exp(th[1])]]
 R = lambda th: [[admath.exp(th[2])]]
@@ -927,10 +927,10 @@ passed a threshold is truncated.
 ```python
 import math
 
-from probstat.design import (
+from uncertis.design import (
     censored_log_likelihood, code_log_bin_mass, log_bin_mass, truncated_log_likelihood,
 )
-from probstat.measurement import Quantizer
+from uncertis.measurement import Quantizer
 
 far = log_bin_mass(40.0, 41.0, 0.0, 1.0)
 far.log_mass  # -804.608
@@ -985,7 +985,7 @@ wrong dimension is refused with the index of the row. A point 40 standard
 deviations out has a log density near -800 and stays finite.
 
 ```python
-from probstat.multivariate import MultivariateNormal, batch_log_pdf
+from uncertis.multivariate import MultivariateNormal, batch_log_pdf
 law = MultivariateNormal((0.0, 0.0), ((2.0, 1.0), (1.0, 2.0)))
 points = [(0.0, 0.0), (1.0, 1.0), (2.0, -1.0), (0.5, 0.25)]
 result = batch_log_pdf(law, points, labels=["a", "b", "c", "d"], max_block=2)
@@ -1045,7 +1045,7 @@ scratch, delete the manifest and its `.tmp` files.
 import os
 import tempfile
 
-from probstat.foundations import BlockRunCancelled, CancelToken, checkpoint_status, run_blocks
+from uncertis.foundations import BlockRunCancelled, CancelToken, checkpoint_status, run_blocks
 
 
 def total(index, stream):
@@ -1155,7 +1155,7 @@ cases).
 
 ```python
 import random
-from probstat.design import sequential_bounded_mean
+from uncertis.design import sequential_bounded_mean
 
 rng = random.Random(2026)
 run = sequential_bounded_mean(
@@ -1240,9 +1240,9 @@ import importlib.util
 import json
 from pathlib import Path
 
-import probstat
+import uncertis
 
-root = Path(probstat.__file__).resolve().parents[2]
+root = Path(uncertis.__file__).resolve().parents[2]
 
 
 def load(name):
@@ -1256,17 +1256,17 @@ signatures = load("generate_api_signatures")
 evidence = load("release_evidence")
 text = (root / "docs" / "api-signatures.json").read_text(encoding="utf-8")
 committed = json.loads(text)
-committed["modules"]["probstat.statistics"]["variance"]["signature"]  # (values, *, ddof=0)
+committed["modules"]["uncertis.statistics"]["variance"]["signature"]  # (values, *, ddof=0)
 committed["public_names"] > 6000  # True
 signatures.render_default(0.6826894921370857)  # 0.6826894921
 signatures.render_default(0.6826894921370857) == signatures.render_default(0.6826894921370859)  # True
 changed = copy.deepcopy(committed)
-changed["modules"]["probstat.statistics"]["variance"]["signature"] = "(values, *, ddof=1)"
+changed["modules"]["uncertis.statistics"]["variance"]["signature"] = "(values, *, ddof=1)"
 problems = signatures.compare_snapshots(committed, changed)
 len(problems)  # 1
-problems[0].split(" changed from ")[0]  # probstat.statistics.variance (stable)
-del changed["modules"]["probstat.statistics"]["variance"]
-signatures.compare_snapshots(committed, changed)[0].split(". ")[0]  # probstat.statistics.variance (stable) is no longer exported
+problems[0].split(" changed from ")[0]  # uncertis.statistics.variance (stable)
+del changed["modules"]["uncertis.statistics"]["variance"]
+signatures.compare_snapshots(committed, changed)[0].split(". ")[0]  # uncertis.statistics.variance (stable) is no longer exported
 evidence.parse_test_log("Ran 74 tests in 3.2s\n\nOK (skipped=2)\n")["counts"]  # {'run': 74, 'skipped': 2}
 {i["id"]: i["status"] for i in evidence.ledger_queue(root)["items"]}["Q00"]  # verified
 len(evidence.sha256_file_lf(root / "benchmarks" / "results" / "quick.json"))  # 64
@@ -1320,7 +1320,7 @@ covariance `G C_post G'` and the predicted measurement covariance
 `G C_post G' + R_new` are separate fields.
 
 ```python
-from probstat import inverse, linalg
+from uncertis import inverse, linalg
 
 a = ((1.0, 0.0), (1.0, 0.0))
 noise = linalg.DenseCovariance(((2.0, 1.0), (1.0, 2.0)))
@@ -1387,7 +1387,7 @@ unchanged.
 ```python
 import math
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     conjugate_gradient,
     hutchinson_trace,
@@ -1456,7 +1456,7 @@ hand-written table (`tools/oracle_registry_metadata.py`) and from facts read in
 the repository. `tests/test_oracle_registry.py` fails on an unknown fixture ID
 used by a consumer, a registered fixture with no consumer, a duplicate ID, a
 data file whose digest differs from the registry (the message quotes the
-regeneration command), a producer that imports `probstat` where the registry
+regeneration command), a producer that imports `uncertis` where the registry
 says it does not (read from the syntax tree, following imports of repository
 modules, not from text), a producer that imports an unlisted third-party
 module, a tolerance or evidence text that has gone from its file, and a stored JSON file that is
@@ -1497,9 +1497,9 @@ import importlib.util
 import json
 from pathlib import Path
 
-import probstat
+import uncertis
 
-root = Path(probstat.__file__).resolve().parents[2]
+root = Path(uncertis.__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location(
     "generate_oracle_registry", root / "tools" / "generate_oracle_registry.py"
 )
@@ -1513,10 +1513,10 @@ entries["AF-14"]["evidence_axes"]  # ['E1']
 entries["CALIB-SC-01"]["evidence_axes"]  # ['E4']
 entries["TAIL-DIST-01"]["data_files"][0]["counts"]  # {'records': 3278}
 entries["RPARITY-01"]["data_files"][0]["counts"]["cases"]  # 155
-entries["AF-01"]["producer"]["imports_probstat"]  # False
-entries["AF-07"]["producer"]["imports_probstat"]  # True
+entries["AF-01"]["producer"]["imports_uncertis"]  # False
+entries["AF-07"]["producer"]["imports_uncertis"]  # True
 len(entries["TAIL-DIST-01"]["data_files"][0]["sha256_lf"])  # 64
-oracles.import_scan(root / "tests" / "engineering_oracles.py")["imports_probstat"]  # False
+oracles.import_scan(root / "tests" / "engineering_oracles.py")["imports_uncertis"]  # False
 [m["key"] for m in registry["mutation_checks"] if m["caught"]][:2]  # ['omit-logdet', 'flip-implicit-adjoint']
 oracles.validate(registry, root)  # []
 ```
@@ -1542,9 +1542,9 @@ second is the limit of the gain; for `n >= 1` they agree. The module docstring
 of `linalg/krylov.py` now carries the stable label of its registry entry.
 
 ```python
-from probstat import design
-from probstat.distributions import Beta, Normal
-from probstat.measurement.monitor_delay_ar1 import cusum_arl_ar1
+from uncertis import design
+from uncertis.distributions import Beta, Normal
+from uncertis.measurement.monitor_delay_ar1 import cusum_arl_ar1
 
 def refused(**grid):
     try:
@@ -1616,8 +1616,8 @@ import random
 import tempfile
 from pathlib import Path
 
-from probstat.foundations import BlockRunCancelled, checkpoint_status, run_blocks
-from probstat.statistics import AccumulatorStateError, ModelCallCounter, RunningMoments
+from uncertis.foundations import BlockRunCancelled, checkpoint_status, run_blocks
+from uncertis.statistics import AccumulatorStateError, ModelCallCounter, RunningMoments
 
 
 def block(index, stream):
@@ -1745,8 +1745,8 @@ the dense `gaussian_fisher_information`.
 ```python
 import math
 
-from probstat.design import gaussian_fisher_information, gaussian_fisher_trace_term
-from probstat.linalg import (
+from uncertis.design import gaussian_fisher_information, gaussian_fisher_trace_term
+from uncertis.linalg import (
     DenseOperator,
     DiagonalOperator,
     block_jacobi_preconditioner,
@@ -1846,13 +1846,13 @@ replicates; the stored benchmark uses 400).
 import math
 from fractions import Fraction
 
-from probstat.inference import (
+from uncertis.inference import (
     adaptive_metropolis,
     monte_carlo_standard_error,
     split_rhat,
     wilson_score_interval,
 )
-from probstat.monte_carlo import multilevel_monte_carlo
+from uncertis.monte_carlo import multilevel_monte_carlo
 
 
 def gamma_density(rate):
@@ -1965,7 +1965,7 @@ before the event step and does not change a bit of the result.
 
 ```python
 import math
-from probstat.numerics import rk4_event_adjoint_gradient, rk4_event_sensitivity
+from uncertis.numerics import rk4_event_adjoint_gradient, rk4_event_sensitivity
 fall = lambda t, x, th: [x[1], -th[0]]
 ground = lambda t, x, th: x[0]
 decay = lambda t, x, th: [-th[0] * x[0]]
@@ -2020,7 +2020,7 @@ the number of readings, and a matrix of the wrong shape or an innovation
 covariance that is not positive definite is refused with its step.
 
 ```python
-from probstat.filtering import PerStep, StateSpaceObservationModel
+from uncertis.filtering import PerStep, StateSpaceObservationModel
 
 model = StateSpaceObservationModel(
     [[0.9]], [[0.1]], [[0.2]],
@@ -2084,7 +2084,7 @@ per application does not depend on how many rows are selected; the cost of a
 run is `q` solves for each remaining candidate in each round.
 
 ```python
-from probstat import design
+from uncertis import design
 a = [[1, 0], [-2, -2], [2, -2]]
 eye = [[1, 0], [0, 1]]
 r = design.greedy_goal_sensor_design(a, [1, 1, 1], prior_factor=eye, qoi=[[2, 0]], budget=2)
@@ -2142,8 +2142,8 @@ reported as real data; asking for `claim="real_data"` raises
 import tempfile
 from pathlib import Path
 
-from probstat.measurement import ColumnSpec, DatasetManifest, RawFile, SourceInfo, plan_unit_split
-from probstat.workflow import (
+from uncertis.measurement import ColumnSpec, DatasetManifest, RawFile, SourceInfo, plan_unit_split
+from uncertis.workflow import (
     ExperimentCampaign, campaign_data_report, campaign_data_report_markdown,
 )
 
@@ -2161,7 +2161,7 @@ columns = (ColumnSpec("record_id", "text"), ColumnSpec("run_id", "text"),
            ColumnSpec("unit", "text"), ColumnSpec("day", "text"))
 split = plan_unit_split("by-day", ("d0", "d1", "d2"), {"fit": 0.7, "check": 0.3}, unit_column="day", root_seed=5)
 manifest = DatasetManifest("demo-data", "simulated", SourceInfo(), "synthetic, no restriction",
-                           (RawFile.from_file(root, "raw.csv"),), "probstat.measurement.dataset_csv", "1", "1",
+                           (RawFile.from_file(root, "raw.csv"),), "uncertis.measurement.dataset_csv", "1", "1",
                            columns).with_split(split)
 schema = ("record_id", "run_id", "reference", "indication", "unit")
 summary = campaign.ingest_manifest(manifest, root, plan_id="P1", schema=schema)
@@ -2223,7 +2223,7 @@ functions and the implicit-function adjoints are not part of this interface.
 
 ```python
 import math
-from probstat.numerics import (
+from uncertis.numerics import (
     ApproximateGradientError, EvaluatorGradientProvider,
     ProductGradientProvider, compare_gradients,
 )
@@ -2327,7 +2327,7 @@ Worker start-up has no limit, and cluster templates and remote schedulers are
 not provided.
 
 ```python
-from probstat.foundations import BlockTimeout, run_blocks
+from uncertis.foundations import BlockTimeout, run_blocks
 
 
 def total(index, stream):
@@ -2379,7 +2379,7 @@ double (a corner beyond about `1e154` standard deviations) the status is
 `"unrepresentable"` and `quantized_score` raises.
 
 ```python
-from probstat.design import (
+from uncertis.design import (
     HeteroscedasticModel, Quantizer, bin_probabilities, quantized_score,
     quantizer_log_bin_mass,
 )
@@ -2415,7 +2415,7 @@ its text names the fixture or when its class does (in a docstring or in
 whole listed test, so one may belong to another assertion of the same test.
 The check fails when a consumer test is missing, when a kind is not
 one of the five, when a test names an `FX-` identifier that is not in the
-catalogue, or when the catalogue generator imports `probstat` or a third-party
+catalogue, or when the catalogue generator imports `uncertis` or a third-party
 package other than mpmath, numpy and scipy. The registry records what is
 written in the repository; it does not prove that a test compares the right
 quantity, and it does not check the catalogue class against the cited source.
@@ -2428,9 +2428,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
-import probstat
+import uncertis
 
-root = Path(probstat.__file__).resolve().parents[2]
+root = Path(uncertis.__file__).resolve().parents[2]
 registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
 section = registry["measurement_fixtures"]
 fixtures = section["fixtures"]
@@ -2500,7 +2500,7 @@ estimating.
 ```python
 import math
 
-from probstat.linalg import DenseOperator, deflated_hutchinson_trace, hutchinson_trace
+from uncertis.linalg import DenseOperator, deflated_hutchinson_trace, hutchinson_trace
 
 n = 40
 a = [[math.exp(-(((i - j) / 6.0) ** 2)) for j in range(n)] for i in range(n)]
@@ -2557,7 +2557,7 @@ the step and can refuse a trajectory that never crosses. Several resets are not
 covered.
 
 ```python
-from probstat.numerics import rk4_event_reset_adjoint_gradient, rk4_event_reset_sensitivity
+from uncertis.numerics import rk4_event_reset_adjoint_gradient, rk4_event_reset_sensitivity
 
 rhs = lambda t, x, th: [x[1], -th[1]]
 event = lambda t, x, th: x[0]
@@ -2627,8 +2627,8 @@ function and the reason.
 ```python
 import math
 
-from probstat.filtering import ExtendedKalmanObjective, extended_kalman_filter
-from probstat.numerics import AutodiffUnsupportedError, admath
+from uncertis.filtering import ExtendedKalmanObjective, extended_kalman_filter
+from uncertis.numerics import AutodiffUnsupportedError, admath
 
 dt = 0.1
 model = ExtendedKalmanObjective(
@@ -2709,11 +2709,11 @@ Check your own problem the same way before trusting an interval:
 ```python
 import math
 
-from probstat.distributions import Normal
-from probstat.inference import wilson_score_interval
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.reliability import ModelLimitState, cross_entropy_importance_sampling
-from probstat.uq import QuantityOfInterest
+from uncertis.distributions import Normal
+from uncertis.inference import wilson_score_interval
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.reliability import ModelLimitState, cross_entropy_importance_sampling
+from uncertis.uq import QuantityOfInterest
 
 names = ("u1", "u2")
 inputs = JointInput.independent(*(RandomInput(n, Normal(0.0, 1.0)) for n in names))
@@ -2791,7 +2791,7 @@ import hashlib
 import tempfile
 from pathlib import Path
 
-from probstat.measurement import (
+from uncertis.measurement import (
     PARSER_CSV,
     PARSER_JSONL,
     PARSER_TSV,
@@ -2851,7 +2851,7 @@ files["torn.jsonl"] = ('{"id":"r1","temp":1,"n":1}\n{"id":"r2",\n', PARSER_JSONL
 refusal("torn.jsonl")  # ('ValueError', 'line 2')
 files["twice.jsonl"] = ('{"id":"r1","id":"r2","temp":1,"n":1}\n', PARSER_JSONL)
 refusal("twice.jsonl")  # ('ValueError', 'line 1')
-refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'probstat.measurement.dataset_jsonl')")
+refusal("raw.jsonl", format=CsvFormat())  # ('DatasetFormatError', "the manifest declares jsonl (parser 'uncertis.measurement.dataset_jsonl')")
 ```
 
 The digests are not quoted, because they are SHA-256 values.
@@ -2878,9 +2878,9 @@ unchanged, not who made them.
 import importlib.util
 from pathlib import Path
 
-import probstat
+import uncertis
 
-root = Path(probstat.__file__).resolve().parents[2]
+root = Path(uncertis.__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("g", root / "tools" / "generate_sbom.py")
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
@@ -3285,7 +3285,7 @@ g.parse_requirement("ruff>=0.6,<0.17")["constraint"]  # '>=0.6,<0.17'
   spread. A study that finds no undercoverage in 400 replicates has not shown
   the interval valid (a fixed proposal with infinite-variance weights passed).
 - A file whose manifest declares the wrong parser is refused, not guessed: a
-  JSON Lines file under a manifest with `parser="probstat.measurement.dataset_csv"`
+  JSON Lines file under a manifest with `parser="uncertis.measurement.dataset_csv"`
   raises `DatasetFormatError`. Declare `PARSER_TSV` or `PARSER_JSONL` in the
   manifest, and read it with `read_dataset_table`, which takes the format from
   the declaration.

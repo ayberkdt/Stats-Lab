@@ -24,7 +24,7 @@ classical and were not read.
 1. **New module `uq.gum_bayes_reading_laws` (layer 2)**, standard library
    only, using `uq.gum_bayes_nonnormal.LocationPrior` and the Gauss-Legendre
    rule of `uq.gum_bayes_scale_priors`; the existing module is not changed
-   and its public API is unchanged. Exports are added to `probstat.uq`.
+   and its public API is unchanged. Exports are added to `uncertis.uq`.
    - `triangular_posterior`, `arcsine_posterior` and the general
      `reading_posterior` with `ReadingLaw` (`triangular_reading_law`,
      `arcsine_reading_law`, `student_t_reading_law`, `laplace_reading_law`,

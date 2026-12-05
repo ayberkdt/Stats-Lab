@@ -1,4 +1,4 @@
-"""Frozen excerpt of ``probstat.linalg.krylov`` at base commit fc630761.
+"""Frozen excerpt of ``uncertis.linalg.krylov`` at base commit fc630761.
 
 The functions below are copied unchanged from the module as it was before the
 preconditioner keyword of ``conjugate_gradient`` was added, so that a test can
@@ -18,8 +18,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
-from probstat.linalg.dense import Vector
-from probstat.linalg.operators import (
+from uncertis.linalg.dense import Vector
+from uncertis.linalg.operators import (
     CountingOperator,
     LinearOperator,
     OperatorCounts,
@@ -95,7 +95,7 @@ def _require_positive_int(value: object, name: str) -> int:
     """Validate a positive integer.
 
     References:
-        Project validation policy [REF-PROBSTAT-VALIDATION].
+        Project validation policy [REF-UNCERTIS-VALIDATION].
 
     """
     if isinstance(value, bool) or not isinstance(value, int):
@@ -109,7 +109,7 @@ def _require_tolerance(value: object, name: str, *, allow_zero: bool = True) -> 
     """Validate a finite non-negative tolerance.
 
     References:
-        Project validation policy [REF-PROBSTAT-VALIDATION].
+        Project validation policy [REF-UNCERTIS-VALIDATION].
 
     """
     if isinstance(value, bool) or not isinstance(value, (int, float)):

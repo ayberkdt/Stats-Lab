@@ -1,9 +1,9 @@
 # R oracles
 
-`parity.R` produces the reference values of the probstat-versus-R parity
+`parity.R` produces the reference values of the uncertis-versus-R parity
 suite. It evaluates R on literal copies of classic R datasets and writes
 `tests/data/r_parity.json`; `tests/test_r_parity.py` reads that file and
-repeats every case in probstat, so the tests never call R.
+repeats every case in uncertis, so the tests never call R.
 
 ## Regenerating
 
@@ -30,14 +30,14 @@ reproduces the file byte for byte.
   `abs_deviation_anova` is the base-R Levene and Brown-Forsythe statistic).
 - `datasets`: every input, column by column.
 - `cases`: one record per comparison with `id`, `area`, `target` (the dotted
-  probstat name), `r_call` (the exact string that was evaluated), `inputs`,
+  uncertis name), `r_call` (the exact string that was evaluated), `inputs`,
   `r_value` (named arrays), `tolerance` (`relative`, `absolute`), and
-  `tolerance_reason`; optional `note` (a definitional choice) and `probstat`
+  `tolerance_reason`; optional `note` (a definitional choice) and `uncertis`
   (arguments the Python side needs).
-- `skipped`: R functions that have no comparable probstat counterpart, with
+- `skipped`: R functions that have no comparable uncertis counterpart, with
   the reason.
 
-A value passes when `|probstat - R| <= absolute + relative * |R|`.
+A value passes when `|uncertis - R| <= absolute + relative * |R|`.
 
 ## Adding a case
 
@@ -46,8 +46,8 @@ A value passes when `|probstat - R| <= absolute + relative * |R|`.
    Use relative 1e-10 or tighter when both sides evaluate the same closed form
    or special function; a looser tolerance needs a reason that names the
    algorithm that limits the agreement.
-2. If R and probstat use different, equally valid definitions, change the R
-   call to probstat's definition and explain it in `note`, or record the
+2. If R and uncertis use different, equally valid definitions, change the R
+   call to uncertis's definition and explain it in `note`, or record the
    function with `add_skip`. Never widen a tolerance to absorb a definitional
    difference.
 3. Regenerate the JSON file and register an adapter for the new id in

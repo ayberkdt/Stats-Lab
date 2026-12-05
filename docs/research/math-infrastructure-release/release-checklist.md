@@ -24,7 +24,7 @@ project's promotion criteria are met; a release does not change a label.
 | G1 mathematical kernels | G1-2 | Oracle values come from an independent route and are registered | `test: tests/test_oracle_registry.py`; `file: tests/math_infra_oracles.py` | |
 | G1 mathematical kernels | G1-3 | The sparse interior-point tests run under a no-dense guard on `materialize` (a dense matrix built through `matvec` or `to_dense` is not seen) | `file: tests/linalg_helpers.py`; `test: tests/test_interior_point_sparse.py` | |
 | G1 mathematical kernels | G1-4 | Lint is clean | `command: python -m ruff check .` | |
-| G1 mathematical kernels | G1-5 | Types are clean | `command: python -m mypy src/probstat` | |
+| G1 mathematical kernels | G1-5 | Types are clean | `command: python -m mypy src/uncertis` | |
 | G1 mathematical kernels | G1-6 | Layering of the packages holds | `test: tests/test_architecture.py` | |
 | G2 solver | G2-1 | Constrained solvers recompute stationarity and feasibility at the returned point | `test: tests/test_interior_point.py`; `test: tests/test_qp_active_set.py`; `test: tests/test_kkt_equality_qp.py` | |
 | G2 solver | G2-2 | Sparse and matrix-free routes agree with the dense twin | `test: tests/test_interior_point_sparse.py` | |

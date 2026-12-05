@@ -22,19 +22,19 @@ import math
 import unittest
 from collections.abc import Mapping
 
-from probstat.distributions import Normal, StudentT, Uniform
-from probstat.modeling import (
+from uncertis.distributions import Normal, StudentT, Uniform
+from uncertis.modeling import (
     GaussianCopula,
     JointInput,
     ProbabilisticModel,
     RandomInput,
 )
-from probstat.modeling.benchmarks import (
+from uncertis.modeling.benchmarks import (
     ISHIGAMI_FIRST_ORDER,
     ISHIGAMI_TOTAL,
     ishigami_model,
 )
-from probstat.sensitivity import (
+from uncertis.sensitivity import (
     fast_analysis,
     fast_frequencies,
     fast_indices,
@@ -45,7 +45,7 @@ from probstat.sensitivity import (
     tornado_analysis,
     tornado_function,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 LINEAR_WEIGHTS = (1.0, 2.0, 3.0)
 LINEAR_SHARES = tuple(w * w / 14.0 for w in LINEAR_WEIGHTS)
@@ -474,8 +474,8 @@ class ExtendedFastTests(unittest.TestCase):
         """
         from unittest import mock
 
-        from probstat.foundations.random_streams import RandomStream
-        from probstat.sensitivity import fast as fast_module
+        from uncertis.foundations.random_streams import RandomStream
+        from uncertis.sensitivity import fast as fast_module
 
         a, b = 7.0, 0.1
 

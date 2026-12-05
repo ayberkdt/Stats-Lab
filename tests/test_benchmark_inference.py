@@ -9,7 +9,7 @@ algebra, the Laplace stationarity, then the Laplace / pCN / SMC comparison
 against the quadrature reference with Monte Carlo bands, evidence and Bayes
 factors, determinism, and the failure cases (weak identification, too few
 particles, no reference in three dimensions, invalid input). The slow tier
-(``PROBSTAT_SLOW=1``) runs informative data with larger budgets and prints the
+(``UNCERTIS_SLOW=1``) runs informative data with larger budgets and prints the
 measured numbers.
 """
 
@@ -20,7 +20,7 @@ import os
 import random
 import unittest
 
-from probstat.inverse.benchmark_inference import (
+from uncertis.inverse.benchmark_inference import (
     PREDECLARED_SEEDS,
     ExpansionData,
     ModelSpec,
@@ -35,8 +35,8 @@ from probstat.inverse.benchmark_inference import (
     prior_width_sensitivity,
     synthetic_expansion_data,
 )
-from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.linalg import DenseCovariance, ScaledIdentityCovariance
+from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
+from uncertis.linalg import DenseCovariance, ScaledIdentityCovariance
 
 C_KM_S = 299792.458
 
@@ -439,7 +439,7 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(problem.target.log_likelihood((-16.0,)), -math.inf)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowInferenceStudy(unittest.TestCase):
     """Informative data (sigma = 0.015, 24 SNe), larger budgets, printed numbers."""
 

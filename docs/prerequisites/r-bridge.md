@@ -1,6 +1,6 @@
 # R Bridge
 
-This guide maps common R calls to their `probstat` equivalents and spells out
+This guide maps common R calls to their `uncertis` equivalents and spells out
 where the two disagree on parameterization, defaults, or reported quantities.
 It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
 
@@ -12,7 +12,7 @@ It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
   `binom.test.R`, `p.adjust.R`, `quantile.R`, `optim.R`, `nlm.R`, `mad.R`) on
   2026-10-11.
 - Reference values in the "R value" columns were computed independently of
-  `probstat` with mpmath 1.3.0 (30 significant digits, closed forms where they
+  `uncertis` with mpmath 1.3.0 (30 significant digits, closed forms where they
   exist) and SciPy 1.14.1, then rounded to 7 significant digits, which is R's
   default print precision (`getOption("digits")`). They are what the R
   formulas give; they are not transcripts of an R session.
@@ -23,7 +23,7 @@ It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
 
 ## 1. Distribution functions: `d`, `p`, `q`, `r`
 
-| R | `probstat` | Notes |
+| R | `uncertis` | Notes |
 |---|---|---|
 | `dfoo(x, ...)` | `Foo(...).pdf(x)` / `.pmf(k)` | densities for continuous, masses for discrete families |
 | `dfoo(x, ..., log = TRUE)` | `.log_pdf(x)` / `.log_pmf(k)` | |
@@ -34,7 +34,7 @@ It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
 | `pfoo(..., log.p = TRUE)` | none | take `math.log` of `cdf`/`sf` |
 | `rfoo(n, ...)` | `.sample(n, seed=...)` | streams differ from R even for equal seeds (section 5) |
 
-| R family | `probstat` class | Parameterization notes |
+| R family | `uncertis` class | Parameterization notes |
 |---|---|---|
 | `norm(mean, sd)` | `Normal(mu, sigma)` | standard deviation, not variance |
 | `lnorm(meanlog, sdlog)` | `LogNormal(mu, sigma)` | parameters of `log X` |
@@ -54,7 +54,7 @@ It is written for readers who learned statistics in R [REF-R-CORE-TEAM].
 
 ```python
 import math
-from probstat.distributions import (
+from uncertis.distributions import (
     Normal, StudentT, ChiSquare, FisherF, Gamma, Exponential, Weibull,
     LogNormal, Beta, Binomial, Poisson, Geometric, NegativeBinomial, Logistic,
 )
@@ -130,7 +130,7 @@ dnbinom(3, 2, 0.4)     0.13824
 
 ## 2. Descriptive statistics
 
-| R | `probstat.statistics` | Notes |
+| R | `uncertis.statistics` | Notes |
 |---|---|---|
 | `mean(x)` | `mean(x)` | |
 | `var(x)`, `sd(x)` | `variance(x, ddof=1)`, `standard_deviation(x, ddof=1)` | **default `ddof=0` differs from R's `n - 1`** |
@@ -138,15 +138,15 @@ dnbinom(3, 2, 0.4)     0.13824
 | `cor(x, y)` | `pearson_correlation(x, y)` | |
 | `cor(x, y, method = "spearman")` | `spearman_correlation(x, y)` | |
 | `median(x)` | `median(x)` | |
-| `quantile(x, p, type = k)` | `quantile(x, p, method=k)`, `quantiles(x, ps, method=k)` | all nine Hyndman-Fan types, type 7 by default in both [REF-HYNDMAN-FAN-1996]; where `n p` is an integer only in exact arithmetic (`n = 100`, `p = 0.07`), R's step types 1-3 follow the rounded product and probstat the level as written |
+| `quantile(x, p, type = k)` | `quantile(x, p, method=k)`, `quantiles(x, ps, method=k)` | all nine Hyndman-Fan types, type 7 by default in both [REF-HYNDMAN-FAN-1996]; where `n p` is an integer only in exact arithmetic (`n = 100`, `p = 0.07`), R's step types 1-3 follow the rounded product and uncertis the level as written |
 | `IQR(x)` | `interquartile_range(x)` | type 7 in both |
-| `e1071::skewness(x, type = k)`, `e1071::kurtosis(x, type = k)` | `skewness(x, type=k)`, `excess_kurtosis(x, type=k)` | **e1071 defaults to type 3 (`b1`, `b2`), probstat to type 1 (`g1`, `g2`)**; type 2 is `G1`, `G2` [REF-JOANES-GILL-1998] |
-| `mad(x)` | `median_absolute_deviation(x)` | R multiplies by `constant = 1.4826`; `probstat` uses `1/qnorm(0.75) = 1.482602...`, a relative difference of about `1.5e-6` |
+| `e1071::skewness(x, type = k)`, `e1071::kurtosis(x, type = k)` | `skewness(x, type=k)`, `excess_kurtosis(x, type=k)` | **e1071 defaults to type 3 (`b1`, `b2`), uncertis to type 1 (`g1`, `g2`)**; type 2 is `G1`, `G2` [REF-JOANES-GILL-1998] |
+| `mad(x)` | `median_absolute_deviation(x)` | R multiplies by `constant = 1.4826`; `uncertis` uses `1/qnorm(0.75) = 1.482602...`, a relative difference of about `1.5e-6` |
 | `scale(x)` | `z_scores(x, ddof=1)` | R centers and divides by `sd`, i.e. `n - 1` |
 | `ecdf(x)(t)` | `empirical_cdf(x, t)` | right-continuous step function |
 
 ```python
-from probstat.statistics import (
+from uncertis.statistics import (
     variance, standard_deviation, quantiles, interquartile_range,
     median_absolute_deviation, empirical_cdf,
 )
@@ -175,17 +175,17 @@ differs from the value above by about `3e-6` because of the rounded constant.
 
 ## 3. Classical tests
 
-| R | `probstat.inference` | Notes |
+| R | `uncertis.inference` | Notes |
 |---|---|---|
 | `t.test(x, mu = m)` | `one_sample_t_test(x, null_mean=m)` | |
 | `t.test(x, y)` | `two_sample_t_test(x, y)` | Welch is the default in both (`var.equal = FALSE`, `equal_variances=False`) |
 | `t.test(x, y, var.equal = TRUE)` | `two_sample_t_test(x, y, equal_variances=True)` | |
 | `t.test(x, y, paired = TRUE)` | `paired_t_test(x, y)` | |
 | `alternative = "two.sided"/"greater"/"less"` | `alternative="two-sided"/"greater"/"less"` | hyphen instead of dot |
-| `chisq.test(tab)` | `chi_square_independence_test(tab, yates_correction=...)` | **R applies Yates' correction to 2 x 2 tables by default (`correct = TRUE`); `probstat` defaults to `False`.** Pass `yates_correction=True` to match R on 2 x 2 tables |
+| `chisq.test(tab)` | `chi_square_independence_test(tab, yates_correction=...)` | **R applies Yates' correction to 2 x 2 tables by default (`correct = TRUE`); `uncertis` defaults to `False`.** Pass `yates_correction=True` to match R on 2 x 2 tables |
 | `chisq.test(x, p = p)` | `chi_square_goodness_of_fit(x, p)` | `estimated_parameters=` reduces the degrees of freedom; R has no such argument |
-| `fisher.test(tab)` | `fisher_exact_test(tab)` | same two-sided rule (sum of tables no more probable than observed, relative tolerance `1e-7`); **R reports the conditional MLE of the odds ratio, `probstat` the sample odds ratio `ad/(bc)`**; `fisher_exact_test` takes 2 x 2 tables |
-| `fisher.test(tab)` on an r x c table | `fisher_exact_rxc_test(tab)` | exact Freeman-Halton p-value by a network algorithm in both; probstat raises `ValueError` past `max_evaluations` where R raises a workspace error; `simulate.p.value = TRUE, B = b` is `simulate=True, replicates=b` (different random streams) |
+| `fisher.test(tab)` | `fisher_exact_test(tab)` | same two-sided rule (sum of tables no more probable than observed, relative tolerance `1e-7`); **R reports the conditional MLE of the odds ratio, `uncertis` the sample odds ratio `ad/(bc)`**; `fisher_exact_test` takes 2 x 2 tables |
+| `fisher.test(tab)` on an r x c table | `fisher_exact_rxc_test(tab)` | exact Freeman-Halton p-value by a network algorithm in both; uncertis raises `ValueError` past `max_evaluations` where R raises a workspace error; `simulate.p.value = TRUE, B = b` is `simulate=True, replicates=b` (different random streams) |
 | `oneway.test(y ~ g)` | `welch_anova(*groups)` | Welch's test is the default of `oneway.test` (`var.equal = FALSE`); `var.equal = TRUE` is `one_way_anova(*groups)` |
 | `fligner.test(y ~ g)` | `fligner_killeen_test(*groups)` | median-centred normal-score statistic and chi-square p-value in both |
 | `binom.test(x, n, p)` | `binomial_test(x, n, null_probability=p)` | same two-sided rule (outcomes with mass at most the observed mass, relative tolerance `1e-7`) |
@@ -195,7 +195,7 @@ differs from the value above by about `3e-6` because of the rounded constant.
 
 Rank tests choose between exact and normal-approximation p-values
 differently. R's default (`exact = NULL`) uses the exact route when
-`n < 50` (signed rank) or `n_x < 50 && n_y < 50` (rank sum). `probstat`'s
+`n < 50` (signed rank) or `n_x < 50 && n_y < 50` (rank sum). `uncertis`'s
 `method="auto"` uses it when the sizes are at most 50 and there are no
 ties. How R handles ties and zeros on the exact route has changed between R
 versions (the current development source computes exact p-values with ties),
@@ -207,7 +207,7 @@ at one, in both (for the signed-rank statistic R picks the tail by comparing
 there are no zeros or ties).
 
 ```python
-from probstat.inference import (
+from uncertis.inference import (
     one_sample_t_test, two_sample_t_test, chi_square_independence_test,
     fisher_exact_test, binomial_test, wilcoxon_signed_rank_test,
     mann_whitney_u_test, adjust_p_values,
@@ -294,20 +294,20 @@ by (0.057083, 0.114167, 0.114167, 0.057083, 0.456667)
 
 ## 4. Optimization, roots, and regression
 
-| R | `probstat` | Notes |
+| R | `uncertis` | Notes |
 |---|---|---|
 | `optim(par, fn)` | `optimization.minimize_nelder_mead(fn, par)` | Nelder-Mead is R's default method |
 | `optim(par, fn, gr, method = "BFGS")` | `optimization.minimize_bfgs(fn, par, gradient=gr)` | central differences when no gradient is given, as in R |
-| `$par`, `$value`, `$counts`, `$convergence == 0` | `.x`, `.value`, `.evaluations`, `.converged` | `probstat` counts finite-difference calls in `evaluations` |
+| `$par`, `$value`, `$counts`, `$convergence == 0` | `.x`, `.value`, `.evaluations`, `.converged` | `uncertis` counts finite-difference calls in `evaluations` |
 | `control = list(fnscale = -1)` | minimize `lambda x: -fn(x)` | |
-| `uniroot(f, c(a, b))` | `optimization.brent_root(f, a, b)` | R's default `tol = .Machine$double.eps^0.25` (about `1.2e-4`); `probstat` defaults to `1e-12`, so roots agree only to R's tolerance |
+| `uniroot(f, c(a, b))` | `optimization.brent_root(f, a, b)` | R's default `tol = .Machine$double.eps^0.25` (about `1.2e-4`); `uncertis` defaults to `1e-12`, so roots agree only to R's tolerance |
 | `nls(...)` | `optimization.least_squares(residual, x0)` | Levenberg-Marquardt (closer to `minpack.lm::nlsLM`); R's `nls` default is Gauss-Newton |
 | `vcov(nls_fit)` | `optimization.gauss_newton_covariance(fit)` | `s^2 (J'J)^-1` |
 | `lm(y ~ x)` | `inference.fit_simple_linear_regression(x, y)` | one predictor; `.intercept`, `.slope`, `.residuals`, `.r_squared`, `.residual_variance` (= `sigma(fit)^2`) |
 
 ```python
-from probstat.optimization import brent_root, minimize_bfgs, minimize_nelder_mead
-from probstat.inference import fit_simple_linear_regression
+from uncertis.optimization import brent_root, minimize_bfgs, minimize_nelder_mead
+from uncertis.inference import fit_simple_linear_regression
 
 root = brent_root(lambda t: t ** 3 - t - 1.0, 1.0, 2.0)
 print(f"uniroot(function(x) x^3 - x - 1, c(1, 2))$root ~ {root.root:.12f}")
@@ -335,7 +335,7 @@ The real root of `x^3 = x + 1` is `1.324717957244746...` (mpmath); R's
 `set.seed(42); rnorm(3)` and `Normal().sample(3, seed=42)` do **not** produce
 the same numbers. Python's `random` module and R both default to the Mersenne
 Twister, but the seeding procedures and the normal-variate algorithms differ.
-Reproducibility therefore holds within `probstat`, not across languages; port
+Reproducibility therefore holds within `uncertis`, not across languages; port
 simulation studies by comparing distributions or Monte Carlo summaries, never
 individual draws.
 
@@ -349,7 +349,7 @@ only `seed: int`); higher-level functions such as `inference.bootstrap` and
 `sensitivity.sobol_analysis` accept a stream directly.
 
 ```python
-from probstat.foundations import RandomStream
+from uncertis.foundations import RandomStream
 
 root = RandomStream(42)
 first = Normal().sample(3, seed=root.child("inputs").integer_seed())
@@ -366,7 +366,7 @@ True False
 
 ## 6. Bootstrap: `boot::boot` and `boot::boot.ci`
 
-| R (`boot` package [REF-DAVISON-HINKLEY-1997]) | `probstat.inference` |
+| R (`boot` package [REF-DAVISON-HINKLEY-1997]) | `uncertis.inference` |
 |---|---|
 | `boot(data, function(d, i) mean(d[i]), R = 2000)` | `bootstrap(lambda sample: mean(sample), data, replicates=2000, seed=...)` |
 | `boot.ci(b, type = "perc" / "basic" / "norm" / "stud" / "bca")` | `bootstrap_confidence_interval(stat, data, method="percentile" / "basic" / "normal" / "studentized" / "bca")` |
@@ -377,8 +377,8 @@ Bootstrap results agree with `boot` only up to Monte Carlo error and each
 package's quantile-interpolation rules, because the random streams differ.
 
 ```python
-from probstat.inference import bootstrap, bootstrap_confidence_interval
-from probstat.statistics import mean
+from uncertis.inference import bootstrap, bootstrap_confidence_interval
+from uncertis.statistics import mean
 
 data = (2.1, 3.4, 1.9, 5.6, 4.4, 3.3, 2.8, 6.1, 3.9, 4.0)
 result = bootstrap(mean, data, replicates=2000, seed=7)
@@ -397,7 +397,7 @@ plug-in se = 0.4102
 
 ## 7. Sobol indices: `sensitivity::sobol`, `soboljansen`
 
-| R (`sensitivity` package) | `probstat.sensitivity` |
+| R (`sensitivity` package) | `uncertis.sensitivity` |
 |---|---|
 | `soboljansen(model, X1, X2)` with two base samples | `estimate_sobol_indices(model, sample_a, sample_b)` |
 | `sobolSalt`, `sobol2007`, ... on a model with declared input laws | `sobol_analysis(model, quantity, size, seed=...)` on a `modeling.ProbabilisticModel` |
@@ -410,7 +410,7 @@ comparing. Indices are not clipped to `[0, 1]`.
 
 ```python
 import random
-from probstat.sensitivity import estimate_sobol_indices
+from uncertis.sensitivity import estimate_sobol_indices
 
 def ishigami(v):
     return math.sin(v[0]) + 7.0 * math.sin(v[1]) ** 2 + 0.1 * v[2] ** 4 * math.sin(v[0])
@@ -438,7 +438,7 @@ Monte Carlo error in the second decimal.
 
 ## 8. Multivariate normal: `mvtnorm`
 
-| R (`mvtnorm` [REF-GENZ-BRETZ-2009]) | `probstat` |
+| R (`mvtnorm` [REF-GENZ-BRETZ-2009]) | `uncertis` |
 |---|---|
 | `dmvnorm(x, mean, sigma)` | `multivariate.MultivariateNormal(mean, sigma).pdf(x)` (`log_pdf` for `log = TRUE`) |
 | `rmvnorm(n, mean, sigma)` | `MultivariateNormal(mean, sigma).sample(n, seed=...)` |
@@ -448,8 +448,8 @@ Monte Carlo error in the second decimal.
 | marginal of a subset | `MultivariateNormal.marginal_subset(indices)` |
 
 ```python
-from probstat.multivariate import MultivariateNormal
-from probstat.reliability import bivariate_normal_cdf
+from uncertis.multivariate import MultivariateNormal
+from uncertis.reliability import bivariate_normal_cdf
 
 law = MultivariateNormal((0.0, 0.0), ((1.0, 0.5), (0.5, 1.0)))
 print(f"dmvnorm(c(0.5, -0.2), sigma = S) = {law.pdf((0.5, -0.2)):.7f}")
@@ -496,8 +496,8 @@ Beyond the porting traps above:
   `permutations(n, r)` raise `ValueError` for `r > n` instead of returning 0.
 
 ```python
-from probstat.probability import combinations
-from probstat.statistics import quantile, trimmed_mean
+from uncertis.probability import combinations
+from uncertis.statistics import quantile, trimmed_mean
 
 print(Normal().sample(3, seed=root.child("inputs")) == first)
 print(f"{trimmed_mean(data):.4f} {mean(data):.4f}")

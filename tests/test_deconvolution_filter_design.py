@@ -21,8 +21,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from fractions import Fraction
 
-from probstat.linalg import cholesky
-from probstat.measurement import (
+from uncertis.linalg import cholesky
+from uncertis.measurement import (
     SecondOrderSensor,
     SensorResponse,
     aligned_reference,

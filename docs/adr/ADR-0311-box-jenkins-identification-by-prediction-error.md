@@ -27,7 +27,7 @@ and checked by independent routes in the tests.
    reusing the output-error simulation, the QR conventions and the stability
    test of `measurement.armax` and the criteria of
    `measurement.output_error_order`. It changes no existing module; the
-   public names are exported from `probstat.measurement`:
+   public names are exported from `uncertis.measurement`:
    - `box_jenkins_prediction_errors`: `e = (D / C) (y - q^-k B / F u)` from
      zero initial states, by recursion [EQ-MEAS-SIG-140];
    - `box_jenkins_sensitivities`: the Jacobian of the prediction error by

@@ -78,12 +78,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.distributions import LogNormal, Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.risk import linear_loss
-from probstat.uq import QuantityOfInterest
-from probstat.visualization.study import save_study_figures, write_study_html
-from probstat.workflow import UQStudy
+from uncertis.distributions import LogNormal, Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.risk import linear_loss
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization.study import save_study_figures, write_study_html
+from uncertis.workflow import UQStudy
 
 LENGTH = 2.0
 WIDTH = 0.10

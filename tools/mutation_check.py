@@ -88,7 +88,7 @@ class Mutant:
 
     Attributes:
         name: Short unique identifier.
-        path: File to change, relative to ``src/`` (``probstat/...``).
+        path: File to change, relative to ``src/`` (``uncertis/...``).
         old: Exact text to replace (LF line endings; matched against the file
             with its line endings normalised).
         new: Replacement text.
@@ -298,8 +298,8 @@ def _tests_run(output: str) -> int:
 
 
 def _probe_copy(src: Path, root: Path, python: str) -> None:
-    """Check that a fresh interpreter imports ``probstat`` from the copy."""
-    code = "import probstat, sys; print(probstat.__file__)"
+    """Check that a fresh interpreter imports ``uncertis`` from the copy."""
+    code = "import uncertis, sys; print(uncertis.__file__)"
     done = subprocess.run(
         [python, "-c", code],
         cwd=root,
@@ -310,7 +310,7 @@ def _probe_copy(src: Path, root: Path, python: str) -> None:
     )
     where = done.stdout.strip()
     if done.returncode != 0 or not Path(where).resolve().is_relative_to(src.resolve()):
-        raise RuntimeError(f"probstat is not imported from the copy: {where!r}")
+        raise RuntimeError(f"uncertis is not imported from the copy: {where!r}")
 
 
 def _copy_src(root: Path, parent: Path) -> Path:
@@ -464,7 +464,7 @@ def check_mutants(
 DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="saga_mean_update_sign",
-        path="probstat/optimization/variance_reduced.py",
+        path="uncertis/optimization/variance_reduced.py",
         old="mean = [a + d / n for a, d in zip(mean, delta, strict=True)]",
         new="mean = [a - d / n for a, d in zip(mean, delta, strict=True)]",
         tests=("test_variance_reduced",),
@@ -473,7 +473,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="saga_table_update_sign",
-        path="probstat/optimization/variance_reduced.py",
+        path="uncertis/optimization/variance_reduced.py",
         old="table[index] = g_new\n            epochs_done += 1",
         new="table[index] = [-v for v in g_new]\n            epochs_done += 1",
         tests=("test_variance_reduced",),
@@ -482,7 +482,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="saga_difference_reversed",
-        path="probstat/optimization/variance_reduced.py",
+        path="uncertis/optimization/variance_reduced.py",
         old="delta = [a - b for a, b in zip(g_new, old, strict=True)]",
         new="delta = [b - a for a, b in zip(g_new, old, strict=True)]",
         tests=("test_variance_reduced",),
@@ -491,7 +491,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="svrg_correction_sign",
-        path="probstat/optimization/variance_reduced.py",
+        path="uncertis/optimization/variance_reduced.py",
         old="step_size * (a - b + c)",
         new="step_size * (a + b + c)",
         tests=("test_variance_reduced",),
@@ -500,7 +500,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="evaluation_cache_set_key_keeps_entries",
-        path="probstat/numerics/evaluation_cache.py",
+        path="uncertis/numerics/evaluation_cache.py",
         old="self._key = key\n        self._entries.clear()",
         new="self._key = key",
         tests=("test_evaluation_cache",),
@@ -509,7 +509,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="orbit_cache_key_ignores_steps",
-        path="probstat/inverse/benchmark_orbit.py",
+        path="uncertis/inverse/benchmark_orbit.py",
         old="            self.steps_per_interval,\n        )\n        if self._cache",
         new="        )\n        if self._cache",
         tests=("test_benchmark_orbit.LinearizationCacheTest",),
@@ -518,7 +518,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="status_unknown_maps_to_converged",
-        path="probstat/foundations/solver_status.py",
+        path="uncertis/foundations/solver_status.py",
         old="return table.get(name, UNSUPPORTED)",
         new="return table.get(name, CONVERGED)",
         tests=("test_solver_status.MappingTests",),
@@ -527,7 +527,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     ),
     Mutant(
         name="lbfgs_two_loop_coefficient_sign",
-        path="probstat/optimization/lbfgs.py",
+        path="uncertis/optimization/lbfgs.py",
         old="coefficient = alpha - beta",
         new="coefficient = beta - alpha",
         tests=("test_lbfgs_box.TwoLoopTests",),

@@ -25,7 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.propagation import (
+from uncertis.propagation import (
     Milestone,
     ProbabilityBox,
     Requirement,
@@ -594,7 +594,7 @@ class BoundsAndSizesTests(unittest.TestCase):
         """Bad types, ranges, and option names raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(TypeError):
@@ -791,7 +791,7 @@ class RequirementAndMarginTests(unittest.TestCase):
         """Input combinations that do not match the method are rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         req = Requirement.upper_limit(10.0)
@@ -862,7 +862,7 @@ class ComplianceTests(unittest.TestCase):
         """A band requirement is accepted; empty or bad input is rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         band = Requirement.band(2.0, 4.0)
@@ -929,7 +929,7 @@ class ContingencyTests(unittest.TestCase):
         """Out-of-range inputs raise ``ValueError``; wrong types ``TypeError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):
@@ -1096,7 +1096,7 @@ class PerformanceMeasureTests(unittest.TestCase):
         """Duplicate labels, empty lists, and doubled uncertainty are rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         req = Requirement.upper_limit(1.0)

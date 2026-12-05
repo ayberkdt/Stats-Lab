@@ -68,7 +68,7 @@ routes.
    that candidates that contain the system tie and the penalty selects the
    smallest. `resolution = 0` removes the floor.
 5. **No change to existing modules.** The names are exported from
-   `probstat.measurement`; the criteria carry the prefix `output_error_` so
+   `uncertis.measurement`; the criteria carry the prefix `output_error_` so
    that they do not collide with `InformationCriteria` of
    `measurement.calibration_models`.
 

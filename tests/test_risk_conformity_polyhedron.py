@@ -5,8 +5,8 @@ measurement roadmap (``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``
 process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
 acceptance [8.5, 11.5]). The risks of a polyhedron in three components have no
 stored value: each is checked against a formula recomputed here by another
-route (rectangle probabilities of ``probstat.risk.normal_box_probability``
-for boxes, the polygon integrals of ``probstat.risk.region_global_risks`` for
+route (rectangle probabilities of ``uncertis.risk.normal_box_probability``
+for boxes, the polygon integrals of ``uncertis.risk.region_global_risks`` for
 two components, the orthant formula of a trivariate normal law (classical, not
 read), exact products for a rotated cube under isotropic laws, and a seeded
 simulation within four standard errors), never used as an expected value.
@@ -24,7 +24,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.risk import (
+from uncertis.risk import (
     ConvexPolygon,
     Polyhedron,
     global_conformity_risks,

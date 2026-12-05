@@ -2,7 +2,7 @@
 
 **Execution contract for a coding agent | version 3, 2026-12-02 | proposed roadmap, not implemented code**
 
-Repository: https://github.com/ayberkdt/Stats-Lab . Audited reference: `d6513315fb02cd89e92cb7ba90927c6d9eb70625`. Rebase this plan against the actual checkout; never assume HEAD still equals the reference. The target is the `probstat` library, not a separate application. The prompt language is English to make implementation instructions and documentation consistent with the repository. Turkish orientation is provided in `README_TR.md`.
+Repository: https://github.com/ayberkdt/Stats-Lab . Audited reference: `d6513315fb02cd89e92cb7ba90927c6d9eb70625`. Rebase this plan against the actual checkout; never assume HEAD still equals the reference. The target is the `uncertis` library, not a separate application. The prompt language is English to make implementation instructions and documentation consistent with the repository. Turkish orientation is provided in `README_TR.md`.
 
 ## Mission
 

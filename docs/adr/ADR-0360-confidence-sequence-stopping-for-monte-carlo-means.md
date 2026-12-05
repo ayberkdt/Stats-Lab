@@ -192,5 +192,5 @@ Commands run in the worktree on Python 3.12.1 (Windows) unless stated.
   tests/test_api_reference.py -q -p no:cacheprovider`: 16 passed (99 s).
 - `python -m ruff check` and `python -m ruff format --check` on the new
   module, the script and the test: clean;
-  `MYPYPATH=src python -m mypy --strict src/probstat/design/sequential_stopping.py
+  `MYPYPATH=src python -m mypy --strict src/uncertis/design/sequential_stopping.py
   benchmarks/sequential_stopping.py`: no issues.

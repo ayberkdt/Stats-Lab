@@ -7,7 +7,7 @@ Three groups:
   path when NumPy is absent (simulated by blocking the import, in-process
   and in a fresh interpreter);
 * the reference backend: every :class:`PythonBackend` method is
-  bit-identical to the :mod:`probstat.linalg` routine it wraps, and the
+  bit-identical to the :mod:`uncertis.linalg` routine it wraps, and the
   explicit jitter policy;
 * reference comparisons, run when NumPy is importable: the NumPy backend
   against the reference backend on random SPD matrices up to ``n = 200``,
@@ -35,9 +35,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from probstat import linalg
-from probstat.foundations.random_streams import resolve_stream
-from probstat.linalg import (
+from uncertis import linalg
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.linalg import (
     CholeskyFactorization,
     DenseBackend,
     Matrix,
@@ -48,8 +48,8 @@ from probstat.linalg import (
     set_backend,
     use_backend,
 )
-from probstat.multivariate import MultivariateNormal
-from probstat.surrogates import (
+from uncertis.multivariate import MultivariateNormal
+from uncertis.surrogates import (
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
     kernel_value,
@@ -133,7 +133,7 @@ class _WrappedBackend:
     """A user-supplied backend that delegates to the reference backend.
 
     References:
-        [REF-PROBSTAT-API]. No equation is evaluated.
+        [REF-UNCERTIS-API]. No equation is evaluated.
 
     """
 
@@ -141,7 +141,7 @@ class _WrappedBackend:
         """Create the delegate.
 
         References:
-            [REF-PROBSTAT-API]. No equation is evaluated.
+            [REF-UNCERTIS-API]. No equation is evaluated.
 
         """
         self._inner = PythonBackend()
@@ -151,7 +151,7 @@ class _WrappedBackend:
         """Return the backend name.
 
         References:
-            [REF-PROBSTAT-API]. No equation is evaluated.
+            [REF-UNCERTIS-API]. No equation is evaluated.
 
         """
         return "wrapped"
@@ -160,7 +160,7 @@ class _WrappedBackend:
         """Delegate every kernel to the reference backend.
 
         References:
-            [REF-PROBSTAT-API]. No equation is evaluated.
+            [REF-UNCERTIS-API]. No equation is evaluated.
 
         """
         return getattr(self._inner, attribute)
@@ -274,7 +274,7 @@ class BackendSelectionTests(unittest.TestCase):
         """Restore the active backend after every test.
 
         References:
-            [REF-PROBSTAT-API]. No equation is evaluated.
+            [REF-UNCERTIS-API]. No equation is evaluated.
 
         """
         self.addCleanup(set_backend, get_backend())
@@ -340,7 +340,7 @@ class BackendSelectionTests(unittest.TestCase):
         """Blocking the import gives installation advice and no state change."""
         before = get_backend()
         with mock.patch.dict(sys.modules, {"numpy": None}):
-            with self.assertRaisesRegex(ImportError, r"probstat-library\[numerics\]"):
+            with self.assertRaisesRegex(ImportError, r"uncertis\[numerics\]"):
                 linalg.NumPyBackend()
             with self.assertRaises(ImportError):
                 set_backend("numpy")
@@ -361,9 +361,9 @@ class BackendSelectionTests(unittest.TestCase):
                 "            raise ImportError('numpy is blocked')",
                 "        return None",
                 "sys.meta_path.insert(0, Block())",
-                "from probstat import linalg",
-                "from probstat.multivariate import MultivariateNormal",
-                "from probstat.surrogates import fit_gaussian_process",
+                "from uncertis import linalg",
+                "from uncertis.multivariate import MultivariateNormal",
+                "from uncertis.surrogates import fit_gaussian_process",
                 "law = MultivariateNormal((0.0, 0.0), ((2.0, 0.5), (0.5, 1.0)))",
                 "law.log_pdf((0.1, 0.2)); law.sample(3, seed=1)",
                 "fit_gaussian_process([(0.0,), (0.5,), (1.0,)], [0.0, 1.0, 0.5],",

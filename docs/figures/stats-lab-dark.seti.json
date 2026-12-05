@@ -1,5 +1,5 @@
 {
- "_aciklama": "Figure-set contract of probstat (ADR-0098), generated from probstat.visualization.theme by tools/generate_figure_set_contract.py; do not edit by hand.",
+ "_aciklama": "Figure-set contract of uncertis (ADR-0098), generated from uncertis.visualization.theme by tools/generate_figure_set_contract.py; do not edit by hand.",
  "surum": 1,
  "dergi": "web",
  "hedef": "web-640",

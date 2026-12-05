@@ -30,7 +30,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from probstat.inverse import (
+from uncertis.inverse import (
     InverseBenchmark,
     LinearInverseProblem,
     correlated_gaussian_benchmark,
@@ -46,7 +46,7 @@ from probstat.inverse import (
     sparse_sensing_benchmark,
     total_variation_regularized_least_squares,
 )
-from probstat.linalg import FirstDifferenceOperator
+from uncertis.linalg import FirstDifferenceOperator
 
 SCHEMA_VERSION = "inverse-benchmark-matrix/1"
 QUICK_SEEDS = (11, 23, 37)

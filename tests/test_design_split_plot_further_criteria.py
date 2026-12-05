@@ -36,7 +36,7 @@ import unittest
 from collections.abc import Sequence
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     region_grid,
     split_plot_a_criterion,
     split_plot_c_criterion,

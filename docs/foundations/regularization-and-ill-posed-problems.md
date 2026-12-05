@@ -21,7 +21,7 @@ amplifies every wiggle of `g`. A discretization gives a matrix `A` that is
 invertible in exact arithmetic but whose condition number grows without
 bound as the grid is refined: a *discrete ill-posed problem*.
 
-`probstat.inverse` provides two such problems with exact solutions, so
+`uncertis.inverse` provides two such problems with exact solutions, so
 that every method can be judged against the truth:
 
 - `backward_heat_problem`: recover an initial temperature from the
@@ -39,13 +39,13 @@ added by the caller with a declared seed.
 
 ```python
 import math
-from probstat.foundations import RandomStream
-from probstat.inverse import (
+from uncertis.foundations import RandomStream
+from uncertis.inverse import (
     backward_heat_problem, discrepancy_principle,
     generalized_cross_validation, l_curve, nonlinear_tikhonov,
     picard_coefficients, tikhonov, truncated_svd,
 )
-from probstat.linalg import singular_value_decomposition
+from uncertis.linalg import singular_value_decomposition
 
 problem = backward_heat_problem(32, time=0.005)
 svd = singular_value_decomposition(problem.operator)

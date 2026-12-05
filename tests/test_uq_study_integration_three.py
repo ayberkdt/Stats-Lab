@@ -8,9 +8,9 @@ import math
 import tempfile
 import unittest
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inverse import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
     DiscrepancyProcess,
@@ -18,21 +18,21 @@ from probstat.inverse import (
     KnownNoise,
     NoiseModel,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import (
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
     StepStatus,
     UQWorkflowRecord,
     WorkflowStep,
 )
-from probstat.validation import (
+from uncertis.validation import (
     ValidationExperiment,
     assess_validation,
     ensemble_pit,
     pit_coverage,
 )
-from probstat.workflow import DiscrepancyStudyPrediction, UQStudy
+from uncertis.workflow import DiscrepancyStudyPrediction, UQStudy
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 DATA_X = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0)
@@ -363,7 +363,7 @@ class NewStageFigureTests(unittest.TestCase):
 
     def test_design_point_plot_titles_the_system_probability(self) -> None:
         """The title quotes the multi-point FORM probability and the ratio."""
-        from probstat.visualization.stage_plots import plot_design_points
+        from uncertis.visualization.stage_plots import plot_design_points
 
         self.assertEqual(len(self.points.points.forms), 2)
         axes = plot_design_points(self.points, input_names=("x1", "x2", "k"))
@@ -376,7 +376,7 @@ class NewStageFigureTests(unittest.TestCase):
 
     def test_active_learning_plot_has_two_panels(self) -> None:
         """Estimate and stopping statistic share the horizontal axis."""
-        from probstat.visualization.stage_plots import plot_active_learning
+        from uncertis.visualization.stage_plots import plot_active_learning
 
         figure = plot_active_learning(self.active)
         self.assertEqual(len(figure.axes), 2)
@@ -386,7 +386,7 @@ class NewStageFigureTests(unittest.TestCase):
 
     def test_posterior_plot_names_the_best_informed_parameter(self) -> None:
         """The title states the posterior/prior spread ratio."""
-        from probstat.visualization.stage_plots import plot_posterior_marginals
+        from uncertis.visualization.stage_plots import plot_posterior_marginals
 
         posterior = self.plain.latest("calibration").result
         figure = plot_posterior_marginals(posterior, prior=self.plain.model.inputs)
@@ -398,7 +398,7 @@ class NewStageFigureTests(unittest.TestCase):
 
     def test_study_html_renders_every_new_stage(self) -> None:
         """study_html and save_study_figures draw the new stage figures."""
-        from probstat.visualization.study import save_study_figures, study_html
+        from uncertis.visualization.study import save_study_figures, study_html
 
         reliability = study_html(self.study)
         self.assertEqual(reliability.count("data:image/png;base64,"), 4)

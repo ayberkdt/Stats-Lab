@@ -13,7 +13,7 @@ multiplier, deterministic tie-breaking and an anti-cycling rule, with infeasible
 and unbounded claims only on checked certificates. Fixture MI-19 was left
 unimplemented by ADR-0386.
 
-A search of `src/probstat` for `active_set`, `inequality` and `solve_convex_qp`
+A search of `src/uncertis` for `active_set`, `inequality` and `solve_convex_qp`
 found `optimization/box_active_set.py` (a projected-gradient method for boxes
 that is not a QP solver and has its own multiplier convention for bounds) and
 `optimization/qp.py` (`solve_equality_qp`, `KKTResidual`, equality rows only).
@@ -22,8 +22,8 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 
 ## Decision
 
-1. **Module.** `probstat.optimization.qp_active_set` (registered experimental in
-   `MODULE_STABILITY`, exported from `probstat.optimization`):
+1. **Module.** `uncertis.optimization.qp_active_set` (registered experimental in
+   `MODULE_STABILITY`, exported from `uncertis.optimization`):
    `solve_convex_qp`, `ConvexQPResult`, `InequalityKKTResidual`,
    `QPInfeasibilityCertificate`, `RecessionCertificate`, `box_constraint_rows`,
    `verify_infeasibility_certificate`, `verify_recession_direction`.
@@ -198,7 +198,7 @@ analysis of the equality rows. Nothing solved `A_in x <= b_in`.
 
 - `solve_equality_qp` is reused for the positive-definite subproblem. Two
   behaviours of the existing routine found while writing the module are FIXED
-  in `src/probstat/optimization/qp.py` (minimal changes, all fixtures of
+  in `src/uncertis/optimization/qp.py` (minimal changes, all fixtures of
   `tests/test_kkt_equality_qp.py` unchanged): (a) with `method="auto"` it took
   the Schur route whenever a Cholesky factor of `H` existed, also for a
   numerically singular `H` (`H = [[2,-2,0],[-2,4,2],[0,2,2]]` has `l_33 ~ 0`

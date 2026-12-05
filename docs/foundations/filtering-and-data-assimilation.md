@@ -2,7 +2,7 @@
 
 State estimation asks what a dynamical system is doing *now* (filtering) or
 *was doing* (smoothing) given noisy, indirect observations. This guide covers
-`probstat.filtering` and `probstat.data_assimilation`. All numbers below were
+`uncertis.filtering` and `uncertis.data_assimilation`. All numbers below were
 produced by the library itself with the seeds stated; re-running the calls
 reproduces them.
 
@@ -213,7 +213,7 @@ compare means and variances with the RTS values within four standard errors.
 
 ## Parameter estimation in state-space models
 
-The filters above assume known `F, Q, H, R`. `probstat.filtering` estimates
+The filters above assume known `F, Q, H, R`. `uncertis.filtering` estimates
 static parameters `theta` three ways, all built on the filter likelihood
 `l(theta) = log p(y_1:T | theta)`.
 
@@ -284,8 +284,8 @@ that split, so this would need a new model class (ADR-0113).
 ## 6. Data assimilation
 
 Data assimilation combines a model forecast with observations to estimate the
-state of a large system. `probstat.data_assimilation` consumes the same model
-objects structurally (it does not import `probstat.filtering`).
+state of a large system. `uncertis.data_assimilation` consumes the same model
+objects structurally (it does not import `uncertis.filtering`).
 `ensemble_kalman_filter` runs every ensemble method of the package through
 one forecast-analysis cycle: forecast each member with its own process noise,
 apply the declared multiplicative inflation to the forecast anomalies,
@@ -574,7 +574,7 @@ bound too large (`"pessimistic"`). `nees_test_from_filters` and
 `nis_test_from_filter` read a `KalmanFilterResult` directly. For a set of
 (error, covariance) pairs, `covariance_realism` tests the squared Mahalanobis
 distances against `chi2(n)` with the Kolmogorov-Smirnov, Cramer-von Mises and
-Anderson-Darling tests of `probstat.inference` (all three p-values are in the
+Anderson-Darling tests of `uncertis.inference` (all three p-values are in the
 result; `test=` chooses the one behind `p_value`, Anderson-Darling by default,
 `"cramer-von-mises"` for the choice of the NASA conjunction-assessment
 handbook, which finds it less sensitive to outliers) and estimates the scale
@@ -607,14 +607,14 @@ probability over a covariance scale factor [EQ-MVN-DILUTION-001]. The disc is
 centred at the origin: subtract its centre from the mean first.
 
 ```python
-from probstat.filtering import (
+from uncertis.filtering import (
     propagate_gaussian_mixture,
     split_gaussian,
     unscented_transform,
     univariate_splitting,
 )
-from probstat.filtering import nees_test
-from probstat.multivariate import (
+from uncertis.filtering import nees_test
+from uncertis.multivariate import (
     gaussian_ball_probability,
     gaussian_disc_probability,
     isotropic_gaussian_ball_probability,
@@ -692,8 +692,8 @@ The random walk of Section 2:
 
 ```python
 import inspect
-from probstat.data_assimilation import ensemble_kalman_filter
-from probstat.filtering import LinearGaussianStateSpace, kalman_filter
+from uncertis.data_assimilation import ensemble_kalman_filter
+from uncertis.filtering import LinearGaussianStateSpace, kalman_filter
 
 walk = LinearGaussianStateSpace(((1.0,),), ((0.5,),), ((1.0,),), ((2.0,),), (0.0,), ((10.0,),))
 full = kalman_filter(walk, [(1.0,), (2.0,), (1.5,)])

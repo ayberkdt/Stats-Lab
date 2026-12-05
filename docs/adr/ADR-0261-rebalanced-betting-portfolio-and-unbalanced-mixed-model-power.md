@@ -18,7 +18,7 @@ that depends on what was seen before.
 
 ## Decision
 
-1. **New module `design.betting_rebalanced` (`probstat.design`, layer 5,
+1. **New module `design.betting_rebalanced` (`uncertis.design`, layer 5,
    standard library only)** with equation (48) of Appendix B.8 as printed on
    pages 44 and 45 (read from the page images) [EQ-MEAS-PLAN-070]:
    - `srp_log_capital` for portions given by `BetSpec` strategies with fixed

@@ -39,9 +39,9 @@ read for this work and no bibliography key is added. Formulas are labelled
 
 ## Decision
 
-`probstat.optimization.manifold_spd` and
-`probstat.optimization.riemannian_trust_region` (registered experimental,
-exported from `probstat.optimization`; records EQ-OPT-RIEM-009 and
+`uncertis.optimization.manifold_spd` and
+`uncertis.optimization.riemannian_trust_region` (registered experimental,
+exported from `uncertis.optimization`; records EQ-OPT-RIEM-009 and
 EQ-OPT-RIEM-010).
 
 1. **`SymmetricPositiveDefinite(n, retraction="exponential")`.** Points and

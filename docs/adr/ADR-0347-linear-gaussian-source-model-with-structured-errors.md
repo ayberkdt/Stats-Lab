@@ -24,7 +24,7 @@ allocation search through the model's own covariance are derived here.
 ## Decision
 
 1. **New module `uq.linear_source_model`**, standard library only, layer 2.
-   Public names exported from `probstat.uq`: `LinearSourceModel`,
+   Public names exported from `uncertis.uq`: `LinearSourceModel`,
    `SourceData`, `LinearSourcePosterior`, `MapEstimate`, `GoalInformation`,
    `SourceAllocation`, `SourceAllocationSearch`, `search_source_allocation`,
    `shared_offset_model` (EQ-MEAS-SRC-024 to EQ-MEAS-SRC-028).

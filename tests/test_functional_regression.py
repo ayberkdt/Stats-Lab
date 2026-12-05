@@ -35,9 +35,9 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import Normal
-from probstat.linalg import symmetric_eigen
-from probstat.measurement import (
+from uncertis.distributions import Normal
+from uncertis.linalg import symmetric_eigen
+from uncertis.measurement import (
     concurrent_functional_band,
     functional_pca,
     simultaneous_mean_band,

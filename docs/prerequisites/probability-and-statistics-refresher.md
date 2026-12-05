@@ -35,7 +35,7 @@ A diagnostic test with 1 % prevalence, 95 % sensitivity, and 90 % specificity
 is the standard reminder that `P(disease | positive)` is not the sensitivity.
 
 ```python
-from probstat.probability import FiniteProbabilityMeasure, FiniteSampleSpace
+from uncertis.probability import FiniteProbabilityMeasure, FiniteSampleSpace
 
 outcomes = (("ill", "+"), ("ill", "-"), ("well", "+"), ("well", "-"))
 space = FiniteSampleSpace(outcomes)
@@ -65,11 +65,11 @@ A random variable is a function on outcomes; its PMF, CDF, and moments are
 induced by the measure.
 
 ```python
-from probstat.probability import combinations
+from uncertis.probability import combinations
 
 die = FiniteSampleSpace(range(1, 7))
 fair = FiniteProbabilityMeasure.uniform(die)
-from probstat.probability import FiniteRandomVariable
+from uncertis.probability import FiniteRandomVariable
 X = FiniteRandomVariable.from_function(fair, lambda face: face, name="X")
 Y = X.transform(lambda value: (value - 3.5) ** 2, name="Y")
 print(f"E[X]={X.mean:.4f} Var[X]={X.variance:.4f} E[Y]={Y.mean:.4f}")
@@ -95,7 +95,7 @@ out in each class docstring; the [R bridge](r-bridge.md) lists them next to
 R's.
 
 ```python
-from probstat.distributions import Normal, StudentT, Gamma, Binomial, Poisson
+from uncertis.distributions import Normal, StudentT, Gamma, Binomial, Poisson
 
 z = Normal(0.0, 1.0)
 print(f"{z.cdf(1.96):.7f} {z.quantile(0.975):.6f} {z.sf(6.0):.6e}")
@@ -119,7 +119,7 @@ themselves); pass `ddof=1` for the unbiased sample variance. Quantiles default
 to Hyndman-Fan type 7 [REF-HYNDMAN-FAN-1996].
 
 ```python
-from probstat.statistics import (
+from uncertis.statistics import (
     mean, variance, standard_deviation, quantile, median, empirical_cdf,
     pearson_correlation, spearman_correlation,
 )
@@ -150,7 +150,7 @@ The sample mean of `n` draws has standard error `sigma / sqrt(n)`, so the
 error shrinks by a factor of ten for every hundredfold increase in `n`.
 
 ```python
-from probstat.distributions import Exponential
+from uncertis.distributions import Exponential
 
 law = Exponential(rate=2.0)  # mean 0.5, sd 0.5
 for n in (100, 10_000):
@@ -175,7 +175,7 @@ Even for a skewed exponential law, means of 30 draws fall within the normal
 ## 6. From statistics to inference
 
 ```python
-from probstat.inference import one_sample_t_test, student_t_mean_confidence_interval
+from uncertis.inference import one_sample_t_test, student_t_mean_confidence_interval
 
 test = one_sample_t_test(data, null_mean=3.0)
 print(f"t={test.statistic:.4f} df={test.df:.0f} p={test.p_value:.4f}")
@@ -208,7 +208,7 @@ guide continues from here.
   gives `n` distinct, reproducible child streams without bookkeeping.
 
 ```python
-from probstat.foundations import RandomStream
+from uncertis.foundations import RandomStream
 
 try:
     FiniteProbabilityMeasure(space, {outcome: 1 for outcome in outcomes})

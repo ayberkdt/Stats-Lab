@@ -148,7 +148,7 @@ min of four branches (Echard et al. 2011, k = 6); two design points on each axis
 
 ### Four-branch system, k = 7
 
-min of four branches with the outer offset k = 7 (Waarts 2000); design points at distance 3 (two) and 3.5 (two). Reference: 1-D quadrature in rotated coordinates (Simpson, 4000 panels); crude Monte Carlo with 2 x 10^8 draws gives 2.2245e-3 +/- 3.3e-6 (probstat.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).
+min of four branches with the outer offset k = 7 (Waarts 2000); design points at distance 3 (two) and 3.5 (two). Reference: 1-D quadrature in rotated coordinates (Simpson, 4000 panels); crude Monte Carlo with 2 x 10^8 draws gives 2.2245e-3 +/- 3.3e-6 (uncertis.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).
 
 | Method | Estimate (mean) | Rel. error (median) | Median abs z (max) | Coverage | Evals (mean) | Time (mean) |
 |---|---|---|---|---|---|---|
@@ -342,7 +342,7 @@ prod (|4 x_i - 2| + a_i)/(1 + a_i), a = (0, 1, 4.5, 9, 99, 99). Reference: Analy
 
 ### Linear model, correlated Gaussian inputs
 
-Y = X1 + X2 + X3, sd = (1, 1, 2), corr(X2, X3) = 0.9. Reference: Closed-form Shapley effects s_J' Sigma_JJ^-1 s_J (independent implementation; equals probstat's linear_gaussian_shapley).
+Y = X1 + X2 + X3, sd = (1, 1, 2), corr(X2, X3) = 0.9. Reference: Closed-form Shapley effects s_J' Sigma_JJ^-1 s_J (independent implementation; equals uncertis's linear_gaussian_shapley).
 
 | Method | Index | Estimates (mean over seeds) | Max abs. error (median) | Coverage | Evals (mean) | Time (mean) |
 |---|---|---|---|---|---|---|
@@ -540,7 +540,7 @@ Recover f(t) = t from the midpoint discretization of the Green's function of the
 
 ### 1-D deblurring (matrix-free), n = 64
 
-Gaussian blur (sd 0.03) of a piecewise-constant profile with three jumps, applied through a matrix-free convolution operator; the data are blurred on a 2 x finer grid and cell-averaged (no inverse crime), 1 % white noise per seed; the error is ||x - x_exact|| / ||x_exact||. Reference: Exact coarse-grid truth: the cell average of the profile (benchmarks.references.deblur_truth, equal to the withheld truth of probstat.inverse.deconvolution_benchmark). Cost: applications of the forward operator and of its transpose, counted by a wrapper.
+Gaussian blur (sd 0.03) of a piecewise-constant profile with three jumps, applied through a matrix-free convolution operator; the data are blurred on a 2 x finer grid and cell-averaged (no inverse crime), 1 % white noise per seed; the error is ||x - x_exact|| / ||x_exact||. Reference: Exact coarse-grid truth: the cell average of the profile (benchmarks.references.deblur_truth, equal to the withheld truth of uncertis.inverse.deconvolution_benchmark). Cost: applications of the forward operator and of its transpose, counted by a wrapper.
 
 | Method | Relative error (median) | Evals (mean) | Time (mean) |
 |---|---|---|---|
@@ -554,7 +554,7 @@ Gaussian blur (sd 0.03) of a piecewise-constant profile with three jumps, applie
 
 ### Correlated Gaussian prior, n = 16, m = 8
 
-Exponential-kernel prior (l = 0.2, variance 1) on 16 points, 8 three-point local averages observed with noise sd 0.05, truth drawn from the prior per seed; the error is the relative distance of the returned mean to the exact posterior mean, ||x - x_post|| / ||x_post||. Reference: Exact posterior mean from the normal equations (A'A / s^2 + C0^-1) x = A'y / s^2, solved by a pure-Python Cholesky factorization of the given data (benchmarks.references.correlated_gaussian_posterior_mean); the data come from probstat's seeded stream, the solve does not. Cost: forward and transpose applications of the operator.
+Exponential-kernel prior (l = 0.2, variance 1) on 16 points, 8 three-point local averages observed with noise sd 0.05, truth drawn from the prior per seed; the error is the relative distance of the returned mean to the exact posterior mean, ||x - x_post|| / ||x_post||. Reference: Exact posterior mean from the normal equations (A'A / s^2 + C0^-1) x = A'y / s^2, solved by a pure-Python Cholesky factorization of the given data (benchmarks.references.correlated_gaussian_posterior_mean); the data come from uncertis's seeded stream, the solve does not. Cost: forward and transpose applications of the operator.
 
 | Method | Relative error (median) | Evals (mean) | Time (mean) |
 |---|---|---|---|
@@ -566,7 +566,7 @@ Exponential-kernel prior (l = 0.2, variance 1) on 16 points, 8 three-point local
 
 ### Parallel-beam tomography prototype, 12 x 12 pixels, 144 rays
 
-Three additive discs; 12 angles over [0, pi) x 12 parallel rays with exact ray-pixel intersection lengths; the data are the ANALYTIC line integrals of the discs (no inverse crime: the pixel model has a discretization error of about twice the noise norm), 5 % white noise per seed; the error is ||x - x_exact|| / ||x_exact||. Reference: Exact pixel averages of the disc phantom from disc-rectangle areas (benchmarks.references.disc_phantom_cell_averages), independent of probstat's 4 x 4 sampled truth. Cost: forward and transpose applications of the ray transform.
+Three additive discs; 12 angles over [0, pi) x 12 parallel rays with exact ray-pixel intersection lengths; the data are the ANALYTIC line integrals of the discs (no inverse crime: the pixel model has a discretization error of about twice the noise norm), 5 % white noise per seed; the error is ||x - x_exact|| / ||x_exact||. Reference: Exact pixel averages of the disc phantom from disc-rectangle areas (benchmarks.references.disc_phantom_cell_averages), independent of uncertis's 4 x 4 sampled truth. Cost: forward and transpose applications of the ray transform.
 
 | Method | Relative error (median) | Evals (mean) | Time (mean) |
 |---|---|---|---|

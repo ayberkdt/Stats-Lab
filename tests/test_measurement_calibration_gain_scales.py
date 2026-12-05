@@ -29,7 +29,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     EivGainFit,
     deming_line,
     eiv_gain_coverage_study,
@@ -73,7 +73,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -91,7 +91,7 @@ def solve(a: list[list[float]], b: list[float]) -> list[float]:
         The solution.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(b)
@@ -119,7 +119,7 @@ def inv(a: list[list[float]]) -> list[list[float]]:
         The inverse.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(a)
@@ -137,7 +137,7 @@ def logdet(a: list[list[float]]) -> float:
         The sum of the logarithms of the pivots.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(a)
@@ -163,7 +163,7 @@ def mm(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:
         The product.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [
@@ -182,7 +182,7 @@ def tr(a: list[list[float]]) -> list[list[float]]:
         Its transpose.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [list(r) for r in zip(*a, strict=True)]
@@ -198,7 +198,7 @@ def lower(c: tuple[tuple[float, ...], ...]) -> list[list[float]]:
         The factor ``L`` with ``L L' = C``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(c)
@@ -223,7 +223,7 @@ def draw_standards(
         The true reference vectors, the measured ones and the readings.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     rng = random.Random(seed)
@@ -350,7 +350,7 @@ def fd_hessian(f: object, v: list[float], h: float) -> list[list[float]]:
         The symmetric matrix of second differences.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     func = f  # type: ignore[assignment]
@@ -369,7 +369,7 @@ def fd_hessian(f: object, v: list[float], h: float) -> list[list[float]]:
             The function value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         w = list(v)
@@ -404,7 +404,7 @@ def max_rel(a: list[list[float]], b: list[list[float]]) -> float:
         ``max |a - b| / max |b|``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     scale = max(abs(v) for row in b for v in row)
@@ -429,7 +429,7 @@ class EivGainTests(unittest.TestCase):
             text: Stored value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -445,7 +445,7 @@ class EivGainTests(unittest.TestCase):
             rel: Relative tolerance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

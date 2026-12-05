@@ -2,7 +2,7 @@
 
 Oracles: chi-square acceptance bounds pinned from base R 4.6.2 (``qchisq``,
 ``qnorm``; each pin carries its R expression), the squared
-Mahalanobis distance of ``probstat.validation.mahalanobis_metric``, and
+Mahalanobis distance of ``uncertis.validation.mahalanobis_metric``, and
 seeded simulation of a correctly specified linear-Gaussian filter, which must
 be accepted, against filters whose noise covariances are deliberately halved
 or doubled, which must be flagged. The verdicts are judged on the chi-square
@@ -23,8 +23,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import ChiSquare
-from probstat.filtering import (
+from uncertis.distributions import ChiSquare
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     covariance_realism,
     innovation_whiteness_test,
@@ -39,10 +39,10 @@ from probstat.filtering import (
     nis_test_from_filter,
     simulate,
 )
-from probstat.filtering.consistency import REALISM_TESTS
-from probstat.foundations import RandomStream
-from probstat.inference import cramer_von_mises_test
-from probstat.validation import mahalanobis_metric
+from uncertis.filtering.consistency import REALISM_TESTS
+from uncertis.foundations import RandomStream
+from uncertis.inference import cramer_von_mises_test
+from uncertis.validation import mahalanobis_metric
 
 TRANSITION = ((1.0, 1.0), (0.0, 1.0))
 PROCESS = ((0.05, 0.02), (0.02, 0.04))
@@ -164,7 +164,7 @@ class BoundTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-NEES-002].
 
         """
@@ -246,7 +246,7 @@ class NeesStatisticTests(unittest.TestCase):
         """Bad shapes and non-positive-definite covariances are rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-NEES-001].
 
         """
@@ -451,7 +451,7 @@ class WhitenessTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-WHITE-001].
 
         """
@@ -655,7 +655,7 @@ class CovarianceRealismTests(unittest.TestCase):
         """Invalid arguments raise ``ValueError`` or ``TypeError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-REALISM-001].
 
         """

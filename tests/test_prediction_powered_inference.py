@@ -15,8 +15,8 @@ import random
 import statistics
 import unittest
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     PredictionPoweredMean,
     normal_mean_confidence_interval,
     prediction_powered_mean,

@@ -20,12 +20,12 @@ import math
 import unittest
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     order_level_correlation,
     randomized_run_order,
     standard_run_order,
 )
-from probstat.foundations import (
+from uncertis.foundations import (
     QuantityValue,
     ScaleType,
     check_compatible,
@@ -37,7 +37,7 @@ from probstat.foundations import (
     quantity_sum,
     unit,
 )
-from probstat.measurement import (
+from uncertis.measurement import (
     deming_line,
     deming_slope,
     holdout_check,
@@ -48,15 +48,15 @@ from probstat.measurement import (
     split_holdout,
     york_line,
 )
-from probstat.risk import (
+from uncertis.risk import (
     ConformityDecision,
     conformance_probability,
     decide_conformity,
     effective_noise_variance,
     normal_value_of_information,
 )
-from probstat.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
-from probstat.workflow import calibration_report, round_to_uncertainty
+from uncertis.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
+from uncertis.workflow import calibration_report, round_to_uncertainty
 
 RTOL = 1e-12
 
@@ -71,7 +71,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -89,7 +89,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

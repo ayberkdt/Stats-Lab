@@ -24,8 +24,8 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.distributions import ChiSquare, FisherF, StudentT
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare, FisherF, StudentT
+from uncertis.measurement import (
     ComponentInterval,
     consensus_value,
     correlated_consensus,
@@ -57,7 +57,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0

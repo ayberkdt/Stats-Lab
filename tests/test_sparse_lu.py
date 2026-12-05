@@ -34,20 +34,20 @@ from unittest import mock
 from linalg_helpers import no_dense_guard
 from math_infra_oracles import mat, mat_mul, solve, transpose, vec
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CSCMatrix,
     CSRMatrix,
     from_dense,
     from_triplets,
 )
-from probstat.linalg import sparse as sparse_module
-from probstat.linalg import sparse_lu as lu_module
-from probstat.linalg.sparse_factorization import (
+from uncertis.linalg import sparse as sparse_module
+from uncertis.linalg import sparse_lu as lu_module
+from uncertis.linalg.sparse_factorization import (
     SparseFactorizationError,
     minimum_degree_ordering,
     reverse_cuthill_mckee,
 )
-from probstat.linalg.sparse_lu import (
+from uncertis.linalg.sparse_lu import (
     SparseLUFactorization,
     from_scipy_sparse,
     scipy_available,
@@ -58,7 +58,7 @@ from probstat.linalg.sparse_lu import (
 )
 
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 ORDERINGS = ("natural", "rcm", "min_degree")
 
 Dense = list[list[float]]
@@ -1047,7 +1047,7 @@ class ImportPathTests(unittest.TestCase):
     def test_module_import_does_not_import_scipy(self) -> None:
         """A fresh interpreter importing the module has no ``scipy`` or ``numpy``."""
         code = (
-            "import sys; import probstat.linalg.sparse_lu; "
+            "import sys; import uncertis.linalg.sparse_lu; "
             "assert 'scipy' not in sys.modules and 'numpy' not in sys.modules"
         )
         env = dict(os.environ)

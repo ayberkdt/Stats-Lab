@@ -1,6 +1,6 @@
 # EM, Mixtures, Hierarchical Models, and Posterior Predictive Checks
 
-This guide covers four modules in `probstat.inference`:
+This guide covers four modules in `uncertis.inference`:
 
 - `em` — a generic EM driver and EM for censored normal data;
 - `mixtures` — Gaussian mixture models;
@@ -349,7 +349,7 @@ The eight-schools PIT values of the same run were 0.83, 0.50, 0.30, 0.49,
 
 ```python
 import math
-from probstat.inference import (
+from uncertis.inference import (
     fit_beta_binomial, fit_censored_normal, hierarchical_normal_posterior,
     pit_values,
 )

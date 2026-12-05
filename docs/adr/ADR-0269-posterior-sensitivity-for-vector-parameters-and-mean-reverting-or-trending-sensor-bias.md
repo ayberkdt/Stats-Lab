@@ -22,7 +22,7 @@ checked against the continuous-time covariance and 50-digit arithmetic.
 
 1. **A new module `measurement.posterior_sensitivity` (layer 5)**, standard
    library only. It changes no existing module. The public names are exported
-   from `probstat.measurement`:
+   from `uncertis.measurement`:
    - `perturbation_sensitivity`, `power_scaling_sensitivity`,
      `contamination_sensitivity`, `PosteriorSensitivity` and
      `PowerScalingSensitivity`: the derivative of the posterior mean and

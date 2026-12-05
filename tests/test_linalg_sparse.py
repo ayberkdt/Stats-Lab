@@ -1,4 +1,4 @@
-"""Tests for the immutable CSR and CSC matrices of ``probstat.linalg.sparse``.
+"""Tests for the immutable CSR and CSC matrices of ``uncertis.linalg.sparse``.
 
 Every expected value comes from a route that does not use the module under
 test: exact ``fractions.Fraction`` arithmetic on a dictionary of entries built
@@ -13,7 +13,7 @@ mathematical-infrastructure fixture of the sparse storage (six triplets of
 Large cases (``n = 10^5`` construction, product, transpose and five CG steps
 without ``tracemalloc``, and the ``256 x 256`` grid) take a few seconds and run
 in the fast tier; the traced peak-memory gate of ten times the size, which is
-slow under ``tracemalloc``, is in the slow tier (``PROBSTAT_SLOW=1``).
+slow under ``tracemalloc``, is in the slow tier (``UNCERTIS_SLOW=1``).
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from collections.abc import Iterator, Sequence
 from fractions import Fraction
 from unittest import mock
 
-from probstat.linalg import (
+from uncertis.linalg import (
     BlockDiagonalOperator,
     COOBuilder,
     CountingOperator,
@@ -72,7 +72,7 @@ MI_06_TRIPLETS = [
     (2, 0, 5.0),
     (2, 2, 2.0),
 ]
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def exact_dense(
@@ -222,9 +222,9 @@ def forbid_dense() -> Iterator[None]:
         raise AssertionError("dense materialization on a sparse path")
 
     with (
-        mock.patch("probstat.linalg.materialize", refuse),
-        mock.patch("probstat.linalg.operators.materialize", refuse),
-        mock.patch("probstat.linalg.sparse._CompressedMatrix.to_dense", refuse),
+        mock.patch("uncertis.linalg.materialize", refuse),
+        mock.patch("uncertis.linalg.operators.materialize", refuse),
+        mock.patch("uncertis.linalg.sparse._CompressedMatrix.to_dense", refuse),
     ):
         yield
 

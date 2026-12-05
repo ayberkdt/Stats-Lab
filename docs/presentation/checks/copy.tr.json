@@ -5,12 +5,12 @@
   {
    "id": "s1",
    "role": "kapak",
-   "kicker": "Stats-Lab · probstat 0.27.0",
+   "kicker": "Stats-Lab · uncertis 0.27.0",
    "headline": "Tek olasılık modeli her belirsizlik sorusunu yanıtlıyor",
    "body": [],
    "bullets": [],
    "labels": [],
-   "notes": "Konuyla değil iddiayla açın: tek bir model nesnesi, bir mühendisin benzetimi hakkında sorduğu her belirsizlik sorusunu yanıtlıyor. Stats-Lab depo, probstat Python paketi; çalışırken 0 dış bağımlılığa ihtiyaç duyuyor. Sonraki slaytlardaki her şey kitaplığın tohumlu tek bir koşusundan, kayıtlı bir kıyaslamadan ve derleme anında depodan okunan sayımlardan geliyor; hiçbir sayı elle yazılmadı. Köprü: önce tek nesnenin neden önemli olduğu.",
+   "notes": "Konuyla değil iddiayla açın: tek bir model nesnesi, bir mühendisin benzetimi hakkında sorduğu her belirsizlik sorusunu yanıtlıyor. Stats-Lab depo, uncertis Python paketi; çalışırken 0 dış bağımlılığa ihtiyaç duyuyor. Sonraki slaytlardaki her şey kitaplığın tohumlu tek bir koşusundan, kayıtlı bir kıyaslamadan ve derleme anında depodan okunan sayımlardan geliyor; hiçbir sayı elle yazılmadı. Köprü: önce tek nesnenin neden önemli olduğu.",
    "font_px": {
     "headline": 60,
     "body": 34,
@@ -248,7 +248,7 @@
    "body": [],
    "bullets": [
     "FORM ve SORM dört kollu sistem kıyaslamasında çözemiyor.",
-    "Kıyaslamalar: probstat 0.27.0, hızlı kip, 2 ile 5 tohum; kapsama oranları kaba.",
+    "Kıyaslamalar: uncertis 0.27.0, hızlı kip, 2 ile 5 tohum; kapsama oranları kaba.",
     "Monte Carlo basamakları tohumla oynuyor; her biri %95 aralığını taşıyor."
    ],
    "labels": [],

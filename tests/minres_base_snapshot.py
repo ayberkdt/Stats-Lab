@@ -1,4 +1,4 @@
-"""Frozen excerpt of ``probstat.linalg.minres`` at base commit 63c6e0a5.
+"""Frozen excerpt of ``uncertis.linalg.minres`` at base commit 63c6e0a5.
 
 The functions below are copied unchanged from the module as it was before the
 ``preconditioner`` keyword was added, so that a test can compare the current
@@ -15,8 +15,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
-from probstat.foundations.random_streams import RandomStream, resolve_stream
-from probstat.linalg.krylov import (
+from uncertis.foundations.random_streams import RandomStream, resolve_stream
+from uncertis.linalg.krylov import (
     IterationCallback,
     KrylovResult,
     _axpy,
@@ -27,7 +27,7 @@ from probstat.linalg.krylov import (
     _require_tolerance,
     _setup,
 )
-from probstat.linalg.operators import LinearOperator, require_operator
+from uncertis.linalg.operators import LinearOperator, require_operator
 
 _TRUE_SLACK = 10.0
 """Allowed ratio of the true to the tolerated residual when the recursive test fires."""

@@ -5,16 +5,16 @@
   {
    "id": "s1",
    "type": "kapak",
-   "kicker": "Stats-Lab · probstat 0.27.0",
+   "kicker": "Stats-Lab · uncertis 0.27.0",
    "headline": "One probabilistic model answers every uncertainty question",
    "fields": {
     "alt": "Declare the inputs and the simulator once; forward, inverse, risk, and systems questions then share one object and one seed.",
     "ad": "Stats-Lab project",
-    "kurum": "probstat · BSD-3-Clause licence",
+    "kurum": "uncertis · BSD-3-Clause licence",
     "tarih": "release 0.27.0"
    },
    "bullets": [],
-   "notes": "Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. Stats-Lab is the repository, probstat the Python package; it has 0 runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all."
+   "notes": "Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. Stats-Lab is the repository, uncertis the Python package; it has 0 runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all."
   },
   {
    "id": "s2",
@@ -168,7 +168,7 @@
     "okuma": [
      "Linear-Gaussian calibration with an exact conjugate posterior · median over 2 seeds"
     ],
-    "kaynak": "Source: benchmarks/results/quick.json (probstat 0.27.0, quick mode)",
+    "kaynak": "Source: benchmarks/results/quick.json (uncertis 0.27.0, quick mode)",
     "gorsel": "Horizontal bars: error of the posterior standard deviation for Laplace, static HMC, full-rank ADVI, NUTS, adaptive Metropolis, and mean-field ADVI against an exact conjugate posterior; only the mean-field ADVI bar is long and highlighted."
    },
    "bullets": [],
@@ -270,7 +270,7 @@
     "okuma": [
      "Ishigami function, 256 runs per estimate, median over 5 seeds · the quick-start study uses the same design"
     ],
-    "kaynak": "Source: benchmarks/results/quick.json (probstat 0.27.0); exact mean in closed form",
+    "kaynak": "Source: benchmarks/results/quick.json (uncertis 0.27.0); exact mean in closed form",
     "gorsel": "Horizontal bars: relative error of the Ishigami mean for Monte Carlo, Latin hypercube, Halton, and Sobol' designs at the same number of runs; the Sobol' bar is highlighted and the shortest."
    },
    "bullets": [],
@@ -284,7 +284,7 @@
    "fields": {},
    "bullets": [
     "FORM and SORM fail on the four-branch system benchmark.",
-    "Benchmarks: probstat 0.27.0, quick mode, 2 to 5 seeds; coverage is coarse.",
+    "Benchmarks: uncertis 0.27.0, quick mode, 2 to 5 seeds; coverage is coarse.",
     "Monte Carlo digits move with the seed; each carries its 95% interval."
    ],
    "notes": "On the four-branch series system of the benchmark, a limit state with several design points, FORM and both SORM variants stop without an answer; AK-MCS reaches it with about 26 runs at a relative error of 16%. Quick mode runs few seeds, so coverage statistics are indicative only; the full benchmark mode runs more. The benchmark file was recorded with an earlier release than the study. And every Monte Carlo number moves with the seed, which is why each one carries its interval. The pooling example uses simulated batches with a known spread: with 12 batches, REML puts the between-batch standard deviation at 0.11 kN against a true 0.15 kN, and every shrinkage share inherits that uncertainty. The fitting example is one simulated sample as well: with 199 refits the smallest attainable bootstrap p-value is 0.005, so the normal fit's value is a bound, not an estimate. Bridge: what to keep."

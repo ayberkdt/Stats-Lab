@@ -7,15 +7,15 @@ import unittest
 import warnings
 from fractions import Fraction
 
-from probstat.distributions.normal import Normal
-from probstat.information.wasserstein import quantile_wasserstein
-from probstat.numerics import tanh_sinh
-from probstat.numerics.double_exponential import (
+from uncertis.distributions.normal import Normal
+from uncertis.information.wasserstein import quantile_wasserstein
+from uncertis.numerics import tanh_sinh
+from uncertis.numerics.double_exponential import (
     sign_change_points,
     tanh_sinh_pieces,
     warn_if_unreliable,
 )
-from probstat.validation.shift import distribution_wasserstein_distance
+from uncertis.validation.shift import distribution_wasserstein_distance
 
 
 class TanhSinhReportingTests(unittest.TestCase):
@@ -184,15 +184,15 @@ class EleventhReviewRegressionTests(unittest.TestCase):
 
     def test_auto_does_not_trust_a_blind_kronrod_zero(self) -> None:
         """exp(-|x|) on +/-1e10: exact 2; neither rule resolves it, so flag it."""
-        from probstat.numerics import integrate
+        from uncertis.numerics import integrate
 
         result = integrate(lambda x: math.exp(-abs(x)), -1e10, 1e10)
         self.assertFalse(result.converged)
 
     def test_discrete_law_without_isf(self) -> None:
         """Poisson laws have no isf; W1 must stay finite (exact 0.5)."""
-        from probstat.distributions import Poisson
-        from probstat.information import quantile_wasserstein
+        from uncertis.distributions import Poisson
+        from uncertis.information import quantile_wasserstein
 
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
@@ -205,7 +205,7 @@ class TwelfthReviewRegressionTests(unittest.TestCase):
 
     def test_missed_peak_and_tiny_floor_are_not_converged(self) -> None:
         """exp(-|x|) + a far peak (exact 3.7725), and + 1e-30 on +/-1e10."""
-        from probstat.numerics import integrate
+        from uncertis.numerics import integrate
 
         peak = integrate(
             lambda x: math.exp(-abs(x)) + math.exp(-((x - 300.0) ** 2)),

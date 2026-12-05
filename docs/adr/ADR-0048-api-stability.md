@@ -12,7 +12,7 @@ release; users need to know which names they can rely on.
 ## Decision
 
 1. Every top-level package has one label in
-   `probstat.foundations.stability.PACKAGE_STABILITY`:
+   `uncertis.foundations.stability.PACKAGE_STABILITY`:
    - **stable**: change only after a deprecation period of at least one minor
      release (foundations, numerics, linalg, probability, statistics,
      distributions, sampling, optimization);

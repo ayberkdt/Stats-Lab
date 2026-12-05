@@ -27,7 +27,7 @@ import unittest
 from fractions import Fraction
 from itertools import combinations, product
 
-from probstat.measurement import (
+from uncertis.measurement import (
     LeakagePermutationResult,
     leakage_permutation_test,
     ratio_noninferiority_test,

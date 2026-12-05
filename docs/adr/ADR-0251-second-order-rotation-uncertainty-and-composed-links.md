@@ -20,7 +20,7 @@ moments of order two and four, and checked by independent routes in the tests.
 
 1. **A new module `measurement.rotation_uncertainty` (layer 5)**, standard
    library only, with no change to an existing module. New public names are
-   exported from `probstat.measurement`:
+   exported from `uncertis.measurement`:
    - `rotate_with_attitude_uncertainty_second_order`: a closed form for one
      rotation with a Gaussian small-angle error in the target or the source
      frame, optionally with a vector covariance. The mean shifts by

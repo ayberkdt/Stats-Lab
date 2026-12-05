@@ -12,9 +12,9 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-import probstat.measurement as measurement
-from probstat.foundations.random_streams import derive_seed
-from probstat.measurement import (
+import uncertis.measurement as measurement
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.measurement import (
     ColumnSpec,
     CsvFormat,
     DatasetManifest,
@@ -91,7 +91,7 @@ class _Base(unittest.TestCase):
             "source": SourceInfo(),
             "license_note": "synthetic test data, no restriction",
             "files": (RawFile(name, len(data), hashlib.sha256(data).hexdigest()),),
-            "parser": "probstat.measurement.dataset_csv",
+            "parser": "uncertis.measurement.dataset_csv",
             "parser_version": "1",
             "data_schema_version": "1",
             "columns": COLUMNS,
@@ -1049,7 +1049,7 @@ class PublicSurfaceTests(unittest.TestCase):
             self.assertIn(name, measurement.__all__)
 
     def test_no_third_party_import(self) -> None:
-        """The new modules import only the standard library and probstat."""
+        """The new modules import only the standard library and uncertis."""
         import ast
 
         stdlib = {
@@ -1078,7 +1078,7 @@ class PublicSurfaceTests(unittest.TestCase):
                 else:
                     continue
                 for root in roots:
-                    self.assertIn(root, stdlib | {"probstat"}, f"{name}: {root}")
+                    self.assertIn(root, stdlib | {"uncertis"}, f"{name}: {root}")
 
 
 if __name__ == "__main__":

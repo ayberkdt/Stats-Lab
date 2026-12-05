@@ -5,7 +5,7 @@ are therefore of two kinds, both stated where they are used: values written
 in the test's own XML fragment (and recomputed from it), and values of the
 rules of ILAC-G24:2007 / OIML D 10:2007 (section 3, Methods 1, 3 and 4)
 worked by hand. The optional test reads the public example certificate only
-when ``PROBSTAT_DCC_SAMPLE`` names a copy whose SHA-256 matches the pinned
+when ``UNCERTIS_DCC_SAMPLE`` names a copy whose SHA-256 matches the pinned
 digest; its expected numbers are the ones printed in that file.
 
 References:
@@ -22,7 +22,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from probstat.measurement import (
+from uncertis.measurement import (
     OIML_D10_METHODS,
     DccDocument,
     DccQuantity,
@@ -351,12 +351,12 @@ class SampleCertificateTests(unittest.TestCase):
 
     def test_dcc_ptb_mass_set_sample(self) -> None:
         """Reads the pinned PTB sample when supplied; values as printed in it."""
-        location = os.environ.get("PROBSTAT_DCC_SAMPLE")
+        location = os.environ.get("UNCERTIS_DCC_SAMPLE")
         if not location:
-            self.skipTest("not run: PROBSTAT_DCC_SAMPLE is not set")
+            self.skipTest("not run: UNCERTIS_DCC_SAMPLE is not set")
         path = Path(location)
         if not path.is_file():
-            self.skipTest("not run: PROBSTAT_DCC_SAMPLE does not name a file")
+            self.skipTest("not run: UNCERTIS_DCC_SAMPLE does not name a file")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest != SAMPLE_SHA256:
             self.skipTest(f"not run: SHA-256 {digest} differs from the pinned one")

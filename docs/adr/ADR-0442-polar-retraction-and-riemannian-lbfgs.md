@@ -96,7 +96,7 @@ transport, not parallel transport.
 6. **Registration.** `optimization.riemannian_lbfgs` is registered
    experimental; `PolarStiefel`, `RiemannianLBFGSResult`, `VectorTransportCheck`,
    `check_vector_transport` and `riemannian_lbfgs` are exported from
-   `probstat.optimization` (no name collision in any other package `__init__`);
+   `uncertis.optimization` (no name collision in any other package `__init__`);
    `optimization.manifolds` keeps its stability label.
 
 ## Consequences

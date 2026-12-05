@@ -16,14 +16,14 @@ from typing import Any
 
 from benchmarks.problems import L96_BURN, L96_CYCLES, Instance, Problem
 from benchmarks.references import normal_quantile
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     Localization,
     Relaxation,
     ensemble_kalman_filter,
 )
-from probstat.filtering import kalman_filter
-from probstat.inference import advi
-from probstat.inverse import (
+from uncertis.filtering import kalman_filter
+from uncertis.inference import advi
+from uncertis.inverse import (
     LinearInverseProblem,
     discrepancy_principle,
     gauss_newton_krylov,
@@ -39,9 +39,9 @@ from probstat.inverse import (
     total_variation_regularized_least_squares,
     truncated_svd,
 )
-from probstat.linalg import CountingOperator, singular_value_decomposition
-from probstat.propagation import propagate
-from probstat.reliability import (
+from uncertis.linalg import CountingOperator, singular_value_decomposition
+from uncertis.propagation import propagate
+from uncertis.reliability import (
     ak_mcs,
     ak_ss,
     compare_reliability_methods,
@@ -55,12 +55,12 @@ from probstat.reliability import (
     series_system_bounds,
     system_failure_probability,
 )
-from probstat.sensitivity import (
+from uncertis.sensitivity import (
     linear_gaussian_shapley,
     shapley_effects,
     sobol_analysis,
 )
-from probstat.surrogates import fit_polynomial_chaos
+from uncertis.surrogates import fit_polynomial_chaos
 
 #: Run sizes per mode. ``seeds`` is the number of seeds per category;
 #: deterministic methods run once regardless.
@@ -652,7 +652,7 @@ def _shapley(method: str) -> Runner:
 def _closed_form_shapley(
     instance: Instance, seed: int, sizes: Mapping[str, Any], problem: Problem
 ) -> MethodOutput:
-    """Evaluate probstat's closed-form linear-Gaussian Shapley effects."""
+    """Evaluate uncertis's closed-form linear-Gaussian Shapley effects."""
     del seed, sizes, problem
     from benchmarks.problems import SHAPLEY_COEFFICIENTS, shapley_covariance
 
@@ -830,7 +830,7 @@ def _advi(family: str) -> Runner:
 def _exact_posterior(
     instance: Instance, seed: int, sizes: Mapping[str, Any], problem: Problem
 ) -> MethodOutput:
-    """Return the exact conjugate posterior (baseline row, no probstat code)."""
+    """Return the exact conjugate posterior (baseline row, no uncertis code)."""
     del instance, sizes, problem
     from benchmarks.problems import (
         CAL_CONDITIONS,

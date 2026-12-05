@@ -1,0 +1,539 @@
+"""Fisher-Snedecor F distribution with two positive degrees of freedom."""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from fractions import Fraction
+
+from uncertis.foundations.random_streams import RandomStream, resolve_stream
+from uncertis.foundations.validation import (
+    require_finite_real,
+    require_non_negative_integer,
+    require_probability,
+)
+
+from ._autodiff import admath, any_variable, primal, real_argument, transfer_derivatives
+from ._base import ContinuousDistribution
+from ._continuous import (
+    LOG_MAX,
+    LOG_MIN,
+    bounded_exp,
+    density_from_log,
+    log_standard_gamma_variate,
+    safe_log,
+    solve_tail_quantile,
+)
+from ._log_tails import log1pexp, log_beta_tail
+from ._special import (
+    LARGE_SHAPE,
+    log_beta_function,
+    log_beta_kernel,
+    regularized_beta_pair,
+)
+from .constraints import POSITIVE_FINITE
+from .support import RealSupport
+
+
+@dataclass(frozen=True, slots=True)
+class FisherF(ContinuousDistribution):
+    """The F law of ``(V_1/nu1) / (V_2/nu2)`` for independent chi-squares.
+
+    Args:
+        nu1: Finite positive numerator degrees of freedom.
+        nu2: Finite positive denominator degrees of freedom.
+
+    References:
+        [REF-JKB-1995, Chapter 27], [REF-NIST-DISTRIBUTIONS, F Distribution].
+
+    """
+
+    nu1: float
+    nu2: float
+
+    def __post_init__(self) -> None:
+        """Validate both degrees of freedom.
+
+        Raises:
+            TypeError: If a parameter is not real.
+            ValueError: If a parameter is non-finite or non-positive.
+
+        References:
+            [EQ-DIST-F-001], [REF-JKB-1995, Chapter 27].
+
+        """
+        object.__setattr__(
+            self, "nu1", POSITIVE_FINITE.validate_parameter(self.nu1, name="nu1")
+        )
+        object.__setattr__(
+            self, "nu2", POSITIVE_FINITE.validate_parameter(self.nu2, name="nu2")
+        )
+
+    @property
+    def support(self) -> RealSupport:
+        """Return non-negative real support.
+
+        References:
+            [EQ-DIST-F-001], [REF-JKB-1995, Chapter 27].
+
+        """
+        return RealSupport(0.0, None, lower_closed=True)
+
+    def _ratios(self, point: float) -> tuple[float, float]:
+        """Return ``y = nu1 x/(nu1 x + nu2)`` and ``1 - y`` without subtraction.
+
+        Args:
+            point: Validated positive point.
+
+        Returns:
+            The incomplete-beta argument and its complement.
+
+        Equation:
+            [EQ-DIST-F-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        numerator = self.nu1 * point
+        if numerator == math.inf:
+            return 1.0, 0.0
+        denominator = numerator + self.nu2
+        return numerator / denominator, self.nu2 / denominator
+
+    def _variable_log_pdf(self, point: float) -> float:
+        """Return the log-density when a degree of freedom or the point is a variable.
+
+        The value is the float log-density at the primal values; the
+        derivatives are those of ``(nu1/2) log y + (nu2/2) log(1 - y) - log x
+        - log B(nu1/2, nu2/2)`` with ``y = nu1 x / (nu1 x + nu2)``
+        ([EQ-DIST-AD-001]).
+
+        References:
+            [EQ-DIST-F-001], [EQ-DIST-AD-001], [REF-JKB-1995, Chapter 27].
+
+        """
+        nu1, nu2 = self.nu1, self.nu2
+        accurate = FisherF(primal(nu1), primal(nu2)).log_pdf(primal(point))
+
+        def closed_form() -> float:
+            """Return the log-density written with ``admath``.
+
+            References:
+                [EQ-DIST-F-001], [REF-JKB-1995, Chapter 27].
+
+            """
+            if primal(point) == 0.0:
+                return accurate
+            half1, half2 = 0.5 * nu1, 0.5 * nu2
+            denominator = nu1 * point + nu2
+            log_beta = admath.lgamma(half1) + admath.lgamma(half2) - admath.lgamma(
+                half1 + half2
+            )
+            return (
+                half1 * admath.log(nu1 * point / denominator)
+                + half2 * admath.log(nu2 / denominator)
+                - admath.log(point)
+                - log_beta
+            )
+
+        return transfer_derivatives(accurate, closed_form)
+
+    def log_pdf(self, x: float) -> float:
+        """Evaluate the F log-density, including its endpoint limit.
+
+        Args:
+            x: Finite real evaluation point.
+
+        Returns:
+            Log density; at zero it is ``inf`` for ``nu1 < 2``, ``0`` for
+            ``nu1 = 2``, and ``-inf`` for ``nu1 > 2``.
+
+        Raises:
+            TypeError: If ``x`` is not real.
+            ValueError: If ``x`` is non-finite.
+
+        Equation:
+            [EQ-DIST-F-001], [EQ-NUM-STIRLING-001], [EQ-DIST-AD-001].
+
+        References:
+            [REF-JKB-1995, Chapter 27], [REF-NIST-DLMF-GAMMA, Section 5.11].
+
+        """
+        point = real_argument(x, name="x")
+        if any_variable(self.nu1, self.nu2, point):
+            return self._variable_log_pdf(point)
+        if point < 0.0:
+            return -math.inf
+        half1, half2 = 0.5 * self.nu1, 0.5 * self.nu2
+        log_beta = log_beta_function(half1, half2)
+        if point == 0.0:
+            if self.nu1 < 2.0:
+                return math.inf
+            if self.nu1 > 2.0:
+                return -math.inf
+            return 0.0
+        first, second = self._ratios(point)
+        if second == 0.0:
+            return -math.inf
+        if max(half1, half2) >= LARGE_SHAPE and first > 0.0:
+            # Exact offset y (a+b) - a = a b (x - 1) / (a x + b) keeps the
+            # cancellation-free kernel independent of the rounding of y.
+            a, b, value = Fraction(half1), Fraction(half2), Fraction(point)
+            offset = a * b * (value - 1) / (a * value + b)
+            return (
+                log_beta_kernel(half1, half2, first, second, offset)
+                - math.log(point)
+            )
+        # f(x) = y^(nu1/2) (1-y)^(nu2/2) / (x B(nu1/2, nu2/2)).
+        return (
+            half1 * math.log(first)
+            + half2 * math.log(second)
+            - math.log(point)
+            - log_beta
+        )
+
+    def pdf(self, x: float) -> float:
+        """Evaluate the F probability density.
+
+        Args:
+            x: Finite real evaluation point.
+
+        Returns:
+            Density value, possibly infinite at zero.
+
+        Raises:
+            TypeError: If ``x`` is not real.
+            ValueError: If ``x`` is non-finite.
+
+        Equation:
+            [EQ-DIST-F-001].
+
+        References:
+            [REF-JKB-1995, Chapter 27].
+
+        """
+        log_density = self.log_pdf(x)
+        if log_density == math.inf:
+            return math.inf
+        return density_from_log(log_density)
+
+    def cdf(self, x: float) -> float:
+        """Evaluate the F CDF ``I_y(nu1/2, nu2/2)``.
+
+        Args:
+            x: Finite real evaluation point.
+
+        Returns:
+            Lower-tail probability.
+
+        Raises:
+            TypeError: If ``x`` is not real.
+            ValueError: If ``x`` is non-finite.
+
+        Equation:
+            [EQ-DIST-F-002], [EQ-NUM-BETA-001].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        point = require_finite_real(x, name="x")
+        if point <= 0.0:
+            return 0.0
+        first, second = self._ratios(point)
+        return regularized_beta_pair(first, second, 0.5 * self.nu1, 0.5 * self.nu2)
+
+    def sf(self, x: float) -> float:
+        """Evaluate the direct F survival function ``I_(1-y)(nu2/2, nu1/2)``.
+
+        Args:
+            x: Finite real evaluation point.
+
+        Returns:
+            Upper-tail probability without subtracting the CDF from one.
+
+        Raises:
+            TypeError: If ``x`` is not real.
+            ValueError: If ``x`` is non-finite.
+
+        Equation:
+            [EQ-DIST-F-002], [EQ-NUM-BETA-001].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        point = require_finite_real(x, name="x")
+        if point <= 0.0:
+            return 1.0
+        first, second = self._ratios(point)
+        return regularized_beta_pair(second, first, 0.5 * self.nu2, 0.5 * self.nu1)
+
+    def _invert(self, lower: float, upper: float) -> float:
+        """Solve the tail equation on the log-coordinate ``t = log x``.
+
+        Args:
+            lower: Target lower-tail probability in ``(0, 1)``.
+            upper: Complementary target upper-tail probability.
+
+        Returns:
+            Positive quantile.
+
+        Equation:
+            [EQ-DIST-INV-001].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17], [REF-BRENT-1973, Chapter 4].
+
+        """
+        return solve_tail_quantile(
+            lower,
+            upper,
+            log_cdf=lambda point: safe_log(self.cdf(point)),
+            log_sf=lambda point: safe_log(self.sf(point)),
+            to_x=bounded_exp,
+            start=0.0,
+            minimum=LOG_MIN,
+            maximum=LOG_MAX,
+        )
+
+    def _exact_offset(self, x: float) -> Fraction | None:
+        """Return the exact ``y (a + b) - a`` of the beta variable of ``F``.
+
+        With ``a = nu1/2``, ``b = nu2/2`` and ``y = a x/(a x + b)`` the offset
+        is ``a b (x - 1)/(a x + b)``, formed in rational arithmetic so that the
+        rounding of ``y`` does not enter the kernel.
+
+        Args:
+            x: Positive finite point.
+
+        Returns:
+            The offset, or ``None`` when the shapes are small (not needed).
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        half1, half2 = 0.5 * self.nu1, 0.5 * self.nu2
+        if max(half1, half2) < LARGE_SHAPE:
+            return None
+        a, b, point = Fraction(half1), Fraction(half2), Fraction(x)
+        return a * b * (point - 1) / (a * point + b)
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_y(nu1/2, nu2/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
+
+        With ``t = log(nu1 x/nu2)``, ``log y = t - softplus(t)`` and
+        ``log(1 - y) = -softplus(t)`` are formed without cancellation or
+        underflow, then passed to
+        :func:`~uncertis.distributions._log_tails.log_beta_tail`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
+
+        Returns:
+            ``log F(x)``; ``-inf`` at or below the support.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return -math.inf
+        log_ratio = math.log(self.nu1) + math.log(x) - math.log(self.nu2)
+        log_softplus = log1pexp(log_ratio)
+        result = log_beta_tail(
+            0.5 * self.nu1,
+            0.5 * self.nu2,
+            log_ratio - log_softplus,
+            -log_softplus,
+            self._exact_offset(x),
+        )
+        return safe_log(value) if math.isnan(result) else result
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log I_(1-y)(nu2/2, nu1/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
+
+        The mirror of :meth:`_log_cdf_deep`.
+
+        Args:
+            x: Finite real point.
+            value: The family's own value, below ``LOG_TAIL_SWITCH``.
+
+        Returns:
+            ``log S(x)``.
+
+        Raises:
+            ArithmeticError: If the continued fraction does not converge.
+
+        Equation:
+            [EQ-NUM-LOGTAIL-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if x <= 0.0:
+            return safe_log(value)
+        log_ratio = math.log(self.nu1) + math.log(x) - math.log(self.nu2)
+        log_softplus = log1pexp(log_ratio)
+        offset = self._exact_offset(x)
+        result = log_beta_tail(
+            0.5 * self.nu2,
+            0.5 * self.nu1,
+            -log_softplus,
+            log_ratio - log_softplus,
+            None if offset is None else -offset,
+        )
+        return safe_log(value) if math.isnan(result) else result
+
+    def quantile(self, probability: float) -> float:
+        """Return the F quantile by tail-aware numerical inversion.
+
+        Args:
+            probability: Cumulative probability in ``[0, 1]``.
+
+        Returns:
+            Non-negative quantile, ``inf`` at one.
+
+        Raises:
+            TypeError: If ``probability`` is not real.
+            ValueError: If it is non-finite or outside ``[0, 1]``.
+
+        Equation:
+            [EQ-DIST-INV-001].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17], [REF-BRENT-1973, Chapter 4].
+
+        """
+        target = require_probability(probability, name="probability")
+        if target == 0.0:
+            return 0.0
+        if target == 1.0:
+            return math.inf
+        return self._invert(target, 1.0 - target)
+
+    def isf(self, probability: float) -> float:
+        """Return the inverse survival function ``x`` with ``S(x) = q``.
+
+        Args:
+            probability: Upper-tail probability ``q`` in ``[0, 1]``.
+
+        Returns:
+            Critical value of the F law.
+
+        Raises:
+            TypeError: If ``probability`` is not real.
+            ValueError: If ``probability`` lies outside ``[0, 1]``.
+
+        Equation:
+            [EQ-DIST-ISF-001], [EQ-DIST-INV-001].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17], [REF-BRENT-1973, Chapter 4].
+
+        """
+        q = require_probability(probability, name="probability")
+        if q == 0.0:
+            return math.inf
+        if q == 1.0:
+            return 0.0
+        return self._invert(1.0 - q, q)
+
+    @property
+    def mean(self) -> float:
+        """Return ``E[X] = nu2 / (nu2 - 2)``.
+
+        Returns:
+            Mean, or ``inf`` when ``nu2 <= 2``.
+
+        Equation:
+            [EQ-DIST-F-003].
+
+        References:
+            [REF-JKB-1995, Chapter 27].
+
+        """
+        if self.nu2 <= 2.0:
+            return math.inf
+        return self.nu2 / (self.nu2 - 2.0)
+
+    @property
+    def variance(self) -> float:
+        """Return ``2 nu2^2 (nu1+nu2-2) / (nu1 (nu2-2)^2 (nu2-4))``.
+
+        Returns:
+            Variance, or ``inf`` when ``nu2 <= 4``.
+
+        Equation:
+            [EQ-DIST-F-003].
+
+        References:
+            [REF-JKB-1995, Chapter 27].
+
+        """
+        if self.nu2 <= 4.0:
+            return math.inf
+        shifted = self.nu2 - 2.0
+        return (
+            2.0
+            * self.nu2
+            * self.nu2
+            * (self.nu1 + self.nu2 - 2.0)
+            / (self.nu1 * shifted * shifted * (self.nu2 - 4.0))
+        )
+
+    def sample(
+        self, size: int = 1, *, seed: int | RandomStream | None = None
+    ) -> tuple[float, ...]:
+        """Draw reproducible F observations as scaled chi-square ratios.
+
+        ``X = (G_1 / (nu1/2)) / (G_2 / (nu2/2))`` with independent
+        ``G_i ~ Gamma(nu_i/2, 1)``, combined in log space.
+
+        Args:
+            size: Number of observations, with ``size >= 0``.
+            seed: Integer seed, :class:`~uncertis.foundations.RandomStream`, or
+                ``None`` for fresh operating-system entropy.
+
+        Returns:
+            Tuple of non-negative pseudo-random observations.
+
+        Raises:
+            TypeError: If ``size`` is not an integer.
+            ValueError: If ``size`` is negative.
+
+        Equation:
+            [EQ-DIST-F-004], [EQ-DIST-GAM-005].
+
+        References:
+            [REF-DEVROYE-1986, Chapter IX], [REF-MARSAGLIA-TSANG-2000].
+
+        """
+        checked_size = require_non_negative_integer(size, name="size")
+        generator = resolve_stream(seed).generator()
+        half1, half2 = 0.5 * self.nu1, 0.5 * self.nu2
+        offset = math.log(half2) - math.log(half1)
+        observations: list[float] = []
+        for _ in range(checked_size):
+            logarithm = (
+                log_standard_gamma_variate(half1, generator)
+                - log_standard_gamma_variate(half2, generator)
+                + offset
+            )
+            if logarithm > LOG_MAX:
+                raise OverflowError("F sample exceeds float range")
+            observations.append(math.exp(logarithm) if logarithm > -745.2 else 0.0)
+        return tuple(observations)

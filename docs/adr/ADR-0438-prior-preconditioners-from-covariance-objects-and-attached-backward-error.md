@@ -23,8 +23,8 @@ result classes are frozen, so a field cannot be added without editing them.
 
 ## Decision
 
-1. **Module.** `probstat.linalg.covariance_preconditioner` (experimental,
-   exported from `probstat.linalg`). It reads the covariance classes and the
+1. **Module.** `uncertis.linalg.covariance_preconditioner` (experimental,
+   exported from `uncertis.linalg`). It reads the covariance classes and the
    Krylov functions and edits neither.
 2. **Identity** (EQ-LINALG-COVPRE-001; the whitened posterior precision of
    EQ-INV-LG-003 and EQ-INV-LIS-014, here for an arbitrary factor `L`). For `C = L L'` (any

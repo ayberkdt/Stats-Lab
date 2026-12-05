@@ -45,7 +45,7 @@ work package came from is a proposal and is not cited as a source.
 
 ## Decision
 
-1. **`PerStep`**, a small frozen dataclass exported from `probstat.filtering`,
+1. **`PerStep`**, a small frozen dataclass exported from `uncertis.filtering`,
    makes one object depend on the step. It holds either `items`, one entry per
    step (a constant matrix or a function of `theta`), or `function`, a
    function of `(theta, k)` with `k = 1, ..., T`. It may replace `transition`,

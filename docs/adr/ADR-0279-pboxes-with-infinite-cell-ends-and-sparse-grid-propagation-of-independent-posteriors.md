@@ -28,7 +28,7 @@ one-dimensional rules and the Gauss rules are classical and were not read.
 
 1. **New module `uq.pbox_infinite` (layer 2)**, standard library only. It
    shares no computation with `uq.pbox_operations`, imports `uq.interval_pbox`
-   without changing it, and exports from `probstat.uq`:
+   without changing it, and exports from `uncertis.uq`:
    - `pbox_monotone_unary` and `pbox_monotone_infinite`: the cell image of a
      monotone map of one or two arguments with the directions stated; an
      infinite end is mapped to the value of the function there, a NaN at a
@@ -49,7 +49,7 @@ one-dimensional rules and the Gauss rules are classical and were not read.
 2. **New module `uq.sparse_grid_posteriors` (layer 2)**, standard library
    only, using `uq.gum_bayes_correlated.gauss_hermite_rule` and
    `uq.gum_bayes_scale_priors.gauss_legendre_rule` without changing them, and
-   exported from `probstat.uq`:
+   exported from `uncertis.uq`:
    - `NormalPosterior`, `UniformPosterior`, `sparse_grid_rule` and
      `SparseGridRule`: the Smolyak combination with `k`-point Gauss rules,
      merged nodes and signed weights, exact for polynomials of total degree

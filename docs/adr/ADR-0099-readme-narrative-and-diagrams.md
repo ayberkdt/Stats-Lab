@@ -205,6 +205,6 @@ stylesheets, so spacing and type sizes there may differ from rows 5 and 6.
 The two new diagrams show on GitHub and PyPI only after this change reaches
 `main` (their URLs point there).
 
-References: [REF-PROBSTAT-REPORTING] (reporting contract), [REF-W3C-WCAG21-2018]
+References: [REF-UNCERTIS-REPORTING] (reporting contract), [REF-W3C-WCAG21-2018]
 (contrast thresholds quoted in the README), [REF-PYTHON-AST] (the README
 tests).

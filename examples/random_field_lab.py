@@ -68,17 +68,17 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.modeling import JointInput, ProbabilisticModel, karhunen_loeve_inputs
-from probstat.processes import CovarianceKernel, karhunen_loeve_interval
-from probstat.reliability import ModelLimitState, form_hlrf
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import save_figure
-from probstat.visualization.processes_plots import (
+from uncertis.modeling import JointInput, ProbabilisticModel, karhunen_loeve_inputs
+from uncertis.processes import CovarianceKernel, karhunen_loeve_interval
+from uncertis.reliability import ModelLimitState, form_hlrf
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import save_figure
+from uncertis.visualization.processes_plots import (
     plot_field_realizations,
     plot_kl_spectrum,
 )
-from probstat.visualization.uq import plot_output_distribution
-from probstat.workflow import UQStudy
+from uncertis.visualization.uq import plot_output_distribution
+from uncertis.workflow import UQStudy
 
 MEAN_LOG_STIFFNESS = math.log(200.0)
 LOAD = 1.0

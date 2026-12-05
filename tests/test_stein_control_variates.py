@@ -8,7 +8,7 @@ import statistics
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.monte_carlo import (
+from uncertis.monte_carlo import (
     estimate_control_functional,
     estimate_control_functional_weights,
     estimate_zero_variance,

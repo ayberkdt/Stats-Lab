@@ -2,7 +2,7 @@
 
 Oracles: exact recovery of the true position (and clock offset) from
 noise-free readings; the library Gauss-Newton covariance ``s^2 (J'J)^-1``
-(``probstat.optimization.gauss_newton_covariance``) against the lab's
+(``uncertis.optimization.gauss_newton_covariance``) against the lab's
 geometry-matrix covariances, known-clock and weighted unknown-clock; the
 linearized covariance against the Monte Carlo covariance of the
 least-squares fix; closed-form source variances; the closed-form pseudorange
@@ -28,15 +28,15 @@ import sys
 import unittest
 from pathlib import Path
 
-from probstat.optimization import gauss_newton_covariance
-from probstat.statistics import quantile
+from uncertis.optimization import gauss_newton_covariance
+from uncertis.statistics import quantile
 
 LAB_PATH = Path(__file__).parents[1] / "examples" / "gps_positioning_lab.py"
 
 
 def _load_lab():  # type: ignore[no-untyped-def]
     """Import the laboratory as a module without running it."""
-    name = "_probstat_gps_positioning_lab"
+    name = "_uncertis_gps_positioning_lab"
     spec = importlib.util.spec_from_file_location(name, LAB_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

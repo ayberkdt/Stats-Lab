@@ -21,7 +21,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     delay_gain_effect,
     estimate_delay,
     fit_step_response,
@@ -32,8 +32,8 @@ from probstat.measurement import (
     step_response_sensitivities,
     step_timing_effect,
 )
-from probstat.measurement.timing_transient import band_limited_correlation
-from probstat.modeling.inputs import gauss_hermite
+from uncertis.measurement.timing_transient import band_limited_correlation
+from uncertis.modeling.inputs import gauss_hermite
 
 FIRST = ("first_order", (2.0, 0.05), 1.5)
 SECOND = ("second_order", (1.5, 40.0, 0.3), 1.2)
@@ -82,7 +82,7 @@ def moments(values: list[float]) -> tuple[float, float, float, float]:
         the variance from the fourth central moment.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     n = len(values)

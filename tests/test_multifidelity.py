@@ -17,9 +17,9 @@ import statistics
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.linalg import cholesky
-from probstat.monte_carlo import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.linalg import cholesky
+from uncertis.monte_carlo import (
     ACVDesign,
     MFMCAllocation,
     MultifidelityEstimate,

@@ -31,7 +31,7 @@ test checks it by Simpson quadrature. The AR(1) formula is derived below.
 1. **A standalone script**, `benchmarks/stochastic_calibration.py`, with the
    protocol in its module docstring: cases, targets, sample sizes, nominal
    level 0.95, `M = 1000` replicates, the seed partition, the primary
-   endpoint and the acceptance rule. No `probstat` module is added; the
+   endpoint and the acceptance rule. No `uncertis` module is added; the
    script reuses the estimators and the `methodlab` measures above and
    duplicates none of them.
 2. **Cases.** Mean of `U^8` with a normal interval; Pareto(3) mean at

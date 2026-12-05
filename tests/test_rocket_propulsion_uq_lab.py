@@ -1,6 +1,6 @@
 """Regression tests of the rocket-propulsion laboratory and the functions it uses.
 
-The lab (``examples/rocket_propulsion_uq_lab.py``) composes ``probstat.aerospace``
+The lab (``examples/rocket_propulsion_uq_lab.py``) composes ``uncertis.aerospace``
 models with the propagation, sensitivity, rare-event, calibration and surrogate
 tools. These tests import the lab without running ``main``, check its
 closed-form building blocks against independent formulas, and run each of its
@@ -26,15 +26,15 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from types import ModuleType
 
-from probstat.aerospace import (
+from uncertis.aerospace import (
     BatesGrain,
     equilibrium_pressure,
     liquid_engine_model,
     simulate_solid_motor,
     solid_motor_model,
 )
-from probstat.distributions import Normal
-from probstat.inference.transitional_mcmc import model_class_selection
+from uncertis.distributions import Normal
+from uncertis.inference.transitional_mcmc import model_class_selection
 
 LAB_PATH = Path(__file__).parents[1] / "examples" / "rocket_propulsion_uq_lab.py"
 

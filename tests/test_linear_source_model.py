@@ -24,11 +24,11 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from probstat.design import search_calibration_allocation
-from probstat.inverse import linear_gaussian_posterior
-from probstat.linalg import DenseCovariance, LowRankPlusDiagonalCovariance
-from probstat.multivariate import MultivariateNormal
-from probstat.uq import (
+from uncertis.design import search_calibration_allocation
+from uncertis.inverse import linear_gaussian_posterior
+from uncertis.linalg import DenseCovariance, LowRankPlusDiagonalCovariance
+from uncertis.multivariate import MultivariateNormal
+from uncertis.uq import (
     LinearSourceModel,
     MeasurementSource,
     SourceData,
@@ -50,7 +50,7 @@ _HAVE_SCIPY = (
 )
 
 
-# --- exact rational helpers (independent of probstat) -----------------------
+# --- exact rational helpers (independent of uncertis) -----------------------
 
 
 def f_inverse(m):

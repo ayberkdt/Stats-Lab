@@ -39,7 +39,7 @@ Oracles:
 * Seeded simulations judged by their Monte Carlo standard errors.
 
 ``wind50`` is the first 50 ``wind_max`` values of the ATHENS ``data_wind.dat``
-file; the other data sets were drawn with probstat samplers (seeds 101-104)
+file; the other data sets were drawn with uncertis samplers (seeds 101-104)
 and rounded to six decimals. On all 400 ``wind_max`` values, fitdistrplus
 gives ``meanlog = 2.978689811447``, ``sdlog = 0.161122240569`` (lognormal)
 and ``mean = 19.9189193194``, ``sd = 3.2303231873`` (normal), which
@@ -56,9 +56,9 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import Gamma, Normal, Uniform
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.distributions import Gamma, Normal, Uniform
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     BETA_FAMILY,
     EXPONENTIAL_FAMILY,
     GAMMA_FAMILY,

@@ -26,16 +26,16 @@ metamorphic testing" was therefore only partly met.
    and a reported failure (property, family, case index, case seed,
    parameters, message) is reproduced by `reproduce`. There is no shrinking.
    Cheap properties run 50 cases, quadrature and sampling properties 10;
-   `PROBSTAT_PROPERTY_CASES` raises the counts and `PROBSTAT_PROPERTY_SEED`
+   `UNCERTIS_PROPERTY_CASES` raises the counts and `UNCERTIS_PROPERTY_SEED`
    selects a different case set for longer local runs.
 2. **Catalogue properties** (`tests/test_distribution_properties.py`). The
-   test discovers every law exported by `probstat.distributions` and fails
+   test discovers every law exported by `uncertis.distributions` and fails
    when one has no generator. For random valid parameters it checks: `F`
    non-decreasing in `[0, 1]` with the limits and `F = 0`/`S = 0` at closed
    support ends; `F + S = 1`; `Q(F(x)) = x` and `isf(S(x)) = x` with the
    tolerance set by the forward error `delta F / f`; `f >= 0` and
    `log_pdf = log pdf`; `int_a^b f = F(b) - F(a)` on pieces and unit total
-   mass by `probstat.numerics.integrate`; `S(x)` against the quadrature of
+   mass by `uncertis.numerics.integrate`; `S(x)` against the quadrature of
    the tail at `isf(1e-6)` and `isf(1e-10)`; the entropy against
    `-int f log f`; sample means and variances within six standard errors;
    `Q(0)`, `Q(1)`, `isf(0)`, `isf(1)` at the support ends and rejection of
@@ -133,4 +133,4 @@ the first run.
   standard error of `s^2` uses the exact finite-`n` term (a two-point law has
   `kappa + 2 = 0`), and tail quadratures use a purely relative target and
   split at density kinks.
-- Full suite, `ruff check` and `mypy src/probstat` pass.
+- Full suite, `ruff check` and `mypy src/uncertis` pass.

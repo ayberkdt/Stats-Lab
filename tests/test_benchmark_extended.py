@@ -13,14 +13,14 @@ import math
 import random
 import unittest
 
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem,
     check_derivatives,
     gauss_newton_krylov,
     krylov_regularization,
     spectral_diagnostics,
 )
-from probstat.inverse.benchmark_extended import (
+from uncertis.inverse.benchmark_extended import (
     EXTENDED_BENCHMARK_CATALOG,
     GaussianBlur2DOperator,
     NonlinearBenchmark,
@@ -34,13 +34,13 @@ from probstat.inverse.benchmark_extended import (
     ray_pixel_intersections,
     squared_map_benchmark,
 )
-from probstat.inverse.benchmark_problems import (
+from uncertis.inverse.benchmark_problems import (
     INVERSE_BENCHMARK_CATALOG,
     InverseBenchmark,
     _gaussian_kernel,
 )
-from probstat.inverse.iterative import expected_noise_norm
-from probstat.linalg import Convolution1DOperator, adjoint_test, materialize
+from uncertis.inverse.iterative import expected_noise_norm
+from uncertis.linalg import Convolution1DOperator, adjoint_test, materialize
 
 
 def distance(left: object, right: object) -> float:

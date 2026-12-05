@@ -16,14 +16,14 @@ import unittest
 from pathlib import Path
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     fieller_set,
     normal_detection_limits,
     poisson_critical_count,
     polynomial_calibration,
 )
-from probstat.risk import conformance_probability, global_conformity_risks
-from probstat.workflow import round_to_uncertainty
+from uncertis.risk import conformance_probability, global_conformity_risks
+from uncertis.workflow import round_to_uncertainty
 
 STRD = (
     Path(__file__).resolve().parents[1]
@@ -47,7 +47,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     mantissa = text.lower().split("e")[0]
@@ -107,7 +107,7 @@ class StoredMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

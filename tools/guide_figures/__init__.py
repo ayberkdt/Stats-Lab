@@ -15,7 +15,7 @@ dark palette, audits both with datawiz, writes the PNG files to
 module (``docs/images/guides/<group>.json``).
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
 
 """
 
@@ -45,7 +45,7 @@ class GuideFigure:
             a short key to the formatted string the caption quotes.
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
 
@@ -58,7 +58,7 @@ class GuideFigure:
         """Reject names that are not lowercase hyphenated words.
 
         References:
-            [REF-PROBSTAT-REPORTING].
+            [REF-UNCERTIS-REPORTING].
 
         """
         if not NAME_PATTERN.match(self.name):
@@ -71,7 +71,7 @@ def groups() -> Iterator[tuple[str, list[GuideFigure]]]:
     """Yield every group module's name and its ``FIGURES`` list, sorted.
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
     for info in sorted(pkgutil.iter_modules(__path__), key=lambda item: item.name):

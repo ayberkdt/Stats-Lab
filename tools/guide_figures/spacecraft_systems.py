@@ -13,7 +13,7 @@ caption in the guide quotes. Every vehicle is synthetic: none of the events
 describes a real spacecraft.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-HASOFER-LIND-1974],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-HASOFER-LIND-1974],
     [REF-MELCHERS-BECK-2018].
 
 """
@@ -25,15 +25,15 @@ import functools
 import math
 from typing import Any
 
-from probstat.aerospace import orbital_decay as od
-from probstat.aerospace import power_budget as pb
-from probstat.aerospace.reentry_casualty import (
+from uncertis.aerospace import orbital_decay as od
+from uncertis.aerospace import power_budget as pb
+from uncertis.aerospace.reentry_casualty import (
     demonstration_fragments,
     reentry_casualty_model,
 )
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.reliability import ModelLimitState, form_hlrf, model_monte_carlo
-from probstat.visualization import theme
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.reliability import ModelLimitState, form_hlrf, model_monte_carlo
+from uncertis.visualization import theme
 
 from . import GuideFigure
 
@@ -55,7 +55,7 @@ def _wilson(hits: int, n: int) -> tuple[float, float]:
     """Return the 95 % Wilson score interval of a binomial proportion.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     p = hits / n

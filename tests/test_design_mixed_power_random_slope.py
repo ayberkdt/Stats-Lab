@@ -6,7 +6,7 @@ expected number comes from a route recomputed in this file:
 
 - the information matrix and the contrast variance against the inverse of the
   dense covariance matrix of each cluster and of the whole data set (block
-  diagonal, inverted by the Cholesky routine of ``probstat.linalg``), with
+  diagonal, inverted by the Cholesky routine of ``uncertis.linalg``), with
   unequal arm variances, correlated intercept and slope, and clusters that
   lost their last visits;
 - equality with ``unbalanced_contrast_variance``,
@@ -25,7 +25,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     ArmVariance,
     MarDropout,
     random_slope_contrast_variance,
@@ -36,7 +36,7 @@ from probstat.design import (
     unbalanced_contrast_variance,
     unbalanced_known_variance_power,
 )
-from probstat.linalg import inverse_spd
+from uncertis.linalg import inverse_spd
 
 REL = 1e-12
 CONTROL = ArmVariance(0.9, 1.2, 0.5, 0.4)

@@ -46,8 +46,8 @@ import warnings
 from fractions import Fraction
 from typing import cast
 
-from probstat import linalg
-from probstat.linalg import (
+from uncertis import linalg
+from uncertis.linalg import (
     CholeskyFactorization,
     DenseBackend,
     Matrix,

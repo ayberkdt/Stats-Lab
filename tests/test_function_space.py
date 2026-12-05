@@ -6,15 +6,15 @@ import math
 import random
 import unittest
 
-from probstat.inverse.function_space import (
+from uncertis.inverse.function_space import (
     HatBasis,
     PiecewiseConstantBasis,
     SineBasis,
     SpectralGaussianPrior,
     credible_bands,
 )
-from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.linalg import DenseOperator, ScaledIdentityCovariance
+from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
+from uncertis.linalg import DenseOperator, ScaledIdentityCovariance
 
 
 def _midpoint_gram(basis: object, panels: int = 4000) -> list[list[float]]:

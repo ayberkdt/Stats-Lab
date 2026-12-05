@@ -6,10 +6,10 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import NumericalErrorBudget, QuantityOfInterest
-from probstat.validation import (
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import NumericalErrorBudget, QuantityOfInterest
+from uncertis.validation import (
     CredibilityRecord,
     PredictionStatement,
     ValidationAlternative,

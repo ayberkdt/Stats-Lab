@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-24
-- Extends: the model-based reliability tools of `probstat.reliability`
+- Extends: the model-based reliability tools of `uncertis.reliability`
 
 ## Context
 
@@ -11,7 +11,7 @@ minimise a cost over a design vector subject to "the margin is positive with
 probability 0.99". The library had FORM, SORM, `inverse_form` and
 `design_for_target_beta` (one design parameter against one limit state, solved
 by Brent's method), but no optimiser over a design vector with reliability
-constraints, no constrained optimiser at all (`probstat.optimization` has
+constraints, no constrained optimiser at all (`uncertis.optimization` has
 BFGS, Nelder-Mead, least squares and Brent), and no tools for chance
 constraints that are not tied to a design point.
 
@@ -23,7 +23,7 @@ constraints that are not tied to a design point.
    Section 17.4) around the existing `minimize_bfgs` (finite-difference
    gradients, optional box). It is a local solver, tested on problems with
    known solutions and multipliers. It lives in `design_optimization.py`
-   (layer 5) rather than `probstat.optimization` (layer 1) because the brief
+   (layer 5) rather than `uncertis.optimization` (layer 1) because the brief
    restricts the change to the reliability package; a later move downward is
    a pure relocation.
 2. **Scenario guarantees as exact binomial tails.** `scenario_confidence`,

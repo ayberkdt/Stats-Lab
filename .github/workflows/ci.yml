@@ -22,7 +22,7 @@ jobs:
       - name: Lint
         run: python -m ruff check .
       - name: Type-check
-        run: python -m mypy src/probstat
+        run: python -m mypy src/uncertis
       - name: Test
         run: python tools/ci_test_report.py
       - name: Benchmarks (quick)

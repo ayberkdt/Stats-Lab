@@ -19,8 +19,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import Beta
-from probstat.risk import (
+from uncertis.distributions import Beta
+from uncertis.risk import (
     beta_binomial_optimal_sample_size,
     beta_binomial_pmf,
     beta_binomial_value_of_information,
@@ -43,7 +43,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -61,7 +61,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -80,7 +80,7 @@ def relative(actual: float, expected: float) -> float:
         The relative difference.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     if expected == 0.0:

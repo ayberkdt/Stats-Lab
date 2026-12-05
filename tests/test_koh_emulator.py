@@ -9,7 +9,7 @@ tests: the joint-covariance algebra against a dense oracle, the exact
 linear-Gaussian posterior when the simulator is linear in ``t``, the
 bias demonstration with and without discrepancy, the predictive variance
 decomposition, then failure cases. Expensive coverage studies run only when
-``PROBSTAT_SLOW=1``.
+``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -20,10 +20,10 @@ import random
 import unittest
 import warnings
 
-from probstat.linalg import cholesky, inverse_spd, matvec
-from probstat.surrogates import GaussianProcessRegularization
-from probstat.surrogates.gaussian_process import kernel_value
-from probstat.validation.koh_emulator import (
+from uncertis.linalg import cholesky, inverse_spd, matvec
+from uncertis.surrogates import GaussianProcessRegularization
+from uncertis.surrogates.gaussian_process import kernel_value
+from uncertis.validation.koh_emulator import (
     SAMPLERS,
     IdentifiabilityReport,
     KOHEmulatorCalibration,
@@ -693,7 +693,7 @@ class ReproducibilityAndFailureTest(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class CoverageStudyTest(unittest.TestCase):
     """Measured coverage over predeclared seeds (slow tier)."""
 

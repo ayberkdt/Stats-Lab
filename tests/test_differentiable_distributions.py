@@ -1,8 +1,8 @@
 """Distribution log-densities with dual and reverse-mode parameters (ADR-0090).
 
-The families of :mod:`probstat.distributions` and the multinomial and
-multivariate normal laws accept :class:`~probstat.numerics.Dual` numbers and
-:class:`~probstat.numerics.ReverseVariable` values in ``log_pdf`` and
+The families of :mod:`uncertis.distributions` and the multinomial and
+multivariate normal laws accept :class:`~uncertis.numerics.Dual` numbers and
+:class:`~uncertis.numerics.ReverseVariable` values in ``log_pdf`` and
 ``log_pmf``. The oracles are central finite differences, closed-form
 derivatives, the float log-density itself (the value must not change) and,
 for the probabilistic programs, conjugate posteriors judged by their Monte
@@ -15,10 +15,10 @@ import math
 import unittest
 import warnings
 
-from probstat import distributions as d
-from probstat.inference import ppl
-from probstat.multivariate import Dirichlet, Multinomial, MultivariateNormal
-from probstat.numerics import (
+from uncertis import distributions as d
+from uncertis.inference import ppl
+from uncertis.multivariate import Dirichlet, Multinomial, MultivariateNormal
+from uncertis.numerics import (
     AutodiffUnsupportedError,
     Dual,
     digamma,

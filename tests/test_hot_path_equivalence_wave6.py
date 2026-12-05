@@ -1,6 +1,6 @@
 """Bit-for-bit equivalence of the sixth wave of performance rewrites.
 
-Covered, all in ``probstat.surrogates.gaussian_process``: the row-wise
+Covered, all in ``uncertis.surrogates.gaussian_process``: the row-wise
 assembly of the kernel matrix and of the derivative pieces (``_assemble``,
 including which operation's error is reported when squares or sums overflow),
 and the bulk cross-covariance and ``map(mul, ...)`` sums of
@@ -13,7 +13,7 @@ convergence flags, condition numbers, predictions, leave-one-out diagnostics
 and warnings).
 
 The ``_ref_*`` code below is the implementation of git revision ``315d501``
-(``probstat.surrogates.gaussian_process``), copied verbatim apart from removed
+(``uncertis.surrogates.gaussian_process``), copied verbatim apart from removed
 docstrings, type annotations and the ``_ref_`` prefix. Every test feeds
 fixed-seed and adversarial inputs (NaN, inf, ``-0.0``, ``bool``, ``int`` and
 ``float`` subclasses, strings, ragged points, wrong lengths, values whose
@@ -24,7 +24,7 @@ digests at the end were produced by the checkout of that revision
 (``--print-golden`` with its ``src`` on ``PYTHONPATH``) for whole fits.
 
 References:
-    [REF-PROBSTAT-VALIDATION]. Equivalence harness only; no equation is
+    [REF-UNCERTIS-VALIDATION]. Equivalence harness only; no equation is
     evaluated.
 
 """
@@ -44,15 +44,15 @@ from fractions import Fraction
 from operator import mul
 from typing import Any
 
-from probstat.foundations.validation import require_finite_real
-from probstat.linalg import as_vector, solve_lower
-from probstat.surrogates import (
+from uncertis.foundations.validation import require_finite_real
+from uncertis.linalg import as_vector, solve_lower
+from uncertis.surrogates import (
     GaussianProcessRegression,
     GaussianProcessRegularization,
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
 )
-from probstat.surrogates.gaussian_process import (
+from uncertis.surrogates.gaussian_process import (
     _LOG_TWO_PI,
     _SQRT3,
     _SQRT5,

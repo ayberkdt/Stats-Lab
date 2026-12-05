@@ -1,7 +1,7 @@
 # Multivariate Laws and Conjugate Updates
 
 This guide covers the vector- and matrix-valued laws in
-`probstat.multivariate` beyond the multivariate normal, and the two
+`uncertis.multivariate` beyond the multivariate normal, and the two
 conjugate families built on them:
 
 - `Dirichlet` on the probability simplex;
@@ -98,7 +98,7 @@ Section 3.4]). The next category has posterior predictive probability
 `DirichletMultinomial(m, alpha + x)` ([EQ-CONJ-DIR-002]).
 
 ```python
-from probstat.multivariate import Dirichlet, dirichlet_posterior
+from uncertis.multivariate import Dirichlet, dirichlet_posterior
 
 result = dirichlet_posterior(Dirichlet((1.0, 1.0, 1.0)), (12, 5, 3))
 result.posterior.alpha             # (13.0, 6.0, 4.0)
@@ -143,7 +143,7 @@ marginal likelihood is
 ([EQ-CONJ-NIW-004]; [REF-MURPHY-2012, Section 4.6.3]).
 
 ```python
-from probstat.multivariate import NormalInverseWishart, normal_inverse_wishart_posterior
+from uncertis.multivariate import NormalInverseWishart, normal_inverse_wishart_posterior
 
 prior = NormalInverseWishart((0.0, 0.0), 1.0, ((1.0, 0.0), (0.0, 1.0)), 4.0)
 data = ((1.0, -0.5), (0.2, -1.4), (1.6, 0.1), (0.9, -0.8))
@@ -186,7 +186,7 @@ closed-form update.
 
 ```python
 import math
-from probstat.multivariate import (
+from uncertis.multivariate import (
     DirichletMultinomial, InverseWishart, MultivariateStudentT, Wishart,
 )
 

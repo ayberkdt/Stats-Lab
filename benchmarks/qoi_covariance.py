@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from probstat import inverse, linalg  # noqa: E402
+from uncertis import inverse, linalg  # noqa: E402
 
 SCHEMA = "qoi_covariance/1"
 NOISE_SD = 0.02

@@ -22,7 +22,7 @@ import statistics
 import unittest
 from fractions import Fraction
 
-from probstat.inference import (
+from uncertis.inference import (
     adjust_p_values,
     bartlett_test,
     brown_forsythe_test,
@@ -43,7 +43,7 @@ from probstat.inference import (
     studentized_range_sf,
     tukey_hsd_test,
 )
-from probstat.statistics import ranks
+from uncertis.statistics import ranks
 
 G1 = (2.9, 3.0, 2.5, 2.6, 3.2, 3.0)
 G2 = (3.8, 2.7, 4.0, 2.4, 3.0)

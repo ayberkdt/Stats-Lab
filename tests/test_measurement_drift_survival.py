@@ -23,8 +23,8 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.distributions import StudentT
-from probstat.measurement import (
+from uncertis.distributions import StudentT
+from uncertis.measurement import (
     CostModel,
     DriftHistory,
     OotRecord,

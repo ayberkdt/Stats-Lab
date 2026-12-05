@@ -9,7 +9,7 @@ Expected values come from routes that do not import the modules under test:
 the closed forms of the specification written as exact ``fractions.Fraction``
 arithmetic (inverses, the geometric mean of two matrices, the metric), the
 2 x 2 closed-form eigenproblem of ``math_infra_oracles``, matrix functions from
-``probstat.linalg.symmetric_eigen`` (a different module), Taylor expansions of
+``uncertis.linalg.symmetric_eigen`` (a different module), Taylor expansions of
 the objective along the retraction, and the first-order Riemannian methods of
 wave M1 for the trust-region comparisons. The negative controls at the end are
 subclasses with one deliberately wrong formula.
@@ -25,8 +25,8 @@ from typing import Any
 
 import math_infra_oracles as oracles
 
-from probstat.linalg import symmetric_eigen
-from probstat.optimization import (
+from uncertis.linalg import symmetric_eigen
+from uncertis.optimization import (
     EuclideanSpace,
     HessianManifold,
     Manifold,

@@ -25,7 +25,7 @@ method, and there was no route for readers coming from R.
 3. Change of variables (`transformed_density`, `TransformedDensity`
    [EQ-MVN-JAC-001]) and the delta method (`delta_method`,
    `DeltaMethodResult` [EQ-MVN-DELTA-001]) live in a new module
-   `probstat.multivariate.transforms` (layer 2). They need
+   `uncertis.multivariate.transforms` (layer 2). They need
    `optimization.central_jacobian` (layer 1), which rules out `numerics`
    (layer 0), and they are statements about random vectors, which rules out
    `optimization`.
@@ -53,7 +53,7 @@ method, and there was no route for readers coming from R.
 
 ## Rejected alternatives
 
-- R bindings (`rpy2` or an R package wrapping `probstat`): would add runtime
+- R bindings (`rpy2` or an R package wrapping `uncertis`): would add runtime
   dependencies and an R installation to CI for a teaching bridge.
 - Doctest-style `>>>` snippets: harder to read as prose and awkward for
   multi-line output; the python/text block pair keeps guides readable.

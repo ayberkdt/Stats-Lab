@@ -17,8 +17,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from probstat.foundations import BlockExecutionError, RandomStream
-from probstat.optimization import (
+from uncertis.foundations import BlockExecutionError, RandomStream
+from uncertis.optimization import (
     PowerDecayStep,
     SAAValidationReport,
     SampleAverageObjective,
@@ -1272,7 +1272,7 @@ class LargeBatchTests(unittest.TestCase):
         self.assertEqual(objective.visits, n)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowLargeBatchTests(LargeBatchTests):
     """The same check at 10^5 scenarios (about 15 s)."""
 

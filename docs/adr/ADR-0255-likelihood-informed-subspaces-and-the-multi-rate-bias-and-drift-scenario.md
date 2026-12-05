@@ -29,7 +29,7 @@ construction follows them was not re-derived from the printed papers.
 
 1. **New module `measurement.likelihood_subspace` (layer 5)**, standard
    library only (the Jacobi eigensolver of `linalg`), exported from
-   `probstat.measurement`:
+   `uncertis.measurement`:
    - `likelihood_informed_subspace_linear(forward, noise_covariance,
      prior_covariance, prior_mean)` returns a `LikelihoodInformedSubspace`:
      the eigenpairs of `H v = lambda Gamma^-1 v` with `H = G' Sigma^-1 G`
@@ -45,7 +45,7 @@ construction follows them was not re-derived from the printed papers.
    - `averaging_kernel(rank)` and `resolution(rank)` give `I - Gamma_r
      Gamma^-1` and its diagonal [EQ-MEAS-FUS-072].
 2. **New module `measurement.bias_drift` (layer 5)**, exported from
-   `probstat.measurement`: `BiasDriftModel` holds the quantity and bias
+   `uncertis.measurement`: `BiasDriftModel` holds the quantity and bias
    random-walk rates, the two noise variances and the prior;
    `fuse(...)` runs `measurement.fusion_ext.async_fusion` on the augmented
    state `(x, b)` and returns the smoothed and the filtered moments and the

@@ -9,7 +9,7 @@
    "role": "kapak",
    "headline": "One probabilistic model answers every uncertainty question",
    "evidence_ids": [
-    "meta.probstat_version",
+    "meta.uncertis_version",
     "repository.licence",
     "repository.runtime_dependencies"
    ],
@@ -137,7 +137,7 @@
    "evidence_ids": [
     "benchmark.advi_mf_sd_error",
     "benchmark.mcmc_sd_error_max",
-    "benchmark.probstat_version",
+    "benchmark.uncertis_version",
     "benchmark.seeds_calibration"
    ],
    "visual_ids": [
@@ -221,7 +221,7 @@
    "headline": "Sobol' points cut the error of the mean ×66 at equal cost",
    "evidence_ids": [
     "benchmark.problems",
-    "benchmark.probstat_version",
+    "benchmark.uncertis_version",
     "benchmark.rows",
     "benchmark.sampling.monte_carlo.error",
     "benchmark.sampling.scrambled_sobol.error",
@@ -241,7 +241,7 @@
    "evidence_ids": [
     "benchmark.four_branch_akmcs_error",
     "benchmark.four_branch_akmcs_evaluations",
-    "benchmark.probstat_version",
+    "benchmark.uncertis_version",
     "benchmark.seeds_calibration",
     "benchmark.seeds_propagation",
     "fitting.n_bootstrap",

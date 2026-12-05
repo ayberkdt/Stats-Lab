@@ -8,7 +8,7 @@ Usage (from the repository root; standard library only)::
 
 The problem is steady one-dimensional diffusion ``-(k u')' = q`` on ``(0, 1)``
 with ``u(0) = u(1) = 0``, discretized by the conservative finite-volume scheme
-of :class:`probstat.inverse.EllipticDiffusion1D` (harmonic face means). The
+of :class:`uncertis.inverse.EllipticDiffusion1D` (harmonic face means). The
 unknown is the log-conductivity ``x_i = log k_i`` on the ``n`` cells; the data
 are the profile at fixed sensor positions with known Gaussian noise. The
 prior is a smoothness prior with the precision matrix of an ``H^1`` energy,
@@ -16,7 +16,7 @@ prior is a smoothness prior with the precision matrix of an ``H^1`` energy,
 prior and the misfit have a mesh-independent meaning.
 
 This script is a study, not a library API: it imports only the public API of
-``probstat`` and holds its own finite-volume model (generic in the number
+``uncertis`` and holds its own finite-volume model (generic in the number
 type, so a ``Fraction`` instance gives an exact discrete case) next to the
 library model. The studies it runs:
 
@@ -24,10 +24,10 @@ library model. The studies it runs:
   functional against the library model and, for ``Fraction`` data, against
   exact arithmetic;
 * mesh refinement of the forward map, with the observed order;
-* the gradient Taylor test of ``probstat.inverse.ReducedFunctional``;
+* the gradient Taylor test of ``uncertis.inverse.ReducedFunctional``;
 * three routes to the same MAP point: dense Gauss-Newton with a dense
   Jacobian, matrix-free Gauss-Newton-Krylov
-  (``probstat.inverse.gauss_newton_krylov``) and L-BFGS on the reduced adjoint
+  (``uncertis.inverse.gauss_newton_krylov``) and L-BFGS on the reduced adjoint
   functional;
 * the choice of the prior strength on validation data (test data are not used
   for any choice) and the test error of the chosen value;
@@ -36,7 +36,7 @@ library model. The studies it runs:
   exact-discrete case on the inversion mesh);
 * the identifiability spectrum of the prior-preconditioned Gauss-Newton
   Hessian and the posterior variance of four spatial averages
-  (``probstat.inverse.goal_posterior_covariance``), with sensor layouts;
+  (``uncertis.inverse.goal_posterior_covariance``), with sensor layouts;
 * memory of the matrix-free route against a dense route;
 * replicates over independent noise draws.
 
@@ -68,9 +68,9 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-import probstat  # noqa: E402
-from probstat.foundations import RandomStream  # noqa: E402
-from probstat.inverse import (  # noqa: E402
+import uncertis  # noqa: E402
+from uncertis.foundations import RandomStream  # noqa: E402
+from uncertis.inverse import (  # noqa: E402
     EllipticDiffusion1D,
     ForwardMapFunctional,
     GaussNewtonOperator,
@@ -81,7 +81,7 @@ from probstat.inverse import (  # noqa: E402
     goal_posterior_covariance,
     taylor_test,
 )
-from probstat.linalg import (  # noqa: E402
+from uncertis.linalg import (  # noqa: E402
     CallbackOperator,
     DiagonalCovariance,
     FirstDifferenceOperator,
@@ -92,7 +92,7 @@ from probstat.linalg import (  # noqa: E402
     cholesky_solve,
     symmetric_eigen,
 )
-from probstat.optimization import minimize_lbfgs  # noqa: E402
+from uncertis.optimization import minimize_lbfgs  # noqa: E402
 
 # ruff: noqa: E501
 SCHEMA_VERSION = 1
@@ -521,7 +521,7 @@ class Diffusion1D:
         return best
 
     def residual_model(self) -> ResidualModel:
-        """Return the :class:`~probstat.inverse.ResidualModel` of this model.
+        """Return the :class:`~uncertis.inverse.ResidualModel` of this model.
 
         The state is solved by one Thomas solve (``solve_state``); the adjoint
         and tangent solves refactor the tridiagonal matrix (``O(n)``).
@@ -751,7 +751,7 @@ def reduced_functional(
     mean: Sequence[Any],
     **options: Any,
 ) -> ReducedFunctional:
-    """Return the :class:`~probstat.inverse.ReducedFunctional` of the MAP objective.
+    """Return the :class:`~uncertis.inverse.ReducedFunctional` of the MAP objective.
 
     References:
         [EQ-INV-REDUCED-001], [EQ-INV-REDUCED-002].
@@ -1055,7 +1055,7 @@ def map_krylov(
 
     The forward model is the library model; the penalty is ``lambda L`` with
     ``lambda = sqrt(alpha)`` and ``L'L = P / alpha``. The solver is
-    :func:`probstat.inverse.gauss_newton_krylov` (LSQR on the stacked
+    :func:`uncertis.inverse.gauss_newton_krylov` (LSQR on the stacked
     linearization); no Jacobian and no Hessian is formed.
 
     References:
@@ -1155,7 +1155,7 @@ def map_dense(
     Each step forms ``J`` (``m`` adjoint products), the dense Hessian
     ``J'J / sigma^2 + P`` and solves with a dense Cholesky factor; a
     backtracking Armijo search on the objective follows. Only
-    :func:`probstat.linalg.cholesky` and ``cholesky_solve`` are reused.
+    :func:`uncertis.linalg.cholesky` and ``cholesky_solve`` are reused.
 
     References:
         [EQ-INV-GOAL-001], [REF-NOCEDAL-WRIGHT-2006].
@@ -1242,7 +1242,7 @@ def map_lbfgs(
 ) -> dict[str, Any]:
     """Return the MAP point by L-BFGS on the reduced adjoint functional.
 
-    Value and gradient come from :class:`probstat.inverse.ReducedFunctional`
+    Value and gradient come from :class:`uncertis.inverse.ReducedFunctional`
     (one state solve and one adjoint solve per point); a refused state counts
     as a failed evaluation and shortens the step.
 
@@ -2354,14 +2354,14 @@ def run_case(profile_name: str = "full") -> dict[str, Any]:
         ],
         "derivative_provider": {
             "reduced_functional": "hand-coded discrete adjoint of the residual actually solved (R_m' p, one adjoint solve), checked by the Taylor test and against the library adjoint",
-            "gauss_newton_krylov_and_dense": "probstat.inverse.EllipticDiffusion1D jvp and vjp (tangent and adjoint solves)",
+            "gauss_newton_krylov_and_dense": "uncertis.inverse.EllipticDiffusion1D jvp and vjp (tangent and adjoint solves)",
             "finite_differences": "not used for any result",
         },
         "backend": {
-            "linalg_backend": repr(probstat.linalg.get_backend()),
+            "linalg_backend": repr(uncertis.linalg.get_backend()),
             "python": platform.python_version(),
             "platform": platform.platform(),
-            "probstat": probstat.__version__,
+            "uncertis": uncertis.__version__,
             "arithmetic": "float64 except the verification case (Fraction)",
         },
         "optimizer_settings": {

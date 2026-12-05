@@ -95,8 +95,8 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-from probstat.distributions import LogNormal, Normal
-from probstat.inverse import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
     DiscrepancyPrediction,
@@ -106,8 +106,8 @@ from probstat.inverse import (
     LogLinearNoise,
     NoiseModel,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
 
 # Seed of the Part 1 MCMC chains; the data and Parts 2-3 use the fixed seeds
 # written at each call.
@@ -259,8 +259,8 @@ def save_figures(
         return
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
-    from probstat.visualization.calibration_plots import (
+    from uncertis.visualization import save_figure
+    from uncertis.visualization.calibration_plots import (
         plot_discrepancy_estimate,
         plot_discrepancy_predictions,
     )

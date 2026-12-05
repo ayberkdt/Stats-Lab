@@ -51,7 +51,7 @@ script in `examples/` it requires:
    cite an equation from a package it only touches through an `__init__`;
 3. at least one registered `REF-*` key in `References:`;
 4. a module-level integer `SEED` that the script reads;
-5. an import of `probstat.visualization` and a call to `save_figure`,
+5. an import of `uncertis.visualization` and a call to `save_figure`,
    `save_study_figures`, or `write_study_html`, and no direct `savefig`
    call, so every written figure carries its text alternative (section 3);
 6. a `main` function behind one `if __name__ == "__main__":` guard, and an
@@ -102,7 +102,7 @@ The two labs the roadmap marked partial were strengthened:
 
 ### 3. Text alternatives for every saved figure
 
-`probstat.visualization.accessibility.describe_figure` builds a paragraph
+`uncertis.visualization.accessibility.describe_figure` builds a paragraph
 from what the figure already states: the suptitle, then per visible panel
 its assertion title, the subtitle that names the marks, and each axis with
 its label, displayed range, and non-linear scale; colour bars are described
@@ -202,4 +202,4 @@ addressed, localization has a policy, interactivity is not started.
 - A probe of the reachability rule: from `statistical_fitting_lab`,
   `EQ-INF-GOF-PB-001` is reachable and `EQ-NN-MLP-001` and `EQ-OT-SINK-001`
   are not.
-- `python -m ruff check .` and `python -m mypy src/probstat` pass.
+- `python -m ruff check .` and `python -m mypy src/uncertis` pass.

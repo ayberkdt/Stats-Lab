@@ -22,7 +22,7 @@ and CCF parameters as epistemic inputs.
 
 ## Decision
 
-1. **`probstat.processes.semi_markov`** (layer 2) provides
+1. **`uncertis.processes.semi_markov`** (layer 2) provides
    `SemiMarkovProcess(states, {(i, j): (p_ij, F_ij)})` with any sojourn law
    that has `cdf` and a finite `mean` and no atom at zero (`sf` is used for
    upper tails, `quantile` for simulation) [EQ-PROC-SMP-001]. A state
@@ -51,7 +51,7 @@ and CCF parameters as epistemic inputs.
    existing subtraction-free elimination and GTH reduction are reused
    unchanged. `simulate` and `monte_carlo_probabilities` are seeded
    cross-checks [EQ-PROC-SMP-006].
-4. **`probstat.systems.semi_markov`** provides
+4. **`uncertis.systems.semi_markov`** provides
    `SemiMarkovReliabilityModel(process, up_states, initial)` with
    availability, unavailability (each solved directly), reliability (down
    states absorbing), their curves, the exact MTTF and the steady-state
@@ -61,13 +61,13 @@ and CCF parameters as epistemic inputs.
    caches per time and keeps the largest error estimate in
    `last_error_estimate`, so a semi-Markov block can be used in
    `SystemModel` and `MissionAssessment` exactly as `MarkovComponent`.
-5. **`probstat.systems.epistemic_ccf`** provides
+5. **`uncertis.systems.epistemic_ccf`** provides
    `ccf_parameter_uncertainty(system, t, {(group, name): law})` and
    `ccf_interval_bounds(system, t, {(group, name): interval},
    distributions=...)`. Names are `"beta"`; the MGL factors `"beta"`,
    `"gamma"`, `"delta"`, ...; `"alpha_k"` (`k >= 2`, `alpha_1` absorbs the
    remainder); and `"total"`, the shared `Q_t` of a group at `t`. Laws are
-   probstat laws or `RandomInput`s supported on `[0, 1]` (a lognormal must
+   uncertis laws or `RandomInput`s supported on `[0, 1]` (a lognormal must
    be truncated). `SystemModel` gains the read-only properties
    `ccf_groups` and `ccf_basis`.
    - **Exact path** (probability split with beta-factor or MGL parameters

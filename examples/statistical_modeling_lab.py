@@ -82,10 +82,10 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from probstat.foundations import RandomStream
-from probstat.inference import fit_linear_model
-from probstat.inference.survival import kaplan_meier, log_rank_test, survival_data
-from probstat.timeseries import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import fit_linear_model
+from uncertis.inference.survival import kaplan_meier, log_rank_test, survival_data
+from uncertis.timeseries import (
     acf,
     fit_arima,
     forecast_arima,
@@ -93,8 +93,8 @@ from probstat.timeseries import (
     simulate_arma,
     white_noise_band,
 )
-from probstat.visualization import save_figure
-from probstat.visualization.statistics_plots import (
+from uncertis.visualization import save_figure
+from uncertis.visualization.statistics_plots import (
     plot_correlogram,
     plot_distribution_comparison,
     plot_forecast,

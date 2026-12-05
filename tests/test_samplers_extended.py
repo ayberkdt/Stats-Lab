@@ -15,8 +15,8 @@ import unittest
 import warnings
 from collections.abc import Sequence
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference import (
     ConvergenceWarning,
     elliptical_slice_sampler,
     mala_log_acceptance_ratio,
@@ -30,7 +30,7 @@ from probstat.inference import (
     stretch_move_sampler,
     svgd_direction,
 )
-from probstat.linalg import inverse_spd, matvec
+from uncertis.linalg import inverse_spd, matvec
 
 LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 

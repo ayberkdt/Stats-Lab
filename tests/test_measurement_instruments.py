@@ -19,7 +19,7 @@ import random
 import statistics
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     Backlash,
     ExposureOperator,
@@ -33,7 +33,7 @@ from probstat.measurement import (
     rotation_matrix,
     small_angle_rotation,
 )
-from probstat.numerics import integrate
+from uncertis.numerics import integrate
 
 ADC = Quantizer(1.0, code_min=-2, code_max=2)
 

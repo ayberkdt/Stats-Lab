@@ -16,9 +16,9 @@ recorded cost.
 
 1. **Location.** A top-level `benchmarks/` package (tooling, like `tools/`),
    not part of the installed library. It uses only the standard library and
-   probstat (no numpy/scipy). `benchmarks/run.py` adds `src/` to the path when
-   probstat is not installed.
-2. **References never come from probstat.** `benchmarks/references.py` imports
+   uncertis (no numpy/scipy). `benchmarks/run.py` adds `src/` to the path when
+   uncertis is not installed.
+2. **References never come from uncertis.** `benchmarks/references.py` imports
    only `math` and `random`: closed forms (linear and lognormal reliability,
    Ishigami, G-function, exponential integrand, conjugate posterior), 1-D
    composite Simpson quadratures (parabolic and four-branch limit states, the

@@ -65,7 +65,7 @@ import math
 import random
 from pathlib import Path
 
-from probstat.monte_carlo import (
+from uncertis.monte_carlo import (
     allocate_stratified_budget,
     compare_efficiency,
     estimate_antithetic_uniform,
@@ -75,7 +75,7 @@ from probstat.monte_carlo import (
     estimate_mean,
     estimate_stratified_uniform,
 )
-from probstat.visualization import plot_efficiency_comparison, save_figure
+from uncertis.visualization import plot_efficiency_comparison, save_figure
 
 # Seed of the shared uniform sample and of the antithetic, stratified, and
 # importance-sampling streams.

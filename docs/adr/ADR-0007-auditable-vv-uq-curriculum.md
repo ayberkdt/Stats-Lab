@@ -11,7 +11,7 @@ sensitivity, inverse problems, Bayesian calibration, filtering, data
 assimilation, laboratories, and mathematical prerequisites. A prose roadmap
 can silently omit a method or imply completion without evidence.
 
-Putting every future method in `probstat.uq` would also create a large import
+Putting every future method in `uncertis.uq` would also create a large import
 hub and increase circular-dependency risk.
 
 ## Decision
@@ -34,7 +34,7 @@ foundations / numerics / linalg / optimization
   -> visualization / labs / frontier systems
 ```
 
-`probstat.uq` owns only cross-cutting vocabulary, named forward-model and QoI
+`uncertis.uq` owns only cross-cutting vocabulary, named forward-model and QoI
 contracts, workflow primitives, and solution verification. Algorithms with a
 cohesive domain receive dedicated packages. Higher layers may depend downward;
 lower layers never import workflow or presentation code.

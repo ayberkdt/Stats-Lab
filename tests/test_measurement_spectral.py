@@ -25,7 +25,7 @@ import random
 import statistics
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     SecondOrderSensor,
     allan_confidence_interval,
     allan_deviation_interval,

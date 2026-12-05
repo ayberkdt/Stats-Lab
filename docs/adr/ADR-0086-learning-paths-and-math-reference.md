@@ -17,9 +17,9 @@ documentation remains" was partial because the 1026 records of
 the package that implements them, and their `- Code:` lines were never
 checked: 29 records named classes only without their package (for example
 `FiniteRandomVariable.cdf`), 4 more named some classes that way, one named a
-function that `probstat.probability` does not export, and one pointed at the
+function that `uncertis.probability` does not export, and one pointed at the
 standard-library `statistics` module through a path that reads as
-`probstat.statistics`.
+`uncertis.statistics`.
 
 ## Decision
 
@@ -60,7 +60,7 @@ standard-library `statistics` module through a path that reads as
    lists it in a "Records placed on other pages" section that links to the
    entry.
 5. **Target rule.** A target is a backticked dotted path whose first segment
-   is a top-level `probstat` package (a call-argument suffix is ignored), a
+   is a top-level `uncertis` package (a call-argument suffix is ignored), a
    shorthand `Name.member` or `.member` that expands against an earlier
    target of the same record, an `examples.<lab>.<name>` object defined at
    the top level of that laboratory, or a `tests/`, `examples/` or
@@ -81,7 +81,7 @@ standard-library `statistics` module through a path that reads as
    `probability.limit_theorems.standard_normal_cdf`, where the function is
    defined (the package never exported it); EQ-DIST-NORM-006 names the
    standard-library `NormalDist` in prose instead of a path that reads as
-   `probstat.statistics`. No equation, domain, meaning, or source changed.
+   `uncertis.statistics`. No equation, domain, meaning, or source changed.
 
 ## Consequences
 
@@ -112,4 +112,4 @@ standard-library `statistics` module through a path that reads as
   synthetic record exercises every clause of the target rule.
 - `tests/test_documentation_contract.py`, `tests/test_prerequisite_guides.py`,
   `tests/test_api_reference.py`, and `tests/test_athens_coverage.py` pass;
-  `ruff check .` and `mypy src/probstat` are clean.
+  `ruff check .` and `mypy src/uncertis` are clean.

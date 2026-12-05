@@ -15,13 +15,13 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CholeskyFactorization,
     PythonBackend,
     WhiteningCholeskyFactorization,
     use_backend,
 )
-from probstat.multivariate import BatchLogDensity, MultivariateNormal, batch_log_pdf
+from uncertis.multivariate import BatchLogDensity, MultivariateNormal, batch_log_pdf
 
 HAS_NUMPY = importlib.util.find_spec("numpy") is not None
 DATA = Path(__file__).parent / "data" / "batch_gaussian_oracles.json"

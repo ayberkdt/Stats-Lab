@@ -14,9 +14,9 @@ package graph acyclic.
 
 ## Decision
 
-1. Two new layer-6 packages: `probstat.filtering` (state-space models, KF,
+1. Two new layer-6 packages: `uncertis.filtering` (state-space models, KF,
    RTS, steady-state Riccati, EKF, UKF, bootstrap particle filter) and
-   `probstat.data_assimilation` (stochastic EnKF, 3D-Var). Both depend only on
+   `uncertis.data_assimilation` (stochastic EnKF, 3D-Var). Both depend only on
    `foundations`, `linalg`, and `optimization`. Neither imports the other:
    `data_assimilation` consumes models through the structural protocol
    `AdditiveGaussianModel`, which `LinearGaussianStateSpace` and

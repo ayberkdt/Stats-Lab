@@ -1,9 +1,9 @@
-"""Tests for ``probstat.aerospace.reentry_casualty``: demise, casualty area, risk.
+"""Tests for ``uncertis.aerospace.reentry_casualty``: demise, casualty area, risk.
 
 Verification order: closed forms first (geometry, the casualty-area hand case,
 the temperature-energy map, a constant-density vertical fall against its
 analytic impact speed, the heat-load identity against
-:func:`probstat.aerospace.entry.simulate_entry`), then an independent
+:func:`uncertis.aerospace.entry.simulate_entry`), then an independent
 quadrature of the energy balance, then physical monotonicity and the demise of
 a thin plate against the survival of a heavy sphere, then the probabilistic
 model (Sobol ranking, Monte Carlo, subset simulation and FORM, including the
@@ -12,7 +12,7 @@ design levers, and last the failure cases. Every object and number is
 SYNTHETIC; nothing here is data of a real vehicle or object.
 
 Tolerances are stated next to each assertion with their justification. The
-studies of the slow tier run only with ``PROBSTAT_SLOW=1``.
+studies of the slow tier run only with ``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -23,15 +23,15 @@ import statistics
 import unittest
 from dataclasses import replace
 
-from probstat.aerospace.ascent import EARTH_MU, EARTH_RADIUS
-from probstat.aerospace.entry import (
+from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS
+from uncertis.aerospace.entry import (
     SUTTON_GRAVES_EARTH_K,
     EntryVehicle,
     ExponentialAtmosphere,
     simulate_entry,
     sutton_graves_heat_flux,
 )
-from probstat.aerospace.reentry_casualty import (
+from uncertis.aerospace.reentry_casualty import (
     STEFAN_BOLTZMANN,
     CasualtyAssessment,
     Fragment,
@@ -48,14 +48,14 @@ from probstat.aerospace.reentry_casualty import (
     simulate_fragment,
     sphere_fragment,
 )
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.reliability import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from probstat.sensitivity import sobol_analysis
+from uncertis.sensitivity import sobol_analysis
 
 _MATS = demonstration_materials()
 _PERSON = 0.36  # m^2, synthetic person area
@@ -907,9 +907,9 @@ class DesignLeverTests(unittest.TestCase):
         self.assertLess(survive_cool, survive_base)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudyTests(unittest.TestCase):
-    """Larger studies, run only with PROBSTAT_SLOW=1."""
+    """Larger studies, run only with UNCERTIS_SLOW=1."""
 
     def test_reliability_methods_on_the_nine_input_model(self) -> None:
         """MC (400), subset simulation (100 per level) and FORM on the margin."""

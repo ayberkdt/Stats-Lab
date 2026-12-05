@@ -25,7 +25,7 @@ checked by independent routes in the tests.
    only, reusing the checks, intervals and rank test of `measurement.armax`,
    the ARX fit as a start, the criteria of `measurement.output_error_order`
    and the stability test of `measurement.signal`. It changes no existing
-   module; the public names are exported from `probstat.measurement`:
+   module; the public names are exported from `uncertis.measurement`:
    - `canonical_state_space`, `state_space_to_armax`, `armax_to_state_space`,
      `state_space_predictor_stable`: the observer canonical form (first column
      of `A` equal to `-a`, ones on the superdiagonal, `C = (1, 0, .., 0)`),

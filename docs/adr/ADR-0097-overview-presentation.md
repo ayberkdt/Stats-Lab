@@ -69,7 +69,7 @@ including a slide profile with an 18 pt floor.
   the test runs it once.
 - Rebuilding the charts needs Matplotlib and the datawiz toolkit, which is not
   a library dependency; the data and HTML rebuild needs only the library.
-- The benchmark highlights come from the recorded quick benchmark (probstat
+- The benchmark highlights come from the recorded quick benchmark (uncertis
   0.17.0, quick mode, two to five seeds); the deck says so on the slides and
   in the limitations.
 
@@ -111,7 +111,7 @@ including a slide profile with an 18 pt floor.
   [REF-OWEN-1995], [REF-ROCKAFELLAR-URYASEV-2000], [REF-KUCUKELBIR-ETAL-2017],
   [REF-BRYANT-1986], [REF-RAUSAND-HOYLAND-2004]; markup and accessibility
   [REF-WHATWG-HTML], [REF-W3C-WCAG21-2018]; figures [REF-MATPLOTLIB];
-  reporting contract [REF-PROBSTAT-REPORTING].
+  reporting contract [REF-UNCERTIS-REPORTING].
 
 ## Revised (2026-11-12): the applied-statistics slides
 

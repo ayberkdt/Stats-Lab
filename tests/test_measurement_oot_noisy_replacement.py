@@ -25,7 +25,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeReplacementCosts,
     DriftHistory,
     age_replacement_cost_rate,
@@ -39,7 +39,7 @@ from probstat.measurement import (
     optimal_replacement_age,
     simulate_age_replacement,
 )
-from probstat.optimization import minimize_nelder_mead
+from uncertis.optimization import minimize_nelder_mead
 
 N01 = NormalDist()
 

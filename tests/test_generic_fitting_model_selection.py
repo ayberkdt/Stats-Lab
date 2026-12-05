@@ -12,7 +12,7 @@ import math
 import unittest
 import warnings
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     Exponential,
     Gamma,
@@ -25,8 +25,8 @@ from probstat.distributions import (
     Uniform,
     Weibull,
 )
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     BETA_FAMILY,
     EXPONENTIAL_FAMILY,
     GAMMA_FAMILY,
@@ -56,8 +56,8 @@ from probstat.inference import (
     qq_points,
     select_distribution,
 )
-from probstat.inference.fitting import STUDENT_T_MAX_NU
-from probstat.modeling import (
+from uncertis.inference.fitting import STUDENT_T_MAX_NU
+from uncertis.modeling import (
     JointInput,
     RandomInput,
     fit_gaussian_copula,
@@ -65,8 +65,8 @@ from probstat.modeling import (
     normal_scores,
     spearman_to_latent_correlation,
 )
-from probstat.modeling.fitting import _repair_correlation
-from probstat.numerics import trigamma
+from uncertis.modeling.fitting import _repair_correlation
+from uncertis.numerics import trigamma
 
 
 def offset_start(family: DistributionFamily) -> DistributionFamily:

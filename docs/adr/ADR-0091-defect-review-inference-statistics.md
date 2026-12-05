@@ -5,9 +5,9 @@
 
 ## Context
 
-`probstat.inference` (without `inference.ppl`), `probstat.statistics`,
-`probstat.information`, `probstat.causal`, `probstat.design`, and
-`probstat.conformal` hold about 40,000 lines and several hundred public
+`uncertis.inference` (without `inference.ppl`), `uncertis.statistics`,
+`uncertis.information`, `uncertis.causal`, `uncertis.design`, and
+`uncertis.conformal` hold about 40,000 lines and several hundred public
 callables. This review checked the public functions module by module
 against independent oracles: SciPy 1.14 and mpmath 1.3 evaluated offline
 (never imported by the tests), closed forms, exact rational arithmetic,

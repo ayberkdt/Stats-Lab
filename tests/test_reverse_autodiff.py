@@ -8,14 +8,14 @@ import sys
 import unittest
 import warnings
 
-from probstat.distributions import Gamma, Normal, RealSupport, Uniform
-from probstat.inference import (
+from uncertis.distributions import Gamma, Normal, RealSupport, Uniform
+from uncertis.inference import (
     hamiltonian_monte_carlo,
     laplace_approximation,
     no_u_turn_sampler,
     ppl,
 )
-from probstat.numerics import (
+from uncertis.numerics import (
     GRADIENT_OPTIONS,
     AutodiffUnsupportedError,
     Dual,

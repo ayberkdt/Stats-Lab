@@ -189,10 +189,10 @@ class ContentTests(unittest.TestCase):
             if comp["type"] != "library":
                 continue
             props = {p["name"]: p["value"] for p in comp["properties"]}
-            where = props.get("probstat:extra", "runtime")
-            found.append((where, comp["name"], props["probstat:declared"]))
-            constraint = re.sub(r"^[A-Za-z0-9._-]+", "", props["probstat:declared"])
-            self.assertEqual(props.get("probstat:version-constraint", ""), constraint)
+            where = props.get("uncertis:extra", "runtime")
+            found.append((where, comp["name"], props["uncertis:declared"]))
+            constraint = re.sub(r"^[A-Za-z0-9._-]+", "", props["uncertis:declared"])
+            self.assertEqual(props.get("uncertis:version-constraint", ""), constraint)
             self.assertEqual(
                 comp["scope"], "required" if where == "runtime" else "optional"
             )
@@ -270,8 +270,8 @@ class ContentTests(unittest.TestCase):
         )
         foo = by_ref[foo_ref]
         props = {p["name"]: p["value"] for p in foo["properties"]}
-        self.assertEqual(props["probstat:version-constraint"], ">=1.0,<2")
-        self.assertEqual(props["probstat:marker"], "python_version < '3.12'")
+        self.assertEqual(props["uncertis:version-constraint"], ">=1.0,<2")
+        self.assertEqual(props["uncertis:marker"], "python_version < '3.12'")
         self.assertEqual(foo["scope"], "required")
         self.assertEqual(
             sbom["dependencies"],
@@ -286,7 +286,7 @@ class ContentTests(unittest.TestCase):
             p["name"]: p["value"]
             for p in by_ref["dependency:extra:beta:numpy"]["properties"]
         }
-        self.assertEqual(beta["probstat:version-constraint"], "~=1.26")
+        self.assertEqual(beta["uncertis:version-constraint"], "~=1.26")
 
 
 class LicenceAndMarkerTests(unittest.TestCase):
@@ -384,7 +384,7 @@ class DeterminismTests(unittest.TestCase):
     def test_no_path_leaks(self) -> None:
         """Neither the checkout path nor a temporary directory is recorded."""
         with tempfile.TemporaryDirectory() as directory:
-            wheel = Path(directory) / f"probstat_library-{VERSION}-py3-none-any.whl"
+            wheel = Path(directory) / f"uncertis-{VERSION}-py3-none-any.whl"
             wheel.write_bytes(b"w")
             text = SBOM.render_json(SBOM.build_sbom(ROOT, wheel=wheel))
             self.assertNotIn(directory.replace("\\", "/"), text.replace("\\\\", "/"))
@@ -397,8 +397,8 @@ class ArtifactHashTests(unittest.TestCase):
     def test_hashes_equal_hashlib(self) -> None:
         """A file larger than the read block is hashed correctly."""
         with tempfile.TemporaryDirectory() as directory:
-            wheel = Path(directory) / f"probstat_library-{VERSION}-py3-none-any.whl"
-            sdist = Path(directory) / f"probstat_library-{VERSION}.tar.gz"
+            wheel = Path(directory) / f"uncertis-{VERSION}-py3-none-any.whl"
+            sdist = Path(directory) / f"uncertis-{VERSION}.tar.gz"
             wheel_bytes = bytes(range(256)) * 10_000 + b"tail"
             sdist_bytes = b""
             wheel.write_bytes(wheel_bytes)
@@ -448,18 +448,18 @@ class ArtifactHashTests(unittest.TestCase):
         """``10.27.01`` is not ``0.27.0``; normalised spellings are equal."""
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
-            bad = folder / "probstat_library-10.27.01-py3-none-any.whl"
+            bad = folder / "uncertis-10.27.01-py3-none-any.whl"
             bad.write_bytes(b"x")
             with self.assertRaises(ValueError):
                 SBOM.build_sbom(ROOT, wheel=bad)
-            odd = folder / "probstat_library-0.27.0-1-py3-none-any.whl"
+            odd = folder / "uncertis-0.27.0-1-py3-none-any.whl"
             odd.write_bytes(b"x")
             SBOM.build_sbom(ROOT, wheel=odd)  # build tag is a separate field
-            short = folder / f"probstat_library-{VERSION}.whl"
+            short = folder / f"uncertis-{VERSION}.whl"
             short.write_bytes(b"x")
             with self.assertRaises(ValueError):
                 SBOM.build_sbom(ROOT, wheel=short)
-            sdist_bad = folder / "probstat_library-10.27.01.tar.gz"
+            sdist_bad = folder / "uncertis-10.27.01.tar.gz"
             sdist_bad.write_bytes(b"x")
             with self.assertRaises(ValueError):
                 SBOM.build_sbom(ROOT, sdist=sdist_bad)
@@ -686,7 +686,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertNotIn(word, self.text)
 
     def test_generator_imports_only_the_standard_library(self) -> None:
-        """No ``import probstat`` and no third-party import in the tool."""
+        """No ``import uncertis`` and no third-party import in the tool."""
         source = (ROOT / "tools" / "generate_sbom.py").read_text(encoding="utf-8")
         imported = set(re.findall(r"^(?:from|import) (\w+)", source, flags=re.M))
         self.assertLessEqual(

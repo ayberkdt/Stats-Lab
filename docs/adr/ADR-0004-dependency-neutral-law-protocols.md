@@ -13,7 +13,7 @@ nominal base class would also force unrelated implementations into inheritance.
 ## Decision
 
 Define minimal runtime-checkable structural protocols in
-`probstat.foundations.protocols`: cumulative distribution, finite mean/variance,
+`uncertis.foundations.protocols`: cumulative distribution, finite mean/variance,
 discrete probability law, and continuous probability law. Domain objects conform
 by implementing methods and properties; they do not inherit from or import one
 another.

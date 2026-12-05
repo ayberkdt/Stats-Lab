@@ -34,7 +34,7 @@ import math
 import unittest
 from collections import Counter
 
-from probstat.design import (
+from uncertis.design import (
     ExperimentProtocol,
     ProtocolFactor,
     RandomizationRecord,

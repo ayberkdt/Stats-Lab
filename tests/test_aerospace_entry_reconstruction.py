@@ -1,7 +1,7 @@
-"""Tests for ``probstat.aerospace.entry_reconstruction``.
+"""Tests for ``uncertis.aerospace.entry_reconstruction``.
 
 Verification order: the synthetic truth against the independent integrator of
-``probstat.aerospace.entry`` and against the exact ``rho / beta`` degeneracy of
+``uncertis.aerospace.entry`` and against the exact ``rho / beta`` degeneracy of
 the equations of motion, then the noise-free recovery of the density
 correction (batch method to discretization error, filter to a looser bound),
 then agreement between the two methods and between EKF and UKF, then the
@@ -11,7 +11,7 @@ the flight, missing data, invalid input) and finally the coverage of the
 reconstructed bands over predeclared seeds. All numbers are synthetic.
 
 Tolerances are justified next to each assertion. The 40-seed coverage study
-runs only with ``PROBSTAT_SLOW=1``; a 3-seed version always runs.
+runs only with ``UNCERTIS_SLOW=1``; a 3-seed version always runs.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ import time
 import unittest
 from typing import Literal
 
-from probstat.aerospace.entry import EntryVehicle, ExponentialAtmosphere, simulate_entry
-from probstat.aerospace.entry_reconstruction import (
+from uncertis.aerospace.entry import EntryVehicle, ExponentialAtmosphere, simulate_entry
+from uncertis.aerospace.entry_reconstruction import (
     BatchReconstruction,
     EntryMeasurements,
     EntryReconstructionSetup,
@@ -581,7 +581,7 @@ class CoverageTests(unittest.TestCase):
             self.assertGreater(total, 200)
             self.assertGreaterEqual(inside / total, 0.85, name)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_slow_coverage_forty_seeds(self) -> None:
         """Pooled coverage over forty predeclared seeds is at least 0.90."""
         start = time.perf_counter()

@@ -11,7 +11,7 @@ import unittest
 from dataclasses import dataclass
 from pathlib import Path
 
-from probstat.uq import (
+from uncertis.uq import (
     WORKFLOW_GUIDE,
     ProblemDirection,
     QuantityOfInterest,
@@ -21,7 +21,7 @@ from probstat.uq import (
     WorkflowStep,
     verify_solution,
 )
-from probstat.validation import (
+from uncertis.validation import (
     AdditiveGaussianDiscrepancy,
     CredibilityRecord,
     DiscrepancyExtrapolation,
@@ -234,7 +234,7 @@ class ComponentPredictionTests(unittest.TestCase):
 
 @dataclass(frozen=True)
 class FakeStage:
-    """Minimal stand-in for ``probstat.workflow.StageRecord``."""
+    """Minimal stand-in for ``uncertis.workflow.StageRecord``."""
 
     stage: str
     label: str
@@ -312,7 +312,7 @@ class WorkflowRecordTests(unittest.TestCase):
         import re
 
         root = Path(__file__).resolve().parents[1]
-        package = root / "src" / "probstat" / "workflow" / "study"
+        package = root / "src" / "uncertis" / "workflow" / "study"
         source = "\n".join(
             path.read_text(encoding="utf-8") for path in sorted(package.glob("*.py"))
         )

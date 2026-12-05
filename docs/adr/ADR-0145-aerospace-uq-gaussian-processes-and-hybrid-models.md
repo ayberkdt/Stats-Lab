@@ -25,7 +25,7 @@ experimental.
 
 ## Decision
 
-1. **New package `probstat.aerospace` (layer 7, experimental).** Six modules
+1. **New package `uncertis.aerospace` (layer 7, experimental).** Six modules
    build `ProbabilisticModel`s or deterministic solvers with explicit units
    and validity ranges: `liquid_engine` (ideal-rocket `c*`, `CF`, `Isp`,
    area-Mach inversion, divergence, the Summerfield separation flag,

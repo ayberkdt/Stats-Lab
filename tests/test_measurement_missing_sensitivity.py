@@ -27,8 +27,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import StudentT
-from probstat.measurement import (
+from uncertis.distributions import StudentT
+from uncertis.measurement import (
     MeanConclusion,
     delta_adjusted_estimate,
     delta_analysis,

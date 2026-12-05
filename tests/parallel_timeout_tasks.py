@@ -12,10 +12,10 @@ import time
 import uuid
 from typing import Any
 
-from probstat.foundations import RandomStream
+from uncertis.foundations import RandomStream
 
 # These tasks do not import ``parallel_executor_tasks``: that module pulls in
-# ``probstat.statistics``, which would make every spawned worker start about
+# ``uncertis.statistics``, which would make every spawned worker start about
 # half a second later.
 BLOCK = 64
 # Identifies this worker process even if the operating system reuses its id.

@@ -11,8 +11,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.foundations import block_stream, merge_tree, run_blocks
-from probstat.statistics import (
+from uncertis.foundations import block_stream, merge_tree, run_blocks
+from uncertis.statistics import (
     LogWeightAccumulator,
     NonFiniteCounts,
     RunningMoments,

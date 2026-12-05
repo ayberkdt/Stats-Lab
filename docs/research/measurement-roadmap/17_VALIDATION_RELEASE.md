@@ -131,7 +131,7 @@ Inspect the current CI for the canonical commands.
 ```bash
 python -m pip install -e '.[dev,visualization]'
 python -m ruff check .
-python -m mypy src/probstat
+python -m mypy src/uncertis
 python tools/ci_test_report.py
 python -m pytest -q tests
 python benchmarks/run.py --quick

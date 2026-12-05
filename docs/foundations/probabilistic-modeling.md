@@ -6,14 +6,14 @@ quantities of interest (QoIs) that carry decisions. Before this layer existed,
 propagation took named mappings, reliability took vectors in a
 limit-state function, sensitivity took a bare callable, and calibration only
 knew a straight line. A study therefore had to restate its model for every
-method. `probstat.modeling.ProbabilisticModel` removes that duplication.
+method. `uncertis.modeling.ProbabilisticModel` removes that duplication.
 
 ```python
 import math
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
 
 inputs = JointInput.from_pearson(
     (
@@ -85,7 +85,7 @@ are conditional distribution functions, computed from the previous tree by
 *h-functions*, the partial derivatives of a bivariate copula CDF
 [EQ-MOD-VINE-002].
 
-`probstat.modeling.vines` provides two vine classes:
+`uncertis.modeling.vines` provides two vine classes:
 
 - `CVineCopula` (canonical vine): each tree is a star around one root, so
   tree `t` conditions on the first `t - 1` roots [EQ-MOD-VINE-003]. It suits
@@ -106,8 +106,8 @@ sampling, first-tree Kendall's tau and tail dependence, and margins that are
 sub-vines. It is therefore a valid dependence law for `JointInput`:
 
 ```python
-from probstat.distributions import LogNormal, Normal
-from probstat.modeling import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.modeling import (
     CVineCopula,
     JointInput,
     PairCopula,
@@ -192,7 +192,7 @@ D-vine density over an end variable returns the remaining pair copula to
 
 ## Designs: how inputs are sampled
 
-`probstat.sampling` produces points in the open unit cube `(0,1)^d`:
+`uncertis.sampling` produces points in the open unit cube `(0,1)^d`:
 
 | Design | Function | Property |
 |---|---|---|
@@ -228,7 +228,7 @@ why the design is a parameter and not a hidden default.
 ## Forward propagation on the model
 
 ```python
-from probstat.propagation import propagate
+from uncertis.propagation import propagate
 
 study = propagate(model, 4096, design="sobol", seed=7)
 margin = study["margin"]
@@ -270,7 +270,7 @@ first the stage reports `converged = no`.
 
 Numerical (discretization) uncertainty enters the study through
 `UQStudy.verify(q, grid_values, refinement_ratio)` (or `grid_sizes=`; stage
-kind `verification`, ADR-0057). It runs `probstat.uq.verify_solution` on QoI
+kind `verification`, ADR-0057). It runs `uncertis.uq.verify_solution` on QoI
 values the user computed on three or more grids: the three-grid GCI
 [EQ-VV-GCI-004] or the oscillation bound [EQ-VV-OSC-001], and least squares
 for four or more grids [EQ-VV-LSQ-002]. It records the observed order, the
@@ -288,7 +288,7 @@ spring validation of `tests/test_workflow_verify.py` (seed 6, 400 samples),
 `u_val` grows from 0.1024 to 0.1046 at load 1 and from 0.2958 to 0.2966 at
 load 3. Input uncertainty dominates there. `predict` does not add `u_num`;
 pass the `SolutionVerification` that `verify` returns as `numerical=` to
-`probstat.validation.predict_with_uncertainty_components` explicitly.
+`uncertis.validation.predict_with_uncertainty_components` explicitly.
 
 ## Seeds and streams
 
@@ -471,7 +471,7 @@ Results from `examples/uq_study_complete_lab.py` (seed 2026, 17 s,
 ## What the model does not decide
 
 - It does not validate the forward model. Validation remains a separate
-  evidence question (`probstat.validation`).
+  evidence question (`uncertis.validation`).
 - A Gaussian copula cannot represent tail dependence. If joint extremes
   matter, record that limitation.
 - Variance-based Sobol indices are refused for dependent inputs, because the
@@ -502,10 +502,10 @@ Results from `examples/uq_study_complete_lab.py` (seed 2026, 17 s,
   input order, so FORM results can depend on that order.
 
 ```python
-from probstat.foundations import RandomStream
-from probstat.modeling import nataf_correlation
-from probstat.reliability import ModelLimitState
-from probstat.workflow import UQStudy
+from uncertis.foundations import RandomStream
+from uncertis.modeling import nataf_correlation
+from uncertis.reliability import ModelLimitState
+from uncertis.workflow import UQStudy
 
 nataf_correlation(LogNormal(0.0, 0.5), LogNormal(0.0, 0.8), 0.6)  # 0.6612
 uq = UQStudy(model, seed=2026)
@@ -523,26 +523,26 @@ UQStudy(model, seed=2026).propagate(64, design="mc")["margin"].mean == first  # 
 
 A simulator that advances thousands of trajectories per call, runs on a
 cluster, or lives in another process cannot be handed to an algorithm as a
-function of one point. `probstat.foundations` therefore defines a small
+function of one point. `uncertis.foundations` therefore defines a small
 contract ([ADR-0132](../adr/ADR-0132-batch-evaluation-contract.md)): an
 algorithm is a *procedure*, a generator that yields
-`probstat.foundations.EvaluationRequest` objects (many points and the label
+`uncertis.foundations.EvaluationRequest` objects (many points and the label
 of the model that must evaluate them) and receives the outputs in the same
 order. The caller decides how a request is evaluated:
 
-- `probstat.foundations.run_procedure` runs a procedure with one batch
+- `uncertis.foundations.run_procedure` runs a procedure with one batch
   callable, or with a mapping from label to batch callable;
-- `probstat.foundations.AskTellSession` drives it by hand when the batch is
+- `uncertis.foundations.AskTellSession` drives it by hand when the batch is
   evaluated elsewhere: `ask()` returns the pending request, `tell(values)`
   answers it;
-- `probstat.foundations.batch_from_pointwise` wraps an ordinary function.
+- `uncertis.foundations.batch_from_pointwise` wraps an ordinary function.
 
 The three routes give identical results, because a procedure sees only the
 responses. Outputs may be any iterable with one entry per point, so an
 array returned by a vectorised simulator is accepted as it is.
 
 ```python
-from probstat.foundations import (
+from uncertis.foundations import (
     AskTellSession,
     request,
     run_procedure,

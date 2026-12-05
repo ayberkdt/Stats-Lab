@@ -20,8 +20,8 @@ below says what replaces it.
 
 ## Decision
 
-1. **Module.** `probstat.optimization.interior_point_sparse` (experimental,
-   exported from `probstat.optimization`): `SparseConstraintBlock`,
+1. **Module.** `uncertis.optimization.interior_point_sparse` (experimental,
+   exported from `uncertis.optimization`): `SparseConstraintBlock`,
    `SparseNonlinearProblem`, `minimize_interior_point_sparse`,
    `SparseInteriorPointResult`, `StepSolveRecord`. The problem carries the same
    data as `NonlinearProblem` (same sign convention `L = f + lambda'c + nu'g`,
@@ -98,7 +98,7 @@ below says what replaces it.
    gives the residual and the iteration count. A user `gamma > 0` is therefore
    removed on this route too.
 5. **Registration.** `optimization.interior_point_sparse` is registered
-   experimental; the five names are exported from `probstat.optimization`; new
+   experimental; the five names are exported from `uncertis.optimization`; new
    equation record EQ-OPT-IPSPARSE-001.
 
 Derivation of the regularized solve (EQ-OPT-IPSPARSE-001). With `T =

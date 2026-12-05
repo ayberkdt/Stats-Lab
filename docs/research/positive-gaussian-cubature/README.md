@@ -1,7 +1,7 @@
 # Optimal and scalable positive Gaussian cubature: programme note
 
 Status on 2026-12-04. WP1 and WP2 are closed, and WP4 has a first result that is integrated
-into the library (`probstat.measurement.positive_gaussian_rule`, ADR-0394). WP3 and
+into the library (`uncertis.measurement.positive_gaussian_rule`, ADR-0394). WP3 and
 WP5–WP7 are not started. Every statement carries one of these labels:
 
 - **Known result**

@@ -1,6 +1,6 @@
 """Campaign report, preregistration, integration contracts and release checklist.
 
-Tests of ``probstat.foundations.campaign_report`` (ADR-0450) and of the
+Tests of ``uncertis.foundations.campaign_report`` (ADR-0450) and of the
 documents under ``docs/research/math-infrastructure-release/``:
 
 - the four stored results of the integrated cases B1 to B4 convert to valid
@@ -38,7 +38,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from probstat.foundations import (
+from uncertis.foundations import (
     CAMPAIGN_REPORT_REQUIRED_SECTIONS,
     CampaignReport,
     CampaignReportError,
@@ -51,8 +51,8 @@ from probstat.foundations import (
     load_stored_campaign_report,
     validate_campaign_report,
 )
-from probstat.foundations import solver_status as status_module
-from probstat.foundations.stability import MODULE_STABILITY
+from uncertis.foundations import solver_status as status_module
+from uncertis.foundations.stability import MODULE_STABILITY
 
 RUN_STARTED = "2026-12-05T09:00:00+00:00"
 ROOT = Path(__file__).resolve().parents[1]
@@ -666,7 +666,7 @@ def _contract_text() -> str:
     return (RELEASE_DOCS / "integration-contracts.md").read_text(encoding="utf-8")
 
 
-API_NAME = re.compile(r"`(probstat(?:\.[A-Za-z_][A-Za-z0-9_]*)+)`")
+API_NAME = re.compile(r"`(uncertis(?:\.[A-Za-z_][A-Za-z0-9_]*)+)`")
 
 
 def resolve_api(name: str) -> object:
@@ -674,12 +674,12 @@ def resolve_api(name: str) -> object:
 
     The longest importable package prefix short of the whole name is tried
     first and the remaining parts are looked up as attributes (so
-    ``probstat.linalg.minres`` is the function that the package exports, not
+    ``uncertis.linalg.minres`` is the function that the package exports, not
     the submodule of the same name); only when that fails is the whole name
     imported as a module.
 
     Args:
-        name: For example ``"probstat.linalg.LinearOperator"``.
+        name: For example ``"uncertis.linalg.LinearOperator"``.
 
     Returns:
         The object.
@@ -743,10 +743,10 @@ class ContractDocumentTests(unittest.TestCase):
 
     def test_a_missing_name_is_caught(self) -> None:
         """Negative control: a made-up name is reported unresolved."""
-        text = _contract_text() + "\nAlso `probstat.linalg.NoSuchOperator`.\n"
-        self.assertEqual(unresolved_names(text), ["probstat.linalg.NoSuchOperator"])
-        text = _contract_text() + "\nAlso `probstat.nosuchpackage.Thing`.\n"
-        self.assertEqual(unresolved_names(text), ["probstat.nosuchpackage.Thing"])
+        text = _contract_text() + "\nAlso `uncertis.linalg.NoSuchOperator`.\n"
+        self.assertEqual(unresolved_names(text), ["uncertis.linalg.NoSuchOperator"])
+        text = _contract_text() + "\nAlso `uncertis.nosuchpackage.Thing`.\n"
+        self.assertEqual(unresolved_names(text), ["uncertis.nosuchpackage.Thing"])
 
     def test_named_contract_tests_exist(self) -> None:
         """Every 'Contract test: X' in the document is a class of this module."""
@@ -765,10 +765,10 @@ class ContractDocumentTests(unittest.TestCase):
 
     def test_stability_labels_in_the_document_match_the_registry(self) -> None:
         """Every label of the table is the registry label of the defining module."""
-        from probstat.foundations.stability import package_stability
+        from uncertis.foundations.stability import package_stability
 
         rows = re.findall(
-            r"(?m)^\| `(probstat[\w.]+)` \| (stable|provisional|experimental) \|$",
+            r"(?m)^\| `(uncertis[\w.]+)` \| (stable|provisional|experimental) \|$",
             _contract_text(),
         )
         self.assertGreaterEqual(len(rows), 15)
@@ -837,7 +837,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_structural_protocol_and_adjoint_test(self) -> None:
         """The class is an operator; the dot test passes and flags a bad transpose."""
-        from probstat.linalg import LinearOperator, adjoint_test
+        from uncertis.linalg import LinearOperator, adjoint_test
 
         self.assertIsInstance(self.Plain(), LinearOperator)
         good = adjoint_test(self.Plain(), (1.0, -2.0), (0.5, 3.0))
@@ -847,7 +847,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_krylov_solver_accepts_it(self) -> None:
         """MINRES on the user operator gives x = (1/11, 7/11) for b = (1, 2)."""
-        from probstat.linalg import minres
+        from uncertis.linalg import minres
 
         result = minres(self.Plain(), (1.0, 2.0), tolerance=1e-12)
         self.assertTrue(result.converged)
@@ -857,7 +857,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_gmres_accepts_it_too(self) -> None:
         """GMRES on the same operator gives x = (1/11, 7/11)."""
-        from probstat.linalg import gmres
+        from uncertis.linalg import gmres
 
         result = gmres(self.Plain(), (1.0, 2.0), tolerance=1e-12)
         self.assertTrue(result.converged)
@@ -866,7 +866,7 @@ class OperatorContractTests(unittest.TestCase):
 
     def test_counting_wrapper_counts_each_direction(self) -> None:
         """Forward and transpose applications are counted separately."""
-        from probstat.linalg import CountingOperator
+        from uncertis.linalg import CountingOperator
 
         counted = CountingOperator(self.Plain())
         counted.matvec((1.0, 0.0))
@@ -886,7 +886,7 @@ class ImplicitDerivativeContractTests(unittest.TestCase):
 
     def test_tangent_at_a_converged_root(self) -> None:
         """With theta = 4, u = 2: du/dtheta = 1/(2u) = 1/4, so d = 1 gives 1/4."""
-        from probstat.numerics import residual_implicit_tangent
+        from uncertis.numerics import residual_implicit_tangent
 
         out = residual_implicit_tangent(
             self._residual,
@@ -901,7 +901,7 @@ class ImplicitDerivativeContractTests(unittest.TestCase):
 
     def test_a_point_that_is_not_a_root_is_refused_or_uncertified(self) -> None:
         """The point u = 2.1 fails the primal test: it raises or is uncertified."""
-        from probstat.numerics import PrimalNotConvergedError, residual_implicit_tangent
+        from uncertis.numerics import PrimalNotConvergedError, residual_implicit_tangent
 
         kwargs: dict[str, Any] = {
             "u": (2.1,),
@@ -930,7 +930,7 @@ class ReducedFunctionalContractTests(unittest.TestCase):
 
     def test_gradient_matches_a_central_difference_of_the_value(self) -> None:
         """Independent check: central difference of J agrees with the adjoint."""
-        from probstat.inverse import ReducedFunctional
+        from uncertis.inverse import ReducedFunctional
 
         scope = self._example()
         functional = ReducedFunctional(scope["model"], scope["goal"])
@@ -949,7 +949,7 @@ class ReducedFunctionalContractTests(unittest.TestCase):
         """The adjoint residual uses state_product, so a bad solve is caught."""
         from dataclasses import replace
 
-        from probstat.inverse import ReducedFunctional
+        from uncertis.inverse import ReducedFunctional
 
         scope = self._example()
         model = scope["model"]
@@ -971,7 +971,7 @@ class ProviderContractTests(unittest.TestCase):
 
     def test_undeclared_capability_is_refused(self) -> None:
         """A provider with value and gradient refuses jvp and hvp."""
-        from probstat.numerics import CapabilityError, ProductProvider
+        from uncertis.numerics import CapabilityError, ProductProvider
 
         provider = ProductProvider(
             2,
@@ -999,7 +999,7 @@ class ProviderContractTests(unittest.TestCase):
 
     def test_gradient_provider_protocol_is_structural(self) -> None:
         """An object with route and value_and_grad satisfies the protocol."""
-        from probstat.numerics import GradientProvider
+        from uncertis.numerics import GradientProvider
 
         class Mine:
             """A user route."""
@@ -1036,7 +1036,7 @@ class SolverContractTests(unittest.TestCase):
     @staticmethod
     def _problem() -> Any:
         """Return min (x-2)^2 subject to x - 1 <= 0."""
-        from probstat.optimization import ConstraintBlock, NonlinearProblem
+        from uncertis.optimization import ConstraintBlock, NonlinearProblem
 
         block = ConstraintBlock(
             "inequality",
@@ -1056,7 +1056,7 @@ class SolverContractTests(unittest.TestCase):
 
     def test_status_comes_from_the_vocabulary_and_kkt_is_recorded(self) -> None:
         """Closed form: x = 1, nu = 2; kkt equals the residual recomputed here."""
-        from probstat.optimization import minimize_interior_point
+        from uncertis.optimization import minimize_interior_point
 
         result = minimize_interior_point(self._problem(), (0.0,))
         self.assertIn(result.status, status_module.STATUSES)
@@ -1068,7 +1068,7 @@ class SolverContractTests(unittest.TestCase):
 
     def test_not_converged_is_not_reported_converged(self) -> None:
         """One iteration is not enough: converged is False, kkt still honest."""
-        from probstat.optimization import minimize_interior_point
+        from uncertis.optimization import minimize_interior_point
 
         result = minimize_interior_point(self._problem(), (0.0,), max_iterations=1)
         self.assertEqual(result.status, "max_iterations")

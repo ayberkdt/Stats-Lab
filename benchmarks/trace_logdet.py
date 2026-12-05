@@ -106,8 +106,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.inference import wilson_score_interval  # noqa: E402
-from probstat.linalg import (  # noqa: E402
+from uncertis.inference import wilson_score_interval  # noqa: E402
+from uncertis.linalg import (  # noqa: E402
     CallbackOperator,
     hutchinson_trace,
     stochastic_lanczos_logdet,

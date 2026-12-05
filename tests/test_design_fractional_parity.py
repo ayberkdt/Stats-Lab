@@ -31,7 +31,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     affine_plane_bibd,
     alias_effect_table,
     all_subsets_bibd,
@@ -84,7 +84,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -108,7 +108,7 @@ class PrintedValueMixin(unittest.TestCase):
             ``True`` when ``|actual - printed| <= half unit``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         return abs(actual - float(text)) <= half_unit(text) + 1e-9
@@ -121,7 +121,7 @@ class PrintedValueMixin(unittest.TestCase):
             text: Printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertTrue(self.within_print(actual, text), msg=f"{actual} vs {text}")
@@ -789,7 +789,7 @@ class InterblockTests(unittest.TestCase):
 
     def test_intra_block_equals_the_existing_fixed_block_analysis(self) -> None:
         """Intra-block effects equal ``analyze_bibd`` and its error variance."""
-        from probstat.design.blocks_ext import analyze_bibd
+        from uncertis.design.blocks_ext import analyze_bibd
 
         blocks = blocks_of(all_subsets_bibd(5, 3))
         y = simulate(blocks, TAU5, 1.0, 0.5, random.Random(1))

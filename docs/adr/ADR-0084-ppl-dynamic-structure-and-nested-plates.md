@@ -6,7 +6,7 @@
 ## Context
 
 ADR-0082 added structured and discrete latent sites to
-`probstat.inference.ppl` and left three items open, which the roadmap
+`uncertis.inference.ppl` and left three items open, which the roadmap
 (Phase 6) lists as the last open PPL work: dynamic site structure, nested
 plates, and vector-valued discrete sites. Concretely:
 

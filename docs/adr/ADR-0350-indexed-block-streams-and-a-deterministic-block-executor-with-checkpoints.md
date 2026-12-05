@@ -21,7 +21,7 @@ the hashing, not proved.
 ## Decision
 
 1. **New module `foundations.parallel_executor`**, standard library only,
-   layer 0, exported from `probstat.foundations`: `run_blocks`, `BlockRun`,
+   layer 0, exported from `uncertis.foundations`: `run_blocks`, `BlockRun`,
    `block_ranges`, `block_seed`, `block_stream`, `merge_tree`,
    `BlockExecutionError`, `CheckpointError`, `BLOCK_RNG_RULE`,
    `CHECKPOINT_SCHEMA_VERSION`. The package label of `foundations` is stable;

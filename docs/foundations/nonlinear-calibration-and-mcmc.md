@@ -34,10 +34,10 @@ input law is read as the **prior** on the calibration parameters.
 ```python
 import math
 import random
-from probstat.distributions import LogNormal, Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
-from probstat.inverse import CalibrationProblem, Experiment, NoiseModel, predict
+from uncertis.distributions import LogNormal, Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
+from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel, predict
 
 def decay(p):
     return {"y": p["A"] * math.exp(-p["k"] * p["t"])}
@@ -737,7 +737,7 @@ forward evaluations. Early stopping is the regularization: the number of
 iterations acts as the regularization parameter.
 
 ```python
-from probstat.inverse import ensemble_kalman_inversion, ensemble_smoother_mda
+from uncertis.inverse import ensemble_kalman_inversion, ensemble_smoother_mda
 
 smoother = ensemble_smoother_mda(
     problem, ensemble_size=200, inflation_coefficients=(4.0, 4.0, 4.0, 4.0), seed=1
@@ -849,7 +849,7 @@ parameters; reference: conjugate posterior and the MCMC run of Section 8):
 | Consensus-based sampling, `J = 200`, 30 updates | 6200 | 0.05, 0.97 | 0.06, 0.93 |
 
 ```python
-from probstat.inverse import (
+from uncertis.inverse import (
     consensus_based_sampling,
     interacting_langevin_sampler,
     unscented_kalman_inversion,
@@ -929,9 +929,9 @@ standard deviation 0.3 and exponential correlation of length 0.6 (simulated
 with seed 5; priors `a ~ N(0, 2^2)`, `b ~ N(1, 1)`):
 
 ```python
-from probstat.distributions import Normal
-from probstat.inverse import ErrorCorrelation
-from probstat.linalg import cholesky, matvec
+from uncertis.distributions import Normal
+from uncertis.inverse import ErrorCorrelation
+from uncertis.linalg import cholesky, matvec
 
 def line(p):
     return {"y": p["a"] + p["b"] * p["x"]}
@@ -1017,7 +1017,7 @@ that calls `math` functions raise `AutodiffUnsupportedError` before anything
 runs; there is no silent fallback to differences.
 
 ```python
-from probstat.numerics import admath
+from uncertis.numerics import admath
 
 def traced_decay(p):
     return {"y": p["A"] * admath.exp(-p["k"] * p["t"])}
@@ -1171,8 +1171,8 @@ spread against a sampler.
 ```python
 import math
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference import pareto_smooth, parallel_tempering
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference import pareto_smooth, parallel_tempering
 
 rng = RandomStream(1).generator()
 proposal_draws = [rng.gauss(0.0, 1.0) for _ in range(20000)]

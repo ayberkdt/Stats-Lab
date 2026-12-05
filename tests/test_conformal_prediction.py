@@ -1,4 +1,4 @@
-"""Tests for distribution-free conformal prediction in ``probstat.conformal``.
+"""Tests for distribution-free conformal prediction in ``uncertis.conformal``.
 
 The finite-sample index ``k = ceil((1 - alpha)(n + 1))`` is checked exactly,
 including cases where binary floating point would round the wrong way. The
@@ -15,7 +15,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.conformal import (
+from uncertis.conformal import (
     PredictionInterval,
     conformal_quantile,
     conformal_rank,
@@ -27,11 +27,11 @@ from probstat.conformal import (
     split_conformal_coverage,
     split_conformal_regression,
 )
-from probstat.distributions import Normal
-from probstat.foundations import RandomStream
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.surrogates import fit_gaussian_process_to_model, fit_polynomial_chaos
-from probstat.uq import QuantityOfInterest
+from uncertis.distributions import Normal
+from uncertis.foundations import RandomStream
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.surrogates import fit_gaussian_process_to_model, fit_polynomial_chaos
+from uncertis.uq import QuantityOfInterest
 
 
 def _noise_scale(x: float) -> float:

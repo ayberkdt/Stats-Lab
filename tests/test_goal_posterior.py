@@ -6,7 +6,7 @@ dense Hessian ``J' Gamma^-1 J + C0^-1``), the closed forms of fixture MI-41 and
 of a Householder-rotated diagonal Hessian with a known spectrum, a tridiagonal
 Thomas solve for the large run, and a quadrature of a nonlinear posterior.
 Fixture MI-41 is read from ``math_infra_oracles``, which imports nothing from
-``probstat``.
+``uncertis``.
 """
 
 from __future__ import annotations
@@ -20,12 +20,12 @@ from fractions import Fraction
 import math_infra_oracles as oracles
 from linalg_helpers import no_dense_guard
 
-from probstat import inverse
-from probstat.inverse import (
+from uncertis import inverse
+from uncertis.inverse import (
     GaussNewtonOperator,
     goal_posterior_covariance,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     BlockDiagonalCovariance,
     CallbackOperator,
     DenseCovariance,
@@ -1004,7 +1004,7 @@ class LargeNoDenseTests(unittest.TestCase):
         peak = self.run_case(2_000, measure_memory=True)
         self.assertGreater(peak, 0)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_memory_at_ten_thousand_unknowns(self) -> None:
         """Slow tier: the memory check of the n = 10^4 run."""
         self.run_case(10_000, measure_memory=True)

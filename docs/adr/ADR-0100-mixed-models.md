@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.inference` had the eight-schools hierarchical normal model with
+`uncertis.inference` had the eight-schools hierarchical normal model with
 known standard errors, beta-binomial empirical Bayes, and GLMs, but no
 general mixed model: no way to fit grouped data with an unknown residual
 variance, random slopes, nested or crossed factors, or non-normal responses
@@ -14,8 +14,8 @@ the reference implementations are lme4 (Bates et al. 2015) and lmerTest
 (Kuznetsova et al. 2017).
 
 Constraints: standard library only, strict mypy, every definition
-documented and cited, dense linear algebra from `probstat.linalg`,
-optimizers from `probstat.optimization`, and the GLM families of
+documented and cited, dense linear algebra from `uncertis.linalg`,
+optimizers from `uncertis.optimization`, and the GLM families of
 `inference.glm`.
 
 ## Decision
@@ -26,7 +26,7 @@ optimizers from `probstat.optimization`, and the GLM families of
    `mixed_model_likelihood_ratio_test`, and the result records
    `LinearMixedModelResult`, `GeneralizedLinearMixedModelResult`,
    `VarianceComponent`, `RandomEffectEstimates`, `ContrastTest`, and
-   `MixedModelLikelihoodRatioTest`, all exported from `probstat.inference`.
+   `MixedModelLikelihoodRatioTest`, all exported from `uncertis.inference`.
 2. **lme4 formulation.** `b = Lambda_theta u` with `u ~ N(0, sigma^2 I)` and
    one lower-triangular block `T_k` per level [EQ-LMM-001]; for fixed
    `theta` one penalized least-squares solve through `L L' = Lambda' Z' Z

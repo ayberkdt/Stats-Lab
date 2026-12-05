@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import probstat
-from probstat.foundations import solver_status as ss
-from probstat.linalg import DenseOperator, conjugate_gradient
+import uncertis
+from uncertis.foundations import solver_status as ss
+from uncertis.linalg import DenseOperator, conjugate_gradient
 
 SPEC_LIST = (
     "converged",
@@ -257,7 +257,7 @@ class S:
 
     def test_recorded_discrepancies_of_the_base_modules(self) -> None:
         """The literals outside the vocabulary are exactly the recorded list."""
-        root = Path(probstat.__file__).parent
+        root = Path(uncertis.__file__).parent
         if not (root / "linalg" / "gmres.py").is_file():
             self.skipTest("source files are not installed")
         audit = ss.audit_status_strings(modules=AUDITED)
@@ -267,7 +267,7 @@ class S:
 
     def test_full_tree_scan_finds_the_other_status_files(self) -> None:
         """The whole tree has many more files with status literals than the pin."""
-        root = Path(probstat.__file__).parent
+        root = Path(uncertis.__file__).parent
         if not (root / "linalg" / "gmres.py").is_file():
             self.skipTest("source files are not installed")
         audit = ss.audit_status_strings()
@@ -288,7 +288,7 @@ class S:
 
     def test_vocabulary_literals_used_are_all_valid_statuses(self) -> None:
         """Literals inside the vocabulary are spelled as in the list."""
-        root = Path(probstat.__file__).parent
+        root = Path(uncertis.__file__).parent
         if not (root / "linalg" / "gmres.py").is_file():
             self.skipTest("source files are not installed")
         audit = ss.audit_status_strings(modules=AUDITED)

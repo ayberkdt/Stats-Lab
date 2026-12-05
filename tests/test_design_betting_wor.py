@@ -22,7 +22,7 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     BettingPlan,
     ExperimentProtocol,
     ProtocolFactor,

@@ -34,7 +34,7 @@ import math
 import random
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     exponential_e_process,
     exponential_log_e_process,
     exponential_log_numerator,

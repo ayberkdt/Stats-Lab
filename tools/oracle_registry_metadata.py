@@ -130,12 +130,12 @@ DEFAULT_RELATIVE = {
 _AF_INDEPENDENCE = (
     "Producer tests/engineering_oracles.py: standard library only (exact "
     "fractions, closed forms, enumeration, 60-digit decimal); imports no "
-    "probstat, numpy or scipy."
+    "uncertis, numpy or scipy."
 )
 _IN_TEST_INDEPENDENCE = (
     "The expected values are written in the consumer test module itself "
     "(exact fractions or closed forms, see the module docstring). That module "
-    "also imports probstat, so independence rests on the route of the "
+    "also imports uncertis, so independence rests on the route of the "
     "computation, not on a separate producer file."
 )
 
@@ -157,7 +157,7 @@ def _af(
         types: Oracle type tags.
         function: Producer function in ``tests/engineering_oracles.py``, or
             ``None`` when the producer is the consumer test module.
-        packages: ``probstat`` packages the fixture exercises.
+        packages: ``uncertis`` packages the fixture exercises.
         adr: ADR that introduced the fixture.
         tolerances: Tolerance records.
 
@@ -178,7 +178,7 @@ def _af(
             "file": ACCEPTANCE_PRODUCER if in_file else None,
             "function": function,
             "language": "python",
-            "imports_probstat": False if in_file else True,
+            "imports_uncertis": False if in_file else True,
             "allowed_third_party": [] if in_file else None,
             "independence": _AF_INDEPENDENCE if in_file else _IN_TEST_INDEPENDENCE,
         },
@@ -626,7 +626,7 @@ def _data_entry(
         consumers: Consumer files with the text that shows each reads the data.
         data_files: Data file descriptions.
         tolerances: Tolerance records.
-        packages: ``probstat`` packages the consumer exercises.
+        packages: ``uncertis`` packages the consumer exercises.
         adr: Introducing ADR or ``"not recorded"``.
         regenerate: Command that regenerates the data.
         read_level: Statement about the source reading, from the producer.
@@ -664,10 +664,10 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "tools/oracles/generate_distribution_tail_oracles.py",
             "function": None,
             "language": "python",
-            "imports_probstat": False,
+            "imports_uncertis": False,
             "allowed_third_party": ["mpmath", "numpy", "scipy"],
             "independence": (
-                "Imports mpmath, numpy and scipy and no probstat. Primary values "
+                "Imports mpmath, numpy and scipy and no uncertis. Primary values "
                 "are mpmath at two precisions; SciPy values are stored beside "
                 "them and the consumer only checks that the key is present, so "
                 "no external-library comparison is claimed."
@@ -716,10 +716,10 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "tools/oracles/generate_quantized_tail_oracles.py",
             "function": None,
             "language": "python",
-            "imports_probstat": False,
+            "imports_uncertis": False,
             "allowed_third_party": ["mpmath"],
             "independence": (
-                "Imports mpmath and no probstat. Values at two precisions plus "
+                "Imports mpmath and no uncertis. Values at two precisions plus "
                 "an independent numerical derivative check (producer docstring)."
             ),
         },
@@ -764,10 +764,10 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "tools/oracles/generate_dithered_tail_oracles.py",
             "function": None,
             "language": "python",
-            "imports_probstat": False,
+            "imports_uncertis": False,
             "allowed_third_party": ["mpmath"],
             "independence": (
-                "Imports mpmath and no probstat. Closed form of the "
+                "Imports mpmath and no uncertis. Closed form of the "
                 "box-smoothed normal law at two precisions, a quadrature of its "
                 "density and an independent numerical derivative check "
                 "(producer docstring)."
@@ -816,10 +816,10 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "tools/oracles/generate_batch_gaussian_oracles.py",
             "function": None,
             "language": "python",
-            "imports_probstat": False,
+            "imports_uncertis": False,
             "allowed_third_party": ["mpmath"],
             "independence": (
-                "Imports mpmath and no probstat. Exact binary inputs, explicit "
+                "Imports mpmath and no uncertis. Exact binary inputs, explicit "
                 "determinant and inverse at 60 and 90 digits (producer "
                 "docstring)."
             ),
@@ -854,18 +854,18 @@ DATA_ENTRIES: list[dict[str, Any]] = [
     _data_entry(
         "RPARITY-01",
         "Values of R functions on literal copies of classic R datasets, "
-        "compared with the probstat counterparts",
+        "compared with the uncertis counterparts",
         [{"type": "external_library", "optional": False}],
         {
             "file": "tools/r_oracles/parity.R",
             "function": None,
             "language": "R",
-            "imports_probstat": "not applicable",
+            "imports_uncertis": "not applicable",
             "independence": (
                 "R code evaluated by R and its packages (versions recorded in "
-                "the data file). The script names probstat targets as text "
-                "labels and does not call probstat. Shared dependencies "
-                "between R and probstat are not recorded."
+                "the data file). The script names uncertis targets as text "
+                "labels and does not call uncertis. Shared dependencies "
+                "between R and uncertis are not recorded."
             ),
         },
         [{"file": "tests/test_r_parity.py", "token": "r_parity.json"}],
@@ -908,11 +908,11 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "benchmarks/stochastic_calibration.py",
             "function": None,
             "language": "python",
-            "imports_probstat": True,
+            "imports_uncertis": True,
             "independence": (
-                "The benchmark runs probstat estimators on simulated data from "
+                "The benchmark runs uncertis estimators on simulated data from "
                 "known generative models with preregistered seeds; it is not "
-                "independent of probstat code and does not claim to be. Truth "
+                "independent of uncertis code and does not claim to be. Truth "
                 "comes from the generative model."
             ),
         },
@@ -978,11 +978,11 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "benchmarks/sequential_stopping.py",
             "function": None,
             "language": "python",
-            "imports_probstat": True,
+            "imports_uncertis": True,
             "independence": (
-                "The benchmark runs probstat rules on simulated bounded data "
+                "The benchmark runs uncertis rules on simulated bounded data "
                 "with known means and preregistered seeds; it is not "
-                "independent of probstat code. The consumer recomputes hits, "
+                "independent of uncertis code. The consumer recomputes hits, "
                 "means and verdicts from the stored columns."
             ),
         },
@@ -1039,11 +1039,11 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "benchmarks/trace_logdet.py",
             "function": None,
             "language": "python",
-            "imports_probstat": True,
+            "imports_uncertis": True,
             "independence": (
-                "The benchmark runs probstat estimators on operators with "
+                "The benchmark runs uncertis estimators on operators with "
                 "closed-form traces and log-determinants and preregistered "
-                "seeds; it is not independent of probstat code. The consumer "
+                "seeds; it is not independent of uncertis code. The consumer "
                 "recomputes the exact values from the eigenvalues, the hits, "
                 "the Wilson limits, the verdicts and the error from the stored "
                 "columns, and reruns replicates of the smallest cases."
@@ -1104,12 +1104,12 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "benchmarks/mcmc_mlmc_calibration.py",
             "function": None,
             "language": "python",
-            "imports_probstat": True,
+            "imports_uncertis": True,
             "independence": (
-                "The benchmark runs probstat samplers and estimators on "
+                "The benchmark runs uncertis samplers and estimators on "
                 "targets with closed-form means (normal, gamma, Euler "
                 "payoffs of geometric Brownian motion) and preregistered "
-                "seeds; it is not independent of probstat code. The consumer "
+                "seeds; it is not independent of uncertis code. The consumer "
                 "recomputes the exact values with fractions, the hits, the "
                 "Wilson limits, the verdicts, the ratios and the pooled "
                 "chi-square tests from the stored columns, and reruns "
@@ -1180,12 +1180,12 @@ DATA_ENTRIES: list[dict[str, Any]] = [
             "file": "benchmarks/adaptive_importance_calibration.py",
             "function": None,
             "language": "python",
-            "imports_probstat": True,
+            "imports_uncertis": True,
             "independence": (
-                "The benchmark runs probstat estimators on two-dimensional "
+                "The benchmark runs uncertis estimators on two-dimensional "
                 "limit states with closed-form failure probabilities (normal "
                 "tails, a corner, two opposite half-lines) and preregistered "
-                "seeds; it is not independent of probstat code. The consumer "
+                "seeds; it is not independent of uncertis code. The consumer "
                 "recomputes the closed forms by quadrature of the normal "
                 "density, the hits, the Wilson limits, the verdicts, the "
                 "ratios, the quantiles and the effective-size splits from the "
@@ -1601,10 +1601,10 @@ MEASUREMENT: dict[str, Any] = {
         "file": "docs/research/measurement-roadmap/tools/compute_fixtures.py",
         "function": None,
         "language": "python",
-        "imports_probstat": False,
+        "imports_uncertis": False,
         "allowed_third_party": ["mpmath", "numpy", "scipy"],
         "independence": (
-            "Imports mpmath, numpy and scipy and no probstat. The script is run "
+            "Imports mpmath, numpy and scipy and no uncertis. The script is run "
             "from the roadmap folder and writes the catalogue file; it is not "
             "run by the tests."
         ),

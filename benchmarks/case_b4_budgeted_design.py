@@ -6,7 +6,7 @@ raises it. The study compares five separately defined objectives on the same
 scenario batches and asks what each costs in model calls and wall time, how
 much the decision varies from batch to batch, and how reliable the decision
 is on scenarios that were not used to choose it. It is a study, not a library
-API: it imports only public ``probstat`` names, and the fast regression test
+API: it imports only public ``uncertis`` names, and the fast regression test
 ``tests/test_case_b4_budgeted_design.py`` checks closed forms, the exact
 reductions and the stored result file.
 
@@ -110,20 +110,20 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.design import sequential_bounded_mean  # noqa: E402
-from probstat.foundations import RandomStream, derive_seed  # noqa: E402
-from probstat.inference import (  # noqa: E402
+from uncertis.design import sequential_bounded_mean  # noqa: E402
+from uncertis.foundations import RandomStream, derive_seed  # noqa: E402
+from uncertis.inference import (  # noqa: E402
     clopper_pearson_bound,
     wilson_score_interval,
     zero_failure_sample_size,
 )
-from probstat.optimization import SampleAverageObjective, ScenarioProvider  # noqa: E402
-from probstat.reliability import (  # noqa: E402
+from uncertis.optimization import SampleAverageObjective, ScenarioProvider  # noqa: E402
+from uncertis.reliability import (  # noqa: E402
     BoxUncertainty,
     normal_linear_chance_margin,
     robust_affine_support,
 )
-from probstat.risk import (  # noqa: E402
+from uncertis.risk import (  # noqa: E402
     conditional_value_at_risk,
     worst_case_expectation_kl,
     worst_case_expectation_tv,

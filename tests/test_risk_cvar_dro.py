@@ -8,7 +8,7 @@ arithmetic, exhaustive enumeration of the probability simplex on a rational
 grid, a high-precision ``decimal`` bisection that solves for the worst
 probabilities directly (without the dual), a golden-section search on the dual,
 or a finite difference. The conditional value-at-risk of
-``probstat.risk.measures`` is the object the new forms must agree with, so it is
+``uncertis.risk.measures`` is the object the new forms must agree with, so it is
 used as the reference for agreement only, next to the exact Fraction route.
 """
 
@@ -22,7 +22,7 @@ import unittest
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
-from probstat.risk import (
+from uncertis.risk import (
     TV_CONVENTIONS,
     VARIANCE_CONVENTIONS,
     ZERO_WEIGHT_POLICIES,

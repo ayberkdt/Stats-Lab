@@ -26,9 +26,9 @@ independent routes in the tests.
 ## Decision
 
 1. **A new module `measurement.msa_operator_layouts` (layer 5)**, standard
-   library only, using `probstat.linalg`, `probstat.distributions`, and the
+   library only, using `uncertis.linalg`, `uncertis.distributions`, and the
    interval functions of `measurement.msa_nested_destructive`. It changes no
-   existing module. Public names, exported from `probstat.measurement`:
+   existing module. Public names, exported from `uncertis.measurement`:
    - `unbalanced_operator_restricted_loglik`, `unbalanced_operator_score_information`,
      `fit_unbalanced_operator_reml` and `UnbalancedOperatorRemlFit`: the
      restricted likelihood of operators crossed with batches and parts nested in

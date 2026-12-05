@@ -52,7 +52,7 @@ import is allowed as long as it stays acyclic.
 6. **Mixture IS** over all design points uses unit-covariance components
    (always unbiased) with equal or FORM-probability weights.
 7. **AK-MCS lives in `reliability.active_learning` and imports
-   `probstat.surrogates`.** AK-MCS is a reliability method, and `surrogates`
+   `uncertis.surrogates`.** AK-MCS is a reliability method, and `surrogates`
    does not import `reliability`, so the graph stays acyclic. If `surrogates`
    ever needs `reliability`, AK-MCS must move to a higher layer. The GP is
    fitted in `u` space. Hyperparameters are refitted (warm-started) when the

@@ -28,8 +28,8 @@ import unittest
 from collections.abc import Sequence
 from statistics import NormalDist
 
-from probstat.linalg import inverse_spd, log_det_spd, solve_spd
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd, log_det_spd, solve_spd
+from uncertis.measurement import (
     fit_bias_reversion,
     fit_bias_reversion_unknown_noise,
     noisy_reversion_log_likelihood,
@@ -40,7 +40,7 @@ from probstat.measurement import (
     reversion_profile_log_likelihood,
     simulate_bias_readings,
 )
-from probstat.optimization import minimize_nelder_mead
+from uncertis.optimization import minimize_nelder_mead
 
 TIMES = (0.0, 0.7, 1.5, 2.1, 3.4, 4.0, 5.2, 6.1, 7.5, 8.0, 9.3, 10.1, 11.6, 12.0)
 NOISE = 0.25
@@ -59,7 +59,7 @@ def close(actual: float, expected: float, rel: float = 1e-12, tiny: float = 1e-1
         ``True`` if ``|actual - expected| <= rel |expected| + tiny``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(actual - expected) <= rel * abs(expected) + tiny

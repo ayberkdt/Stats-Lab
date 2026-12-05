@@ -5,10 +5,10 @@
 
 ## Context
 
-`probstat.uq` already has solution verification: `grid_convergence_index`
+`uncertis.uq` already has solution verification: `grid_convergence_index`
 (Celik et al. three-grid GCI), `least_squares_convergence` (four or more
 grids), and `verify_solution`, which turns either into a
-`SolutionVerification` statement `phi_fine +/- U`. `probstat.validation`
+`SolutionVerification` statement `phi_fine +/- U`. `uncertis.validation`
 already accepts `numerical_uncertainty` (a float `u_num` or a
 `NumericalErrorBudget`) in `assess_validation` and the ASME V&V 20
 comparison. `UQStudy` had no stage for it, so the VERIFICATION step of
@@ -21,7 +21,7 @@ comparison. `UQStudy` had no stage for it, so the VERIFICATION step of
    grid_sizes=None, safety_factor=None, theoretical_order=2.0,
    asymptotic_tolerance=0.1, distribution="uniform")`, stage kind
    `verification`. It is mapped to `WorkflowStep.VERIFICATION`, and the
-   calls list gains `probstat.workflow.UQStudy.verify`.
+   calls list gains `uncertis.workflow.UQStudy.verify`.
 2. **No new numerics.** The stage calls `verify_solution` and nothing
    else. With `refinement_ratio=r` the values are fine to coarse and the
    spacings are `1, r, r^2, ...`. The GCI depends only on ratios, so the

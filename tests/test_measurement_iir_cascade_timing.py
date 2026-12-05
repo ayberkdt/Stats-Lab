@@ -20,8 +20,8 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.linalg import cholesky, matmul, transpose
-from probstat.measurement import (
+from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.measurement import (
     SecondOrderSection,
     Sinusoid,
     cascade_covariance,

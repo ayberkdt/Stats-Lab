@@ -2,7 +2,7 @@
 
 Run with ``PYTHONPATH=src python examples/spacecraft_mission_risk_lab.py``. The
 lab follows one invented mission from launch to return and applies the
-library's uncertainty tools to the physical models of ``probstat.aerospace`` at
+library's uncertainty tools to the physical models of ``uncertis.aerospace`` at
 each stage: (a) ascent: dispersion of the orbit insertion of the synthetic
 launch vehicle (3-sigma intervals, a dispersion ellipse, an RSS dispersion
 budget); (b) the propellant tank: a probabilistic buckling knockdown against
@@ -149,8 +149,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.aerospace import debris_risk as dr
-from probstat.aerospace.ascent import (
+from uncertis.aerospace import debris_risk as dr
+from uncertis.aerospace.ascent import (
     DragModel,
     GuidanceSpec,
     InsertionWindow,
@@ -161,21 +161,21 @@ from probstat.aerospace.ascent import (
     dispersion_ellipse,
     dispersion_intervals,
 )
-from probstat.aerospace.entry import (
+from uncertis.aerospace.entry import (
     EntryVehicle,
     HeatShield,
     entry_corridor,
     entry_model,
     simulate_entry,
 )
-from probstat.aerospace.health_monitoring import (
+from uncertis.aerospace.health_monitoring import (
     EnginePhmSpec,
     StepFault,
     assess_engine_health,
     detection_operating_characteristic,
     simulate_plant,
 )
-from probstat.aerospace.shell_buckling import (
+from uncertis.aerospace.shell_buckling import (
     classical_buckling_load,
     compare_knockdowns,
     koiter_coefficient,
@@ -185,8 +185,8 @@ from probstat.aerospace.shell_buckling import (
     sp8007_axial_knockdown,
     sp8007_buckling_load,
 )
-from probstat.distributions import Normal
-from probstat.reliability import (
+from uncertis.distributions import Normal
+from uncertis.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
@@ -1077,7 +1077,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -1097,7 +1097,7 @@ def entry_figure(entry: dict[str, Any]) -> str:
         [EQ-AERO-ENTRY-010], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     corridor = entry["corridor"]
     sweep = entry["sweep"]
@@ -1160,7 +1160,7 @@ def mmod_figure(mmod: dict[str, Any]) -> str:
         [EQ-AERO-MMOD-006], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     distribution = mmod["distribution"]
     values = list(distribution.pnp_sorted)

@@ -10,7 +10,7 @@ about fifty times the size of the pulse. The facts are the numbers the
 caption in the guide quotes. The slab is synthetic, not a real heat shield.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-BECK-BLACKWELL-STCLAIR-1985],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-BECK-BLACKWELL-STCLAIR-1985],
     [REF-RASMUSSEN-WILLIAMS-2006].
 
 """
@@ -22,7 +22,7 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from probstat.inverse import (
+from uncertis.inverse import (
     SlabFluxOperator,
     bayesian_flux_posterior,
     synthetic_ablator_slab,
@@ -30,8 +30,8 @@ from probstat.inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from probstat.inverse.parameter_selection import logarithmic_grid
-from probstat.visualization import theme
+from uncertis.inverse.parameter_selection import logarithmic_grid
+from uncertis.visualization import theme
 
 from . import GuideFigure
 

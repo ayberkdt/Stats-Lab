@@ -8,7 +8,7 @@ import unittest
 from collections.abc import Callable
 from fractions import Fraction
 
-from probstat.numerics import (
+from uncertis.numerics import (
     IntegrationResult,
     exp_sinh,
     gauss_kronrod,
@@ -16,7 +16,7 @@ from probstat.numerics import (
     sinh_sinh,
     tanh_sinh_interval,
 )
-from probstat.numerics.gauss_kronrod import G7_WEIGHTS, K15_NODES, K15_WEIGHTS
+from uncertis.numerics.gauss_kronrod import G7_WEIGHTS, K15_NODES, K15_WEIGHTS
 
 # 33-digit constants of QUADPACK dqk15.f (Netlib), as decimal strings, so the
 # moment identities can be checked in exact rational arithmetic.

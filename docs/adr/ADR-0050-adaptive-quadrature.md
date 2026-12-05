@@ -7,7 +7,7 @@
 
 ## Context
 
-`probstat.numerics` had fixed-grid trapezoid and Simpson rules (no error
+`uncertis.numerics` had fixed-grid trapezoid and Simpson rules (no error
 estimate) and `tanh_sinh` restricted to sub-intervals of `(0, 1)` with an
 integrand of `(u, 1 - u)`. Callers that needed `[a, b]`, `[a, inf)` or the
 whole line had to truncate the range or invent substitutions by hand, and
@@ -15,7 +15,7 @@ nothing reported whether a result could be trusted.
 
 ## Decision
 
-1. **Four new layer-0 modules in `probstat.numerics`.** They import only
+1. **Four new layer-0 modules in `uncertis.numerics`.** They import only
    `foundations.validation`.
    - `integration_result.py`: `IntegrationResult` (value, error estimate,
      evaluations, `converged`, rule name, final panels, DE levels) and the

@@ -25,9 +25,9 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.linalg import inverse_spd, matmul, matvec, transpose
-from probstat.linalg.dense import Matrix, Vector
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd, matmul, matvec, transpose
+from uncertis.linalg.dense import Matrix, Vector
+from uncertis.measurement import (
     PosteriorSensitivity,
     contaminated_moments,
     contamination_sensitivity,

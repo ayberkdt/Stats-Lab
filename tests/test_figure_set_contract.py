@@ -1,7 +1,7 @@
 """The figure-set contract files agree with the theme (ADR-0098).
 
 ``docs/figures/stats-lab.seti.json`` and ``stats-lab-dark.seti.json`` are the
-entity, quantity, and category tables of ``probstat.visualization.theme`` in
+entity, quantity, and category tables of ``uncertis.visualization.theme`` in
 the datawiz set format. These checks are static: they read the files and the
 theme tables, and render no figure except one line per palette.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 FIGURES = ROOT / "docs" / "figures"
-VISUALIZATION = ROOT / "src" / "probstat" / "visualization"
+VISUALIZATION = ROOT / "src" / "uncertis" / "visualization"
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 HEX = re.compile(r"^#[0-9a-f]{6}$")
 # Modules that write HTML or define the tokens may hold colour literals.
@@ -47,7 +47,7 @@ class FigureSetContractTests(unittest.TestCase):
 
     def test_files_are_valid_datawiz_sets(self) -> None:
         """Both files carry the fields and value types of a datawiz set."""
-        from probstat.visualization.figure_set import CONTRACT_FILES
+        from uncertis.visualization.figure_set import CONTRACT_FILES
 
         for name in CONTRACT_FILES.values():
             with self.subTest(file=name):
@@ -76,8 +76,8 @@ class FigureSetContractTests(unittest.TestCase):
 
     def test_files_equal_the_theme_tables(self) -> None:
         """Each file is exactly the contract generated from the theme."""
-        from probstat.visualization.figure_set import CONTRACT_FILES, contract_text
-        from probstat.visualization.theme import GRAPHITE, PORCELAIN
+        from uncertis.visualization.figure_set import CONTRACT_FILES, contract_text
+        from uncertis.visualization.theme import GRAPHITE, PORCELAIN
 
         for palette in (PORCELAIN, GRAPHITE):
             with self.subTest(palette=palette.name):
@@ -93,8 +93,8 @@ class FigureSetContractTests(unittest.TestCase):
 
     def test_entity_colours_follow_their_roles(self) -> None:
         """Every entity colour is the palette token of its semantic role."""
-        from probstat.visualization.figure_set import CONTRACT_FILES
-        from probstat.visualization.theme import (
+        from uncertis.visualization.figure_set import CONTRACT_FILES
+        from uncertis.visualization.theme import (
             ENTITY_STYLES,
             GRAPHITE,
             PORCELAIN,
@@ -127,7 +127,7 @@ class FigureSetContractTests(unittest.TestCase):
 
     def test_quantities_have_one_title_and_unit_spelling(self) -> None:
         """Quantity titles are unique and units are written in brackets."""
-        from probstat.visualization.theme import QUANTITIES, Quantity, axis_title
+        from uncertis.visualization.theme import QUANTITIES, Quantity, axis_title
 
         titles = [quantity.name for quantity in QUANTITIES.values()]
         self.assertEqual(len(titles), len(set(titles)))
@@ -187,7 +187,7 @@ class FigureSetContractTests(unittest.TestCase):
 
     def test_sentence_case_leaves_symbols_alone(self) -> None:
         """Variable names are capitalized; symbols and Greek names are not."""
-        from probstat.visualization.theme import sentence_case
+        from uncertis.visualization.theme import sentence_case
 
         self.assertEqual(sentence_case("deflection"), "Deflection")
         self.assertEqual(sentence_case("log-stiffness fluctuation")[:4], "Log-")
@@ -196,7 +196,7 @@ class FigureSetContractTests(unittest.TestCase):
 
     def test_unknown_entities_are_refused(self) -> None:
         """An entity outside the contract is an error, not a new colour."""
-        from probstat.visualization.theme import entity_style
+        from uncertis.visualization.theme import entity_style
 
         self.assertEqual(entity_style("calibration (n = 300)").role, "context")
         with self.assertRaises(ValueError):
@@ -210,8 +210,8 @@ class FigureSetContractTests(unittest.TestCase):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-        from probstat.visualization.figure_set import CONTRACT_FILES
-        from probstat.visualization.theme import (
+        from uncertis.visualization.figure_set import CONTRACT_FILES
+        from uncertis.visualization.theme import (
             GRAPHITE,
             PORCELAIN,
             chart_theme,

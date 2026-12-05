@@ -5,7 +5,7 @@
 
 ## Context
 
-The sparse-grid modules of `probstat.uq` propagate independent inputs of the
+The sparse-grid modules of `uncertis.uq` propagate independent inputs of the
 normal, uniform, gamma, Student t, beta and lognormal kinds
 (`sparse_grid_posteriors`, `sparse_grid_extended`,
 `sparse_grid_beta_lognormal`) and correlated Gaussian inputs
@@ -23,7 +23,7 @@ copula with a correlation matrix `R`.
      `w ~ N(0, I)`, `z = L w` with `L L' = R`, `x_i = F_i^-1(Phi(z_i))`. A
      normal input is `m + s z` and a lognormal input `exp(m + s z)`; the uniform,
      gamma, beta and Student t inputs use `quantile` of the existing
-     `probstat.distributions` classes for `z <= 0` and `isf` at `Phi(-z)` for
+     `uncertis.distributions` classes for `z <= 0` and `isf` at `Phi(-z)` for
      `z > 0`, so no new inverse CDF and no new inversion is written. A matrix is
      refused if it is not of the size of the inputs and square, has a NaN or
      infinity, a diagonal entry farther than `1e-12` from one, an asymmetry above

@@ -11,7 +11,7 @@ text route is unchanged. Files are synthetic and written to a temporary
 directory; nothing is fetched.
 
 References:
-    [REF-NIST-FIPS-180-4], [REF-PROBSTAT-REPORTING], [EQ-MEAS-OBS-005].
+    [REF-NIST-FIPS-180-4], [REF-UNCERTIS-REPORTING], [EQ-MEAS-OBS-005].
 
 """
 
@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from probstat.measurement import (
+from uncertis.measurement import (
     ColumnSpec,
     CsvFormat,
     DatasetManifest,
@@ -45,7 +45,7 @@ from probstat.measurement import (
     derived_cache_key,
     plan_unit_split,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     CAMPAIGN_DATA_REPORT_SCHEMA,
     CampaignBudget,
     CampaignInputError,
@@ -59,8 +59,8 @@ from probstat.workflow import (
     campaign_data_report_json,
     campaign_data_report_markdown,
 )
-from probstat.workflow import campaign_data as campaign_data_module
-from probstat.workflow.campaign import _event_hash, canonical_json, sha256_text
+from uncertis.workflow import campaign_data as campaign_data_module
+from uncertis.workflow.campaign import _event_hash, canonical_json, sha256_text
 
 BASE_COMMIT = "fc630761"
 SCHEMA = ("record_id", "run_id", "reference", "indication", "unit", "independent_unit")
@@ -111,7 +111,7 @@ def csv_rows(plan: dict[str, Any], *, missing: tuple[str, ...] = ()) -> list[lis
         One list of cells per run, without a header.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated beyond the line.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated beyond the line.
 
     """
     rows = []
@@ -143,7 +143,7 @@ def csv_text(rows: list[list[str]], header: tuple[str, ...] | None = None) -> st
         The text.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     names = header or tuple(c.name for c in COLUMNS)
@@ -160,7 +160,7 @@ def planned_campaign(synthetic: bool = False) -> ExperimentCampaign:
         A campaign in the plan-issued state.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     campaign = ExperimentCampaign(
@@ -219,7 +219,7 @@ def make_manifest(
         SOURCE,
         "synthetic, no restriction",
         (RawFile.from_file(root, name),),
-        "probstat.measurement.dataset_csv",
+        "uncertis.measurement.dataset_csv",
         "1",
         "1",
         columns,
@@ -285,7 +285,7 @@ def leaked(value: object, private: list[str], names: tuple[str, ...] = ()) -> li
         The offending strings.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     strings: list[str] = []
@@ -352,7 +352,7 @@ class Base(unittest.TestCase):
         """Return the last event of the fixture campaign.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         return self.campaign.events[-1]
@@ -368,7 +368,7 @@ class Base(unittest.TestCase):
             **kwargs: Further arguments of the ingestion call.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         before = len(self.campaign.events)
@@ -989,7 +989,7 @@ class ReportTests(Base):
             data: Parsed campaign record, changed in place.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         previous = data["events"][0]["event_sha256"]
@@ -1026,7 +1026,7 @@ def plain_flow(module: Any, *, seed_label: str = "", full: bool = False) -> Any:
         The campaign.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     campaign = module.ExperimentCampaign(
@@ -1089,7 +1089,7 @@ def load_base_module() -> Any:
         The module, or ``None`` if git or the commit is not available.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     if shutil.which("git") is None:
@@ -1097,7 +1097,7 @@ def load_base_module() -> Any:
     repo = Path(__file__).resolve().parents[1]
     try:
         done = subprocess.run(
-            ["git", "show", f"{BASE_COMMIT}:src/probstat/workflow/campaign.py"],
+            ["git", "show", f"{BASE_COMMIT}:src/uncertis/workflow/campaign.py"],
             cwd=repo,
             capture_output=True,
             check=False,
@@ -1110,7 +1110,7 @@ def load_base_module() -> Any:
     directory = Path(tempfile.mkdtemp())
     target = directory / "campaign_base_copy.py"
     target.write_bytes(done.stdout)
-    name = "probstat.workflow._campaign_base_copy"
+    name = "uncertis.workflow._campaign_base_copy"
     spec = importlib.util.spec_from_file_location(name, target)
     if spec is None or spec.loader is None:
         return None
@@ -1128,7 +1128,7 @@ class BitIdentityTests(unittest.TestCase):
 
     def test_ingest_payload_matches_the_base_digest(self) -> None:
         """The plain ingest event payload has the digest the base produced."""
-        import probstat.workflow as current
+        import uncertis.workflow as current
 
         for seed_label, expected in BASE_PAYLOAD_DIGESTS.items():
             with self.subTest(seed_label=seed_label):
@@ -1142,7 +1142,7 @@ class BitIdentityTests(unittest.TestCase):
         The literals were produced by the module at the base commit; they are
         plain text and integers, so they need neither git nor the C library.
         """
-        import probstat.workflow as current
+        import uncertis.workflow as current
 
         campaign = plain_flow(current, full=False)
         text = csv_text(csv_rows(dict(campaign.plans()[-1])))
@@ -1183,7 +1183,7 @@ class BitIdentityTests(unittest.TestCase):
 
     def test_whole_record_equals_the_base_copy(self) -> None:
         """A full flow gives the same JSON and Markdown as the base module."""
-        import probstat.workflow as current
+        import uncertis.workflow as current
 
         base = load_base_module()
         if base is None:
@@ -1197,11 +1197,11 @@ class BitIdentityTests(unittest.TestCase):
                 self.assertEqual(a.evidence_sha256(), b.evidence_sha256())
                 self.assertEqual(a.head_sha256, b.head_sha256)
         finally:
-            sys.modules.pop("probstat.workflow._campaign_base_copy", None)
+            sys.modules.pop("uncertis.workflow._campaign_base_copy", None)
 
     def test_raw_text_errors_are_unchanged(self) -> None:
         """A bad raw-text file is blocked with the old message."""
-        import probstat.workflow as current
+        import uncertis.workflow as current
 
         base = load_base_module()
         if base is None:
@@ -1223,7 +1223,7 @@ class BitIdentityTests(unittest.TestCase):
                 )
             self.assertEqual(reasons[0], reasons[1])
         finally:
-            sys.modules.pop("probstat.workflow._campaign_base_copy", None)
+            sys.modules.pop("uncertis.workflow._campaign_base_copy", None)
 
 
 class ReviewFixTests(Base):
@@ -1260,7 +1260,7 @@ class ReviewFixTests(Base):
             error: The operating-system error to raise.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         manifest = self.manifest()
@@ -1419,7 +1419,7 @@ class ReviewFixTests(Base):
             SOURCE,
             "synthetic, no restriction",
             tuple(RawFile.from_file(self.root, n) for n in names),
-            "probstat.measurement.dataset_csv",
+            "uncertis.measurement.dataset_csv",
             "1",
             "1",
             COLUMNS,
@@ -1474,7 +1474,7 @@ class ReviewFixTests(Base):
             CampaignIntegrityError: If the record is refused.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         data = json.loads(self.campaign.to_json())

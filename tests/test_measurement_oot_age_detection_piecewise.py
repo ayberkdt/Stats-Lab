@@ -28,7 +28,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeDetection,
     DriftHistory,
     ImperfectCheckCosts,
@@ -46,7 +46,7 @@ from probstat.measurement import (
     piecewise_brownian_stay_probability,
     simulate_aged_checked_replacement,
 )
-from probstat.measurement.oot_age_detection_piecewise import _legendre_rule
+from uncertis.measurement.oot_age_detection_piecewise import _legendre_rule
 
 COSTS = ImperfectCheckCosts(
     replacement_cost=1.0,

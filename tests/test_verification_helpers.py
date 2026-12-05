@@ -7,12 +7,12 @@ Three helpers are checked here:
   error) in about a second each, including a path outside the copy and a
   test set whose tests are all skipped; the real mutant list is checked for
   anchors that still apply, and the whole list is run on the real tree in the
-  slow tier (``PROBSTAT_SLOW=1``) with a hash of ``src`` and ``tests`` before
+  slow tier (``UNCERTIS_SLOW=1``) with a hash of ``src`` and ``tests`` before
   and after.
 * ``tests/linalg_helpers.stale_cache_check`` (MR-12-05): a deliberately stale
   toy cache is caught, the fixed one passes, a mutation that changes nothing
   is refused, and the helper is applied to the real caches found by search.
-* ``probstat.foundations.resource_records`` (MR-12-07): process memory
+* ``uncertis.foundations.resource_records`` (MR-12-07): process memory
   (RSS), traced Python memory and wall time with their measuring methods. No
   test asserts a timing beyond "positive and finite".
 """
@@ -40,19 +40,19 @@ from linalg_helpers import (
     stale_cache_check,
 )
 
-from probstat.foundations import (
+from uncertis.foundations import (
     ResourceRecord,
     RssSnapshot,
     measure_resources,
     rss_snapshot,
 )
-from probstat.foundations import resource_records as rr
-from probstat.inverse import EllipticDiffusion1D, EllipticDiffusion2D
-from probstat.inverse.benchmark_orbit import TwoBodyRangeModel
-from probstat.numerics import EvaluationContext, EvaluationKey
+from uncertis.foundations import resource_records as rr
+from uncertis.inverse import EllipticDiffusion1D, EllipticDiffusion2D
+from uncertis.inverse.benchmark_orbit import TwoBodyRangeModel
+from uncertis.numerics import EvaluationContext, EvaluationKey
 
 ROOT = Path(__file__).resolve().parents[1]
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def _load_runner():  # type: ignore[no-untyped-def]
@@ -85,7 +85,7 @@ CALC_TESTS = textwrap.dedent(
     import unittest
     import warnings
 
-    from probstat.calc import add
+    from uncertis.calc import add
 
 
     class AddTests(unittest.TestCase):
@@ -126,10 +126,10 @@ CALC_TESTS = textwrap.dedent(
 
 def make_repo(parent: Path, *, newline: str = "\n") -> Path:
     """Write a two-file repository with one test module and return its root."""
-    (parent / "src" / "probstat").mkdir(parents=True)
+    (parent / "src" / "uncertis").mkdir(parents=True)
     (parent / "tests").mkdir()
-    (parent / "src" / "probstat" / "__init__.py").write_bytes(b"")
-    (parent / "src" / "probstat" / "calc.py").write_bytes(
+    (parent / "src" / "uncertis" / "__init__.py").write_bytes(b"")
+    (parent / "src" / "uncertis" / "calc.py").write_bytes(
         CALC.replace("\n", newline).encode()
     )
     (parent / "tests" / "test_calc.py").write_text(CALC_TESTS, encoding="utf-8")
@@ -174,7 +174,7 @@ class SyntheticRepositoryTests(unittest.TestCase):
 
     def mutant(self, name: str, old: str, new: str, tests: tuple[str, ...]):  # type: ignore[no-untyped-def]
         """Build a mutant of ``calc.py``."""
-        return mc.Mutant(name, "probstat/calc.py", old, new, tests)
+        return mc.Mutant(name, "uncertis/calc.py", old, new, tests)
 
     def test_killed_survived_invalid_and_error(self) -> None:
         """A noticed mutant is killed; an unnoticed one survives; bad ones say so."""
@@ -270,7 +270,7 @@ class SyntheticRepositoryTests(unittest.TestCase):
         )
         self.assertEqual([r.verdict for r in results], ["killed", "survived", "killed"])
         self.assertEqual(before, mc.tree_digest(self.root / "src", self.root / "tests"))
-        source = (self.root / "src/probstat/calc.py").read_bytes()
+        source = (self.root / "src/uncertis/calc.py").read_bytes()
         self.assertIn(b"a + b", source)
         self.assertNotIn(b"a - b", source)
 
@@ -278,11 +278,11 @@ class SyntheticRepositoryTests(unittest.TestCase):
         """One changed byte changes the digest; a ``__pycache__`` file does not."""
         src = self.root / "src"
         before = mc.tree_digest(src)
-        cache = src / "probstat" / "__pycache__"
+        cache = src / "uncertis" / "__pycache__"
         cache.mkdir()
         (cache / "calc.cpython-312.pyc").write_bytes(b"x")
         self.assertEqual(mc.tree_digest(src), before)
-        path = src / "probstat" / "calc.py"
+        path = src / "uncertis" / "calc.py"
         path.write_bytes(path.read_bytes().replace(b"a + b", b"a - b"))
         self.assertNotEqual(mc.tree_digest(src), before)
 

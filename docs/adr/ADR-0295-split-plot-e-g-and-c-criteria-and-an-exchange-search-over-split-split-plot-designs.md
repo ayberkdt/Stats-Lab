@@ -24,7 +24,7 @@ checked by independent routes in the tests.
 1. **New module `design.split_plot_further_criteria`**, standard library only,
    built on the information of `design.split_plot_optimal` and the three-stratum
    criterion of `design.split_plot_criteria`, which it does not change. The
-   public names are exported from `probstat.design`:
+   public names are exported from `uncertis.design`:
    - `split_plot_e_criterion`: `lambda_min(M)` of the information at a known
      variance ratio [EQ-MEAS-DOE-110];
    - `split_plot_c_criterion`: `c' M^-1 c` for a stated vector `c` over the

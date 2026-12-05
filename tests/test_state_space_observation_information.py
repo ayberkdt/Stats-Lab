@@ -37,8 +37,8 @@ import math
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.design import gaussian_fisher_information
-from probstat.filtering import (
+from uncertis.design import gaussian_fisher_information
+from uncertis.filtering import (
     StateSpaceObservationModel,
     StateSpaceParameterModel,
 )

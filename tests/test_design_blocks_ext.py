@@ -26,7 +26,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     DIFFERENCE_SETS,
     ExperimentProtocol,
     ProtocolFactor,
@@ -70,7 +70,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -88,7 +88,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -298,7 +298,7 @@ class BibdRandomizationTests(unittest.TestCase):
 
     def test_protocol_audit_accepts_bibd_and_graeco_latin_records(self) -> None:
         """protocols.audit_randomization reproduces both new methods."""
-        from probstat.design.protocols import audit_randomization
+        from uncertis.design.protocols import audit_randomization
 
         self.assertTrue(audit_randomization(self.plan.record))
         square = randomized_graeco_latin(5, 7).record

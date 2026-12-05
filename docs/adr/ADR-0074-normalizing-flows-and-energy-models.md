@@ -24,7 +24,7 @@ anywhere in the library.
 
 ## Decision
 
-1. **New package `probstat.generative` at layer 3, label `experimental`.**
+1. **New package `uncertis.generative` at layer 3, label `experimental`.**
    It imports only `foundations`, `numerics`, and `optimization`; layer 3
    leaves room for later use by `inverse` or `surrogates` without an
    upward import.

@@ -41,10 +41,10 @@ def _title(axes: Any) -> str:
 
 def _state(function: Callable[[tuple[float, ...]], float], dimension: int) -> Any:
     """Wrap ``G(u)`` on independent standard normal inputs as a limit state."""
-    from probstat.distributions import Normal
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.reliability import ModelLimitState
-    from probstat.uq import QuantityOfInterest
+    from uncertis.distributions import Normal
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.reliability import ModelLimitState
+    from uncertis.uq import QuantityOfInterest
 
     names = tuple(f"u{i + 1}" for i in range(dimension))
     inputs = JointInput.independent(
@@ -96,7 +96,7 @@ class ReliabilityFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.reliability import (
+        from uncertis.reliability import (
             ak_mcs,
             find_design_points,
             mixture_importance_sampling,
@@ -123,8 +123,8 @@ class ReliabilityFigureTests(unittest.TestCase):
 
     def test_design_point_map_titles_count_and_ratio(self) -> None:
         """The title names both betas and the multi-point/one-point ratio."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.reliability_plots import plot_design_points
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.reliability_plots import plot_design_points
 
         rng = random.Random(1)
         samples = [(rng.gauss(0.0, 2.0), rng.gauss(0.0, 2.0)) for _ in range(200)]
@@ -148,7 +148,7 @@ class ReliabilityFigureTests(unittest.TestCase):
 
     def test_design_point_map_rejects_bad_input(self) -> None:
         """Samples need flags, grids need a sign change, spaces must be 2-D."""
-        from probstat.visualization.reliability_plots import plot_design_points
+        from uncertis.visualization.reliability_plots import plot_design_points
 
         with self.assertRaises(ValueError):
             plot_design_points(self.points, samples=[(0.0, 0.0)])
@@ -161,7 +161,7 @@ class ReliabilityFigureTests(unittest.TestCase):
 
     def _population(self) -> list[tuple[float, float]]:
         """Redraw the AK-MCS population from the run's seed."""
-        from probstat.foundations.random_streams import resolve_stream
+        from uncertis.foundations.random_streams import resolve_stream
 
         generator = resolve_stream(3).child("ak-mcs", "population").generator()
         return [
@@ -171,8 +171,8 @@ class ReliabilityFigureTests(unittest.TestCase):
 
     def test_ak_mcs_classification_reports_calls_and_signs(self) -> None:
         """The title quotes the model calls; training points use the model hue."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.reliability_plots import (
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.reliability_plots import (
             plot_ak_mcs_classification,
         )
 
@@ -197,8 +197,8 @@ class ReliabilityFigureTests(unittest.TestCase):
 
     def test_ak_mcs_convergence_has_two_panels_and_threshold(self) -> None:
         """Two panels share x; the bottom one carries the accent threshold."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.reliability_plots import plot_ak_mcs_convergence
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.reliability_plots import plot_ak_mcs_convergence
 
         figure = plot_ak_mcs_convergence(self.ak)
         top, bottom = figure.axes
@@ -233,9 +233,9 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_reliability_diagram_titles_follow_the_bands(self) -> None:
         """Reliable forecasts pass; flattened outcomes read as overconfident."""
-        from probstat.validation import reliability_diagram
-        from probstat.visualization import active_palette
-        from probstat.visualization.scoring_plots import plot_reliability_diagram
+        from uncertis.validation import reliability_diagram
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.scoring_plots import plot_reliability_diagram
 
         good = reliability_diagram(
             self.forecasts, self.reliable, bins=5, consistency_level=0.99,
@@ -260,7 +260,7 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_score_comparison_reports_paired_difference(self) -> None:
         """The paired difference of the two best forecasters is quoted."""
-        from probstat.visualization.scoring_plots import plot_score_comparison
+        from uncertis.visualization.scoring_plots import plot_score_comparison
 
         rng = random.Random(4)
         base = [abs(rng.gauss(0.0, 1.0)) for _ in range(300)]
@@ -281,9 +281,9 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_coverage_plot_names_worst_and_consistent(self) -> None:
         """Too-narrow PIT values undercover; uniform ones stay consistent."""
-        from probstat.validation import pit_coverage
-        from probstat.visualization import active_palette
-        from probstat.visualization.scoring_plots import plot_coverage
+        from uncertis.validation import pit_coverage
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.scoring_plots import plot_coverage
 
         rng = random.Random(9)
         uniform = [rng.random() for _ in range(800)]
@@ -306,8 +306,8 @@ class ScoringFigureTests(unittest.TestCase):
 
     def test_shift_plot_marks_the_ks_distance(self) -> None:
         """The marked gap equals the test statistic; a foreign result fails."""
-        from probstat.inference import kolmogorov_smirnov_two_sample_test
-        from probstat.visualization.scoring_plots import ks_gap, plot_distribution_shift
+        from uncertis.inference import kolmogorov_smirnov_two_sample_test
+        from uncertis.visualization.scoring_plots import ks_gap, plot_distribution_shift
 
         rng = random.Random(2)
         first = [rng.gauss(0.0, 1.0) for _ in range(120)]
@@ -337,7 +337,7 @@ class TransportFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.information import exact_transport, power_cost_matrix, sinkhorn
+        from uncertis.information import exact_transport, power_cost_matrix, sinkhorn
 
         cls.xs = [0.0, 1.0, 2.0, 3.0]
         cls.ys = [0.5, 1.5, 3.5]
@@ -355,8 +355,8 @@ class TransportFigureTests(unittest.TestCase):
 
     def test_plan_lines_are_monotone_for_the_optimal_plan(self) -> None:
         """The exact plan never crosses; a crossing coupling is counted."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.transport_plots import (
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.transport_plots import (
             crossing_pairs,
             plot_transport_lines,
         )
@@ -375,7 +375,7 @@ class TransportFigureTests(unittest.TestCase):
 
     def test_plan_matrices_count_used_cells(self) -> None:
         """Entropic plans use more cells than the exact plan."""
-        from probstat.visualization.transport_plots import (
+        from uncertis.visualization.transport_plots import (
             plot_plan_matrices,
             used_cells,
         )
@@ -394,8 +394,8 @@ class TransportFigureTests(unittest.TestCase):
 
     def test_sinkhorn_convergence_reports_iteration_ratio(self) -> None:
         """The title compares the iteration counts of the extreme eps."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.transport_plots import plot_sinkhorn_convergence
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.transport_plots import plot_sinkhorn_convergence
 
         axes = plot_sinkhorn_convergence(self.runs, tolerance=1e-9)
         title = _title(axes)
@@ -408,9 +408,9 @@ class TransportFigureTests(unittest.TestCase):
 
     def test_quantile_area_equals_w1(self) -> None:
         """For two unit normals one apart W1 = 1 and the curves never cross."""
-        from probstat.distributions import Normal
-        from probstat.visualization import active_palette
-        from probstat.visualization.transport_plots import plot_quantile_wasserstein
+        from uncertis.distributions import Normal
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.transport_plots import plot_quantile_wasserstein
 
         axes = plot_quantile_wasserstein(
             Normal(0.0, 1.0), Normal(1.0, 1.0), names=("N(0,1)", "N(1,1)")
@@ -427,8 +427,8 @@ class TransportFigureTests(unittest.TestCase):
 
     def test_displacement_midpoint_is_the_average_normal(self) -> None:
         """The midpoint averages means and standard deviations."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.transport_plots import (
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.transport_plots import (
             plot_displacement_interpolation,
         )
 
@@ -465,17 +465,17 @@ class BothPalettesTests(unittest.TestCase):
 
     def test_figures_render_in_both_palettes(self) -> None:
         """Canvas colours follow the palette and the files are non-trivial."""
-        from probstat.distributions import Normal
-        from probstat.information import exact_transport, power_cost_matrix, sinkhorn
-        from probstat.validation import pit_coverage, reliability_diagram
-        from probstat.visualization import GRAPHITE, PORCELAIN, chart_theme, save_figure
-        from probstat.visualization.scoring_plots import (
+        from uncertis.distributions import Normal
+        from uncertis.information import exact_transport, power_cost_matrix, sinkhorn
+        from uncertis.validation import pit_coverage, reliability_diagram
+        from uncertis.visualization import GRAPHITE, PORCELAIN, chart_theme, save_figure
+        from uncertis.visualization.scoring_plots import (
             plot_coverage,
             plot_distribution_shift,
             plot_reliability_diagram,
             plot_score_comparison,
         )
-        from probstat.visualization.transport_plots import (
+        from uncertis.visualization.transport_plots import (
             plot_displacement_interpolation,
             plot_plan_matrices,
             plot_quantile_wasserstein,

@@ -30,7 +30,7 @@ split-plot designs searched.
 1. **New module `design.split_plot_exchange_criteria`**, standard library
    only, built on `design.split_plot_optimal.split_plot_information` and the
    criteria of `design.split_plot_further_criteria`, which it does not change.
-   The public names are exported from `probstat.design`:
+   The public names are exported from `uncertis.design`:
    - `split_plot_egc_exchange` and `SplitPlotEGCResult`: random restarts
      from a seed, then a coordinate exchange over the hard-to-change settings
      of a whole plot and the easy-to-change settings of a run, for
@@ -55,7 +55,7 @@ split-plot designs searched.
    every rank-deficient design, so such a start cannot move), and calling a
    design singular only when the Cholesky factorization fails does not suffice
    either: a rank-deficient design with smallest eigenvalue `5.7e-16` (12 runs,
-   3 factors, `eta = 0`, seed 2) was factorized by the Cholesky solve of `probstat.linalg`
+   3 factors, `eta = 0`, seed 2) was factorized by the Cholesky solve of `uncertis.linalg`
    and gave a finite, rounding-dependent value. The eigenvalue
    threshold is used for all three criteria. As a consequence a design whose
    information is singular is never returned as c-optimal even when `c'

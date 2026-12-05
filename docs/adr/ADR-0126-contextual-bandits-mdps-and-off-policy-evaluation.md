@@ -7,7 +7,7 @@
 
 ## Context
 
-`probstat.risk` could analyse one decision under uncertainty
+`uncertis.risk` could analyse one decision under uncertainty
 (`DecisionProblem`, EVPI, EVSI) and one kind of repeated decision, the
 Beta-Bernoulli bandit with Thompson sampling. The roadmap listed
 "Contextual bandits and Markov decision processes" as not implemented. Three

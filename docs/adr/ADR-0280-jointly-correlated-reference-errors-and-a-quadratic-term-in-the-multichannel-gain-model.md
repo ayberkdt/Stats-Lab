@@ -26,8 +26,8 @@ classical and were not read for this change.
 1. **New module `measurement.calibration_gain_extended` (layer 5)**, standard
    library only, using `measurement.calibration_gain_eiv` and
    `measurement.calibration_matrix_gain` and the matrix helpers of
-   `probstat.linalg`. It changes no existing module; the public names are
-   exported from `probstat.measurement`.
+   `uncertis.linalg`. It changes no existing module; the public names are
+   exported from `uncertis.measurement`.
 2. **Reference errors with a joint covariance.**
    - `joint_reference_covariance` assembles the `n q` by `n q` covariance of
      the stacked reference errors from a scalar, one variance or matrix per

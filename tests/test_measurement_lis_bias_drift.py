@@ -28,7 +28,7 @@ import math
 import random
 import unittest
 
-from probstat.linalg import (
+from uncertis.linalg import (
     add,
     cholesky,
     inverse_spd,
@@ -40,8 +40,8 @@ from probstat.linalg import (
     symmetric_eigen,
     transpose,
 )
-from probstat.linalg.dense import Matrix, Vector
-from probstat.measurement import (
+from uncertis.linalg.dense import Matrix, Vector
+from uncertis.measurement import (
     BiasDriftModel,
     LikelihoodInformedSubspace,
     likelihood_informed_subspace_linear,

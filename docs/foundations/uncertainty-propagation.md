@@ -121,7 +121,7 @@ upper rank at confidence 0.90 coincides with the Wilks rank at
 quasi-random designs do not provide them.
 
 ```python
-from probstat.propagation import wilks_bound, wilks_rank, wilks_sample_size
+from uncertis.propagation import wilks_bound, wilks_rank, wilks_sample_size
 
 rank = wilks_rank(1000, 0.95, 0.95)
 rank.rank, rank.order                 # (962, 39)
@@ -176,7 +176,7 @@ milestones: margin history, probability of meeting the requirement, the gap
 to the planned margin, and the milestones that need a flag.
 
 ```python
-from probstat.propagation import (
+from uncertis.propagation import (
     Milestone,
     Requirement,
     TechnicalPerformanceMeasure,
@@ -214,30 +214,30 @@ library are inputs; no agency value is built in.
 
 ## Lattice rules and the median of randomized rules
 
-`probstat.sampling` also integrates directly over the unit cube. A rank-1
+`uncertis.sampling` also integrates directly over the unit cube. A rank-1
 lattice `x_k = frac(k z / n)` [EQ-SAMP-LATTICE-001] is defined by one integer
-vector `z`. `probstat.sampling.cbc_generating_vector` chooses it for a prime
+vector `z`. `uncertis.sampling.cbc_generating_vector` chooses it for a prime
 `n`, one component at a time, by minimizing the shift-averaged squared
 worst-case error `e^2(z)` in a weighted Sobolev space
 [EQ-SAMP-LATTICE-002]; the search is exhaustive in two dimensions and greedy
-beyond. `probstat.sampling.korobov_generating_vector` searches the vectors
+beyond. `uncertis.sampling.korobov_generating_vector` searches the vectors
 `(1, a, a^2, ...)` instead. An unshifted lattice contains the origin; a
 random shift `frac(x_k + Delta)` makes every point uniform.
 
 Three estimators combine `R` independent randomizations at a cost of `R n`
 evaluations:
 
-- `probstat.sampling.rqmc_mean` averages the replicates and reports their
+- `uncertis.sampling.rqmc_mean` averages the replicates and reports their
   standard error with a Student-t interval [EQ-SAMP-RQMC-002]. The estimate
   is unbiased. The interval is approximate, because `R` is small and a
   replicate is not normally distributed: in the library's tests nominal 95 %
   intervals covered between 92 % and 96 % of the time.
-- `probstat.sampling.rqmc_median` returns the median of the replicates
+- `uncertis.sampling.rqmc_median` returns the median of the replicates
   [EQ-SAMP-RQMC-003]. It has no standard error and no interval, and none
   with guaranteed coverage is provided: the median of the replicates
   estimates the median of their distribution, which is the integral only if
   that distribution is symmetric about it.
-- `probstat.sampling.median_random_lattice` draws a fresh random generating
+- `uncertis.sampling.median_random_lattice` draws a fresh random generating
   vector in every replicate instead of constructing one
   [EQ-SAMP-RQMC-004]. Most random vectors are good and a few are very bad;
   the median ignores the bad ones, the mean does not.
@@ -252,7 +252,7 @@ gain over Monte Carlo is only a factor of 3 to 5.
 import math
 import statistics
 
-from probstat.sampling import (
+from uncertis.sampling import (
     cbc_generating_vector,
     median_random_lattice,
     rqmc_mean,
@@ -304,11 +304,11 @@ leaves the median at `1.0000004`.
 ```python
 import inspect
 
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.propagation import propagate
-from probstat.uq import QuantityOfInterest
-from probstat.workflow import UQStudy
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.propagation import propagate
+from uncertis.uq import QuantityOfInterest
+from uncertis.workflow import UQStudy
 
 inspect.signature(propagate).parameters["design"].default          # 'mc'
 inspect.signature(UQStudy.propagate).parameters["design"].default  # 'sobol'

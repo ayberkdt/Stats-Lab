@@ -41,7 +41,7 @@ from statistics import NormalDist
 from types import ModuleType
 from typing import Any
 
-from probstat.workflow import CampaignState, ExperimentCampaign
+from uncertis.workflow import CampaignState, ExperimentCampaign
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB_PATH = ROOT / "examples" / "measurement_reference_calibration_lab.py"
@@ -62,7 +62,7 @@ def fixture(fixture_id: str) -> dict[str, Any]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return _ALL[fixture_id]
@@ -78,7 +78,7 @@ def half_unit(value: float) -> float:
         ``0.5 * 10**(-decimals)`` from the shortest repr of ``value``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     text = repr(float(value)).lower()
@@ -101,7 +101,7 @@ class StoredValueMixin(unittest.TestCase):
             extra: Additional absolute allowance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

@@ -14,8 +14,8 @@ import itertools
 import math
 import unittest
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     BettingTestResult,
     ConfidenceSequence,
     EBenjaminiHochbergResult,
@@ -31,7 +31,7 @@ from probstat.inference import (
     split_likelihood_ratio_test,
     wilson_score_interval,
 )
-from probstat.modeling import gauss_hermite
+from uncertis.modeling import gauss_hermite
 
 
 def _bernoulli_expectation(

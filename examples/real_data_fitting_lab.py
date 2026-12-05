@@ -1,7 +1,7 @@
 """Real-data fitting laboratory: five historical data sets fitted end to end.
 
 Every other fitting laboratory draws seeded synthetic data. This one fits the
-bundled historical records of :mod:`probstat.statistics.datasets`: deaths by
+bundled historical records of :mod:`uncertis.statistics.datasets`: deaths by
 horse kick (Bortkiewicz 1898), alpha-particle counts (Rutherford and Geiger
 1910), Newcomb's light passage times (Stigler 1977, Table 5), ball-bearing
 endurance (Lieblein and Zelen 1956), and Student's sleep data (1908). Each
@@ -75,8 +75,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     GAMMA_FAMILY,
     LOGNORMAL_FAMILY,
     NORMAL_FAMILY,
@@ -101,7 +101,7 @@ from probstat.inference import (
     poisson_mean_interval,
     student_t_mean_confidence_interval,
 )
-from probstat.statistics import (
+from uncertis.statistics import (
     BORTKIEWICZ_HORSE_KICKS,
     LIEBLEIN_ZELEN_BALL_BEARINGS,
     NEWCOMB_PASSAGE_TIMES,
@@ -598,9 +598,9 @@ def render_figures(results: CaseStudies, output: Path) -> tuple[Path, ...]:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import plot_fitted_cdf, save_figure
-    from probstat.visualization.fit_plots import plot_qq, plot_rootogram
-    from probstat.visualization.theme import axis_labels
+    from uncertis.visualization import plot_fitted_cdf, save_figure
+    from uncertis.visualization.fit_plots import plot_qq, plot_rootogram
+    from uncertis.visualization.theme import axis_labels
 
     written: list[Path] = []
     for case, stem, label in (

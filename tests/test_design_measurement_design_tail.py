@@ -21,7 +21,7 @@ import itertools
 import math
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     ExactDesign,
     MeasurementAwareDesignProblem,
     NonlinearForwardProblem,
@@ -34,15 +34,15 @@ from probstat.design import (
     pseudo_bayesian_design_criterion,
     tail_event_information_gain,
 )
-from probstat.foundations.random_streams import resolve_stream
-from probstat.linalg import log_det_spd
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.linalg import log_det_spd
 
 
 def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -56,7 +56,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert ``actual`` equals the decimal ``text`` to its last digit.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(abs(actual - float(text)), half_unit(text))
@@ -66,7 +66,7 @@ def simpson(function, lower: float, upper: float, panels: int) -> float:  # type
     """Return a composite Simpson integral.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Evaluates a quadrature.
+        [REF-UNCERTIS-VALIDATION]. Evaluates a quadrature.
 
     """
     width = (upper - lower) / panels
@@ -80,7 +80,7 @@ def normal_pdf(x: float, mean: float, var: float) -> float:
     """Return the normal density.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Evaluates a density.
+        [REF-UNCERTIS-VALIDATION]. Evaluates a density.
 
     """
     return math.exp(-0.5 * (x - mean) ** 2 / var) / math.sqrt(2.0 * math.pi * var)
@@ -92,7 +92,7 @@ def mutual_information(joint: dict[int, list[float]], weights: list[float]) -> f
     ``joint[z][k]`` is ``p(y_k, z)`` and ``weights[k]`` the quadrature weight.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Evaluates a mutual information.
+        [REF-UNCERTIS-VALIDATION]. Evaluates a mutual information.
 
     """
     prob = {
@@ -125,7 +125,7 @@ def scan_linear(
     ``[-10, 10]``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Evaluates the gain by a second route.
+        [REF-UNCERTIS-VALIDATION]. Evaluates the gain by a second route.
 
     """
     p = len(mean)
@@ -174,7 +174,7 @@ def scan_linear(
         """Return the binary entropy of the normal cdf at ``u``.
 
         References:
-            [REF-PROBSTAT-VALIDATION].
+            [REF-UNCERTIS-VALIDATION].
 
         """
         pr = 0.5 * (1.0 + math.erf(u / math.sqrt(2.0)))
@@ -398,7 +398,7 @@ def line_problem(noise=None) -> NonlinearForwardProblem:  # type: ignore[no-unty
     """Return a straight-line response with an analytic gradient.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return NonlinearForwardProblem(
@@ -413,7 +413,7 @@ def decay_problem(analytic: bool) -> NonlinearForwardProblem:
     """Return the exponential-decay response ``t0 exp(-t1 x)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return NonlinearForwardProblem(
@@ -439,7 +439,7 @@ def decay_criterion(
     """Return ``ln det(M + P)`` with explicit two-by-two algebra.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Evaluates a log determinant.
+        [REF-UNCERTIS-VALIDATION]. Evaluates a log determinant.
 
     """
     m00 = m01 = m11 = 0.0

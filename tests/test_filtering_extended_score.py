@@ -27,15 +27,15 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from probstat.filtering import (
+from uncertis.filtering import (
     ExtendedKalmanObjective,
     StateSpaceObservationModel,
     dual_matrix_derivatives,
     dual_vector_derivatives,
     extended_kalman_filter,
 )
-from probstat.filtering.extended_score import _factor
-from probstat.numerics import AutodiffUnsupportedError, Dual, admath
+from uncertis.filtering.extended_score import _factor
+from uncertis.numerics import AutodiffUnsupportedError, Dual, admath
 
 DT = 0.1
 

@@ -7,16 +7,16 @@ import random
 import statistics
 import unittest
 
-from probstat.distributions import Normal, Poisson, Uniform
-from probstat.linalg import matmul, symmetric_eigen
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.modeling.benchmarks import (
+from uncertis.distributions import Normal, Poisson, Uniform
+from uncertis.linalg import matmul, symmetric_eigen
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.modeling.benchmarks import (
     ISHIGAMI_FIRST_ORDER,
     ishigami,
     ishigami_model,
 )
-from probstat.numerics import AutodiffUnsupportedError, admath
-from probstat.sensitivity import (
+from uncertis.numerics import AutodiffUnsupportedError, admath
+from uncertis.sensitivity import (
     active_subspace,
     active_subspace_from_gradients,
     borgonovo_delta,
@@ -29,8 +29,8 @@ from probstat.sensitivity import (
     pawn_indices,
     rank_sobol_indices,
 )
-from probstat.sensitivity.active_subspace import _subspace_distance
-from probstat.uq import QuantityOfInterest
+from uncertis.sensitivity.active_subspace import _subspace_distance
+from uncertis.uq import QuantityOfInterest
 
 
 def _ishigami_sample(

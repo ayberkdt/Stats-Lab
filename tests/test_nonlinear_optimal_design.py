@@ -4,7 +4,7 @@ Experimental (added in 0.28).
 
 The oracle is the closed-form linear-Gaussian EIG
 ``1/2 log det(I + L' J' R^-1 J L)``, evaluated with the dense routines of
-``probstat.linalg``. Estimator bias and spread are measured over replicate
+``uncertis.linalg``. Estimator bias and spread are measured over replicate
 runs with fixed seeds.
 
 References:
@@ -21,7 +21,7 @@ import os
 import statistics
 import unittest
 
-from probstat.design.nonlinear_optimal import (
+from uncertis.design.nonlinear_optimal import (
     NonlinearExperimentModel,
     contrastive_lower_bound_eig,
     estimate_eig,
@@ -32,7 +32,7 @@ from probstat.design.nonlinear_optimal import (
     nested_monte_carlo_eig,
     source_location_model,
 )
-from probstat.linalg import cholesky, log_det_spd
+from uncertis.linalg import cholesky, log_det_spd
 
 PRIOR = ((1.0, 0.3), (0.3, 0.5))
 SIGMA = 0.5
@@ -303,7 +303,7 @@ class DesignSearchTests(unittest.TestCase):
             nested_monte_carlo_eig(bad, (1.0,))
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowBiasStudy(unittest.TestCase):
     """Estimator bias and standard deviation over many replicates."""
 

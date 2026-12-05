@@ -1,5 +1,5 @@
 {
- "schema": "probstat-engineering-baseline/1",
+ "schema": "uncertis-engineering-baseline/1",
  "git_sha": "724d313fce89e5067b48337e009d3eb1e5c7f070",
  "working_tree": "clean (git status --short empty)",
  "recorded": "2026-12-03",
@@ -108,8 +108,8 @@
    "skipped": 86,
    "failed": 0,
    "skip_reasons": {
-    "slow tier (PROBSTAT_SLOW not set)": 83,
-    "PROBSTAT_DCC_SAMPLE not set": 2,
+    "slow tier (UNCERTIS_SLOW not set)": 83,
+    "UNCERTIS_DCC_SAMPLE not set": 2,
     "Matplotlib installed (test for its absence)": 1
    },
    "log_sha256": [

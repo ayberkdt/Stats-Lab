@@ -21,8 +21,8 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.design import MeasurementAwareDesignProblem
-from probstat.measurement import (
+from uncertis.design import MeasurementAwareDesignProblem
+from uncertis.measurement import (
     AffineResponse,
     ClipStage,
     CrossChannelNoiseStage,
@@ -35,7 +35,7 @@ from probstat.measurement import (
     WhiteNoise,
     as_extended,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     CoverageStudy,
     LikelihoodAdapter,
     NoiseInferenceProblem,

@@ -4,7 +4,7 @@ Every expected value comes from an independent route written in this file:
 an enumeration of all active subsets in exact ``Fraction`` arithmetic (the KKT
 conditions are checked per subset), closed forms derived in the ADR, or the
 fixture oracles of ``tests/math_infra_oracles.py`` (which import nothing from
-``probstat``). Nothing is taken from the module under test; its own exact
+``uncertis``). Nothing is taken from the module under test; its own exact
 certificate checkers are cross-checked against local ones.
 """
 
@@ -19,13 +19,13 @@ from unittest import mock
 
 import math_infra_oracles as oracles
 
-from probstat.optimization import (
+from uncertis.optimization import (
     box_constraint_rows,
     solve_convex_qp,
     verify_infeasibility_certificate,
     verify_recession_direction,
 )
-from probstat.optimization import qp_active_set as module
+from uncertis.optimization import qp_active_set as module
 
 F = Fraction
 

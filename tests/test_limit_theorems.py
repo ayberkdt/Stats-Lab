@@ -7,13 +7,13 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import Binomial, Gamma
-from probstat.monte_carlo import (
+from uncertis.distributions import Binomial, Gamma
+from uncertis.monte_carlo import (
     simulate_clt_distance,
     simulate_running_means,
     simulate_weak_law,
 )
-from probstat.probability import (
+from uncertis.probability import (
     BERRY_ESSEEN_CONSTANT,
     bernoulli_summand,
     bernstein_bound,
@@ -34,7 +34,7 @@ from probstat.probability import (
     sample_mean_upper_tail,
     standardized_mean_cdf,
 )
-from probstat.probability.limit_theorems import _binomial_pmf
+from uncertis.probability.limit_theorems import _binomial_pmf
 
 
 def phi(z: float) -> float:

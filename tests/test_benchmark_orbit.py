@@ -25,12 +25,12 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.inverse import (
+from uncertis.inverse import (
     check_derivatives,
     gauss_newton_krylov,
     spectral_diagnostics,
 )
-from probstat.inverse.benchmark_orbit import (
+from uncertis.inverse.benchmark_orbit import (
     CALIBRATION_SEEDS,
     TwoBodyRangeModel,
     correlation_calibration_study,
@@ -728,7 +728,7 @@ class LinearizationCacheTest(unittest.TestCase):
         self.assertEqual(model.jvp(self.X, self.V), first)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowCalibrationStudy(unittest.TestCase):
     """1000 predeclared seeds: the under-coverage of a naive bias interval."""
 

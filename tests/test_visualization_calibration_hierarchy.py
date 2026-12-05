@@ -35,15 +35,15 @@ def _text_strings(axes: Any) -> list[str]:
 
 def _decay_calibration() -> tuple[Any, Any]:
     """Return a small discrepancy calibration and two parameter vectors."""
-    from probstat.distributions import LogNormal
-    from probstat.inverse import (
+    from uncertis.distributions import LogNormal
+    from uncertis.inverse import (
         DiscrepancyCalibration,
         DiscrepancyProcess,
         Experiment,
         KnownNoise,
     )
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.uq import QuantityOfInterest
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.uq import QuantityOfInterest
 
     def simulator(p):
         """Return ``4 exp(-k x)``."""
@@ -78,7 +78,7 @@ class MixtureIntervalTests(unittest.TestCase):
 
     def test_single_component_matches_normal_quantiles(self) -> None:
         """One Gaussian component returns its exact central interval."""
-        from probstat.visualization.calibration_plots import (
+        from uncertis.visualization.calibration_plots import (
             gaussian_mixture_interval,
         )
 
@@ -89,7 +89,7 @@ class MixtureIntervalTests(unittest.TestCase):
 
     def test_weights_and_point_masses(self) -> None:
         """Zero-weight components are ignored; point masses give sample limits."""
-        from probstat.visualization.calibration_plots import (
+        from uncertis.visualization.calibration_plots import (
             gaussian_mixture_interval,
         )
 
@@ -112,7 +112,7 @@ class MixtureIntervalTests(unittest.TestCase):
 
     def test_binomial_band_for_eight_values_in_four_bins(self) -> None:
         """Binomial(8, 1/4) has central 95% count limits 0 and 5."""
-        from probstat.visualization.hierarchical_plots import binomial_band
+        from uncertis.visualization.hierarchical_plots import binomial_band
 
         self.assertEqual(binomial_band(8, 4, 0.95), (0, 5))
         low, high = binomial_band(1000, 10, 0.95)
@@ -123,8 +123,8 @@ class MixtureIntervalTests(unittest.TestCase):
 
     def test_theta_intervals_bracket_means_and_tau_density_integrates(self) -> None:
         """Exact intervals contain the posterior means; the density has area 1."""
-        from probstat.inference import hierarchical_normal_posterior
-        from probstat.visualization.hierarchical_plots import (
+        from uncertis.inference import hierarchical_normal_posterior
+        from uncertis.visualization.hierarchical_plots import (
             tau_density,
             theta_intervals,
         )
@@ -170,8 +170,8 @@ class CalibrationFigureTests(unittest.TestCase):
 
     def test_prediction_plot_counts_truth_coverage_and_uses_roles(self) -> None:
         """The title counts coverage; corrected = model, simulator = series 4."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.calibration_plots import (
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.calibration_plots import (
             plot_discrepancy_predictions,
         )
 
@@ -194,7 +194,7 @@ class CalibrationFigureTests(unittest.TestCase):
 
     def test_prediction_plot_without_truth_quotes_largest_shift(self) -> None:
         """Without a truth the title quotes the largest discrepancy mean."""
-        from probstat.visualization.calibration_plots import (
+        from uncertis.visualization.calibration_plots import (
             plot_discrepancy_predictions,
         )
 
@@ -204,7 +204,7 @@ class CalibrationFigureTests(unittest.TestCase):
 
     def test_prediction_plot_rejects_bad_inputs(self) -> None:
         """Unordered, missing, or misaligned inputs raise ``ValueError``."""
-        from probstat.visualization.calibration_plots import (
+        from uncertis.visualization.calibration_plots import (
             plot_discrepancy_estimate,
             plot_discrepancy_predictions,
         )
@@ -222,8 +222,8 @@ class CalibrationFigureTests(unittest.TestCase):
 
     def test_discrepancy_estimate_reports_zero_exclusion(self) -> None:
         """The title states where the band excludes zero; zero line is ink."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.calibration_plots import (
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.calibration_plots import (
             gaussian_mixture_interval,
             plot_discrepancy_estimate,
         )
@@ -254,7 +254,7 @@ class HierarchyFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.inference import hierarchical_normal_posterior
+        from uncertis.inference import hierarchical_normal_posterior
 
         cls.posterior = hierarchical_normal_posterior(
             SCHOOLS_Y, SCHOOLS_S, grid_size=401
@@ -268,8 +268,8 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_shrinkage_plot_quotes_mean_shrinkage(self) -> None:
         """The title quotes the mean of E[B_j | y]; mu is the accent line."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.hierarchical_plots import plot_shrinkage
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.hierarchical_plots import plot_shrinkage
 
         axes = plot_shrinkage(self.posterior, names="ABCDEFGH")
         shrink = self.posterior.expected_shrinkage()
@@ -284,8 +284,8 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_tau_plot_compares_draws_with_exact_mean(self) -> None:
         """With draws the title compares the MCMC and exact means."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.hierarchical_plots import plot_tau_posterior
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.hierarchical_plots import plot_tau_posterior
 
         draws = [row[1] for row in self.posterior.sample(400, seed=3)]
         axes = plot_tau_posterior(self.posterior, draws=draws)
@@ -301,13 +301,13 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_mixture_fit_and_selection_titles(self) -> None:
         """Mixture titles name the components and the selected K."""
-        from probstat.inference import (
+        from uncertis.inference import (
             GaussianMixture,
             fit_gaussian_mixture,
             select_gaussian_mixture,
         )
-        from probstat.visualization import active_palette
-        from probstat.visualization.hierarchical_plots import (
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.hierarchical_plots import (
             plot_mixture_fit,
             plot_mixture_selection,
         )
@@ -332,9 +332,9 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_predictive_check_titles_switch_with_p_value(self) -> None:
         """A tail p-value below 0.025 flips the title; observed is the accent."""
-        from probstat.inference import PredictiveStatisticCheck
-        from probstat.visualization import active_palette
-        from probstat.visualization.hierarchical_plots import plot_predictive_check
+        from uncertis.inference import PredictiveStatisticCheck
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.hierarchical_plots import plot_predictive_check
 
         replicated = tuple(float(i) for i in range(100))
         central = PredictiveStatisticCheck(
@@ -361,7 +361,7 @@ class HierarchyFigureTests(unittest.TestCase):
 
     def test_pit_histogram_flags_miscalibration(self) -> None:
         """Uniform PIT values stay inside the band; piled-up values do not."""
-        from probstat.visualization.hierarchical_plots import plot_pit_histogram
+        from uncertis.visualization.hierarchical_plots import plot_pit_histogram
 
         uniform = [(i + 0.5) / 100 for i in range(100)]
         title = plot_pit_histogram(uniform).get_title(loc="left")
@@ -382,11 +382,11 @@ class StudyStageFigureTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.distributions import LogNormal, Normal, Uniform
-        from probstat.inverse import NoiseModel
-        from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-        from probstat.uq import QuantityOfInterest
-        from probstat.workflow import UQStudy
+        from uncertis.distributions import LogNormal, Normal, Uniform
+        from uncertis.inverse import NoiseModel
+        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.uq import QuantityOfInterest
+        from uncertis.workflow import UQStudy
 
         def margin(p):
             """Return the safety margin ``R - S``."""
@@ -437,8 +437,8 @@ class StudyStageFigureTests(unittest.TestCase):
 
     def test_tail_plot_compares_pot_with_empirical_interval(self) -> None:
         """The title states whether POT lies in the Wilson interval."""
-        from probstat.visualization import active_palette
-        from probstat.visualization.stage_plots import plot_tail_analysis
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.stage_plots import plot_tail_analysis
 
         axes = plot_tail_analysis(self.tail)
         assert self.tail.empirical is not None
@@ -455,7 +455,7 @@ class StudyStageFigureTests(unittest.TestCase):
 
     def test_information_plot_with_and_without_sobol(self) -> None:
         """One panel alone; two panels with Sobol; mismatched inputs raise."""
-        from probstat.visualization.stage_plots import plot_information_sensitivity
+        from uncertis.visualization.stage_plots import plot_information_sensitivity
 
         alone = plot_information_sensitivity(self.information)
         self.assertEqual(len(alone.axes), 1)
@@ -475,7 +475,7 @@ class StudyStageFigureTests(unittest.TestCase):
 
     def test_design_plot_titles_the_chosen_conditions(self) -> None:
         """The title lists the picks and the EIG path end points."""
-        from probstat.visualization.stage_plots import plot_design_path
+        from uncertis.visualization.stage_plots import plot_design_path
 
         axes = plot_design_path(self.design)
         selection = self.design.selection
@@ -486,7 +486,7 @@ class StudyStageFigureTests(unittest.TestCase):
 
     def test_study_outputs_include_the_new_stage_figures(self) -> None:
         """save_study_figures and study_html render every new stage."""
-        from probstat.visualization.study import save_study_figures, study_html
+        from uncertis.visualization.study import save_study_figures, study_html
 
         with tempfile.TemporaryDirectory() as directory:
             paths = save_study_figures(self.study, directory)

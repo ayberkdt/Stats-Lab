@@ -24,7 +24,7 @@ import statistics as standard_library
 import unittest
 from fractions import Fraction
 
-from probstat.statistics import (
+from uncertis.statistics import (
     excess_kurtosis,
     median,
     quantile,
@@ -227,7 +227,7 @@ class HyndmanFanDefinitionTests(unittest.TestCase):
 
         Oracle: exact arithmetic, ``100 * Fraction(7, 100) = 7``. R 4.6.2's
         ``quantile(1:100, 0.07, type = 1)`` returns 8 because the product
-        ``100 * 0.07`` rounds to ``7.000000000000001``; probstat follows the
+        ``100 * 0.07`` rounds to ``7.000000000000001``; uncertis follows the
         level as written.
         """
         values = [float(i) for i in range(1, 101)]

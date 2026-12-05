@@ -10,7 +10,7 @@ of the library:
   angle, not from the truncated series of the library), with the quadrature
   itself shown to have converged by comparing two orders;
 - the existing first-order function
-  ``probstat.measurement.rotate_with_attitude_uncertainty``;
+  ``uncertis.measurement.rotate_with_attitude_uncertainty``;
 - a seeded simulation compared within a few Monte Carlo standard errors;
 - the exact identity ``exp([t]x) R = R exp([R^T t]x)`` between the two angle
   conventions, and the closed form of one rotation against the polynomial
@@ -32,8 +32,8 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.linalg import cholesky, matmul, transpose
-from probstat.measurement import (
+from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.measurement import (
     FramedVector,
     FrameGraph,
     PropagatedPoint,
@@ -43,7 +43,7 @@ from probstat.measurement import (
     rotate_with_attitude_uncertainty,
     rotate_with_attitude_uncertainty_second_order,
 )
-from probstat.modeling.inputs import gauss_hermite
+from uncertis.modeling.inputs import gauss_hermite
 
 Matrix = tuple[tuple[float, ...], ...]
 

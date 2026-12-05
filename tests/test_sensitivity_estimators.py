@@ -9,11 +9,11 @@ import math
 import random
 import unittest
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.numerics import AutodiffUnsupportedError, admath
-from probstat.reliability import ModelLimitState, form_hlrf
-from probstat.sensitivity import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.numerics import AutodiffUnsupportedError, admath
+from uncertis.reliability import ModelLimitState, form_hlrf
+from uncertis.sensitivity import (
     dgsm,
     estimate_sobol_indices,
     given_data_first_order,
@@ -21,7 +21,7 @@ from probstat.sensitivity import (
     sobol_analysis,
     sobol_analysis_all,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 # Ishigami (a = 7, b = 0.1) closed forms, Sobol' & Levitan / Saltelli et al.
 ISHIGAMI_FIRST = (0.3139051827, 0.4424111333, 0.0)

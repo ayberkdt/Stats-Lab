@@ -16,8 +16,8 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-import probstat.optimization.lbfgs as lbfgs_module
-from probstat.optimization import (
+import uncertis.optimization.lbfgs as lbfgs_module
+from uncertis.optimization import (
     BoxResult,
     OptimizationResult,
     box_kkt_report,
@@ -27,10 +27,10 @@ from probstat.optimization import (
     projected_gradient_residual,
     two_loop_direction,
 )
-from probstat.optimization.box_active_set import _free_mask, _restricted_records
-from probstat.optimization.lbfgs import _safeguarded_pair
+from uncertis.optimization.box_active_set import _free_mask, _restricted_records
+from uncertis.optimization.lbfgs import _safeguarded_pair
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def _quadratic(diagonal, linear):

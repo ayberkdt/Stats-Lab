@@ -23,7 +23,7 @@ and generalised least squares are classical and were not read.
 
 1. **New module `design.universal_inference_one_sided` (layer 5)**, standard
    library only, using `design.universal_inference_t` and changing no existing
-   module; the public names are exported from `probstat.design`:
+   module; the public names are exported from `uncertis.design`:
    - `one_sided_t_log_e_process`, `one_sided_t_e_process` and
      `UniversalProcess`: the e-process of a normal mean with the likelihood
      maximised over the whole one-sided null in the denominator

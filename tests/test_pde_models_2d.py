@@ -6,10 +6,10 @@ import math
 import os
 import unittest
 
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inverse.gauss_newton import gauss_newton_krylov
-from probstat.inverse.pde_models import adjoint_gradient
-from probstat.inverse.pde_models_2d import (
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inverse.gauss_newton import gauss_newton_krylov
+from uncertis.inverse.pde_models import adjoint_gradient
+from uncertis.inverse.pde_models_2d import (
     EllipticDiffusion2D,
     HeatExplicitEuler1D,
     LinearSolverError,
@@ -21,7 +21,7 @@ from probstat.inverse.pde_models_2d import (
     explicit_stability_limit,
     synthetic_fine_grid_data,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     ScaledIdentityCovariance,
     adjoint_test,
     materialize,
@@ -408,9 +408,9 @@ class InverseRecoveryTests(unittest.TestCase):
         self.assertEqual(first.data, second.data)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowTests(unittest.TestCase):
-    """Finer convergence study (opt in with PROBSTAT_SLOW=1)."""
+    """Finer convergence study (opt in with UNCERTIS_SLOW=1)."""
 
     def test_rates_to_32(self) -> None:
         """Rates stay at 2 up to 32x32 for both problems and both solvers."""

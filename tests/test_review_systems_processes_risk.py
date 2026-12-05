@@ -10,8 +10,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.filtering import LinearGaussianStateSpace, steady_state_kalman
-from probstat.systems import SystemStructure, parallel
+from uncertis.filtering import LinearGaussianStateSpace, steady_state_kalman
+from uncertis.systems import SystemStructure, parallel
 
 
 def _random_walk(scale: float) -> LinearGaussianStateSpace:

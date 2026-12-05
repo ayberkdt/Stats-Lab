@@ -32,7 +32,7 @@ least-squares model and checked by independent routes in the tests.
      inserted second of a day in the leap-second table (the shipped IANA
      table by default) [EQ-MEAS-TIME-042].
 2. **New module `measurement.clock_model` (layer 5)**, standard library and
-   `probstat.linalg` only:
+   `uncertis.linalg` only:
    - `fit_clock_model` fits `T - r = a + rho x + c x^2 / 2`, `x = r - r_0`,
      by weighted (standard uncertainties) or generalised (dense covariance)
      least squares, `degree` 1 or 2 [EQ-MEAS-TIME-043];

@@ -16,8 +16,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.foundations import RandomStream
-from probstat.optimization import (
+from uncertis.foundations import RandomStream
+from uncertis.optimization import (
     PowerDecayStep,
     VarianceReducedResult,
     saga_minimize,

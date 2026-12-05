@@ -35,7 +35,7 @@ difference stencil are classical and were not read for this change.
    library only, using `multivariate.wishart` (the multivariate log-gamma
    function) and `numerics.special` (the digamma function), both below the
    design layer. It changes no existing module; the public names are exported
-   from `probstat.design`:
+   from `uncertis.design`:
    - `matrix_t_log_density`: the log density of the matrix-t law obtained by
      integrating an inverse-Wishart covariance out of a matrix-normal law
      [EQ-MEAS-DES-110];

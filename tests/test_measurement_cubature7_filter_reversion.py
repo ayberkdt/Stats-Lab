@@ -34,8 +34,8 @@ import unittest
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
-from probstat.linalg import inverse_spd, log_det_spd, solve_spd
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd, log_det_spd, solve_spd
+from uncertis.measurement import (
     MeanRevertingBiasModel,
     bias_reversion_study,
     cubature5_kalman_filter,
@@ -52,7 +52,7 @@ from probstat.measurement import (
     rts_smoother,
     simulate_bias_readings,
 )
-from probstat.optimization import minimize_nelder_mead
+from uncertis.optimization import minimize_nelder_mead
 
 Vec = tuple[float, ...]
 
@@ -70,7 +70,7 @@ def close(actual: float, expected: float, rel: float = 1e-12, tiny: float = 1e-1
         ``True`` if ``|actual - expected| <= rel |expected| + tiny``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(actual - expected) <= rel * abs(expected) + tiny

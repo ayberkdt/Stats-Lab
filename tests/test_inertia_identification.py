@@ -16,7 +16,7 @@ import os
 import statistics
 import unittest
 
-from probstat.inverse.inertia_identification import (
+from uncertis.inverse.inertia_identification import (
     EXCITATION_KINDS,
     InertiaData,
     InertiaLaplace,
@@ -37,7 +37,7 @@ from probstat.inverse.inertia_identification import (
     theta_from_inertia,
     weak_prior,
 )
-from probstat.optimization import central_jacobian
+from uncertis.optimization import central_jacobian
 
 TRUTH = ((10.0, 0.4, -0.3), (0.4, 12.0, 0.5), (-0.3, 0.5, 15.0))
 TRUE_ENTRIES = inertia_entries(TRUTH)
@@ -591,7 +591,7 @@ class FailureCaseTests(unittest.TestCase):
         self.assertNotEqual(a.rates, c.rates)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowCoverageStudy(unittest.TestCase):
     """Forty-seed coverage of the Laplace posterior and regression bias."""
 

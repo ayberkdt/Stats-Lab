@@ -6,7 +6,7 @@ That chapter solved small dense problems with one SVD. Here the operator may
 be too large to store, the noise may be correlated, the prior centre may be
 non-zero, the truth may have edges, and the question may be "how sure are
 we" rather than "what is the estimate". Every method below is implemented in
-`probstat` (experimental since 0.28, [ADR-0144](../adr/ADR-0144-matrix-free-inverse-problems.md))
+`uncertis` (experimental since 0.28, [ADR-0144](../adr/ADR-0144-matrix-free-inverse-problems.md))
 and every number quoted was produced by running the code with the seed given.
 
 Prerequisites: the SVD and Tikhonov filter factors (U17), the Gaussian
@@ -33,12 +33,12 @@ With `z = x - x_ref` the minimizer is the least-squares solution of the
 stacked system `[W A; lambda L] z = [W (y - A x_ref); 0]`.
 
 ```python
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem,
     second_derivative_problem,
     solve_regularized,
 )
-from probstat.linalg import DenseCovariance
+from uncertis.linalg import DenseCovariance
 
 base = second_derivative_problem(16)
 Gamma = [[1e-6 * (1.0 if i == j else 0.3) for j in range(16)] for i in range(16)]
@@ -85,7 +85,7 @@ A `LinearOperator` is anything with `shape`, `matvec` (`x -> A x`) and
 ```python
 import random
 
-from probstat.linalg import Convolution1DOperator, adjoint_test
+from uncertis.linalg import Convolution1DOperator, adjoint_test
 
 generator = random.Random(1)
 blur = Convolution1DOperator([0.25, 0.5, 0.25], 10_000, boundary="reflect")
@@ -128,7 +128,7 @@ error-optimal iteration (`k = 6`, error 0.261) is unattainable without the
 truth and is reported only for benchmarking.
 
 ```python
-from probstat.inverse import expected_noise_norm, krylov_regularization
+from uncertis.inverse import expected_noise_norm, krylov_regularization
 
 result = krylov_regularization(problem, method="lsqr",
                                noise_norm=expected_noise_norm(16))

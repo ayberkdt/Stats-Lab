@@ -109,7 +109,7 @@ Setup:
 - Monte Carlo uses 1e6 samples. Each sample's closest approach is refined by
   Newton steps on `r.v = 0`.
 - Linear: the covariance from a finite-difference state-transition matrix, in
-  `probstat.aerospace.collision_probability`.
+  `uncertis.aerospace.collision_probability`.
 - Exact moments: the same formula fed with the mean and covariance of the
   `m = 61`, degree-7 directional rule.
 

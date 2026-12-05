@@ -22,7 +22,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     CrossoverDesign,
     analyze_crossover,
     carryover_balance,
@@ -36,9 +36,9 @@ from probstat.design import (
     resolvability,
     williams_design,
 )
-from probstat.design import affine_plane_from_mols as plane_from_mols
-from probstat.design.protocols import is_latin_square
-from probstat.linalg import inverse_spd
+from uncertis.design import affine_plane_from_mols as plane_from_mols
+from uncertis.design.protocols import is_latin_square
+from uncertis.linalg import inverse_spd
 
 
 def _pair_counts(

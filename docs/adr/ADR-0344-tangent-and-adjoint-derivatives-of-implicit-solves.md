@@ -23,7 +23,7 @@ general key `REF-GRIEWANK-WALTHER-2008` (not read for this change).
 
 1. **New module `numerics.implicit_derivatives`** (layer 0; imports only
    `foundations`, `numerics.autodiff` and `linalg.dense`), standard library
-   only. Public names, exported from `probstat.numerics`:
+   only. Public names, exported from `uncertis.numerics`:
    `linear_implicit_tangent`, `linear_implicit_adjoint`,
    `residual_implicit_tangent`, `residual_implicit_adjoint`,
    `ImplicitTangent`, `ImplicitAdjoint`, `ImplicitCertificate`,

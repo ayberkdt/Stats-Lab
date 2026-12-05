@@ -1,4 +1,4 @@
-"""Tests for the structural multivariate protocols in ``probstat.foundations``.
+"""Tests for the structural multivariate protocols in ``uncertis.foundations``.
 
 Every vector-valued family conforms by structure (no shared base class). A
 protocol-generic Monte Carlo check then uses only the protocol members: the
@@ -12,15 +12,15 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import Normal
-from probstat.foundations import (
+from uncertis.distributions import Normal
+from uncertis.foundations import (
     HasDimension,
     MultivariateLogDensity,
     MultivariateLogMass,
     MultivariateMoments,
     MultivariateSampler,
 )
-from probstat.multivariate import (
+from uncertis.multivariate import (
     Dirichlet,
     DirichletMultinomial,
     Multinomial,

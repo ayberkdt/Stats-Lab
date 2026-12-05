@@ -142,12 +142,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.design import sequential_bounded_mean  # noqa: E402
-from probstat.inference import (  # noqa: E402
+from uncertis.design import sequential_bounded_mean  # noqa: E402
+from uncertis.inference import (  # noqa: E402
     student_t_quantile,
     wilson_score_interval,
 )
-from probstat.statistics import RunningMoments  # noqa: E402
+from uncertis.statistics import RunningMoments  # noqa: E402
 
 #: Two-sided 95 percent normal quantile, written out (its value is the 15
 #: digits printed in the literature) so that the protocol does not depend on
@@ -351,7 +351,7 @@ def seed_block(spec: CaseSpec, partition: str, replicates: int) -> range:
             range.
 
     References:
-        Project reporting policy [REF-PROBSTAT-REPORTING]. No mathematical
+        Project reporting policy [REF-UNCERTIS-REPORTING]. No mathematical
         equation is evaluated.
 
     """
@@ -379,7 +379,7 @@ def assert_disjoint_partitions(
             of ``BLOCK`` seeds (different cases or partitions) overlap.
 
     References:
-        Project reporting policy [REF-PROBSTAT-REPORTING]. No mathematical
+        Project reporting policy [REF-UNCERTIS-REPORTING]. No mathematical
         equation is evaluated.
 
     """

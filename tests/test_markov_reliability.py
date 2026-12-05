@@ -13,8 +13,8 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.processes import ContinuousTimeMarkovChain, MarkovChain
-from probstat.systems import (
+from uncertis.processes import ContinuousTimeMarkovChain, MarkovChain
+from uncertis.systems import (
     MarkovPhasedMission,
     MarkovReliabilityModel,
     MissionPhase,

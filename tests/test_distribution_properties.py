@@ -1,6 +1,6 @@
 """Property-based checks over the whole public distribution catalogue (ADR-0087).
 
-Every univariate family exported from ``probstat.distributions`` is drawn
+Every univariate family exported from ``uncertis.distributions`` is drawn
 with random valid parameters (``tests/_properties.py``) and checked against
 the identities that define a probability law: a bounded, non-decreasing
 distribution function with the right limits, ``S = 1 - F``, inverse
@@ -8,7 +8,7 @@ consistency of the quantile, a non-negative density whose logarithm agrees
 with ``log_pdf``, unit total mass by adaptive quadrature, sample moments
 within standard-error bounds, the entropy as ``-E[log f]``, and documented
 behaviour at support endpoints, invalid parameters and extreme parameters.
-The multivariate laws of ``probstat.multivariate`` are checked against
+The multivariate laws of ``uncertis.multivariate`` are checked against
 their univariate reductions and sampling moments.
 
 Tolerances follow forward-error analysis [REF-HIGHAM-2002, Chapter 1]: an
@@ -25,9 +25,8 @@ import statistics
 import unittest
 from typing import Any
 
-import probstat.distributions as dist
-import probstat.multivariate as mv
-from probstat.numerics import integrate
+import uncertis.distributions as dist
+import uncertis.multivariate as mv
 from tests._properties import (
     INVALID_VALUES,
     NON_LAW_EXPORTS,
@@ -41,6 +40,7 @@ from tests._properties import (
     discrete_specs,
     for_all,
 )
+from uncertis.numerics import integrate
 
 CONTINUOUS = continuous_specs()
 DISCRETE = discrete_specs()

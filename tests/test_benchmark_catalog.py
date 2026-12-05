@@ -5,7 +5,7 @@ Order inside each family: closed-form cases first, then independent oracles
 library's Poisson maximum likelihood and linear-Gaussian posterior), then the
 noisy and stochastic checks with fixed seeds and Monte Carlo bands, then the
 refinement and seed semantics, then adversarial inputs. The expensive coverage
-study (1000 replicates) runs only when ``PROBSTAT_SLOW=1``; a 100-replicate
+study (1000 replicates) runs only when ``UNCERTIS_SLOW=1``; a 100-replicate
 variant always runs.
 """
 
@@ -17,9 +17,9 @@ import random
 import unittest
 from collections.abc import Callable
 
-from probstat.inverse import benchmark_catalog as catalog
-from probstat.inverse import spectral_diagnostics
-from probstat.inverse.benchmark_catalog import (
+from uncertis.inverse import benchmark_catalog as catalog
+from uncertis.inverse import spectral_diagnostics
+from uncertis.inverse.benchmark_catalog import (
     CATALOG_BENCHMARK_CASES,
     COVERAGE_SEEDS_FULL,
     COVERAGE_SEEDS_QUICK,
@@ -36,9 +36,9 @@ from probstat.inverse.benchmark_catalog import (
     poisson_scalar_reference,
     zero_count_upper_limit,
 )
-from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.inverse.observation_laws import PoissonLaw, maximum_likelihood_linear
-from probstat.linalg import (
+from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
+from uncertis.inverse.observation_laws import PoissonLaw, maximum_likelihood_linear
+from uncertis.linalg import (
     adjoint_test,
     inverse_spd,
     materialize,
@@ -590,7 +590,7 @@ class DiscrepancyBenchmarkTests(unittest.TestCase):
             self.assertGreater(full, 2.0 * naive)
         self.assertAlmostEqual(study.mcse, math.sqrt(0.95 * 0.05 / 100), places=14)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_full_coverage_study(self) -> None:
         """1000 predeclared seeds: tighter calibration band for the full model."""
         study = discrepancy_coverage_study(COVERAGE_SEEDS_FULL)

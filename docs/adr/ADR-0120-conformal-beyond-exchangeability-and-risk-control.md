@@ -7,7 +7,7 @@
 
 ## Context
 
-`probstat.conformal` covered the exchangeable core: the finite-sample
+`uncertis.conformal` covered the exchangeable core: the finite-sample
 quantile, split conformal with absolute or normalized scores, conformalized
 quantile regression, jackknife+, surrogate calibration, coverage reports,
 and adaptive conformal inference for sequences. Its guide listed weighted

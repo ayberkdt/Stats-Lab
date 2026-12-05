@@ -3,7 +3,7 @@
 Fixtures MI-23 to MI-25 and MI-29 of the mathematical-infrastructure
 specification, solved through sparse Jacobians and Hessians by both routes and
 compared with their closed forms (``tests/math_infra_oracles.py``, which imports
-nothing from ``probstat``) and with :func:`minimize_interior_point` on the same
+nothing from ``uncertis``) and with :func:`minimize_interior_point` on the same
 problems; a sparse convex quadratic program with bounds at ``n = 10^4`` under
 the no-dense guard whose KKT residual is recomputed here from the returned
 point; a small bounded quadratic program checked against an exact enumeration
@@ -23,20 +23,20 @@ from itertools import product
 import math_infra_oracles as oracles
 from linalg_helpers import no_dense_guard
 
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseOperator,
     from_dense,
     from_triplets,
     sparse_poisson_1d,
 )
-from probstat.optimization import (
+from uncertis.optimization import (
     ConstraintBlock,
     NLPResult,
     NonlinearProblem,
     minimize_interior_point,
     nlp_kkt_residual,
 )
-from probstat.optimization.interior_point_sparse import (
+from uncertis.optimization.interior_point_sparse import (
     SparseConstraintBlock,
     SparseInteriorPointResult,
     SparseNonlinearProblem,

@@ -1,6 +1,6 @@
 """Write the figure-set contract files ``docs/figures/*.seti.json`` (ADR-0098).
 
-The contract is defined in ``probstat.visualization.theme`` (entity styles,
+The contract is defined in ``uncertis.visualization.theme`` (entity styles,
 recurring quantities, category orders); this script writes it in the datawiz
 set format, one file per palette. Run from the repository root::
 
@@ -28,8 +28,8 @@ def main() -> int:
 
     """
     sys.path.insert(0, str(ROOT / "src"))
-    from probstat.visualization.figure_set import CONTRACT_FILES, contract_text
-    from probstat.visualization.theme import GRAPHITE, PORCELAIN
+    from uncertis.visualization.figure_set import CONTRACT_FILES, contract_text
+    from uncertis.visualization.theme import GRAPHITE, PORCELAIN
 
     target = ROOT / "docs" / "figures"
     target.mkdir(parents=True, exist_ok=True)

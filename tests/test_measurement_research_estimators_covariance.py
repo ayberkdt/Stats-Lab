@@ -25,14 +25,14 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     design_ranking_probability,
     eig_budget_study,
     log_log_slope,
 )
-from probstat.linalg import cholesky, cholesky_solve, inverse_spd, log_det_spd
-from probstat.measurement import (
+from uncertis.linalg import cholesky, cholesky_solve, inverse_spd, log_det_spd
+from uncertis.measurement import (
     BlockDiagonalMatrix,
     SymmetricToeplitz,
     covariance_trace_estimate,
@@ -46,7 +46,7 @@ def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -60,7 +60,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert ``actual`` equals the decimal ``text`` to its last digit.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -71,7 +71,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert a relative agreement.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -86,7 +86,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert two vectors agree entrywise relative to the largest entry.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertEqual(len(left), len(right))

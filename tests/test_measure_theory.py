@@ -11,7 +11,7 @@ from pathlib import Path
 
 from _documentation import run_document
 
-from probstat.probability import (
+from uncertis.probability import (
     CompletenessCheck,
     FiniteMeasurableSpace,
     FiniteMeasure,

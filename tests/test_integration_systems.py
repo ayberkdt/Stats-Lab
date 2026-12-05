@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import unittest
 
-from probstat.distributions import Normal
-from probstat.modeling import ClaytonCopula, JointInput, ProbabilisticModel, RandomInput
-from probstat.reliability import ModelLimitState, form_hlrf
-from probstat.sensitivity import sobol_analysis
-from probstat.uq import QuantityOfInterest
+from uncertis.distributions import Normal
+from uncertis.modeling import ClaytonCopula, JointInput, ProbabilisticModel, RandomInput
+from uncertis.reliability import ModelLimitState, form_hlrf
+from uncertis.sensitivity import sobol_analysis
+from uncertis.uq import QuantityOfInterest
 
 
 def _margin(point):

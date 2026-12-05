@@ -1,11 +1,11 @@
-"""Tests for the published benchmark models in ``probstat.modeling``."""
+"""Tests for the published benchmark models in ``uncertis.modeling``."""
 
 from __future__ import annotations
 
 import math
 import unittest
 
-from probstat.modeling import (
+from uncertis.modeling import (
     FLOOD_INPUT_NAMES,
     FLOOD_NOMINAL,
     FOUR_BRANCH_REFERENCE_PROBABILITY,

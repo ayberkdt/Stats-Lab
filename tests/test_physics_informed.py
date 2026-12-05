@@ -3,10 +3,10 @@
 Oracles: closed forms (tanh jets, antiderivative, exponential decay, sine
 BVP), the independent nested forward-mode Hessian of ``MLP.forward``, a
 log-linear least-squares estimate of the decay rate, exact rational conformal
-ranks and ``probstat.conformal.conformal_quantile``. Training tests use fixed
+ranks and ``uncertis.conformal.conformal_quantile``. Training tests use fixed
 seeds and small networks; tolerances come from the measured error with a
 safety factor (stated at each assertion). The larger studies run only with
-``PROBSTAT_SLOW=1``.
+``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -17,15 +17,15 @@ import random
 import unittest
 from typing import Any
 
-from probstat.conformal import conformal_quantile
-from probstat.numerics import (
+from uncertis.conformal import conformal_quantile
+from uncertis.numerics import (
     MLP,
     admath,
     integrate_fixed_step,
     reverse_gradient,
     value_gradient_and_hessian,
 )
-from probstat.surrogates.physics_informed import (
+from uncertis.surrogates.physics_informed import (
     DeepONet,
     PINNCondition,
     PINNLossWeights,
@@ -462,7 +462,7 @@ class ConformalTests(unittest.TestCase):
         self.assertEqual(math.ceil((1 - 0.7) * 10), 4)  # the float pitfall
 
     def test_matches_conformal_package_and_infinite_case(self) -> None:
-        """Agree with ``probstat.conformal`` and return inf when ``k = n+1``."""
+        """Agree with ``uncertis.conformal`` and return inf when ``k = n+1``."""
         generator = random.Random(1)
         scores = [abs(generator.gauss(0.0, 1.0)) for _ in range(23)]
         for alpha in (0.05, 0.1, 0.2, 0.5):
@@ -721,9 +721,9 @@ class DeepONetTests(unittest.TestCase):
             fit.model.predict([0.0], data.queries)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudies(unittest.TestCase):
-    """Larger runs; execute with ``PROBSTAT_SLOW=1``."""
+    """Larger runs; execute with ``UNCERTIS_SLOW=1``."""
 
     def test_hybrid_ode_two_trajectories_and_distillation(self) -> None:
         """Two initial states, 6 hidden units, 300 steps, then distillation.

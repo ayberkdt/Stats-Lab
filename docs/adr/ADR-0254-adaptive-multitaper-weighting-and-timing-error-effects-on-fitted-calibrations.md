@@ -57,7 +57,7 @@ Each is checked by independent routes in the tests.
    order-two covariance the amplitude bias of an exact delay would not vanish
    (it was `-(omega s)^4 R / 2`, the neglected fourth-order term of the
    mean).
-5. Exports: all public names are exported from `probstat.measurement`.
+5. Exports: all public names are exported from `uncertis.measurement`.
    `docs/references.md` records that the adaptive weighting is now implemented
    from memory of the classical form.
 

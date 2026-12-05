@@ -5,7 +5,7 @@
 
 ## Context
 
-The library had state-space filtering (`probstat.filtering`, layer 6) and
+The library had state-space filtering (`uncertis.filtering`, layer 6) and
 hypothesis tests, but no tools for univariate time series: correlograms,
 portmanteau tests, ARIMA estimation and forecasting, or exponential
 smoothing. The package stays pure Python with no runtime dependencies. It must
@@ -14,7 +14,7 @@ the chi-square tail, and the Kalman machinery instead of re-implementing them.
 
 ## Decision
 
-1. **New package `probstat.timeseries` at layer 7.** It may import
+1. **New package `uncertis.timeseries` at layer 7.** It may import
    `filtering`, `inference`, `optimization`, `linalg`, `modeling`, and the
    foundations. It does not import `workflow` and has no `visualization`
    dependency. It has four modules: `descriptive`, `polynomials`, `arma`, and

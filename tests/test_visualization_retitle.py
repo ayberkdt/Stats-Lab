@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import unittest
 
-from probstat.visualization.theme import matplotlib_available
+from uncertis.visualization.theme import matplotlib_available
 
 if matplotlib_available():
     import matplotlib
@@ -23,7 +23,7 @@ class RetitleTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Draw a title block on fresh axes."""
-        from probstat.visualization.theme import new_axes, pyplot, title_block
+        from uncertis.visualization.theme import new_axes, pyplot, title_block
 
         self.plt = pyplot()
         self.axes = new_axes(None)
@@ -35,7 +35,7 @@ class RetitleTests(unittest.TestCase):
 
     def test_title_artists_are_the_title_and_subtitle(self) -> None:
         """Both artists carry their gid and their text."""
-        from probstat.visualization.theme import (
+        from uncertis.visualization.theme import (
             SUBTITLE_GID,
             TITLE_GID,
             title_artists,
@@ -49,7 +49,7 @@ class RetitleTests(unittest.TestCase):
 
     def test_retitle_replaces_text_and_keeps_style(self) -> None:
         """Weight and size stay; capitalization follows title_block."""
-        from probstat.visualization.theme import retitle, title_artists
+        from uncertis.visualization.theme import retitle, title_artists
 
         before = {a.get_gid(): a.get_fontsize() for a in title_artists(self.axes)}
         retitle(self.axes, "second finding", "Marks: second")
@@ -63,7 +63,7 @@ class RetitleTests(unittest.TestCase):
 
     def test_retitle_without_a_block_raises(self) -> None:
         """Axes without a title block, or a block without a subtitle."""
-        from probstat.visualization.theme import new_axes, retitle, title_block
+        from uncertis.visualization.theme import new_axes, retitle, title_block
 
         bare = new_axes(None)
         try:

@@ -23,7 +23,7 @@ import math
 import unittest
 from statistics import NormalDist
 
-from probstat.cost import (
+from uncertis.cost import (
     Activity,
     ActivityNetwork,
     Precedence,
@@ -36,10 +36,10 @@ from probstat.cost import (
     pert_three_point,
     simulate_schedule,
 )
-from probstat.distributions import Exponential, Normal, Uniform
-from probstat.inference import clopper_pearson_interval
-from probstat.propagation import order_statistic_interval
-from probstat.risk import DiscreteImpact, Risk
+from uncertis.distributions import Exponential, Normal, Uniform
+from uncertis.inference import clopper_pearson_interval
+from uncertis.propagation import order_statistic_interval
+from uncertis.risk import DiscreteImpact, Risk
 
 N = 8000
 Z = 4.5
@@ -198,7 +198,7 @@ class CriticalPathTests(unittest.TestCase):
         """Bad networks and arguments raise.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaisesRegex(ValueError, "cycle: a -> b -> c -> a"):
@@ -587,7 +587,7 @@ class SimulationTests(unittest.TestCase):
         """A law that can draw below zero is reported with the activity name.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         network = ActivityNetwork((Activity("shaky", Normal(0.1, 1.0)),))
@@ -598,7 +598,7 @@ class SimulationTests(unittest.TestCase):
         """Invalid simulation arguments raise.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         network = self.parallel(Uniform(0.0, 1.0))
@@ -779,7 +779,7 @@ class CostScheduleTests(unittest.TestCase):
         """Bad arguments to the cost functions raise.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         result = simulate_schedule(self.network(), samples=100, seed=1)

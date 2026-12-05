@@ -1,6 +1,6 @@
 """Check the values quoted in ``docs/prerequisites/r-bridge.md``.
 
-Each quoted R value is compared with the documented ``probstat`` equivalent
+Each quoted R value is compared with the documented ``uncertis`` equivalent
 and, where a short standard-library computation exists, with an independent
 second computation (closed forms, exact rational arithmetic, enumeration, or
 Simpson integration of a density written from scratch).
@@ -14,7 +14,7 @@ import statistics
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     Binomial,
     ChiSquare,
@@ -30,7 +30,7 @@ from probstat.distributions import (
     StudentT,
     Weibull,
 )
-from probstat.inference import (
+from uncertis.inference import (
     adjust_p_values,
     binomial_test,
     chi_square_independence_test,
@@ -41,10 +41,10 @@ from probstat.inference import (
     two_sample_t_test,
     wilcoxon_signed_rank_test,
 )
-from probstat.multivariate import MultivariateNormal
-from probstat.optimization import brent_root
-from probstat.reliability import bivariate_normal_cdf
-from probstat.statistics import (
+from uncertis.multivariate import MultivariateNormal
+from uncertis.optimization import brent_root
+from uncertis.reliability import bivariate_normal_cdf
+from uncertis.statistics import (
     empirical_cdf,
     interquartile_range,
     median_absolute_deviation,
@@ -121,7 +121,7 @@ def simpson(function: object, lower: float, upper: float, intervals: int) -> flo
 class DistributionValueTests(unittest.TestCase):
     """d/p/q values quoted in the R bridge."""
 
-    def test_quoted_values_match_probstat(self) -> None:
+    def test_quoted_values_match_uncertis(self) -> None:
         """Every quoted distribution value is reproduced to 7 digits."""
         cases = (
             (Normal().cdf(1.96), 0.9750021),
@@ -150,7 +150,7 @@ class DistributionValueTests(unittest.TestCase):
                 self.assertEqual(significant(computed), significant(quoted))
 
     def test_independent_closed_forms(self) -> None:
-        """Quoted values agree with formulas that bypass ``probstat``."""
+        """Quoted values agree with formulas that bypass ``uncertis``."""
         self.assertEqual(significant(STANDARD_NORMAL.cdf(1.96)), 0.9750021)
         self.assertEqual(significant(STANDARD_NORMAL.inv_cdf(0.975)), 1.959964)
         self.assertEqual(significant(STANDARD_NORMAL.inv_cdf(0.975) ** 2), 3.841459)

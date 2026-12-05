@@ -4,8 +4,8 @@ Oracles: exact moments of the standard normal (mean 0, variance 1), a
 brute-force Simpson integral of the squared density difference, perturbation
 of the optimised weights (the optimum must not be improved), the exact mean
 and covariance of a quadratic map from Gaussian moment identities, the single
-unscented transform of ``probstat.filtering.unscented_transform``, and the
-batch-evaluation contract of ``probstat.foundations.batch`` (three drivers,
+unscented transform of ``uncertis.filtering.unscented_transform``, and the
+batch-evaluation contract of ``uncertis.foundations.batch`` (three drivers,
 one result). Nothing here pins a digit of a stochastic result.
 
 References:
@@ -22,7 +22,7 @@ import math
 import unittest
 from types import SimpleNamespace
 
-from probstat.filtering import (
+from uncertis.filtering import (
     GaussianMixtureState,
     nonlinearity_index,
     propagate_gaussian_mixture,
@@ -31,9 +31,9 @@ from probstat.filtering import (
     univariate_splitting,
     unscented_transform,
 )
-from probstat.filtering.gaussian_mixture import _solve_splitting, _spacing
-from probstat.foundations.batch import AskTellSession, run_procedure
-from probstat.multivariate import MultivariateNormal
+from uncertis.filtering.gaussian_mixture import _solve_splitting, _spacing
+from uncertis.foundations.batch import AskTellSession, run_procedure
+from uncertis.multivariate import MultivariateNormal
 
 MEAN = (1.0, 0.8)
 COVARIANCE = ((2.0, 0.5), (0.5, 1.0))
@@ -293,7 +293,7 @@ class UnivariateSplittingTests(unittest.TestCase):
             [REF-HUBER-ETAL-2008]. Checks [EQ-FILT-GMSPLIT-001].
 
         """
-        from probstat.filtering.gaussian_mixture import _assemble
+        from uncertis.filtering.gaussian_mixture import _assemble
 
         for count in (3, 5, 7):
             base = univariate_splitting(count)
@@ -341,7 +341,7 @@ class UnivariateSplittingTests(unittest.TestCase):
         """Invalid sizes and widths raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-GMSPLIT-001].
 
         """
@@ -460,7 +460,7 @@ class SplitGaussianTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-GMSPLIT-002].
 
         """
@@ -530,7 +530,7 @@ class GaussianMixtureStateTests(unittest.TestCase):
         """Malformed weights, shapes and non-finite entries are rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-GMPROP-001].
 
         """
@@ -775,7 +775,7 @@ class PropagationTests(unittest.TestCase):
         """Invalid options raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-FILT-GMPROP-001].
 
         """

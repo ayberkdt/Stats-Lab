@@ -7,9 +7,9 @@ acceptance [8.5, 11.5]), reproduced by a lot of one item in one component. No
 other roadmap fixture covers this module, so no other test name carries an
 ``FX-`` identifier; every other expected number is recomputed here by another
 route and none is a stored value. The routes are: the lot of scalar items of
-``probstat.risk.lot_global_risks`` for boxes (``n`` items of two components as
+``uncertis.risk.lot_global_risks`` for boxes (``n`` items of two components as
 ``2n`` scalar items), the single-item routine
-``probstat.risk.polyhedron_global_risks`` (a lot of one item and the
+``uncertis.risk.polyhedron_global_risks`` (a lot of one item and the
 independence products of unlike groups), the normal distribution function (a
 half space and one component), a seeded simulation of whole lots written in
 this file (never used as an expected value, only as a check within four
@@ -30,7 +30,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.risk import (
+from uncertis.risk import (
     LotModel,
     Polyhedron,
     PolytopeLotItem,
@@ -40,7 +40,7 @@ from probstat.risk import (
     polyhedron_probability,
     polytope_lot_risks,
 )
-from probstat.risk.conformity_polytope_lot import _has_interior
+from uncertis.risk.conformity_polytope_lot import _has_interior
 
 _PHI = NormalDist().cdf
 

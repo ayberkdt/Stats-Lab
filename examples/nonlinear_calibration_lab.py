@@ -69,17 +69,17 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.distributions import Uniform
-from probstat.inverse import Experiment, NoiseModel
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import save_figure
-from probstat.visualization.inference_plots import (
+from uncertis.distributions import Uniform
+from uncertis.inverse import Experiment, NoiseModel
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import save_figure
+from uncertis.visualization.inference_plots import (
     plot_chain_traces,
     plot_posterior_marginals,
 )
-from probstat.visualization.uq import plot_calibration_prediction
-from probstat.workflow import UQStudy
+from uncertis.visualization.uq import plot_calibration_prediction
+from uncertis.workflow import UQStudy
 
 TRUE_AMPLITUDE = 5.0
 TRUE_RATE = 0.3

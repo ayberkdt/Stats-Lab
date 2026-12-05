@@ -69,7 +69,7 @@ References: [REF-POSSOLO-2015], [REF-HUBER-1964], [REF-ROUSSEEUW-CROUX-1993],
 ## Amendment: datasets, covariance sidecars, resource limits, imputation and monitors
 
 Work package 09 continues with these additions, all standard library only
-and in `probstat.measurement` (layer 5):
+and in `uncertis.measurement` (layer 5):
 
 1. **`measurement.datasets`**: `ChannelSpec` (unit, scale type, time scale,
    epoch, source IDs), `MeasurementDataset` (unique record IDs, one finite

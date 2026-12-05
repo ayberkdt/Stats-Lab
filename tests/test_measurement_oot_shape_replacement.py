@@ -25,8 +25,8 @@ import math
 import random
 import unittest
 
-from probstat.linalg import inverse_spd
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd
+from uncertis.measurement import (
     AgeReplacementCosts,
     IntervalOotRecord,
     age_replacement_cost_rate,
@@ -43,8 +43,8 @@ from probstat.measurement import (
     shape_covariate_weibull_scores,
     simulate_age_replacement,
 )
-from probstat.measurement.oot_noisy_replacement import _stationary
-from probstat.optimization import minimize_nelder_mead
+from uncertis.measurement.oot_noisy_replacement import _stationary
+from uncertis.optimization import minimize_nelder_mead
 
 CHECKS = [0.5 * k for k in range(1, 7)]
 TRUTH_MU = math.log(2.0)

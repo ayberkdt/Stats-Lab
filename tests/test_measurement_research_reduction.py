@@ -23,7 +23,7 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     control_variate_normal_mean,
     exact_design_information_gain,
@@ -34,8 +34,8 @@ from probstat.design import (
     randomized_qmc_normal_mean,
     reduction_error_study,
 )
-from probstat.filtering.particle import effective_sample_size
-from probstat.foundations.random_streams import RandomStream
+from uncertis.filtering.particle import effective_sample_size
+from uncertis.foundations.random_streams import RandomStream
 
 
 class Checks(unittest.TestCase):
@@ -45,7 +45,7 @@ class Checks(unittest.TestCase):
         """Assert a relative agreement.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -60,7 +60,7 @@ class Checks(unittest.TestCase):
         """Assert agreement within ``k`` Monte Carlo standard errors.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

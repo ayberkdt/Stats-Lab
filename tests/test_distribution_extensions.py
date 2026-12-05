@@ -21,7 +21,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import (
+from uncertis.distributions import (
     PERT,
     Affine,
     Beta,
@@ -54,12 +54,12 @@ from probstat.distributions import (
     Uniform,
     Weibull,
 )
-from probstat.distributions._special import regularized_beta_pair
-from probstat.foundations import RandomStream
-from probstat.modeling import JointInput, RandomInput
-from probstat.multivariate import MultivariateNormal
-from probstat.sampling import latin_hypercube
-from probstat.statistics import gaussian_kde
+from uncertis.distributions._special import regularized_beta_pair
+from uncertis.foundations import RandomStream
+from uncertis.modeling import JointInput, RandomInput
+from uncertis.multivariate import MultivariateNormal
+from uncertis.sampling import latin_hypercube
+from uncertis.statistics import gaussian_kde
 
 SCIPY = {
     "affine_gamma": {

@@ -22,8 +22,8 @@ import math
 import random
 import unittest
 
-from probstat.linalg import cholesky_semidefinite, inverse_spd
-from probstat.measurement import (
+from uncertis.linalg import cholesky_semidefinite, inverse_spd
+from uncertis.measurement import (
     AffineResponse,
     CalibratedResponseStage,
     MeasurementChain,
@@ -54,7 +54,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -72,7 +72,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -88,7 +88,7 @@ class StoredValueMixin(unittest.TestCase):
             rel: Relative tolerance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

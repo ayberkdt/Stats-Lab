@@ -10,22 +10,22 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem,
     krylov_regularization,
     l1_regularized_least_squares,
     linear_gaussian_posterior,
     spectral_diagnostics,
 )
-from probstat.inverse.benchmark_problems import (
+from uncertis.inverse.benchmark_problems import (
     INVERSE_BENCHMARK_CATALOG,
     correlated_gaussian_benchmark,
     deconvolution_benchmark,
     diagonal_spectrum_benchmark,
     sparse_sensing_benchmark,
 )
-from probstat.inverse.iterative import expected_noise_norm
-from probstat.linalg import adjoint_test
+from uncertis.inverse.iterative import expected_noise_norm
+from uncertis.linalg import adjoint_test
 
 
 def distance(left: object, right: object) -> float:

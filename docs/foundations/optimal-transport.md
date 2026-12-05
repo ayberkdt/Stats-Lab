@@ -1,6 +1,6 @@
 # Optimal Transport and Information Geometry
 
-`probstat.information` (layer 2) adds six modules to the entropy and
+`uncertis.information` (layer 2) adds six modules to the entropy and
 divergence tools of [information-theory.md](information-theory.md):
 
 | Module | Contents |
@@ -356,7 +356,7 @@ where the plain iteration has not converged after 10 000.
 ```python
 import random
 
-from probstat.information import (
+from uncertis.information import (
     empirical_wasserstein_1d,
     sinkhorn,
     sliced_wasserstein,
@@ -430,8 +430,8 @@ nearly.transport_cost, sinkhorn(p, q, C, epsilon=0.5).transport_cost  # (0.52599
   `hellinger_distance` uses the `1/2` factor, so it lies in `[0, 1]`.
 
 ```python
-from probstat.distributions import Normal
-from probstat.information import (
+from uncertis.distributions import Normal
+from uncertis.information import (
     discrete_wasserstein, exact_transport, fisher_information,
     hellinger_distance, sinkhorn,
 )

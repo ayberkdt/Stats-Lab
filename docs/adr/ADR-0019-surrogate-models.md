@@ -13,7 +13,7 @@ able to replace the model without changes to those analyses.
 
 ## Decision
 
-1. New layer-5 package `probstat.surrogates`. It may import `modeling` (3),
+1. New layer-5 package `uncertis.surrogates`. It may import `modeling` (3),
    `propagation` (4, for `make_design`), `sampling`, `optimization`, `linalg`,
    `distributions`, and `foundations`. It may not import its layer-5 siblings
    `sensitivity`, `reliability`, or `validation`.
@@ -45,7 +45,7 @@ able to replace the model without changes to those analyses.
    because the surrogate embeds them.
 5. Regression inner products use `math.sumprod` when available (Python 3.12+)
    and fall back to `math.fsum` products otherwise. They are private helpers;
-   Cholesky factorization still comes from `probstat.linalg`.
+   Cholesky factorization still comes from `uncertis.linalg`.
 
 ## Consequences
 

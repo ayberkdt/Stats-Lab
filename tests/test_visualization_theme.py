@@ -30,7 +30,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_palettes_have_six_distinct_series(self) -> None:
         """Both palettes define six distinct series hues and a separate accent."""
-        from probstat.visualization import GRAPHITE, PORCELAIN
+        from uncertis.visualization import GRAPHITE, PORCELAIN
 
         for palette in (PORCELAIN, GRAPHITE):
             self.assertEqual(len(set(palette.series)), 6)
@@ -40,8 +40,8 @@ class ThemeTests(unittest.TestCase):
 
     def test_continuous_functions_use_two_panels_not_twin_axes(self) -> None:
         """Density and probability live in separate single-axis panels."""
-        from probstat.distributions import Exponential
-        from probstat.visualization import plot_continuous_functions
+        from uncertis.distributions import Exponential
+        from uncertis.visualization import plot_continuous_functions
 
         axes = plot_continuous_functions(Exponential(1.2), lower=0.0, upper=4.0)
         figure_axes = axes.figure.axes
@@ -50,16 +50,16 @@ class ThemeTests(unittest.TestCase):
 
     def test_plots_have_assertion_titles_and_save(self) -> None:
         """Every foundation and UQ plot sets a left title and can be saved."""
-        from probstat.distributions import Bernoulli, Normal, Poisson
-        from probstat.monte_carlo import convergence_trace
-        from probstat.visualization import (
+        from uncertis.distributions import Bernoulli, Normal, Poisson
+        from uncertis.monte_carlo import convergence_trace
+        from uncertis.visualization import (
             plot_bernoulli_pmf,
             plot_integer_pmf,
             plot_monte_carlo_convergence,
             plot_normal_pdf,
             save_figure,
         )
-        from probstat.visualization.uq import (
+        from uncertis.visualization.uq import (
             plot_design_comparison,
             plot_method_comparison,
             plot_output_distribution,
@@ -90,17 +90,17 @@ class ThemeTests(unittest.TestCase):
         """Inference, filtering, surrogate, field, and risk plots all render."""
         from types import SimpleNamespace
 
-        from probstat.visualization.inference_plots import (
+        from uncertis.visualization.inference_plots import (
             plot_chain_traces,
             plot_filter_track,
             plot_posterior_marginals,
             plot_surrogate_parity,
         )
-        from probstat.visualization.processes_plots import (
+        from uncertis.visualization.processes_plots import (
             plot_field_realizations,
             plot_kl_spectrum,
         )
-        from probstat.visualization.uq import (
+        from uncertis.visualization.uq import (
             plot_calibration_prediction,
             plot_exceedance_curves,
             plot_form_geometry,
@@ -153,7 +153,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_uncertainty_encodings_render(self) -> None:
         """Fan, spaghetti, quantile dots, and ECDF band plots render."""
-        from probstat.visualization.uncertainty import (
+        from uncertis.visualization.uncertainty import (
             dkw_epsilon,
             plot_ecdf_band,
             plot_fan_chart,
@@ -177,7 +177,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_statistical_model_plots_render(self) -> None:
         """Correlogram, forecast, survival, and regression panels render."""
-        from probstat.visualization.statistics_plots import (
+        from uncertis.visualization.statistics_plots import (
             plot_correlogram,
             plot_forecast,
             plot_regression_diagnostics,
@@ -207,7 +207,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_distribution_comparison_title_and_limits(self) -> None:
         """Violins carry a data-derived title; too many groups are refused."""
-        from probstat.visualization.statistics_plots import (
+        from uncertis.visualization.statistics_plots import (
             plot_distribution_comparison,
         )
 
@@ -224,7 +224,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_monotone_cubic_interpolates_without_overshoot(self) -> None:
         """Fritsch-Carlson passes through the data and keeps monotone data monotone."""
-        from probstat.visualization.theme import monotone_cubic
+        from uncertis.visualization.theme import monotone_cubic
 
         x = [0.0, 1.0, 2.0, 3.0, 4.0]
         y = [0.0, 0.1, 0.2, 5.0, 5.1]
@@ -240,7 +240,7 @@ class ThemeTests(unittest.TestCase):
 
     def test_band_opacity_is_capped_and_area_fades(self) -> None:
         """Bands never exceed 0.18 opacity; the gradient area is clipped."""
-        from probstat.visualization.theme import (
+        from uncertis.visualization.theme import (
             MAX_BAND_ALPHA,
             band,
             gradient_area,
@@ -266,8 +266,8 @@ class ThemeTests(unittest.TestCase):
         """The graphite context paints the dark canvas."""
         from matplotlib.colors import to_hex
 
-        from probstat.distributions import Bernoulli
-        from probstat.visualization import GRAPHITE, chart_theme, plot_bernoulli_pmf
+        from uncertis.distributions import Bernoulli
+        from uncertis.visualization import GRAPHITE, chart_theme, plot_bernoulli_pmf
 
         with chart_theme(GRAPHITE):
             axes = plot_bernoulli_pmf(Bernoulli(0.5))

@@ -7,10 +7,10 @@ Expected values come from routes that do not use the code under test:
   ``z = -theta h``, so ``x_k = x_0 R^k`` and the discrete objective and its
   exact derivative follow in ``fractions.Fraction`` arithmetic;
 - the forward tangent of the same discrete map,
-  :func:`probstat.numerics.rk4_state_sensitivity`, combined with the cost by
+  :func:`uncertis.numerics.rk4_state_sensitivity`, combined with the cost by
   the chain rule written in the test;
 - central differences of the very same discrete objective, built from
-  :func:`probstat.numerics.integrate_fixed_step`, with the order read from a
+  :func:`uncertis.numerics.integrate_fixed_step`, with the order read from a
   least-squares slope of log error against log step;
 - the dot-product identity ``<J v, w> = <v, J' w>`` and the checkpoint
   bookkeeping ``ceil(N / c)`` written out by hand.
@@ -23,7 +23,7 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from probstat.numerics import (
+from uncertis.numerics import (
     AdjointGradient,
     AutodiffUnsupportedError,
     admath,

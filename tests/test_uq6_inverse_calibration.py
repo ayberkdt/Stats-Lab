@@ -5,19 +5,19 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.inference import (
+from uncertis.inference import (
     condition_linear_gaussian,
     fit_simple_linear_regression,
     posterior_predictive,
     posterior_predictive_check,
 )
-from probstat.inverse import (
+from uncertis.inverse import (
     GaussianObservationModel,
     calibrate_linear_gaussian,
     diagnose_linear_identifiability,
 )
-from probstat.multivariate import MultivariateNormal
-from probstat.validation import AdditiveGaussianDiscrepancy
+from uncertis.multivariate import MultivariateNormal
+from uncertis.validation import AdditiveGaussianDiscrepancy
 
 
 class InverseCalibrationTests(unittest.TestCase):

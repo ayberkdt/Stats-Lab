@@ -33,10 +33,10 @@ import unittest
 import warnings
 from collections.abc import Callable, Sequence
 
-from probstat.foundations import derive_seed
-from probstat.inference import chi_square_sf, f_sf
-from probstat.linalg import cholesky, inverse_spd, log_det_spd
-from probstat.measurement import (
+from uncertis.foundations import derive_seed
+from uncertis.inference import chi_square_sf, f_sf
+from uncertis.linalg import cholesky, inverse_spd, log_det_spd
+from uncertis.measurement import (
     CommonMeanFit,
     LikelihoodRatioTest,
     StackedLikelihoodRatioTest,
@@ -48,8 +48,8 @@ from probstat.measurement import (
     stacked_lr_test,
     stacked_lr_test_from_data,
 )
-from probstat.measurement.imputation_stacked_lr import _wishart_precision
-from probstat.optimization import minimize_nelder_mead
+from uncertis.measurement.imputation_stacked_lr import _wishart_precision
+from uncertis.optimization import minimize_nelder_mead
 
 Rows = Sequence[Sequence[float]]
 ALPHA = 0.05

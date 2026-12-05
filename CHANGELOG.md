@@ -21,7 +21,7 @@ the mathematics re-derived.
   (`foundations.units`), scale types with a meaningfulness diagnostic
   (`foundations.scales`), scoped measurement sources whose shared instances
   give the observation covariance (`uq.MeasurementSource`, `uq.SourceGraph`),
-  and the new package `probstat.measurement` (layer 5): OLS, Deming and York
+  and the new package `uncertis.measurement` (layer 5): OLS, Deming and York
   calibration lines with both York standard-error conventions, inverse
   prediction with a covariance-aware budget and a Monte Carlo check of the
   first-order gap, CSV indication records that keep missing and flagged rows,
@@ -33,7 +33,7 @@ the mathematics re-derived.
   failed checks first. Every test number comes from a fixture of the
   measurement roadmap.
 - **Fusion, covariance intersection and identifiability** (experimental,
-  ADR-0156). `probstat.measurement.fusion`: independent fusion in information form,
+  ADR-0156). `uncertis.measurement.fusion`: independent fusion in information form,
   covariance intersection with the trace or log-determinant weight and the
   variance independent fusion would wrongly claim, the closed-form, Riccati
   and simulated steady state of a random walk in white noise, and a
@@ -54,13 +54,13 @@ the mathematics re-derived.
   and linear least squares by scaled QR or SVD with the log relative error
   against the NIST Longley certified values (EQ-MEAS-INT-001 to 006).
 - **Traceability chains, drift risk and laboratory baselines**
-  (experimental, ADR-0160, ADR-0161). `probstat.measurement.traceability` (`TraceabilityGraph`,
+  (experimental, ADR-0160, ADR-0161). `uncertis.measurement.traceability` (`TraceabilityGraph`,
   `TraceabilityNode`, `CalibrationCertificate`, `LinearDriftModel`,
   `recalibration_interval`: a calibration chain whose shared standards are
   one latent source, certificate selection by date, metadata states that
   never claim physical traceability, and the out-of-tolerance risk of a
   linear drift against a policy maximum; ADR-0160) and
-  `probstat.measurement.laboratories` (`tilt_uncertainty`, `TwoDofChain`,
+  `uncertis.measurement.laboratories` (`tilt_uncertainty`, `TwoDofChain`,
   `heater_step_response`, `pixel_mean_uncertainty` and
   `weibull_strength_summary`: analytic baselines for tilt from gravity, a
   two-mass chain, sensor lag after a heater step, a pixel average with
@@ -76,7 +76,7 @@ the mathematics re-derived.
   Gaussian ARMA likelihood with the standard uncertainty of the mean of an
   autocorrelated record (ADR-0155).
 - **GUM worked examples, Monte Carlo validation and complex outputs**
-  (experimental, ADR-0148 amendment). New module `probstat.uq.gum_monte_carlo`:
+  (experimental, ADR-0148 amendment). New module `uncertis.uq.gum_monte_carlo`:
   arcsine, curvilinear trapezoidal and rescaled t input laws, multivariate
   normal and t draws, `monte_carlo_vector` and `propagate_samples` with exact
   accounting of rejected and failed draws and no mean or standard deviation
@@ -84,14 +84,14 @@ the mathematics re-derived.
   regions with several intervals, joint coverage factors, Bonferroni and
   bivariate-normal box factors, a Gaussian summary check, the exact
   distribution of a sum of rectangles, Rice moments, `compare_intervals` and
-  the signed-rank (Walsh average) interval. In `probstat.uq.gum`:
+  the signed-rank (Walsh average) interval. In `uncertis.uq.gum`:
   `welch_satterthwaite_correlated`, `type_a_vector_evaluation` with the
   multivariate t of JCGM 102, `matrix_definiteness`, `linearization_table`,
   `flag_repeated_inputs` and polar complex arithmetic. Every test number comes
   from a fixture of the measurement roadmap; printed values that the
   equations do not reproduce are tested as such.
 - **Reliability coefficients and interlaboratory consensus** (experimental,
-  ADR-0151 amendment). In `probstat.measurement`: the six Shrout-Fleiss
+  ADR-0151 amendment). In `uncertis.measurement`: the six Shrout-Fleiss
   intraclass correlations with F intervals, Cohen's (weighted) kappa,
   Fleiss' kappa, Krippendorff's alpha, Cronbach's alpha, a one-facet
   generalizability and decision study, constrained count uncertainty, the
@@ -99,7 +99,7 @@ the mathematics re-derived.
   with correlated laboratory effects, Knapp-Hartung intervals, a parametric
   Monte Carlo with finite degrees of freedom, and the scores `z`, `zeta` and
   `E_n` with the own-result covariance
-  (`probstat.measurement.reliability`, `probstat.measurement.interlaboratory`,
+  (`uncertis.measurement.reliability`, `uncertis.measurement.interlaboratory`,
   EQ-MEAS-REL-001 to 008, EQ-MEAS-ILC-001 to 006).
 - **Worked calibration and conformity examples** (experimental, ADR-0150).
   `measurement.calibration_models` adds information criteria and closed-curve
@@ -275,7 +275,7 @@ the mathematics re-derived.
   with an estimability check, joint and physics-only information gain with a
   nuisance offset, `budgeted_exchange_design` with a cost record and the
   D-efficiency, and one-step-ahead sequential design with a seeded simulation.
-- Added `probstat.workflow.campaign` (`ExperimentCampaign`, `CampaignState`,
+- Added `uncertis.workflow.campaign` (`ExperimentCampaign`, `CampaignState`,
   `TRANSITIONS`, `ModelRegistry`, `QCPolicy`, `CampaignBudget`: a staged
   measurement campaign from feasibility to the next-measurement choice, as an
   append-only hash-chained record with the failed, incomplete, aborted and
@@ -305,7 +305,7 @@ the mathematics re-derived.
   accelerometer scale error cancels from tilt, and tests a two-state attitude
   filter by NEES on held-out trajectories, with a white-noise-only model as the
   negative case. Equations EQ-MEAS-LAB-101 to 105; ADR-0161 amendment.
-- `probstat.uq.gum_bayes` (ADR-0148): the Bayesian reading of Type A
+- `uncertis.uq.gum_bayes` (ADR-0148): the Bayesian reading of Type A
   evaluation of JCGM 101 clause 6.4.9 as `bayesian_type_a`,
   `reference_prior`, `credible_interval` and `bayesian_standard_uncertainty`
   (the `t` posterior with `n - 1` degrees of freedom, `None` or a refusal where
@@ -314,7 +314,7 @@ the mathematics re-derived.
   `normal_inverse_gamma_update`, `mean_posterior`) and
   `type_a_comparison_table` of `u_GUM` against `u_Bayes` for small `n`
   (EQ-MEAS-GUM-020 to EQ-MEAS-GUM-022).
-- `probstat.risk.value_of_information` (ADR-0150): EVPI and EVSI beyond the
+- `uncertis.risk.value_of_information` (ADR-0150): EVPI and EVSI beyond the
   normal closed form: `normal_prior_value_of_information` (any accept value,
   quadrature with located kinks), `lognormal_value_of_information` (closed form
   or quadrature), `beta_binomial_value_of_information` (exact enumeration of a
@@ -348,7 +348,7 @@ the mathematics re-derived.
   with predeclared budgets, errors against the oracle, Monte Carlo standard
   errors, wall times and evaluation counts, with `ADR-0162` recording the
   test tiers, fixture discipline, tolerance policy and release-gate results.
-- `probstat.measurement.calibration_eiv`: `orthogonal_distance_regression` for a
+- `uncertis.measurement.calibration_eiv`: `orthogonal_distance_regression` for a
   general model with errors in both variables (per-point standard deviations and
   correlation or 2 by 2 covariances, coefficient covariance from the reduced
   normal equations in the York and scaled conventions, equal to `york_line` for a
@@ -357,7 +357,7 @@ the mathematics re-derived.
   `joint_inverse_prediction`, and `calibrate_chain_response`, which returns a new
   `MeasurementChain` whose response stage carries the fitted coefficients and
   their covariance (ADR-0164).
-- Added `probstat.measurement.msa_ext` (ADR-0165): REML variance components of
+- Added `uncertis.measurement.msa_ext` (ADR-0165): REML variance components of
   unbalanced crossed gauge studies with Satterthwaite-type intervals and a
   check against the ANOVA estimates in balanced designs; Shewhart X-bar/R,
   X-bar/S and individuals/moving-range charts whose constants `c4`, `d2` and
@@ -450,7 +450,7 @@ the mathematics re-derived.
   `EQ-MEAS-GUM-023` to `EQ-MEAS-GUM-026` and `EQ-MEAS-FUS-015` to
   `EQ-MEAS-FUS-017` (ADR-0172).
 - Dynamic calibration, filter covariance and deconvolution
-  (`probstat.measurement.dynamic_calibration`, ADR-0173): the exact output
+  (`uncertis.measurement.dynamic_calibration`, ADR-0173): the exact output
   covariance of an FIR filter and of a first- or second-order IIR filter in
   state-space form, with a full signal covariance, uncertain coefficients to
   first order and an uncertain initial state; the natural frequency, damping
@@ -483,7 +483,7 @@ the mathematics re-derived.
   errors for the stochastic cases and evaluation counts; every new row runs
   in quick mode in `tests/test_measurement_benchmark.py`, and `ADR-0162`
   records the quick-run results in an amendment.
-- `probstat.measurement.calibration_bayes`: `structural_line_fit` (structural
+- `uncertis.measurement.calibration_bayes`: `structural_line_fit` (structural
   errors-in-variables line with normal true reference values, by maximum
   likelihood for a known variance ratio or known error variances, with the
   functional Deming slope and the factor-two variance relation), the classical
@@ -505,7 +505,7 @@ the mathematics re-derived.
   layout (parts nested in operators) with ANOVA components; and Phase I
   limits of a check-standard chart fixed for Phase II, with EWMA and CUSUM
   monitors started from the Phase I baseline.
-- `probstat.design.blocks_ext` (experimental) adds balanced incomplete block
+- `uncertis.design.blocks_ext` (experimental) adds balanced incomplete block
   designs (all `k`-subsets, cyclic difference sets, affine planes of prime
   order, the BIBD check, a seeded randomization with a record, and the
   intrablock analysis with adjusted means and the efficiency factor),
@@ -517,8 +517,8 @@ the mathematics re-derived.
 - Added `design.confidence_sequences`: the normal-mixture e-process for a mean with known variance with Ville stopping, an anytime-valid p-value and a seeded type I error check (EQ-MEAS-PLAN-015), Monte Carlo assurance for normal-mixture and Student t design priors with MCSE and the exact mixture closed form (EQ-MEAS-PLAN-016), and a sequential plan (alpha-spending or constant Pocock and O'Brien-Fleming boundaries) written into the `ExperimentProtocol` analysis text so the fingerprint fixes it before data (EQ-MEAS-PLAN-017) (ADR-0178).
 - Added `measurement.interpretation_ext` (experimental, unreleased; ADR-0179): `ScientificObjective` and `InterpretationRecord` (canonical JSON, SHA-256 digest, a `ResultEvidence` for assumptions, scope, warnings and provenance, a validation label gated by `check_run_leakage`), `interpretation_from_equivalence` and `interpretation_from_noninferiority` (decision derived from the TOST or noninferiority result) and `interpretation_report` (Markdown); [EQ-MEAS-INT-009]. FX-13-NOT-EQUIVALENT carried through the record. Noninferiority and equivalence for a ratio of means or a difference of proportions, meta-regression and a leakage test beyond the run-level check are not started.
 - Multi-parameter value of information and recalibration intervals from a
-  fitted drift (`probstat.risk.value_of_information_multi`,
-  `probstat.measurement.drift_models`, ADR-0180): partial EVPI by regression on
+  fitted drift (`uncertis.risk.value_of_information_multi`,
+  `uncertis.measurement.drift_models`, ADR-0180): partial EVPI by regression on
   several parameters (a full quadratic or higher basis with a leave-one-out
   degree choice and a bootstrap error), EVSI by regression of the net benefit
   on summaries of simulated data, closed forms of both for a linear net benefit
@@ -534,7 +534,7 @@ the mathematics re-derived.
   algorithm and the Hadamard limiting form are refused with `ValueError`
   (ADR-0182).
 - **Time scales, reference frames and source records** (experimental,
-  ADR-0183). `probstat.measurement.convert_scale` converts between TAI, GPS and
+  ADR-0183). `uncertis.measurement.convert_scale` converts between TAI, GPS and
   TT by documented fixed offsets (`ScaleOffsets`) and between UTC and the
   atomic scales only through a caller-supplied `LeapSecondTable`; a missing
   table, another epoch, a reading outside the table or inside an inserted
@@ -630,7 +630,7 @@ the mathematics re-derived.
   `gaussian_t_tuned_radius_factor`) [EQ-MEAS-PLAN-030 to EQ-MEAS-PLAN-035].
 - Added `multivariate_wald_d1`, `d1_degrees_of_freedom`, `MultivariateWaldTest`,
   `pool_chi_square_d2` and `PooledStatisticTest` to
-  `probstat.measurement.imputation_vector`: the pooled multivariate Wald test
+  `uncertis.measurement.imputation_vector`: the pooled multivariate Wald test
   `D_1` with the Li-Raghunathan-Rubin total variance `(1 + r_1) U_bar` and its
   `F` reference law with `nu_1` of equation (5.4), testable on a subset of the
   components, and the pooling `D_2` of `m` chi-square statistics with `r_2` and
@@ -663,7 +663,7 @@ the mathematics re-derived.
   matrices of any rank, exact on the balanced split plot, balanced one-way
   and balanced random-coefficient (Hotelling) layouts; ML fits and boundary
   fits are refused.
-- Digital calibration certificate reader and writer and the calibration-interval rules of ILAC-G24:2007 / OIML D 10:2007 (ADR-0197): `measurement.read_dcc`, `read_dcc_file` and `write_dcc` read and write the numerical results (`si:real` value, unit text, expanded uncertainty, coverage factor and probability) of `dcc:measurementResults`, refuse a DOCTYPE or entity declaration and an oversize document, and round-trip exactly [EQ-MEAS-TRC-008]; `staircase_step`, `staircase_history`, `usage_status` and `check_trigger` apply the staircase (Method 1), in-use time (Method 3) and in-service check (Method 4) rules with caller-supplied factors and bounds [EQ-MEAS-TRC-009], [EQ-MEAS-TRC-010]; the control-chart and statistical methods state no rule in the text and are listed as not implemented in `OIML_D10_METHODS`; benchmark row M13 reads the public PTB mass-set example when `PROBSTAT_DCC_SAMPLE` names a copy with the pinned SHA-256 and otherwise reports "not run: sample not supplied".
+- Digital calibration certificate reader and writer and the calibration-interval rules of ILAC-G24:2007 / OIML D 10:2007 (ADR-0197): `measurement.read_dcc`, `read_dcc_file` and `write_dcc` read and write the numerical results (`si:real` value, unit text, expanded uncertainty, coverage factor and probability) of `dcc:measurementResults`, refuse a DOCTYPE or entity declaration and an oversize document, and round-trip exactly [EQ-MEAS-TRC-008]; `staircase_step`, `staircase_history`, `usage_status` and `check_trigger` apply the staircase (Method 1), in-use time (Method 3) and in-service check (Method 4) rules with caller-supplied factors and bounds [EQ-MEAS-TRC-009], [EQ-MEAS-TRC-010]; the control-chart and statistical methods state no rule in the text and are listed as not implemented in `OIML_D10_METHODS`; benchmark row M13 reads the public PTB mass-set example when `UNCERTIS_DCC_SAMPLE` names a copy with the pinned SHA-256 and otherwise reports "not run: sample not supplied".
 - `measurement.leap_seconds` ships the IANA leap-second list (28 rows, the
   printed expiry 2027-06-28 and hash line; dates outside the validity are
   refused), parses ISO 8601 UTC strings with `23:59:60` only on leap-second
@@ -947,7 +947,7 @@ the mathematics re-derived.
   reported beside the wall time (`rows` in the JSON, `peak KiB` in the
   printed table, `--no-memory` to skip it) and `--newer` to run the rows added
   after the first full run at full size; the whole set runs in the test suite
-  only with `PROBSTAT_SLOW=1` (ADR-0222).
+  only with `UNCERTIS_SLOW=1` (ADR-0222).
 - The equation of the equinoxes, apparent and local sidereal time and polar
   motion in longitude in `measurement.sidereal_time` (work package 02,
   ADR-0223): `lunisolar_arguments` and `mean_obliquity_arcsec` (eqs. 5.19 and
@@ -1014,7 +1014,7 @@ the mathematics re-derived.
   (EQ-MEAS-MSA-030 to 034), checked against dense projection matrices, exact
   rational algebra and seeded coverage.
 - Quasi-Monte Carlo, control-variate and importance-sampling estimators for the
-  measurement gain study (`probstat.design.measurement_research_reduction`,
+  measurement gain study (`uncertis.design.measurement_research_reduction`,
   experimental, ADR-0229): randomized Halton or shifted-lattice estimates over a
   standard normal vector with an error estimate from independent replicates, a
   multi-control estimator with fitted coefficients and the closed-form residual
@@ -1131,7 +1131,7 @@ the mathematics re-derived.
   `InverseStudy`, with a normalized log-likelihood equal to the source one and
   a recorded MAP run that hashes the source graph record and the data),
   EQ-MEAS-SRC-020 to 023, ADR-0236.
-- The other bets of Appendix B of Waudby-Smith and Ramdas in `probstat.design.betting_appendix_b` (ADR-0237): the lower bound on the wealth (`lbow_bet`, `lbow_hindsight_bet`, `lbow_log_lower_bound`), the online Newton step as printed and with the ascent sign (`BetSpec`, `appendix_b_bets`, `appendix_b_log_capital`), diversified, grid and hedged grid Kelly capitals (`dkelly_log_capital`, `gkelly_log_capital`, `hgkelly_log_capital`), the confidence-boundary bets (`conbo_log_capital`, `conbo_confidence_sequence`) and their confidence sequences by grid inversion (`appendix_b_confidence_sequence`), each with or without replacement (EQ-MEAS-PLAN-060 to EQ-MEAS-PLAN-064). Every capital is a martingale by exact enumeration at 1e-14, the sets cover over all 720 orders of a six-point population, and the printed ONS-m update is reported as moving against the data.
+- The other bets of Appendix B of Waudby-Smith and Ramdas in `uncertis.design.betting_appendix_b` (ADR-0237): the lower bound on the wealth (`lbow_bet`, `lbow_hindsight_bet`, `lbow_log_lower_bound`), the online Newton step as printed and with the ascent sign (`BetSpec`, `appendix_b_bets`, `appendix_b_log_capital`), diversified, grid and hedged grid Kelly capitals (`dkelly_log_capital`, `gkelly_log_capital`, `hgkelly_log_capital`), the confidence-boundary bets (`conbo_log_capital`, `conbo_confidence_sequence`) and their confidence sequences by grid inversion (`appendix_b_confidence_sequence`), each with or without replacement (EQ-MEAS-PLAN-060 to EQ-MEAS-PLAN-064). Every capital is a martingale by exact enumeration at 1e-14, the sets cover over all 720 orders of a six-point population, and the printed ONS-m update is reported as moving against the data.
 - **Time-domain covariance of an IIR cascade and timing uncertainty**
   (experimental, ADR-0238). `measurement.iir_cascade_covariance`: the
   sensitivity recursion of the output of a cascade of second-order sections to
@@ -1295,7 +1295,7 @@ the mathematics re-derived.
   baseline with the autocorrelation and a correction that depends on the
   estimate are not implemented.
 - Conformity of a bivariate measurand with an elliptical or polygonal tolerance
-  and acceptance region in `probstat.risk.conformity_regions`:
+  and acceptance region in `uncertis.risk.conformity_regions`:
   `ConvexPolygon`, `Ellipse`, `region_probability` (a one-dimensional integral
   of conditional normal probabilities, equal to the box rule for a rectangle at
   1e-10), `region_specific_risk`, `region_global_risks` (nested integral over
@@ -1459,13 +1459,13 @@ the mathematics re-derived.
   EQ-MEAS-PLAN-073].
 - `measurement.multitaper_line_jackknife`: the harmonic F-test of a sinusoid in coloured noise from the Slepian eigencoefficients (statistic, `F(2, 2K - 2)` p-value in closed form, critical value, estimated amplitude, phase and noise level, `harmonic_f_test`, `harmonic_f_pvalue`, `harmonic_f_critical`, `HarmonicFTest`), the noncentral power with its noncentrality (`harmonic_f_power`, `harmonic_noncentrality`) and the delete-one-taper jackknife of the log multitaper estimate with Student-t intervals (`jackknife_log_estimate`, `jackknife_multitaper_psd`, `JackknifeEstimate`, `JackknifeSpectrum`), derived here as classical forms not read and checked by exact regression identities, closed forms, seeded size and power and seeded coverage of AR spectra (ADR-0262, EQ-MEAS-SIG-100 to -102).
 - Conformity risks of a measurand in three or more components with ellipsoidal
-  regions in `probstat.risk.conformity_ellipsoid` (`Ellipsoid`,
+  regions in `uncertis.risk.conformity_ellipsoid` (`Ellipsoid`,
   `ellipsoid_probability` by the map of the ellipsoid to a ball and the bounded
   chi-square series of `multivariate.gaussian_ball_probability`, equal to the
   ellipse integral at `k = 2` and to the chi-square law for a sphere and a
   centred isotropic law, and `ellipsoid_specific_risk` for a flat or normal
   prior) and the value of a retest of a scalar decision in
-  `probstat.risk.conformity_retest` (`RetestProblem`, `retest_costs`,
+  `uncertis.risk.conformity_retest` (`RetestProblem`, `retest_costs`,
   `retest_region`, `retest_value`: the expected cost of deciding now against
   deciding on the posterior after one more reading, one integral over the
   predictive law of the second reading, with the region of first readings where
@@ -1818,7 +1818,7 @@ the mathematics re-derived.
   the smoothed target (`nested_goal_gain`), and the exhaustive choice or
   ranking of designs (`best_goal_design`, `rank_goal_designs`).
 - `risk.conformity_polyhedron` and `risk.conformity_lot_sequential` (ADR-0292): the probability, the specific risks of a reading and the global consumer's and producer's risks of a polyhedral tolerance and acceptance region in any number of components for a Gaussian process and error (`polyhedron_probability`, `polyhedron_specific_risk`, `polyhedron_global_risks`, `Polyhedron` with `box` and `scaled`), by separation of variables along the Cholesky factor with truncated sampling of each level, a shifted Korobov lattice over the first `k - 1` levels and the last level exact, equal to the box rule for a box, to the polygon integrals for two components and to the scalar risks and the stored values of FX-14-GLOBAL-RISK at one component, and checked against exact products for oblique cubes, the trivariate orthant formula and seeded simulation; and a sequential stopping rule for a lot with a beta prior on the nonconforming fraction and flags with detection and false alarm probabilities (`LotInspectionModel`, `lot_conformance_probability`, `LotStoppingPlan`, `lot_stopping_analysis`, `lot_stopping_operating_characteristic`, `lot_stopping_table`) with the exact acceptance and rejection probabilities, expected sample size, consumer's and producer's risks and operating characteristic by a forward recursion, equal to the fixed-sample rule when no bound is crossed early and checked against exact enumeration of every status vector and flag path, quadrature over the prior and seeded simulation.
-- Sparse-grid propagation of correlated Gaussian posteriors of four to eight inputs (and up to ten) in `probstat.uq.sparse_grid_extended`: `correlated_sparse_grid_rule` and `propagate_correlated_sparse_grid` build the Smolyak rule in the whitened variables and map it by the Cholesky factor or the symmetric square root of the covariance, exact for every polynomial of total degree `2 L + 1` in the original variables [EQ-MEAS-GUM-090]. `gauss_laguerre_rule` and `GammaPosterior` add the generalized Gauss-Laguerre rule of the gamma law by the Golub-Welsch eigenvalue route [EQ-MEAS-GUM-091], `StudentTPosterior` the Student t law as a normal scale mixture over a gamma rule [EQ-MEAS-GUM-092], and `mixed_sparse_grid_rule` and `propagate_mixed_sparse_grid` the sparse grid of independent normal, uniform, gamma and Student t posteriors [EQ-MEAS-GUM-093] (ADR-0293).
+- Sparse-grid propagation of correlated Gaussian posteriors of four to eight inputs (and up to ten) in `uncertis.uq.sparse_grid_extended`: `correlated_sparse_grid_rule` and `propagate_correlated_sparse_grid` build the Smolyak rule in the whitened variables and map it by the Cholesky factor or the symmetric square root of the covariance, exact for every polynomial of total degree `2 L + 1` in the original variables [EQ-MEAS-GUM-090]. `gauss_laguerre_rule` and `GammaPosterior` add the generalized Gauss-Laguerre rule of the gamma law by the Golub-Welsch eigenvalue route [EQ-MEAS-GUM-091], `StudentTPosterior` the Student t law as a normal scale mixture over a gamma rule [EQ-MEAS-GUM-092], and `mixed_sparse_grid_rule` and `propagate_mixed_sparse_grid` the sparse grid of independent normal, uniform, gamma and Student t posteriors [EQ-MEAS-GUM-093] (ADR-0293).
 - **An estimated reading covariance and a reading covariance per standard in the
   multichannel gain model** (experimental, ADR-0294). The matrix-gain fit takes
   replicate readings of each standard with the reading covariance estimated by
@@ -1889,7 +1889,7 @@ the mathematics re-derived.
   `optimal_replacement_age` for the profile scale and shape), with
   EQ-MEAS-TRC-080 to EQ-MEAS-TRC-083.
 - `measurement.structural_chain` (ADR-0299): a fixed-free chain of three masses (`ThreeDofChain`) with natural frequencies and mass-normalized shapes from the generalized symmetric eigenproblem (equal to the closed form of the uniform chain at 3e-16 and to the stored two-mass eigenvalues, frequencies and first-order uncertainties of FX-16-LAB-BASELINES in both rigid limits, with errors that fall by a factor 10 per decade of the third mass or of the inverse third stiffness), eigenvalue gradients with respect to the three stiffnesses and the three masses (1.7e-9 against central differences) and the first-order covariance of the frequencies (seeded simulation of 6000 draws within 1 %); Rayleigh modal damping (`rayleigh_damping_ratios`, `rayleigh_coefficients`) checked against the dense projection of `alpha M + beta K`; and `calibrate_chain_modal`, the calibration of the stiffness scalings and optionally the Rayleigh coefficients from measured frequencies and damping ratios with an additive Gaussian discrepancy of stated scale per datum, marginalized and linearized, equal to the dense joint Gaussian posterior of parameters and discrepancies (3e-9), to the fit without a discrepancy as the scales go to zero (change falling by 100 per decade) and covering the true scalings at 0.960, 0.950 and 0.967 in a seeded study of 300 replicates. The laboratory 4 script and its outputs are unchanged.
-- Posterior of a location from triangular and arcsine readings of known half-width in `probstat.uq.gum_bayes_reading_laws`: `triangular_posterior` and `arcsine_posterior` give the posterior on the intersection of the supports with its mean, standard deviation, distribution function, quantiles and shortest credible interval [EQ-MEAS-GUM-100], [EQ-MEAS-GUM-101], and `reading_posterior` with `student_t_location_prior` gives a Student t prior of the location for Student t, Laplace, rectangular, triangular and arcsine readings by adaptive quadrature [EQ-MEAS-GUM-102], with the limits to the flat and normal priors and their rates [EQ-MEAS-GUM-103] and the quadrature and interval search of [EQ-MEAS-GUM-104] (ADR-0300).
+- Posterior of a location from triangular and arcsine readings of known half-width in `uncertis.uq.gum_bayes_reading_laws`: `triangular_posterior` and `arcsine_posterior` give the posterior on the intersection of the supports with its mean, standard deviation, distribution function, quantiles and shortest credible interval [EQ-MEAS-GUM-100], [EQ-MEAS-GUM-101], and `reading_posterior` with `student_t_location_prior` gives a Student t prior of the location for Student t, Laplace, rectangular, triangular and arcsine readings by adaptive quadrature [EQ-MEAS-GUM-102], with the limits to the flat and normal priors and their rates [EQ-MEAS-GUM-103] and the quadrature and interval search of [EQ-MEAS-GUM-104] (ADR-0300).
 - `design.cluster_summary_moments` and `design.simulate_cluster_response_power`:
   the power of cluster-level t and Wald tests for binary readings with a
   logit-normal cluster effect and count readings with a log-normal Poisson
@@ -1974,7 +1974,7 @@ the mathematics re-derived.
   every square of order 6 tried, while order 14 is not found within the budget
   (ADR-0308, experimental, derived here).
 - **Universal-inference e-processes for Poisson and exponential rates**
-  (experimental, ADR-0309). In `probstat.design.universal_inference_rates`:
+  (experimental, ADR-0309). In `uncertis.design.universal_inference_rates`:
   `poisson_log_e_process`, `poisson_e_process`, `exponential_log_e_process`
   and `exponential_e_process` with a simple or one-sided null, a plug-in or a
   Gamma-mixture numerator and given exposures; `poisson_exact_crossing`, the
@@ -2032,7 +2032,7 @@ the mathematics re-derived.
   a quadrature and to seeded simulations of the exact map, with a measured range
   (the 20 percent point between 0.56 and 0.67 rad rms error for one record) beyond which it is not used, and a documented blind spot near a relative angle of pi
   (ADR-0315, experimental, series and Jacobian classical and not read).
-- Dependence-free bounds of a quotient whose numerator changes sign in `probstat.uq.pbox_signed_quotient`: `signed_quotient_cdf_bounds` bounds `P(X / Y <= z)` for any joint law with given p-box marginals, a divisor above zero and infinite cell ends allowed, through `X - z Y <= 0` and the Frechet bounds of a sum with every comparison decided exactly on the float values [EQ-MEAS-GUM-120], and `signed_quotient_extremal_coupling` constructs a coupling of two equal-weight discrete laws that attains each bound, with a proof in the record [EQ-MEAS-GUM-121].
+- Dependence-free bounds of a quotient whose numerator changes sign in `uncertis.uq.pbox_signed_quotient`: `signed_quotient_cdf_bounds` bounds `P(X / Y <= z)` for any joint law with given p-box marginals, a divisor above zero and infinite cell ends allowed, through `X - z Y <= 0` and the Frechet bounds of a sum with every comparison decided exactly on the float values [EQ-MEAS-GUM-120], and `signed_quotient_extremal_coupling` constructs a coupling of two equal-weight discrete laws that attains each bound, with a proof in the record [EQ-MEAS-GUM-121].
 - Added `design.split_plot_exchange_criteria`: a coordinate exchange for the E, G and c criteria of a split-plot design (random restarts from a seed, criterion values compared with no gradient, a design never worse than its start, singular designs ranked by rank) and the largest prediction variance over a box or a ball by a multistart compass search, checked against the dense covariance, an enumeration of 5985 designs of a small case and dense grids (ADR-0317, EQ-MEAS-DOE-130 and -131).
 - `measurement.state_space_id`: prediction-error identification of a scalar-input scalar-output linear state-space model in innovations form in the observer canonical form (`x+ = A x + B u + K e`, `y = x_1 + D u + e`, parameters `(a, B, K)` and optionally `D`), with its ARMAX map, the one-step prediction error of the steady-state predictor with a refusal of an unstable `A - K C` (up to rounding) and of an iteration that stops on its stability boundary, the Jacobian by three scalar filters, Gauss-Newton with step halving from an ARX start, the covariance `s^2 (J^T J)^-1` with Student-t intervals, and AIC, AICc and BIC order selection over the state dimension on a common sample (`state_space_fit`, `state_space_prediction_errors`, `state_space_sensitivities`, `select_state_space_order`, `canonical_state_space`, `state_space_to_armax`, `armax_to_state_space`, `state_space_predictor_stable`, `StateSpaceFit`, `StateSpaceCandidate`, `StateSpaceOrderSelection`), checked against ARMAX recursions, a state-space derivative recursion, central differences, an independent ARMAX(1, 1, 1) minimization, a dense covariance and seeded studies; `measurement.box_jenkins` now tests convergence on the full Gauss-Newton step and refuses an iterate whose step the admissibility test cuts to nothing (ADR-0318)
 - `measurement.cubature_ninth_degree`: fully symmetric cubature rules of degree nine for the standard Gaussian weight in one to six dimensions (5, 20, 57, 137, 253 and 429 points) from orbits of the signed permutations, with the moment equations derived and solved by a seeded multistart of Newton steps and the residual of every equation stored (exact for all 10, 55, 220, 715, 2002 and 5005 monomials of degree at most nine to 1e-12 and not at degree ten, invariant under permutations and sign changes, equal to five-point Gauss-Hermite in one dimension, mean and covariance of one smooth test map at two to four dimensions closer to tensor Gauss-Hermite quadrature than the degree-seven rule, error 8.9e-6 against 2.1e-4 for an exponential map at three dimensions, and not closer for positive bump maps), with negative weights reported from three dimensions on (negative mass 2.3e-4, 9.9e-4, 0.059 and 0.145), the origin weight negative from five dimensions so that a bump at the mean can get a negative variance (flag `covariance_psd`), and dimensions above six refused.
@@ -2057,7 +2057,7 @@ the mathematics re-derived.
   level) (derived here, no novelty claim). A parameter at the edge of its search
   box is reported with `at_boundary` and no covariance.
 - Sparse-grid propagation of independent beta and lognormal posteriors in
-  `probstat.uq.sparse_grid_beta_lognormal`: `BetaPosterior` (shapes and end
+  `uncertis.uq.sparse_grid_beta_lognormal`: `BetaPosterior` (shapes and end
   points) with the Gauss rule of the beta law as the eigenvalues of the Jacobi
   matrix of its recurrence (`beta_gauss_rule`, `beta_recurrence`, with a
   diagnostic `beta_rule_moment_error`), `LognormalPosterior` as the
@@ -2096,7 +2096,7 @@ the mathematics re-derived.
   block designs, and passes the blocks to the existing intrablock analysis
   (ADR-0325, experimental, derived here).
 - The stacked likelihood-ratio test of multiple imputations in
-  `probstat.measurement.imputation_stacked_lr` (Algorithm 1 of Chan and
+  `uncertis.measurement.imputation_stacked_lr` (Algorithm 1 of Chan and
   Meng): `stacked_lr_test` and `stacked_lr_test_from_data` combine the
   maximised log-likelihoods of the `m` completed data sets, of their stack and
   of the null on the stack into a non-negative statistic that does not depend
@@ -2128,9 +2128,9 @@ the mathematics re-derived.
   within Monte Carlo standard errors (ADR-0327, experimental, derived here; the
   filter-design procedure of Eichstaedt and others was not read and is not
   implemented).
-- Optimal low-rank approximations of the posterior mean of a linear-Gaussian problem in `probstat.measurement` (ADR-0328): `posterior_mean_low_rank` returns a `LowRankMeanBasis` with the best map of rank at most `r` and the best low-rank update of the prior covariance applied to the data term (Theorems 4.1 and 4.2 of Spantini et al., 2015), their closed Bayes risks and a table of the risks against the order, the Bayes risk of any matrix (`risk_of_matrix`) and the exact posterior-mean map, with the triplets taken from the singular value decomposition of the whitened forward map on its smaller side; a nonlinear forward map and a matrix-free operator are not provided and the routines are dense (at most 200 parameters and 200 readings).
+- Optimal low-rank approximations of the posterior mean of a linear-Gaussian problem in `uncertis.measurement` (ADR-0328): `posterior_mean_low_rank` returns a `LowRankMeanBasis` with the best map of rank at most `r` and the best low-rank update of the prior covariance applied to the data term (Theorems 4.1 and 4.2 of Spantini et al., 2015), their closed Bayes risks and a table of the risks against the order, the Bayes risk of any matrix (`risk_of_matrix`) and the exact posterior-mean map, with the triplets taken from the singular value decomposition of the whitened forward map on its smaller side; a nonlinear forward map and a matrix-free operator are not provided and the routines are dense (at most 200 parameters and 200 readings).
 - Lot risks when the readings of a lot share an error, in
-  `probstat.risk.conformity_lot_common_error`: `lot_risks_common_error` and
+  `uncertis.risk.conformity_lot_common_error`: `lot_risks_common_error` and
   `CommonErrorLotRisks` give the probability that a lot is accepted, that all
   items conform and both, and the consumer's and producer's risks, for readings
   `y_i = q_i + u + w_i` with a common error `u` and independent item errors
@@ -2145,7 +2145,7 @@ the mathematics re-derived.
   EQ-MEAS-CONF-120 to -122).
 - An inverse Gaussian shared frailty for interval-censored out-of-tolerance records, a comparison with the gamma frailty and a gamma frailty with a covariate-dependent variance (`measurement.oot_frailty_inverse_gaussian`, ADR-0330): the moments `E[Z^k exp(-s Z)]` of the inverse Gaussian law of mean one by a polynomial of positive coefficients evaluated in logarithms (`inverse_gaussian_frailty_moment`, `inverse_gaussian_frailty_density`), the marginal interval likelihood of a Weibull group, its scores and the maximum likelihood fit from three starts with the variance at the boundary when the data show no shared frailty, convergence decided from the scores, the information and the edges of the search range, and a boundary confirmed by the slope at zero variance (`inverse_gaussian_frailty_loglikelihood`, `inverse_gaussian_frailty_scores`, `fit_inverse_gaussian_frailty`, `InverseGaussianFrailtyFit`; equal to the integral over the frailty to 2e-15 and tending to `interval_weibull_loglikelihood` as the variance goes to zero), the gamma and the inverse Gaussian law fitted to the same records with their log-likelihoods and marginal survival and no test between them (`compare_frailty_laws`, `FrailtyLawComparison`), and a gamma frailty with `log theta_g = a + b x_g` (`gamma_frailty_covariate_loglikelihood`, `gamma_frailty_covariate_scores`, `fit_gamma_frailty_covariate`, `GammaFrailtyCovariateFit`; equal to the sum of the gamma group likelihoods and to the common-variance fit for `b = 0`), with EQ-MEAS-TRC-120 to EQ-MEAS-TRC-124.
 - Sparse-grid propagation of correlated non-Gaussian input posteriors in
-  `probstat.uq.sparse_grid_copula`: `propagate_copula_sparse_grid` and
+  `uncertis.uq.sparse_grid_copula`: `propagate_copula_sparse_grid` and
   `copula_sparse_grid_rule` take inputs with normal, uniform, gamma, Student t,
   beta and lognormal marginal posteriors and a Gaussian copula with a
   correlation matrix of the normal scores, not the Pearson correlation of the
@@ -2168,7 +2168,7 @@ the mathematics re-derived.
   ADR-0331); only the Gaussian copula is provided (EQ-MEAS-GUM-140 to -142,
   ADR-0331).
 - **A cubic term per channel in the multichannel gain model** (experimental, ADR-0332). `y = G x + Q(x) + C(x) + b` with a stated list of index triples for the cubic monomials (`measurement.calibration_gain_cubic.cubic_gain_fit`, with `full_cubic_terms` and `cube_terms`) is fitted by least squares with the covariance `Se kron (X'X)^-1` and a refusal of a design whose smallest Cholesky pivot is not above a stated threshold, and inverted by Newton iteration with the implicit-function covariance (`measurement.calibration_gain_cubic.cubic_gain_inverse_prediction`); a grid scan over the calibrated range reports the roots of equal fit, the root returned and whether the scan found no other (EQ-MEAS-CAL-100 to EQ-MEAS-CAL-102). Equal to `quadratic_gain_fit` and its inverse without cubic terms.
-- **Universal-inference e-processes for a gamma rate and a negative binomial mean** (experimental, ADR-0333). In `probstat.design.universal_inference_gamma_nb`: `gamma_rate_log_e_process`, `gamma_rate_e_process` and `gamma_rate_log_numerator` for a gamma reading with known shape (the kernel routine of the Poisson and exponential module with a real event count, so shape 1 is the exponential process) and `negative_binomial_log_e_process`, `negative_binomial_e_process` and `negative_binomial_log_numerator` for a count with known size and a mean null, each with a simple or one-sided null, a plug-in (conjugate posterior mean) or mixture numerator and the null maximiser in closed form; `simulate_gamma_nb_study`, seeded type I error, power and the stopping-time distribution. Not provided: an exact crossing recursion, a confidence sequence by inversion and an unknown shape or size.
+- **Universal-inference e-processes for a gamma rate and a negative binomial mean** (experimental, ADR-0333). In `uncertis.design.universal_inference_gamma_nb`: `gamma_rate_log_e_process`, `gamma_rate_e_process` and `gamma_rate_log_numerator` for a gamma reading with known shape (the kernel routine of the Poisson and exponential module with a real event count, so shape 1 is the exponential process) and `negative_binomial_log_e_process`, `negative_binomial_e_process` and `negative_binomial_log_numerator` for a count with known size and a mean null, each with a simple or one-sided null, a plug-in (conjugate posterior mean) or mixture numerator and the null maximiser in closed form; `simulate_gamma_nb_study`, seeded type I error, power and the stopping-time distribution. Not provided: an exact crossing recursion, a confidence sequence by inversion and an unknown shape or size.
 - **Posterior sensitivity of quantiles** (experimental, ADR-0334).
   `measurement.posterior_quantile_sensitivity` gives the first-order derivative
   of a posterior quantile along a perturbation direction from weighted draws,
@@ -2200,7 +2200,7 @@ the mathematics re-derived.
   orders, lattice and quadrature errors reported separately), equal to
   `risk.polytope_lot_risks` for a zero covariance (ADR-0341, EQ-MEAS-CONF-142).
 - **Aerospace propulsion and space operations** (experimental, ADR-0145).
-  The new package `probstat.aerospace` (layer 7): liquid-engine
+  The new package `uncertis.aerospace` (layer 7): liquid-engine
   performance (`ideal_rocket_performance`, the area-Mach inversion, nozzle
   divergence, the Summerfield separation flag, mixture-ratio tables, the
   turbine-pump balance, `liquid_engine_model`); solid-motor ballistics
@@ -2346,7 +2346,7 @@ the mathematics re-derived.
 ### Added (positive Gaussian cubature, ADR-0394)
 
 - **Positive Gaussian cubature rules for degrees 3, 5 and 7** (experimental,
-  `probstat.measurement.positive_gaussian_rule`). The rules are also exposed
+  `uncertis.measurement.positive_gaussian_rule`). The rules are also exposed
   through `positive_cubature_expectation`, `positive_cubature_transform` and
   `positive_rule_min_support`.
   - *Rules.* Every weight is positive. Degree 5 is available for `n <= 31`
@@ -2386,14 +2386,14 @@ the mathematics re-derived.
 ### Added (directional positive cubature for orbits, ADR-0395)
 
 - **Directional positive Gaussian cubature** (experimental,
-  `probstat.measurement.directional_gaussian_rule`,
+  `uncertis.measurement.directional_gaussian_rule`,
   `directional_cubature_transform`, `DirectionalRule`; [EQ-MEAS-FUS-156]).
   `m` Gauss-Hermite points along one whitened direction times a positive
   degree-3, 5 or 7 rule on the orthogonal complement; every weight positive;
   exact for `p(u'z) q(B'z)` with `deg p <= 2m - 1` and `deg q` up to the
   complement degree.
 - **Orbit uncertainty propagation along the semi-major-axis direction**
-  (experimental, `probstat.aerospace.semi_major_axis_gradient`,
+  (experimental, `uncertis.aerospace.semi_major_axis_gradient`,
   `orbital_cubature_transform`; [EQ-AERO-ORBUQ-001]).
   - *Gain.* In the benchmark (LEO, two-body and J2), once the along-track
     drift exceeds about 0.3 rad the mean error is 3 to 5 orders of magnitude
@@ -2488,7 +2488,7 @@ the mathematics re-derived.
 - **Independent acceptance fixtures** (ADR-0342).
   `tests/engineering_oracles.py` computes the targets AF-01, AF-02, AF-03,
   AF-05, AF-06, AF-09, AF-10, AF-11, AF-14 and AF-15 from exact fractions and
-  closed forms, without importing `probstat`.
+  closed forms, without importing `uncertis`.
   `tests/test_engineering_acceptance_fixtures.py` compares the existing
   linear algebra, source-graph, design, streaming, propagation, conjunction
   and FIR APIs with them. `docs/research/engineering-acceptance-fixtures.md`
@@ -2771,7 +2771,7 @@ the mathematics re-derived.
     variants.
   - `tests/test_oracle_registry.py` fails on an unknown or duplicate fixture
     ID, a fixture without a consumer, a changed data file, an unaccounted
-    stored file, and a producer that imports `probstat` (followed through
+    stored file, and a producer that imports `uncertis` (followed through
     repository modules) or an unlisted third-party module against its
     registration.
 - **Persisted, mergeable streaming state** (experimental, ADR-0366).
@@ -2879,7 +2879,7 @@ the mathematics re-derived.
     labelled `real_data`.
   - `ExperimentCampaign.ingest` is unchanged.
 - **One gradient-provider protocol** (experimental, ADR-0373, guide section
-  32). `probstat.numerics.GradientProvider`, a `runtime_checkable` protocol
+  32). `uncertis.numerics.GradientProvider`, a `runtime_checkable` protocol
   whose `value_and_grad(x)` returns a `GradientResult` (value, gradient, the
   method that ran, `exact`, the declared step of an approximation, calls of the
   function and reverse sweeps, and the fallback reason), with adapters that
@@ -2933,7 +2933,7 @@ the mathematics re-derived.
   catalogue records. The registry records what is written in the repository; it
   does not check a catalogue class against its cited source.
 - **Deflated trace estimator** (experimental, ADR-0377, guide section 36).
-  `probstat.linalg.deflated_hutchinson_trace` estimates `tr(A)` from operator
+  `uncertis.linalg.deflated_hutchinson_trace` estimates `tr(A)` from operator
   products only: a Gaussian sketch and its orthonormal basis `Q` (`k`
   applications), the exact trace `tr(Q'AQ)` on that subspace (`k` more), and
   Rademacher probes of `(I - QQ') A (I - QQ')` for the rest of the budget
@@ -2966,7 +2966,7 @@ the mathematics re-derived.
   adaptive steps, other methods, user derivatives for the reset route.
 - **Exact score of the extended Kalman filter objective** (experimental,
   ADR-0379, `EQ-FILT-EKF-002`, guide section 38).
-  `probstat.filtering.ExtendedKalmanObjective` differentiates the innovation
+  `uncertis.filtering.ExtendedKalmanObjective` differentiates the innovation
   quasi-log-likelihood of the extended Kalman filter with respect to parameters
   in the dynamics, the measurement map, their Jacobians and the covariance and
   prior objects: the recursion is run once on forward-mode dual numbers, so one
@@ -3042,7 +3042,7 @@ the mathematics re-derived.
 
 ### Added (mathematical infrastructure, ADR-0383 to ADR-0393)
 
-- **Sparse storage** (`probstat.linalg.sparse`, experimental, ADR-0383):
+- **Sparse storage** (`uncertis.linalg.sparse`, experimental, ADR-0383):
   immutable `CSRMatrix` and `CSCMatrix` that are `LinearOperator` objects
   accepted by the existing solvers, a `COOBuilder` and `from_triplets` (stable
   counting sort, duplicates summed in input order, explicit-zero policy,
@@ -3105,11 +3105,11 @@ the mathematics re-derived.
   trust-region subproblem (step +0.5, predicted reduction 5/8) with no change to
   `steihaug_cg`.
 - **Manifolds and Riemannian first-order methods** (experimental, ADR-0389):
-  `probstat.optimization.manifolds` with the `Manifold`, `TransportManifold` and
+  `uncertis.optimization.manifolds` with the `Manifold`, `TransportManifold` and
   `HessianManifold` protocols, `EuclideanSpace`, `Sphere`, `Stiefel` (embedded
   metric, QR retraction with a positive `R` diagonal, rank loss refused),
   `SpecialOrthogonal3` (Rodrigues exponential retraction), `ProductManifold`
-  (sum metric) and `check_retraction`; `probstat.optimization.riemannian` with
+  (sum metric) and `check_retraction`; `uncertis.optimization.riemannian` with
   `riemannian_steepest_descent` and `riemannian_conjugate_gradient`
   (Polak-Ribiere plus or Fletcher-Reeves, projection transport, descent reset,
   Armijo backtracking along the retraction), `RiemannianResult`,
@@ -3127,12 +3127,12 @@ the mathematics re-derived.
   or `minimize_nelder_mead`, and replicated SAA with a holdout report). Equation
   records EQ-OPT-SGD-001, EQ-OPT-SGD-002 and EQ-OPT-SAA-001 to EQ-OPT-SAA-003.
 - **CVaR optimization forms and finite-scenario ambiguity sets** (experimental,
-  ADR-0391): `probstat.risk.optimization` with the Rockafellar-Uryasev
+  ADR-0391): `uncertis.risk.optimization` with the Rockafellar-Uryasev
   representation of the discrete CVaR (interval of minimizers, fractional tail
   masses, a subgradient with respect to the scenario losses, checked against
   `conditional_value_at_risk`), a softplus-smoothed CVaR with its one-sided bias
   bound `tau log 2 / (1 - alpha)`, and a mean-variance objective with its loss
-  gradient; `probstat.risk.dro` with the worst-case expectation over an L1
+  gradient; `uncertis.risk.dro` with the worst-case expectation over an L1
   (total-variation) ball by greedy mass transfer and over a Kullback-Leibler
   ball through the scalar dual, with the worst weights, a feasible primal value,
   a dual bound and the limits. Equation records EQ-RISK-CVAROPT-001 to 003 and
@@ -3166,7 +3166,7 @@ the mathematics re-derived.
 
 ### Added (mathematical infrastructure, wave 2, ADR-0420 to ADR-0427)
 
-- **Inequality-constrained convex QP** (`probstat.optimization.qp_active_set`,
+- **Inequality-constrained convex QP** (`uncertis.optimization.qp_active_set`,
   experimental, ADR-0420): `solve_convex_qp`, a primal active-set method for
   `min 1/2 x'Hx + q'x` with equality and inequality rows and a positive
   semidefinite `H`. It has a phase I, row scaling with the multipliers mapped
@@ -3273,7 +3273,7 @@ the mathematics re-derived.
 
 ### Added (mathematical infrastructure, wave 3, ADR-0428 to ADR-0439)
 
-- **Sequential quadratic programming** (`probstat.optimization.sqp`,
+- **Sequential quadratic programming** (`uncertis.optimization.sqp`,
   experimental, ADR-0428): `minimize_sqp` for a `NonlinearProblem` (`f`, `c = 0`,
   `g <= 0`, bounds; one Lagrangian sign convention), built on `solve_convex_qp`.
   Damped BFGS of the Lagrangian Hessian by default, or the exact Hessian
@@ -3287,7 +3287,7 @@ the mathematics re-derived.
   phases, Hessian shifts and the penalty history. Equation records
   EQ-OPT-SQP-001 to EQ-OPT-SQP-003.
 - **Adapter from a nonlinear-program result to the solution map**
-  (`probstat.numerics.nlp_solution_adapter`, experimental, ADR-0429):
+  (`uncertis.numerics.nlp_solution_adapter`, experimental, ADR-0429):
   `nlp_solution_map` builds the solution derivative of a nonlinear program from a
   `ParametricNLP` and an `NLPResult`, refusing unconverged, mis-signed, weakly
   active (also unresolved), non-finite and Hessian-less results with named
@@ -3296,7 +3296,7 @@ the mathematics re-derived.
   apart from evaluations. `check_parameter_derivatives` and `resolve_check`
   (cold-start re-solves with an active-set check) validate the callbacks and the
   derivative. Equation records EQ-IMPL-NLP-001 to EQ-IMPL-NLP-003.
-- **MINRES-QLP** (`probstat.linalg.minres_qlp`, experimental, ADR-0430):
+- **MINRES-QLP** (`uncertis.linalg.minres_qlp`, experimental, ADR-0430):
   `minres_qlp` and `MinresQlpResult` for symmetric, possibly singular or
   indefinite systems (Choi, Paige and Saunders). It returns the minimum-length
   solution of a compatible system and the minimum-length least-squares solution
@@ -3304,7 +3304,7 @@ the mathematics re-derived.
   optional SPD preconditioner, and every success re-checked against the true
   residual. The Lanczos process is not reorthogonalized. Equation record
   EQ-LINALG-QLP-001; bibliography key REF-CHOI-PAIGE-SAUNDERS-2011.
-- **Nonsymmetric sparse LU** (`probstat.linalg.sparse_lu`, experimental,
+- **Nonsymmetric sparse LU** (`uncertis.linalg.sparse_lu`, experimental,
   ADR-0431): `sparse_lu_factor` computes a left-looking sparse LU `P A Q = L U` of
   a nonsymmetric `CSRMatrix` or `CSCMatrix` with threshold partial pivoting and a
   column ordering (natural, reverse Cuthill-McKee or minimum degree on the pattern
@@ -3317,8 +3317,8 @@ the mathematics re-derived.
   document their copy, dtype and duplicate policies; SciPy is a comparator, never
   the oracle. Equation records EQ-LINALG-SPLU-001 to EQ-LINALG-SPLU-003.
 - **Status vocabulary, evaluation cache and derivative capabilities**
-  (`probstat.foundations.solver_status`, `probstat.numerics.evaluation_cache`,
-  `probstat.numerics.derivative_capabilities`, experimental, ADR-0432): the
+  (`uncertis.foundations.solver_status`, `uncertis.numerics.evaluation_cache`,
+  `uncertis.numerics.derivative_capabilities`, experimental, ADR-0432): the
   fourteen common solver statuses as constants with `is_success`,
   `is_certified`, `map_external_status` (an unlisted external name maps to
   `unsupported`, never to success) and `audit_status_strings`, a read-only scan of
@@ -3350,7 +3350,7 @@ the mathematics re-derived.
   deterministic, sample-average mean, CVaR and chance objectives against closed
   forms, an independent holdout, sensitivity to the distribution and the
   ambiguity radius, and a confidence-sequence study of verification effort.
-- **Variance-reduced stochastic gradient** (`probstat.optimization.variance_reduced`,
+- **Variance-reduced stochastic gradient** (`uncertis.optimization.variance_reduced`,
   experimental, ADR-0437): `svrg_minimize` (snapshot option I or option II of
   Johnson and Zhang), `saga_minimize` (Defazio, Bach and Lacoste-Julien) with an
   optional box projection, exact cost accounting, `O(d)` memory for the full pass
@@ -3362,7 +3362,7 @@ the mathematics re-derived.
   EQ-OPT-VR-002; bibliography keys REF-JOHNSON-ZHANG-2013 and
   REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014.
 - **Prior preconditioners and attached backward error**
-  (`probstat.linalg.covariance_preconditioner`, experimental, ADR-0438): prior
+  (`uncertis.linalg.covariance_preconditioner`, experimental, ADR-0438): prior
   preconditioning of a Gauss-Newton Hessian `J'R^-1 J + C^-1` from the library's
   covariance objects, as the left preconditioner `P = C` (`prior_preconditioner`)
   or the symmetric split `L' H L` (`split_prior_preconditioning`;
@@ -3373,7 +3373,7 @@ the mathematics re-derived.
   are not modified. Equation records EQ-LINALG-COVPRE-001 and
   EQ-LINALG-COVPRE-002.
 - **Interior point on sparse and matrix-free linear algebra**
-  (`probstat.optimization.interior_point_sparse`, experimental, ADR-0439):
+  (`uncertis.optimization.interior_point_sparse`, experimental, ADR-0439):
   `minimize_interior_point_sparse` on `SparseNonlinearProblem` (CSR Jacobians,
   sparse or operator Hessians). Route `"sparse_ldl"` solves the reduced KKT system
   by the quasi-definite sparse `LDL'` of ADR-0427 with proved inertia, a recorded
@@ -3390,7 +3390,7 @@ the mathematics re-derived.
 ### Added (mathematical infrastructure, wave 4, ADR-0440 to ADR-0450)
 
 - **Wasserstein distributionally robust expectation**
-  (`probstat.risk.wasserstein_dro`, experimental, ADR-0441):
+  (`uncertis.risk.wasserstein_dro`, experimental, ADR-0441):
   `worst_case_expectation_wasserstein` (and the points form
   `worst_case_expectation_wasserstein_points`, `ground_distance_matrix`,
   `wasserstein_dual_bound`) solves the worst-case expectation over a type-`p`
@@ -3404,7 +3404,7 @@ the mathematics re-derived.
   calibrated; no closed form for unbounded supports is implemented. Equation
   record EQ-RISK-DRO-003.
 - **Polar retraction and Riemannian L-BFGS**
-  (`probstat.optimization.manifolds` and `probstat.optimization.riemannian_lbfgs`,
+  (`uncertis.optimization.manifolds` and `uncertis.optimization.riemannian_lbfgs`,
   experimental, ADR-0442): `Stiefel.polar_retract` and `PolarStiefel` (Stiefel
   manifold with the polar retraction `A (A'A)^(-1/2)`, labelled a retraction, rank
   loss refused). `riemannian_lbfgs` is limited-memory BFGS with the memory pairs
@@ -3415,7 +3415,7 @@ the mathematics re-derived.
   convergence theorem is claimed. Equation records EQ-OPT-RIEM-011 and
   EQ-OPT-RIEM-012.
 - **Adaptive-step ODE adjoint on a frozen mesh**
-  (`probstat.inverse.adaptive_adjoint`, experimental, ADR-0443): embedded
+  (`uncertis.inverse.adaptive_adjoint`, experimental, ADR-0443): embedded
   Runge-Kutta pairs (Bogacki-Shampine 3(2), Dormand-Prince 5(4), coefficients
   checked by the exact order conditions in `Fraction`), `adaptive_integrate` with a
   step-size controller and a rejected-step account, `frozen_mesh_adjoint` (the exact
@@ -3423,7 +3423,7 @@ the mathematics re-derived.
   labelled as the derivative of the frozen-mesh map and not of the adaptive
   algorithm), `frozen_vs_adaptive_gap` and `AdaptiveAdjointProvider` on the
   gradient-provider protocol (`exact=False`). Events and resets are out of scope.
-- **Laplace posterior** (`probstat.inverse.laplace_posterior`, experimental,
+- **Laplace posterior** (`uncertis.inverse.laplace_posterior`, experimental,
   ADR-0444): `posterior_covariance_action` (conjugate gradients on the Gauss-Newton
   operator, success on the recomputed residual, optional prior preconditioner),
   `low_rank_laplace_posterior` (dense, randomized or Lanczos eigenpairs of the
@@ -3434,14 +3434,14 @@ the mathematics re-derived.
   evidence estimate, labelled an estimate). Equation records EQ-INV-LAPPOST-001 to
   EQ-INV-LAPPOST-003.
 - **Filter line search for the interior-point method**
-  (`probstat.optimization.filter_line_search`, experimental, ADR-0445):
+  (`uncertis.optimization.filter_line_search`, experimental, ADR-0445):
   `FilterOptions`, `FeasibilityFilter`, `restore_feasibility`, `RestorationOutcome`,
   `FilterStatistics` and `FilterNLPResult`. `minimize_interior_point` accepts
   `globalization="filter"` (a filter line search with a feasibility restoration
   phase, counts in `filter_stats`) and `filter_options`; the default `"merit"` is
   unchanged. The rules are written in EQ-OPT-FILTER-001 and EQ-OPT-FILTER-002 and are
   not a reproduction of a published algorithm.
-- **Smoothed-aggregation algebraic multigrid** (`probstat.linalg.amg`, experimental,
+- **Smoothed-aggregation algebraic multigrid** (`uncertis.linalg.amg`, experimental,
   ADR-0446): `smoothed_aggregation_amg` builds a smoothed-aggregation hierarchy
   (strength of connection, greedy aggregation, a damped-Jacobi smoothed prolongator
   with a Gershgorin-bounded damping, Galerkin coarse operators, dense Cholesky only on
@@ -3451,7 +3451,7 @@ the mathematics re-derived.
   `amg_strength_of_connection` and `amg_aggregate` expose the first two steps.
   Equation records EQ-LINALG-AMG-001 to EQ-LINALG-AMG-003.
 - **Campaign report and release documents**
-  (`probstat.foundations.campaign_report`, experimental, ADR-0450): `CampaignReport`
+  (`uncertis.foundations.campaign_report`, experimental, ADR-0450): `CampaignReport`
   (the common report of an integrated study: fixed sections, canonical JSON, SHA-256
   digest, Markdown rendering, `validate_campaign_report`), `Preregistration`
   (hypothesis, estimator, sample size, stopping and decision rules, digested) with
@@ -3468,7 +3468,7 @@ the mathematics re-derived.
   unchanged (eight mutants from earlier reviews are listed);
   `stale_cache_check` and `assert_cache_invalidated` in `tests/linalg_helpers.py`
   (test helpers that compare a mutated cached object with a fresh one); and
-  `probstat.foundations.resource_records` (experimental): `measure_resources`,
+  `uncertis.foundations.resource_records` (experimental): `measure_resources`,
   `ResourceRecord`, `rss_snapshot` and `RssSnapshot` record every wall time, the
   `tracemalloc` peak and the process RSS (Windows `ctypes`, Linux
   `/proc/self/status`), each with its measuring method, a canonical JSON form and a
@@ -3481,7 +3481,7 @@ the mathematics re-derived.
   bounds against exact binomial tails, the Dolan-More profile with the benchmark
   harness records, and the campaign hash chain, the dataset manifest digests and the
   checkpoint executor. No source change.
-- **Regularized bilevel approximation** (`probstat.numerics.solution_derivatives`,
+- **Regularized bilevel approximation** (`uncertis.numerics.solution_derivatives`,
   experimental, ADR-0449): `BilevelObjective.approximate`,
   `regularized_kkt_solution_map`, `RegularizedKKTMap`, `RegularizedTangent`,
   `RegularizedAdjoint`, `RegularizedDerivativeCertificate` and
@@ -3725,7 +3725,7 @@ the mathematics re-derived.
   `"timeout"`, which an older reader would call malformed.
 - The producer import scan of the oracle registry reads a dynamic import with a
   literal name (`__import__("scipy")`) as an import of that module; before, it
-  counted as a possible `probstat` import. The 23 earlier entries are
+  counted as a possible `uncertis` import. The 23 earlier entries are
   unchanged (ADR-0376).
 - `numerics.ode_event_adjoint`: the body of `rk4_event_adjoint_gradient` moved
   into the private `_run_event_adjoint`, which takes the cost as a callable, so
@@ -3809,7 +3809,7 @@ the mathematics re-derived.
   code in `src` or `tests` assigned any of them. Results for unchanged attributes are
   bitwise unchanged on 57 cases (ADR-0447).
 
-- `probstat.linalg.krylov` (stable, ADR-0440): audit of the Krylov layer. The
+- `uncertis.linalg.krylov` (stable, ADR-0440): audit of the Krylov layer. The
   observable changes are limited to results that overstated success, exceptions
   turned into `breakdown`, and inputs that were read wrongly.
   - A `"residual_tolerance"` stop of `conjugate_gradient`, `cgls`, `lsqr` and `lsmr`
@@ -3863,13 +3863,13 @@ the mathematics re-derived.
 ### Added (inverse problems, ADR-0144)
 
 - **Matrix-free inverse-problem layer** (experimental, ADR-0144). In
-  `probstat.linalg`: the `LinearOperator` protocol with validated operators
+  `uncertis.linalg`: the `LinearOperator` protocol with validated operators
   (dense, diagonal, callback, selection, permutation, first differences and
   the image gradient with explicit boundaries, 1D convolution) and their
   algebra, `CountingOperator`, `adjoint_test`, `weighted_adjoint`;
   covariance factors with whitening and log-determinants; CGLS, LSQR, LSMR
   and CG with explicit stop reasons; power iteration, Lanczos, Hutchinson
-  traces and the randomized SVD. In `probstat.inverse`:
+  traces and the randomized SVD. In `uncertis.inverse`:
   `LinearInverseProblem` and `solve_regularized` (weighted, affine Tikhonov
   by QR, SVD or Krylov; the legacy `tikhonov` is reproduced exactly),
   `linear_estimator_analysis`, equality-constrained, non-negative,
@@ -3904,10 +3904,10 @@ the mathematics re-derived.
   modulus),
   `profile_likelihood` and `efficient_information`, and the benchmark
   catalog L01-L06 that withholds the truth and flags inverse crimes. In
-  `probstat.optimization`: proximal maps, ISTA/FISTA, PDHG, ADMM, Steihaug CG
+  `uncertis.optimization`: proximal maps, ISTA/FISTA, PDHG, ADMM, Steihaug CG
   and trust-region Newton-CG. In
-  `probstat.inference`: `delayed_acceptance_metropolis`. In
-  `probstat.design`: A-, D-, E- and goal-oriented linear design with greedy
+  `uncertis.inference`: `delayed_acceptance_metropolis`. In
+  `uncertis.design`: A-, D-, E- and goal-oriented linear design with greedy
   and exhaustive selection. Guide:
   `docs/foundations/large-scale-inverse-problems.md`; laboratory:
   `examples/large_scale_inverse_lab.py`; benchmark cases `deblur-l04` and
@@ -3940,7 +3940,7 @@ the mathematics re-derived.
   surrogates, multilevel MCMC. A simulation-based-inference comparison
   (ABC, synthetic likelihood, the library's NPE and NRE, an exact
   reference, a plug-and-play iteration and a Gaussian score test). In
-  `probstat.design`: operator-path A and D criteria, stochastic greedy,
+  `uncertis.design`: operator-path A and D criteria, stochastic greedy,
   sequential and robust linear design. Benchmarks: N03 damped
   oscillator, S01 Poisson imaging, M01 GP discrepancy with correlated
   noise, F01 functional inversion, a 2D gravity case, correlated
@@ -3958,7 +3958,7 @@ the mathematics re-derived.
   pCN and SMC comparisons with Bayes factors for expansion histories, and
   a spherical-harmonic gravity benchmark. `generalized_svd` now accepts
   `m < n` instead of raising; every other default is unchanged.
-- **Batch evaluation contract** (`probstat.foundations`, ADR-0132): an
+- **Batch evaluation contract** (`uncertis.foundations`, ADR-0132): an
   algorithm written as a procedure yields an `EvaluationRequest` (many points
   and the label of the model that must evaluate them) and receives the
   outputs in the same order. `run_procedure` drives it with one batch
@@ -3970,7 +3970,7 @@ the mathematics re-derived.
   `adaptive_monte_carlo_budget_procedure` and
   `propagate_gaussian_mixture_procedure`; there is no batch form of the
   rare-event estimators or the pick-freeze designs.
-- **Uncertainty budgets** (`probstat.uq`, ADR-0133): `BudgetEntry` with
+- **Uncertainty budgets** (`uncertis.uq`, ADR-0133): `BudgetEntry` with
   Type A and Type B evaluations, `UncertaintyBudget` with the law of
   propagation including correlation, Welch-Satterthwaite degrees of freedom
   and expanded uncertainty, a contribution table, and three combination
@@ -3983,7 +3983,7 @@ the mathematics re-derived.
   `adaptive_monte_carlo_budget` implements the adaptive procedure of JCGM 101
   clause 7.9.4 and reports `stabilized=False` when the batch limit is reached.
 - **Tolerance factors, margins, performance measures**
-  (`probstat.propagation`, ADR-0135): exact one- and two-sided normal
+  (`uncertis.propagation`, ADR-0135): exact one- and two-sided normal
   tolerance factors with Howe's approximation as a named alternative,
   `normality_price` against the Wilks bound, `quantify_margin` (margin,
   uncertainty and their ratio, distribution-free or under normality),
@@ -3991,7 +3991,7 @@ the mathematics re-derived.
   with `contingency_for_confidence` and `confidence_of_contingency`, and
   `TechnicalPerformanceMeasure` for a requirement followed across
   milestones. No agency percentages are built in.
-- **Expert elicitation** (`probstat.inference`, ADR-0136):
+- **Expert elicitation** (`uncertis.inference`, ADR-0136):
   `fit_from_quantiles` for nine families with feedback quantiles,
   three-point PERT and triangular laws from bounds or from stated
   quantiles, linear and logarithmic opinion pools, quantile averaging, and
@@ -3999,32 +3999,32 @@ the mathematics re-derived.
   decision maker, cut-off optimisation). The scoring conventions agree with
   the open description of EXCALIBUR in Hanea and Nane (2021), whose worked
   values are pinned in the tests; Cooke's book was not opened.
-- **Credibility assessment scales** (`probstat.validation`, ADR-0139):
+- **Credibility assessment scales** (`uncertis.validation`, ADR-0139):
   a data-driven `CredibilityScale` with constructors for NASA-STD-7009B
   (read; factors are not rolled up, as the standard asks), the predictive
   capability maturity model, and the 2008 NASA scale; assessments, target
   profiles, gaps, an improvement list, the criticality matrix of the
   standard, and text and Markdown rendering.
 - **Filter consistency and non-Gaussian propagation**
-  (`probstat.filtering`, `probstat.multivariate`, ADR-0140): NEES and NIS
+  (`uncertis.filtering`, `uncertis.multivariate`, ADR-0140): NEES and NIS
   tests with chi-square bounds, an innovation whiteness test,
   `covariance_realism` (also with the Cramer-von Mises test, new
-  `probstat.inference.cramer_von_mises_test`); a splitting library computed by L2 minimisation,
+  `uncertis.inference.cramer_von_mises_test`); a splitting library computed by L2 minimisation,
   `split_gaussian`, and `propagate_gaussian_mixture` (also as a batch
   procedure); `gaussian_disc_probability`, `gaussian_ball_probability`
   (Ruben's series with a truncation bound), and
   `maximum_disc_probability`.
-- **Tornado and FAST** (`probstat.sensitivity`, `probstat.visualization`,
+- **Tornado and FAST** (`uncertis.sensitivity`, `uncertis.visualization`,
   ADR-0141): `tornado_analysis` with a non-monotonicity flag,
   `plot_tornado`, extended FAST for first-order and total indices, and
   random balance design with the Tissot-Prieur bias correction.
 - **Chance constraints and reliability-based design**
-  (`probstat.reliability`, ADR-0142): scenario sample sizes and a-priori
+  (`uncertis.reliability`, ADR-0142): scenario sample sizes and a-priori
   and a-posteriori violation bounds, `certify_design`,
   `solve_chance_constrained`, closed-form equivalents for the
   linear-normal and distribution-free cases, an augmented-Lagrangian
   `minimize_constrained`, `rbdo_sora`, and `rbdo_double_loop`.
-- **Schedule risk** (`probstat.cost`, ADR-0143): an activity network with
+- **Schedule risk** (`uncertis.cost`, ADR-0143): an activity network with
   three relation kinds and lags, the critical path method, the PERT
   estimate with its merge bias shown, `simulate_schedule` with correlated
   durations, risk events, criticality and cruciality, and
@@ -4099,12 +4099,12 @@ the last decade enter every layer of the library, each re-derived and tested
 against an independent oracle (the sources could be confirmed
 bibliographically but not opened, so no formula was copied; see
 `docs/research/literature-gaps-2026.md`). Second, a new package,
-`probstat.methodlab`, supplies the tools for deriving an estimator the
+`uncertis.methodlab`, supplies the tools for deriving an estimator the
 library does not contain and for certifying what is claimed about it.
 
 ### Added
 
-- **Method laboratory** (`probstat.methodlab`, ADR-0131): an `Estimator`
+- **Method laboratory** (`uncertis.methodlab`, ADR-0131): an `Estimator`
   contract (a seeded draw with a cost and a lineage of derivation steps);
   combinators for randomized truncation (`single_term_estimator`,
   `coupled_sum_estimator`, which is Rhee and Glynn's independent-sum
@@ -4122,7 +4122,7 @@ library does not contain and for certifying what is claimed about it.
   rule passes 40 000 replicates "not refuted" and is refuted once a control
   variate sharpens the check; the derived unbiased estimator is 14 times
   (99% interval 10.3 to 20.2) more efficient than its predecessor.
-- **Multifidelity estimation** (`probstat.monte_carlo`, ADR-0117):
+- **Multifidelity estimation** (`uncertis.monte_carlo`, ADR-0117):
   `pilot_statistics`; multifidelity Monte Carlo with the closed-form
   allocation, admissibility check, and exhaustive model selection;
   approximate control variates (ACV-IS, ACV-MF); multilevel best linear
@@ -4130,7 +4130,7 @@ library does not contain and for certifying what is claimed about it.
   budget simplex with a certified lower bound, no SDP solver); and
   `compare_multifidelity_estimators`. Every predicted variance equals an
   exact index-set calculation to 11-12 digits.
-- **Anytime-valid inference** (`probstat.inference`, ADR-0119):
+- **Anytime-valid inference** (`uncertis.inference`, ADR-0119):
   `calibrate_p_value`, `e_to_p_value`, `merge_e_values`,
   `e_benjamini_hochberg`; `betting_mean_test`, `paired_betting_test`, and
   `betting_confidence_sequence` for bounded means; and
@@ -4140,29 +4140,29 @@ library does not contain and for certifying what is claimed about it.
 - **Prediction-powered inference**: `prediction_powered_mean` with the
   power-tuned weight, `prediction_powered_variance`,
   `prediction_powered_weight` (ADR-0119).
-- **Conformal prediction** (`probstat.conformal`, ADR-0120): weighted split
+- **Conformal prediction** (`uncertis.conformal`, ADR-0120): weighted split
   conformal under covariate shift, fixed-weight nonexchangeable conformal,
   `conformal_risk_control`, `conformal_p_values` and
   `conformal_outlier_detection`, Mondrian (group-conditional) intervals,
   CV+, and online quantile tracking with a derived long-run bound.
-- **Causal inference** (`probstat.causal`, ADR-0121): omitted-variable-bias
+- **Causal inference** (`uncertis.causal`, ADR-0121): omitted-variable-bias
   sensitivity (`partial_r2`, `robustness_value`, `adjust_for_confounder`;
   the identities hold to 1e-12 when a simulated confounder is actually
   omitted); `dml_partially_linear` and `dml_average_treatment_effect` with
   cross-fitting; `did_two_by_two` and `group_time_effects` for staggered
   adoption with event-study and overall aggregation; synthetic control with
   a duality-gap certificate and placebo ranks; `two_stage_least_squares`.
-- **Bayesian computation** (`probstat.inference`, ADR-0122):
+- **Bayesian computation** (`uncertis.inference`, ADR-0122):
   `pareto_smooth`, `psis_expectation`, and `psis_loo` with the
   sample-size-dependent k-hat threshold; `nested_rhat`; `slice_sampler` and
   `elliptical_slice_sampler`; `metropolis_adjusted_langevin`;
   `stretch_move_sampler`; `parallel_tempering` with even-odd swaps and a
   stepping-stone evidence; `stein_variational_gradient_descent`.
-- **Sensitivity analysis** (`probstat.sensitivity`, ADR-0123):
+- **Sensitivity analysis** (`uncertis.sensitivity`, ADR-0123):
   `rank_sobol_indices` (all first-order indices from one sample),
   `chatterjee_indices`, `borgonovo_delta`, `pawn_indices`,
   `kernel_sobol_indices`, and `active_subspace`.
-- **Rare events** (`probstat.reliability`, ADR-0124):
+- **Rare events** (`uncertis.reliability`, ADR-0124):
   `improved_cross_entropy` with a Gaussian or Gaussian-mixture family,
   `sequential_importance_sampling`, and Bayesian updating as a rare event
   (`bus_limit_state`, `bus_subset_simulation`). On the four-branch function
@@ -4172,11 +4172,11 @@ library does not contain and for certifying what is claimed about it.
 - **Surrogates and optimization** (ADR-0125): `fit_recursive_cokriging`
   (equal to the joint block-covariance Gaussian process to 1.5e-13 for
   fixed hyperparameters), `fit_stochastic_kriging`, `bayesian_quadrature`
-  (`probstat.surrogates`); `bayesian_optimization` with
+  (`uncertis.surrogates`); `bayesian_optimization` with
   `log_expected_improvement` (finite where expected improvement
   underflows), confidence bounds, constraints, knowledge gradient, and
-  Thompson sampling (`probstat.design`).
-- **Sequential decisions** (`probstat.risk`, ADR-0126): `LinUCB`,
+  Thompson sampling (`uncertis.design`).
+- **Sequential decisions** (`uncertis.risk`, ADR-0126): `LinUCB`,
   `LinearThompsonSampling`; off-policy evaluation (`inverse_propensity_score`,
   `self_normalized_ips`, `direct_method`, `doubly_robust`); `FiniteMDP` with
   `value_iteration`, `policy_iteration`, `backward_induction`; and
@@ -4184,15 +4184,15 @@ library does not contain and for certifying what is claimed about it.
   and Markov decision processes.
 - **Robust statistics, dependence, transport** (ADR-0127): `median_of_means`,
   `catoni_mean`, `ledoit_wolf_covariance`, `chatterjee_correlation`,
-  `distance_correlation` (`probstat.statistics`); `sliced_wasserstein`,
-  `empirical_wasserstein_1d`, `unbalanced_sinkhorn` (`probstat.information`).
+  `distance_correlation` (`uncertis.statistics`); `sliced_wasserstein`,
+  `empirical_wasserstein_1d`, `unbalanced_sinkhorn` (`uncertis.information`).
 - **Survival and time series** (ADR-0128): Aalen-Johansen
   `cumulative_incidence` with a delta-method variance and
-  `compare_restricted_means` (`probstat.inference.survival`);
+  `compare_restricted_means` (`uncertis.inference.survival`);
   `bayesian_online_changepoint` (evidence equal to enumeration over all
   segmentations) and `reconcile_forecasts` with OLS, WLS, MinT, and
-  bottom-up (`probstat.timeseries`).
-- **Quasi-Monte Carlo** (`probstat.sampling`, ADR-0118): `rank1_lattice`
+  bottom-up (`uncertis.timeseries`).
+- **Quasi-Monte Carlo** (`uncertis.sampling`, ADR-0118): `rank1_lattice`
   with random shifts, `lattice_squared_error`, component-by-component and
   Korobov generating vectors; `rqmc_mean` with an approximate Student-t
   interval (measured coverage 0.93 to 0.96 at nominal 0.95 for smooth
@@ -4200,7 +4200,7 @@ library does not contain and for certifying what is claimed about it.
   singularity), `rqmc_median`
   (deliberately without an interval), and the construction-free
   `median_random_lattice`.
-- **Simulation-based inference** (`probstat.generative`, ADR-0129):
+- **Simulation-based inference** (`uncertis.generative`, ADR-0129):
   conditional flow matching (`fit_flow_matching`) with ODE sampling and
   log-densities, the closed-form `GaussianMarginalVelocity` as a
   training-free oracle, `fit_flow_matching_posterior` (recovers a bimodal
@@ -4208,7 +4208,7 @@ library does not contain and for certifying what is claimed about it.
   `fit_ratio_estimator`. Validated in one dimension with small networks;
   the flow-matching posterior is mildly overconfident on the linear-Gaussian
   test problem (intervals about 6 % too narrow on average; ADR-0129).
-- **Interacting-particle inversion** (`probstat.inverse`, ADR-0130):
+- **Interacting-particle inversion** (`uncertis.inverse`, ADR-0130):
   `interacting_langevin_sampler` with the finite-ensemble correction (the
   covariance deficit `(J - d - 1)/J` of the uncorrected sampler is derived
   and measured), `unscented_kalman_inversion` (exact posterior mean and
@@ -4321,7 +4321,7 @@ extensions, and parameter estimation in state-space models.
   (one-sided Jacobi after a Householder QR, thin factors, exact zero
   singular values kept), `pseudo_inverse`, and `numerical_rank`, checked
   against R `svd()` (ADR-0110).
-- **Classical regularization** (`probstat.inverse`): `tikhonov` by QR of the
+- **Classical regularization** (`uncertis.inverse`): `tikhonov` by QR of the
   stacked matrix `[A; lambda L]` with filter factors, `truncated_svd`,
   `picard_coefficients`, the parameter-choice rules `l_curve` (maximum
   curvature), `generalized_cross_validation`, and `discrepancy_principle`,
@@ -4330,7 +4330,7 @@ extensions, and parameter estimation in state-space models.
   Tikhonov with `L = I` equals the Gaussian posterior mean, and a test
   checks it. New guide: regularization and ill-posed problems (ADR-0110).
 - **Dimension-robust, tempered, and likelihood-free sampling**
-  (`probstat.inference`): `preconditioned_crank_nicolson` (acceptance
+  (`uncertis.inference`): `preconditioned_crank_nicolson` (acceptance
   0.204, 0.187, 0.186 at dimensions 10, 50, 200 where a fixed random walk
   falls from 0.245 to 0.060), `sequential_monte_carlo` with adaptive
   likelihood tempering and a log-evidence estimate with the Lee-Whiteley
@@ -4539,7 +4539,7 @@ structural-reliability practice.
 
 ### Added
 
-- **Benchmark models** in `probstat.modeling`: the flood (dike overflow and
+- **Benchmark models** in `uncertis.modeling`: the flood (dike overflow and
   maintenance cost) model with its truncated Gumbel, truncated normal,
   triangular, and uniform inputs (quantiles checked against R's `evd`), the
   four-branch series limit state (`P_f = 2.2245e-3` for `k = 7` from
@@ -4612,7 +4612,7 @@ structural-reliability practice.
 
 ## [0.23.0] — 2026-11-16
 
-probstat is checked case by case against R, gains an end-to-end
+uncertis is checked case by case against R, gains an end-to-end
 input-modeling laboratory, and the guides, README, and overview
 presentation show the input-modeling constructions.
 
@@ -4637,11 +4637,11 @@ presentation show the input-modeling constructions.
 - **Parity with R:** `tools/r_oracles/parity.R` writes `tests/data/r_parity.json`
   (136 cases on R's own datasets, with R and package versions, the exact R
   call, and a justified tolerance each), and `tests/test_r_parity.py` checks
-  probstat against it without R: distribution functions of 17 families plus
+  uncertis against it without R: distribution functions of 17 families plus
   the noncentral t and studentized range, descriptive statistics and KDE
   bandwidths, classical tests, lm, glm, glm.nb, rlm, nls, lme, Kaplan-Meier,
   log-rank, Cox, acf/pacf/arima, and fitdistrplus and ismev fits. No
-  probstat defect was found; definitional differences (the mad constant,
+  uncertis defect was found; definitional differences (the mad constant,
   rlm's MAD constant, Kaplan-Meier interval type, arima's approximate diffuse
   prior, glm `vcov` weights, the Fisher odds ratio) are recorded per case.
 - Overview presentation: an evidence slide on input laws built from data
@@ -4855,8 +4855,8 @@ presentation explain the library with checked numbers.
 
 - `UQStudy.sensitivity` estimates every QoI's Sobol indices from one shared
   design, so further QoIs cost no model runs.
-- `probstat.optimization.solvers`, `probstat.visualization.foundations` and
-  `probstat.distributions.wrappers` are split into content-named modules;
+- `uncertis.optimization.solvers`, `uncertis.visualization.foundations` and
+  `uncertis.distributions.wrappers` are split into content-named modules;
   public names are unchanged, old module paths are removed.
 - Development status is 3 - Alpha.
 - 92 equation records, 93 references, 16 decision records, 360 new tests
@@ -5061,26 +5061,26 @@ catch-all modules, and makes every citation traceable to a registered key.
   `workflow.study` subpackage (records, context, and one mixin per stage
   domain composed into `UQStudy`); `distributions/simple_families.py` and
   `more_families.py` are split into one module per family. Every public
-  import path through `probstat.workflow` and `probstat.distributions` is
+  import path through `uncertis.workflow` and `uncertis.distributions` is
   unchanged.
 - The probabilistic-programming layer differentiates traceable programs in
   reverse mode by default and records `gradient_method="reverse"` (it read
   `"autodiff"`); untraceable programs fall back to finite differences with
   the reason recorded. The HMC/NUTS default stays forward mode.
 - `GradientEvaluator` moved to `numerics.gradient_oracle`;
-  `probstat.numerics.GradientEvaluator` still resolves.
+  `uncertis.numerics.GradientEvaluator` still resolves.
 - Decision records moved to `docs/adr/` and the roadmap to
   `docs/roadmap.md`.
 - Every `References:` section must name a `REF-*` or `EQ-*` key; policy-only
-  helpers cite `REF-PROBSTAT-VALIDATION`, `REF-PROBSTAT-API` or
-  `REF-PROBSTAT-REPORTING`. The bibliography is checked for duplicate and
+  helpers cite `REF-UNCERTIS-VALIDATION`, `REF-UNCERTIS-API` or
+  `REF-UNCERTIS-REPORTING`. The bibliography is checked for duplicate and
   uncited keys.
 
 ### Removed
 
-- The module paths `probstat.distributions.simple_families` and
-  `probstat.distributions.more_families` (their classes are still exported
-  from `probstat.distributions`). Objects of those seven families pickled by
+- The module paths `uncertis.distributions.simple_families` and
+  `uncertis.distributions.more_families` (their classes are still exported
+  from `uncertis.distributions`). Objects of those seven families pickled by
   0.16 do not unpickle.
 
 ### Fixed
@@ -5555,7 +5555,7 @@ one report.
   palettes, validated for colour-vision deficiency), assertion titles, direct
   labels, uncertainty bands, and new plots for designs, output distributions,
   FORM geometry, method comparisons, loss exceedance, MCMC, filtering,
-  surrogates, and random fields; `PROBSTAT_CHART_THEME` selects the theme.
+  surrogates, and random fields; `UNCERTIS_CHART_THEME` selects the theme.
 - Labs: central model, UQ study, nonlinear calibration, filtering, surrogate,
   random field, model selection, UQ workflow, uncertainty visualization;
   CI on Python 3.11-3.13; `py.typed`.
@@ -5737,7 +5737,7 @@ one report.
 
 - A canonical, test-enforced ATHENS 2026 VV-UQ coverage matrix containing all
   110 supplied topics with status, target phase, owner, and evidence.
-- A narrow `probstat.uq` package with independent uncertainty-nature and
+- A narrow `uncertis.uq` package with independent uncertainty-nature and
   uncertainty-source classifications, immutable quantities of interest, and a
   validated named forward-model contract.
 - Conservative numerical-error budgets, observed convergence order, and

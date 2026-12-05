@@ -24,8 +24,8 @@ import math
 import statistics
 import unittest
 
-from probstat.foundations import resolve_stream
-from probstat.inference import (
+from uncertis.foundations import resolve_stream
+from uncertis.inference import (
     backfit_additive_model,
     bspline_basis,
     bspline_design_matrix,
@@ -41,7 +41,7 @@ from probstat.inference import (
     partial_dependence,
     uniform_knots,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     Matrix,
     cholesky,
     cholesky_solve,
@@ -299,7 +299,7 @@ class PSplineTests(unittest.TestCase):
             [EQ-SMOOTH-005], [REF-WOOD-2011].
 
         """
-        from probstat.inference._penalized import PenalizedProblem
+        from uncertis.inference._penalized import PenalizedProblem
 
         knots = uniform_knots(min(X), max(X), 8, 3)
         design = bspline_design_matrix(X, knots)
@@ -446,7 +446,7 @@ class SmoothingSplineTests(unittest.TestCase):
             [EQ-SMOOTH-005], [EQ-SMOOTH-007], [REF-WOOD-2011].
 
         """
-        from probstat.inference.splines import _ReinschSystem
+        from uncertis.inference.splines import _ReinschSystem
 
         n = len(X)
         h = [X[i + 1] - X[i] for i in range(n - 1)]

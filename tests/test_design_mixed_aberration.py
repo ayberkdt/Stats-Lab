@@ -9,7 +9,7 @@ recomputed here by a route independent of the code under test:
   with Helmert contrasts (the code uses orthogonal polynomials);
 * invariance to level relabelling and to a random orthogonal rotation of the
   contrasts of every factor;
-* the two-level pattern against :mod:`probstat.design.nonregular_aberration`;
+* the two-level pattern against :mod:`uncertis.design.nonregular_aberration`;
 * regular ``p``-level fractions against the words of the defining contrast
   subgroup, found by testing every vector of ``GF(p)^k`` against every run;
 * the identity ``n^2 (1 + sum_s A_s) = (prod_j s_j) sum_g m_g^2``, derived in
@@ -19,7 +19,7 @@ recomputed here by a route independent of the code under test:
 * the subset search against a direct enumeration of column products with exact
   fractions on the 12-run and 16-run cases, and the 16-run Sylvester search
   against the regular minimum aberration of
-  :func:`probstat.design.factorial.minimum_aberration`;
+  :func:`uncertis.design.factorial.minimum_aberration`;
 * the exchange search against the exhaustive optimum.
 
 References:
@@ -37,7 +37,7 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     column_subset_pattern,
     generalized_word_length_pattern,
     hadamard_columns,
@@ -49,7 +49,7 @@ from probstat.design import (
     orthonormal_contrasts,
     projection_aberration_ranking,
 )
-from probstat.design.factorial import minimum_aberration
+from uncertis.design.factorial import minimum_aberration
 
 FX_07_PB12_GENERATOR = [1, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1]
 

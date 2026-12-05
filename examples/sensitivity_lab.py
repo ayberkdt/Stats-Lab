@@ -57,9 +57,9 @@ import math
 import random
 from pathlib import Path
 
-from probstat.sensitivity import central_difference_gradient, estimate_sobol_indices
-from probstat.visualization import save_figure
-from probstat.visualization.uq import plot_sobol_indices
+from uncertis.sensitivity import central_difference_gradient, estimate_sobol_indices
+from uncertis.visualization import save_figure
+from uncertis.visualization.uq import plot_sobol_indices
 
 # Seed of the two base samples of the Sobol design.
 SEED = 2026

@@ -3,7 +3,7 @@
 The roadmap stores no fixture for these operations, so no identifier starts
 with ``FX-``. The oracles are:
 
-* the finite-end results of :mod:`probstat.uq.pbox_operations` (the new
+* the finite-end results of :mod:`uncertis.uq.pbox_operations` (the new
   functions must equal them cell by cell and bound by bound at relative 1e-12
   when every end is finite);
 * brute-force enumeration written in this file (all cell pairs, the extreme
@@ -32,8 +32,8 @@ import unittest
 from bisect import bisect_right
 from collections.abc import Callable
 
-from probstat.distributions import Exponential, Normal, Uniform
-from probstat.uq import (
+from uncertis.distributions import Exponential, Normal, Uniform
+from uncertis.uq import (
     PBox,
     dependency_bounds,
     dependency_free_cdf_bounds,

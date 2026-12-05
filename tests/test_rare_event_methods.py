@@ -17,16 +17,16 @@ import statistics
 import unittest
 from collections.abc import Callable, Mapping
 
-from probstat.distributions import Normal
-from probstat.distributions._special import regularized_gamma_q
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.distributions._special import regularized_gamma_q
+from uncertis.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     JointInput,
     ProbabilisticModel,
     RandomInput,
     four_branch_model,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     OPTIMAL_LEVEL_EXPONENT,
     OPTIMAL_LEVEL_PROBABILITY,
     OPTIMAL_LEVELS_PER_LOG,
@@ -39,7 +39,7 @@ from probstat.reliability import (
     optimal_splitting,
     splitting_coefficient_of_variation,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 PHI = Normal(0.0, 1.0)

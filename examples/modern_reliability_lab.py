@@ -120,9 +120,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Normal
-from probstat.foundations.random_streams import resolve_stream
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     JointInput,
     ProbabilisticModel,
@@ -132,7 +132,7 @@ from probstat.modeling import (
     gauss_hermite,
     standard_normal_cdf,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     ModelLimitState,
     ak_mcs,
     ak_ss,
@@ -141,12 +141,12 @@ from probstat.reliability import (
     moving_particles,
     subset_simulation,
 )
-from probstat.surrogates import (
+from uncertis.surrogates import (
     ProbabilisticSurrogate,
     fit_deep_ensemble,
     fit_pc_kriging,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 # Root seed: run ``i`` of a method uses the seed ``SEED + i``.
 SEED = 2026
@@ -178,7 +178,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -636,7 +636,7 @@ def label_points(
         [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     palette = theme.active_palette()
     axes.get_xlim()
@@ -708,7 +708,7 @@ def cost_figure(case: Case, summaries: Sequence[Summary]) -> str:
         [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     axes = theme.new_axes(figsize=(7.2, 4.4))
     items: list[tuple[float, float, str]] = []
@@ -1060,7 +1060,7 @@ def surrogate_figure(runs: Sequence[tuple[str, Any]]) -> str:
         [EQ-REL-MLS-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     axes = theme.new_axes(figsize=(7.2, 4.6))
     xs = [-4.0 + 8.0 * k / 80 for k in range(81)]
@@ -1182,8 +1182,8 @@ def blind_spot_figure(runs: Sequence[tuple[str, Any]]) -> str:
         [EQ-REL-AKMCS-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
-    from probstat.visualization.reliability_plots import plot_ak_mcs_classification
+    from uncertis.visualization import theme
+    from uncertis.visualization.reliability_plots import plot_ak_mcs_classification
 
     plt = theme.pyplot()
     figure, panels = plt.subplots(1, 2, figsize=(9.6, 5.2), sharey=True)

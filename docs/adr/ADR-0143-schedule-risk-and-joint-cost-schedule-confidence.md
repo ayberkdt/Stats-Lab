@@ -6,7 +6,7 @@
 
 ## Context
 
-`probstat.cost.cost_risk` computes a cost S-curve and a joint confidence level
+`uncertis.cost.cost_risk` computes a cost S-curve and a joint confidence level
 (JCL) from paired cost and schedule samples, but nothing in the library
 produced the schedule samples: there was no activity network, no critical
 path, and no link between duration and cost. A cost estimate whose schedule
@@ -16,7 +16,7 @@ dependent.
 
 ## Decision
 
-1. **Layer-6 module in `probstat.cost`**: `schedule_risk.py`. It imports
+1. **Layer-6 module in `uncertis.cost`**: `schedule_risk.py`. It imports
    `modeling` (Gaussian copula via `JointInput`), `propagation`
    (`QuantileInterval`), `inference` (Clopper-Pearson), `risk` (`Risk`),
    `statistics`, and `cost.cost_risk`; no new import cycle.

@@ -27,8 +27,8 @@ from typing import Any
 
 import test_campaign_manifest_ingest as campaign_tests
 
-from probstat.foundations.evidence_records import canonical_json
-from probstat.measurement import (
+from uncertis.foundations.evidence_records import canonical_json
+from uncertis.measurement import (
     PARSER_CSV,
     PARSER_JSONL,
     PARSER_TSV,
@@ -58,7 +58,7 @@ from probstat.measurement import (
     read_dataset_table,
     text_format_from_dict,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     CampaignIntegrityError,
     CampaignState,
     ExperimentCampaign,

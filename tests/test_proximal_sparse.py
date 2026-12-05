@@ -7,14 +7,14 @@ import math
 import random
 import unittest
 
-from probstat.inverse.sparse import (
+from uncertis.inverse.sparse import (
     frobenius_norm_bound,
     l1_regularized_least_squares,
     lasso_zero_threshold,
     total_variation_regularized_least_squares,
     total_variation_value,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     Convolution1DOperator,
     DenseOperator,
     DiagonalCovariance,
@@ -24,7 +24,7 @@ from probstat.linalg import (
     adjoint_test,
     lu_solve,
 )
-from probstat.optimization.proximal import (
+from uncertis.optimization.proximal import (
     admm,
     fista,
     ista,

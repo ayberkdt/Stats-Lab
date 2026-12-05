@@ -16,7 +16,7 @@ from fractions import Fraction as F
 
 import math_infra_oracles as oracles
 
-from probstat.numerics import (
+from uncertis.numerics import (
     NLPGoal,
     ParametricNLP,
     SolutionDerivativeInputError,
@@ -24,8 +24,8 @@ from probstat.numerics import (
     nlp_solution_map,
     resolve_check,
 )
-from probstat.numerics.nlp_solution_adapter import _Evaluator, _scaled_kkt
-from probstat.optimization import (
+from uncertis.numerics.nlp_solution_adapter import _Evaluator, _scaled_kkt
+from uncertis.optimization import (
     ConstraintBlock,
     NonlinearProblem,
     minimize_interior_point,

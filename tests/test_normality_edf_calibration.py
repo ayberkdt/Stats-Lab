@@ -15,8 +15,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal, Uniform
-from probstat.inference import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.inference import (
     anderson_darling_test,
     cramer_von_mises_statistic,
     kolmogorov_smirnov_test,

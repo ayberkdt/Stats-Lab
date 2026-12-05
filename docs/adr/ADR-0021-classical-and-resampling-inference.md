@@ -8,7 +8,7 @@
 
 ## Context
 
-`probstat.inference` had point estimators, KS/AD statistics, Wilson and
+`uncertis.inference` had point estimators, KS/AD statistics, Wilson and
 z intervals, Bayesian updating, and MCMC, but no frequentist tests,
 resampling intervals, or power analysis. The estimated-sigma branch of
 `normal_mean_confidence_interval` was openly labelled a large-sample
@@ -17,7 +17,7 @@ distribution has to come from the existing special functions.
 
 ## Decision
 
-1. Everything lives in `probstat.inference` (layer 2). New modules:
+1. Everything lives in `uncertis.inference` (layer 2). New modules:
    - `sampling_distributions`: t, chi-square, F, and noncentral-t tails;
    - `hypothesis_tests`: t tests, TOST, chi-square, Fisher, binomial, ANOVA;
    - `rank_tests`: Mann-Whitney, Wilcoxon;

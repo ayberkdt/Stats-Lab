@@ -28,8 +28,8 @@ imported.
 
 ## Decision
 
-New module `probstat.numerics.nlp_solution_adapter` (experimental, exported
-from `probstat.numerics`).
+New module `uncertis.numerics.nlp_solution_adapter` (experimental, exported
+from `uncertis.numerics`).
 
 ### 1. The parameter (EQ-IMPL-NLP-001, derived here)
 

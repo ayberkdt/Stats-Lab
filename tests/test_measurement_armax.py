@@ -17,8 +17,8 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.linalg import inverse_spd
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd
+from uncertis.measurement import (
     ArmaxFit,
     CascadeResponse,
     OutputErrorFit,

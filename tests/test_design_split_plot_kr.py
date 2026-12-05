@@ -31,7 +31,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     CrossoverDesign,
     analyze_crossover,
     analyze_crossover_carryover,
@@ -42,8 +42,8 @@ from probstat.design import (
     lag_balance,
     williams_design,
 )
-from probstat.inference.sampling_distributions import f_sf
-from probstat.linalg import inverse_spd, matmul, symmetric_eigen, transpose
+from uncertis.inference.sampling_distributions import f_sf
+from uncertis.linalg import inverse_spd, matmul, symmetric_eigen, transpose
 
 
 def layout(

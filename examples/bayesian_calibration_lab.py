@@ -64,12 +64,12 @@ import math
 import random
 from pathlib import Path
 
-from probstat.inference import posterior_predictive, posterior_predictive_check
-from probstat.inverse import calibrate_linear_gaussian
-from probstat.multivariate import MultivariateNormal
-from probstat.validation import AdditiveGaussianDiscrepancy
-from probstat.visualization import save_figure
-from probstat.visualization.uq import plot_calibration_prediction
+from uncertis.inference import posterior_predictive, posterior_predictive_check
+from uncertis.inverse import calibrate_linear_gaussian
+from uncertis.multivariate import MultivariateNormal
+from uncertis.validation import AdditiveGaussianDiscrepancy
+from uncertis.visualization import save_figure
+from uncertis.visualization.uq import plot_calibration_prediction
 
 # Seed of the synthetic measurements and of the posterior-predictive check.
 SEED = 2026

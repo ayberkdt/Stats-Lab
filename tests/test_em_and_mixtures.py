@@ -7,8 +7,8 @@ import random
 import unittest
 import warnings
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     EMMonotonicityWarning,
     GaussianMixture,
     censored_normal_log_likelihood,
@@ -18,7 +18,7 @@ from probstat.inference import (
     kmeans_plus_plus,
     select_gaussian_mixture,
 )
-from probstat.optimization import minimize_nelder_mead
+from uncertis.optimization import minimize_nelder_mead
 
 TRUE_MIXTURE = GaussianMixture(
     (0.3, 0.5, 0.2),

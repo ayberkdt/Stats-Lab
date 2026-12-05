@@ -32,7 +32,7 @@ re-read in this change.
    in `foundations.stability` holds one label per top-level package and no
    per-module entries, so the label is stated in the module docstring as in
    the other experimental modules). Public names exported from
-   `probstat.numerics`: `jacobian_vector_product`, `value_and_vjp`,
+   `uncertis.numerics`: `jacobian_vector_product`, `value_and_vjp`,
    `value_and_hvp`, `DerivativeProduct`, `strict_kinks` [EQ-AD-PROD-001,
    EQ-AD-PROD-002].
 2. **`jacobian_vector_product(function, x, direction)`** calls the function
@@ -65,7 +65,7 @@ re-read in this change.
    must raise the class that `reverse_autodiff` defined, and `reverse_autodiff`
    imports `autodiff`, so the class was moved to `numerics._kink_policy` and
    `reverse_autodiff` imports it under the same name. `__module__` is set to
-   `probstat.numerics.reverse_autodiff`, so its public path, `isinstance`
+   `uncertis.numerics.reverse_autodiff`, so its public path, `isinstance`
    checks and pickles are unchanged. Its docstring now also names the strict
    kink case, which changes the first line in the generated API reference.
 7. **Kink primitives found.** A search of `autodiff.py` and

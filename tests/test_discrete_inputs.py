@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Bernoulli,
     Binomial,
     Categorical,
@@ -22,7 +22,7 @@ from probstat.distributions import (
     Poisson,
     StudentT,
 )
-from probstat.modeling import (
+from uncertis.modeling import (
     ClaytonCopula,
     IntegerCodedCategorical,
     IntervalInput,
@@ -31,8 +31,8 @@ from probstat.modeling import (
     RandomInput,
     is_discrete_law,
 )
-from probstat.reliability import ModelLimitState, form_hlrf, inverse_form, sorm
-from probstat.uq import QuantityOfInterest, UncertaintyNature
+from uncertis.reliability import ModelLimitState, form_hlrf, inverse_form, sorm
+from uncertis.uq import QuantityOfInterest, UncertaintyNature
 
 
 class InterfaceTests(unittest.TestCase):

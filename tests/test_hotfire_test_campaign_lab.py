@@ -1,9 +1,9 @@
 """Regression tests of the hot-fire test campaign laboratory.
 
 The lab (``examples/hotfire_test_campaign_lab.py``) calibrates a synthetic
-engine with ``probstat.validation.KOHEmulatorCalibration`` and
+engine with ``uncertis.validation.KOHEmulatorCalibration`` and
 ``FunctionalCalibration`` and chooses the next test with the nonlinear
-expected-information-gain tools of ``probstat.design``. These tests import the
+expected-information-gain tools of ``uncertis.design``. These tests import the
 lab without running ``main``, check its closed-form building blocks against
 independent formulas, and run each stage with sizes smaller than the lab's
 (the Isp emulator keeps its full size because it is cheap and because 30 runs
@@ -31,11 +31,11 @@ from dataclasses import replace
 from pathlib import Path
 from types import ModuleType
 
-from probstat.design.nonlinear_optimal import (
+from uncertis.design.nonlinear_optimal import (
     NonlinearExperimentModel,
     laplace_eig,
 )
-from probstat.validation.koh_emulator import KOHEmulatorCalibration
+from uncertis.validation.koh_emulator import KOHEmulatorCalibration
 
 LAB_PATH = Path(__file__).parents[1] / "examples" / "hotfire_test_campaign_lab.py"
 

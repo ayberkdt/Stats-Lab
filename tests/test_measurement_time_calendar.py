@@ -21,8 +21,8 @@ import random
 import unittest
 from datetime import UTC, date, datetime, timedelta, timezone
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     IANA_LEAP_SECOND_ROWS,
     IANA_LEAP_SECOND_TABLE,
     NTP_EPOCH,
@@ -342,7 +342,7 @@ class LeapSecondWithOffsetTests(unittest.TestCase):
 
     def test_negative_leap_second_table_in_a_zone(self) -> None:
         """A synthetic negative leap second refuses 23:59:59 UTC from any zone."""
-        from probstat.measurement import LeapSecondTable
+        from uncertis.measurement import LeapSecondTable
 
         midnight = float((date(2030, 1, 1) - date(1900, 1, 1)).days * 86400)
         table = LeapSecondTable(

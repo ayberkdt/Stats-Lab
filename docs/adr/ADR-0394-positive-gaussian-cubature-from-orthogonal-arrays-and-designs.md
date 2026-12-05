@@ -1,6 +1,6 @@
 # ADR-0394: Positive Gaussian cubature from orthogonal arrays and designs
 
-- Status: Accepted (experimental API in `probstat.measurement`)
+- Status: Accepted (experimental API in `uncertis.measurement`)
 - Date: 2026-12-04
 
 ## Context

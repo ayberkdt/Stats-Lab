@@ -16,8 +16,8 @@ import statistics
 import unittest
 import warnings
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     SmallExpectedCountWarning,
     adjust_p_values,
     binomial_test,

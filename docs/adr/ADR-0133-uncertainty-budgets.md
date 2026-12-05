@@ -71,7 +71,7 @@ Welch-Satterthwaite factor applied to correlated inputs.
    it is the correlation of a Gaussian copula on normal scores
    ([EQ-UQ-BUDGET-008]); it equals the Pearson correlation only for normal
    marginals.
-9. **Placement.** `probstat.uq`, layer 2, importing only `distributions`,
+9. **Placement.** `uncertis.uq`, layer 2, importing only `distributions`,
    `optimization`, `linalg` and `foundations`.
 10. **Adaptive Monte Carlo (JCGM 101, 7.9.4).**
     `adaptive_monte_carlo_budget` runs batches of `M = max(J, 10^4)` trials,

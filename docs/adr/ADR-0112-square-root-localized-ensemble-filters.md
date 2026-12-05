@@ -61,7 +61,7 @@ for a later 4D-Var.
    result records the analysis, localization, and relaxation it used.
    To keep the package graph acyclic, the filter loop and its result type
    moved from `enkf` to a new `ensemble_filter` module; the public import
-   path `probstat.data_assimilation` is unchanged.
+   path `uncertis.data_assimilation` is unchanged.
 5. **Localization from coordinates.** `Localization` holds one coordinate
    point per state and per observation component, the Gaspari-Cohn
    half-width `c` (weights vanish beyond `2c`, [EQ-DA-LOC-001]), and an

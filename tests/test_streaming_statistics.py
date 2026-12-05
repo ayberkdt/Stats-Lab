@@ -1,4 +1,4 @@
-"""Tests for one-pass streaming accumulators in ``probstat.statistics``."""
+"""Tests for one-pass streaming accumulators in ``uncertis.statistics``."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.foundations import RandomStream
-from probstat.inference import wilson_score_interval
-from probstat.monte_carlo import estimate_mean_streaming, estimate_probability
-from probstat.statistics import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import wilson_score_interval
+from uncertis.monte_carlo import estimate_mean_streaming, estimate_probability
+from uncertis.statistics import (
     ExceedanceCounter,
     P2Quantile,
     ReservoirSampler,
@@ -398,7 +398,7 @@ class RunUntilHonestyTests(unittest.TestCase):
 
     def test_short_stream_and_zero_mean(self) -> None:
         """A 3-item stream and an all-zero stream do not converge."""
-        from probstat.statistics import run_until
+        from uncertis.statistics import run_until
 
         short = run_until(
             [1.0, 1.0001, 1.0002],

@@ -8,17 +8,17 @@ that does not share the code under test:
   covariance of the readings, the score with central differences, the
   information with the covariance of the score over seeded data sets, the
   maximum with grids and with the existing three-stage REML of
-  :mod:`probstat.measurement.msa_unbalanced_nested` for batches nested in
+  :mod:`uncertis.measurement.msa_unbalanced_nested` for batches nested in
   operators;
 - the ANOVA-type sums of squares and their coefficients are compared with
   dense projection matrices of the full design (``y' A y`` and
   ``tr(A V)``);
 - a balanced layout is compared with the moment estimators of
-  :func:`probstat.measurement.destructive_operator_study`;
+  :func:`uncertis.measurement.destructive_operator_study`;
 - the nested layouts of four stages are compared with dense averaging
   matrices (expected mean squares, variances of the component estimators
   and Satterthwaite degrees of freedom as quadratic-form moments), with
-  :func:`probstat.measurement.nested_gauge_study` at three stages and with a
+  :func:`uncertis.measurement.nested_gauge_study` at three stages and with a
   seeded simulation. Simulation is never an expected value.
 
 References:
@@ -33,9 +33,9 @@ import math
 import random
 import unittest
 
-from probstat.distributions import ChiSquare
-from probstat.linalg import inverse_spd, log_det_spd, lu_solve
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare
+from uncertis.linalg import inverse_spd, log_det_spd, lu_solve
+from uncertis.measurement import (
     destructive_operator_study,
     fit_nested_reml,
     fit_unbalanced_operator_reml,

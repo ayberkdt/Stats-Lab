@@ -2,7 +2,7 @@
 
 Calibration finds parameters that minimize a misfit, reliability analysis
 finds the most probable failure point, and quantiles are roots of `F(x) - p`.
-This guide covers the solvers in `probstat.optimization`: finite-difference
+This guide covers the solvers in `uncertis.optimization`: finite-difference
 derivatives, BFGS, Nelder-Mead, Levenberg-Marquardt least squares with its
 Gauss-Newton covariance, and Brent's bracketing root finder. Each returns an
 evaluation count and a convergence flag rather than silently handing back the
@@ -27,7 +27,7 @@ truncation error `O(h^2)` and rounding error `O(eps/h)`. The best step is near
 
 ```python
 import math
-from probstat.optimization import central_gradient, central_hessian
+from uncertis.optimization import central_gradient, central_hessian
 
 # Only +, -, *, / so every platform rounds identically.
 f = lambda x: x[0] * x[0] * x[0] * x[1] + x[1] * x[1] / x[0]
@@ -72,7 +72,7 @@ differences, which costs more evaluations. Both minimizers accept box
 starts in a box.
 
 ```python
-from probstat.optimization import minimize_bfgs, minimize_nelder_mead
+from uncertis.optimization import minimize_bfgs, minimize_nelder_mead
 
 def rosenbrock(x):
     a, b = 1.0 - x[0], x[1] - x[0] * x[0]
@@ -110,7 +110,7 @@ The data below are generated from `y = 2.5 exp(-0.8 t)` plus a fixed,
 deterministic perturbation so the example is reproducible without a seed.
 
 ```python
-from probstat.optimization import least_squares, gauss_newton_covariance
+from uncertis.optimization import least_squares, gauss_newton_covariance
 
 times = tuple(0.5 * k for k in range(12))
 wiggle = (0.03, -0.02, 0.01, 0.02, -0.03, 0.0, 0.01, -0.01, 0.02, -0.02, 0.01, 0.0)
@@ -145,8 +145,8 @@ inside a sign-changing bracket [EQ-OPT-BRENT-001]. A typical use is inverting
 a CDF: the 97.5 % standard normal quantile solves `Phi(x) - 0.975 = 0`.
 
 ```python
-from probstat.optimization import brent_root
-from probstat.distributions import Normal
+from uncertis.optimization import brent_root
+from uncertis.distributions import Normal
 
 standard = Normal()
 root = brent_root(lambda x: standard.cdf(x) - 0.975, 0.0, 5.0)
@@ -192,7 +192,7 @@ root bracket must change sign
 
 ```python
 import inspect
-from probstat.optimization import adam_minimize, multi_start
+from uncertis.optimization import adam_minimize, multi_start
 
 capped = minimize_bfgs(rosenbrock, (-1.2, 1.0), max_iterations=3)
 print(capped.converged, capped.message)

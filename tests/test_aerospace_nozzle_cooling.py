@@ -13,8 +13,8 @@ import statistics
 import unittest
 import warnings
 
-from probstat.aerospace.liquid_engine import area_ratio_from_mach
-from probstat.aerospace.nozzle_cooling import (
+from uncertis.aerospace.liquid_engine import area_ratio_from_mach
+from uncertis.aerospace.nozzle_cooling import (
     ChannelGeometry,
     CoolantProperties,
     GasProperties,
@@ -32,16 +32,16 @@ from probstat.aerospace.nozzle_cooling import (
     solve_wall_network,
     station_profile,
 )
-from probstat.distributions import LogNormal, Normal, TruncatedNormal
-from probstat.propagation import make_design
-from probstat.reliability import (
+from uncertis.distributions import LogNormal, Normal, TruncatedNormal
+from uncertis.propagation import make_design
+from uncertis.reliability import (
     ModelLimitState,
     form_hlrf,
     model_monte_carlo,
     subset_simulation,
 )
-from probstat.sensitivity import sobol_analysis
-from probstat.surrogates import fit_gaussian_process_to_model, validate_gp_emulator
+from uncertis.sensitivity import sobol_analysis
+from uncertis.surrogates import fit_gaussian_process_to_model, validate_gp_emulator
 
 GAMMA = 1.2
 RT = 0.05
@@ -855,7 +855,7 @@ class UncertaintyTests(unittest.TestCase):
             self.assertIn("too small", flag)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowUncertaintyTests(unittest.TestCase):
     """Tighter agreement of the three exceedance estimators (slow tier)."""
 

@@ -12,7 +12,7 @@ assess risk on an emulator) required glue code in every study.
 
 ## Decision
 
-1. `probstat.workflow` (layer 7) provides `UQStudy(model, seed=...)` with
+1. `uncertis.workflow` (layer 7) provides `UQStudy(model, seed=...)` with
    stages `propagate`, `sensitivity`, `screening`, `reliability`, `form`,
    `risk`, `calibrate`, `predict`, and `emulate`.
 2. Each stage draws a named child stream `root.child(stage, k)`, so one root

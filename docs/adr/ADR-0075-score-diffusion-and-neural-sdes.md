@@ -6,12 +6,12 @@
 ## Context
 
 The Phase 6 roadmap item lists diffusion/score systems and neural stochastic
-differential equations. `probstat.processes` already had scalar
+differential equations. `uncertis.processes` already had scalar
 Euler-Maruyama and Milstein schemes (ADR-0023). The shared neural blocks
 were also in place: `numerics.MLP` with flat parameters evaluated through
 `admath`, reverse-mode gradients (`numerics.reverse_value_and_gradient`,
 ADR-0069), and `optimization.adam_minimize`. Normalizing flows and energy
-models belong to a separate `probstat.generative` package. The two topics
+models belong to a separate `uncertis.generative` package. The two topics
 here are stochastic-process methods and stay in layer 2.
 
 Score-based generative modeling (Song et al. 2021) defines a forward SDE

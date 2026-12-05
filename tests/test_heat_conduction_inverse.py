@@ -6,7 +6,7 @@ orders against those oracles, then the inverse methods on synthetic data from
 a FINER mesh (no inverse crime), then the resolution analysis and the
 adversarial cases. The slab is a SYNTHETIC carbon-phenolic-like material;
 nothing here is data for a real heat shield. Expensive replicate studies run
-only with ``PROBSTAT_SLOW=1``.
+only with ``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import math
 import os
 import unittest
 
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inverse.heat_conduction_inverse import (
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inverse.heat_conduction_inverse import (
     SlabFluxOperator,
     SlabProperties,
     averaging_kernel,
@@ -39,8 +39,8 @@ from probstat.inverse.heat_conduction_inverse import (
     tikhonov_flux_estimate,
     triangular_pulse,
 )
-from probstat.inverse.parameter_selection import logarithmic_grid
-from probstat.linalg import (
+from uncertis.inverse.parameter_selection import logarithmic_grid
+from uncertis.linalg import (
     adjoint_test,
     cholesky,
     inverse_spd,
@@ -1123,9 +1123,9 @@ class FailureCaseTests(unittest.TestCase):
             resolution_at_noise_level(op, 1.0, DELTA, 1e-30)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowCoverageStudy(unittest.TestCase):
-    """Replicate studies of the Bayesian band (set PROBSTAT_SLOW=1)."""
+    """Replicate studies of the Bayesian band (set UNCERTIS_SLOW=1)."""
 
     def test_prior_draw_coverage_many_seeds(self) -> None:
         """400 prior draws: pointwise coverage within a few MCSE of 0.95."""

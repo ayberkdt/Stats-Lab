@@ -9,7 +9,7 @@ short and seeded; their convergence diagnostics are drawn or quoted, never
 hidden.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-GELMAN-ETAL-2013],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-GELMAN-ETAL-2013],
     [REF-VEHTARI-ETAL-2021], [REF-KENNEDY-OHAGAN-2001],
     [REF-PAPAMAKARIOS-ETAL-2021], [REF-PEYRE-CUTURI-2019].
 
@@ -24,7 +24,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     Binomial,
     Exponential,
@@ -33,8 +33,8 @@ from probstat.distributions import (
     Normal,
     Uniform,
 )
-from probstat.generative import fit_flow, mean_log_likelihood, real_nvp_flow
-from probstat.inference import (
+from uncertis.generative import fit_flow, mean_log_likelihood, real_nvp_flow
+from uncertis.inference import (
     ConvergenceWarning,
     GaussianMixture,
     fit_multivariate_normal_mle,
@@ -48,13 +48,13 @@ from probstat.inference import (
     select_gaussian_mixture,
     split_rhat,
 )
-from probstat.information import (
+from uncertis.information import (
     exact_transport,
     quantile_wasserstein,
     sinkhorn,
     squared_euclidean_cost_matrix,
 )
-from probstat.inverse import (
+from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
     DiscrepancyProcess,
@@ -65,21 +65,21 @@ from probstat.inverse import (
     ensemble_smoother_mda,
     predict,
 )
-from probstat.linalg import cholesky, inverse_spd, solve_spd
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.multivariate import MultivariateNormal
-from probstat.propagation import compare_designs
-from probstat.statistics import pearson_correlation, quantile
-from probstat.uq import QuantityOfInterest
-from probstat.validation import AdditiveGaussianDiscrepancy
-from probstat.visualization import theme
-from probstat.visualization.calibration_plots import plot_discrepancy_predictions
-from probstat.visualization.hierarchical_plots import (
+from uncertis.linalg import cholesky, inverse_spd, solve_spd
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.multivariate import MultivariateNormal
+from uncertis.propagation import compare_designs
+from uncertis.statistics import pearson_correlation, quantile
+from uncertis.uq import QuantityOfInterest
+from uncertis.validation import AdditiveGaussianDiscrepancy
+from uncertis.visualization import theme
+from uncertis.visualization.calibration_plots import plot_discrepancy_predictions
+from uncertis.visualization.hierarchical_plots import (
     plot_mixture_fit,
     plot_shrinkage,
 )
-from probstat.visualization.transport_plots import plot_quantile_wasserstein
-from probstat.visualization.uq import (
+from uncertis.visualization.transport_plots import plot_quantile_wasserstein
+from uncertis.visualization.uq import (
     plot_calibration_prediction,
     plot_design_comparison,
 )
@@ -98,7 +98,7 @@ def _check_title(axes: Any, facts: dict[str, str]) -> None:
     """Fail when a fact string is missing from the title the plot wrote.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     title = " ".join(axes.get_title(loc="left").split())
@@ -1438,7 +1438,7 @@ def _hdr_levels(values: Sequence[float], cell: float) -> list[float]:
     """Return density levels whose upper sets hold 90% and 50% of the mass.
 
     References:
-        [REF-PROBSTAT-REPORTING]. Grid approximation of highest-density
+        [REF-UNCERTIS-REPORTING]. Grid approximation of highest-density
         regions; no registry equation.
 
     """

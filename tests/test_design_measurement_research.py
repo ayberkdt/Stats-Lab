@@ -26,13 +26,13 @@ import unittest
 from itertools import combinations
 from pathlib import Path
 
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     calibration_information_gain,
     goal_oriented_variance,
     search_calibration_allocation,
 )
-from probstat.design.measurement_research import (
+from uncertis.design.measurement_research import (
     LinearStateSpaceModel,
     SharedNuisanceModel,
     best_sampling_times,
@@ -55,9 +55,9 @@ from probstat.design.measurement_research import (
     state_space_negative_log_likelihood,
     with_first_order_sensor,
 )
-from probstat.linalg import inverse_spd, log_det_spd
-from probstat.measurement.inference_ext import profile_adapter
-from probstat.risk import effective_noise_variance, normal_value_of_information
+from uncertis.linalg import inverse_spd, log_det_spd
+from uncertis.measurement.inference_ext import profile_adapter
+from uncertis.risk import effective_noise_variance, normal_value_of_information
 
 FIXTURES = (
     Path(__file__).parents[1]
@@ -79,7 +79,7 @@ def load_fixture(fixture_id: str) -> dict[str, dict[str, str]]:
         The ``inputs`` and ``outputs`` dictionaries as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     with FIXTURES.open(encoding="utf-8") as handle:
@@ -101,7 +101,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -119,7 +119,7 @@ class Base(unittest.TestCase):
             text: Stored value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -135,7 +135,7 @@ class Base(unittest.TestCase):
             rel: Relative tolerance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -572,7 +572,7 @@ class ValueOfInformationTests(Base):
         self.assertGreater(b.evsi, a.evsi)
 
     def test_fx_14_against_the_risk_closed_form(self) -> None:
-        """FX-14-CAL-VS-REPEATS: the same numbers from probstat.risk."""
+        """FX-14-CAL-VS-REPEATS: the same numbers from uncertis.risk."""
         for repeats, cals in ((10, 0), (2, 1)):
             r_eff = effective_noise_variance(
                 repeats, 1.0, 0.5, calibrations=cals, calibration_variance=0.05
@@ -707,7 +707,7 @@ def central_hessian(f, x: tuple[float, ...], h: float = 1e-3):  # type: ignore[n
         The Hessian as nested lists.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Evaluates second differences.
+        [REF-UNCERTIS-VALIDATION]. Evaluates second differences.
 
     """
     n = len(x)
@@ -725,7 +725,7 @@ def central_hessian(f, x: tuple[float, ...], h: float = 1e-3):  # type: ignore[n
             The function value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         y = list(x)

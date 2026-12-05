@@ -12,10 +12,10 @@ Three questions decide whether it is any good:
    forecast, past calibration says little about the future. Two-sample
    tests answer this.
 
-The tools live in `probstat.validation.scoring`,
-`probstat.validation.calibration`, and `probstat.validation.shift`. The
+The tools live in `uncertis.validation.scoring`,
+`uncertis.validation.calibration`, and `uncertis.validation.shift`. The
 two-sample Kolmogorov-Smirnov test sits next to the one-sample test in
-`probstat.inference`. Every number below was printed by
+`uncertis.inference`. Every number below was printed by
 `examples/forecast_calibration_lab.py` or computed in
 `tests/test_forecast_calibration.py`.
 
@@ -266,8 +266,8 @@ fast convergence. `W_1(N(0,1), N(1,2))` agrees with the closed form
 ```python
 import inspect
 import math
-from probstat.distributions import Normal, Uniform
-from probstat.validation import crps_ensemble, crps_normal, ensemble_pit, log_score
+from uncertis.distributions import Normal, Uniform
+from uncertis.validation import crps_ensemble, crps_normal, ensemble_pit, log_score
 
 round(log_score(Normal(0.0, 1.0), 0.0), 6)        # 0.918939, -log phi(0)
 math.isinf(log_score(Uniform(0.0, 1.0), 2.0))     # True

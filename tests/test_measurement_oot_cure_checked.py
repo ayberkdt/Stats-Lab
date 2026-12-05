@@ -27,7 +27,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeReplacementCosts,
     CheckedReplacementCosts,
     CovariatePath,
@@ -46,8 +46,8 @@ from probstat.measurement import (
     tv_cure_weibull_loglikelihood,
     tv_cure_weibull_scores,
 )
-from probstat.numerics import integrate
-from probstat.optimization import minimize_nelder_mead
+from uncertis.numerics import integrate
+from uncertis.optimization import minimize_nelder_mead
 
 CHECKS = [0.5 * k for k in range(1, 9)]
 

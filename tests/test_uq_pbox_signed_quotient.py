@@ -4,11 +4,11 @@ The roadmap stores no fixture for this operation, so no identifier starts
 with ``FX-``. The oracles are:
 
 * the existing dependence-free quotient bounds for a nonnegative numerator,
-  :func:`probstat.uq.quotient_dependency_bounds` (finite ends) and
-  :func:`probstat.uq.quotient_dependency_free_bounds` (infinite ends), which
+  :func:`uncertis.uq.quotient_dependency_bounds` (finite ends) and
+  :func:`uncertis.uq.quotient_dependency_free_bounds` (infinite ends), which
   use a different decomposition of the event (pairs of cell ends of
   ``X / Y``) and must agree with the new bounds;
-* the independent quotient of :func:`probstat.uq.pbox_quotient_infinite`
+* the independent quotient of :func:`uncertis.uq.pbox_quotient_infinite`
   (any-sign numerator), which must lie inside the new bounds;
 * seeded samples of the pair ``(X, Y)`` under independence, the comonotone and
   the countermonotone copula, Gaussian copulas with ``rho`` in
@@ -20,7 +20,7 @@ with ``FX-``. The oracles are:
   any atom counts a maximum bipartite matching on ``lcm(n, m)`` sub-atoms
   with the event decided by ``Fraction`` comparisons, against which both the
   bounds and the exact probability of the explicit extremal couplings of
-  :func:`probstat.uq.signed_quotient_extremal_coupling` are compared, also at
+  :func:`uncertis.uq.signed_quotient_extremal_coupling` are compared, also at
   thresholds one ulp from a ratio of two atoms;
 * exact point masses, at representable and at inexact quotients.
 
@@ -40,8 +40,8 @@ from bisect import bisect_right
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.distributions import Exponential, Normal, Uniform
-from probstat.uq import (
+from uncertis.distributions import Exponential, Normal, Uniform
+from uncertis.uq import (
     PBox,
     frechet_cdf_bounds,
     pbox_envelope,

@@ -64,7 +64,7 @@ Two sources were read for this record, both as text:
    guide names cost as a factor and gives no cost rule, so no cost-based
    plan exists.
 4. **Benchmark row M13** in `benchmarks/measurement.py`: the case reads the
-   sample named by `PROBSTAT_DCC_SAMPLE` when its SHA-256 equals the pinned
+   sample named by `UNCERTIS_DCC_SAMPLE` when its SHA-256 equals the pinned
    digest and scores twelve quantities against the numbers printed in the
    file; with no variable it records `not run: sample not supplied` (status
    `not_run`, exit status 0); a file with another digest is a failure.
@@ -102,7 +102,7 @@ are worked by hand from the rules):
 - Usage: 450 of 500 h leaves 50 h, 500 h is due, 520 h is 20 h overdue.
   Check trigger on `[0.2, -0.5, 1.1, 0.4, -1.2]` with `L = 1`: first index 2,
   time 30, largest ratio 1.2; a check exactly at the limit does not trigger.
-- Optional test with `PROBSTAT_DCC_SAMPLE` set to the PTB file: schema
+- Optional test with `UNCERTIS_DCC_SAMPLE` set to the PTB file: schema
   3.2.1, 14 quantities, 0 skipped; 2 kg piece 2.0000002 kg,
   `U = 5.3e-07` kg, `k = 2`, `p = 0.95`, error 2e-07 kg; 1 kg piece
   1.00000012 kg, `U = 3e-07` kg, error 1e-07 kg; density 8010

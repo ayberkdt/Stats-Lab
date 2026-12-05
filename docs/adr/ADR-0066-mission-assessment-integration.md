@@ -16,14 +16,14 @@ risk, with one seed and one report.
 
 ## Decision
 
-1. `probstat.systems.adapters`: `MarkovComponent(model)` and
+1. `uncertis.systems.adapters`: `MarkovComponent(model)` and
    `SubsystemComponent(system)` implement the `ComponentModel` protocol, so a
    CTMC subsystem or a whole `SystemModel` is one block of a larger system.
    The composition is exact under modular decomposition (subsystems share
    no component, repair crew, load, or CCF group; EQ-SYS-ADAPT-001). The
    Markov adapter keeps the largest uniformization error bound it has seen in
    `last_error_bound`, so the truncation error is never silently dropped.
-2. `probstat.workflow.MissionAssessment` (layer 7) orchestrates, for one
+2. `uncertis.workflow.MissionAssessment` (layer 7) orchestrates, for one
    `SystemModel` and mission time:
    - exact reliability, availability, MTTF, minimal cut sets, single points
      of failure;

@@ -18,10 +18,10 @@ import os
 import pickle
 import unittest
 
-from probstat.aerospace import debris_risk as dr
-from probstat.distributions import Gamma, LogNormal, Normal
-from probstat.reliability import ModelLimitState, form_hlrf, subset_simulation
-from probstat.sensitivity import sobol_analysis
+from uncertis.aerospace import debris_risk as dr
+from uncertis.distributions import Gamma, LogNormal, Normal
+from uncertis.reliability import ModelLimitState, form_hlrf, subset_simulation
+from uncertis.sensitivity import sobol_analysis
 
 RHO_P = 2700.0
 RHO_T = 2800.0
@@ -850,7 +850,7 @@ class FailureCaseTests(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowTierTests(unittest.TestCase):
     """Larger samples: tighter agreement of the sampled and exact PNP mean."""
 

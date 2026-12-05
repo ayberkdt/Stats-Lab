@@ -184,7 +184,7 @@ Commands run in the worktree with `PYTHONPATH="src;tests"`.
 - Bit identity of the raw-text route, two checks. (a) The test stores the
   SHA-256 of the canonical JSON of the plain `ingest` payload (without and with
   `seed_label`), produced by `workflow/campaign.py` as of commit fc630761
-  (`git show fc630761:src/probstat/workflow/campaign.py`, loaded as a separate
+  (`git show fc630761:src/uncertis/workflow/campaign.py`, loaded as a separate
   module): `b7353b18...cc00` and `1ad481b2...ea1a`; the current module gives the
   same values and the payload has no `dataset` key. The payload holds text,
   integers and products of literals, so the digests do not depend on the C
@@ -224,7 +224,7 @@ Commands run in the worktree with `PYTHONPATH="src;tests"`.
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   `campaign.py`, `workflow/__init__.py` and the test file: all checks passed;
   `python -m mypy --strict` on `campaign_data.py` and `campaign.py`: no issues.
-- `import probstat` leaves numpy and scipy out of `sys.modules` (checked in a
+- `import uncertis` leaves numpy and scipy out of `sys.modules` (checked in a
   fresh interpreter: empty list). The test replaces `socket.socket` and
   `socket.create_connection` with a function that fails, and a complete
   ingestion and report run through it.

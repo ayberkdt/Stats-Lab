@@ -9,7 +9,7 @@ recorded text alternative and both palettes, that the caption under it quotes
 every recorded fact, and that no file is orphaned.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-PNG-SPEC-2003], [REF-W3C-WCAG21-2018].
+    [REF-UNCERTIS-REPORTING], [REF-PNG-SPEC-2003], [REF-W3C-WCAG21-2018].
 
 """
 

@@ -2,7 +2,7 @@
 
 No roadmap fixture covers this module, so no test name carries an ``FX-``
 identifier and no expected number is a stored value. Every expected number is
-recomputed here by another route: ``probstat.risk.polytope_lot_risks`` (no lot
+recomputed here by another route: ``uncertis.risk.polytope_lot_risks`` (no lot
 effect), products of ``statistics.NormalDist`` terms integrated over the lot
 effect by a Simpson rule written in this file, and a seeded simulation of whole
 lots (a check within four Monte Carlo standard errors, never an expected
@@ -25,7 +25,7 @@ import unittest
 from dataclasses import fields
 from statistics import NormalDist
 
-from probstat.risk import (
+from uncertis.risk import (
     ExchangeablePolytopeLotRisks,
     Polyhedron,
     PolytopeLotItem,

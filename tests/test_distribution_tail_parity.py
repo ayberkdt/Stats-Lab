@@ -6,8 +6,8 @@ survival function, their logarithms and the two inverses at points in the
 bulk and in both tails. The primary value of every record is computed offline
 with mpmath at two working precisions (``tools/oracles/
 generate_distribution_tail_oracles.py``, which imports nothing from
-``probstat``); SciPy's value is stored beside it. This module repeats every
-record with the ``probstat`` function and measures the log relative error
+``uncertis``); SciPy's value is stored beside it. This module repeats every
+record with the ``uncertis`` function and measures the log relative error
 
     LRE = -log10(|x - r| / |r|),   capped at 15.95,
 
@@ -37,7 +37,7 @@ also carries the residual of its stored root, which the test requires.
 
 References:
     [REF-NIST-DLMF-GAMMA], [REF-NIST-DLMF-BETA]. No new equation; each record
-    names the ``probstat`` function whose equations it checks.
+    names the ``uncertis`` function whose equations it checks.
 
 """
 
@@ -52,7 +52,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from probstat import distributions
+from uncertis import distributions
 
 DATA = Path(__file__).parent / "data" / "distribution_tail_oracles.json"
 GENERATOR = (
@@ -143,7 +143,7 @@ KNOWN_SHORTFALLS: dict[str, float] = {
     "negative_binomial/pmf/1000,0.5/1023": 11.835323509404127,
 }
 
-# Records on which the probstat function raised, with the exception name.
+# Records on which the uncertis function raised, with the exception name.
 KNOWN_ERRORS: dict[str, str] = {}
 
 
@@ -198,7 +198,7 @@ def lre(value: float, ref: Fraction) -> float:
 
 
 def evaluate(record: dict[str, Any]) -> float:
-    """Evaluate the ``probstat`` function a record names.
+    """Evaluate the ``uncertis`` function a record names.
 
     References:
         No mathematical equation is evaluated.
@@ -350,7 +350,7 @@ def threshold(row: dict[str, Any]) -> float:
 
 
 class DistributionTailParityTests(unittest.TestCase):
-    """Compare ``probstat`` with the stored mpmath references.
+    """Compare ``uncertis`` with the stored mpmath references.
 
     References:
         [REF-NIST-DLMF-GAMMA]. No mathematical equation is evaluated.
@@ -405,7 +405,7 @@ class DistributionTailParityTests(unittest.TestCase):
                 imported.update(alias.name.split(".")[0] for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.module:
                 imported.add(node.module.split(".")[0])
-        self.assertNotIn("probstat", imported)
+        self.assertNotIn("uncertis", imported)
 
     def test_every_family_covers_bulk_and_both_tails(self) -> None:
         """Each family has records in all three regions and for all inverses.
@@ -476,7 +476,7 @@ class DistributionTailParityTests(unittest.TestCase):
 
         For every point whose upper-tail mass is at most 1e-13 the stored
         survival function is positive; ``1 - cdf`` computed from the
-        ``probstat`` cdf has fewer than 4 correct digits (negative control),
+        ``uncertis`` cdf has fewer than 4 correct digits (negative control),
         while ``sf`` itself must be positive wherever the reference is a
         normal double.
 

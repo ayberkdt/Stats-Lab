@@ -4,7 +4,7 @@
 
 Sensors are dynamical systems, not instantaneous sources of truth. Build low-level signal kernels only where they are absent. Use the existing `timeseries`, `linalg`, `filtering`, inverse deconvolution and AD.
 
-The kernels move to the new layer-1 package `probstat.signal` (01 B0), so that `measurement` (layer 5) can use them. The aerospace names remain as thin re-exports with bit-identical results.
+The kernels move to the new layer-1 package `uncertis.signal` (01 B0), so that `measurement` (layer 5) can use them. The aerospace names remain as thin re-exports with bit-identical results.
 
 Read:
 

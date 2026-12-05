@@ -5,7 +5,7 @@
 
 ## Context
 
-`src/probstat/workflow/study.py` had grown to 3,853 lines, about 1,500 more
+`src/uncertis/workflow/study.py` had grown to 3,853 lines, about 1,500 more
 than the next-largest module (`modeling/copulas.py`, 2,306 lines). It held
 eight result records, the stage bookkeeping (`_StageContext`, the `_stage`
 decorator, `_Accumulators`), six private helpers, and the `UQStudy` class
@@ -16,7 +16,7 @@ validation, experimental design, and reporting.
 Unrelated stages shared one file, so reviews and concurrent changes to
 different stages touched the same module.
 
-`probstat.distributions` keeps one family per module (`normal.py`,
+`uncertis.distributions` keeps one family per module (`normal.py`,
 `gumbel.py`, ...), with two exceptions: `simple_families.py` (Cauchy,
 Laplace, Rayleigh, Pareto) and `more_families.py` (PERT, DiscreteUniform,
 Hypergeometric). Their names describe neither the families they contain nor
@@ -24,7 +24,7 @@ a shared mathematical idea.
 
 ## Decision
 
-### 1. `probstat.workflow.study` becomes a subpackage
+### 1. `uncertis.workflow.study` becomes a subpackage
 
 | Module | Contents |
 |---|---|
@@ -63,7 +63,7 @@ code imported from the former module (`STAGE_STATUSES`, the eight records,
 and `UQStudy`), with explicit `name as name` aliases. It defines no
 `__all__`: the former module had none, and
 `tools/generate_api_reference.py` lists every public subpackage that defines
-one, which would duplicate the `probstat.workflow` table. The regenerated
+one, which would duplicate the `uncertis.workflow` table. The regenerated
 `docs/api-reference.md` is unchanged.
 
 Moved code. Every definition and docstring moved verbatim except for four
@@ -81,13 +81,13 @@ and `hypergeometric.py`. Class bodies and docstrings moved verbatim. The
 module-level helpers each have a single user and move with it:
 `EULER_GAMMA` to `rayleigh.py`, `_EXACT_POPULATION` and `_log_comb` to
 `hypergeometric.py`. Moving them to the private `_special.py` would add an
-import without sharing anything. `probstat.distributions.__all__` is
+import without sharing anything. `uncertis.distributions.__all__` is
 unchanged.
 
 The two old modules are removed without compatibility shims. Neither module
 path was part of the documented API: both were absent from every `__all__`
 and from the API reference, and no code in the repository imported them
-other than `probstat.distributions.__init__`. `distributions` carries the
+other than `uncertis.distributions.__init__`. `distributions` carries the
 *stable* label (ADR-0048), which governs public names; none changes. Code
 that imported the module paths directly breaks, and the release notes of the
 next version should list the removal.
@@ -102,9 +102,9 @@ point at the new layout; no assertion changed.
   `workflow/study.py`.
 - `tests/test_uq_study_accounting.py` patches `form_hlrf` where the
   reliability stages look it up,
-  `probstat.workflow.study._reliability.form_hlrf`.
+  `uncertis.workflow.study._reliability.form_hlrf`.
 
-`docs/curriculum/athens-2026-coverage.md` lists `src/probstat/workflow/study`
+`docs/curriculum/athens-2026-coverage.md` lists `src/uncertis/workflow/study`
 as evidence for ATHENS-1.4, and `docs/architecture.md` gains a
 module-layout section. The equation registry needed no change: its `- Code:`
 entries name public dotted paths (`workflow.UQStudy.propagate_until`,
@@ -115,21 +115,21 @@ entries name public dotted paths (`workflow.UQStudy.propagate_until`,
 - Results, stage records, JSON records, reports, and public names are
   unchanged.
 - Introspection reflects the defining modules: `UQStudy.__module__` is
-  `probstat.workflow.study._core`, the records report
-  `probstat.workflow.study._records`, stage methods carry qualified names
+  `uncertis.workflow.study._core`, the records report
+  `uncertis.workflow.study._records`, stage methods carry qualified names
   such as `_PropagationStages.propagate` (visible in bound-method `repr` and
   in Python's argument-error messages for undecorated methods), and the
   annotation of `emulate` reads `Self` instead of `UQStudy`. Each family
-  class reports its own module, for example `probstat.distributions.cauchy`.
+  class reports its own module, for example `uncertis.distributions.cauchy`.
 - Pickles written from now on reference the defining modules. Study and
   record pickles written by earlier versions still load, because every
-  pickled name is re-exported at `probstat.workflow.study`. Pickles of the
+  pickled name is re-exported at `uncertis.workflow.study`. Pickles of the
   seven moved families written by earlier versions reference the removed
   modules and no longer load.
 - A new stage goes into the mixin of its domain; state shared between
   domains is declared on `_StudyBase`. Tests patch a dependency in the stage
   module that looks it up.
-- `probstat.workflow.study` no longer exceeds 2,500 lines anywhere; its
+- `uncertis.workflow.study` no longer exceeds 2,500 lines anywhere; its
   largest module is `_calibration.py` (612 lines).
 
 ### Follow-ups found during the review (not changed here)
@@ -180,7 +180,7 @@ item 4 needs a design decision for each module.
   the child study.
 - `PYTHONPATH=src python -m pytest -q -p no:cacheprovider`: 1581 passed,
   1 skipped before and after the change.
-- `python -m ruff check .` and `python -m mypy src/probstat` (strict) pass.
+- `python -m ruff check .` and `python -m mypy src/uncertis` (strict) pass.
 - `python benchmarks/run.py --quick` and every script in `examples/` run
   without error.
 - `PYTHONPATH=src python tools/generate_api_reference.py` reproduces the

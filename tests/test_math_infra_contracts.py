@@ -33,9 +33,9 @@ from unittest import mock
 import linalg_helpers as helpers
 import math_infra_oracles as oracles
 
-import probstat.linalg as linalg
-from probstat.inference import clopper_pearson_bound
-from probstat.linalg import (
+import uncertis.linalg as linalg
+from uncertis.inference import clopper_pearson_bound
+from uncertis.linalg import (
     CallbackOperator,
     Convolution1DOperator,
     DenseOperator,
@@ -44,7 +44,7 @@ from probstat.linalg import (
     lsqr,
     minres,
 )
-from probstat.numerics import (
+from uncertis.numerics import (
     ConstraintScaling,
     VariableScaling,
     gradient,
@@ -52,13 +52,13 @@ from probstat.numerics import (
     value_and_hvp,
     value_and_vjp,
 )
-from probstat.reliability import normal_linear_chance_margin
-from probstat.risk import conditional_value_at_risk
+from uncertis.reliability import normal_linear_chance_margin
+from uncertis.risk import conditional_value_at_risk
 
 ROOT = Path(__file__).resolve().parent.parent
 ORACLE_PATH = Path(oracles.__file__).resolve()
 LEDGER = ROOT / "docs" / "research" / "math-infrastructure-progress.md"
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 ALL_IDS = tuple(f"MI-{n:02d}" for n in range(1, 59))
 
@@ -87,7 +87,7 @@ class OracleIndependenceTest(unittest.TestCase):
                 roots.update(a.name.split(".")[0] for a in node.names)
             elif isinstance(node, ast.ImportFrom):
                 roots.add((node.module or "").split(".")[0])
-        self.assertNotIn("probstat", roots)
+        self.assertNotIn("uncertis", roots)
         self.assertLessEqual(
             roots,
             {"__future__", "collections", "decimal", "fractions", "itertools"}
@@ -109,7 +109,7 @@ class OracleIndependenceTest(unittest.TestCase):
         code = (
             "import sys; sys.path.insert(0, sys.argv[1]);"
             "import math_infra_oracles as o;"
-            "assert not [m for m in sys.modules if m.split('.')[0] == 'probstat'];"
+            "assert not [m for m in sys.modules if m.split('.')[0] == 'uncertis'];"
             "assert len(o.FIXTURES) == 58;"
             "print('ok')"
         )
@@ -827,7 +827,7 @@ class StaleCacheTest(unittest.TestCase):
     def test_numerics_has_no_evaluation_cache(self) -> None:
         """Numerics has no evaluation cache."""
         # Not applicable as a cache test: the derivative routines in
-        # probstat.numerics keep no state between calls. The check that stands
+        # uncertis.numerics keep no state between calls. The check that stands
         # in for it: a closure whose parameter changes gives the new answer.
         state = {"k": 2.0}
         f = lambda p: state["k"] * p[0] * p[0]  # noqa: E731
@@ -898,7 +898,7 @@ class DenseGuardTest(unittest.TestCase):
         self.assertEqual(record.calls, [])
         self.assertGreater(result.counts.forward, 0)
 
-    @unittest.skipUnless(SLOW, "n = 10^5 case; set PROBSTAT_SLOW=1")
+    @unittest.skipUnless(SLOW, "n = 10^5 case; set UNCERTIS_SLOW=1")
     def test_large_matrix_free_least_squares_under_the_guard(self) -> None:
         """Large matrix free least squares under the guard."""
         op = Convolution1DOperator([0.25, 0.5, 0.25], 100_000)
@@ -912,7 +912,7 @@ class DenseGuardTest(unittest.TestCase):
         import types
 
         original = linalg.materialize
-        name = "probstat._guard_probe_module"
+        name = "uncertis._guard_probe_module"
         try:
             with helpers.no_dense_guard():
                 probe = types.ModuleType(name)
@@ -926,14 +926,14 @@ class DenseGuardTest(unittest.TestCase):
     def test_a_real_module_imported_inside_the_block_in_a_fresh_interpreter(
         self,
     ) -> None:
-        """``probstat.inverse.linear_problem`` imported inside the guard is restored."""
+        """``uncertis.inverse.linear_problem`` imported inside the guard is restored."""
         code = (
             "import sys; sys.path[:0] = sys.argv[1:3];"
-            "import probstat.linalg as L, linalg_helpers as H;"
-            "assert 'probstat.inverse.linear_problem' not in sys.modules;"
+            "import uncertis.linalg as L, linalg_helpers as H;"
+            "assert 'uncertis.inverse.linear_problem' not in sys.modules;"
             "g = H.no_dense_guard();"
             "g.__enter__();"
-            "import probstat.inverse.linear_problem as lp;"
+            "import uncertis.inverse.linear_problem as lp;"
             "g.__exit__(None, None, None);"
             "assert lp.materialize is L.materialize, lp.materialize;"
             "L.materialize(L.DenseOperator([[1.0, 2.0], [3.0, 4.0]]));"

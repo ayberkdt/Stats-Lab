@@ -17,8 +17,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import ChiSquare, Normal
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare, Normal
+from uncertis.measurement import (
     boundary_lr_critical_value,
     boundary_lr_null_study,
     boundary_lr_p_value,
@@ -77,7 +77,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -96,7 +96,7 @@ class StoredValueMixin(unittest.TestCase):
             slack: Extra absolute allowance, stated where used.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         tol = half_unit(text) + slack

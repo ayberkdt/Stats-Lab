@@ -8,7 +8,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Stats-Lab genel bakış</title>
-  <meta name="description" content="Tek olasılık modeli ileri, ters, risk ve sistem sorularını yanıtlıyor: Stats-Lab (probstat) kitaplığı, kanıta dayalı on dokuz slaytta.">
+  <meta name="description" content="Tek olasılık modeli ileri, ters, risk ve sistem sorularını yanıtlıyor: Stats-Lab (uncertis) kitaplığı, kanıta dayalı on dokuz slaytta.">
   <link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
   <link rel="stylesheet" href="runtime/deste-kabuk.css">
   <link rel="stylesheet" href="runtime/deck.css">
@@ -17,11 +17,11 @@
 <main id="sahne" aria-label="Stats-Lab genel bakış slaytları">
 
 <section data-slide class="slide slayt kapak" id="s1" data-tur="kapak" data-aile="esik" aria-labelledby="h-s1">
-  <p class="ust">Stats-Lab · probstat <span data-k="meta.probstat_version" data-fmt="str">0.27.0</span></p>
+  <p class="ust">Stats-Lab · uncertis <span data-k="meta.uncertis_version" data-fmt="str">0.27.0</span></p>
   <h1 id="h-s1">Tek olasılık modeli her belirsizlik sorusunu yanıtlıyor</h1>
   <p class="govde" data-alan="alt">Girdileri ve benzetimi bir kez tanımlayın; ileri, ters, risk ve sistem soruları aynı nesneyi ve aynı tohumu paylaşsın.</p>
-  <p class="kimlik"><span data-alan="ad">Stats-Lab projesi</span><span data-alan="kurum">probstat · <span data-k="repository.licence" data-fmt="str">BSD-3-Clause</span> lisansı</span><span data-alan="tarih">sürüm <span data-k="meta.probstat_version" data-fmt="str">0.27.0</span></span></p>
-  <aside class="notlar">Konuyla değil iddiayla açın: tek bir model nesnesi, bir mühendisin benzetimi hakkında sorduğu her belirsizlik sorusunu yanıtlıyor. Stats-Lab depo, probstat Python paketi; çalışırken <span data-k="repository.runtime_dependencies" data-fmt="int">0</span> dış bağımlılığa ihtiyaç duyuyor. Sonraki slaytlardaki her şey kitaplığın tohumlu tek bir koşusundan, kayıtlı bir kıyaslamadan ve derleme anında depodan okunan sayımlardan geliyor; hiçbir sayı elle yazılmadı. Köprü: önce tek nesnenin neden önemli olduğu.</aside>
+  <p class="kimlik"><span data-alan="ad">Stats-Lab projesi</span><span data-alan="kurum">uncertis · <span data-k="repository.licence" data-fmt="str">BSD-3-Clause</span> lisansı</span><span data-alan="tarih">sürüm <span data-k="meta.uncertis_version" data-fmt="str">0.27.0</span></span></p>
+  <aside class="notlar">Konuyla değil iddiayla açın: tek bir model nesnesi, bir mühendisin benzetimi hakkında sorduğu her belirsizlik sorusunu yanıtlıyor. Stats-Lab depo, uncertis Python paketi; çalışırken <span data-k="repository.runtime_dependencies" data-fmt="int">0</span> dış bağımlılığa ihtiyaç duyuyor. Sonraki slaytlardaki her şey kitaplığın tohumlu tek bir koşusundan, kayıtlı bir kıyaslamadan ve derleme anında depodan okunan sayımlardan geliyor; hiçbir sayı elle yazılmadı. Köprü: önce tek nesnenin neden önemli olduğu.</aside>
 </section>
 
 <section data-slide class="slide slayt" id="s2" data-tur="baglam" data-aile="anlati" aria-labelledby="h-s2">
@@ -106,7 +106,7 @@
     <img class="koyu-gorsel" src="figures/calibration-tr-dark.png" width="1728" height="553" alt="Yatay çubuklar: Laplace, statik HMC, tam kerte ADVI, NUTS, uyarlamalı Metropolis ve ortalama alan ADVI için sonsal standart sapmanın kesin eşlenik sonsala göre hatası; yalnız ortalama alan ADVI çubuğu uzun ve vurgulu.">
     <p class="okuma" data-alan="okuma[]">Kesin eşlenik sonsalı olan doğrusal-Gauss kalibrasyonu · <span data-alan="n"><span data-k="benchmark.seeds_calibration" data-fmt="int">2</span> tohumun</span> ortancası</p>
   </div>
-  <footer class="alt-bilgi"><span class="kaynak" data-alan="kaynak">Kaynak: benchmarks/results/quick.json (probstat <span data-k="benchmark.probstat_version" data-fmt="str">0.27.0</span>, hızlı kip)</span></footer>
+  <footer class="alt-bilgi"><span class="kaynak" data-alan="kaynak">Kaynak: benchmarks/results/quick.json (uncertis <span data-k="benchmark.uncertis_version" data-fmt="str">0.27.0</span>, hızlı kip)</span></footer>
   <aside class="notlar">Ters problemler kesin bilinen bir yanıta karşı sınanıyor: Gauss gürültülü ve Gauss önsellü bir doğru modeli; sonsalı eşlenik. Laplace burada kuruluşu gereği kesin. Üç Markov zinciri örnekleyicisi sonsal standart sapmayı <span data-k="benchmark.mcmc_sd_error_max" data-fmt="pct0">%7</span> içinde buluyor. Ortalama alan ADVI onu <span data-k="benchmark.advi_mf_sd_error" data-fmt="pct0">%40</span> küçük kestiriyor, çünkü kesişim ile eğim arasındaki ilintiyi yok sayıyor; tam kerte türü saymıyor. Kitaplık bunu gizlemek yerine raporluyor. Sınır: hızlı kip, <span data-k="benchmark.seeds_calibration" data-fmt="int">2</span> tohum. Köprü: tek bir benzetimden bütün bir sisteme.</aside>
 </section>
 
@@ -162,7 +162,7 @@
     <img class="koyu-gorsel" src="figures/sampling-tr-dark.png" width="1728" height="553" alt="Yatay çubuklar: aynı koşu sayısında Monte Carlo, Latin hiperküp, Halton ve Sobol' tasarımlarıyla Ishigami ortalamasının göreli hatası; Sobol' çubuğu vurgulu ve en kısa.">
     <p class="okuma" data-alan="okuma[]">Ishigami işlevi, kestirim başına <span data-k="benchmark.sampling_runs" data-fmt="int">256</span> koşu, <span data-alan="n"><span data-k="benchmark.seeds_propagation" data-fmt="int">5</span> tohumun</span> ortancası · hızlı başlangıç çalışması aynı tasarımı kullanıyor</p>
   </div>
-  <footer class="alt-bilgi"><span class="kaynak" data-alan="kaynak">Kaynak: benchmarks/results/quick.json (probstat <span data-k="benchmark.probstat_version" data-fmt="str">0.27.0</span>); kesin ortalama kapalı biçimde</span></footer>
+  <footer class="alt-bilgi"><span class="kaynak" data-alan="kaynak">Kaynak: benchmarks/results/quick.json (uncertis <span data-k="benchmark.uncertis_version" data-fmt="str">0.27.0</span>); kesin ortalama kapalı biçimde</span></footer>
   <aside class="notlar">Kıyaslama takımında kesin ya da karelemeyle bulunmuş başvuru yanıtı olan <span data-k="benchmark.problems" data-fmt="int">23</span> problem var ve <span data-k="benchmark.rows" data-fmt="int">212</span> yöntem sonucu kayıtlı; her birinin hatası, maliyeti ve aralık kapsaması yazılı. En temiz satır bu: aynı <span data-k="benchmark.sampling_runs" data-fmt="int">256</span> koşu, dört tasarım. Düz Monte Carlo Ishigami ortalamasını <span data-k="benchmark.sampling.monte_carlo.error" data-fmt="pct1">%7,8</span> ıskalıyor, karıştırılmış Sobol' noktaları <span data-k="benchmark.sampling.scrambled_sobol.error" data-fmt="pct2">%0,12</span>. Hızlı başlangıç çalışmasının yayılımı Sobol' tasarımıyla yapması bu yüzden. Köprü: kanıtın kapsamadığı şeyler.</aside>
 </section>
 
@@ -170,7 +170,7 @@
   <header><p class="ust">Sınırlamalar</p><h2 id="h-s15">Üç sınır bu sonuçları kısıtlıyor</h2></header>
   <ul class="maddeler">
     <li class="madde">FORM ve SORM dört kollu sistem kıyaslamasında çözemiyor.</li>
-    <li class="madde">Kıyaslamalar: probstat <span data-k="benchmark.probstat_version" data-fmt="str">0.27.0</span>, hızlı kip, <span data-k="benchmark.seeds_calibration" data-fmt="int">2</span> ile <span data-k="benchmark.seeds_propagation" data-fmt="int">5</span> tohum; kapsama oranları kaba.</li>
+    <li class="madde">Kıyaslamalar: uncertis <span data-k="benchmark.uncertis_version" data-fmt="str">0.27.0</span>, hızlı kip, <span data-k="benchmark.seeds_calibration" data-fmt="int">2</span> ile <span data-k="benchmark.seeds_propagation" data-fmt="int">5</span> tohum; kapsama oranları kaba.</li>
     <li class="madde">Monte Carlo basamakları tohumla oynuyor; her biri <span data-k="study.reliability.ci_level" data-fmt="pct0">%95</span> aralığını taşıyor.</li>
   </ul>
   <footer class="alt-bilgi"><span>Sorulardan önce söylenir, sonra değil</span></footer>

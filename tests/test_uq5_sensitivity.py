@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 import unittest
 
-from probstat.sensitivity import (
+from uncertis.sensitivity import (
     central_difference_gradient,
     estimate_sobol_indices,
 )

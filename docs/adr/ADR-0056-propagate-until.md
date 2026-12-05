@@ -18,7 +18,7 @@ again when it was too small.
    threshold=None, failure="above", batch=256, max_samples=200_000,
    quantiles=(0.05, 0.5, 0.95))`. Its stage kind is `sequential_propagation`,
    mapped to `WorkflowStep.PROPAGATION` in `WORKFLOW_GUIDE` (calls list gets
-   `probstat.workflow.UQStudy.propagate_until`).
+   `uncertis.workflow.UQStudy.propagate_until`).
 2. **Sampling.** The k-th batch is `model.inputs.sample(m, seed=stream.child(
    "batch", k))` on the stage stream `self.stream("sequential_propagation")`.
    This is plain Monte Carlo, the sampling API `JointInput` already has.
@@ -45,7 +45,7 @@ again when it was too small.
    stage must also feed the quantile and exceedance accumulators from the
    same draws.
 6. **Result.** Frozen `TargetedPropagation` (exported from
-   `probstat.workflow`): controlled estimate, target and achieved relative
+   `uncertis.workflow`): controlled estimate, target and achieved relative
    error, converged flag, sample size, batches, mean, SE, P² quantile pairs
    with a `quantile(p)` lookup, threshold/failure, probability, plug-in SE,
    95% Wilson interval, and event count. The stage charges exactly

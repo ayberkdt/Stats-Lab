@@ -21,8 +21,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import LogNormal
-from probstat.measurement import (
+from uncertis.distributions import LogNormal
+from uncertis.measurement import (
     CalibrationInversionError,
     PolynomialCalibration,
     bootstrap_pairs,
@@ -48,8 +48,8 @@ from probstat.measurement import (
     proportional_eiv_monte_carlo,
     real_polynomial_roots,
 )
-from probstat.numerics import integrate
-from probstat.risk import (
+from uncertis.numerics import integrate
+from uncertis.risk import (
     acceptance_limit_for_producer_risk,
     global_conformity_risks_relative_noise,
     specific_conformity_risks_relative_noise,
@@ -78,7 +78,7 @@ def fixture(fixture_id: str) -> dict[str, Any]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return _ALL[fixture_id]
@@ -94,7 +94,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(exponent - decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     mantissa = text.lower().split("e")[0]
@@ -118,7 +118,7 @@ class StoredValueMixin(unittest.TestCase):
                 from the fixture (its shortest representation is the text).
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         text = stored if isinstance(stored, str) else repr(stored)

@@ -77,7 +77,7 @@ def mismatches(
         One line per difference.
 
     References:
-        [REF-PYTHON-MATH], [REF-PROBSTAT-REPORTING].
+        [REF-PYTHON-MATH], [REF-UNCERTIS-REPORTING].
 
     """
     if isinstance(stored, dict) and isinstance(fresh, dict):
@@ -205,7 +205,7 @@ class PresentationDataTests(unittest.TestCase):
         """Run the data function once for every test in the class.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         cls.stored = json.loads(TOOL.DATA_PATH.read_text(encoding="utf-8"))

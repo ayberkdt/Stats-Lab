@@ -60,16 +60,16 @@ import random
 from pathlib import Path
 from statistics import NormalDist
 
-from probstat.reliability import (
+from uncertis.reliability import (
     LimitState,
     estimate_directional_failure_probability,
     estimate_failure_probability,
     estimate_weighted_failure_probability,
     linear_normal_form,
 )
-from probstat.visualization import save_figure
-from probstat.visualization.theme import axis_title
-from probstat.visualization.uq import plot_method_comparison
+from uncertis.visualization import save_figure
+from uncertis.visualization.theme import axis_title
+from uncertis.visualization.uq import plot_method_comparison
 
 # Seed of the direct and directional samples; the proposal uses SEED + 1.
 SEED = 2026

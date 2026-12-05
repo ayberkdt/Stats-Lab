@@ -1,7 +1,7 @@
 # Numerical Integration Prerequisite
 
 Moments, entropies, divergences, scoring rules, and marginal likelihoods are
-integrals, and most have no closed form. `probstat.numerics` offers three
+integrals, and most have no closed form. `uncertis.numerics` offers three
 families of rules:
 
 - `composite_trapezoid` and `composite_simpson`: fixed grids on a finite
@@ -37,7 +37,7 @@ there.
 
 ```python
 import math
-from probstat.numerics import composite_simpson, gauss_kronrod, integrate
+from uncertis.numerics import composite_simpson, gauss_kronrod, integrate
 
 f = lambda x: math.sqrt(x)  # derivative unbounded at 0; exact integral 2/3
 for n in (16, 256, 4096):
@@ -211,7 +211,7 @@ while `exp(-x) cosh(x/2)` raises at `x ~ 710`, where `cosh` overflows but the
 true integrand is still representable.
 
 ```python
-from probstat.numerics import exp_sinh
+from uncertis.numerics import exp_sinh
 
 tail = exp_sinh(lambda x: x * x * math.exp(-x), 0.0, math.inf)
 print(tail.converged, abs(tail.value - 2) < 1e-15)

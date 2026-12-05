@@ -26,8 +26,8 @@ import unittest
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
-from probstat.inference import clopper_pearson_bound, zero_failure_sample_size
-from probstat.reliability import (
+from uncertis.inference import clopper_pearson_bound, zero_failure_sample_size
+from uncertis.reliability import (
     BoxUncertainty,
     EllipsoidalUncertainty,
     minimize_constrained,

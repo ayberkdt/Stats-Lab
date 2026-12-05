@@ -16,7 +16,7 @@ construction of universal inference, which needs no reduced filtration.
 
 ## Decision
 
-1. **New module `design.mixed_power_informative` (`probstat.design`, layer
+1. **New module `design.mixed_power_informative` (`uncertis.design`, layer
    5, standard library only)** [EQ-MEAS-PLAN-080, EQ-MEAS-PLAN-081]:
    - `InformativeDropout`: a monotone selection model in which a unit is lost
      before visit `j` with probability `expit(a + b y_{j-1} + g y_j + c arm)`

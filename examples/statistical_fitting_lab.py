@@ -69,8 +69,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from probstat.distributions import LogNormal
-from probstat.inference import (
+from uncertis.distributions import LogNormal
+from uncertis.inference import (
     LOGNORMAL_FAMILY,
     anderson_darling_test,
     bootstrap_goodness_of_fit,
@@ -78,7 +78,7 @@ from probstat.inference import (
     kolmogorov_smirnov_test,
     normal_mean_confidence_interval,
 )
-from probstat.visualization import plot_fitted_cdf, save_figure
+from uncertis.visualization import plot_fitted_cdf, save_figure
 
 # Seed of the sample and, through a child stream, of the bootstrap replicates.
 SEED = 2026

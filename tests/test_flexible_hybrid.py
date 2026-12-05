@@ -7,13 +7,13 @@ import os
 import random
 import unittest
 
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem,
     hybrid_lsqr,
     irls_regularized_least_squares,
 )
-from probstat.inverse.flexible_hybrid import flexible_hybrid_lsqr
-from probstat.linalg import (
+from uncertis.inverse.flexible_hybrid import flexible_hybrid_lsqr
+from uncertis.linalg import (
     Convolution1DOperator,
     FirstDifferenceOperator,
     LinearOperator,
@@ -414,7 +414,7 @@ class FailureTest(unittest.TestCase):
         self.assertFalse(res.converged)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudyTest(unittest.TestCase):
     """Gap to IRLS over lambda and seeds (slow tier)."""
 

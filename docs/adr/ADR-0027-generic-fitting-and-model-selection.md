@@ -6,7 +6,7 @@
 
 ## Context
 
-`probstat.inference` had closed-form or profile MLEs for four families, a KS
+`uncertis.inference` had closed-form or profile MLEs for four families, a KS
 test with an asymptotic p-value, and an AD statistic without a p-value. Two
 things were missing:
 

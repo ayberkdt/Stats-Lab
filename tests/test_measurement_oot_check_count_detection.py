@@ -32,7 +32,7 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     CheckCountDetection,
     CheckHistory,
     ImperfectCheckCosts,

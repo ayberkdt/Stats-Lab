@@ -74,16 +74,16 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from probstat.data_assimilation import ensemble_kalman_filter
-from probstat.filtering import (
+from uncertis.data_assimilation import ensemble_kalman_filter
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     bootstrap_particle_filter,
     kalman_filter,
     rts_smoother,
     simulate,
 )
-from probstat.visualization import save_figure
-from probstat.visualization.inference_plots import plot_filter_track
+from uncertis.visualization import save_figure
+from uncertis.visualization.inference_plots import plot_filter_track
 
 # Root seed of the simulated track and of both sampling filters.
 SEED = 2026

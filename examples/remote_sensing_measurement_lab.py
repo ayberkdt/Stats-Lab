@@ -142,16 +142,16 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.linalg import Matrix, Vector, cholesky
-from probstat.measurement import (
+from uncertis.foundations import RandomStream
+from uncertis.linalg import Matrix, Vector, cholesky
+from uncertis.measurement import (
     interpolate_with_covariance,
     pixel_covariance,
     pixel_mean_uncertainty,
 )
-from probstat.numerics import admath
-from probstat.uq import propagate_gum, propagate_samples
-from probstat.visualization import save_figure, theme
+from uncertis.numerics import admath
+from uncertis.uq import propagate_gum, propagate_samples
+from uncertis.visualization import save_figure, theme
 
 SEED = 2093
 
@@ -719,7 +719,7 @@ def interpolation_operator(
 ) -> Operator:
     """Return the operator that interpolates each row at target columns.
 
-    The weights come from :func:`probstat.measurement.interpolate_with_covariance`
+    The weights come from :func:`uncertis.measurement.interpolate_with_covariance`
     on the valid pixels of the row, so a target outside the valid pixels or in
     a gap wider than ``max_gap`` is refused.
 

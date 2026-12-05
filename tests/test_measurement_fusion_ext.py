@@ -21,7 +21,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     SensorMeasurement,
     async_fusion,
     batch_gls_smoother,
@@ -30,7 +30,7 @@ from probstat.measurement import (
     linear_kalman_filter,
     rts_smoother,
 )
-from probstat.measurement.spectral import _expm
+from uncertis.measurement.spectral import _expm
 
 
 def max_diff(
@@ -46,7 +46,7 @@ def max_diff(
         ``max |a - b|`` over all entries.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return max(
@@ -67,7 +67,7 @@ def max_diff_cov(left: Sequence[object], right: Sequence[object]) -> float:
         ``max |a - b|`` over all entries.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     worst = 0.0

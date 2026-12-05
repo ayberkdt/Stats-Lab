@@ -1,7 +1,7 @@
 # Risk Registers, FMECA, Hazard Matrices, F-N Curves, and Reliability Data
 
 This guide covers the engineering risk-management additions to
-`probstat.risk` and the data and allocation tools in `probstat.reliability`.
+`uncertis.risk` and the data and allocation tools in `uncertis.reliability`.
 All of them are *experimental* (ADR-0063). The tests are in
 `tests/test_risk_register_fmeca.py` and
 `tests/test_reliability_data_allocation.py`.
@@ -87,7 +87,7 @@ enumerating all 1000 triples. The worked example shows the effect:
 
 RPN ties two class-II modes whose criticality numbers differ by a factor of
 2.3. Use the criticality numbers, or the quantitative measures in
-`probstat.risk`, for decisions.
+`uncertis.risk`, for decisions.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../images/guides/fmeca-criticality-vs-rpn-dark.png"><img alt="Two lollipop panels of three failure modes: criticality number on the left and risk priority number on the right" src="../images/guides/fmeca-criticality-vs-rpn.png"></picture>
 
@@ -219,8 +219,8 @@ SLSQP's slightly lower cost comes from ending marginally infeasible
 
 ```python
 import inspect
-from probstat.reliability import demand_failure_probability, failure_rate_bounds
-from probstat.risk import FailureMode, Fmeca, risk_priority_number
+from uncertis.reliability import demand_failure_probability, failure_rate_bounds
+from uncertis.risk import FailureMode, Fmeca, risk_priority_number
 
 pump = Fmeca((
     FailureMode("pump", "seizure", 2, 1e-4, 0.5, 0.8, 100.0),

@@ -19,7 +19,7 @@ drawn at slide size (datawiz ``sunum`` target), audited with
 dark variant; the run fails when any audit reports an error.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-WHATWG-HTML], [REF-MATPLOTLIB].
+    [REF-UNCERTIS-REPORTING], [REF-WHATWG-HTML], [REF-MATPLOTLIB].
 
 """
 
@@ -72,7 +72,7 @@ def _floor(value: int, step: int) -> int:
         ``step * floor(value / step)``.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     return step * (value // step)
@@ -149,7 +149,7 @@ def _question_rows(path: Path, header: str) -> int:
         next line that does not start with ``|``.
 
     References:
-        [REF-PROBSTAT-API]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-API]. No mathematical equation is evaluated.
 
     """
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -176,11 +176,11 @@ def exact_counts(root: Path = ROOT) -> dict[str, int]:
         ``tests`` (see :func:`count_tests`), ``equations`` (``### EQ-``
         headings of the equation registry), ``references`` (``## REF-``
         headings of the bibliography), ``adrs`` (files ``docs/adr/ADR-*.md``)
-        and ``packages`` (top-level directories of ``src/probstat`` that hold
+        and ``packages`` (top-level directories of ``src/uncertis`` that hold
         an ``__init__.py``).
 
     References:
-        [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
+        [REF-UNCERTIS-REPORTING], [REF-PYTHON-AST].
 
     """
     registry = (root / "docs" / "equation-registry.md").read_text(encoding="utf-8")
@@ -192,7 +192,7 @@ def exact_counts(root: Path = ROOT) -> dict[str, int]:
         "adrs": len(list((root / "docs" / "adr").glob("ADR-*.md"))),
         "packages": sum(
             1
-            for path in (root / "src" / "probstat").iterdir()
+            for path in (root / "src" / "uncertis").iterdir()
             if path.is_dir() and (path / "__init__.py").exists()
         ),
     }
@@ -211,7 +211,7 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
         Python versions.
 
     References:
-        [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
+        [REF-UNCERTIS-REPORTING], [REF-PYTHON-AST].
 
     """
     exact = exact_counts(root)
@@ -231,7 +231,7 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
     versions = [] if matrix is None else re.findall(r'"([^"]+)"', matrix.group(1))
     labs = len(list((root / "examples").glob("*_lab.py")))
     licence = re.search(r'^license = "([^"]+)"', pyproject, flags=re.MULTILINE)
-    theme = (root / "src" / "probstat" / "visualization" / "theme.py").read_text(
+    theme = (root / "src" / "uncertis" / "visualization" / "theme.py").read_text(
         encoding="utf-8"
     )
     floor = re.search(r"^ANNOTATION_SIZE = ([0-9.]+)", theme, flags=re.MULTILINE)
@@ -246,7 +246,7 @@ def repository_counts(root: Path = ROOT) -> dict[str, Any]:
             root / "docs" / "architecture.md", "| Question | Call |"
         ),
         "statistics_questions": _question_rows(
-            root / "README.md", "| Question | Tools (`probstat.inference`"
+            root / "README.md", "| Question | Tools (`uncertis.inference`"
         ),
         "packages": packages,
         "runtime_dependencies": runtime,
@@ -272,7 +272,7 @@ def _slug(text: str) -> str:
         Lower-case key with ``_`` separators.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     return re.sub(r"[^a-z0-9]+", "_", text.lower().replace("'", "")).strip("_")
@@ -296,12 +296,12 @@ def quick_start_study() -> tuple[dict[str, Any], dict[str, float]]:
         [REF-ROCKAFELLAR-URYASEV-2000].
 
     """
-    from probstat.distributions import LogNormal, Normal
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.numerics import integrate
-    from probstat.risk import custom_loss
-    from probstat.uq import QuantityOfInterest
-    from probstat.workflow import UQStudy
+    from uncertis.distributions import LogNormal, Normal
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.numerics import integrate
+    from uncertis.risk import custom_loss
+    from uncertis.uq import QuantityOfInterest
+    from uncertis.workflow import UQStudy
 
     load, strength = LogNormal(0.9, 0.25), Normal(4.0, 0.4)
     inputs = JointInput.independent(
@@ -477,7 +477,7 @@ def mission_reliability() -> dict[str, Any]:
         [REF-RAUSAND-HOYLAND-2004].
 
     """
-    from probstat.workflow import MissionAssessment
+    from uncertis.workflow import MissionAssessment
 
     lab = _load_lab("mission_systems_lab")
     with contextlib.redirect_stdout(io.StringIO()):
@@ -558,8 +558,8 @@ def input_law_fit() -> tuple[dict[str, Any], dict[str, float]]:
         [REF-DAVISON-HINKLEY-1997, Chapter 4], [REF-COLES-2001, Chapter 3].
 
     """
-    from probstat.distributions import Weibull
-    from probstat.inference import (
+    from uncertis.distributions import Weibull
+    from uncertis.inference import (
         GEV_FAMILY,
         NORMAL_FAMILY,
         anderson_darling_test,
@@ -681,8 +681,8 @@ def partial_pooling() -> dict[str, Any]:
         [REF-PATTERSON-THOMPSON-1971], [REF-BATES-ETAL-2015].
 
     """
-    from probstat.foundations import resolve_stream
-    from probstat.inference import fit_linear_mixed_model, random_effect
+    from uncertis.foundations import resolve_stream
+    from uncertis.inference import fit_linear_mixed_model, random_effect
 
     generator = resolve_stream(SEED).child("pooling").generator()
     batch: list[int] = []
@@ -761,7 +761,7 @@ def benchmark_highlights(root: Path = ROOT) -> dict[str, Any]:
         system.
 
     References:
-        [REF-OWEN-1995], [REF-KUCUKELBIR-ETAL-2017], [REF-PROBSTAT-REPORTING].
+        [REF-OWEN-1995], [REF-KUCUKELBIR-ETAL-2017], [REF-UNCERTIS-REPORTING].
 
     """
     record = json.loads(
@@ -773,7 +773,7 @@ def benchmark_highlights(root: Path = ROOT) -> dict[str, Any]:
         """Return the summary row of one problem, method, and group.
 
         References:
-            [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+            [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
         """
         return next(
@@ -819,7 +819,7 @@ def benchmark_highlights(root: Path = ROOT) -> dict[str, Any]:
         if item["problem"] == "four-branch" and item.get("group") in (None, "Pf")
     }
     return {
-        "probstat_version": meta["probstat_version"],
+        "uncertis_version": meta["uncertis_version"],
         "generated": meta["generated_utc"][:10],
         "problems": len(record["problems"]),
         "rows": len(summary),
@@ -854,16 +854,16 @@ def build_data() -> dict[str, Any]:
         of nearly equal numbers).
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
-    from probstat import __version__
+    from uncertis import __version__
 
     study, errors = quick_start_study()
     fitting, fitting_errors = input_law_fit()
     errors.update(fitting_errors)
     return {
-        "meta": {"schema": SCHEMA, "probstat_version": __version__, "seed": SEED},
+        "meta": {"schema": SCHEMA, "uncertis_version": __version__, "seed": SEED},
         "repository": repository_counts(),
         "study": study,
         "fitting": fitting,
@@ -888,7 +888,7 @@ def lookup(data: Mapping[str, Any], key: str) -> Any:
         KeyError: If any part of the path is missing.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     value: Any = data
@@ -1272,7 +1272,7 @@ def manifests(
         (validate-deck-manifest.mjs) manifests.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     page_types = {
@@ -1342,7 +1342,7 @@ def evidence_ledger(data: Mapping[str, Any]) -> dict[str, Any]:
         claims with their source files and keys, sources, and figures.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     sources = [
@@ -1519,10 +1519,10 @@ def evidence_ledger(data: Mapping[str, Any]) -> dict[str, Any]:
             {
                 "id": key,
                 "title": title,
-                "authors_or_institution": "Stats-Lab (probstat)",
+                "authors_or_institution": "Stats-Lab (uncertis)",
                 "url": f"https://github.com/ayberkdt/Stats-Lab/blob/main/{path}",
                 "accessed_at": "2026-11-12",
-                "dataset_version": data["meta"]["probstat_version"],
+                "dataset_version": data["meta"]["uncertis_version"],
             }
             for key, title, path in sources
         ],
@@ -1530,7 +1530,7 @@ def evidence_ledger(data: Mapping[str, Any]) -> dict[str, Any]:
             {
                 "id": f"figure-{name}",
                 "source_id": "src-tool",
-                "creator": "Stats-Lab (probstat)",
+                "creator": "Stats-Lab (uncertis)",
                 "license": "BSD-3-Clause",
                 "credit_line": "Drawn from deck-data.json",
                 "transformations": [],
@@ -1672,7 +1672,7 @@ def _palette(dark: bool) -> Any:
         [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization.theme import GRAPHITE, PORCELAIN
+    from uncertis.visualization.theme import GRAPHITE, PORCELAIN
 
     return GRAPHITE if dark else PORCELAIN
 
@@ -2176,7 +2176,7 @@ DECK_PLAN: dict[str, Any] = {
     },
     "design": {
         "source": "generated",
-        "theme": "probstat PORCELAIN (light) / GRAPHITE (dark)",
+        "theme": "uncertis PORCELAIN (light) / GRAPHITE (dark)",
     },
     "runtime": {
         "profile": "static fixed-stage HTML, sunumatik deste-kabuk",
@@ -2269,7 +2269,7 @@ def write_json(path: Path, value: Any) -> None:
     """Write JSON with a trailing newline.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -2288,7 +2288,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         Process exit code.
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])

@@ -110,7 +110,7 @@ and not a statement about calibration or traceability.
    `verify_split_plan` recomputes the plan from a declaration and refuses one
    that was edited and re-hashed. `assign_rows` maps table rows to parts and
    refuses a unit that the declaration does not contain.
-4. **Exports.** All new public names are exported from `probstat.measurement`
+4. **Exports.** All new public names are exported from `uncertis.measurement`
    (experimental package; no stability-table change). Layers: the three modules
    import only `foundations` and `measurement` modules.
 5. **Not changed.** `workflow.ExperimentCampaign.ingest` still stores raw CSV
@@ -171,7 +171,7 @@ Commands run in the worktree with `PYTHONPATH="src;tests"`.
 - `python -m ruff check` and `python -m ruff format --check` on the three new
   modules, `limits.py` and the test file: all checks passed, 5 files
   already formatted. `python -m mypy --strict` on the three new modules: no issues.
-- `import probstat` does not import numpy or scipy (checked in a fresh
+- `import uncertis` does not import numpy or scipy (checked in a fresh
   interpreter: the list of such modules in `sys.modules` was empty).
 
 What the tests check, against independent routes: file hashes and sizes

@@ -33,8 +33,8 @@ from __future__ import annotations
 import math
 import unittest
 
-import probstat.measurement.greenhall_edf as greenhall_module
-from probstat.measurement import (
+import uncertis.measurement.greenhall_edf as greenhall_module
+from uncertis.measurement import (
     GREENHALL_KINDS,
     GreenhallEdf,
     allan_edf,

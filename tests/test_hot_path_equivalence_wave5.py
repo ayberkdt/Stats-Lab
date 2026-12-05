@@ -3,14 +3,14 @@
 Covered: the exact-``float`` fast path of ``_vector`` (and so of every
 operator input and output check), the single-validation ``matvec`` /
 ``rmatvec`` of ``CountingOperator`` over a plain ``OperatorBase``, and the lazy
-iterate of ``lsmr`` in ``probstat.linalg.krylov``; the golden digests also pin
+iterate of ``lsmr`` in ``uncertis.linalg.krylov``; the golden digests also pin
 whole ``cgls``, ``lsqr``, ``lsmr``, ``conjugate_gradient``,
 ``lanczos_eigenpairs``, ``power_iteration``, ``hutchinson_trace`` and
 ``randomized_svd`` runs.
 
 The ``_ref_*`` code below is the implementation of git revision ``315d501``
-(``probstat.linalg.operators._vector``, ``CountingOperator`` and
-``probstat.linalg.krylov.lsmr``), copied verbatim apart from removed
+(``uncertis.linalg.operators._vector``, ``CountingOperator`` and
+``uncertis.linalg.krylov.lsmr``), copied verbatim apart from removed
 docstrings, type annotations and the ``_ref_`` prefix. Every test feeds
 fixed-seed and adversarial inputs (NaN, inf, ``-0.0``, ``bool``, ``int`` and
 ``float`` subclasses, huge integers, strings, wrong lengths, overflowing sums,
@@ -21,7 +21,7 @@ produced by the checkout of that revision (``--print-golden`` with its
 ``src`` on ``PYTHONPATH``) for whole solver workloads.
 
 References:
-    [REF-PROBSTAT-VALIDATION]. Equivalence harness only; no equation is
+    [REF-UNCERTIS-VALIDATION]. Equivalence harness only; no equation is
     evaluated.
 
 """
@@ -41,7 +41,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     ComposedOperator,
     Convolution1DOperator,
@@ -62,7 +62,7 @@ from probstat.linalg import (
     power_iteration,
     randomized_svd,
 )
-from probstat.linalg.krylov import (
+from uncertis.linalg.krylov import (
     _axpy,
     _finish,
     _norm,
@@ -72,7 +72,7 @@ from probstat.linalg.krylov import (
     _setup,
     _sym_ortho,
 )
-from probstat.linalg.operators import _vector
+from uncertis.linalg.operators import _vector
 
 # The golden digests hash ``float.hex`` of whole workloads run on Windows
 # (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the

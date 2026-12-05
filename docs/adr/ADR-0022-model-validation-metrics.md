@@ -15,7 +15,7 @@ that the model is "valid".
 
 ## Decision
 
-1. `probstat.validation` (layer 5) owns validation records, metrics, the
+1. `uncertis.validation` (layer 5) owns validation records, metrics, the
    assessment, and the credibility record. It imports `modeling`,
    `propagation`, `inference`, `uq`, `statistics`, `distributions`, and
    `linalg` downward only. It never imports reliability, sensitivity,

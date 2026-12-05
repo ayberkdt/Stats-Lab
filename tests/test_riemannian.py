@@ -17,7 +17,7 @@ from decimal import Decimal, getcontext
 from itertools import pairwise
 from typing import Any
 
-from probstat.optimization import (
+from uncertis.optimization import (
     EuclideanSpace,
     HessianManifold,
     Manifold,
@@ -1496,7 +1496,7 @@ class ResultTests(unittest.TestCase):
             s.check_tangent(y, v)  # untransported v is not tangent at y
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class LargeSphereTests(unittest.TestCase):
     """Slow tier: a large sphere without any dense object."""
 

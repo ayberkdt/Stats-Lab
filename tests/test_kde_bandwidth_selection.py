@@ -15,10 +15,10 @@ import math
 import unittest
 import warnings
 
-from probstat.distributions import Mixture, Normal
-from probstat.foundations import RandomStream
-from probstat.numerics import composite_simpson
-from probstat.statistics import (
+from uncertis.distributions import Mixture, Normal
+from uncertis.foundations import RandomStream
+from uncertis.numerics import composite_simpson
+from uncertis.statistics import (
     LIEBLEIN_ZELEN_BALL_BEARINGS,
     NEWCOMB_PASSAGE_TIMES,
     gaussian_kde,
@@ -32,7 +32,7 @@ from probstat.statistics import (
     oversmoothed_bandwidth,
     select_kde_bandwidth,
 )
-from probstat.statistics.bandwidth_selection import (
+from uncertis.statistics.bandwidth_selection import (
     _bcv_terms,
     _loo_terms,
     _pair_squares,

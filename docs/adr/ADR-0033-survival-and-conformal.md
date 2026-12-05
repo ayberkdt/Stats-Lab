@@ -21,8 +21,8 @@ is enforced by `tests/test_architecture.py`.
 1. **Survival is a subpackage `inference.survival` (layer 2).** It has four
    modules: `data`, `nonparametric`, `parametric`, and `cox`. It imports only
    layers 0-1 plus sibling modules in `inference`, through relative imports.
-   It is *not* re-exported from `probstat.inference` to keep that namespace
-   from growing by 17 names; users import `probstat.inference.survival`.
+   It is *not* re-exported from `uncertis.inference` to keep that namespace
+   from growing by 17 names; users import `uncertis.inference.survival`.
 2. **One censored-data record.** `SurvivalData(times, events)` accepts
    booleans or 0/1 indicators. `risk_table()` applies the standard tie
    convention: a subject censored at `t` is at risk for events at `t`. Every
@@ -51,7 +51,7 @@ is enforced by `tests/test_architecture.py`.
    - A monotone likelihood is reported as `converged=False`, not as an
      exception.
    - The Breslow baseline hazard is included so that `survival(t, x)` works.
-6. **Conformal prediction is a new package `probstat.conformal` at layer 6.**
+6. **Conformal prediction is a new package `uncertis.conformal` at layer 6.**
    It imports `surrogates` (5), `modeling` (3), `inference` (2),
    `foundations`, and `linalg`. Nothing imports it.
 7. **Exact conformal index.** `k = ceil((1 - alpha)(n + 1))` is computed from

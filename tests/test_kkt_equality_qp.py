@@ -15,7 +15,7 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     DenseOperator,
     DiagonalOperator,
@@ -33,7 +33,7 @@ from probstat.linalg import (
     solve_symmetric_indefinite,
     symmetric_indefinite_factorization,
 )
-from probstat.optimization import kkt_residual, solve_equality_qp
+from uncertis.optimization import kkt_residual, solve_equality_qp
 
 F = Fraction
 
@@ -772,8 +772,8 @@ class SaddleMinresTests(unittest.TestCase):
         half = DiagonalOperator(diag_h + diag_s)
         guard = mock.Mock(side_effect=AssertionError("dense materialization"))
         with (
-            mock.patch("probstat.linalg.kkt.materialize", guard),
-            mock.patch("probstat.linalg.operators.materialize", guard),
+            mock.patch("uncertis.linalg.kkt.materialize", guard),
+            mock.patch("uncertis.linalg.operators.materialize", guard),
         ):
             plain = solve_saddle_point_minres(
                 saddle, f, g, tolerance=1e-12, max_iterations=2000

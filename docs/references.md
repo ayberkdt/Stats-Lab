@@ -223,7 +223,7 @@ Python Software Foundation. "Mathematical statistics functions," including
 Python Software Foundation. "Abstract Syntax Trees." *Python 3 documentation*.
 [https://docs.python.org/3/library/ast.html](https://docs.python.org/3/library/ast.html).
 
-## REF-PROBSTAT-VALIDATION
+## REF-UNCERTIS-VALIDATION
 
 Probability and Statistics Library. "Argument validation contract": parameter
 constraints and supports ([ADR-0005](adr/ADR-0005-support-log-probability-and-categorical-semantics.md)),
@@ -231,14 +231,14 @@ tail and parameterization contracts ([ADR-0006](adr/ADR-0006-tail-quantile-and-p
 and the rule that invalid input raises `ValueError` or `TypeError` before any
 computation, following the Python exception hierarchy [REF-PYTHON-EXCEPTIONS].
 
-## REF-PROBSTAT-API
+## REF-UNCERTIS-API
 
 Probability and Statistics Library. "Public API contract": stability labels,
 deprecation policy, immutable result records, and read-only accessors
 ([ADR-0048](adr/ADR-0048-api-stability.md)), with structural protocols for
 probability laws ([ADR-0004](adr/ADR-0004-dependency-neutral-law-protocols.md)).
 
-## REF-PROBSTAT-REPORTING
+## REF-UNCERTIS-REPORTING
 
 Probability and Statistics Library. "Reporting contract": every report states
 its assumptions, cost, error, seed tree, and sources
@@ -7182,7 +7182,7 @@ DOI: [10.48550/arXiv.2209.14687](https://doi.org/10.48550/arXiv.2209.14687).
 Maruthi R. Akella and Kyle T. Alfriend. "Probability of Collision Between
 Space Objects." *Journal of Guidance, Control, and Dynamics* 23(5), 769-772,
 2000. Cited for the short-encounter assumptions of
-`probstat.aerospace.conjunction` (rectilinear relative motion at constant
+`uncertis.aerospace.conjunction` (rectilinear relative motion at constant
 speed, constant Gaussian position uncertainty, collision probability as the
 integral of the planar density over the combined hard-body disc). The paper
 was not opened; title, authors, journal, volume, issue, pages and year were
@@ -7221,7 +7221,7 @@ Wiley, 2017 (the publisher's page lists December 2016). ISBN
 Cited for ideal-rocket theory (characteristic velocity, thrust coefficient,
 isentropic nozzle flow, nozzle divergence factor, flow separation in
 over-expanded nozzles, turbopump power balance) used throughout
-`probstat.aerospace`.
+`uncertis.aerospace`.
 
 ## REF-GORDON-MCBRIDE-1994
 
@@ -7529,7 +7529,7 @@ Michael S. Hamada, Alyson G. Wilson, C. Shane Reese, and Harry F. Martz.
 
 Cited for Beta-binomial reliability demonstration, informative (heritage)
 priors for pass/fail test data, and mixture priors in
-`probstat.aerospace.engine_reliability`.
+`uncertis.aerospace.engine_reliability`.
  Metadata checked against Crossref (2026-11-26).
 DOI: [10.1007/978-0-387-77950-8](https://doi.org/10.1007/978-0-387-77950-8).
 
@@ -7539,7 +7539,7 @@ Dimitri Kececioglu. *Reliability and Life Testing Handbook*, Volume 1. PTR
 Prentice Hall, 1993. ISBN 0-13-772377-6 (catalogue record read on 2026-11-27).
 Cited for the Weibull test-time equivalence (a unit tested for `L` mission
 durations has reliability `R^(L^beta)`) used in
-`probstat.aerospace.engine_reliability.weibull_demonstration_units`; the
+`uncertis.aerospace.engine_reliability.weibull_demonstration_units`; the
 relation follows from the Weibull survival function and is verified in the
 tests.
 
@@ -7675,7 +7675,7 @@ record read on Open Library on 2026-11-27 (title, author, publishers, ISBN;
 LC classification TL1050 .C87 2014); the record states no edition and lists
 the publication date as 2013.
 
-Cited for the planar two-body relations used by `probstat.aerospace.ascent`:
+Cited for the planar two-body relations used by `uncertis.aerospace.ascent`:
 specific energy, angular momentum, eccentricity, perigee and apogee radii from
 a state given by radius, speed and flight-path angle, and the point-mass
 planar equations of motion of a launch vehicle in a central gravity field.
@@ -7695,7 +7695,7 @@ Cited for the layer structure of the standard atmosphere up to 86 km
 (geopotential bases, base temperatures, lapse rates, sea-level pressure
 101325 Pa and density 1.2250 kg/m^3, the hydrostatic and ideal-gas relations
 and the conversion between geometric and geopotential altitude) used by
-`probstat.aerospace.ascent.atmosphere`.
+`uncertis.aerospace.ascent.atmosphere`.
 
 ## REF-ARISTOFF-BANGERTH-2023
 
@@ -7723,7 +7723,7 @@ Cavendish, Chin-Hsu Lin, and Jian Tu. "A Framework for Validation of Computer
 Models." *Technometrics* 49(2), 138-154, 2007.
 Cited for the modular treatment of an emulated simulator with a bias
 (discrepancy) function and the validation of computer models against field
-data used by `probstat.validation.koh_emulator`. Metadata checked against
+data used by `uncertis.validation.koh_emulator`. Metadata checked against
 Crossref (2026-11-27).
 DOI: [10.1198/004017007000000092](https://doi.org/10.1198/004017007000000092).
 
@@ -7758,7 +7758,7 @@ and are verified against quadrature and the integrator in
 Cited for the closed-form ballistic-entry solution in an exponential
 atmosphere: the velocity-altitude relation, the peak deceleration and its
 altitude, and the steep-versus-shallow trade-off used in
-`probstat.aerospace.entry`.
+`uncertis.aerospace.entry`.
 
 ## REF-SUTTON-GRAVES-1971
 
@@ -7771,7 +7771,7 @@ November 1971. Report read from the NASA Technical Reports Server copy
 from which the SI constant 1.7483e-4 kg^0.5/m is derived; no DOI.
 
 Cited for the stagnation-point convective heat-flux correlation
-`q = k sqrt(rho/R_n) V^3` used in `probstat.aerospace.entry`.
+`q = k sqrt(rho/R_n) V^3` used in `uncertis.aerospace.entry`.
 
 ## REF-CONRAD-MARZOUK-PILLAI-SMITH-2016
 
@@ -7817,7 +7817,7 @@ D. R. Bartz. "A Simple Equation for Rapid Estimation of Rocket Nozzle
 Convective Heat Transfer Coefficients." *Jet Propulsion* 27(1), 1957, in the
 Technical Notes section, pp. 49-53. Cited for the Bartz correlation of the
 gas-side convective heat-transfer coefficient in a rocket nozzle and its
-property-variation factor `sigma` used in `probstat.aerospace.nozzle_cooling`.
+property-variation factor `sigma` used in `uncertis.aerospace.nozzle_cooling`.
 The DOI below resolves to that Technical Notes section; its Crossref and
 OpenAlex records (read 2026-11-27) give the journal, volume, issue, pages and
 year but not the note's title or author, and the publisher's page refused
@@ -7831,7 +7831,7 @@ Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P.
 DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN
 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation,
 the series thermal-resistance wall model and the turbulent recovery factor
-`Pr^(1/3)` in `probstat.aerospace.nozzle_cooling`. Title, edition, publisher,
+`Pr^(1/3)` in `uncertis.aerospace.nozzle_cooling`. Title, edition, publisher,
 year and ISBN read from the Open Library catalogue record on 2026-11-27, which
 names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited.
 The correlation originates with F. W. Dittus and L. M. K. Boelter (1930),
@@ -7886,7 +7886,7 @@ DOI: [10.1109/PHM.2008.4711414](https://doi.org/10.1109/PHM.2008.4711414).
 D. Brook and D. A. Evans. "An Approach to the Probability Distribution of
 Cusum Run Length." *Biometrika* 59(3), 539-549, 1972. Cited for the integral
 equation of the average run length of a CUSUM scheme, solved numerically in
-`probstat.aerospace.health_monitoring.cusum_arl_numerical`. Metadata checked against Crossref (2026-11-27).
+`uncertis.aerospace.health_monitoring.cusum_arl_numerical`. Metadata checked against Crossref (2026-11-27).
 DOI: [10.1093/biomet/59.3.539](https://doi.org/10.1093/biomet/59.3.539).
 
 ## REF-WILLSKY-JONES-1976
@@ -7962,7 +7962,7 @@ Christopher D. Karlgaard, Prasad Kutty, Mark Schoenenberger, and Michael M. Munk
 Reconstruction." Journal of Spacecraft and Rockets 51(4), 1029-1047, 2014.
 Metadata checked against Crossref (2026-11-27). The article itself was not read.
 
-Cited only for the problem setting of `probstat.aerospace.entry_reconstruction`:
+Cited only for the problem setting of `uncertis.aerospace.entry_reconstruction`:
 reconstructing the trajectory and the atmosphere of an entry after flight from
 flight data. No formula, algorithm or number of the paper is used; the models,
 filters and numbers in the module are this library's own and synthetic.
@@ -8013,7 +8013,7 @@ DOI: [10.2514/3.55779](https://doi.org/10.2514/3.55779).
 
 Cited for the problem setting: analytic steady-state accuracy of a gyro and
 star-tracker attitude filter. The paper was not read; the steady state
-implemented in `probstat.aerospace.attitude_estimation` is derived and
+implemented in `uncertis.aerospace.attitude_estimation` is derived and
 verified numerically in this library, not quoted from it.
 
 ## REF-MARKLEY-CRASSIDIS-2014
@@ -8021,7 +8021,7 @@ verified numerically in this library, not quoted from it.
 F. Landis Markley and John L. Crassidis. *Fundamentals of Spacecraft Attitude
 Determination and Control*. Springer New York, 2014. Cited for Euler's
 equations of a rigid body and the attitude-dynamics setting in which the
-inertia identification of `probstat.inverse.inertia_identification` is posed;
+inertia identification of `uncertis.inverse.inertia_identification` is posed;
 the book was not read for the implementation, whose relations are derived in
 the equation records. Metadata checked against Crossref (2026-11-27).
 DOI: [10.1007/978-1-4939-0802-8](https://doi.org/10.1007/978-1-4939-0802-8).
@@ -8108,7 +8108,7 @@ Crossref. DOI: [10.1139/p68-523](https://doi.org/10.1139/p68-523).
 
 D. York, N. M. Evensen, M. L. Martinez and J. De Basabe Delgado. "Unified equations for the slope, intercept, and standard errors of
 the best straight line." *American Journal of Physics* 72(3), 367–375, 2004.
-The iteration of `probstat.measurement.york_line` follows this paper and is
+The iteration of `uncertis.measurement.york_line` follows this paper and is
 checked against the Pearson data with York's weights. DOI:
 [10.1119/1.1632486](https://doi.org/10.1119/1.1632486).
 
@@ -8301,7 +8301,7 @@ read; no page of the book was consulted here. DOI:
 R. V. Lenth. "Quick and easy analysis of unreplicated factorials."
 *Technometrics* 31(4), 469–473, 1989. Only the abstract was checked; the
 constants 1.5 and 2.5, the `m/3` degrees of freedom and the simultaneous
-level used in `probstat.design.lenth_test` are the commonly quoted ones and
+level used in `uncertis.design.lenth_test` are the commonly quoted ones and
 have not been confirmed against the paper. Metadata checked against
 Crossref. DOI:
 [10.1080/00401706.1989.10488595](https://doi.org/10.1080/00401706.1989.10488595).
@@ -8871,7 +8871,7 @@ SHA-256 `dbb0db2a61586db263e5c63f6dc4771c0a0f23a8f9d1e731dedece84aa1ad226`,
 20934 bytes. Read as text (the file was read as data; it was parsed only with
 the reader of this library). The file carries no licence statement, so it is
 not copied into the repository; tests and benchmark row M13 use it only when
-the environment variable `PROBSTAT_DCC_SAMPLE` points to a copy with this
+the environment variable `UNCERTIS_DCC_SAMPLE` points to a copy with this
 digest. Cited for the element names of `dcc:measurementResults` and the
 `si:real` quantities; the schema files themselves were not read.
 

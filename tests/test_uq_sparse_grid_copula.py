@@ -3,9 +3,9 @@
 The roadmap stores no fixture for this propagation, so no identifier starts
 with ``FX-``. The oracles are:
 
-* the independent rules of :func:`probstat.uq.propagate_sparse_grid`,
-  :func:`probstat.uq.propagate_beta_lognormal_sparse_grid` and
-  :func:`probstat.uq.propagate_correlated_sparse_grid` (the same rule, to
+* the independent rules of :func:`uncertis.uq.propagate_sparse_grid`,
+  :func:`uncertis.uq.propagate_beta_lognormal_sparse_grid` and
+  :func:`uncertis.uq.propagate_correlated_sparse_grid` (the same rule, to
   rounding, for normal and lognormal marginals; a different rule for the
   others, whose difference is measured by level);
 * closed forms: the Gaussian moments ``(p - 1)!! v^(p / 2)`` of a linear form
@@ -34,9 +34,9 @@ import statistics
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.distributions import Beta, Gamma, Normal, StudentT
-from probstat.modeling import spearman_to_latent_correlation
-from probstat.uq import (
+from uncertis.distributions import Beta, Gamma, Normal, StudentT
+from uncertis.modeling import spearman_to_latent_correlation
+from uncertis.uq import (
     BetaPosterior,
     GammaPosterior,
     LognormalPosterior,

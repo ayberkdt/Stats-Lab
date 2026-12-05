@@ -10,7 +10,7 @@ learned method was measured by running this file.
 
 The fast tier keeps all budgets small (learned models are barely trained, so
 only structural and design-level claims are asserted); the slow tier
-(``PROBSTAT_SLOW=1``) runs the larger configuration and prints the table.
+(``UNCERTIS_SLOW=1``) runs the larger configuration and prints the table.
 """
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ import statistics
 import unittest
 from collections.abc import Sequence
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.generative.posterior_estimation import simulate_pairs
-from probstat.inverse import tikhonov
-from probstat.inverse.sbi_workflow import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.generative.posterior_estimation import simulate_pairs
+from uncertis.inverse import tikhonov
+from uncertis.inverse.sbi_workflow import (
     PREDECLARED_SEEDS,
     BimodalConfig,
     GaussianScoreProblem,
@@ -63,9 +63,9 @@ from probstat.inverse.sbi_workflow import (
     train_npe,
     train_nre,
 )
-from probstat.linalg import matvec, solve_spd
+from uncertis.linalg import matvec, solve_spd
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def _gauss_contract() -> SimulatorContract:
@@ -962,7 +962,7 @@ class OODTests(unittest.TestCase):
             det.score((math.nan, 0.0))
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowTierTests(unittest.TestCase):
     """Larger budgets: prints the measured tables."""
 

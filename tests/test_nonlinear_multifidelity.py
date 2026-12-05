@@ -8,7 +8,7 @@ single-level model is the library GP; benchmark errors are measured against
 the exact test functions, against the library's linear AR(1) co-kriging, and
 against a single-fidelity GP on the expensive runs. Stochastic checks use
 fixed seeds and Monte Carlo standard-error bands. The expensive replicated
-study runs only with ``PROBSTAT_SLOW=1``.
+study runs only with ``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -20,14 +20,14 @@ import random
 import unittest
 import warnings
 
-from probstat.linalg import cholesky
-from probstat.modeling import gauss_hermite
-from probstat.surrogates import (
+from uncertis.linalg import cholesky
+from uncertis.modeling import gauss_hermite
+from uncertis.surrogates import (
     fit_gaussian_process,
     fit_recursive_cokriging,
 )
-from probstat.surrogates.gp_advanced import StationaryKernel, fit_kernel_gp
-from probstat.surrogates.nonlinear_multifidelity import (
+from uncertis.surrogates.gp_advanced import StationaryKernel, fit_kernel_gp
+from uncertis.surrogates.nonlinear_multifidelity import (
     NargpPrediction,
     NonlinearMultiFidelityGP,
     fit_nargp,
@@ -405,7 +405,7 @@ class BenchmarkTests(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class ExtendedBenchmarkTests(unittest.TestCase):
     """Linear, two-dimensional and three-level benchmarks (slow tier)."""
 
@@ -536,7 +536,7 @@ class DiagnosticsTests(unittest.TestCase):
             validate_nargp(self.model, [[0.1]], [0.0])
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class ReplicatedStudy(unittest.TestCase):
     """Random nested expensive designs: errors and coverage over replicates."""
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.uq import (
+from uncertis.uq import (
     ComputationalExperiment,
     ConvergenceType,
     QuantityOfInterest,
@@ -18,7 +18,7 @@ from probstat.uq import (
     run_computational_experiment,
     verify_solution,
 )
-from probstat.validation import CredibilityRecord, VerificationEvidence
+from uncertis.validation import CredibilityRecord, VerificationEvidence
 
 
 def manufactured(order: float, coefficient: float = 0.5, exact: float = 1.0):

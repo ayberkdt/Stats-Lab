@@ -23,7 +23,7 @@ import math
 import random
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     MeasurementAwareDesignProblem,
     best_goal_design,
     independent_prior_noise_gain,
@@ -38,7 +38,7 @@ from probstat.design import (
     wishart_excess_leading_term,
     wishart_noise_information_gain,
 )
-from probstat.numerics.special import digamma
+from uncertis.numerics.special import digamma
 
 SIGMA = ((2.0, 0.3), (0.3, 1.5))
 
@@ -47,7 +47,7 @@ def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -61,7 +61,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert ``actual`` equals the decimal ``text`` to its last digit.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(abs(actual - float(text)), half_unit(text))
@@ -71,7 +71,7 @@ def eliminate(matrix: list[list[float]]) -> tuple[float, list[list[float]]]:
     """Return ``ln |det A|`` and ``A^-1`` by Gauss-Jordan with pivoting.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent of the library routines.
+        [REF-UNCERTIS-VALIDATION]. Independent of the library routines.
 
     """
     n = len(matrix)
@@ -97,7 +97,7 @@ def chol(a: list[list[float]]) -> list[list[float]]:
     """Return the lower Cholesky factor by the textbook recursion.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent of the library routines.
+        [REF-UNCERTIS-VALIDATION]. Independent of the library routines.
 
     """
     n = len(a)
@@ -113,7 +113,7 @@ def mat_mul(a, b):
     """Return the product of two nested lists.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [
@@ -126,7 +126,7 @@ def transpose(a):
     """Return the transpose of a nested list.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return [list(col) for col in zip(*a, strict=True)]
@@ -148,7 +148,7 @@ def straight_line() -> MeasurementAwareDesignProblem:
     """Return the straight-line problem with noise variance ``0.4 + 0.5 x^2``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return MeasurementAwareDesignProblem(
@@ -162,7 +162,7 @@ def constant_problem() -> MeasurementAwareDesignProblem:
     """Return the one-parameter problem with noise variance ``1 + x``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return MeasurementAwareDesignProblem(
@@ -176,7 +176,7 @@ def rows_and_variances(problem, design):
     """Return the basis rows and variances of a design.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     pts = [(x,) for x in design]
@@ -187,7 +187,7 @@ def vfv(rows, v):
     """Return ``F V F'``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return mat_mul(mat_mul(rows, v), transpose(rows))
@@ -528,7 +528,7 @@ class WishartSimulationTests(unittest.TestCase):
             """Return the density of the scaled t law of the noise.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. Student t density.
+                [REF-UNCERTIS-VALIDATION]. Student t density.
 
             """
             return math.exp(
@@ -542,7 +542,7 @@ class WishartSimulationTests(unittest.TestCase):
             """Return the density of the prior of ``F B``.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. Normal density.
+                [REF-UNCERTIS-VALIDATION]. Normal density.
 
             """
             return math.exp(-0.5 * x * x / v) / math.sqrt(2.0 * math.pi * v)
@@ -625,7 +625,7 @@ class LinearTargetTests(StoredValueMixin):
             """Return an affine target of two components.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+                [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
             """
             return (2.0 + t[0] + 0.5 * t[1], 0.3 * t[0] - t[1])
@@ -634,7 +634,7 @@ class LinearTargetTests(StoredValueMixin):
             """Return the analytic Jacobian of the affine target.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+                [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
             """
             return ((1.0, 0.5), (0.3, -1.0))
@@ -659,7 +659,7 @@ class LinearTargetTests(StoredValueMixin):
             """Return a quartic target.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+                [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
             """
             return (t[0] ** 4 - 2.0 * t[0] * t[1] ** 3 + t[1],)
@@ -757,7 +757,7 @@ class NonlinearTargetTests(unittest.TestCase):
             """Return the normal density.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. Normal density.
+                [REF-UNCERTIS-VALIDATION]. Normal density.
 
             """
             return math.exp(-0.5 * (x - mu) ** 2 / v) / math.sqrt(2.0 * math.pi * v)

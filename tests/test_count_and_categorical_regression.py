@@ -35,7 +35,7 @@ import math
 import random
 import unittest
 
-from probstat.inference import (
+from uncertis.inference import (
     CountRegressionResult,
     SeparationError,
     brant_test,
@@ -50,7 +50,7 @@ from probstat.inference import (
     poisson_overdispersion_test,
     vuong_test,
 )
-from probstat.inference.sampling_distributions import (
+from uncertis.inference.sampling_distributions import (
     chi_square_sf,
     standard_normal_sf,
 )
@@ -226,7 +226,7 @@ class NegativeBinomialRegressionTests(unittest.TestCase):
         """Responses must be non-negative integers.
 
         References:
-            [REF-PROBSTAT-VALIDATION].
+            [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):
@@ -589,7 +589,7 @@ class ZeroCountModelTests(unittest.TestCase):
         """Data without zeros are rejected.
 
         References:
-            [REF-PROBSTAT-VALIDATION].
+            [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):
@@ -817,7 +817,7 @@ class OrdinalLogisticTests(unittest.TestCase):
         """An intercept column or an unobserved level is rejected.
 
         References:
-            [REF-PROBSTAT-VALIDATION].
+            [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):

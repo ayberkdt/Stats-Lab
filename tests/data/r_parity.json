@@ -10,7 +10,7 @@
     "ismev": "1.43",
     "e1071": "1.7.17"
   },
-  "comparison": "A value passes when |probstat - R| <= absolute + relative * |R|.",
+  "comparison": "A value passes when |uncertis - R| <= absolute + relative * |R|.",
   "case_count": 155,
   "helpers": {
     "htest_values": "function (r) \n{\n    out <- list(statistic = unname(r$statistic))\n    if (!is.null(r$parameter)) \n        out$df <- unname(r$parameter)\n    out$p_value <- r$p.value\n    if (!is.null(r$conf.int)) \n        out$conf_int <- as.numeric(r$conf.int)\n    out\n}",
@@ -144,7 +144,7 @@
     {
       "id": "dist.norm.pdf",
       "area": "distributions",
-      "target": "probstat.distributions.Normal.pdf",
+      "target": "uncertis.distributions.Normal.pdf",
       "r_call": "list(values = dnorm(c(-30, -3, 0, 1.5, 4, 25), mean = 1.5, sd = 2))",
       "inputs": [],
       "r_value": {
@@ -155,7 +155,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Normal",
         "parameters": {
           "mu": 1.5,
@@ -168,7 +168,7 @@
     {
       "id": "dist.norm.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Normal.cdf",
+      "target": "uncertis.distributions.Normal.cdf",
       "r_call": "list(values = pnorm(c(-38.5, -20, -5, -1.96, 0, 0.3, 3), mean = 0, sd = 1))",
       "inputs": [],
       "r_value": {
@@ -179,7 +179,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Normal",
         "parameters": {
           "mu": 0,
@@ -192,7 +192,7 @@
     {
       "id": "dist.norm.sf",
       "area": "distributions",
-      "target": "probstat.distributions.Normal.sf",
+      "target": "uncertis.distributions.Normal.sf",
       "r_call": "list(values = pnorm(c(-3, 0, 5, 20, 38), mean = 0, sd = 1, lower.tail = FALSE))",
       "inputs": [],
       "r_value": {
@@ -203,7 +203,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Normal",
         "parameters": {
           "mu": 0,
@@ -216,7 +216,7 @@
     {
       "id": "dist.norm.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Normal.quantile",
+      "target": "uncertis.distributions.Normal.quantile",
       "r_call": "list(values = qnorm(c(1e-300, 1e-20, 1e-05, 0.025, 0.5, 0.8, 0.999999), mean = 0, sd = 1))",
       "inputs": [],
       "r_value": {
@@ -227,7 +227,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Normal",
         "parameters": {
           "mu": 0,
@@ -240,7 +240,7 @@
     {
       "id": "dist.t.pdf",
       "area": "distributions",
-      "target": "probstat.distributions.StudentT.pdf",
+      "target": "uncertis.distributions.StudentT.pdf",
       "r_call": "list(values = dt(c(-10, -1, 0, 2, 50), df = 4))",
       "inputs": [],
       "r_value": {
@@ -251,7 +251,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "StudentT",
         "parameters": {
           "nu": 4
@@ -263,7 +263,7 @@
     {
       "id": "dist.t.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.StudentT.cdf",
+      "target": "uncertis.distributions.StudentT.cdf",
       "r_call": "list(values = pt(c(-50, -4, -1, 0, 0.5, 2.5, 30), df = 3.5))",
       "inputs": [],
       "r_value": {
@@ -274,7 +274,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "StudentT",
         "parameters": {
           "nu": 3.5
@@ -286,7 +286,7 @@
     {
       "id": "dist.t.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.StudentT.quantile",
+      "target": "uncertis.distributions.StudentT.quantile",
       "r_call": "list(values = qt(c(1e-10, 0.001, 0.025, 0.5, 0.9, 0.9999), df = 7))",
       "inputs": [],
       "r_value": {
@@ -297,7 +297,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "StudentT",
         "parameters": {
           "nu": 7
@@ -309,7 +309,7 @@
     {
       "id": "dist.chisq.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.ChiSquare.cdf",
+      "target": "uncertis.distributions.ChiSquare.cdf",
       "r_call": "list(values = pchisq(c(0.0001, 0.5, 3, 10, 40), df = 5))",
       "inputs": [],
       "r_value": {
@@ -320,7 +320,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "ChiSquare",
         "parameters": {
           "nu": 5
@@ -332,7 +332,7 @@
     {
       "id": "dist.chisq.sf",
       "area": "distributions",
-      "target": "probstat.distributions.ChiSquare.sf",
+      "target": "uncertis.distributions.ChiSquare.sf",
       "r_call": "list(values = pchisq(c(50, 100, 200), df = 5, lower.tail = FALSE))",
       "inputs": [],
       "r_value": {
@@ -343,7 +343,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "ChiSquare",
         "parameters": {
           "nu": 5
@@ -355,7 +355,7 @@
     {
       "id": "dist.chisq.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.ChiSquare.quantile",
+      "target": "uncertis.distributions.ChiSquare.quantile",
       "r_call": "list(values = qchisq(c(1e-08, 0.01, 0.5, 0.95, 0.999999), df = 2.5))",
       "inputs": [],
       "r_value": {
@@ -366,7 +366,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "ChiSquare",
         "parameters": {
           "nu": 2.5
@@ -378,7 +378,7 @@
     {
       "id": "dist.f.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.FisherF.cdf",
+      "target": "uncertis.distributions.FisherF.cdf",
       "r_call": "list(values = pf(c(0.01, 0.5, 1, 3, 20), df1 = 4, df2 = 12))",
       "inputs": [],
       "r_value": {
@@ -389,7 +389,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "FisherF",
         "parameters": {
           "nu1": 4,
@@ -402,7 +402,7 @@
     {
       "id": "dist.f.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.FisherF.quantile",
+      "target": "uncertis.distributions.FisherF.quantile",
       "r_call": "list(values = qf(c(0.001, 0.05, 0.5, 0.95, 0.999), df1 = 3, df2 = 17))",
       "inputs": [],
       "r_value": {
@@ -413,7 +413,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "FisherF",
         "parameters": {
           "nu1": 3,
@@ -426,7 +426,7 @@
     {
       "id": "dist.gamma.pdf",
       "area": "distributions",
-      "target": "probstat.distributions.Gamma.pdf",
+      "target": "uncertis.distributions.Gamma.pdf",
       "r_call": "list(values = dgamma(c(0.01, 0.5, 1, 3, 12), shape = 2.5, rate = 1.5))",
       "inputs": [],
       "r_value": {
@@ -437,7 +437,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Gamma",
         "parameters": {
           "shape": 2.5,
@@ -450,7 +450,7 @@
     {
       "id": "dist.gamma.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Gamma.cdf",
+      "target": "uncertis.distributions.Gamma.cdf",
       "r_call": "list(values = pgamma(c(0.001, 0.2, 1, 4, 15), shape = 2.5, rate = 1.5))",
       "inputs": [],
       "r_value": {
@@ -461,7 +461,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "Gamma",
         "parameters": {
           "shape": 2.5,
@@ -474,7 +474,7 @@
     {
       "id": "dist.gamma.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Gamma.quantile",
+      "target": "uncertis.distributions.Gamma.quantile",
       "r_call": "list(values = qgamma(c(1e-06, 0.05, 0.5, 0.95, 0.999999999), shape = 0.4, rate = 2))",
       "inputs": [],
       "r_value": {
@@ -485,7 +485,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "Gamma",
         "parameters": {
           "shape": 0.4,
@@ -498,7 +498,7 @@
     {
       "id": "dist.beta.pdf",
       "area": "distributions",
-      "target": "probstat.distributions.Beta.pdf",
+      "target": "uncertis.distributions.Beta.pdf",
       "r_call": "list(values = dbeta(c(0.01, 0.3, 0.7, 0.99), shape1 = 2.5, shape2 = 0.7))",
       "inputs": [],
       "r_value": {
@@ -509,7 +509,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Beta",
         "parameters": {
           "alpha": 2.5,
@@ -522,7 +522,7 @@
     {
       "id": "dist.beta.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Beta.cdf",
+      "target": "uncertis.distributions.Beta.cdf",
       "r_call": "list(values = pbeta(c(1e-06, 0.1, 0.5, 0.9, 0.999999), shape1 = 2.5, shape2 = 0.7))",
       "inputs": [],
       "r_value": {
@@ -533,7 +533,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "Beta",
         "parameters": {
           "alpha": 2.5,
@@ -546,7 +546,7 @@
     {
       "id": "dist.beta.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Beta.quantile",
+      "target": "uncertis.distributions.Beta.quantile",
       "r_call": "list(values = qbeta(c(1e-08, 0.025, 0.5, 0.975, 0.99999), shape1 = 0.5, shape2 = 3))",
       "inputs": [],
       "r_value": {
@@ -557,7 +557,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "Beta",
         "parameters": {
           "alpha": 0.5,
@@ -570,7 +570,7 @@
     {
       "id": "dist.binom.pmf",
       "area": "distributions",
-      "target": "probstat.distributions.Binomial.pmf",
+      "target": "uncertis.distributions.Binomial.pmf",
       "r_call": "list(values = dbinom(c(0, 3, 10, 25, 40), size = 40, prob = 0.3))",
       "inputs": [],
       "r_value": {
@@ -581,7 +581,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Binomial",
         "parameters": {
           "n": 40,
@@ -594,7 +594,7 @@
     {
       "id": "dist.binom.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Binomial.cdf",
+      "target": "uncertis.distributions.Binomial.cdf",
       "r_call": "list(values = pbinom(c(0, 5, 12, 20, 39), size = 40, prob = 0.3))",
       "inputs": [],
       "r_value": {
@@ -605,7 +605,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "Binomial",
         "parameters": {
           "n": 40,
@@ -618,7 +618,7 @@
     {
       "id": "dist.binom.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Binomial.quantile",
+      "target": "uncertis.distributions.Binomial.quantile",
       "r_call": "list(values = qbinom(c(0.001, 0.1, 0.5, 0.9, 0.999), size = 40, prob = 0.3))",
       "inputs": [],
       "r_value": {
@@ -629,7 +629,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Discrete quantiles are integers and must be equal.",
-      "probstat": {
+      "uncertis": {
         "law": "Binomial",
         "parameters": {
           "n": 40,
@@ -642,7 +642,7 @@
     {
       "id": "dist.pois.pmf",
       "area": "distributions",
-      "target": "probstat.distributions.Poisson.pmf",
+      "target": "uncertis.distributions.Poisson.pmf",
       "r_call": "list(values = dpois(c(0, 1, 5, 20, 60), lambda = 7.5))",
       "inputs": [],
       "r_value": {
@@ -653,7 +653,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Poisson",
         "parameters": {
           "lam": 7.5
@@ -665,7 +665,7 @@
     {
       "id": "dist.pois.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Poisson.cdf",
+      "target": "uncertis.distributions.Poisson.cdf",
       "r_call": "list(values = ppois(c(0, 3, 7, 15, 30), lambda = 7.5))",
       "inputs": [],
       "r_value": {
@@ -676,7 +676,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "Poisson",
         "parameters": {
           "lam": 7.5
@@ -688,7 +688,7 @@
     {
       "id": "dist.pois.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Poisson.quantile",
+      "target": "uncertis.distributions.Poisson.quantile",
       "r_call": "list(values = qpois(c(0.001, 0.25, 0.5, 0.75, 0.9999), lambda = 7.5))",
       "inputs": [],
       "r_value": {
@@ -699,7 +699,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Discrete quantiles are integers and must be equal.",
-      "probstat": {
+      "uncertis": {
         "law": "Poisson",
         "parameters": {
           "lam": 7.5
@@ -711,7 +711,7 @@
     {
       "id": "dist.nbinom.pmf",
       "area": "distributions",
-      "target": "probstat.distributions.NegativeBinomial.pmf",
+      "target": "uncertis.distributions.NegativeBinomial.pmf",
       "r_call": "list(values = dnbinom(c(0, 2, 5, 15, 40), size = 3, prob = 0.4))",
       "inputs": [],
       "r_value": {
@@ -722,7 +722,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "NegativeBinomial",
         "parameters": {
           "r": 3,
@@ -735,7 +735,7 @@
     {
       "id": "dist.nbinom.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.NegativeBinomial.cdf",
+      "target": "uncertis.distributions.NegativeBinomial.cdf",
       "r_call": "list(values = pnbinom(c(0, 2, 5, 15, 40), size = 3, prob = 0.4))",
       "inputs": [],
       "r_value": {
@@ -746,7 +746,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "probstat": {
+      "uncertis": {
         "law": "NegativeBinomial",
         "parameters": {
           "r": 3,
@@ -759,7 +759,7 @@
     {
       "id": "dist.weibull.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Weibull.cdf",
+      "target": "uncertis.distributions.Weibull.cdf",
       "r_call": "list(values = pweibull(c(0.01, 0.5, 1, 2, 5, 12), shape = 1.7, scale = 2))",
       "inputs": [],
       "r_value": {
@@ -770,7 +770,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Weibull",
         "parameters": {
           "shape": 1.7,
@@ -783,7 +783,7 @@
     {
       "id": "dist.weibull.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Weibull.quantile",
+      "target": "uncertis.distributions.Weibull.quantile",
       "r_call": "list(values = qweibull(c(1e-09, 0.1, 0.5, 0.9, 0.999999), shape = 1.7, scale = 2))",
       "inputs": [],
       "r_value": {
@@ -794,7 +794,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Weibull",
         "parameters": {
           "shape": 1.7,
@@ -807,7 +807,7 @@
     {
       "id": "dist.lnorm.pdf",
       "area": "distributions",
-      "target": "probstat.distributions.LogNormal.pdf",
+      "target": "uncertis.distributions.LogNormal.pdf",
       "r_call": "list(values = dlnorm(c(0.01, 0.5, 1, 3, 50), meanlog = 0.3, sdlog = 0.8))",
       "inputs": [],
       "r_value": {
@@ -818,7 +818,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "LogNormal",
         "parameters": {
           "mu": 0.3,
@@ -831,7 +831,7 @@
     {
       "id": "dist.lnorm.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.LogNormal.cdf",
+      "target": "uncertis.distributions.LogNormal.cdf",
       "r_call": "list(values = plnorm(c(0.01, 0.5, 1, 3, 50), meanlog = 0.3, sdlog = 0.8))",
       "inputs": [],
       "r_value": {
@@ -842,7 +842,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "LogNormal",
         "parameters": {
           "mu": 0.3,
@@ -855,7 +855,7 @@
     {
       "id": "dist.lnorm.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.LogNormal.quantile",
+      "target": "uncertis.distributions.LogNormal.quantile",
       "r_call": "list(values = qlnorm(c(1e-12, 0.05, 0.5, 0.95, 0.9999999), meanlog = 0.3, sdlog = 0.8))",
       "inputs": [],
       "r_value": {
@@ -866,7 +866,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "LogNormal",
         "parameters": {
           "mu": 0.3,
@@ -879,7 +879,7 @@
     {
       "id": "dist.exp.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Exponential.cdf",
+      "target": "uncertis.distributions.Exponential.cdf",
       "r_call": "list(values = pexp(c(1e-08, 0.1, 1, 10, 50), rate = 0.7))",
       "inputs": [],
       "r_value": {
@@ -890,7 +890,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Exponential",
         "parameters": {
           "rate": 0.7
@@ -902,7 +902,7 @@
     {
       "id": "dist.exp.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Exponential.quantile",
+      "target": "uncertis.distributions.Exponential.quantile",
       "r_call": "list(values = qexp(c(1e-12, 0.1, 0.5, 0.9, 0.999999999999), rate = 0.7))",
       "inputs": [],
       "r_value": {
@@ -913,7 +913,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Exponential",
         "parameters": {
           "rate": 0.7
@@ -925,7 +925,7 @@
     {
       "id": "dist.unif.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Uniform.cdf",
+      "target": "uncertis.distributions.Uniform.cdf",
       "r_call": "list(values = punif(c(-1, 0.5, 2, 3.9, 5), min = 0.5, max = 4))",
       "inputs": [],
       "r_value": {
@@ -936,7 +936,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Uniform",
         "parameters": {
           "lower": 0.5,
@@ -949,7 +949,7 @@
     {
       "id": "dist.unif.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Uniform.quantile",
+      "target": "uncertis.distributions.Uniform.quantile",
       "r_call": "list(values = qunif(c(0, 0.1, 0.5, 0.999, 1), min = 0.5, max = 4))",
       "inputs": [],
       "r_value": {
@@ -960,7 +960,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Uniform",
         "parameters": {
           "lower": 0.5,
@@ -973,7 +973,7 @@
     {
       "id": "dist.hyper.pmf",
       "area": "distributions",
-      "target": "probstat.distributions.Hypergeometric.pmf",
+      "target": "uncertis.distributions.Hypergeometric.pmf",
       "r_call": "list(values = dhyper(c(0, 2, 5, 8, 12), m = 30, n = 20, k = 12))",
       "inputs": [],
       "r_value": {
@@ -984,7 +984,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Hypergeometric",
         "parameters": {
           "population": 50,
@@ -998,7 +998,7 @@
     {
       "id": "dist.hyper.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Hypergeometric.cdf",
+      "target": "uncertis.distributions.Hypergeometric.cdf",
       "r_call": "list(values = phyper(c(0, 3, 6, 9, 11), m = 30, n = 20, k = 12))",
       "inputs": [],
       "r_value": {
@@ -1009,7 +1009,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same special function to near machine precision.",
-      "probstat": {
+      "uncertis": {
         "law": "Hypergeometric",
         "parameters": {
           "population": 50,
@@ -1023,7 +1023,7 @@
     {
       "id": "dist.geom.pmf",
       "area": "distributions",
-      "target": "probstat.distributions.Geometric.pmf",
+      "target": "uncertis.distributions.Geometric.pmf",
       "r_call": "list(values = dgeom(c(0, 1, 5, 20, 80), prob = 0.3))",
       "inputs": [],
       "r_value": {
@@ -1034,7 +1034,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Geometric",
         "parameters": {
           "p": 0.3
@@ -1046,7 +1046,7 @@
     {
       "id": "dist.geom.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Geometric.cdf",
+      "target": "uncertis.distributions.Geometric.cdf",
       "r_call": "list(values = pgeom(c(0, 1, 5, 20, 50), prob = 0.3))",
       "inputs": [],
       "r_value": {
@@ -1057,7 +1057,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Geometric",
         "parameters": {
           "p": 0.3
@@ -1069,7 +1069,7 @@
     {
       "id": "dist.logis.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Logistic.cdf",
+      "target": "uncertis.distributions.Logistic.cdf",
       "r_call": "list(values = plogis(c(-40, -3, 0, 1, 40), location = 1, scale = 2))",
       "inputs": [],
       "r_value": {
@@ -1080,7 +1080,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Logistic",
         "parameters": {
           "mu": 1,
@@ -1093,7 +1093,7 @@
     {
       "id": "dist.logis.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Logistic.quantile",
+      "target": "uncertis.distributions.Logistic.quantile",
       "r_call": "list(values = qlogis(c(1e-10, 0.1, 0.5, 0.75, 0.9999999), location = 1, scale = 2))",
       "inputs": [],
       "r_value": {
@@ -1104,7 +1104,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Logistic",
         "parameters": {
           "mu": 1,
@@ -1117,7 +1117,7 @@
     {
       "id": "dist.cauchy.cdf",
       "area": "distributions",
-      "target": "probstat.distributions.Cauchy.cdf",
+      "target": "uncertis.distributions.Cauchy.cdf",
       "r_call": "list(values = pcauchy(c(-1000000, -5, 0, 1, 1000), location = 0.5, scale = 2))",
       "inputs": [],
       "r_value": {
@@ -1128,7 +1128,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Cauchy",
         "parameters": {
           "loc": 0.5,
@@ -1141,7 +1141,7 @@
     {
       "id": "dist.cauchy.quantile",
       "area": "distributions",
-      "target": "probstat.distributions.Cauchy.quantile",
+      "target": "uncertis.distributions.Cauchy.quantile",
       "r_call": "list(values = qcauchy(c(1e-08, 0.1, 0.5, 0.75, 0.999999), location = 0.5, scale = 2))",
       "inputs": [],
       "r_value": {
@@ -1152,7 +1152,7 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "law": "Cauchy",
         "parameters": {
           "loc": 0.5,
@@ -1165,7 +1165,7 @@
     {
       "id": "dist.noncentral_t.cdf",
       "area": "distributions",
-      "target": "probstat.inference.noncentral_t_cdf",
+      "target": "uncertis.inference.noncentral_t_cdf",
       "r_call": "list(values = pt(c(-1, 0.5, 2, 4), df = 12, ncp = 1.5))",
       "inputs": [],
       "r_value": {
@@ -1175,8 +1175,8 @@
         "relative": 0,
         "absolute": 1e-11
       },
-      "tolerance_reason": "R's pnt (AS 243, Lenth 1989) sums its series to errmax = 1e-12 absolute; probstat integrates by adaptive quadrature.",
-      "probstat": {
+      "tolerance_reason": "R's pnt (AS 243, Lenth 1989) sums its series to errmax = 1e-12 absolute; uncertis integrates by adaptive quadrature.",
+      "uncertis": {
         "df": 12,
         "noncentrality": 1.5,
         "points": [-1, 0.5, 2, 4]
@@ -1185,7 +1185,7 @@
     {
       "id": "dist.studentized_range.cdf",
       "area": "distributions",
-      "target": "probstat.inference.studentized_range_cdf",
+      "target": "uncertis.inference.studentized_range_cdf",
       "r_call": "list(values = ptukey(c(1, 2.5, 3.5, 5), nmeans = 4, df = 20))",
       "inputs": [],
       "r_value": {
@@ -1195,8 +1195,8 @@
         "relative": 0,
         "absolute": 1e-10
       },
-      "tolerance_reason": "R's ptukey (Copenhaver and Holland 1988) integrates with fixed-order Gauss-Legendre rules and no error estimate; probstat's adaptive quadrature is accurate to about 1e-12. The bound allows 1e-10 absolute.",
-      "probstat": {
+      "tolerance_reason": "R's ptukey (Copenhaver and Holland 1988) integrates with fixed-order Gauss-Legendre rules and no error estimate; uncertis's adaptive quadrature is accurate to about 1e-12. The bound allows 1e-10 absolute.",
+      "uncertis": {
         "groups": 4,
         "df": 20,
         "points": [1, 2.5, 3.5, 5]
@@ -1205,7 +1205,7 @@
     {
       "id": "descriptive.quantile.type1",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 1))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1216,7 +1216,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 1,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1224,7 +1224,7 @@
     {
       "id": "descriptive.quantile.type2",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 2))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1235,7 +1235,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 2,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1243,7 +1243,7 @@
     {
       "id": "descriptive.quantile.type3",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 3))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1254,7 +1254,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 3,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1262,7 +1262,7 @@
     {
       "id": "descriptive.quantile.type4",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 4))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1273,7 +1273,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 4,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1281,7 +1281,7 @@
     {
       "id": "descriptive.quantile.type5",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 5))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1292,7 +1292,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 5,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1300,7 +1300,7 @@
     {
       "id": "descriptive.quantile.type6",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 6))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1311,7 +1311,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 6,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1319,7 +1319,7 @@
     {
       "id": "descriptive.quantile.type7",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 7))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1330,7 +1330,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 7,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1338,7 +1338,7 @@
     {
       "id": "descriptive.quantile.type8",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 8))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1349,7 +1349,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 8,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1357,7 +1357,7 @@
     {
       "id": "descriptive.quantile.type9",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "list(values = quantile(sleep$extra, probs = c(0, 0.1, 0.25, 0.5, 0.75, 0.9, 1), type = 9))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1368,7 +1368,7 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "probstat": {
+      "uncertis": {
         "method": 9,
         "probabilities": [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]
       }
@@ -1376,7 +1376,7 @@
     {
       "id": "descriptive.quantile.all_types.faithful",
       "area": "descriptive",
-      "target": "probstat.statistics.quantiles",
+      "target": "uncertis.statistics.quantiles",
       "r_call": "setNames(lapply(1:9, function(t) quantile(faithful$eruptions, probs = c(0.01, 0.05, 0.3333333333333333, 0.37, 0.5, 0.63, 0.95, 0.99), type = t)), paste0(\"type\", 1:9))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1395,15 +1395,15 @@
         "absolute": 1e-14
       },
       "tolerance_reason": "Hyndman-Fan definition evaluated as the same order-statistic interpolation on both sides.",
-      "note": "Where n p is an integer in exact arithmetic but the floating-point product is not (n = 100, p = 0.07), R compares the rounded product and its step types 1-3 can return the next order statistic; probstat forms the position from the level as written. The levels here avoid that case.",
-      "probstat": {
+      "note": "Where n p is an integer in exact arithmetic but the floating-point product is not (n = 100, p = 0.07), R compares the rounded product and its step types 1-3 can return the next order statistic; uncertis forms the position from the level as written. The levels here avoid that case.",
+      "uncertis": {
         "probabilities": [0.01, 0.05, 0.3333333333333333, 0.37, 0.5, 0.63, 0.95, 0.99]
       }
     },
     {
       "id": "descriptive.variance",
       "area": "descriptive",
-      "target": "probstat.statistics.variance",
+      "target": "uncertis.statistics.variance",
       "r_call": "list(variance = var(mtcars$mpg), standard_deviation = sd(mtcars$mpg))",
       "inputs": ["mtcars"],
       "r_value": {
@@ -1415,12 +1415,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "probstat uses ddof = 1 for the n - 1 divisor of var() and sd()."
+      "note": "uncertis uses ddof = 1 for the n - 1 divisor of var() and sd()."
     },
     {
       "id": "descriptive.mad",
       "area": "descriptive",
-      "target": "probstat.statistics.median_absolute_deviation",
+      "target": "uncertis.statistics.median_absolute_deviation",
       "r_call": "list(raw = mad(faithful$eruptions, constant = 1), normal = mad(faithful$eruptions, constant = 1 / qnorm(0.75)))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1432,12 +1432,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "R's default constant 1.4826 is the four-digit rounding of 1/qnorm(0.75) = 1.482602...; probstat uses the unrounded constant, so the R call passes it explicitly."
+      "note": "R's default constant 1.4826 is the four-digit rounding of 1/qnorm(0.75) = 1.482602...; uncertis uses the unrounded constant, so the R call passes it explicitly."
     },
     {
       "id": "descriptive.iqr",
       "area": "descriptive",
-      "target": "probstat.statistics.interquartile_range",
+      "target": "uncertis.statistics.interquartile_range",
       "r_call": "list(iqr = IQR(faithful$waiting))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1452,7 +1452,7 @@
     {
       "id": "descriptive.trimmed_mean",
       "area": "descriptive",
-      "target": "probstat.statistics.trimmed_mean",
+      "target": "uncertis.statistics.trimmed_mean",
       "r_call": "list(trimmed_mean = mean(chickwts$weight, trim = 0.1))",
       "inputs": ["chickwts"],
       "r_value": {
@@ -1467,7 +1467,7 @@
     {
       "id": "descriptive.cor.pearson",
       "area": "descriptive",
-      "target": "probstat.statistics.pearson_correlation",
+      "target": "uncertis.statistics.pearson_correlation",
       "r_call": "list(correlation = cor(mtcars$mpg, mtcars$wt))",
       "inputs": ["mtcars"],
       "r_value": {
@@ -1482,7 +1482,7 @@
     {
       "id": "descriptive.cor.spearman",
       "area": "descriptive",
-      "target": "probstat.statistics.spearman_correlation",
+      "target": "uncertis.statistics.spearman_correlation",
       "r_call": "list(correlation = cor(mtcars$mpg, mtcars$hp, method = \"spearman\"))",
       "inputs": ["mtcars"],
       "r_value": {
@@ -1497,7 +1497,7 @@
     {
       "id": "descriptive.cor.kendall",
       "area": "descriptive",
-      "target": "probstat.modeling.kendall_tau",
+      "target": "uncertis.modeling.kendall_tau",
       "r_call": "list(correlation = cor(mtcars$mpg, mtcars$hp, method = \"kendall\"))",
       "inputs": ["mtcars"],
       "r_value": {
@@ -1512,7 +1512,7 @@
     {
       "id": "descriptive.skewness.type1",
       "area": "descriptive",
-      "target": "probstat.statistics.skewness",
+      "target": "uncertis.statistics.skewness",
       "r_call": "list(skewness = e1071::skewness(faithful$eruptions, type = 1))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1523,12 +1523,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "e1071 type 1 is the moment ratio g1 = m3 / m2^(3/2), probstat's definition."
+      "note": "e1071 type 1 is the moment ratio g1 = m3 / m2^(3/2), uncertis's definition."
     },
     {
       "id": "descriptive.kurtosis.type1",
       "area": "descriptive",
-      "target": "probstat.statistics.excess_kurtosis",
+      "target": "uncertis.statistics.excess_kurtosis",
       "r_call": "list(excess_kurtosis = e1071::kurtosis(faithful$eruptions, type = 1))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1539,12 +1539,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "e1071 type 1 is g2 = m4 / m2^2 - 3, probstat's definition."
+      "note": "e1071 type 1 is g2 = m4 / m2^2 - 3, uncertis's definition."
     },
     {
       "id": "descriptive.skewness.type2",
       "area": "descriptive",
-      "target": "probstat.statistics.skewness",
+      "target": "uncertis.statistics.skewness",
       "r_call": "list(skewness = e1071::skewness(faithful$eruptions, type = 2))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1555,15 +1555,15 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "e1071 types 2 and 3 are Joanes and Gill's G1 and b1, probstat's skewness(type = 2) and skewness(type = 3).",
-      "probstat": {
+      "note": "e1071 types 2 and 3 are Joanes and Gill's G1 and b1, uncertis's skewness(type = 2) and skewness(type = 3).",
+      "uncertis": {
         "type": 2
       }
     },
     {
       "id": "descriptive.kurtosis.type2",
       "area": "descriptive",
-      "target": "probstat.statistics.excess_kurtosis",
+      "target": "uncertis.statistics.excess_kurtosis",
       "r_call": "list(excess_kurtosis = e1071::kurtosis(faithful$eruptions, type = 2))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1574,15 +1574,15 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "e1071 types 2 and 3 are Joanes and Gill's G2 and b2, probstat's excess_kurtosis(type = 2) and excess_kurtosis(type = 3).",
-      "probstat": {
+      "note": "e1071 types 2 and 3 are Joanes and Gill's G2 and b2, uncertis's excess_kurtosis(type = 2) and excess_kurtosis(type = 3).",
+      "uncertis": {
         "type": 2
       }
     },
     {
       "id": "descriptive.skewness.type3",
       "area": "descriptive",
-      "target": "probstat.statistics.skewness",
+      "target": "uncertis.statistics.skewness",
       "r_call": "list(skewness = e1071::skewness(faithful$eruptions, type = 3))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1593,15 +1593,15 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "e1071 types 2 and 3 are Joanes and Gill's G1 and b1, probstat's skewness(type = 2) and skewness(type = 3).",
-      "probstat": {
+      "note": "e1071 types 2 and 3 are Joanes and Gill's G1 and b1, uncertis's skewness(type = 2) and skewness(type = 3).",
+      "uncertis": {
         "type": 3
       }
     },
     {
       "id": "descriptive.kurtosis.type3",
       "area": "descriptive",
-      "target": "probstat.statistics.excess_kurtosis",
+      "target": "uncertis.statistics.excess_kurtosis",
       "r_call": "list(excess_kurtosis = e1071::kurtosis(faithful$eruptions, type = 3))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1612,15 +1612,15 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "e1071 types 2 and 3 are Joanes and Gill's G2 and b2, probstat's excess_kurtosis(type = 2) and excess_kurtosis(type = 3).",
-      "probstat": {
+      "note": "e1071 types 2 and 3 are Joanes and Gill's G2 and b2, uncertis's excess_kurtosis(type = 2) and excess_kurtosis(type = 3).",
+      "uncertis": {
         "type": 3
       }
     },
     {
       "id": "descriptive.bandwidth.nrd0",
       "area": "descriptive",
-      "target": "probstat.statistics.kde_bandwidth",
+      "target": "uncertis.statistics.kde_bandwidth",
       "r_call": "list(bandwidth = bw.nrd0(faithful$eruptions))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1631,14 +1631,14 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "rule": "silverman"
       }
     },
     {
       "id": "descriptive.bandwidth.nrd",
       "area": "descriptive",
-      "target": "probstat.statistics.kde_bandwidth",
+      "target": "uncertis.statistics.kde_bandwidth",
       "r_call": "list(bandwidth = bw.nrd(faithful$eruptions))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1649,14 +1649,14 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "rule": "nrd"
       }
     },
     {
       "id": "descriptive.bandwidth.ucv",
       "area": "descriptive",
-      "target": "probstat.statistics.select_kde_bandwidth",
+      "target": "uncertis.statistics.select_kde_bandwidth",
       "r_call": "list(bandwidth = bw.ucv(faithful$eruptions, nb = 10000000L, tol = 1e-10 * 1.144 * sd(faithful$eruptions) * length(faithful$eruptions)^(-1/5)))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1666,15 +1666,15 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "R bins every pairwise distance to a multiple of 1.01 range / nb before minimizing (at most about 1e-6 relative at nb = 1e7); probstat minimizes the criterion on exact distances.",
-      "probstat": {
+      "tolerance_reason": "R bins every pairwise distance to a multiple of 1.01 range / nb before minimizing (at most about 1e-6 relative at nb = 1e7); uncertis minimizes the criterion on exact distances.",
+      "uncertis": {
         "method": "ucv"
       }
     },
     {
       "id": "descriptive.bandwidth.bcv",
       "area": "descriptive",
-      "target": "probstat.statistics.select_kde_bandwidth",
+      "target": "uncertis.statistics.select_kde_bandwidth",
       "r_call": "list(bandwidth = bw.bcv(faithful$eruptions, nb = 10000000L, tol = 1e-10 * 1.144 * sd(faithful$eruptions) * length(faithful$eruptions)^(-1/5)))",
       "inputs": ["faithful"],
       "r_value": {
@@ -1684,15 +1684,15 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "R bins every pairwise distance to a multiple of 1.01 range / nb before minimizing (at most about 1e-6 relative at nb = 1e7); probstat minimizes the criterion on exact distances.",
-      "probstat": {
+      "tolerance_reason": "R bins every pairwise distance to a multiple of 1.01 range / nb before minimizing (at most about 1e-6 relative at nb = 1e7); uncertis minimizes the criterion on exact distances.",
+      "uncertis": {
         "method": "bcv"
       }
     },
     {
       "id": "tests.t.one_sample",
       "area": "tests",
-      "target": "probstat.inference.one_sample_t_test",
+      "target": "uncertis.inference.one_sample_t_test",
       "r_call": "c(htest_values(t.test(sleep$extra[sleep$group == \"2\"], mu = 1)), list(standard_error = t.test(sleep$extra[sleep$group == \"2\"], mu = 1)$stderr))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1711,7 +1711,7 @@
     {
       "id": "tests.t.welch",
       "area": "tests",
-      "target": "probstat.inference.two_sample_t_test",
+      "target": "uncertis.inference.two_sample_t_test",
       "r_call": "htest_values(t.test(ToothGrowth$len[ToothGrowth$supp == \"OJ\"], ToothGrowth$len[ToothGrowth$supp == \"VC\"]))",
       "inputs": ["ToothGrowth"],
       "r_value": {
@@ -1729,7 +1729,7 @@
     {
       "id": "tests.t.pooled",
       "area": "tests",
-      "target": "probstat.inference.two_sample_t_test",
+      "target": "uncertis.inference.two_sample_t_test",
       "r_call": "htest_values(t.test(ToothGrowth$len[ToothGrowth$supp == \"OJ\"], ToothGrowth$len[ToothGrowth$supp == \"VC\"], var.equal = TRUE))",
       "inputs": ["ToothGrowth"],
       "r_value": {
@@ -1747,7 +1747,7 @@
     {
       "id": "tests.t.paired",
       "area": "tests",
-      "target": "probstat.inference.paired_t_test",
+      "target": "uncertis.inference.paired_t_test",
       "r_call": "htest_values(t.test(sleep$extra[sleep$group == \"1\"], sleep$extra[sleep$group == \"2\"], paired = TRUE))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1765,7 +1765,7 @@
     {
       "id": "tests.t.power",
       "area": "tests",
-      "target": "probstat.inference.t_test_power",
+      "target": "uncertis.inference.t_test_power",
       "r_call": "list(one_sample = power.t.test(n = 20, delta = 0.6, sd = 1, type = \"one.sample\", strict = TRUE)$power, two_sample = power.t.test(n = 15, delta = 0.8, sd = 1, type = \"two.sample\", strict = TRUE)$power)",
       "inputs": [],
       "r_value": {
@@ -1776,13 +1776,13 @@
         "relative": 0,
         "absolute": 1e-11
       },
-      "tolerance_reason": "Both sides evaluate the noncentral t distribution function: R by the AS 243 series (errmax 1e-12 absolute), probstat by quadrature.",
-      "note": "strict = TRUE adds the lower rejection region, which probstat's exact two-sided power includes."
+      "tolerance_reason": "Both sides evaluate the noncentral t distribution function: R by the AS 243 series (errmax 1e-12 absolute), uncertis by quadrature.",
+      "note": "strict = TRUE adds the lower rejection region, which uncertis's exact two-sided power includes."
     },
     {
       "id": "tests.wilcoxon.signed_rank_exact",
       "area": "tests",
-      "target": "probstat.inference.wilcoxon_signed_rank_test",
+      "target": "uncertis.inference.wilcoxon_signed_rank_test",
       "r_call": "htest_values(wilcox.test(depression_x, depression_y, paired = TRUE, alternative = \"greater\"))",
       "inputs": ["depression_x", "depression_y"],
       "r_value": {
@@ -1798,7 +1798,7 @@
     {
       "id": "tests.wilcoxon.signed_rank_normal",
       "area": "tests",
-      "target": "probstat.inference.wilcoxon_signed_rank_test",
+      "target": "uncertis.inference.wilcoxon_signed_rank_test",
       "r_call": "htest_values(suppressWarnings(wilcox.test(sleep$extra[sleep$group == \"2\"], sleep$extra[sleep$group == \"1\"], paired = TRUE, exact = FALSE, correct = TRUE)))",
       "inputs": ["sleep"],
       "r_value": {
@@ -1814,7 +1814,7 @@
     {
       "id": "tests.wilcoxon.rank_sum_exact",
       "area": "tests",
-      "target": "probstat.inference.mann_whitney_u_test",
+      "target": "uncertis.inference.mann_whitney_u_test",
       "r_call": "htest_values(wilcox.test(permeability_x, permeability_y, alternative = \"greater\"))",
       "inputs": ["permeability_x", "permeability_y"],
       "r_value": {
@@ -1826,12 +1826,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Exact null distribution by counting on both sides.",
-      "note": "R's W is the Mann-Whitney U of the first sample, probstat's statistic."
+      "note": "R's W is the Mann-Whitney U of the first sample, uncertis's statistic."
     },
     {
       "id": "tests.wilcoxon.rank_sum_normal",
       "area": "tests",
-      "target": "probstat.inference.mann_whitney_u_test",
+      "target": "uncertis.inference.mann_whitney_u_test",
       "r_call": "htest_values(wilcox.test(InsectSprays$count[InsectSprays$spray == \"C\"], InsectSprays$count[InsectSprays$spray == \"D\"], exact = FALSE, correct = TRUE))",
       "inputs": ["InsectSprays"],
       "r_value": {
@@ -1847,7 +1847,7 @@
     {
       "id": "tests.binomial",
       "area": "tests",
-      "target": "probstat.inference.binomial_test",
+      "target": "uncertis.inference.binomial_test",
       "r_call": "local({ r <- binom.test(682, 925, p = 0.75); list(p_value = r$p.value, conf_int = as.numeric(r$conf.int)) })",
       "inputs": [],
       "r_value": {
@@ -1863,7 +1863,7 @@
     {
       "id": "tests.wilson_interval",
       "area": "tests",
-      "target": "probstat.inference.wilson_score_interval",
+      "target": "uncertis.inference.wilson_score_interval",
       "r_call": "list(conf_int = as.numeric(prop.test(15, 40, correct = FALSE)$conf.int))",
       "inputs": [],
       "r_value": {
@@ -1879,7 +1879,7 @@
     {
       "id": "tests.fisher.greater",
       "area": "tests",
-      "target": "probstat.inference.fisher_exact_test",
+      "target": "uncertis.inference.fisher_exact_test",
       "r_call": "list(p_value = fisher.test(tea_tasting, alternative = \"greater\")$p.value)",
       "inputs": ["tea_tasting"],
       "r_value": {
@@ -1890,12 +1890,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Exact hypergeometric tail on both sides.",
-      "note": "R reports the conditional maximum-likelihood odds ratio, probstat the sample odds ratio ad/bc; only the p-value is compared."
+      "note": "R reports the conditional maximum-likelihood odds ratio, uncertis the sample odds ratio ad/bc; only the p-value is compared."
     },
     {
       "id": "tests.fisher.two_sided",
       "area": "tests",
-      "target": "probstat.inference.fisher_exact_test",
+      "target": "uncertis.inference.fisher_exact_test",
       "r_call": "list(p_value = fisher.test(convictions)$p.value)",
       "inputs": ["convictions"],
       "r_value": {
@@ -1910,7 +1910,7 @@
     {
       "id": "tests.fisher.rxc.job_satisfaction",
       "area": "tests",
-      "target": "probstat.inference.fisher_exact_rxc_test",
+      "target": "uncertis.inference.fisher_exact_rxc_test",
       "r_call": "list(p_value = fisher.test(job_satisfaction)$p.value)",
       "inputs": ["job_satisfaction"],
       "r_value": {
@@ -1920,13 +1920,13 @@
         "relative": 1e-10,
         "absolute": 0
       },
-      "tolerance_reason": "Both sides sum the exact multiple hypergeometric probabilities of the tables no more probable than the observed one; R's FEXACT and probstat's network sum add the floating-point terms in different orders (they agree to about 1e-12 here).",
+      "tolerance_reason": "Both sides sum the exact multiple hypergeometric probabilities of the tables no more probable than the observed one; R's FEXACT and uncertis's network sum add the floating-point terms in different orders (they agree to about 1e-12 here).",
       "note": "The 4 x 4 job-satisfaction table of the fisher.test help page (N = 96)."
     },
     {
       "id": "tests.fisher.rxc.mtcars",
       "area": "tests",
-      "target": "probstat.inference.fisher_exact_rxc_test",
+      "target": "uncertis.inference.fisher_exact_rxc_test",
       "r_call": "list(p_value = fisher.test(table(mtcars$cyl, mtcars$am))$p.value)",
       "inputs": ["mtcars"],
       "r_value": {
@@ -1942,7 +1942,7 @@
     {
       "id": "tests.fisher.rxc.large_counts",
       "area": "tests",
-      "target": "probstat.inference.fisher_exact_rxc_test",
+      "target": "uncertis.inference.fisher_exact_rxc_test",
       "r_call": "list(p_value = fisher.test(party_by_gender)$p.value)",
       "inputs": ["party_by_gender"],
       "r_value": {
@@ -1952,12 +1952,12 @@
         "relative": 1e-09,
         "absolute": 0
       },
-      "tolerance_reason": "A 2 x 3 table with N = 2757. The log factorials reach 2e4, so each table probability carries a relative rounding error near 1e-12 on both sides; R's FEXACT result differs by 3e-10 relative from a full enumeration of the 476,499 tables in the tail (3.02747980552e-07), which probstat reproduces to 4e-12."
+      "tolerance_reason": "A 2 x 3 table with N = 2757. The log factorials reach 2e4, so each table probability carries a relative rounding error near 1e-12 on both sides; R's FEXACT result differs by 3e-10 relative from a full enumeration of the 476,499 tables in the tail (3.02747980552e-07), which uncertis reproduces to 4e-12."
     },
     {
       "id": "tests.chisq.independence",
       "area": "tests",
-      "target": "probstat.inference.chi_square_independence_test",
+      "target": "uncertis.inference.chi_square_independence_test",
       "r_call": "htest_values(chisq.test(party_by_gender))",
       "inputs": ["party_by_gender"],
       "r_value": {
@@ -1974,7 +1974,7 @@
     {
       "id": "tests.chisq.yates",
       "area": "tests",
-      "target": "probstat.inference.chi_square_independence_test",
+      "target": "uncertis.inference.chi_square_independence_test",
       "r_call": "htest_values(chisq.test(ucb_admissions, correct = TRUE))",
       "inputs": ["ucb_admissions"],
       "r_value": {
@@ -1991,7 +1991,7 @@
     {
       "id": "tests.chisq.goodness_of_fit",
       "area": "tests",
-      "target": "probstat.inference.chi_square_goodness_of_fit",
+      "target": "uncertis.inference.chi_square_goodness_of_fit",
       "r_call": "htest_values(suppressWarnings(chisq.test(c(89, 37, 30, 28, 2), p = c(0.40, 0.20, 0.20, 0.19, 0.01))))",
       "inputs": [],
       "r_value": {
@@ -2008,7 +2008,7 @@
     {
       "id": "tests.mcnemar",
       "area": "tests",
-      "target": "probstat.inference.mcnemar_test",
+      "target": "uncertis.inference.mcnemar_test",
       "r_call": "htest_values(mcnemar.test(performance))[c(\"statistic\", \"p_value\")]",
       "inputs": ["performance"],
       "r_value": {
@@ -2024,7 +2024,7 @@
     {
       "id": "tests.ks.one_sample_exact",
       "area": "tests",
-      "target": "probstat.inference.kolmogorov_smirnov_test",
+      "target": "uncertis.inference.kolmogorov_smirnov_test",
       "r_call": "htest_values(ks.test(depression_x, \"pnorm\", 1.5, 0.6))",
       "inputs": ["depression_x"],
       "r_value": {
@@ -2040,7 +2040,7 @@
     {
       "id": "tests.ks.one_sample_statistic",
       "area": "tests",
-      "target": "probstat.inference.kolmogorov_smirnov_test",
+      "target": "uncertis.inference.kolmogorov_smirnov_test",
       "r_call": "list(statistic = unname(suppressWarnings(ks.test(faithful$eruptions, \"pnorm\", 3.5, 1.1))$statistic))",
       "inputs": ["faithful"],
       "r_value": {
@@ -2051,12 +2051,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "R falls back to the asymptotic p-value for n = 272 with ties; probstat's p-value is exact, so only the statistic is compared."
+      "note": "R falls back to the asymptotic p-value for n = 272 with ties; uncertis's p-value is exact, so only the statistic is compared."
     },
     {
       "id": "tests.ks.two_sample_exact",
       "area": "tests",
-      "target": "probstat.inference.kolmogorov_smirnov_two_sample_test",
+      "target": "uncertis.inference.kolmogorov_smirnov_two_sample_test",
       "r_call": "htest_values(ks.test(permeability_x, permeability_y))",
       "inputs": ["permeability_x", "permeability_y"],
       "r_value": {
@@ -2072,7 +2072,7 @@
     {
       "id": "tests.shapiro.small",
       "area": "tests",
-      "target": "probstat.inference.shapiro_wilk_test",
+      "target": "uncertis.inference.shapiro_wilk_test",
       "r_call": "htest_values(shapiro.test(PlantGrowth$weight))",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2088,7 +2088,7 @@
     {
       "id": "tests.shapiro.large",
       "area": "tests",
-      "target": "probstat.inference.shapiro_wilk_test",
+      "target": "uncertis.inference.shapiro_wilk_test",
       "r_call": "htest_values(shapiro.test(faithful$waiting))",
       "inputs": ["faithful"],
       "r_value": {
@@ -2104,7 +2104,7 @@
     {
       "id": "tests.kruskal.chickwts",
       "area": "tests",
-      "target": "probstat.inference.kruskal_wallis_test",
+      "target": "uncertis.inference.kruskal_wallis_test",
       "r_call": "htest_values(kruskal.test(weight ~ feed, data = chickwts))",
       "inputs": ["chickwts"],
       "r_value": {
@@ -2117,12 +2117,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "note": "probstat is called with method = \"chi-square\", R's reference distribution."
+      "note": "uncertis is called with method = \"chi-square\", R's reference distribution."
     },
     {
       "id": "tests.kruskal.insectsprays",
       "area": "tests",
-      "target": "probstat.inference.kruskal_wallis_test",
+      "target": "uncertis.inference.kruskal_wallis_test",
       "r_call": "htest_values(kruskal.test(count ~ spray, data = InsectSprays))",
       "inputs": ["InsectSprays"],
       "r_value": {
@@ -2135,12 +2135,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form through the regularized incomplete beta or gamma function, accurate to near machine precision on each side.",
-      "note": "probstat is called with method = \"chi-square\", R's reference distribution."
+      "note": "uncertis is called with method = \"chi-square\", R's reference distribution."
     },
     {
       "id": "tests.friedman",
       "area": "tests",
-      "target": "probstat.inference.friedman_test",
+      "target": "uncertis.inference.friedman_test",
       "r_call": "htest_values(friedman.test(rounding_times))",
       "inputs": ["rounding_times"],
       "r_value": {
@@ -2157,7 +2157,7 @@
     {
       "id": "tests.bartlett.plantgrowth",
       "area": "tests",
-      "target": "probstat.inference.bartlett_test",
+      "target": "uncertis.inference.bartlett_test",
       "r_call": "htest_values(bartlett.test(weight ~ group, data = PlantGrowth))",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2174,7 +2174,7 @@
     {
       "id": "tests.bartlett.chickwts",
       "area": "tests",
-      "target": "probstat.inference.bartlett_test",
+      "target": "uncertis.inference.bartlett_test",
       "r_call": "htest_values(bartlett.test(weight ~ feed, data = chickwts))",
       "inputs": ["chickwts"],
       "r_value": {
@@ -2191,7 +2191,7 @@
     {
       "id": "tests.levene.mean",
       "area": "tests",
-      "target": "probstat.inference.levene_test",
+      "target": "uncertis.inference.levene_test",
       "r_call": "abs_deviation_anova(PlantGrowth$weight, PlantGrowth$group, mean)",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2209,7 +2209,7 @@
     {
       "id": "tests.levene.median",
       "area": "tests",
-      "target": "probstat.inference.brown_forsythe_test",
+      "target": "uncertis.inference.brown_forsythe_test",
       "r_call": "abs_deviation_anova(chickwts$weight, chickwts$feed, median)",
       "inputs": ["chickwts"],
       "r_value": {
@@ -2227,7 +2227,7 @@
     {
       "id": "tests.anova.one_way",
       "area": "tests",
-      "target": "probstat.inference.one_way_anova",
+      "target": "uncertis.inference.one_way_anova",
       "r_call": "htest_values(oneway.test(weight ~ group, data = PlantGrowth, var.equal = TRUE))",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2244,7 +2244,7 @@
     {
       "id": "tests.anova.welch.plantgrowth",
       "area": "tests",
-      "target": "probstat.inference.welch_anova",
+      "target": "uncertis.inference.welch_anova",
       "r_call": "htest_values(oneway.test(weight ~ group, data = PlantGrowth))",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2262,7 +2262,7 @@
     {
       "id": "tests.anova.welch.chickwts",
       "area": "tests",
-      "target": "probstat.inference.welch_anova",
+      "target": "uncertis.inference.welch_anova",
       "r_call": "htest_values(oneway.test(weight ~ feed, data = chickwts, var.equal = FALSE))",
       "inputs": ["chickwts"],
       "r_value": {
@@ -2279,7 +2279,7 @@
     {
       "id": "tests.fligner.insectsprays",
       "area": "tests",
-      "target": "probstat.inference.fligner_killeen_test",
+      "target": "uncertis.inference.fligner_killeen_test",
       "r_call": "htest_values(fligner.test(count ~ spray, data = InsectSprays))",
       "inputs": ["InsectSprays"],
       "r_value": {
@@ -2297,7 +2297,7 @@
     {
       "id": "tests.fligner.plantgrowth",
       "area": "tests",
-      "target": "probstat.inference.fligner_killeen_test",
+      "target": "uncertis.inference.fligner_killeen_test",
       "r_call": "htest_values(fligner.test(weight ~ group, data = PlantGrowth))",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2314,7 +2314,7 @@
     {
       "id": "tests.tukey.difference_and_p",
       "area": "tests",
-      "target": "probstat.inference.tukey_hsd_test",
+      "target": "uncertis.inference.tukey_hsd_test",
       "r_call": "local({ tk <- TukeyHSD(aov(weight ~ group, data = PlantGrowth))$group; list(difference = tk[, \"diff\"], p_value = tk[, \"p adj\"]) })",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2330,7 +2330,7 @@
     {
       "id": "tests.tukey.interval",
       "area": "tests",
-      "target": "probstat.inference.tukey_hsd_test",
+      "target": "uncertis.inference.tukey_hsd_test",
       "r_call": "local({ tk <- TukeyHSD(aov(weight ~ group, data = PlantGrowth))$group; list(lower = tk[, \"lwr\"], upper = tk[, \"upr\"]) })",
       "inputs": ["PlantGrowth"],
       "r_value": {
@@ -2341,12 +2341,12 @@
         "relative": 0,
         "absolute": 1e-10
       },
-      "tolerance_reason": "The bounds use R's qtukey, which inverts ptukey by a secant iteration, and probstat's quantile, which inverts its own distribution function by Brent's method to 1e-10; the bound is the 1e-10 absolute allowed for ptukey."
+      "tolerance_reason": "The bounds use R's qtukey, which inverts ptukey by a secant iteration, and uncertis's quantile, which inverts its own distribution function by Brent's method to 1e-10; the bound is the 1e-10 absolute allowed for ptukey."
     },
     {
       "id": "tests.p_adjust.bonferroni",
       "area": "tests",
-      "target": "probstat.inference.adjust_p_values",
+      "target": "uncertis.inference.adjust_p_values",
       "r_call": "list(adjusted = p.adjust(p_values, method = \"bonferroni\"))",
       "inputs": ["p_values"],
       "r_value": {
@@ -2357,14 +2357,14 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "method": "bonferroni"
       }
     },
     {
       "id": "tests.p_adjust.holm",
       "area": "tests",
-      "target": "probstat.inference.adjust_p_values",
+      "target": "uncertis.inference.adjust_p_values",
       "r_call": "list(adjusted = p.adjust(p_values, method = \"holm\"))",
       "inputs": ["p_values"],
       "r_value": {
@@ -2375,14 +2375,14 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "method": "holm"
       }
     },
     {
       "id": "tests.p_adjust.bh",
       "area": "tests",
-      "target": "probstat.inference.adjust_p_values",
+      "target": "uncertis.inference.adjust_p_values",
       "r_call": "list(adjusted = p.adjust(p_values, method = \"BH\"))",
       "inputs": ["p_values"],
       "r_value": {
@@ -2393,14 +2393,14 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "method": "bh"
       }
     },
     {
       "id": "tests.p_adjust.by",
       "area": "tests",
-      "target": "probstat.inference.adjust_p_values",
+      "target": "uncertis.inference.adjust_p_values",
       "r_call": "list(adjusted = p.adjust(p_values, method = \"BY\"))",
       "inputs": ["p_values"],
       "r_value": {
@@ -2411,14 +2411,14 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "probstat": {
+      "uncertis": {
         "method": "by"
       }
     },
     {
       "id": "regression.lm.coefficients",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_model",
+      "target": "uncertis.inference.fit_linear_model",
       "r_call": "local({ s <- coef(summary(lm(mpg ~ wt + hp, data = mtcars))); list(coefficients = s[, 1], standard_errors = s[, 2], t_values = s[, 3], p_values = s[, 4]) })",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2436,7 +2436,7 @@
     {
       "id": "regression.lm.summary",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_model",
+      "target": "uncertis.inference.fit_linear_model",
       "r_call": "local({ s <- summary(lm(mpg ~ wt + hp, data = mtcars)); list(r_squared = s$r.squared, adjusted_r_squared = s$adj.r.squared, f_statistic = s$fstatistic[1], sigma = s$sigma) })",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2454,7 +2454,7 @@
     {
       "id": "regression.lm.information",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_model",
+      "target": "uncertis.inference.fit_linear_model",
       "r_call": "local({ fit <- lm(mpg ~ wt + hp, data = mtcars); list(log_likelihood = as.numeric(logLik(fit)), aic = AIC(fit), bic = BIC(fit)) })",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2471,7 +2471,7 @@
     {
       "id": "regression.lm.hatvalues",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_model",
+      "target": "uncertis.inference.fit_linear_model",
       "r_call": "list(leverage = hatvalues(lm(mpg ~ wt + hp, data = mtcars)))",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2486,7 +2486,7 @@
     {
       "id": "regression.lm.residuals",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_model",
+      "target": "uncertis.inference.fit_linear_model",
       "r_call": "local({ fit <- lm(mpg ~ wt + hp, data = mtcars); list(standardized = rstandard(fit), studentized = rstudent(fit), cooks_distance = cooks.distance(fit)) })",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2503,7 +2503,7 @@
     {
       "id": "regression.anova.sequential",
       "area": "regression",
-      "target": "probstat.inference.linear_model_anova",
+      "target": "uncertis.inference.linear_model_anova",
       "r_call": "local({ a <- anova(lm(mpg ~ wt + factor(cyl), data = mtcars)); list(df = a$Df, sum_squares = a[[\"Sum Sq\"]], f_statistic = a[[\"F value\"]][1:2], p_value = a[[\"Pr(>F)\"]][1:2]) })",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2517,12 +2517,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Sequential (type I) sums of squares of the same least-squares fits.",
-      "note": "probstat is called with kind = \"I\"; the design is unbalanced, so type I and type II differ."
+      "note": "uncertis is called with kind = \"I\"; the design is unbalanced, so type I and type II differ."
     },
     {
       "id": "regression.glm.binomial",
       "area": "regression",
-      "target": "probstat.inference.fit_glm",
+      "target": "uncertis.inference.fit_glm",
       "r_call": "local({ fit <- glm(am ~ wt, family = binomial, data = mtcars, control = glm.control(epsilon = 1e-14, maxit = 100)); fit <- update(fit, start = coef(fit)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), deviance = deviance(fit), null_deviance = fit$null.deviance, aic = AIC(fit)) })",
       "inputs": ["mtcars"],
       "r_value": {
@@ -2541,7 +2541,7 @@
     {
       "id": "regression.glm.binomial_trials",
       "area": "regression",
-      "target": "probstat.inference.fit_glm",
+      "target": "uncertis.inference.fit_glm",
       "r_call": "local({ fit <- glm(cbind(ncases, ncontrols) ~ agegp + alcgp, family = binomial, data = esoph, control = glm.control(epsilon = 1e-14, maxit = 100)); fit <- update(fit, start = coef(fit)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), deviance = deviance(fit), aic = AIC(fit)) })",
       "inputs": ["esoph"],
       "r_value": {
@@ -2555,12 +2555,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides run IRLS to convergence (R with epsilon = 1e-14) and evaluate the covariance at the solution: the R call refits from the converged coefficients because vcov() of a glm uses the working weights of the iteration before the final update (a 1e-8 relative effect on esoph).",
-      "note": "Grouped binomial data: probstat receives the proportions ncases / (ncases + ncontrols) with the totals as prior weights, which is what glm does with a two-column response."
+      "note": "Grouped binomial data: uncertis receives the proportions ncases / (ncases + ncontrols) with the totals as prior weights, which is what glm does with a two-column response."
     },
     {
       "id": "regression.glm.poisson",
       "area": "regression",
-      "target": "probstat.inference.fit_glm",
+      "target": "uncertis.inference.fit_glm",
       "r_call": "local({ fit <- glm(breaks ~ wool + tension, family = poisson, data = warpbreaks, control = glm.control(epsilon = 1e-14, maxit = 100)); fit <- update(fit, start = coef(fit)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), deviance = deviance(fit), null_deviance = fit$null.deviance, aic = AIC(fit)) })",
       "inputs": ["warpbreaks"],
       "r_value": {
@@ -2579,7 +2579,7 @@
     {
       "id": "regression.glm.gamma_log",
       "area": "regression",
-      "target": "probstat.inference.fit_glm",
+      "target": "uncertis.inference.fit_glm",
       "r_call": "local({ fit <- glm(Ozone ~ Temp, family = Gamma(link = \"log\"), data = airquality, control = glm.control(epsilon = 1e-14, maxit = 100)); fit <- update(fit, start = coef(fit)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), deviance = deviance(fit), dispersion = summary(fit)$dispersion, aic = AIC(fit)) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -2599,7 +2599,7 @@
     {
       "id": "regression.glm.gamma_inverse",
       "area": "regression",
-      "target": "probstat.inference.fit_glm",
+      "target": "uncertis.inference.fit_glm",
       "r_call": "local({ fit <- glm(Ozone ~ Temp, family = Gamma, data = airquality, control = glm.control(epsilon = 1e-14, maxit = 100)); fit <- update(fit, start = coef(fit)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), deviance = deviance(fit), aic = AIC(fit)) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -2617,7 +2617,7 @@
     {
       "id": "regression.glm_nb",
       "area": "regression",
-      "target": "probstat.inference.fit_negative_binomial_regression",
+      "target": "uncertis.inference.fit_negative_binomial_regression",
       "r_call": "local({ fit <- MASS::glm.nb(breaks ~ wool + tension, data = warpbreaks, control = glm.control(epsilon = 1e-14, maxit = 100)); list(coefficients = coef(fit), theta = fit$theta, log_likelihood = fit$twologlik / 2) })",
       "inputs": ["warpbreaks"],
       "r_value": {
@@ -2629,12 +2629,12 @@
         "relative": 1e-08,
         "absolute": 0
       },
-      "tolerance_reason": "glm.nb alternates IRLS with a Newton solve for theta until the changes in likelihood and theta fall below epsilon = 1e-14; probstat runs Newton-Raphson on (beta, log theta) jointly."
+      "tolerance_reason": "glm.nb alternates IRLS with a Newton solve for theta until the changes in likelihood and theta fall below epsilon = 1e-14; uncertis runs Newton-Raphson on (beta, log theta) jointly."
     },
     {
       "id": "regression.glm_nb.standard_errors",
       "area": "regression",
-      "target": "probstat.inference.fit_negative_binomial_regression",
+      "target": "uncertis.inference.fit_negative_binomial_regression",
       "r_call": "local({ fit <- MASS::glm.nb(breaks ~ wool + tension, data = warpbreaks, control = glm.control(epsilon = 1e-14, maxit = 100)); th <- MASS::theta.ml(warpbreaks$breaks, fitted(fit), limit = 100, eps = 1e-12); list(standard_errors = sqrt(diag(vcov(fit))), theta_standard_error = attr(th, \"SE\")) })",
       "inputs": ["warpbreaks"],
       "r_value": {
@@ -2651,7 +2651,7 @@
     {
       "id": "regression.rlm_huber",
       "area": "regression",
-      "target": "probstat.inference.fit_robust_linear_model",
+      "target": "uncertis.inference.fit_robust_linear_model",
       "r_call": "local({ fit <- MASS::rlm(stack.loss ~ Air.Flow + Water.Temp + Acid.Conc., data = stackloss, k = 1.345 * 0.6745 / qnorm(0.75), acc = 1e-15, maxit = 500); list(coefficients = coef(fit), scale = fit$s * 0.6745 / qnorm(0.75)) })",
       "inputs": ["stackloss"],
       "r_value": {
@@ -2663,12 +2663,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides iterate the same IRLS fixed point from the least-squares start; R stops when the relative residual change is below acc = 1e-15.",
-      "note": "MASS::rlm scales the residuals by median|r| / 0.6745, probstat by median|r| * 1/qnorm(0.75). Scaling k by 0.6745 / qnorm(0.75) makes the Huber weights identical, so the R call uses that k and converts the reported scale; with MASS's default k = 1.345 the coefficients differ in the sixth digit."
+      "note": "MASS::rlm scales the residuals by median|r| / 0.6745, uncertis by median|r| * 1/qnorm(0.75). Scaling k by 0.6745 / qnorm(0.75) makes the Huber weights identical, so the R call uses that k and converts the reported scale; with MASS's default k = 1.345 the coefficients differ in the sixth digit."
     },
     {
       "id": "regression.nls",
       "area": "regression",
-      "target": "probstat.optimization.least_squares",
+      "target": "uncertis.optimization.least_squares",
       "r_call": "local({ fit <- nls(rate ~ SSmicmen(conc, Vm, K), data = Puromycin, control = nls.control(tol = 1e-8, maxiter = 200)); s <- summary(fit); list(estimates = coef(fit), standard_errors = s$coefficients[, 2], sigma = s$sigma) })",
       "inputs": ["Puromycin"],
       "r_value": {
@@ -2681,12 +2681,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides reach the same least-squares minimum with analytic gradients; R stops when its relative-offset criterion falls below tol = 1e-8, a few 1e-9 relative from the minimum.",
-      "note": "probstat: least_squares with the analytic Jacobian and gauss_newton_covariance. SSmicmen supplies the analytic gradient; with the plain formula nls differentiates by forward differences and its standard errors move by 1.7e-8 relative."
+      "note": "uncertis: least_squares with the analytic Jacobian and gauss_newton_covariance. SSmicmen supplies the analytic gradient; with the plain formula nls differentiates by forward differences and its standard errors move by 1.7e-8 relative."
     },
     {
       "id": "regression.lme_reml",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_mixed_model",
+      "target": "uncertis.inference.fit_linear_mixed_model",
       "r_call": "local({ fit <- nlme::lme(extra ~ group, random = ~ 1 | ID, data = sleep, method = \"REML\", control = nlme::lmeControl(msTol = 1e-14, tolerance = 1e-12, niterEM = 0, msMaxIter = 500)); list(coefficients = nlme::fixef(fit), standard_errors = sqrt(diag(vcov(fit))), residual_variance = fit$sigma^2, intercept_variance = as.numeric(nlme::VarCorr(fit)[1, 1]), log_likelihood = as.numeric(logLik(fit))) })",
       "inputs": ["sleep"],
       "r_value": {
@@ -2700,12 +2700,12 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "Both sides maximize the same restricted likelihood numerically (nlme by nlminb, probstat by BFGS); nlme stops 3e-8 relative from the closed-form REML variances (case regression.lme_reml.closed_form)."
+      "tolerance_reason": "Both sides maximize the same restricted likelihood numerically (nlme by nlminb, uncertis by BFGS); nlme stops 3e-8 relative from the closed-form REML variances (case regression.lme_reml.closed_form)."
     },
     {
       "id": "regression.lme_reml.closed_form",
       "area": "regression",
-      "target": "probstat.inference.fit_linear_mixed_model",
+      "target": "uncertis.inference.fit_linear_mixed_model",
       "r_call": "local({ d <- sleep$extra[sleep$group == \"2\"] - sleep$extra[sleep$group == \"1\"]; m <- (sleep$extra[sleep$group == \"2\"] + sleep$extra[sleep$group == \"1\"]) / 2; list(residual_variance = var(d) / 2, intercept_variance = (2 * var(m) - var(d) / 2) / 2) })",
       "inputs": ["sleep"],
       "r_value": {
@@ -2716,12 +2716,12 @@
         "relative": 1e-07,
         "absolute": 0
       },
-      "tolerance_reason": "In this balanced subjects-by-treatments design the REML variances equal the ANOVA estimators (the residual mean square, and half the excess of the subject mean square over it) when positive; probstat's BFGS on the profiled criterion (tolerance 1e-7) stops a few 1e-9 relative from them."
+      "tolerance_reason": "In this balanced subjects-by-treatments design the REML variances equal the ANOVA estimators (the residual mean square, and half the excess of the subject mean square over it) when positive; uncertis's BFGS on the profiled criterion (tolerance 1e-7) stops a few 1e-9 relative from them."
     },
     {
       "id": "survival.kaplan_meier",
       "area": "survival",
-      "target": "probstat.inference.survival.kaplan_meier",
+      "target": "uncertis.inference.survival.kaplan_meier",
       "r_call": "local({ s <- summary(survfit(Surv(time, status) ~ 1, data = aml, conf.type = \"log-log\")); list(times = s$time, at_risk = s$n.risk, events = s$n.event, survival = s$surv) })",
       "inputs": ["aml"],
       "r_value": {
@@ -2739,7 +2739,7 @@
     {
       "id": "survival.kaplan_meier.interval",
       "area": "survival",
-      "target": "probstat.inference.survival.kaplan_meier",
+      "target": "uncertis.inference.survival.kaplan_meier",
       "r_call": "local({ s <- summary(survfit(Surv(time, status) ~ 1, data = aml, conf.type = \"log-log\")); list(standard_error = s$std.err, lower = s$lower, upper = s$upper) })",
       "inputs": ["aml"],
       "r_value": {
@@ -2752,12 +2752,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "Greenwood standard error of S(t) and log-log pointwise interval (conf.type = \"log-log\", probstat's interval; R's default is \"log\")."
+      "note": "Greenwood standard error of S(t) and log-log pointwise interval (conf.type = \"log-log\", uncertis's interval; R's default is \"log\")."
     },
     {
       "id": "survival.log_rank",
       "area": "survival",
-      "target": "probstat.inference.survival.log_rank_test",
+      "target": "uncertis.inference.survival.log_rank_test",
       "r_call": "local({ d <- survdiff(Surv(time, status) ~ x, data = aml); list(statistic = d$chisq, observed = d$obs, expected = d$exp, p_value = pchisq(d$chisq, 1, lower.tail = FALSE)) })",
       "inputs": ["aml"],
       "r_value": {
@@ -2775,7 +2775,7 @@
     {
       "id": "survival.cox.efron",
       "area": "survival",
-      "target": "probstat.inference.survival.fit_cox_model",
+      "target": "uncertis.inference.survival.fit_cox_model",
       "r_call": "local({ fit <- coxph(Surv(time, status) ~ x, data = aml, ties = \"efron\", control = coxph.control(eps = 1e-11, iter.max = 100)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), log_partial_likelihood = fit$loglik[2], null_log_partial_likelihood = fit$loglik[1], score_statistic = fit$score) })",
       "inputs": ["aml"],
       "r_value": {
@@ -2794,7 +2794,7 @@
     {
       "id": "survival.cox.breslow",
       "area": "survival",
-      "target": "probstat.inference.survival.fit_cox_model",
+      "target": "uncertis.inference.survival.fit_cox_model",
       "r_call": "local({ fit <- coxph(Surv(time, status) ~ x, data = aml, ties = \"breslow\", control = coxph.control(eps = 1e-11, iter.max = 100)); list(coefficients = coef(fit), standard_errors = sqrt(diag(vcov(fit))), log_partial_likelihood = fit$loglik[2], null_log_partial_likelihood = fit$loglik[1], score_statistic = fit$score) })",
       "inputs": ["aml"],
       "r_value": {
@@ -2813,7 +2813,7 @@
     {
       "id": "timeseries.acf",
       "area": "timeseries",
-      "target": "probstat.timeseries.acf",
+      "target": "uncertis.timeseries.acf",
       "r_call": "list(values = acf(lh, lag.max = 10, plot = FALSE)$acf)",
       "inputs": ["lh"],
       "r_value": {
@@ -2828,7 +2828,7 @@
     {
       "id": "timeseries.pacf",
       "area": "timeseries",
-      "target": "probstat.timeseries.pacf",
+      "target": "uncertis.timeseries.pacf",
       "r_call": "list(values = pacf(lh, lag.max = 10, plot = FALSE)$acf)",
       "inputs": ["lh"],
       "r_value": {
@@ -2843,7 +2843,7 @@
     {
       "id": "timeseries.yule_walker",
       "area": "timeseries",
-      "target": "probstat.timeseries.yule_walker",
+      "target": "uncertis.timeseries.yule_walker",
       "r_call": "list(coefficients = ar.yw(lh, aic = FALSE, order.max = 3)$ar)",
       "inputs": ["lh"],
       "r_value": {
@@ -2859,7 +2859,7 @@
     {
       "id": "timeseries.arima.ar1",
       "area": "timeseries",
-      "target": "probstat.timeseries.fit_arima",
+      "target": "uncertis.timeseries.fit_arima",
       "r_call": "local({ fit <- arima(lh, order = c(1, 0, 0), method = \"ML\", optim.control = list(reltol = 1e-15, maxit = 1000)); list(coefficients = coef(fit), sigma2 = fit$sigma2) })",
       "inputs": ["lh"],
       "r_value": {
@@ -2871,12 +2871,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides maximize the same exact Gaussian likelihood numerically; R's BFGS on finite-difference gradients stops where the likelihood is flat to about 1e-11, which leaves the coefficients free by about 1e-6 relative.",
-      "note": "R's \"intercept\" is the process mean, probstat's mean."
+      "note": "R's \"intercept\" is the process mean, uncertis's mean."
     },
     {
       "id": "timeseries.arima.ar1.log_likelihood",
       "area": "timeseries",
-      "target": "probstat.timeseries.fit_arima",
+      "target": "uncertis.timeseries.fit_arima",
       "r_call": "list(log_likelihood = arima(lh, order = c(1, 0, 0), method = \"ML\", optim.control = list(reltol = 1e-15, maxit = 1000))$loglik)",
       "inputs": ["lh"],
       "r_value": {
@@ -2891,7 +2891,7 @@
     {
       "id": "timeseries.arima.arma11",
       "area": "timeseries",
-      "target": "probstat.timeseries.fit_arima",
+      "target": "uncertis.timeseries.fit_arima",
       "r_call": "local({ fit <- arima(LakeHuron, order = c(1, 0, 1), method = \"ML\", optim.control = list(reltol = 1e-15, maxit = 1000)); list(coefficients = coef(fit), sigma2 = fit$sigma2) })",
       "inputs": ["LakeHuron"],
       "r_value": {
@@ -2903,12 +2903,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides maximize the same exact Gaussian likelihood numerically; R's BFGS on finite-difference gradients stops where the likelihood is flat to about 1e-11, which leaves the coefficients free by about 1e-6 relative.",
-      "note": "R's \"intercept\" is the process mean, probstat's mean."
+      "note": "R's \"intercept\" is the process mean, uncertis's mean."
     },
     {
       "id": "timeseries.arima.arma11.log_likelihood",
       "area": "timeseries",
-      "target": "probstat.timeseries.fit_arima",
+      "target": "uncertis.timeseries.fit_arima",
       "r_call": "list(log_likelihood = arima(LakeHuron, order = c(1, 0, 1), method = \"ML\", optim.control = list(reltol = 1e-15, maxit = 1000))$loglik)",
       "inputs": ["LakeHuron"],
       "r_value": {
@@ -2923,7 +2923,7 @@
     {
       "id": "timeseries.arima.ima11",
       "area": "timeseries",
-      "target": "probstat.timeseries.fit_arima",
+      "target": "uncertis.timeseries.fit_arima",
       "r_call": "local({ fit <- arima(diff(LakeHuron), order = c(0, 0, 1), include.mean = FALSE, method = \"ML\", optim.control = list(reltol = 1e-15, maxit = 1000)); list(coefficients = coef(fit), sigma2 = fit$sigma2) })",
       "inputs": ["LakeHuron"],
       "r_value": {
@@ -2935,12 +2935,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides maximize the same exact Gaussian likelihood numerically; R's BFGS on finite-difference gradients stops where the likelihood is flat to about 1e-11, which leaves the coefficients free by about 1e-6 relative.",
-      "note": "arima(LakeHuron, order = c(0, 1, 1)) approximates the diffuse prior of the differenced state by a variance of kappa = 1e6, which moves ma1 to 0.200254 (1.3e-4 relative); probstat maximizes the exact likelihood of the differenced series, which is what the R call fits."
+      "note": "arima(LakeHuron, order = c(0, 1, 1)) approximates the diffuse prior of the differenced state by a variance of kappa = 1e6, which moves ma1 to 0.200254 (1.3e-4 relative); uncertis maximizes the exact likelihood of the differenced series, which is what the R call fits."
     },
     {
       "id": "timeseries.arima.ima11.log_likelihood",
       "area": "timeseries",
-      "target": "probstat.timeseries.fit_arima",
+      "target": "uncertis.timeseries.fit_arima",
       "r_call": "list(log_likelihood = arima(diff(LakeHuron), order = c(0, 0, 1), include.mean = FALSE, method = \"ML\", optim.control = list(reltol = 1e-15, maxit = 1000))$loglik)",
       "inputs": ["LakeHuron"],
       "r_value": {
@@ -2955,7 +2955,7 @@
     {
       "id": "fitting.gamma.mle",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ f <- fitdist(airquality$Ozone, \"gamma\", method = \"mle\", control = list(reltol = 1e-15, maxit = 10000)); list(estimates = f$estimate, log_likelihood = f$loglik) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -2966,13 +2966,13 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "fitdistrplus maximizes by Nelder-Mead (reltol 1e-15), which stops 3e-7 relative from the root of the likelihood equations; probstat solves those equations.",
-      "note": "With optim.method = \"BFGS\" (finite-difference gradients) fitdistrplus stops 2.3e-4 relative from the maximum (log-likelihood -541.5376446 against -541.5376424); probstat agrees with the profile root to 1e-15 (case fitting.gamma.mle.profile)."
+      "tolerance_reason": "fitdistrplus maximizes by Nelder-Mead (reltol 1e-15), which stops 3e-7 relative from the root of the likelihood equations; uncertis solves those equations.",
+      "note": "With optim.method = \"BFGS\" (finite-difference gradients) fitdistrplus stops 2.3e-4 relative from the maximum (log-likelihood -541.5376446 against -541.5376424); uncertis agrees with the profile root to 1e-15 (case fitting.gamma.mle.profile)."
     },
     {
       "id": "fitting.gamma.mle.profile",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ x <- airquality$Ozone; s <- log(mean(x)) - mean(log(x)); k <- uniroot(function(k) log(k) - digamma(k) - s, c(0.1, 10), tol = 1e-15)$root; list(estimates = c(k, k / mean(x))) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -2987,7 +2987,7 @@
     {
       "id": "fitting.gamma.mle.standard_errors",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ x <- airquality$Ozone; n <- length(x); s <- log(mean(x)) - mean(log(x)); k <- uniroot(function(k) log(k) - digamma(k) - s, c(0.1, 10), tol = 1e-15)$root; b <- k / mean(x); list(standard_errors = sqrt(diag(solve(n * matrix(c(trigamma(k), -1 / b, -1 / b, k / b^2), 2))))) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -2997,13 +2997,13 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "R evaluates the exact Fisher information of the gamma law at the MLE; probstat inverts a central-difference Hessian of the log-likelihood, accurate to about 2e-7 relative.",
+      "tolerance_reason": "R evaluates the exact Fisher information of the gamma law at the MLE; uncertis inverts a central-difference Hessian of the log-likelihood, accurate to about 2e-7 relative.",
       "note": "fitdistrplus's standard errors come from optim's Hessian (finite differences with ndeps = 1e-3) and are 1.2e-3 relative from the exact values, so the exact information is the reference."
     },
     {
       "id": "fitting.weibull.mle",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ f <- fitdist(airquality$Ozone, \"weibull\", method = \"mle\", control = list(reltol = 1e-15, maxit = 10000)); list(estimates = f$estimate, log_likelihood = f$loglik) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -3014,12 +3014,12 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "fitdistrplus maximizes by Nelder-Mead (reltol 1e-15), which stops about 4e-8 relative from the root of the likelihood equations; probstat solves those equations."
+      "tolerance_reason": "fitdistrplus maximizes by Nelder-Mead (reltol 1e-15), which stops about 4e-8 relative from the root of the likelihood equations; uncertis solves those equations."
     },
     {
       "id": "fitting.weibull.mle.profile",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ x <- airquality$Ozone; b <- uniroot(function(b) sum(x^b * log(x)) / sum(x^b) - 1 / b - mean(log(x)), c(0.5, 5), tol = 1e-15)$root; list(estimates = c(b, mean(x^b)^(1 / b))) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -3034,7 +3034,7 @@
     {
       "id": "fitting.lnorm.mle",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ f <- fitdist(airquality$Ozone, \"lnorm\", method = \"mle\"); list(estimates = f$estimate, log_likelihood = f$loglik) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -3045,12 +3045,12 @@
         "relative": 1e-12,
         "absolute": 0
       },
-      "tolerance_reason": "fitdistrplus and probstat both use the closed-form log-normal MLE."
+      "tolerance_reason": "fitdistrplus and uncertis both use the closed-form log-normal MLE."
     },
     {
       "id": "fitting.lnorm.mle.standard_errors",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution",
+      "target": "uncertis.inference.fit_distribution",
       "r_call": "local({ y <- log(airquality$Ozone); n <- length(y); s <- sqrt(mean((y - mean(y))^2)); list(standard_errors = c(s / sqrt(n), s / sqrt(2 * n))) })",
       "inputs": ["airquality"],
       "r_value": {
@@ -3060,12 +3060,12 @@
         "relative": 1e-06,
         "absolute": 0
       },
-      "tolerance_reason": "R evaluates the exact inverse Fisher information; probstat inverts a central-difference Hessian of the log-likelihood, accurate to about 3e-8 relative."
+      "tolerance_reason": "R evaluates the exact inverse Fisher information; uncertis inverts a central-difference Hessian of the log-likelihood, accurate to about 3e-8 relative."
     },
     {
       "id": "fitting.gamma.mme",
       "area": "fitting",
-      "target": "probstat.inference.fit_distribution_moments",
+      "target": "uncertis.inference.fit_distribution_moments",
       "r_call": "list(estimates = fitdist(airquality$Ozone, \"gamma\", method = \"mme\")$estimate)",
       "inputs": ["airquality"],
       "r_value": {
@@ -3076,12 +3076,12 @@
         "absolute": 0
       },
       "tolerance_reason": "Both sides evaluate the same closed form; only floating-point rounding differs.",
-      "note": "fitdistrplus matches the mean and the biased (divisor n) variance, as probstat does."
+      "note": "fitdistrplus matches the mean and the biased (divisor n) variance, as uncertis does."
     },
     {
       "id": "fitting.gev.mle",
       "area": "fitting",
-      "target": "probstat.risk.fit_gev",
+      "target": "uncertis.risk.fit_gev",
       "r_call": "local({ g <- ismev::gev.fit(portpirie, show = FALSE, method = \"Nelder-Mead\", maxit = 100000, reltol = 1e-15); list(estimates = g$mle, log_likelihood = -g$nllh) })",
       "inputs": ["portpirie"],
       "r_value": {
@@ -3093,21 +3093,21 @@
         "absolute": 0
       },
       "tolerance_reason": "ismev maximizes by Nelder-Mead (reltol 1e-15); the simplex stops on function values, which leaves the parameters free by about 1e-7 relative.",
-      "note": "ismev and probstat share the sign convention: xi > 0 is the heavy-tailed Frechet type."
+      "note": "ismev and uncertis share the sign convention: xi > 0 is the heavy-tailed Frechet type."
     }
   ],
   "skipped": [
     {
       "r_function": "HoltWinters",
-      "reason": "probstat's simple and Holt exponential smoothing concentrate the initial level and trend out by least squares, while HoltWinters starts from the first observations (l.start = x[1], or x[2] and x[2] - x[1]); the fitted smoothing parameters and SSE differ by construction."
+      "reason": "uncertis's simple and Holt exponential smoothing concentrate the initial level and trend out by least squares, while HoltWinters starts from the first observations (l.start = x[1], or x[2] and x[2] - x[1]); the fitted smoothing parameters and SSE differ by construction."
     },
     {
       "r_function": "fisher.test conditional odds ratio",
-      "reason": "probstat reports the sample odds ratio ad/bc rather than R's conditional maximum-likelihood estimate; the p-values are compared."
+      "reason": "uncertis reports the sample odds ratio ad/bc rather than R's conditional maximum-likelihood estimate; the p-values are compared."
     },
     {
       "r_function": "mgcv::gam",
-      "reason": "probstat's additive models use Eilers-Marx P-splines with their own knot placement and identifiability constraint; mgcv's default thin-plate regression splines (and its bs = \"ps\" variant with different knot conventions) do not define the same penalized fit."
+      "reason": "uncertis's additive models use Eilers-Marx P-splines with their own knot placement and identifiability constraint; mgcv's default thin-plate regression splines (and its bs = \"ps\" variant with different knot conventions) do not define the same penalized fit."
     },
     {
       "r_function": "lme4::lmer",
@@ -3123,7 +3123,7 @@
     },
     {
       "r_function": "MASS::rlm standard errors",
-      "reason": "summary.rlm scales sqrt(sum(psi^2) / (n - p)) by Huber's correction factor kappa / mean(psi') and uses (X'WX)^-1; probstat reports the sandwich s^2 n / (n - p) A^-1 B A^-1, so only coefficients and scale are compared."
+      "reason": "summary.rlm scales sqrt(sum(psi^2) / (n - p)) by Huber's correction factor kappa / mean(psi') and uses (X'WX)^-1; uncertis reports the sandwich s^2 n / (n - p) A^-1 B A^-1, so only coefficients and scale are compared."
     },
     {
       "r_function": "fitdistrplus standard errors",
@@ -3131,11 +3131,11 @@
     },
     {
       "r_function": "ismev::gev.fit standard errors",
-      "reason": "gev.fit inverts optim's finite-difference Hessian (ndeps = 1e-3); on portpirie its standard errors differ from probstat's central-difference observed information by 4e-6, 1.2e-4, and 2.8e-5 relative (mu, sigma, xi), and base R offers no exact GEV information to arbitrate."
+      "reason": "gev.fit inverts optim's finite-difference Hessian (ndeps = 1e-3); on portpirie its standard errors differ from uncertis's central-difference observed information by 4e-6, 1.2e-4, and 2.8e-5 relative (mu, sigma, xi), and base R offers no exact GEV information to arbitrate."
     },
     {
       "r_function": "mad() with the default constant",
-      "reason": "R's default constant 1.4826 is rounded; the case passes constant = 1 / qnorm(0.75), probstat's constant."
+      "reason": "R's default constant 1.4826 is rounded; the case passes constant = 1 / qnorm(0.75), uncertis's constant."
     }
   ]
 }

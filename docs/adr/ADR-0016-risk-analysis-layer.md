@@ -16,7 +16,7 @@ live in any existing package without an upward import.
 
 ## Decision
 
-1. Add `probstat.risk` at architecture layer 6. It may import layers 0-5
+1. Add `uncertis.risk` at architecture layer 6. It may import layers 0-5
    (foundations, linalg, optimization, statistics, modeling, monte_carlo,
    propagation) and never `filtering`, `surrogates`, or `workflow`.
    `visualization` moves to layer 9 so future layers 6-8 fit beneath it.
@@ -27,7 +27,7 @@ live in any existing package without an upward import.
    `1e-10` tolerance. CVaR uses the Rockafellar-Uryasev formula
    `VaR + E[(L - VaR)^+]/(1 - alpha)`, which is exact for atoms and ties.
    Levels must lie strictly inside `(0, 1)`.
-4. `assess_risk` always propagates through `probstat.propagation.propagate`,
+4. `assess_risk` always propagates through `uncertis.propagation.propagate`,
    so designs, seeds, and evaluation counts follow the shared model contract.
    Loss functions are explicit objects (`step`, `linear`, `piecewise_linear`,
    `custom`) and must return finite values.

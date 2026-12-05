@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.filtering` (ADR-0018) had one particle filter, the bootstrap
+`uncertis.filtering` (ADR-0018) had one particle filter, the bootstrap
 filter, and no way to estimate the static parameters of a state-space model:
 `Q`, `R`, `F`, `H`, or the parameters of a nonlinear model all had to be known.
 Two gaps followed. The bootstrap filter proposes from the transition prior and

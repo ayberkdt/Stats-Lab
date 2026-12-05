@@ -156,7 +156,7 @@ Other checks: `ruff check` and `ruff format` on the new files; the new tests
 (`tests/test_measurement_fixture_coverage.py`,
 `tests/test_measurement_benchmark.py`) run in about 8 s.
 
-References: [REF-PROBSTAT-VALIDATION], [REF-NIST-STRD-LLS].
+References: [REF-UNCERTIS-VALIDATION], [REF-NIST-STRD-LLS].
 
 ## Amendment 2026-12-02: benchmark rows M02 to M23
 

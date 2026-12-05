@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     DriftObservation,
     LinearDriftFit,
     LinearDriftModel,

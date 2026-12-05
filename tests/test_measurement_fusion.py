@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     covariance_intersection,
     fisher_information,
     fuse_independent,

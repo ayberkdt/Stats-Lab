@@ -18,8 +18,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal
-from probstat.measurement import (
+from uncertis.distributions import Normal
+from uncertis.measurement import (
     log_risk_ratio_effects,
     random_effects_log_likelihood,
     tau2_boundary_lr,

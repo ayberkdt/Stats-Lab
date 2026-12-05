@@ -160,10 +160,10 @@ remain open.
 
 ```python
 import inspect
-from probstat.inverse import (
+from uncertis.inverse import (
     CalibrationProblem, NoiseModel, calibrate_linear_gaussian, predict,
 )
-from probstat.multivariate import MultivariateNormal
+from uncertis.multivariate import MultivariateNormal
 
 prior = MultivariateNormal((0.0, 1.0), ((4.0, 0.0), (0.0, 1.0)))
 try:

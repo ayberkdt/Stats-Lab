@@ -36,7 +36,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.design import (
+from uncertis.design import (
     HeteroscedasticModel,
     best_heteroscedastic_design,
     heteroscedastic_information,

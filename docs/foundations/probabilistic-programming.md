@@ -1,6 +1,6 @@
 # Probabilistic Programming
 
-`probstat.inference.ppl` lets you write a Bayesian model as an ordinary
+`uncertis.inference.ppl` lets you write a Bayesian model as an ordinary
 Python function. You then hand that function to the existing engines:
 
 - NUTS, HMC, and adaptive Metropolis;
@@ -18,8 +18,8 @@ from the literature.
 ## 1. A model is a function
 
 ```python
-from probstat.distributions import Normal, TruncatedNormal
-from probstat.inference import ppl
+from uncertis.distributions import Normal, TruncatedNormal
+from uncertis.inference import ppl
 
 y = (28.0, 8.0, -3.0, 7.0, -1.0, 1.0, 18.0, 12.0)
 s = (15.0, 10.0, 16.0, 11.0, 9.0, 11.0, 10.0, 18.0)
@@ -56,7 +56,7 @@ A distribution is any object with three members:
 - `log_pdf` (or `log_pmf`);
 - `sample(size, seed=)`.
 
-Every continuous law in `probstat.distributions` works as is. The lab's
+Every continuous law in `uncertis.distributions` works as is. The lab's
 half-Cauchy is a user class of about twenty lines.
 
 The library distributions take scalar parameters. To give each element its
@@ -117,8 +117,8 @@ fallback are recorded in `posterior.gradient_method` and
 `posterior.gradient_fallback_reason`.
 
 *Reverse mode* (ADR-0069, the PPL default). The model is executed once on
-`probstat.numerics.ReverseVariable` inputs. Every arithmetic operation and
-every `probstat.numerics.admath` function appends a node to a tape: the
+`uncertis.numerics.ReverseVariable` inputs. Every arithmetic operation and
+every `uncertis.numerics.admath` function appends a node to a tape: the
 indices of its operands and its local partial derivatives `c_ij`. One
 backward sweep from `ubar = 1` then accumulates `vbar_j += vbar_i c_ij` in
 reverse order ([EQ-AD-REVERSE-001]); the adjoints of the inputs are the
@@ -140,7 +140,7 @@ machine is the number of model executions: one instead of `2 d + 1`.
 
 *Traceable programs.* Model code and distribution objects must use
 operators and `admath` rather than `math` or `float()`. The library laws
-qualify (ADR-0090): every family of `probstat.distributions` with real
+qualify (ADR-0090): every family of `uncertis.distributions` with real
 parameters, `multivariate.Multinomial` and the mean of
 `multivariate.MultivariateNormal` accept dual numbers and tape variables,
 validate them on their primal values, and evaluate `log_pdf` / `log_pmf`
@@ -751,7 +751,7 @@ suits the gradient-based engines [REF-GODSILL-2001].
   separate child streams.
 
 ```python
-from probstat.distributions import Gamma
+from uncertis.distributions import Gamma
 
 posterior.gradient_method   # 'reverse'
 ppl.trace(eight_schools).unconstrained_names[:3]   # ('mu', 'log(tau)', 'theta_z[0]')

@@ -48,7 +48,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_hazen_return_periods(self) -> None:
         """Empirical return periods use ``1/(1 - (i - 1/2)/n)``."""
-        from probstat.visualization.extremes_plots import hazen_return_periods
+        from uncertis.visualization.extremes_plots import hazen_return_periods
 
         self.assertEqual(hazen_return_periods(2), (1.0 / 0.75, 1.0 / 0.25))
         with self.assertRaises(ValueError):
@@ -56,7 +56,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_order_statistic_band_brackets_hazen_positions(self) -> None:
         """Beta order-statistic limits bracket ``(i - 1/2)/n`` and are ordered."""
-        from probstat.visualization.extremes_plots import order_statistic_band
+        from uncertis.visualization.extremes_plots import order_statistic_band
 
         lower, upper = order_statistic_band(20, 0.9)
         for i, (low, high) in enumerate(zip(lower, upper, strict=True), start=1):
@@ -68,9 +68,9 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_return_level_plot_titles_headline_and_uses_roles(self) -> None:
         """The title quotes the headline level; colours follow the roles."""
-        from probstat.risk import ReturnLevel
-        from probstat.visualization import active_palette
-        from probstat.visualization.extremes_plots import plot_return_levels
+        from uncertis.risk import ReturnLevel
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.extremes_plots import plot_return_levels
 
         periods = (2.0, 5.0, 10.0, 50.0, 100.0)
         levels = [
@@ -98,8 +98,8 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_return_level_plot_handles_open_profile_interval(self) -> None:
         """An infinite upper limit is left out of the band and stated."""
-        from probstat.risk import ReturnLevel
-        from probstat.visualization.extremes_plots import plot_return_levels
+        from uncertis.risk import ReturnLevel
+        from uncertis.visualization.extremes_plots import plot_return_levels
 
         levels = [
             ReturnLevel(2.0, 5.0, math.nan, 4.0, 6.0, 0.95, "profile"),
@@ -111,14 +111,14 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_mean_residual_life_title_counts_departures(self) -> None:
         """With a GPD overlay the title counts points off the implied line."""
-        from probstat.distributions import Exponential
-        from probstat.risk import fit_gpd, mean_residual_life, threshold_excesses
+        from uncertis.distributions import Exponential
+        from uncertis.risk import fit_gpd, mean_residual_life, threshold_excesses
 
         law = Exponential(1.0)
         sample = [law.quantile((k + 0.5) / 400) for k in range(400)]
         mrl = mean_residual_life(sample)
         gpd = fit_gpd(threshold_excesses(sample, 1.0), threshold=1.0)
-        from probstat.visualization.extremes_plots import plot_mean_residual_life
+        from uncertis.visualization.extremes_plots import plot_mean_residual_life
 
         axes = plot_mean_residual_life(mrl, threshold=1.0, gpd=gpd)
         title = axes.get_title(loc="left")
@@ -131,8 +131,8 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_tail_quantile_plot_counts_points_outside_band(self) -> None:
         """A sample drawn at model quantiles has no point outside the band."""
-        from probstat.distributions import GeneralizedPareto
-        from probstat.visualization.extremes_plots import plot_tail_quantiles
+        from uncertis.distributions import GeneralizedPareto
+        from uncertis.visualization.extremes_plots import plot_tail_quantiles
 
         law = GeneralizedPareto(0.0, 1.0, 0.1)
         sample = [law.quantile((k + 0.5) / 60) for k in range(60)]
@@ -141,9 +141,9 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_optimal_design_plot_certifies_and_bounds(self) -> None:
         """The title certifies an optimal design and bounds a poor one."""
-        from probstat.design import ApproximateDesign, polynomial_basis
-        from probstat.visualization import active_palette
-        from probstat.visualization.design_plots import plot_optimal_design
+        from uncertis.design import ApproximateDesign, polynomial_basis
+        from uncertis.visualization import active_palette
+        from uncertis.visualization.design_plots import plot_optimal_design
 
         basis = polynomial_basis(2)
         region = [-1.0 + 0.05 * i for i in range(41)]
@@ -162,12 +162,12 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_greedy_design_plot_names_selected_conditions(self) -> None:
         """The title lists the greedy picks and the final EIG."""
-        from probstat.design import BayesianDesignProblem, greedy_design
-        from probstat.distributions import Normal
-        from probstat.inverse import NoiseModel
-        from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-        from probstat.uq import QuantityOfInterest
-        from probstat.visualization.design_plots import plot_greedy_design
+        from uncertis.design import BayesianDesignProblem, greedy_design
+        from uncertis.distributions import Normal
+        from uncertis.inverse import NoiseModel
+        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.uq import QuantityOfInterest
+        from uncertis.visualization.design_plots import plot_greedy_design
 
         def line_model(parameters: dict[str, float]) -> dict[str, float]:
             """Return a straight line ``a + b x``."""
@@ -191,7 +191,7 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_effect_forest_counts_covering_intervals(self) -> None:
         """The forest title counts covering intervals and names the worst miss."""
-        from probstat.visualization.causal_plots import plot_effect_estimates
+        from uncertis.visualization.causal_plots import plot_effect_estimates
 
         axes = plot_effect_estimates(
             {
@@ -212,8 +212,8 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_balance_plot_reports_largest_imbalance(self) -> None:
         """The Love-plot title quotes raw and weighted maxima."""
-        from probstat.causal import BalanceTable, CovariateBalance
-        from probstat.visualization.causal_plots import plot_covariate_balance
+        from uncertis.causal import BalanceTable, CovariateBalance
+        from uncertis.visualization.causal_plots import plot_covariate_balance
 
         before = BalanceTable(
             (CovariateBalance("x1", 1.0, 0.4, 0.6), CovariateBalance("x2", 0, 0, -0.3)),
@@ -238,8 +238,8 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_e_value_curve_passes_through_the_e_value(self) -> None:
         """The explain-away curve meets the diagonal at the E-value."""
-        from probstat.causal import confounding_bias_factor, e_value
-        from probstat.visualization.causal_plots import (
+        from uncertis.causal import confounding_bias_factor, e_value
+        from uncertis.visualization.causal_plots import (
             explain_away_curve,
             plot_e_value_contour,
         )
@@ -258,8 +258,8 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_information_plots_report_computed_numbers(self) -> None:
         """Estimator-check and decomposition titles quote computed values."""
-        from probstat.information import mutual_information
-        from probstat.visualization.information_plots import (
+        from uncertis.information import mutual_information
+        from uncertis.visualization.information_plots import (
             plot_entropy_decomposition,
             plot_estimator_check,
         )
@@ -279,10 +279,10 @@ class AnalysisFigureTests(unittest.TestCase):
 
     def test_figures_render_in_both_palettes(self) -> None:
         """Every analysis figure saves under porcelain and graphite."""
-        from probstat.causal import e_value
-        from probstat.visualization import GRAPHITE, PORCELAIN, chart_theme, save_figure
-        from probstat.visualization.causal_plots import plot_e_value_contour
-        from probstat.visualization.information_plots import (
+        from uncertis.causal import e_value
+        from uncertis.visualization import GRAPHITE, PORCELAIN, chart_theme, save_figure
+        from uncertis.visualization.causal_plots import plot_e_value_contour
+        from uncertis.visualization.information_plots import (
             plot_entropy_decomposition,
         )
 

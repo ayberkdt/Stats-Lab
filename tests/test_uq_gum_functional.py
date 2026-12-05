@@ -21,8 +21,8 @@ import unittest
 from dataclasses import replace
 from statistics import NormalDist
 
-from probstat.distributions import StudentT
-from probstat.uq import (
+from uncertis.distributions import StudentT
+from uncertis.uq import (
     NormalInverseGamma,
     band_coverage,
     bayesian_type_a,
@@ -42,7 +42,7 @@ from probstat.uq import (
     simultaneous_band,
     summarize_draws,
 )
-from probstat.uq.gum_monte_carlo import draw_multivariate_normal
+from uncertis.uq.gum_monte_carlo import draw_multivariate_normal
 
 READINGS = [10.03, 9.98, 10.05, 10.01, 9.96]  # FX-03-TYPEA-T
 
@@ -304,7 +304,7 @@ class NonlinearCurve(Checks):
         error; second-order terms are of relative size (u/x)^2 = 4e-4, below
         one Monte Carlo standard error of u at 20000 draws (0.5 %).
         """
-        from probstat.numerics import admath
+        from uncertis.numerics import admath
 
         def decay(x: object, t: float) -> object:
             """Return ``a exp(-k t)``."""

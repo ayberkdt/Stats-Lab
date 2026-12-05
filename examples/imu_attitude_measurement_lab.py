@@ -126,7 +126,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.aerospace.attitude_estimation import (
+from uncertis.aerospace.attitude_estimation import (
     GyroStarTrackerModel,
     allan_model_variance,
     attitude_state_space,
@@ -136,9 +136,9 @@ from probstat.aerospace.attitude_estimation import (
     simulate_gyro_rate,
     steady_state_attitude_closed_form,
 )
-from probstat.foundations import RandomStream
-from probstat.linalg import symmetric_eigen
-from probstat.measurement import (
+from uncertis.foundations import RandomStream
+from uncertis.linalg import symmetric_eigen
+from uncertis.measurement import (
     Quantizer,
     RandomWalk,
     WhiteNoise,
@@ -152,14 +152,14 @@ from probstat.measurement import (
     tilt_from_gravity,
     tilt_uncertainty,
 )
-from probstat.uq import (
+from uncertis.uq import (
     EvaluationType,
     MeasurementSource,
     SourceGraph,
     SourceObservation,
     SourceScope,
 )
-from probstat.visualization import save_figure, theme
+from uncertis.visualization import save_figure, theme
 
 # Seed of every random stream in the laboratory.
 SEED = 2071
@@ -467,7 +467,7 @@ def characterize_gyro(readings: Sequence[float]) -> GyroCharacterization:
     """Characterize a gyro record by its Allan deviation.
 
     The deviation, its 68 % chi-square interval and the noise type come from
-    :func:`probstat.measurement.allan_deviation_interval` at the octaves
+    :func:`uncertis.measurement.allan_deviation_interval` at the octaves
     ``m = 1, 2, 4, ..., 1024`` (at least 32 cluster means each, as the noise
     identification needs about 30). The two noise densities come from the
     weighted fit of the Allan variance; the white-only model is calibrated at
@@ -715,7 +715,7 @@ def _sd(values: Sequence[float]) -> float:
 def tilt_jacobian(a: Sequence[float]) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the gradients of pitch and roll with respect to the force.
 
-    Central differences of :func:`probstat.measurement.tilt_from_gravity`.
+    Central differences of :func:`uncertis.measurement.tilt_from_gravity`.
 
     Args:
         a: Specific force ``(a_x, a_y, a_z)`` (m/s^2).

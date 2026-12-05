@@ -140,7 +140,7 @@ larger compatible systems, which are not built here.
 
 ## Consequences
 
-New public names in `probstat.linalg` (experimental, module
+New public names in `uncertis.linalg` (experimental, module
 `linalg.minres_qlp`): `minres_qlp`, `MinresQlpResult`. One equation record
 (EQ-LINALG-QLP-001) and one bibliography key are added. Cost per iteration: one
 product with `A`, vector updates in about 14 `n` flops as in Table 5.2 of the

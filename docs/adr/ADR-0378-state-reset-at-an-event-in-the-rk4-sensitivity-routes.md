@@ -276,7 +276,7 @@ Commands run at the repository root (base 88d0ac61) with
   oracle registry needed no entry (the new test reads no stored data file).
 - `python -m ruff check` and `python -m ruff format --check` on the new module,
   the new test and the edited Python files; `python -m mypy --strict
-  src/probstat/numerics/ode_event_reset.py
-  src/probstat/numerics/ode_event_adjoint.py
-  src/probstat/numerics/gradient_provider.py`: no issues found in 3 source
+  src/uncertis/numerics/ode_event_reset.py
+  src/uncertis/numerics/ode_event_adjoint.py
+  src/uncertis/numerics/gradient_provider.py`: no issues found in 3 source
   files.

@@ -2,7 +2,7 @@
 
 The expected values come from ``tests/engineering_oracles.py``, which computes
 them from the definitions (exact fractions, closed forms, enumeration) and
-imports nothing from ``probstat``. This module compares the EXISTING public
+imports nothing from ``uncertis``. This module compares the EXISTING public
 APIs with that data and adds negative controls (a wrong model that must not
 reproduce the target) and refusal checks. It never derives an expected value
 from the code under test.
@@ -36,10 +36,10 @@ from unittest import mock
 
 import engineering_oracles as oracle
 
-from probstat import aerospace, design, inverse, linalg, measurement, uq
-from probstat import statistics as pstat
-from probstat.linalg import covariance_like
-from probstat.multivariate import MultivariateNormal
+from uncertis import aerospace, design, inverse, linalg, measurement, uq
+from uncertis import statistics as pstat
+from uncertis.linalg import covariance_like
+from uncertis.multivariate import MultivariateNormal
 
 TESTS_DIR = Path(__file__).resolve().parent
 REPOSITORY = TESTS_DIR.parent
@@ -383,7 +383,7 @@ class Af02SharedCalibrationCovarianceTest(ScaledCase):
         After the structured covariance is built, assembling the dense graph
         covariance, the design matrix or ``to_dense`` raises, and every matrix
         handed to the dense Cholesky and SPD-solve helpers used by
-        ``probstat.linalg.covariance_like`` is recorded: the largest must not
+        ``uncertis.linalg.covariance_like`` is recorded: the largest must not
         exceed the rank of the shared part (here 1), far below the 4 readings.
         This guards the entry points named here; it is not a proof for code
         that builds a dense matrix by another route.
@@ -1282,7 +1282,7 @@ class Af09SecondOrderGaussianTest(ScaledCase):
     def test_af_09_independent_replicates_show_the_first_order_bias(self) -> None:
         """Producer self-check: 40 replicates of 5000 draws, exact moments inside.
 
-        The draws use only the standard library and exercise no probstat API;
+        The draws use only the standard library and exercise no uncertis API;
         this cross-checks the exact moments of the fixture and shows the size
         of the first-order bias. The library calls are in the tests above.
         """
@@ -1479,7 +1479,7 @@ class Af11CentredIsotropicCollisionTest(ScaledCase):
         """Producer self-check: 200000 draws, hits within four binomial errors.
 
         Standard library only; it checks the closed-form target and exercises
-        no probstat API.
+        no uncertis API.
         """
         n = 200000
         p = as_float(self.fx["probability"])
@@ -1758,34 +1758,34 @@ DOCUMENT = REPOSITORY / "docs" / "research" / "engineering-acceptance-fixtures.m
 class ProducerIndependenceTest(unittest.TestCase):
     """The producer must not import or call the code it checks."""
 
-    def test_producer_has_no_probstat_import_by_syntax_tree(self) -> None:
-        """No import of probstat, no dynamic import, eval or exec in the producer."""
+    def test_producer_has_no_uncertis_import_by_syntax_tree(self) -> None:
+        """No import of uncertis, no dynamic import, eval or exec in the producer."""
         tree = ast.parse(
             (TESTS_DIR / "engineering_oracles.py").read_text(encoding="utf-8")
         )
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    self.assertFalse(alias.name.split(".")[0] == "probstat", alias.name)
+                    self.assertFalse(alias.name.split(".")[0] == "uncertis", alias.name)
             elif isinstance(node, ast.ImportFrom):
                 module = node.module or ""
                 self.assertEqual(node.level, 0, "relative import in the producer")
-                self.assertFalse(module.split(".")[0] == "probstat", module)
+                self.assertFalse(module.split(".")[0] == "uncertis", module)
             elif isinstance(node, ast.Call):
                 name = getattr(node.func, "id", getattr(node.func, "attr", ""))
                 self.assertNotIn(name, {"__import__", "import_module", "eval", "exec"})
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                self.assertFalse(node.value.startswith("probstat"), node.value)
+                self.assertFalse(node.value.startswith("uncertis"), node.value)
 
-    def test_importing_the_producer_loads_no_probstat_module(self) -> None:
-        """A clean interpreter that imports only the producer has no probstat."""
+    def test_importing_the_producer_loads_no_uncertis_module(self) -> None:
+        """A clean interpreter that imports only the producer has no uncertis."""
         code = (
             "import sys; sys.path.insert(0, sys.argv[1]); "
             "import engineering_oracles; "
-            "bad = [m for m in sys.modules if m.split('.')[0] == 'probstat']; "
+            "bad = [m for m in sys.modules if m.split('.')[0] == 'uncertis']; "
             "assert not bad, bad; "
             "[f() for f in engineering_oracles.FIXTURES.values()]; "
-            "bad = [m for m in sys.modules if m.split('.')[0] == 'probstat']; "
+            "bad = [m for m in sys.modules if m.split('.')[0] == 'uncertis']; "
             "assert not bad, bad"
         )
         completed = subprocess.run(

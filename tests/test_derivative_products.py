@@ -18,7 +18,7 @@ import unittest
 from dataclasses import FrozenInstanceError
 from fractions import Fraction as Q
 
-from probstat.numerics import (
+from uncertis.numerics import (
     DerivativeProduct,
     Dual,
     NonDifferentiableError,
@@ -34,7 +34,7 @@ from probstat.numerics import (
     value_and_vjp,
     value_gradient_and_hessian,
 )
-from probstat.numerics._kink_policy import strict_kinks_active
+from uncertis.numerics._kink_policy import strict_kinks_active
 
 # ---------------------------------------------------------------------------
 # AF-04: F(x, y) = (x^2 + 3xy, exp(y) + x), f(x, y) = x^2 + 3xy + 2y^2
@@ -467,11 +467,11 @@ class StrictKinkTests(unittest.TestCase):
 
     def test_existing_error_class_is_reused(self):
         """The raised class is the public NonDifferentiableError of reverse mode."""
-        from probstat.numerics import reverse_autodiff
+        from uncertis.numerics import reverse_autodiff
 
         self.assertIs(NonDifferentiableError, reverse_autodiff.NonDifferentiableError)
         self.assertEqual(
-            NonDifferentiableError.__module__, "probstat.numerics.reverse_autodiff"
+            NonDifferentiableError.__module__, "uncertis.numerics.reverse_autodiff"
         )
 
 

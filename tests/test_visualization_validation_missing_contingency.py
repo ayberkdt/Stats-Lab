@@ -7,8 +7,8 @@ import random
 import unittest
 from typing import Any
 
-from probstat.distributions import Normal
-from probstat.inference import (
+from uncertis.distributions import Normal
+from uncertis.inference import (
     ConfidenceInterval,
     TwoByTwoMeasures,
     fit_incomplete_multivariate_normal,
@@ -17,11 +17,11 @@ from probstat.inference import (
     pool_estimates,
     two_by_two_measures,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.multivariate import MultivariateNormal
-from probstat.uq import QuantityOfInterest
-from probstat.validation import ValidationExperiment
-from probstat.workflow import UQStudy
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.multivariate import MultivariateNormal
+from uncertis.uq import QuantityOfInterest
+from uncertis.validation import ValidationExperiment
+from uncertis.workflow import UQStudy
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 
@@ -99,15 +99,15 @@ class ValidationFigureTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         """Close every figure a test opened."""
-        from probstat.visualization.theme import pyplot
+        from uncertis.visualization.theme import pyplot
 
         pyplot().close("all")
 
     def test_title_follows_the_assessment_verdict(self) -> None:
         """Consistent data give a coverage count; biased data name criteria."""
-        from probstat.visualization.scoring_plots import plot_validation_predictions
-        from probstat.visualization.study import _coverage_from_summary
-        from probstat.visualization.theme import PORCELAIN, chart_theme
+        from uncertis.visualization.scoring_plots import plot_validation_predictions
+        from uncertis.visualization.study import _coverage_from_summary
+        from uncertis.visualization.theme import PORCELAIN, chart_theme
 
         for shift in (0.0, 1.0):
             record = _validation_study(shift).latest("validation")
@@ -134,7 +134,7 @@ class ValidationFigureTests(unittest.TestCase):
 
     def test_coverage_records_are_rebuilt_from_the_summary(self) -> None:
         """Both default levels come back with their counts and limits."""
-        from probstat.visualization.study import _coverage_from_summary
+        from uncertis.visualization.study import _coverage_from_summary
 
         summary = _validation_study(0.0).latest("validation").summary
         records = _coverage_from_summary(summary)
@@ -147,7 +147,7 @@ class ValidationFigureTests(unittest.TestCase):
 
     def test_single_panel_and_errors(self) -> None:
         """Without coverage the figure has one panel; bad levels are refused."""
-        from probstat.visualization.scoring_plots import plot_validation_predictions
+        from uncertis.visualization.scoring_plots import plot_validation_predictions
 
         result = _validation_study(0.0).latest("validation").result
         figure = plot_validation_predictions(result, pit_mean=0.5)
@@ -157,7 +157,7 @@ class ValidationFigureTests(unittest.TestCase):
 
     def test_validation_figure_appears_in_the_study_report(self) -> None:
         """The HTML report embeds light and dark validation figures."""
-        from probstat.visualization.study import _figures_for, study_html
+        from uncertis.visualization.study import _figures_for, study_html
 
         study = _validation_study(0.0)
         self.assertEqual(len(_figures_for(study.latest("validation"), study)), 1)
@@ -174,13 +174,13 @@ class PitBandTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         """Close every figure a test opened."""
-        from probstat.visualization.theme import pyplot
+        from uncertis.visualization.theme import pyplot
 
         pyplot().close("all")
 
     def test_simultaneous_band_is_wider_and_holds_family_wise(self) -> None:
         """All bins of uniform samples stay inside in at least 94% of runs."""
-        from probstat.visualization.hierarchical_plots import (
+        from uncertis.visualization.hierarchical_plots import (
             binomial_band,
             simultaneous_binomial_band,
         )
@@ -206,7 +206,7 @@ class PitBandTests(unittest.TestCase):
 
     def test_calibrated_sample_is_not_called_miscalibrated(self) -> None:
         """Two pointwise excursions of a uniform sample stay 'consistent'."""
-        from probstat.visualization.hierarchical_plots import (
+        from uncertis.visualization.hierarchical_plots import (
             binomial_band,
             plot_pit_histogram,
         )
@@ -232,8 +232,8 @@ class PitBandTests(unittest.TestCase):
 
     def test_bands_are_muted_context(self) -> None:
         """Both bands use muted ink and the uniform level the accent."""
-        from probstat.visualization.hierarchical_plots import plot_pit_histogram
-        from probstat.visualization.theme import GRAPHITE, chart_theme
+        from uncertis.visualization.hierarchical_plots import plot_pit_histogram
+        from uncertis.visualization.theme import GRAPHITE, chart_theme
 
         with chart_theme(GRAPHITE):
             axes = plot_pit_histogram([(i + 0.5) / 100 for i in range(100)])
@@ -262,14 +262,14 @@ class MissingDataFigureTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         """Close every figure a test opened."""
-        from probstat.visualization.theme import pyplot
+        from uncertis.visualization.theme import pyplot
 
         pyplot().close("all")
 
     def test_pattern_matrix_counts_and_colours(self) -> None:
         """Title counts complete rows; missing cells use the observed hue."""
-        from probstat.visualization.missing_plots import plot_missing_pattern
-        from probstat.visualization.theme import PORCELAIN, chart_theme
+        from uncertis.visualization.missing_plots import plot_missing_pattern
+        from uncertis.visualization.theme import PORCELAIN, chart_theme
 
         pattern = missing_pattern(self.rows)
         with chart_theme(PORCELAIN):
@@ -291,8 +291,8 @@ class MissingDataFigureTests(unittest.TestCase):
 
     def test_imputation_diagnostic_roles_and_title(self) -> None:
         """Observed values take the observed hue, imputations the model hue."""
-        from probstat.visualization.missing_plots import plot_imputation_diagnostic
-        from probstat.visualization.theme import GRAPHITE, chart_theme
+        from uncertis.visualization.missing_plots import plot_imputation_diagnostic
+        from uncertis.visualization.theme import GRAPHITE, chart_theme
 
         with chart_theme(GRAPHITE):
             figure = plot_imputation_diagnostic(self.rows, self.imputed)
@@ -318,8 +318,8 @@ class MissingDataFigureTests(unittest.TestCase):
 
     def test_rubin_summary_titles(self) -> None:
         """The title counts covering intervals, or reports the widening."""
-        from probstat.visualization.missing_plots import plot_rubin_summary
-        from probstat.visualization.theme import PORCELAIN, chart_theme
+        from uncertis.visualization.missing_plots import plot_rubin_summary
+        from uncertis.visualization.theme import PORCELAIN, chart_theme
 
         pooled = self.pooled
         others = {"complete cases": (0.4, 0.3, 0.5)}
@@ -342,7 +342,7 @@ class ContingencyFigureTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         """Close every figure a test opened."""
-        from probstat.visualization.theme import pyplot
+        from uncertis.visualization.theme import pyplot
 
         pyplot().close("all")
 
@@ -350,12 +350,12 @@ class ContingencyFigureTests(unittest.TestCase):
         """Anchors come from the palette and lightness is monotone per arm."""
         from matplotlib.colors import to_rgb
 
-        from probstat.visualization.contingency_plots import (
+        from uncertis.visualization.contingency_plots import (
             _relative_luminance,
             diverging_colormap,
             diverging_ramp,
         )
-        from probstat.visualization.theme import GRAPHITE, PORCELAIN
+        from uncertis.visualization.theme import GRAPHITE, PORCELAIN
 
         for palette in (PORCELAIN, GRAPHITE):
             negative, middle, positive = diverging_ramp(palette)
@@ -376,8 +376,8 @@ class ContingencyFigureTests(unittest.TestCase):
 
     def test_heatmap_titles_and_annotations(self) -> None:
         """Strong association names the largest cell; flagged cells are labelled."""
-        from probstat.inference import contingency_residuals
-        from probstat.visualization.contingency_plots import plot_adjusted_residuals
+        from uncertis.inference import contingency_residuals
+        from uncertis.visualization.contingency_plots import plot_adjusted_residuals
 
         table = [[56, 71, 12, 8], [40, 52, 30, 22], [18, 30, 41, 47]]
         axes = plot_adjusted_residuals(
@@ -400,8 +400,8 @@ class ContingencyFigureTests(unittest.TestCase):
 
     def test_effect_forest_titles(self) -> None:
         """Agreeing, null, and disagreeing measures get different titles."""
-        from probstat.visualization.contingency_plots import plot_effect_measures
-        from probstat.visualization.theme import PORCELAIN, chart_theme
+        from uncertis.visualization.contingency_plots import plot_effect_measures
+        from uncertis.visualization.theme import PORCELAIN, chart_theme
 
         with chart_theme(PORCELAIN):
             figure = plot_effect_measures(

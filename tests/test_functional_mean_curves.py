@@ -46,7 +46,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.measurement import functional_pca, mean_curve_permutation_test
+from uncertis.measurement import functional_pca, mean_curve_permutation_test
 
 GRID = [0.0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0]
 BROAD = [1.2] * 8

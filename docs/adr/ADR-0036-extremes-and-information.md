@@ -58,7 +58,7 @@ enforced by `tests/test_architecture.py`.
    variance `zeta_u (1 - zeta_u)/n`, independent of the GPD estimates. With
    declustering, `zeta_u` counts clusters. Return periods are in years
    through `observations_per_year`.
-7. **Information theory is a new package `probstat.information` at layer
+7. **Information theory is a new package `uncertis.information` at layer
    2.** It imports only layers 0-1: `distributions` for the dispatcher,
    `linalg`, `numerics.digamma`, and `foundations`. It does not import its
    layer-2 sibling `multivariate`: the multivariate functions take a mean
@@ -81,7 +81,7 @@ enforced by `tests/test_architecture.py`.
 
 - `risk` gains 22 public names. `distributions` gains `GeneralizedPareto`,
   and the new `information` package has 23 public names. The architecture
-  map gains `"probstat.information": 2`.
+  map gains `"uncertis.information": 2`.
 - 30 new equation records (`EQ-DIST-GPD-*`, `EQ-EVA-*`, `EQ-INFO-*`) and 8
   new references are appended at the end of the registry and the
   bibliography.

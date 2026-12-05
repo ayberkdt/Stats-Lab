@@ -17,8 +17,8 @@ from unittest import mock
 
 import engineering_oracles as oracle
 
-from probstat import inverse, linalg
-from probstat.inverse import qoi_covariance
+from uncertis import inverse, linalg
+from uncertis.inverse import qoi_covariance
 
 Q = Fraction
 

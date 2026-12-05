@@ -6,7 +6,7 @@ import math
 import pickle
 import unittest
 
-from probstat.systems import (
+from uncertis.systems import (
     ExponentialComponent,
     MarkovComponent,
     RepairableComponent,

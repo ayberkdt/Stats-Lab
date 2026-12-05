@@ -13,11 +13,11 @@ Expected values come from routes that do not use the code under test:
 - a complex-step derivative of an independent RK4, Hermite and secant locator
   (``complex_locator_derivative`` of ``test_ode_event_sensitivity``), which is
   the derivative of the computed event time to rounding;
-- the forward-mode routine :func:`probstat.numerics.rk4_event_sensitivity` on
+- the forward-mode routine :func:`uncertis.numerics.rk4_event_sensitivity` on
   the same discrete object, combined with the cost by the chain rule written
   in the test with hand-coded partial derivatives;
 - central differences of the same discrete objective, built from
-  :func:`probstat.numerics.integrate_to_event` (RK4, Hermite location), with
+  :func:`uncertis.numerics.integrate_to_event` (RK4, Hermite location), with
   the order read from a least-squares slope of log error against log step.
 
 The bit-identity tests freeze the existing routines against digests of their
@@ -35,7 +35,7 @@ from collections.abc import Callable, Sequence
 
 from test_ode_event_sensitivity import complex_locator_derivative, slope
 
-from probstat.numerics import (
+from uncertis.numerics import (
     AutodiffUnsupportedError,
     EventAdjointGradient,
     NonTransversalEventError,
@@ -141,7 +141,7 @@ def pendulum_cost(t: float, x: Vector, th: Vector) -> float:
 def complex_event_oracle(theta: Vector, h: float, j: int) -> tuple[float, float]:
     """Return ``J`` and ``dJ/dtheta_j`` of the pendulum event by a complex step.
 
-    Everything is written here and nothing of ``probstat`` is used: RK4 with
+    Everything is written here and nothing of ``uncertis`` is used: RK4 with
     ``theta_j + 1e-30 i``, the grid search on the real parts, the cubic
     Hermite interpolant of the event step, a bisection on the real part
     followed by Newton steps on the complex event equation (hand-written

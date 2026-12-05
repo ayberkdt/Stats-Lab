@@ -11,8 +11,8 @@ number is recomputed by a route that does not share the code under test:
   (``fractions.Fraction``) on the full covariance, the variance of a
   deviation as ``(e_i - w)' S (e_i - w)``;
 - the diagonal case is compared with
-  :func:`probstat.measurement.proficiency_scores` and
-  :func:`probstat.measurement.zeta_score`;
+  :func:`uncertis.measurement.proficiency_scores` and
+  :func:`uncertis.measurement.zeta_score`;
 - the restricted likelihood, score and information of a nested layout of four
   and five stages are compared with dense ``N x N`` formulas built here from
   the readings' index paths (Cholesky and Gauss-Jordan written in this
@@ -20,7 +20,7 @@ number is recomputed by a route that does not share the code under test:
   covariance of the score over seeded data sets, the fit with a
   Nelder-Mead maximisation of the dense likelihood and with the balanced
   moment estimators, and the three-stage case with
-  :func:`probstat.measurement.fit_nested_reml`.
+  :func:`uncertis.measurement.fit_nested_reml`.
 
 Simulation is a check within a few Monte Carlo standard errors and never an
 expected value.
@@ -43,7 +43,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from probstat.measurement import (
+from uncertis.measurement import (
     consensus_value,
     fit_nested_depth_reml,
     fit_nested_reml,
@@ -90,7 +90,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -108,7 +108,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

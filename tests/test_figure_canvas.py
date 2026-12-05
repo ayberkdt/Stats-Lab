@@ -48,7 +48,7 @@ class FitTextToCanvasTests(unittest.TestCase):
         """A label past the right edge fits after the call; axes keep size."""
         import matplotlib.pyplot as plt
 
-        from probstat.visualization.theme import fit_text_to_canvas
+        from uncertis.visualization.theme import fit_text_to_canvas
 
         figure, ax = plt.subplots(figsize=(4.0, 3.0))
         ax.plot([0, 1], [0, 1])
@@ -72,7 +72,7 @@ class FitTextToCanvasTests(unittest.TestCase):
         """A title wider than the figure is broken into several lines."""
         import matplotlib.pyplot as plt
 
-        from probstat.visualization.theme import fit_text_to_canvas, title_block
+        from uncertis.visualization.theme import fit_text_to_canvas, title_block
 
         figure, ax = plt.subplots(figsize=(3.0, 2.5))
         words = "word " * 30
@@ -88,7 +88,7 @@ class FitTextToCanvasTests(unittest.TestCase):
         """A figure whose text already fits keeps its size."""
         import matplotlib.pyplot as plt
 
-        from probstat.visualization.theme import fit_text_to_canvas
+        from uncertis.visualization.theme import fit_text_to_canvas
 
         figure, ax = plt.subplots(figsize=(5.0, 4.0))
         ax.plot([0, 1], [0, 1])
@@ -99,7 +99,7 @@ class FitTextToCanvasTests(unittest.TestCase):
 
     def test_smallest_text_tokens_are_nine_points(self) -> None:
         """Annotation and source sizes meet the 9 pt on-screen floor."""
-        from probstat.visualization import theme
+        from uncertis.visualization import theme
 
         self.assertGreaterEqual(theme.ANNOTATION_SIZE, 9.0)
         self.assertGreaterEqual(theme.SOURCE_SIZE, 9.0)

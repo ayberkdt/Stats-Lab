@@ -17,15 +17,15 @@ used, whose failure is a refusal, and which handles the quasi-definite KKT
 matrices `[H A'; A -D]` of interior-point and regularized QP methods in a
 static ordering.
 
-A search of `src/probstat/{linalg,optimization,inverse,numerics}` for
+A search of `src/uncertis/{linalg,optimization,inverse,numerics}` for
 `elimination`, `cuthill`, `minimum_degree` and `symbolic` found nothing. The
 dense `ReusableCholeskyFactorization` and `symmetric_indefinite_factorization`
 are not sparse and are not touched.
 
 ## Decision
 
-1. **Module.** `probstat.linalg.sparse_factorization` (registered
-   experimental in `MODULE_STABILITY`, exported from `probstat.linalg`).
+1. **Module.** `uncertis.linalg.sparse_factorization` (registered
+   experimental in `MODULE_STABILITY`, exported from `uncertis.linalg`).
    Input is a `CSRMatrix` or `CSCMatrix`, square and EXACTLY symmetric
    (`symmetry_report(tolerance=0.0)`); a matrix symmetric only to rounding is
    refused with `ValueError`. Stored explicit zeros are ignored, so the
@@ -138,7 +138,7 @@ Commands run at the repository root (base b19a6e28) with
 `PYTHONPATH="src;tests"`.
 
 - `python -m pytest tests/test_sparse_factorization.py`: 40 passed, 1 skipped
-  (the slow-tier case) on Python 3.12; `PROBSTAT_SLOW=1 ... -k slow`: the slow
+  (the slow-tier case) on Python 3.12; `UNCERTIS_SLOW=1 ... -k slow`: the slow
   case passes (numeric natural and reverse Cuthill-McKee factorizations of the
   10^4 grid, residual below `1e-9`). The test module under Python 3.11 is
   reported in the package notes.

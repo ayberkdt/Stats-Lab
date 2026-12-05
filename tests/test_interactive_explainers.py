@@ -18,19 +18,19 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from probstat.distributions import Beta
-from probstat.inference import wilson_score_interval
-from probstat.monte_carlo import convergence_trace
-from probstat.probability import (
+from uncertis.distributions import Beta
+from uncertis.inference import wilson_score_interval
+from uncertis.monte_carlo import convergence_trace
+from uncertis.probability import (
     clt_error_profile,
     exponential_summand,
     standardized_mean_cdf,
 )
-from probstat.probability.limit_theorems import standard_normal_cdf
-from probstat.reliability import demand_failure_probability
-from probstat.visualization import GRAPHITE, PORCELAIN
-from probstat.visualization.accessibility import contrast_ratio
-from probstat.visualization.interactive import (
+from uncertis.probability.limit_theorems import standard_normal_cdf
+from uncertis.reliability import demand_failure_probability
+from uncertis.visualization import GRAPHITE, PORCELAIN
+from uncertis.visualization.accessibility import contrast_ratio
+from uncertis.visualization.interactive import (
     Explainer,
     bayesian_updating_explainer,
     bernoulli_outcomes,

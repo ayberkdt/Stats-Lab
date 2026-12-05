@@ -97,7 +97,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from probstat.inference import (
+from uncertis.inference import (
     evaluate_estimator,
     mle_efficiency,
     normal_variance_estimator_risk,
@@ -106,12 +106,12 @@ from probstat.inference import (
     poisson_zero_rao_blackwell,
     uniform_maximum_risks,
 )
-from probstat.monte_carlo import (
+from uncertis.monte_carlo import (
     simulate_clt_distance,
     simulate_running_means,
     simulate_weak_law,
 )
-from probstat.probability import (
+from uncertis.probability import (
     bernoulli_summand,
     clt_error_profile,
     compare_tail_bounds,
@@ -121,8 +121,8 @@ from probstat.probability import (
     kolmogorov_distance_to_normal,
     sample_mean_two_sided_tail,
 )
-from probstat.visualization import active_palette, chart_theme, save_figure
-from probstat.visualization.theme import (
+from uncertis.visualization import active_palette, chart_theme, save_figure
+from uncertis.visualization.theme import (
     axis_labels,
     axis_title,
     direct_labels,
@@ -392,7 +392,7 @@ def write_figures() -> None:
         return
     import matplotlib.pyplot as plt
 
-    # The active palette, so PROBSTAT_CHART_THEME=graphite gives the dark copy.
+    # The active palette, so UNCERTIS_CHART_THEME=graphite gives the dark copy.
     with chart_theme(active_palette()):
         ax = clt_error_figure()
         save_figure(ax.figure, OUTPUT / "limit-theorems-clt-error.png")

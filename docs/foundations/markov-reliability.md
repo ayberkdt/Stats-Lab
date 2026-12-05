@@ -2,8 +2,8 @@
 
 Repairable systems, standby redundancy, and missions with phases can often be
 solved exactly with a continuous-time Markov chain (CTMC). No Monte Carlo is
-needed. `probstat.processes.ContinuousTimeMarkovChain` solves the chain.
-`probstat.systems` turns a chain with *up* and *down* states into
+needed. `uncertis.processes.ContinuousTimeMarkovChain` solves the chain.
+`uncertis.systems` turns a chain with *up* and *down* states into
 reliability measures, and it builds the textbook models for you. Every
 time-dependent number comes with a rigorous error bound. All numbers below
 were produced by the library.
@@ -16,7 +16,7 @@ law solves `pi'(t) = pi(t) Q`, so `pi(t) = pi(0) exp(Q t)`
 [EQ-PROC-CTMC-001].
 
 ```python
-from probstat.processes import ContinuousTimeMarkovChain
+from uncertis.processes import ContinuousTimeMarkovChain
 
 chain = ContinuousTimeMarkovChain(
     ("up", "down"), {("up", "down"): 0.001, ("down", "up"): 0.1}
@@ -306,7 +306,7 @@ have an atom at zero. ADR-0076 records the design.
 
 ```python
 import inspect
-from probstat.systems import MissionPhase, repairable_k_out_of_n, single_repairable_unit
+from uncertis.systems import MissionPhase, repairable_k_out_of_n, single_repairable_unit
 
 unit = single_repairable_unit(0.001, 0.1)          # rates per hour
 type(unit.reliability(1000.0)).__name__            # 'BoundedValue'

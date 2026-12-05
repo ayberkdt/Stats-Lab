@@ -1,4 +1,4 @@
-"""Tests for dynamic fault trees in ``probstat.systems``.
+"""Tests for dynamic fault trees in ``uncertis.systems``.
 
 The exact state-space quantification is checked against closed forms for
 the elementary dynamic gates (PAND, cold, warm and hot spares, shared spare
@@ -13,7 +13,7 @@ import math
 import random
 import unittest
 
-from probstat.systems import (
+from uncertis.systems import (
     DFTMonteCarloEstimate,
     DynamicBasicEvent,
     DynamicFaultTree,

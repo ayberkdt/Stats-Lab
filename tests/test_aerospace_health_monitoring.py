@@ -16,7 +16,7 @@ import math
 import os
 import unittest
 
-from probstat.aerospace.health_monitoring import (
+from uncertis.aerospace.health_monitoring import (
     DISCRETE_MONITORING_SHIFT,
     EnginePhmSpec,
     StepFault,
@@ -42,15 +42,15 @@ from probstat.aerospace.health_monitoring import (
     wiener_first_passage_cdf,
     wiener_first_passage_quantile,
 )
-from probstat.aerospace.liquid_engine import characteristic_velocity
-from probstat.filtering import (
+from uncertis.aerospace.liquid_engine import characteristic_velocity
+from uncertis.filtering import (
     GaussianState,
     kalman_filter,
     simulate,
 )
-from probstat.foundations.random_streams import resolve_stream
+from uncertis.foundations.random_streams import resolve_stream
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 class PlantClosedFormTests(unittest.TestCase):
@@ -71,7 +71,7 @@ class PlantClosedFormTests(unittest.TestCase):
     def test_noise_free_lag_decays_exactly_to_eta_times_flow(self) -> None:
         """With ``m = 1`` and no noise, ``p_k - eta = (p_0 - eta)(1 - a)^k``."""
         spec = EnginePhmSpec(initial_eta=0.9, initial_rate=0.0)
-        from probstat.aerospace import health_monitoring as hm
+        from uncertis.aerospace import health_monitoring as hm
 
         state: tuple[float, ...] = (1.0, 1.0, 0.9, 0.0)
         a = spec.pressure_coefficient
@@ -122,7 +122,7 @@ class LinearSpecialCaseTests(unittest.TestCase):
         data = simulate(linear, 60, seed=11).observations
         exact = kalman_filter(linear, data)
         wrapped = linear_as_nonlinear(linear)
-        from probstat.filtering import (
+        from uncertis.filtering import (
             extended_kalman_filter,
             unscented_kalman_filter,
         )
@@ -705,7 +705,7 @@ class FailureCaseTests(unittest.TestCase):
         """Innovation standardisation refuses a record with a missing sample."""
         spec = EnginePhmSpec()
         sim = simulate_plant(spec, 5, seed=1)
-        from probstat.filtering import extended_kalman_filter
+        from uncertis.filtering import extended_kalman_filter
 
         result = extended_kalman_filter(
             augmented_model(spec), [sim.observations[0], None, sim.observations[2]]

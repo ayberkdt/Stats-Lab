@@ -23,7 +23,7 @@ What it lists, all read from ``pyproject.toml``:
   as a component with scope ``optional``, which the package does not depend
   on. CycloneDX ``version`` holds one version identifier, so the version
   constraint of a requirement is recorded in the property
-  ``probstat:version-constraint`` and the extra in ``probstat:extra``;
+  ``uncertis:version-constraint`` and the extra in ``uncertis:extra``;
 * when the paths of a built wheel and sdist are given, one component of type
   ``file`` for each, named by its base file name and carrying its SHA-256. The
   version in the file name (second field of a wheel name, the part after the
@@ -39,12 +39,12 @@ number and no time stamp unless ``--timestamp`` is passed (it must be an
 RFC 3339 date-time and is recorded as given). Keys are sorted, components are
 sorted by ``bom-ref`` and the text ends with one LF; every output route
 (stdout, ``--out``, ``--write``) writes those exact bytes. The tool does not
-use the network, does not import ``probstat`` and records no path, user name
+use the network, does not import ``uncertis`` and records no path, user name
 or host name.
 
 Not covered: vulnerability scanning, lock files and transitive dependencies of
 the optional extras, build-system requirements, the extras requested inside a
-requirement (``name[extra]``, kept only in ``probstat:declared``), signing and
+requirement (``name[extra]``, kept only in ``uncertis:declared``), signing and
 provenance attestation. A digest shows that bytes are unchanged, not who
 produced them.
 
@@ -317,15 +317,15 @@ def _requirement_component(text: str, scope: str, extra: str | None) -> dict[str
     parsed = parse_requirement(text)
     norm = normalise_name(parsed["name"])
     where = "runtime" if extra is None else f"extra:{extra}"
-    properties = [_property("probstat:declared", text.strip())]
+    properties = [_property("uncertis:declared", text.strip())]
     if parsed["constraint"]:
         properties.append(
-            _property("probstat:version-constraint", parsed["constraint"])
+            _property("uncertis:version-constraint", parsed["constraint"])
         )
     if extra is not None:
-        properties.append(_property("probstat:extra", extra))
+        properties.append(_property("uncertis:extra", extra))
     if parsed["marker"]:
-        properties.append(_property("probstat:marker", parsed["marker"]))
+        properties.append(_property("uncertis:marker", parsed["marker"]))
     ref = f"dependency:{where}:{norm}"
     if parsed["marker"]:
         digest = hashlib.sha256(parsed["marker"].encode("utf-8")).hexdigest()
@@ -365,7 +365,7 @@ def _artifact_component(path: Path, version: str, kind: str) -> dict[str, Any]:
         "bom-ref": f"file:{path.name}",
         "hashes": [{"alg": "SHA-256", "content": sha256_hex(path)}],
         "name": path.name,
-        "properties": [_property("probstat:artifact-kind", kind)],
+        "properties": [_property("uncertis:artifact-kind", kind)],
         "type": "file",
     }
 
@@ -412,7 +412,7 @@ def build_sbom(
         "description": project.get("description", ""),
         "name": project["name"],
         "properties": [
-            _property("probstat:requires-python", project.get("requires-python", ""))
+            _property("uncertis:requires-python", project.get("requires-python", ""))
         ],
         "purl": ref,
         "type": "library",

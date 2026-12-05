@@ -16,7 +16,7 @@ auditable.
 
 ## Decision
 
-1. `probstat.inference.mcmc` (layer 2) owns generic samplers and diagnostics.
+1. `uncertis.inference.mcmc` (layer 2) owns generic samplers and diagnostics.
    It needs only a log-density callable, so it never imports `modeling`. It
    provides random-walk Metropolis, adaptive Metropolis, split and
    rank-normalized R-hat, Geyer initial-monotone ESS, MCSE, posterior
@@ -28,11 +28,11 @@ auditable.
 3. Chains are seeded from `RandomStream.spawn(chains, label="mcmc-chain")`.
    Each chain adapts only from its own history, so chains stay independent
    and R-hat stays meaningful.
-4. `probstat.inference.bayesian` adds the Normal-inverse-gamma conjugate
+4. `uncertis.inference.bayesian` adds the Normal-inverse-gamma conjugate
    update for linear regression with unknown variance. It includes Student-t
    marginals and predictives, with the Student-t CDF built on the existing
    incomplete-beta routine.
-5. `probstat.inverse.nonlinear` (layer 4) owns `CalibrationProblem`. The
+5. `uncertis.inverse.nonlinear` (layer 4) owns `CalibrationProblem`. The
    model's `JointInput` is the prior. Experiments carry condition mappings
    that override `model.fixed`. Each `NoiseModel` declares either a known
    sigma or a prior on an unknown sigma, an optional Student-t likelihood,

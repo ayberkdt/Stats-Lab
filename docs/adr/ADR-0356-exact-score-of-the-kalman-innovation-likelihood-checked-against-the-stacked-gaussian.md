@@ -104,7 +104,7 @@ cited as a source.
    `cond(S)` near 1e8 (2e-13 at `R = 1e-4`), against about 1e-15 for a well
    conditioned `S`. No change was made here. The module
    `filtering.state_space_dual_derivatives` is new in a provisional package and
-   must be registered as experimental in `probstat.foundations.stability`
+   must be registered as experimental in `uncertis.foundations.stability`
    (done at integration; the file is not touched by this change).
 6. **No other behaviour changes.** Signatures, defaults, numerical output and
    seed streams of the existing routines are unchanged; the only edits outside

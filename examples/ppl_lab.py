@@ -103,12 +103,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Beta, Binomial, Exponential, Normal, RealSupport
-from probstat.inference import half_cauchy_log_prior, hierarchical_normal_posterior, ppl
-from probstat.inference.ppl import ModelHandle
-from probstat.visualization import save_figure
-from probstat.visualization.hierarchical_plots import plot_tau_posterior
-from probstat.visualization.theme import matplotlib_available
+from uncertis.distributions import Beta, Binomial, Exponential, Normal, RealSupport
+from uncertis.inference import half_cauchy_log_prior, hierarchical_normal_posterior, ppl
+from uncertis.inference.ppl import ModelHandle
+from uncertis.visualization import save_figure
+from uncertis.visualization.hierarchical_plots import plot_tau_posterior
+from uncertis.visualization.theme import matplotlib_available
 
 # Seed of both eight-schools NUTS runs.
 SEED = 2026

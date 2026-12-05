@@ -6,7 +6,7 @@ exact linear solver, an exact conjugate-gradient recursion, an exact
 least-squares solve over a Krylov space and an exact enumeration of the
 vertices of a linear program), closed forms derived in the comment of the
 fixture, or 60-digit ``decimal`` evaluation that is rounded once to a float.
-The module imports nothing from ``probstat``, NumPy or SciPy; a meta-test in
+The module imports nothing from ``uncertis``, NumPy or SciPy; a meta-test in
 ``tests/test_math_infra_contracts.py`` checks that by syntax tree and by a
 clean interpreter, so other test modules can import it without a cycle.
 

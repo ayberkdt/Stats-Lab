@@ -18,7 +18,7 @@ The two-dimensional Poisson matrix with ``10^4`` unknowns is factored
 symbolically in every ordering and numerically in the minimum-degree ordering
 in the fast tier; its numeric factorization in the natural and the reverse
 Cuthill-McKee ordering (about a minute in pure Python) is in the slow tier
-(``PROBSTAT_SLOW=1``).
+(``UNCERTIS_SLOW=1``).
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from unittest import mock
 from linalg_helpers import no_dense_guard
 from math_infra_oracles import saddle_system
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CSCMatrix,
     CSRMatrix,
     from_dense,
@@ -42,8 +42,8 @@ from probstat.linalg import (
     sparse_poisson_1d,
     sparse_poisson_2d,
 )
-from probstat.linalg import sparse as sparse_module
-from probstat.linalg.sparse_factorization import (
+from uncertis.linalg import sparse as sparse_module
+from uncertis.linalg.sparse_factorization import (
     SparseFactorizationError,
     elimination_tree,
     matrix_bandwidth,
@@ -54,7 +54,7 @@ from probstat.linalg.sparse_factorization import (
     symbolic_cholesky,
 )
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 ORDERINGS = ("natural", "rcm", "min_degree")
 
 Dense = list[list[Fraction]]

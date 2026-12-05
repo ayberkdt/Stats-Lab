@@ -7,8 +7,8 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import Normal
-from probstat.risk import (
+from uncertis.distributions import Normal
+from uncertis.risk import (
     MIL_STD_882E_TABLE,
     Branch,
     DiscreteImpact,

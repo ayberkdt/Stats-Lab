@@ -6,21 +6,21 @@ import math
 import os
 import unittest
 
-from probstat.inverse.function_space import HatBasis
-from probstat.inverse.function_space_extended import (
+from uncertis.inverse.function_space import HatBasis
+from uncertis.inverse.function_space_extended import (
     averaging_kernel,
     likelihood_informed_subspace,
     local_average_functional,
     point_functional,
     resolution_operator,
 )
-from probstat.inverse.function_space_matrix_free import (
+from uncertis.inverse.function_space_matrix_free import (
     jvp_vjp_operator,
     matrix_free_lis,
     probe_resolution,
     subspace_angles,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     ComposedOperator,
     Convolution1DOperator,
     DenseCovariance,
@@ -567,7 +567,7 @@ class ResolutionProbeTests(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class Slow2000Tests(unittest.TestCase):
     """The 2000-unknown case the dense routines refuse."""
 

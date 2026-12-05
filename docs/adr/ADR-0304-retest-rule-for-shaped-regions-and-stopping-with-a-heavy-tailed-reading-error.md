@@ -22,7 +22,7 @@ by an independent route in the tests.
 1. **New module `risk.conformity_retest_stopping` (package `risk`)**,
    standard library only, reusing the region probabilities and the nested rule
    of `risk.conformity_regions`; it changes no existing module except the
-   exports of `probstat.risk`.
+   exports of `uncertis.risk`.
 2. **Retest rule for a region** [EQ-MEAS-CONF-090], [EQ-MEAS-CONF-091]:
    `region_retest_risks` with a shrunk and an enlarged copy of the acceptance
    region; an item is accepted at once inside the shrunk copy, rejected

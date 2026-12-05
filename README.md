@@ -41,11 +41,11 @@ python -m pip install -e ".[visualization]"
 One model, every analysis:
 
 ```python
-from probstat.distributions import LogNormal, Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.risk import custom_loss
-from probstat.uq import QuantityOfInterest
-from probstat.workflow import UQStudy
+from uncertis.distributions import LogNormal, Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.risk import custom_loss
+from uncertis.uq import QuantityOfInterest
+from uncertis.workflow import UQStudy
 
 inputs = JointInput.independent(
     RandomInput("load", LogNormal(0.9, 0.25), unit="kN"),
@@ -70,7 +70,7 @@ methods.row("MC").probability            # 0.0395, crude Monte Carlo (10 000 run
 risk.conditional_value_at_risk[0.99]     # 49.8, mean loss in the worst 1%
 print(study.report())                    # Markdown: every stage, cost, and seed
 
-from probstat.visualization.study import write_study_html
+from uncertis.visualization.study import write_study_html
 write_study_html(study, "study.html")    # one page, every stage, light and dark figures
 ```
 
@@ -121,11 +121,11 @@ and adds a section (with a figure) to the report.
 Describe a mission from its subsystems and get exact answers, not samples:
 
 ```python
-from probstat.systems import (
+from uncertis.systems import (
     BetaFactorGroup, ExponentialComponent, MarkovComponent, SystemModel,
     k_out_of_n, series, standby_system,
 )
-from probstat.workflow import MissionAssessment
+from uncertis.workflow import MissionAssessment
 
 system = SystemModel(
     series(
@@ -164,7 +164,7 @@ report standard errors, degrees of freedom, and convergence, and each guide
 lists the pitfalls of its methods.
 
 ```python
-from probstat.inference import fit_linear_mixed_model, random_effect
+from uncertis.inference import fit_linear_mixed_model, random_effect
 
 batch = [b for b in "ABCDEF" for _ in range(4)]
 strength = [41.2, 43.0, 42.1, 40.6, 45.3, 46.1, 44.0, 45.9, 39.8, 38.7, 40.9, 39.5,
@@ -176,9 +176,9 @@ round(fit.residual_sd, 4)                                     # 0.9256, within a
 round(fit.degrees_of_freedom[0], 3)                           # 5.0, Satterthwaite
 ```
 
-| Question | Tools (`probstat.inference` unless noted) |
+| Question | Tools (`uncertis.inference` unless noted) |
 |---|---|
-| Which law for an uncertain input? | Expert bounds and moments only: `maximum_entropy` (`probstat.distributions`); some data: `fit_distribution` (likelihood) and `fit_distribution_moments` (moments, matching R's fitdistrplus), Kolmogorov-Smirnov and Anderson-Darling tests with p-values, `bootstrap_goodness_of_fit` when parameters were fitted, `parameter_uncertainty_band`; many data: `select_kde_bandwidth` (leave-one-out, UCV, BCV) and `gaussian_kde_multivariate` (both in `probstat.statistics`) |
+| Which law for an uncertain input? | Expert bounds and moments only: `maximum_entropy` (`uncertis.distributions`); some data: `fit_distribution` (likelihood) and `fit_distribution_moments` (moments, matching R's fitdistrplus), Kolmogorov-Smirnov and Anderson-Darling tests with p-values, `bootstrap_goodness_of_fit` when parameters were fitted, `parameter_uncertainty_band`; many data: `select_kde_bandwidth` (leave-one-out, UCV, BCV) and `gaussian_kde_multivariate` (both in `uncertis.statistics`) |
 | Is there an effect, and how sure are we? | t, Welch, paired, sign, Wilcoxon, Mann-Whitney, Fisher exact, permutation tests; bootstrap with BCa intervals; `adjust_p_values` (Holm, Benjamini-Hochberg) |
 | Do groups differ? | Tukey HSD on the exact studentized range, Kruskal-Wallis (exact for small designs), Friedman, Cochran's Q, Dunn; Levene, Brown-Forsythe, Bartlett; Shapiro-Wilk |
 | How does a response depend on predictors? | `fit_linear_model`, `fit_glm` (Gaussian, binomial with logit or probit link, Poisson, Gamma), ridge and cross-validated elastic net, `fit_robust_linear_model` (Huber, biweight), `theil_sen_slope`, exact `fit_quantile_regression` |
@@ -186,8 +186,8 @@ round(fit.degrees_of_freedom[0], 3)                           # 5.0, Satterthwai
 | Grouped or repeated measurements? | `fit_linear_mixed_model` (ML and REML, crossed and nested factors, BLUPs, Satterthwaite tests), `fit_generalized_linear_mixed_model` (Laplace and adaptive Gauss-Hermite) |
 | Smooth, unknown shapes? | B-splines, `fit_pspline` and `fit_smoothing_spline` with REML or GCV, `loess`, `isotonic_regression`, `kernel_regression`, `fit_additive_model` |
 | Many correlated variables? | `principal_components`, `factor_analysis` with varimax, linear and quadratic discriminants, `kmeans` with silhouette scores |
-| Time? | ARIMA, GARCH, VAR with bootstrap impulse-response bands, ADF and KPSS, CUSUM and PELT change points (`probstat.timeseries`) |
-| Censored, missing, or confounded data? | Kaplan-Meier, Nelson-Aalen, log-rank, Cox and parametric survival models (`inference.survival`); multiple imputation; IPW and doubly robust AIPW (`probstat.causal`) |
+| Time? | ARIMA, GARCH, VAR with bootstrap impulse-response bands, ADF and KPSS, CUSUM and PELT change points (`uncertis.timeseries`) |
+| Censored, missing, or confounded data? | Kaplan-Meier, Nelson-Aalen, log-rank, Cox and parametric survival models (`inference.survival`); multiple imputation; IPW and doubly robust AIPW (`uncertis.causal`) |
 
 Each row has a guide with worked examples and a figure; start from the
 [Statistics track](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/learning-path.md#track-s--statistics)
@@ -237,10 +237,10 @@ building and certifying estimators the library does not contain.
 ```python
 import statistics
 
-from probstat.methodlab import (
+from uncertis.methodlab import (
     check_unbiasedness, estimator_from_function, jackknife_bias_corrected,
 )
-from probstat.monte_carlo import compare_multifidelity_estimators
+from uncertis.monte_carlo import compare_multifidelity_estimators
 
 
 def sample(g):
@@ -314,7 +314,7 @@ on the solver's own grid (the "inverse crime").
 ```python
 import math
 
-from probstat.inverse import (
+from uncertis.inverse import (
     LinearInverseProblem, correlated_gaussian_benchmark, credible_bands,
     deconvolution_benchmark, expected_noise_norm, krylov_regularization,
     linear_gaussian_posterior,
@@ -337,7 +337,7 @@ bands = credible_bands(posterior.sample(2000, seed=20261126), 0.9)
 round(bands.scaling_factor, 2)           # 2.97, simultaneous band in posterior sd
 ```
 
-| Question | Tools (`probstat.inverse` unless noted) |
+| Question | Tools (`uncertis.inverse` unless noted) |
 |---|---|
 | How do I regularize, and where do I stop? | weighted affine Tikhonov by QR, SVD or Krylov with one factorization reused for many data vectors; Landweber, early-stopped CGLS/LSQR/LSMR, hybrid and flexible-hybrid LSQR; GCV, weighted GCV, UPRE, discrepancy, L-curve, evidence and grouped cross-validation on one path, with a predeclared study of the rules against the grid oracle |
 | What can the data resolve at all? | whitened singular spectra with complete nullspaces and Picard coefficients; the generalized SVD (including wide operators and common nullspaces); resolution operators and averaging kernels with mass matrices; likelihood-informed subspaces, dense or matrix-free |
@@ -389,9 +389,9 @@ without glue code. The physics is textbook-level and every example vehicle is
 synthetic; the point is the uncertainty workflow, not a design tool.
 
 ```python
-from probstat.aerospace import liquid_engine_model
-from probstat.distributions import Normal, TruncatedNormal, Uniform
-from probstat.workflow import UQStudy
+from uncertis.aerospace import liquid_engine_model
+from uncertis.distributions import Normal, TruncatedNormal, Uniform
+from uncertis.workflow import UQStudy
 
 engine = liquid_engine_model(                     # synthetic demonstration engine
     chamber_pressure=Normal(7.0e6, 2.0e5),        # Pa
@@ -411,7 +411,7 @@ round(methods.row("SORM-Breitung").probability, 4)    # 0.0446, with curvature
 round(methods.row("MC").probability, 4)               # 0.0422, crude Monte Carlo
 ```
 
-| Question | Tools (`probstat.aerospace` unless noted) |
+| Question | Tools (`uncertis.aerospace` unless noted) |
 |---|---|
 | How does a liquid engine perform, and how sure are we? | ideal-rocket `c*`, `CF` and `Isp` with the area-Mach inversion, nozzle divergence and the Summerfield separation flag; mixture-ratio tables; the turbine-pump power balance; `liquid_engine_model` |
 | Will a solid motor burst? | zero-dimensional ballistics with the Vieille burn rate and tubular, end-burning and BATES grains; MEOP and burst margin; `solid_motor_model` for subset simulation and FORM; calibration of the burn-rate law by transitional MCMC with model-class evidence |
@@ -448,7 +448,7 @@ thermal correlation and inertia, with where FORM fails), and run
 
 ## Gaussian processes and hybrid physics-ML models (experimental)
 
-| Question | Tools (`probstat.surrogates` unless noted) |
+| Question | Tools (`uncertis.surrogates` unless noted) |
 |---|---|
 | A kernel that fits the physics | kernel algebra (periodic, rational quadratic, linear, white; sums and products), derivative observations and gradient prediction, GPs constrained by linear differential operators, multi-output GPs (linear model of coregionalization), heteroscedastic noise |
 | Thousands of runs, or runs of different fidelity | sparse GPs (DTC, FITC and the variational free energy) with inducing-point selection; nonlinear autoregressive multi-fidelity GPs (NARGP) with Monte Carlo propagation between levels |
@@ -511,8 +511,8 @@ Python 3.11 or newer. Install straight from the repository, with any extras
 in brackets:
 
 ```bash
-python -m pip install "probstat-library @ git+https://github.com/ayberkdt/Stats-Lab.git"
-python -m pip install "probstat-library[visualization] @ git+https://github.com/ayberkdt/Stats-Lab.git"
+python -m pip install "uncertis @ git+https://github.com/ayberkdt/Stats-Lab.git"
+python -m pip install "uncertis[visualization] @ git+https://github.com/ayberkdt/Stats-Lab.git"
 ```
 
 | Extra | Installs | Enables |
@@ -528,7 +528,7 @@ To work on the library itself:
 python -m pip install -e ".[dev,visualization]"
 python -m unittest discover -s tests -v
 python -m ruff check .
-python -m mypy src/probstat
+python -m mypy src/uncertis
 python benchmarks/run.py --quick     # accuracy, error calibration, and cost per method
 ```
 

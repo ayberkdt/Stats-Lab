@@ -135,6 +135,6 @@ Commands run at the repository root (base 9c55d815):
 - `python benchmarks/case_b3_dynamic_calibration.py`: full run, written to the
   results file; see the note for the numbers.
 - `python -m pytest tests/test_case_b3_dynamic_calibration.py -q -p no:cacheprovider`:
-  15 passed, 1 skipped (slow tier, `PROBSTAT_SLOW=1`).
+  15 passed, 1 skipped (slow tier, `UNCERTIS_SLOW=1`).
 - `python -m unittest tests.test_case_b3_dynamic_calibration` under Python
   3.11.15: 16 tests, OK (1 skipped).

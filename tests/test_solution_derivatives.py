@@ -17,7 +17,7 @@ from unittest import mock
 
 import math_infra_oracles as oracles
 
-from probstat.numerics import (
+from uncertis.numerics import (
     CONDITION_METHOD,
     BilevelObjective,
     ImplicitSolutionMap,

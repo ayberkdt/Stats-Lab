@@ -1,4 +1,4 @@
-# Systems engineering with probstat: from component data to mission risk and cost
+# Systems engineering with uncertis: from component data to mission risk and cost
 
 This guide shows how the pieces fit together when a systems engineer
 analyses a mission. Each step names the module, the method, and the
@@ -25,7 +25,7 @@ test / field data ──► component laws ──► subsystem models ──► 
 
 ## 1. Component data
 
-`probstat.reliability.data` turns test and field records into parameter
+`uncertis.reliability.data` turns test and field records into parameter
 estimates with honest uncertainty:
 
 | Data | Function | Output |
@@ -40,14 +40,14 @@ of the system model.
 
 ## 2. Component and subsystem models
 
-Static and time-dependent blocks live in `probstat.systems.components`:
+Static and time-dependent blocks live in `uncertis.systems.components`:
 `FixedProbability`, `DemandComponent`, `ExponentialComponent`,
-`WeibullComponent`, `LifeDistributionComponent` (any probstat law),
+`WeibullComponent`, `LifeDistributionComponent` (any uncertis law),
 `RepairableComponent`, and `PeriodicallyTestedComponent`.
 
 Use a **continuous-time Markov chain** when the block's behaviour depends
 on its own history: repair, standby with switching, shared repair crews,
-load sharing. `probstat.systems.markov` provides builders, all solved
+load sharing. `uncertis.systems.markov` provides builders, all solved
 analytically by uniformization with a rigorous error bound:
 
 - `single_repairable_unit`, `repairable_k_out_of_n`, `parallel_redundant_pair`;
@@ -180,7 +180,7 @@ Two calls cover cost and risk.
 
 **`MissionAssessment.cost()`** combines:
 
-- the life-cycle cost model (`probstat.cost.LifeCycleCostModel`) at its
+- the life-cycle cost model (`uncertis.cost.LifeCycleCostModel`) at its
   element means, which is the exact expectation because totals are linear in
   the elements;
 - the expected discounted cost of mission losses, at frequency `n·Q(T)`;
@@ -189,7 +189,7 @@ Two calls cover cost and risk.
   contingency (NASA Cost Estimating Handbook practice).
 
 **`MissionAssessment.register()`** adds the mission-loss risk to the project
-risk register (`probstat.risk.RiskRegister`). The register gives exact
+risk register (`uncertis.risk.RiskRegister`). The register gives exact
 expected exposure, variance and ranking, and mitigation ROI.
 
 Other tools in the same packages:
@@ -254,7 +254,7 @@ Other tools in the same packages:
   repair crew, load, or CCF group with the rest of the system.
 - **Seeds default differently.** `ccf_parameter_uncertainty` and
   `ccf_interval_bounds` default to `seed=0` (repeatable), while the sampling
-  methods of `probstat.reliability` default to `seed=None` (fresh entropy).
+  methods of `uncertis.reliability` default to `seed=None` (fresh entropy).
 - **Dynamic fault trees stop at `max_states`.** `DynamicFaultTree` raises
   instead of approximating when the generated chain exceeds `max_states`
   (default `10_000`).
@@ -265,8 +265,8 @@ Phase 1 needs either of two units (`parallel`) for 100 h, phase 2 needs both
 ```python
 import inspect
 import math
-from probstat.reliability import model_monte_carlo
-from probstat.systems import (
+from uncertis.reliability import model_monte_carlo
+from uncertis.systems import (
     DynamicFaultTree, ExponentialComponent, Phase, PhasedMission, SystemModel,
     ccf_parameter_uncertainty, parallel, series,
 )

@@ -29,7 +29,7 @@ were not read for this change.
 1. **New module `filtering.state_space_observation_information` (layer 6)**,
    standard library only, using the Kalman filter of this package and the
    matrix helpers of `filtering.state_space_information`. It changes no
-   existing module; the public names are exported from `probstat.filtering`:
+   existing module; the public names are exported from `uncertis.filtering`:
    - `StateSpaceObservationModel`: `F`, `Q`, `R`, `H`, `m_0` and `P_0` are
      each a function of `theta` or a constant, with exact derivatives when
      given and central differences otherwise [EQ-MEAS-DES-090];
@@ -41,7 +41,7 @@ were not read for this change.
    - `ModelDerivatives`: the derivatives of the six objects.
 2. **New module `design.nested_gain_control` (layer 5)**, standard library
    only, using `design.nonlinear_optimal` and `sampling`. It changes no
-   existing module; the public names are exported from `probstat.design`:
+   existing module; the public names are exported from `uncertis.design`:
    - `linearize_experiment` and `LinearizedExperiment`: the first-order
      model at the prior mean, its exact gain and the log density ratio `h`
      whose mean is that gain [EQ-MEAS-DES-093];

@@ -9,7 +9,7 @@ measured by repeated simulation.
 
 References:
     [EQ-MEAS-FUS-150], [EQ-MEAS-FUS-151], [EQ-MEAS-FUS-019],
-    [REF-PROBSTAT-VALIDATION].
+    [REF-UNCERTIS-VALIDATION].
 
 """
 
@@ -21,8 +21,8 @@ import unittest
 from collections.abc import Callable, Sequence
 from fractions import Fraction
 
-from probstat.distributions import Gamma, Normal
-from probstat.measurement import (
+from uncertis.distributions import Gamma, Normal
+from uncertis.measurement import (
     perturbed_quantile,
     power_scaled_normal_posterior,
     power_scaling_quantile_sensitivity,
@@ -50,7 +50,7 @@ def z_of(p: float) -> float:
         ``Phi^-1(p)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. The normal quantile is evaluated.
+        [REF-UNCERTIS-VALIDATION]. The normal quantile is evaluated.
 
     """
     return Normal(0.0, 1.0).quantile(p)
@@ -89,7 +89,7 @@ def central(f: Callable[[float], float], h: float = 1e-5) -> float:
         ``(f(1 + h) - f(1 - h)) / (2 h)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. A central difference is evaluated.
+        [REF-UNCERTIS-VALIDATION]. A central difference is evaluated.
 
     """
     return (f(1.0 + h) - f(1.0 - h)) / (2.0 * h)

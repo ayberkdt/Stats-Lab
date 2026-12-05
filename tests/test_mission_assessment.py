@@ -5,12 +5,12 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.cost import CostElement, LifeCycleCostModel
-from probstat.distributions import Beta, Gamma, Triangular
-from probstat.modeling import RandomInput
-from probstat.reliability import demand_failure_probability, failure_rate_estimate
-from probstat.risk import Risk, RiskRegister
-from probstat.systems import (
+from uncertis.cost import CostElement, LifeCycleCostModel
+from uncertis.distributions import Beta, Gamma, Triangular
+from uncertis.modeling import RandomInput
+from uncertis.reliability import demand_failure_probability, failure_rate_estimate
+from uncertis.risk import Risk, RiskRegister
+from uncertis.systems import (
     DemandComponent,
     ExponentialComponent,
     FixedProbability,
@@ -20,7 +20,7 @@ from probstat.systems import (
     series,
     standby_system,
 )
-from probstat.workflow import MissionAssessment, MissionAssessmentResult
+from uncertis.workflow import MissionAssessment, MissionAssessmentResult
 
 LAM_A, LAM_B, LAM_C = 2e-4, 3e-4, 1e-4
 T = 500.0

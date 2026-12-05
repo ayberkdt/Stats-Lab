@@ -6,8 +6,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal
-from probstat.inference import (
+from uncertis.distributions import Normal
+from uncertis.inference import (
     HamiltonianResult,
     adaptation_windows,
     advi,
@@ -19,11 +19,11 @@ from probstat.inference import (
     no_u_turn_sampler,
     random_walk_metropolis,
 )
-from probstat.inverse import CalibrationProblem, Experiment, NoiseModel
-from probstat.linalg import inverse_spd, log_det_spd
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.multivariate import MultivariateNormal
-from probstat.uq import QuantityOfInterest
+from uncertis.inverse import CalibrationProblem, Experiment, NoiseModel
+from uncertis.linalg import inverse_spd, log_det_spd
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.multivariate import MultivariateNormal
+from uncertis.uq import QuantityOfInterest
 
 TARGET_MEAN = (1.0, -2.0)
 TARGET_COVARIANCE = ((1.0, 0.8), (0.8, 2.0))

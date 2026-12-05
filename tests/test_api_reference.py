@@ -38,9 +38,9 @@ class ApiReferenceTests(unittest.TestCase):
         """Each public name of each package appears in the reference."""
         generator = _load_generator()
         text = generator.render()  # type: ignore[attr-defined]
-        import probstat.design
+        import uncertis.design
 
-        for name in probstat.design.__all__:
+        for name in uncertis.design.__all__:
             self.assertIn(f"| `{name}` |", text)
 
 

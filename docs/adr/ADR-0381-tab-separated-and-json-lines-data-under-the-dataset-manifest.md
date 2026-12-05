@@ -101,9 +101,9 @@ check, not authenticity.
 3. **The format is declared in the manifest, in its `parser` field.** The
    field is part of the manifest digest and of every derived-cache key, and the
    manifest has no other free field that is hashed and means "reader".
-   `measurement.PARSER_CSV = "probstat.measurement.dataset_csv"` (the name used
-   by existing manifests), `PARSER_TSV = "probstat.measurement.dataset_tsv"`
-   and `PARSER_JSONL = "probstat.measurement.dataset_jsonl"`.
+   `measurement.PARSER_CSV = "uncertis.measurement.dataset_csv"` (the name used
+   by existing manifests), `PARSER_TSV = "uncertis.measurement.dataset_tsv"`
+   and `PARSER_JSONL = "uncertis.measurement.dataset_jsonl"`.
    `read_dataset_table(manifest, root, path=None, *, format=None, ...)` is the
    one entry point: with no `format` the declared parser picks the reader, with
    one it must agree with the declaration. `DatasetFormatError` (a `ValueError`)
@@ -201,7 +201,7 @@ check, not authenticity.
 
 - One manifest contract for three text formats; a user changes the declared
   parser and the format object, nothing else.
-- Public names (experimental, in `probstat.measurement`): `JsonlFormat`,
+- Public names (experimental, in `uncertis.measurement`): `JsonlFormat`,
   `read_dataset_jsonl`, `jsonl_cell_rows`, `read_dataset_table`,
   `indication_csv_text`, `declared_text_format`, `format_kind`,
   `text_format_from_dict`, `DatasetFormatError`, `PARSER_CSV`, `PARSER_TSV`,

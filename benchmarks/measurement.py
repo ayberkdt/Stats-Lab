@@ -5,7 +5,7 @@ Each row runs a library method on a fixture of the roadmap catalogue
 result with the oracle value stored there, and records the method, the
 problem size ``n``, the number of seeds, the error against the oracle, the
 Monte Carlo standard error (MCSE) for stochastic methods, the wall time and
-the evaluation count. Nothing here compares probstat with another tool, and
+the evaluation count. Nothing here compares uncertis with another tool, and
 no speed claim is made: wall times describe this machine and this run only.
 
 Usage (from the repository root)::
@@ -155,7 +155,7 @@ Record = dict[str, Any]
 
 #: Environment variable that names a copy of the public PTB example certificate
 #: used by row M13, and the SHA-256 digest that copy must have.
-DCC_SAMPLE_VARIABLE = "PROBSTAT_DCC_SAMPLE"
+DCC_SAMPLE_VARIABLE = "UNCERTIS_DCC_SAMPLE"
 DCC_SAMPLE_SHA256 = "dbb0db2a61586db263e5c63f6dc4771c0a0f23a8f9d1e731dedece84aa1ad226"
 
 
@@ -345,8 +345,8 @@ def _square_oracle(fixtures: dict[str, dict[str, Any]]) -> tuple[float, float]:
 
 def _m01_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run ``monte_carlo_vector`` on ``y = x^2``, ``x ~ N(1, 0.5)``."""
-    from probstat.distributions import Normal
-    from probstat.uq import monte_carlo_vector
+    from uncertis.distributions import Normal
+    from uncertis.uq import monte_carlo_vector
 
     mean, sd = _square_oracle(load_fixtures())
     calls = 0
@@ -384,7 +384,7 @@ def _m01_gum(order: int) -> Callable[[int, dict[str, int]], Outcome]:
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Run the propagation (deterministic; ``seed`` and ``sizes`` unused)."""
-        from probstat.uq import propagate_gum
+        from uncertis.uq import propagate_gum
 
         mean, sd = _square_oracle(load_fixtures())
         result = propagate_gum(lambda z: z[0] ** 2, [1.0], [[0.25]], order=order)
@@ -463,7 +463,7 @@ def _m04_polynomial(
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Fit the data set (deterministic)."""
-        from probstat.measurement import polynomial_calibration
+        from uncertis.measurement import polynomial_calibration
 
         fixture = load_fixtures()[fixture_id]
         _check_digest(fixture, name)
@@ -487,7 +487,7 @@ def _m14_least_squares(
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Fit the data set (deterministic)."""
-        from probstat.measurement import least_squares_fit
+        from uncertis.measurement import least_squares_fit
 
         fixture = load_fixtures()[fixture_id]
         _check_digest(fixture, name)
@@ -519,7 +519,7 @@ def _m14_least_squares(
 
 def _m08_suites(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the seven deviations at the five (data set, m) pairs of SP 1065."""
-    from probstat.measurement import stability_suite
+    from uncertis.measurement import stability_suite
 
     outputs = load_fixtures()["FX-10-SP1065-SUITES"]["outputs"]
     inputs = load_fixtures()["FX-10-SP1065-SUITES"]["inputs"]
@@ -554,14 +554,14 @@ def _m10_nested(reuse: bool) -> Callable[[int, dict[str, int]], Outcome]:
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Estimate the EIG of one Gaussian reading (prior variance 4, noise 1)."""
-        from probstat.design import (
+        from uncertis.design import (
             BayesianDesignProblem,
             nested_monte_carlo_information_gain,
         )
-        from probstat.distributions import Normal
-        from probstat.inverse import NoiseModel
-        from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-        from probstat.uq import QuantityOfInterest
+        from uncertis.distributions import Normal
+        from uncertis.inverse import NoiseModel
+        from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+        from uncertis.uq import QuantityOfInterest
 
         oracle = load_fixtures()["FX-12-EIG-SCALAR"]["outputs"]["EIG_nats"]
         prior = JointInput.independent(RandomInput("t", Normal(0.0, 2.0)))
@@ -600,8 +600,8 @@ def _m10_nested(reuse: bool) -> Callable[[int, dict[str, int]], Outcome]:
 
 def _m10_closed_form(seed: int, sizes: dict[str, int]) -> Outcome:
     """Evaluate the closed-form EIG and the EVPI, EVSI of FX-14-EVPI-EVSI."""
-    from probstat.design import shared_offset_information_gain
-    from probstat.risk import normal_value_of_information
+    from uncertis.design import shared_offset_information_gain
+    from uncertis.risk import normal_value_of_information
 
     fixtures = load_fixtures()
     eig = fixtures["FX-12-EIG-SCALAR"]["outputs"]["EIG_nats"]
@@ -639,7 +639,7 @@ def _m18_consensus(method: str) -> Callable[[int, dict[str, int]], Outcome]:
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Fit the consensus value with one estimator of tau^2 (deterministic)."""
-        from probstat.measurement import consensus_value
+        from uncertis.measurement import consensus_value
 
         fixture = load_fixtures()["FX-06-PT-CONSENSUS"]
         x, u = fixture["inputs"]["x"], fixture["inputs"]["u"]
@@ -701,8 +701,8 @@ def _binomial_error(rate: float, draws: int) -> float:
 
 def _m02_polar_gum(seed: int, sizes: dict[str, int]) -> Outcome:
     """Propagate the polar-coordinate model at the six cases of JCGM 102 9.3."""
-    from probstat.numerics import admath
-    from probstat.uq import propagate_gum
+    from uncertis.numerics import admath
+    from uncertis.uq import propagate_gum
 
     outputs = load_fixtures()["FX-03-JCGM102-POLAR"]["outputs"]
     ux = 0.01
@@ -740,7 +740,7 @@ def _m02_polar_gum(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m02_polar_rice(seed: int, sizes: dict[str, int]) -> Outcome:
     """Evaluate the Rice mean and standard deviation of R at x2 = 0."""
-    from probstat.uq import rice_moments
+    from uncertis.uq import rice_moments
 
     outputs = load_fixtures()["FX-03-JCGM102-POLAR"]["outputs"]
     measured = []
@@ -756,8 +756,8 @@ def _m02_polar_rice(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m02_polar_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run the Monte Carlo of the polar model at x1 = 0.001 and compare with Rice."""
-    from probstat.numerics import admath
-    from probstat.uq import draw_multivariate_normal, propagate_samples
+    from uncertis.numerics import admath
+    from uncertis.uq import draw_multivariate_normal, propagate_samples
 
     mean, sd = load_fixtures()["FX-03-JCGM102-POLAR"]["outputs"]["x1=0.001,r=0"][
         "analytic_R_mean_sd"
@@ -801,7 +801,7 @@ def _m02_polar_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m02_joint_factors(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the joint coverage factors of JCGM 102 for two outputs."""
-    from probstat.uq import (
+    from uncertis.uq import (
         bivariate_normal_box_factor,
         bonferroni_box_factor,
         chi_square_radius,
@@ -842,7 +842,7 @@ def _m02_joint_factors(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m03_implicit(seed: int, sizes: dict[str, int]) -> Outcome:
     """Solve ``y^2 = x`` at ``x = 4`` and propagate ``u(x) = 0.1`` through it."""
-    from probstat.uq import implicit_propagation
+    from uncertis.uq import implicit_propagation
 
     out = load_fixtures()["FX-03-IMPLICIT"]["outputs"]
     result = implicit_propagation(
@@ -870,7 +870,7 @@ def _mass_model(z: Sequence[Any]) -> Any:
 
 def _m03_mass_second_order(seed: int, sizes: dict[str, int]) -> Outcome:
     """Propagate the mass model to first and second order (JCGM 101 9.3)."""
-    from probstat.uq import propagate_gum
+    from uncertis.uq import propagate_gum
 
     out = load_fixtures()["FX-03-JCGM101-MASS"]["outputs"]
     x = [100000.0, 1.234, 1.2, 8000.0, 8000.0]
@@ -896,8 +896,8 @@ def _m03_mass_second_order(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m03_mass_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run the Monte Carlo of the mass model against the exact u of the fixture."""
-    from probstat.distributions import Normal, Uniform
-    from probstat.uq import monte_carlo_vector
+    from uncertis.distributions import Normal, Uniform
+    from uncertis.uq import monte_carlo_vector
 
     oracle = load_fixtures()["FX-03-JCGM101-MASS"]["outputs"]["u_exact_mg"]
     calls = 0
@@ -944,7 +944,7 @@ def _m03_mass_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m05_gauge(seed: int, sizes: dict[str, int]) -> Outcome:
     """Fit the balanced crossed gauge study and read the variance components."""
-    from probstat.measurement import crossed_gauge_study
+    from uncertis.measurement import crossed_gauge_study
 
     fixture = load_fixtures()["FX-06-GRR-BALANCED"]
     data = fixture["inputs"]["Y_part_operator_replicate"]
@@ -993,7 +993,7 @@ def _m05_gauge(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m07_power(seed: int, sizes: dict[str, int]) -> Outcome:
     """Evaluate ANOVA power and TOST power against the stored values."""
-    from probstat.design import anova_power, tost_power
+    from uncertis.design import anova_power, tost_power
 
     fixtures = load_fixtures()
     anova = fixtures["FX-08-ANOVA-POWER"]["outputs"]
@@ -1022,7 +1022,7 @@ def _m07_group_sequential(seed: int, sizes: dict[str, int]) -> Outcome:
     rule; full mode adds the Pocock constant and the five O'Brien-Fleming
     boundaries.
     """
-    from probstat.design import (
+    from uncertis.design import (
         group_sequential_boundaries,
         sequential_crossing_probability,
     )
@@ -1095,7 +1095,7 @@ def _m07_naive_peeking(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m09_dft(seed: int, sizes: dict[str, int]) -> Outcome:
     """Transform ``1 + 3 cos(2 pi 5 n / 64)`` and read the window constants."""
-    from probstat.measurement import (
+    from uncertis.measurement import (
         dft,
         hann_window,
         parseval_residual,
@@ -1124,7 +1124,7 @@ def _m09_dft(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m09_psd_white(seed: int, sizes: dict[str, int]) -> Outcome:
     """Estimate the one-sided level and variance of white noise by Welch's method."""
-    from probstat.measurement import welch_psd
+    from uncertis.measurement import welch_psd
 
     fixture = load_fixtures()["FX-10-PSD-WHITE"]
     sigma, fs = fixture["inputs"]["sigma"], fixture["inputs"]["fs_Hz"]
@@ -1165,7 +1165,7 @@ def _m09_psd_white(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m11_cov_intersection(seed: int, sizes: dict[str, int]) -> Outcome:
     """Fuse two estimates with covariance intersection (trace objective)."""
-    from probstat.measurement import covariance_intersection
+    from uncertis.measurement import covariance_intersection
 
     fixture = load_fixtures()["FX-11-COV-INTERSECTION"]
     out = fixture["outputs"]
@@ -1193,7 +1193,7 @@ def _m11_cov_intersection(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m11_shared_reference(seed: int, sizes: dict[str, int]) -> Outcome:
     """Build the covariance of two readings that share a reference value."""
-    from probstat.uq import (
+    from uncertis.uq import (
         MeasurementSource,
         SourceGraph,
         SourceObservation,
@@ -1246,7 +1246,7 @@ def _m11_shared_reference(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m12_jcgm106(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the conformance probabilities and global risks of JCGM 106."""
-    from probstat.risk import conformance_probability, global_conformity_risks
+    from uncertis.risk import conformance_probability, global_conformity_risks
 
     out = load_fixtures()["FX-14-JCGM106"]["outputs"]
     risks = global_conformity_risks(
@@ -1298,7 +1298,7 @@ def _m12_jcgm106(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m17_normal(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the critical signal and detection limit of a normal blank."""
-    from probstat.measurement import normal_detection_limits
+    from uncertis.measurement import normal_detection_limits
 
     out = load_fixtures()["FX-05-LOD-NORMAL"]["outputs"]
     limits = normal_detection_limits(1.0, 2.0, alpha=0.05, beta=0.05)
@@ -1316,7 +1316,7 @@ def _m17_normal(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m17_poisson(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute exact Poisson critical counts and the error of the normal rule."""
-    from probstat.measurement import poisson_critical_count
+    from uncertis.measurement import poisson_critical_count
 
     out = load_fixtures()["FX-05-LOD-POISSON"]["outputs"]
     ten = poisson_critical_count(10.0, 0.05)
@@ -1353,7 +1353,7 @@ def _m17_poisson(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m17_achieved_rates(seed: int, sizes: dict[str, int]) -> Outcome:
     """Simulate the achieved alpha and beta of the normal detection limit."""
-    from probstat.measurement import normal_detection_limits
+    from uncertis.measurement import normal_detection_limits
 
     inputs = load_fixtures()["FX-05-LOD-NORMAL"]["inputs"]
     limits = normal_detection_limits(
@@ -1395,7 +1395,7 @@ def _m17_achieved_rates(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m19_icc(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the mean squares and six intraclass correlations of SF 1979."""
-    from probstat.measurement import cronbach_alpha, intraclass_correlations
+    from uncertis.measurement import cronbach_alpha, intraclass_correlations
 
     fixture = load_fixtures()["FX-06-ICC-SF1979"]
     ratings = fixture["inputs"]["ratings_targets_by_judges"]
@@ -1428,7 +1428,7 @@ def _m19_icc(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m19_kappa(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute Cohen's kappa (unweighted, linear, quadratic) and the CCC identity."""
-    from probstat.measurement import cohen_kappa, concordance_correlation
+    from uncertis.measurement import cohen_kappa, concordance_correlation
 
     fixture = load_fixtures()["FX-06-KAPPA"]
     table = fixture["inputs"]["table_raterA_rows_raterB_cols"]
@@ -1472,8 +1472,8 @@ def _m19_kappa(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m20_ordinal_flip(seed: int, sizes: dict[str, int]) -> Outcome:
     """Show the mean order flipping under an admissible ordinal relabelling."""
-    from probstat.foundations import meaningfulness
-    from probstat.measurement import independence_count
+    from uncertis.foundations import meaningfulness
+    from uncertis.measurement import independence_count
 
     fixture = load_fixtures()["FX-02-ORDINAL-FLIP"]
     a, b = fixture["inputs"]["A"], fixture["inputs"]["B"]
@@ -1523,7 +1523,7 @@ def _m20_ordinal_flip(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m20_unit_covariance(seed: int, sizes: dict[str, int]) -> Outcome:
     """Convert a covariance between units and check the offset-unit rule."""
-    from probstat.foundations import convert_covariance, convert_value
+    from uncertis.foundations import convert_covariance, convert_value
 
     fixture = load_fixtures()["FX-02-UNIT-COV"]
     out = fixture["outputs"]
@@ -1558,7 +1558,7 @@ def _m20_unit_covariance(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m21_interpolation(seed: int, sizes: dict[str, int]) -> Outcome:
     """Propagate covariance through linear interpolation with a shared term."""
-    from probstat.measurement import interpolate_with_covariance
+    from uncertis.measurement import interpolate_with_covariance
 
     fixture = load_fixtures()["FX-09-INTERP-COV"]
     inp, out = fixture["inputs"], fixture["outputs"]
@@ -1633,7 +1633,7 @@ def _m21_interpolation_simulation(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m21_pairwise(seed: int, sizes: dict[str, int]) -> Outcome:
     """Detect the non-PSD pairwise-deletion correlation matrix of the fixture."""
-    from probstat.measurement import check_covariance, pairwise_correlation
+    from uncertis.measurement import check_covariance, pairwise_correlation
 
     fixture = load_fixtures()["FX-09-PAIRWISE-NONPSD"]
     out = fixture["outputs"]
@@ -1667,7 +1667,7 @@ def _m21_pairwise(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m22_attenuation(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the reliability ratio, naive slope and SIMEX extrapolants."""
-    from probstat.measurement import (
+    from uncertis.measurement import (
         attenuated_slope,
         reliability_ratio,
         simex_extrapolate,
@@ -1710,7 +1710,7 @@ def _m22_attenuation(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m22_equivalence(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run the TOST summary: not different, but not equivalent either."""
-    from probstat.measurement import equivalence_from_summary
+    from uncertis.measurement import equivalence_from_summary
 
     fixture = load_fixtures()["FX-13-NOT-EQUIVALENT"]
     inp, out = fixture["inputs"], fixture["outputs"]
@@ -1736,7 +1736,7 @@ def _m22_equivalence(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m23_calibration_value(seed: int, sizes: dict[str, int]) -> Outcome:
     """Rank ten repeats against two repeats plus one calibration by net value."""
-    from probstat.risk import (
+    from uncertis.risk import (
         effective_noise_variance,
         normal_prior_value_of_information,
     )
@@ -1781,7 +1781,7 @@ def _m23_calibration_value(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m23_drift(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute out-of-tolerance probabilities and the longest safe interval."""
-    from probstat.measurement import LinearDriftModel, recalibration_interval
+    from uncertis.measurement import LinearDriftModel, recalibration_interval
 
     fixture = load_fixtures()["FX-15-DRIFT-OOT"]
     inp, out = fixture["inputs"], fixture["outputs"]
@@ -1894,7 +1894,7 @@ _EDDY_TERMS = {
 
 def _m06_eddy(seed: int, sizes: dict[str, int]) -> Outcome:
     """Fit the NIST eddy-current 2^3 factorial: coefficients, effects, SDs."""
-    from probstat.design import full_factorial, two_level_effects
+    from uncertis.design import full_factorial, two_level_effects
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     out = fixture["outputs"]
@@ -1917,7 +1917,7 @@ def _m06_eddy(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_eddy_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read the regression coefficient as the high-minus-low effect (a trap)."""
-    from probstat.design import full_factorial, two_level_effects
+    from uncertis.design import full_factorial, two_level_effects
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     effects = fixture["outputs"]["effects_high_minus_low"]
@@ -1940,7 +1940,7 @@ def _m06_eddy_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_fraction(seed: int, sizes: dict[str, int]) -> Outcome:
     """Build the 2^(4-1) design with D = ABC and check relation and aliases."""
-    from probstat.design import fractional_factorial, two_level_effects
+    from uncertis.design import fractional_factorial, two_level_effects
 
     out = load_fixtures()["FX-07-FRAC-2-4-1"]["outputs"]
     design = fractional_factorial(3, {"D": "ABC"})
@@ -1976,7 +1976,7 @@ def _m06_fraction(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_fraction_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read a main effect from a resolution III half fraction (a trap)."""
-    from probstat.design import fractional_factorial, two_level_effects
+    from uncertis.design import fractional_factorial, two_level_effects
 
     design = fractional_factorial(2, {"C": "AB"})
     response = [2.0 * row[0] * row[1] for row in design.rows]
@@ -1993,7 +1993,7 @@ def _m06_fraction_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_plackett_burman(seed: int, sizes: dict[str, int]) -> Outcome:
     """Check the 12-run Plackett-Burman design: orthogonality and aliasing."""
-    from probstat.design import plackett_burman_12
+    from uncertis.design import plackett_burman_12
 
     out = load_fixtures()["FX-07-PB12"]["outputs"]
     rows = plackett_burman_12()
@@ -2021,7 +2021,7 @@ def _m06_plackett_burman(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_plackett_burman_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Treat the main-effect columns as orthogonal to interactions (a trap)."""
-    from probstat.design import plackett_burman_12
+    from uncertis.design import plackett_burman_12
 
     cols = _columns(plackett_burman_12())
     ab = [a * b for a, b in zip(cols[0], cols[1], strict=True)]
@@ -2040,7 +2040,7 @@ def _m06_definitive_screening(seed: int, sizes: dict[str, int]) -> Outcome:
     """Build the six-factor definitive screening design and check orthogonality."""
     import itertools
 
-    from probstat.design import definitive_screening, paley_conference_matrix
+    from uncertis.design import definitive_screening, paley_conference_matrix
 
     out = load_fixtures()["FX-07-DSD-6"]["outputs"]
     c = paley_conference_matrix(6)
@@ -2095,7 +2095,7 @@ def _m06_definitive_screening_negative(seed: int, sizes: dict[str, int]) -> Outc
     """Treat the quadratic effects of the screening design as orthogonal."""
     import itertools
 
-    from probstat.design import definitive_screening
+    from uncertis.design import definitive_screening
 
     rows = definitive_screening(6)
     quad = [[v * v for v in col] for col in _columns(rows)]
@@ -2123,7 +2123,7 @@ def _rotatability_gap(design: Sequence[Sequence[float]]) -> float:
 
 def _m06_response_surface(seed: int, sizes: dict[str, int]) -> Outcome:
     """Count the points of central composite and Box-Behnken designs (k = 3)."""
-    from probstat.design import box_behnken, central_composite
+    from uncertis.design import box_behnken, central_composite
 
     out = load_fixtures()["FX-07-CCD-BBD"]["outputs"]
     ccd = central_composite(3, center_points=0)
@@ -2159,7 +2159,7 @@ def _m06_response_surface(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_response_surface_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Call the face-centred composite design rotatable (a trap)."""
-    from probstat.design import central_composite
+    from uncertis.design import central_composite
 
     face = central_composite(3, alpha="face", center_points=2)
     return Outcome(
@@ -2174,7 +2174,7 @@ def _m06_response_surface_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_lenth(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute Lenth's pseudo standard error, margins and the active effects."""
-    from probstat.design import lenth_test
+    from uncertis.design import lenth_test
 
     fixture = load_fixtures()["FX-07-LENTH"]
     out = fixture["outputs"]
@@ -2201,7 +2201,7 @@ def _m06_lenth(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_lenth_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Run Lenth's test without effect sparsity: 8 of 15 contrasts active."""
-    from probstat.design import lenth_test
+    from uncertis.design import lenth_test
 
     rng = random.Random(3)
     contrasts = [5.0 + rng.gauss(0, 0.3) for _ in range(8)] + [
@@ -2257,7 +2257,7 @@ def _pure_error(
 
 def _main_effects_rss(rows: Sequence[Sequence[float]], y: Sequence[float]) -> float:
     """Return the residual sum of squares of the main-effects model of a 2^3 design."""
-    from probstat.design import two_level_effects
+    from uncertis.design import two_level_effects
 
     fit = two_level_effects(rows, y, "ABC", ["A", "B", "C"])
     return math.fsum(
@@ -2280,7 +2280,7 @@ def _m06_pure_error_replicated(seed: int, sizes: dict[str, int]) -> Outcome:
     dropped handbook coefficients on 4 degrees of freedom (derived here:
     orthogonal columns).
     """
-    from probstat.design import full_factorial, two_level_effects
+    from uncertis.design import full_factorial, two_level_effects
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     stored = fixture["outputs"]["coefficients"]
@@ -2326,7 +2326,7 @@ def _m06_pure_error_replicated(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m06_pure_error_unreplicated_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read the residual of an unreplicated 2^3 main-effects model as pure error."""
-    from probstat.design import full_factorial
+    from uncertis.design import full_factorial
 
     fixture = load_fixtures()["FX-07-NIST-EDDY"]
     base = fixture["inputs"]["y_ohm"]
@@ -2367,7 +2367,7 @@ def _m06_pure_error_ccd_centre(seed: int, sizes: dict[str, int]) -> Outcome:
     centre runs; the pure error comes from the centre runs alone, with
     ``sum e^2 - (sum e)^2 / 4`` on 3 degrees of freedom (derived here).
     """
-    from probstat.design import central_composite
+    from uncertis.design import central_composite
 
     out = load_fixtures()["FX-07-CCD-BBD"]["outputs"]
     centre = len(_CCD_CENTRE_OFFSETS)
@@ -2429,7 +2429,7 @@ def _m06_pure_error_simulation(seed: int, sizes: dict[str, int]) -> Outcome:
     ``SSPE / sigma^2`` is below the 0.95 quantile of chi-square(3) with
     probability 0.95.
     """
-    from probstat.design import central_composite
+    from uncertis.design import central_composite
 
     rows = central_composite(3, "rotatable", center_points=4)
     groups = [g for g in _replicate_groups(rows) if len(g) > 1]
@@ -2468,13 +2468,13 @@ def _m13_dcc_sample(seed: int, sizes: dict[str, int]) -> Outcome:
     """Read the pinned PTB mass-set certificate and score what was read.
 
     The certificate has no licence statement and is not part of the
-    repository. The case runs only when ``PROBSTAT_DCC_SAMPLE`` names a copy
+    repository. The case runs only when ``UNCERTIS_DCC_SAMPLE`` names a copy
     whose SHA-256 equals :data:`DCC_SAMPLE_SHA256`; the expected numbers are the
     ones printed in that file (decimal text compared as written).
     """
     import os
 
-    from probstat.measurement import read_dcc, read_dcc_file, write_dcc
+    from uncertis.measurement import read_dcc, read_dcc_file, write_dcc
 
     location = os.environ.get(DCC_SAMPLE_VARIABLE)
     if not location:
@@ -2540,7 +2540,7 @@ def _m15_strd(
 
     def run(seed: int, sizes: dict[str, int]) -> Outcome:
         """Fit the data set (deterministic) and score provenance and accuracy."""
-        from probstat.measurement import least_squares_fit, polynomial_calibration
+        from uncertis.measurement import least_squares_fit, polynomial_calibration
 
         fixture = load_fixtures()[fixture_id]
         digest = _check_path_digest(fixture, STRD_FOLDER / name)
@@ -2576,7 +2576,7 @@ def _m15_strd(
 
 def _read_mpc61() -> list[Any]:
     """Read the resistivity check-standard study as ``NestedReading`` records."""
-    from probstat.measurement import NestedReading
+    from uncertis.measurement import NestedReading
 
     path = ROADMAP_DATA / "external" / "nist" / "MPC61.DAT"
     readings = []
@@ -2593,7 +2593,7 @@ def _read_mpc61() -> list[Any]:
 
 def _m15_nested(seed: int, sizes: dict[str, int]) -> Outcome:
     """Compute the nested levels and probe biases of the NIST resistivity study."""
-    from probstat.measurement import gauge_biases, nested_levels
+    from uncertis.measurement import gauge_biases, nested_levels
 
     fixture = load_fixtures()["FX-06-NIST-NESTED"]
     out = fixture["outputs"]
@@ -2642,7 +2642,7 @@ def _m15_nested(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m15_nested_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Score the handbook's printed level-1 values, which the data do not give."""
-    from probstat.measurement import nested_levels
+    from uncertis.measurement import nested_levels
 
     fixture = load_fixtures()["FX-06-NIST-NESTED"]
     printed = fixture["outputs"]["level1_printed_not_reproduced"]
@@ -2669,7 +2669,7 @@ def _m15_nested_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m16_allan_white(seed: int, sizes: dict[str, int]) -> Outcome:
     """Overlapping Allan variance of white rate noise against sigma^2 / m."""
-    from probstat.measurement import (
+    from uncertis.measurement import (
         WhiteNoise,
         allan_deviation_interval,
         stability_estimate,
@@ -2733,7 +2733,7 @@ def _m16_sp1065_negative(seed: int, sizes: dict[str, int]) -> Outcome:
     """Start the generator at n_1, and use the wrong estimator at m = 10."""
     import re
 
-    from probstat.measurement import stability_suite
+    from uncertis.measurement import stability_suite
 
     fixture = load_fixtures()["FX-10-SP1065-SUITES"]
     lab = _lab("imu_attitude_measurement_lab")
@@ -2767,7 +2767,7 @@ def _m16_sp1065_negative(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _m16_imu_gyro(seed: int, sizes: dict[str, int]) -> Outcome:
     """Characterize a simulated gyro by Allan analysis, then test a held-out filter."""
-    from probstat.foundations import RandomStream
+    from uncertis.foundations import RandomStream
 
     lab = _lab("imu_attitude_measurement_lab")
 
@@ -2910,7 +2910,7 @@ def _m16_thermal_independent_negative(seed: int, sizes: dict[str, int]) -> Outco
 
 def _thermal_study(seed: int, sizes: dict[str, int]) -> Any:
     """Return the replicate study of the thermal laboratory for one seed."""
-    from probstat.foundations import RandomStream
+    from uncertis.foundations import RandomStream
 
     lab = _lab("thermal_correlation_measurement_lab")
 
@@ -3066,7 +3066,7 @@ def _m16_modal_monte_carlo(seed: int, sizes: dict[str, int]) -> Outcome:
 
 def _modal_study(seed: int) -> tuple[Any, Any, Any, Any, Any]:
     """Acquire records, update both models and measure the held-out condition."""
-    from probstat.foundations import RandomStream
+    from uncertis.foundations import RandomStream
 
     lab = _lab("structural_modal_measurement_lab")
 
@@ -3882,7 +3882,7 @@ def row_ids() -> tuple[str, ...]:
 #: Rows whose full-size run was not part of the first full run, which held
 #: M01, M04, M08, M10, M14 and M18 only. ``--newer`` selects them; the full
 #: sizes of M16 take minutes, so the test suite runs them only with
-#: ``PROBSTAT_SLOW=1``.
+#: ``UNCERTIS_SLOW=1``.
 NEWER_ROWS: tuple[str, ...] = tuple(
     row for row in ROW_TARGETS if row not in ("M01", "M04", "M08", "M10", "M14", "M18")
 )
@@ -4254,7 +4254,7 @@ def format_row_report(
 
 def environment(mode: str, command: str, elapsed: float) -> dict[str, Any]:
     """Return hardware, software and provenance metadata of a run."""
-    import probstat
+    import uncertis
 
     return {
         "command": command,
@@ -4267,7 +4267,7 @@ def environment(mode: str, command: str, elapsed: float) -> dict[str, Any]:
         "platform": platform.platform(),
         "processor": platform.processor() or platform.machine(),
         "backend": "pure Python standard library (no optional backend)",
-        "probstat_version": getattr(probstat, "__version__", "unknown"),
+        "uncertis_version": getattr(uncertis, "__version__", "unknown"),
         "fixtures_sha256": file_digest(FIXTURES_PATH),
         "peak_memory": "tracemalloc peak of one extra untimed call per case; "
         "Python allocations only; the row value is the largest over its cases",
@@ -4309,7 +4309,7 @@ def run_cli(
     if newer:
         selected = [*dict.fromkeys([*selected, *NEWER_ROWS])]
         suffix = "-newer" if only == "" else ""
-    print(f"probstat measurement benchmark, {mode} mode", flush=True)
+    print(f"uncertis measurement benchmark, {mode} mode", flush=True)
     start = time.perf_counter()
     peak: dict[str, int] | None = {} if memory else None
     records, row_time = run_rows(mode, selected, peak)
@@ -4367,7 +4367,7 @@ def main(argv: list[str] | None = None) -> int:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     try:
-        import probstat  # noqa: F401
+        import uncertis  # noqa: F401
     except ImportError:
         sys.path.insert(0, str(ROOT / "src"))
     return run_cli(

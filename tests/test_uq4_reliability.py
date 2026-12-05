@@ -7,7 +7,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.reliability import (
+from uncertis.reliability import (
     LimitState,
     estimate_directional_failure_probability,
     estimate_failure_probability,

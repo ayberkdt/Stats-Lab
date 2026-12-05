@@ -15,17 +15,17 @@ import statistics
 import unittest
 import warnings
 
-from probstat.distributions import Normal, Uniform
-from probstat.foundations.random_streams import resolve_stream
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.propagation import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.propagation import (
     make_design,
     order_statistic_interval,
     propagate,
     propagate_samples,
     replicate_interval,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 

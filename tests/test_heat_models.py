@@ -5,17 +5,17 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inverse.heat_models import (
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inverse.heat_models import (
     HeatEquation1D,
     HeatSource1D,
     heat_amplification,
     heat_semigroup_singular_values,
 )
-from probstat.inverse.iterative import expected_noise_norm, krylov_regularization
-from probstat.inverse.linear_problem import LinearInverseProblem
-from probstat.inverse.test_problems import backward_heat_problem
-from probstat.linalg import (
+from uncertis.inverse.iterative import expected_noise_norm, krylov_regularization
+from uncertis.inverse.linear_problem import LinearInverseProblem
+from uncertis.inverse.test_problems import backward_heat_problem
+from uncertis.linalg import (
     ScaledIdentityCovariance,
     adjoint_test,
     materialize,

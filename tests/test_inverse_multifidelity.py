@@ -15,10 +15,10 @@ import time
 import unittest
 import warnings
 
-from probstat.inference.delayed_acceptance import delayed_acceptance_metropolis
-from probstat.inverse.approximation_error import estimate_approximation_error
-from probstat.inverse.gauss_newton import CallbackForward
-from probstat.inverse.multifidelity import (
+from uncertis.inference.delayed_acceptance import delayed_acceptance_metropolis
+from uncertis.inverse.approximation_error import estimate_approximation_error
+from uncertis.inverse.gauss_newton import CallbackForward
+from uncertis.inverse.multifidelity import (
     CostModel,
     active_surrogate_posterior,
     approximation_error_cost,
@@ -35,11 +35,11 @@ from probstat.inverse.multifidelity import (
     surrogate_mean_forward,
     validate_sensitivities,
 )
-from probstat.inverse.pde_models import EllipticDiffusion1D
-from probstat.linalg import matvec, solve_spd, transpose
-from probstat.surrogates.gaussian_process import fit_gaussian_process
+from uncertis.inverse.pde_models import EllipticDiffusion1D
+from uncertis.linalg import matvec, solve_spd, transpose
+from uncertis.surrogates.gaussian_process import fit_gaussian_process
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 # ---------------------------------------------------------------------------
@@ -680,7 +680,7 @@ class MultilevelMCMCTests(unittest.TestCase):
         self.assertTrue(math.isfinite(result.estimate))
 
 
-@unittest.skipUnless(SLOW, "slow tier: set PROBSTAT_SLOW=1")
+@unittest.skipUnless(SLOW, "slow tier: set UNCERTIS_SLOW=1")
 class SlowMultifidelityTests(unittest.TestCase):
     """Larger studies; run once, numbers are printed."""
 

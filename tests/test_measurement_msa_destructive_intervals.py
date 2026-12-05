@@ -20,8 +20,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import ChiSquare
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare
+from uncertis.measurement import (
     destructive_operator_intervals,
     destructive_operator_study,
     mls_interval,

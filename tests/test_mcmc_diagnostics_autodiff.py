@@ -12,8 +12,8 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from probstat.distributions import Normal, RealSupport
-from probstat.inference import (
+from uncertis.distributions import Normal, RealSupport
+from uncertis.inference import (
     ConvergenceWarning,
     MarkovChain,
     MCMCResult,
@@ -33,7 +33,7 @@ from probstat.inference import (
     summarize_draws,
     tail_effective_sample_size,
 )
-from probstat.numerics import AutodiffUnsupportedError, admath
+from uncertis.numerics import AutodiffUnsupportedError, admath
 
 SCALES = tuple(0.5 + 0.25 * i for i in range(10))
 
@@ -513,7 +513,7 @@ class ProbabilisticProgrammingGradientTests(unittest.TestCase):
         self.assertAlmostEqual(laplace.engine.covariance[0][0], POST_VAR, delta=1e-12)
 
     def test_standard_distributions_are_differentiated(self) -> None:
-        """Probstat distributions accept dual parameters (ADR-0090).
+        """Uncertis distributions accept dual parameters (ADR-0090).
 
         Until ADR-0090 this model fell back to finite differences; forward
         and reverse mode now give the closed-form gradient.

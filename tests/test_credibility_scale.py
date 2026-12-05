@@ -26,8 +26,8 @@ import unittest
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.uq import NumericalErrorBudget
-from probstat.validation import (
+from uncertis.uq import NumericalErrorBudget
+from uncertis.validation import (
     CredibilityAssessment,
     CredibilityFactor,
     CredibilityLevel,
@@ -96,7 +96,7 @@ def _scores(scale: CredibilityScale, levels: Mapping[str, float | None]) -> tupl
     """Build one score per factor; factors absent from ``levels`` get level 0.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     out = []
@@ -113,7 +113,7 @@ def _assess(
     """Build an assessment from a level mapping.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return CredibilityAssessment(scale, _scores(scale, levels), subject="test model")
@@ -526,7 +526,7 @@ class GapAnalysisTests(unittest.TestCase):
         """Build a 7009B assessment with known achieved levels.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.scale = nasa_std_7009b_scale()
@@ -625,7 +625,7 @@ class GapAnalysisTests(unittest.TestCase):
         """A uniform requirement above a factor's maximum is clipped to it.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         profile = uniform_profile(pcmm_scale(), 5, name="max")
@@ -637,7 +637,7 @@ class GapAnalysisTests(unittest.TestCase):
         """A profile that does not fit the scale raises.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         with self.assertRaises(ValueError):
@@ -730,7 +730,7 @@ class AssessmentValidationTests(unittest.TestCase):
         """Duplicate names, bad roll-up, bad caps, and bad levels are rejected.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         levels = (CredibilityLevel(0, "none"), CredibilityLevel(1, "some"))
@@ -740,7 +740,7 @@ class AssessmentValidationTests(unittest.TestCase):
             """Build a small scale with some fields replaced.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. No equation is evaluated.
+                [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
 
             """
             fields: dict[str, object] = {
@@ -784,7 +784,7 @@ class AssessmentValidationTests(unittest.TestCase):
         """A user-supplied scale with a minimum roll-up behaves like the shipped ones.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Checks [EQ-VAL-CRED-001].
+            [REF-UNCERTIS-VALIDATION]. Checks [EQ-VAL-CRED-001].
 
         """
         low_high = (CredibilityLevel(0, "none"), CredibilityLevel(1, "some"))
@@ -818,7 +818,7 @@ class BridgeTests(unittest.TestCase):
         """Build a record with verification and prediction evidence only.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         verification = VerificationEvidence(
@@ -896,7 +896,7 @@ class RenderingAndArchiveTests(unittest.TestCase):
         """Build a 7009B assessment with evidence, text fields, and a gap.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         scale = nasa_std_7009b_scale()
@@ -991,7 +991,7 @@ class RenderingAndArchiveTests(unittest.TestCase):
         """Scale, assessment, and profile survive ``to_dict`` and JSON.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         for scale in (nasa_std_7009b_scale(), pcmm_scale(), nasa_cas_2008_scale()):
@@ -1015,7 +1015,7 @@ class RenderingAndArchiveTests(unittest.TestCase):
         """Incomplete dictionaries raise ``ValueError``, not ``KeyError``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         data = self._assessment().to_dict()
@@ -1034,7 +1034,7 @@ class RenderingAndArchiveTests(unittest.TestCase):
         """Each shipped scale cites a key that exists in ``docs/references.md``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         text = (ROOT / "docs" / "references.md").read_text(encoding="utf-8")

@@ -1,11 +1,11 @@
-# ADR-0070: Dynamic fault trees and BDD variable reordering in `probstat.systems`
+# ADR-0070: Dynamic fault trees and BDD variable reordering in `uncertis.systems`
 
 - Status: Accepted
 - Date: 2026-11-11
 
 ## Context
 
-`probstat.systems` quantifies static coherent structures exactly on reduced
+`uncertis.systems` quantifies static coherent structures exactly on reduced
 ordered BDDs (ADR-0060) and repairable or standby blocks on continuous-time
 Markov chains (ADR-0061). Two gaps remained on the systems-engineering
 track:

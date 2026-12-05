@@ -34,7 +34,7 @@ that can be mechanized, and one that cannot:
 
 ## Decision
 
-1. **New package `probstat.methodlab`** (layer 7, stability `experimental`)
+1. **New package `uncertis.methodlab`** (layer 7, stability `experimental`)
    with five modules: `estimators`, `combinators`, `certify`,
    `simulation_study`, `racing`. It imports `foundations`, `linalg`,
    `distributions`, and `inference` only.

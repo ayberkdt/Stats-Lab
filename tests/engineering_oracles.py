@@ -3,7 +3,7 @@
 This module computes the expected value of every fixture it covers from the
 definitions alone: exact ``fractions.Fraction`` arithmetic, closed forms,
 enumeration, and (for irrational numbers) 60-digit ``decimal`` evaluation
-that is rounded once to a float. It imports nothing from ``probstat``; a
+that is rounded once to a float. It imports nothing from ``uncertis``; a
 meta-test in ``tests/test_engineering_acceptance_fixtures.py`` checks that by
 syntax tree and by a clean interpreter. The consumer test compares the
 existing public APIs with the plain data returned here.

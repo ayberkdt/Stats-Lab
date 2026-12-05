@@ -28,7 +28,7 @@ the course booklet already cited in the repository.
    library only, using `measurement.cubature_seventh_degree`,
    `measurement.cubature_smoother` (its result types and validation) and
    `measurement.unscented_smoother` (moment helpers). It changes no existing
-   module. The public names are exported from `probstat.measurement`:
+   module. The public names are exported from `uncertis.measurement`:
    - `cubature7_kalman_filter`: the moment-matching prediction and update with
      the points and weights of the degree-seven rule [EQ-MEAS-FUS-100];
    - `cubature7_rts_smoother`: the backward pass with the same rule

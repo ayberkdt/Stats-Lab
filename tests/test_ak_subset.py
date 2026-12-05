@@ -8,8 +8,8 @@ import unittest
 import warnings
 from collections.abc import Callable, Mapping
 
-from probstat.distributions import Normal
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     JointInput,
     ProbabilisticModel,
@@ -17,20 +17,20 @@ from probstat.modeling import (
     four_branch_model,
     standard_normal_cdf,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     AKSS_GP_REGULARIZATION,
     AKSSResult,
     GaussianProcessPopulationPosterior,
     ModelLimitState,
     ak_ss,
 )
-from probstat.surrogates import (
+from uncertis.surrogates import (
     GaussianProcessFactory,
     GaussianProcessRegression,
     GaussianProcessRegularization,
     fit_gaussian_process,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 

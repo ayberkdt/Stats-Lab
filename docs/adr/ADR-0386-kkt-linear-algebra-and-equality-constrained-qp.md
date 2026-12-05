@@ -35,7 +35,7 @@ Two new modules; fixtures are named `MI-18`, `MI-20`, `MI-21` and `MI-22` (the
 roadmap's M18, M20, M21 and M22; `M01` to `M23` already name measurement
 benchmark rows).
 
-`probstat.linalg.kkt` (experimental):
+`uncertis.linalg.kkt` (experimental):
 
 1. `symmetric_indefinite_factorization(matrix)` returns
    `SymmetricIndefiniteFactorization` with `P (S A S) P' = L D L'`, unit lower
@@ -83,7 +83,7 @@ benchmark rows).
    UNSCALED one of `K z = rhs`; `converged` needs both the MINRES stop and an
    unscaled relative residual within `residual_tolerance`.
 
-`probstat.optimization.qp` (experimental): `solve_equality_qp(H, q, A, b)`
+`uncertis.optimization.qp` (experimental): `solve_equality_qp(H, q, A, b)`
 with the routes `"kkt"` (the indefinite factorization, inertia reported),
 `"schur"` (Cholesky of `H`, `S` from solves, `S lambda = -b - A H^-1 q`) and
 `"nullspace"` (`x = x_p + Z w`, reduced system by the indefinite solver, so an

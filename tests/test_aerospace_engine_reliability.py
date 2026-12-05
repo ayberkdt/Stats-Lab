@@ -2,7 +2,7 @@
 
 All parameter values are synthetic and illustrative; none is data from a real
 engine or vehicle. Closed forms come first, then independent oracles (exact
-binomial sums, numerical integration, the exact BDD of ``probstat.systems``),
+binomial sums, numerical integration, the exact BDD of ``uncertis.systems``),
 then stochastic checks with fixed seeds and Monte Carlo standard-error bands.
 """
 
@@ -12,7 +12,7 @@ import math
 import os
 import unittest
 
-from probstat.aerospace.engine_reliability import (
+from uncertis.aerospace.engine_reliability import (
     BetaMixture,
     ClusterUncertainty,
     EngineClusterModel,
@@ -38,10 +38,10 @@ from probstat.aerospace.engine_reliability import (
     vehicle_reliability_distribution,
     weibull_demonstration_units,
 )
-from probstat.distributions import Beta
-from probstat.inference.confidence import clopper_pearson_interval
-from probstat.reliability import CrowAMSAAFit, success_run_sample_size
-from probstat.systems import ccf_parameter_uncertainty
+from uncertis.distributions import Beta
+from uncertis.inference.confidence import clopper_pearson_interval
+from uncertis.reliability import CrowAMSAAFit, success_run_sample_size
+from uncertis.systems import ccf_parameter_uncertainty
 
 
 def binomial_pmf(x: int, n: int, p: float) -> float:
@@ -460,7 +460,7 @@ class ClusterUncertaintyTests(unittest.TestCase):
         self.assertAlmostEqual(var2, moment(4) - moment(2) ** 2, places=13)
 
     def test_exact_moments_match_ccf_parameter_uncertainty(self) -> None:
-        """Beta-factor uncertainty: independent exact route in probstat.systems."""
+        """Beta-factor uncertainty: independent exact route in uncertis.systems."""
         model = EngineClusterModel(4, 3, 0.02, 0.1, 0.3)
         ref = ccf_parameter_uncertainty(
             model.system_model(), 0.0, {(0, "beta"): Beta(2.0, 18.0)}
@@ -633,9 +633,9 @@ class VehicleTests(unittest.TestCase):
             cluster_reliability_distribution(ClusterUncertainty(2, 1, 0.1), samples=5)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudyTests(unittest.TestCase):
-    """Large Monte Carlo and Sobol checks (PROBSTAT_SLOW=1)."""
+    """Large Monte Carlo and Sobol checks (UNCERTIS_SLOW=1)."""
 
     def test_large_sample_moments_and_ranking_stability(self) -> None:
         """200k samples match exact moments; the ranking is stable across seeds."""

@@ -74,7 +74,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Bernoulli,
     Binomial,
     Categorical,
@@ -84,12 +84,12 @@ from probstat.distributions import (
     Normal,
     Poisson,
 )
-from probstat.probability import (
+from uncertis.probability import (
     FiniteProbabilityMeasure,
     FiniteRandomVariable,
     FiniteSampleSpace,
 )
-from probstat.visualization import (
+from uncertis.visualization import (
     plot_bernoulli_pmf,
     plot_categorical_pmf,
     plot_characteristic_function,

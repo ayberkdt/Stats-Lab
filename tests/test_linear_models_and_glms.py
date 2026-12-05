@@ -15,8 +15,8 @@ import unittest
 import warnings
 from fractions import Fraction
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     GLMConvergenceWarning,
     RankDeficientDesignError,
     SeparationError,
@@ -34,7 +34,7 @@ from probstat.inference import (
     student_t_quantile,
     variance_inflation_factors,
 )
-from probstat.linalg import householder_qr, solve_spd, symmetric_eigen
+from uncertis.linalg import householder_qr, solve_spd, symmetric_eigen
 
 FractionMatrix = list[list[Fraction]]
 

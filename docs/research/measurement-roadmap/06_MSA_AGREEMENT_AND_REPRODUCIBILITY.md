@@ -90,7 +90,7 @@ Percent variance and percent study variation are not interchangeable: 2.2 % of t
 - Bias against a reference, with the uncertainty of both, and linearity of bias across the range.
 - Run-order drift. Control charts with a known or estimated baseline: baseline uncertainty and serial correlation both affect the limits.
 - Phase I / Phase II distinction.
-- Shewhart, EWMA (Roberts, R153) and CUSUM (Page, R152) on check standards. Reuse the existing CUSUM after it moves to `probstat.signal` (01 B0).
+- Shewhart, EWMA (Roberts, R153) and CUSUM (Page, R152) on check standards. Reuse the existing CUSUM after it moves to `uncertis.signal` (01 B0).
 
 ### C2. Bland-Altman agreement
 

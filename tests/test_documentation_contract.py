@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).parents[1]
-SOURCE_ROOT = REPOSITORY_ROOT / "src" / "probstat"
+SOURCE_ROOT = REPOSITORY_ROOT / "src" / "uncertis"
 EQUATION_REGISTRY = REPOSITORY_ROOT / "docs" / "equation-registry.md"
 BIBLIOGRAPHY = REPOSITORY_ROOT / "docs" / "references.md"
 EQUATION_PATTERN = re.compile(r"\bEQ-[A-Z0-9-]+\b")

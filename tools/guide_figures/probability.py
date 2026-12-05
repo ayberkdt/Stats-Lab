@@ -7,7 +7,7 @@ information theory. Every figure evaluates the library's own exact laws,
 bounds, or seeded computations; nothing is copied from the guide text.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-ROSS-2019].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-ROSS-2019].
 
 """
 
@@ -18,7 +18,7 @@ from fractions import Fraction
 from typing import Any
 
 from guide_figures import GuideFigure
-from probstat.distributions import (
+from uncertis.distributions import (
     Binomial,
     Exponential,
     Gumbel,
@@ -28,20 +28,20 @@ from probstat.distributions import (
     StudentT,
     Weibull,
 )
-from probstat.inference.estimator_properties import (
+from uncertis.inference.estimator_properties import (
     minimum_mse_variance_divisor,
     normal_variance_estimator_risk,
 )
-from probstat.information import entropy as shannon_entropy
-from probstat.information import (
+from uncertis.information import entropy as shannon_entropy
+from uncertis.information import (
     jensen_shannon_divergence,
     kl_divergence,
     marginals,
     mutual_information,
     total_variation_distance,
 )
-from probstat.multivariate import Dirichlet, dirichlet_posterior
-from probstat.probability import (
+from uncertis.multivariate import Dirichlet, dirichlet_posterior
+from uncertis.probability import (
     FiniteMeasurableSpace,
     FiniteMeasure,
     FiniteProbabilityMeasure,
@@ -52,8 +52,8 @@ from probstat.probability import (
     compare_tail_bounds,
     exponential_summand,
 )
-from probstat.visualization import plot_random_variable_pmf, theme
-from probstat.visualization.information_plots import plot_entropy_decomposition
+from uncertis.visualization import plot_random_variable_pmf, theme
+from uncertis.visualization.information_plots import plot_entropy_decomposition
 
 EULER_GAMMA = 0.5772156649015329
 
@@ -171,7 +171,7 @@ def _sci(value: float) -> str:
     """Format a small probability as ``2.87e-7`` (three significant digits).
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
     mantissa, exponent = f"{value:.2e}".split("e")

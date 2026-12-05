@@ -6,7 +6,7 @@ projection matrices, the expected mean squares are the exact expectations
 ``tr(M Sigma) / df`` of those forms for the dense covariance of the readings
 (trace identities), the moment estimators are checked to be exactly unbiased
 by inserting the expected mean squares, the ANOVA is compared with the
-existing crossed study of :mod:`probstat.measurement.msa` (batches playing
+existing crossed study of :mod:`uncertis.measurement.msa` (batches playing
 the role of parts), and a seeded simulation checks unbiasedness within a few
 Monte Carlo standard errors. Simulation is never an expected value.
 
@@ -21,7 +21,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     crossed_gauge_study,
     destructive_operator_study,
     simulate_destructive_operator_study,

@@ -18,8 +18,8 @@ if str(ROOT) not in sys.path:
 
 from benchmarks import harness, methods, problems, references, report  # noqa: E402
 from benchmarks import run as runner  # noqa: E402
-from probstat.filtering import kalman_filter  # noqa: E402
-from probstat.inverse import (  # noqa: E402
+from uncertis.filtering import kalman_filter  # noqa: E402
+from uncertis.inverse import (  # noqa: E402
     backward_heat_problem,
     calibrate_linear_gaussian,
     correlated_gaussian_benchmark,
@@ -27,10 +27,10 @@ from probstat.inverse import (  # noqa: E402
     linear_gaussian_posterior,
     second_derivative_problem,
 )
-from probstat.modeling import gauss_hermite, standard_normal_cdf  # noqa: E402
-from probstat.multivariate import MultivariateNormal  # noqa: E402
-from probstat.reliability import gauss_legendre  # noqa: E402
-from probstat.sensitivity import linear_gaussian_shapley  # noqa: E402
+from uncertis.modeling import gauss_hermite, standard_normal_cdf  # noqa: E402
+from uncertis.multivariate import MultivariateNormal  # noqa: E402
+from uncertis.reliability import gauss_legendre  # noqa: E402
+from uncertis.sensitivity import linear_gaussian_shapley  # noqa: E402
 
 REGISTRY = {problem.key: problem for problem in problems.registry()}
 REQUIRED_FIELDS = {
@@ -108,7 +108,7 @@ class ReliabilityReferenceTests(unittest.TestCase):
 
     def test_four_branch_k7_quadrature_matches_the_library_constant(self) -> None:
         """The k = 7 quadrature is converged and agrees with 2 x 10^8 MC draws."""
-        from probstat.modeling import FOUR_BRANCH_REFERENCE_PROBABILITY
+        from uncertis.modeling import FOUR_BRANCH_REFERENCE_PROBABILITY
 
         value = reference("four-branch-k7", "Pf")
         self.assertAlmostEqual(
@@ -131,8 +131,8 @@ class ReliabilityReferenceTests(unittest.TestCase):
         self.assertLess(recorded["standard_error"], 1e-3 * recorded["probability"])
 
     def test_oscillator_reference_function_matches_the_library_model(self) -> None:
-        """The standard-library oscillator equals probstat's at random points."""
-        from probstat.modeling import oscillator
+        """The standard-library oscillator equals uncertis's at random points."""
+        from uncertis.modeling import oscillator
 
         generator = random.Random(11)
         for _ in range(20):
@@ -273,7 +273,7 @@ class SensitivityReferenceTests(unittest.TestCase):
         self.assertAlmostEqual(total[0], v1 * (1 + v2) / variance, places=12)
 
     def test_linear_shapley_reference_matches_library_and_closed_form(self) -> None:
-        """Independent Shapley code equals probstat's and the 2-D formula."""
+        """Independent Shapley code equals uncertis's and the 2-D formula."""
         independent = [reference("correlated-linear", f"Sh[x{i}]") for i in (1, 2, 3)]
         library = linear_gaussian_shapley(
             problems.SHAPLEY_COEFFICIENTS, problems.shapley_covariance()
@@ -313,7 +313,7 @@ def _place(axis: int, a: int, b: int, c: int) -> tuple[int, int, int]:
 
 
 class CalibrationReferenceTests(unittest.TestCase):
-    """The exact posterior equals probstat's conjugate calibration."""
+    """The exact posterior equals uncertis's conjugate calibration."""
 
     def test_posterior_matches_conjugate_library_result(self) -> None:
         """Means and sds agree with calibrate_linear_gaussian to 1e-12."""
@@ -401,12 +401,12 @@ class InverseAndAssimilationReferenceTests(unittest.TestCase):
             instance = REGISTRY["gaussian-l06"].build(seed)
             self.assertEqual(tuple(instance["exact"]), independent)
 
-    def test_references_module_never_imports_probstat(self) -> None:
+    def test_references_module_never_imports_uncertis(self) -> None:
         """The independent references stay free of library code."""
         source = Path(references.__file__).read_text("utf-8")
         for line in source.splitlines():
             self.assertFalse(
-                line.lstrip().startswith(("import probstat", "from probstat"))
+                line.lstrip().startswith(("import uncertis", "from uncertis"))
             )
 
     def test_plain_kalman_filter_matches_the_library(self) -> None:

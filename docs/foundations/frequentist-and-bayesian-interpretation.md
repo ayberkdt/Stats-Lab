@@ -10,7 +10,7 @@ statement it supports, and this guide puts the two side by side on one data
 set.
 
 Every number in this guide is printed by the code blocks below, which call
-existing `probstat` functions; `tests/test_measure_theory.py` executes the
+existing `uncertis` functions; `tests/test_measure_theory.py` executes the
 blocks and checks that each quoted value is reproduced.
 
 ## 1. Two meanings of one model
@@ -49,8 +49,8 @@ interval.
 ```python
 import math
 
-from probstat.distributions import Beta, Binomial
-from probstat.inference import (
+from uncertis.distributions import Beta, Binomial
+from uncertis.inference import (
     beta_binomial_log_likelihood,
     binomial_test,
     clopper_pearson_interval,

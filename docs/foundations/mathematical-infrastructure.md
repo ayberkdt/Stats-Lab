@@ -85,7 +85,7 @@ standard test matrices. A bar with no fixed node is singular: the assembly
 returns its rigid modes and never shifts the diagonal.
 
 ```python
-from probstat.linalg import (
+from uncertis.linalg import (
     assemble_bar_stiffness,
     conjugate_gradient,
     from_triplets,
@@ -142,7 +142,7 @@ len(restart_residuals)`: the starting residual, every Arnoldi product and one
 true residual per cycle. The default restart is `min(n, 30)`.
 
 ```python
-from probstat.linalg import gmres
+from uncertis.linalg import gmres
 
 A = [[1, 10, 0], [0, 1, 10], [0, 0, 1]]
 b = [21, 32, 3]
@@ -185,7 +185,7 @@ given, and the result says which.
 The unpreconditioned `minres` is unchanged bit for bit.
 
 ```python
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseOperator,
     jacobi_preconditioner,
     minres,
@@ -227,11 +227,11 @@ unscaled residual. Inequality constraints and sparse factorizations are not
 part of this package.
 
 ```python
-from probstat.linalg import (
+from uncertis.linalg import (
     analyze_equality_constraints,
     symmetric_indefinite_factorization,
 )
-from probstat.optimization import solve_equality_qp
+from uncertis.optimization import solve_equality_qp
 
 fixed = solve_equality_qp([[2, 0], [0, 4]], [0, 0], [[1, 1]], [3], method="kkt")
 tuple(round(v, 6) + 0.0 for v in fixed.x)  # (2.0, 1.0)
@@ -276,7 +276,7 @@ objective is only ever evaluated inside the box, and it returns a KKT report
 with signed multipliers.
 
 ```python
-from probstat.optimization import (
+from uncertis.optimization import (
     box_kkt_report,
     minimize_box_projected,
     minimize_lbfgs,
@@ -326,12 +326,12 @@ evaluations and both products separately.
 `derivative_product_callbacks` builds the two products from one function
 written for the library's dual numbers and reverse variables.
 `jacobian_operator` wraps hand-written products so that
-`probstat.linalg.adjoint_test` can check them against each other before a run,
+`uncertis.linalg.adjoint_test` can check them against each other before a run,
 and a wrong adjoint is refused by a built-in dot test. The dense
 `least_squares` stays the reference for small problems.
 
 ```python
-from probstat.optimization import derivative_product_callbacks, operator_least_squares
+from uncertis.optimization import derivative_product_callbacks, operator_least_squares
 
 residual, jvp, vjp = derivative_product_callbacks(lambda x: (x[0] ** 2 - 4.0, x[0] - 2.0))
 fit = operator_least_squares(residual, jvp, vjp, (1.0,), gradient_tolerance=1e-10)
@@ -353,7 +353,7 @@ That test needed no change to `steihaug_cg`.
 ## 7. Optimization on manifolds: sphere, Stiefel, SO(3)
 
 An orthogonality, unit-norm or rotation constraint is geometry, not a penalty.
-`probstat.optimization` describes a manifold by a point check, a tangent check,
+`uncertis.optimization` describes a manifold by a point check, a tangent check,
 a metric, the tangent projection and a retraction (a cheap map from a tangent
 step back onto the manifold). Points and tangent vectors are flat tuples
 (matrices row by row). The Riemannian gradient of the embedded metric is the
@@ -372,7 +372,7 @@ only SO(3) with the Frobenius metric has the exponential map as its retraction.
 slope of a scan, and calls a single measurable error inconclusive.
 
 ```python
-from probstat.optimization import (
+from uncertis.optimization import (
     Sphere,
     Stiefel,
     riemannian_conjugate_gradient,
@@ -430,7 +430,7 @@ runs plain, momentum, projected and averaged SGD. It never reports
 `converged=True`, because a stochastic run carries no certificate.
 
 ```python
-from probstat.optimization import (
+from uncertis.optimization import (
     PowerDecayStep,
     SampleAverageObjective,
     ScenarioProvider,
@@ -522,7 +522,7 @@ The radius is an input. Nothing here says which radius corresponds to what
 confidence.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     cvar_representation,
     mean_variance_objective,
     smoothed_cvar,
@@ -573,8 +573,8 @@ once `n >= log(1 - c) / log(1 - eps)` (`inference.zero_failure_sample_size`,
 computed through `log1p`).
 
 ```python
-from probstat.inference import zero_failure_sample_size
-from probstat.reliability import (
+from uncertis.inference import zero_failure_sample_size
+from uncertis.reliability import (
     BoxUncertainty,
     EllipsoidalUncertainty,
     robust_affine_support,
@@ -607,7 +607,7 @@ stationarity residual is `omega S r`. The helpers only convert; no solver uses
 them yet.
 
 ```python
-from probstat.numerics import ConstraintScaling, VariableScaling
+from uncertis.numerics import ConstraintScaling, VariableScaling
 
 scaling = VariableScaling([1e-3, 1e3])
 tidy = lambda values: tuple(round(v, 9) + 0.0 for v in values)
@@ -631,7 +631,7 @@ objective multiplied by 5 has the scaled multiplier `-2e-05` for the physical
 multiplier `-4`.
 
 The fixtures that check this layer live in `tests/math_infra_oracles.py`, a
-module that imports nothing from `probstat`. It holds an independent expected
+module that imports nothing from `uncertis`. It holds an independent expected
 value for each of the 58 fixtures MI-01 to MI-58, and every value is exact or a
 60-digit evaluation with its derivation in a comment. The helpers in
 `tests/linalg_helpers.py` (an adjoint probe, a Taylor remainder scan, call
@@ -670,7 +670,7 @@ unique and `multipliers_unique` says so. A positive semidefinite `H` can give a
 whole face of solutions, and then `solution_unique` is `False`.
 
 ```python
-from probstat.optimization import box_constraint_rows, solve_convex_qp
+from uncertis.optimization import box_constraint_rows, solve_convex_qp
 
 r = solve_convex_qp([[1, 0], [0, 1]], [-2, 0], None, None, [[1, 1]], [1])
 r.status  # 'converged'
@@ -753,7 +753,7 @@ form `g + s = 0`, `s > 0`, `nu > 0` from a start that need not be feasible.
   (`diagnostics.derivative_claim` is `"none"`).
 
 ```python
-from probstat.optimization import (
+from uncertis.optimization import (
     ConstraintBlock,
     NonlinearProblem,
     minimize_interior_point,
@@ -847,7 +847,7 @@ with `c = 0`, `g <= 0` and `nu >= 0`.
   converged. `ImplicitSolutionMap` does the same for a nonsymmetric residual map.
 
 ```python
-from probstat.numerics import (
+from uncertis.numerics import (
     KKTPoint, ParametricKKTProblem, kkt_solution_map, finite_difference_study,
 )
 
@@ -923,7 +923,7 @@ discretization of a continuous adjoint, and the two can differ.
 
 ```python
 from fractions import Fraction as F
-from probstat.inverse import (
+from uncertis.inverse import (
     ReducedFunctional, Rk4ReducedFunctional, affine_residual_model,
     misfit_objective, taylor_test,
 )
@@ -992,8 +992,8 @@ With `r = c - H x` recomputed, the exact identity
   include one product pair for the unused mean.
 
 ```python
-from probstat.inverse import GaussNewtonOperator, goal_posterior_covariance
-from probstat.linalg import DenseOperator, DiagonalCovariance
+from uncertis.inverse import GaussNewtonOperator, goal_posterior_covariance
+from uncertis.linalg import DenseOperator, DiagonalCovariance
 
 # G = I, prior N(0, diag(4, 9)), noise N(0, I): H = diag(5/4, 10/9).
 hessian = GaussNewtonOperator(
@@ -1032,7 +1032,7 @@ Taylor test of the gradient and the Hessian along the retraction.
 
 ```python
 import math
-from probstat.optimization import (
+from uncertis.optimization import (
     SymmetricPositiveDefinite,
     riemannian_trust_region,
     check_second_order,
@@ -1116,7 +1116,7 @@ counts.
   returns one row per pair, with operation counts and a recomputed residual.
 
 ```python
-from probstat.linalg import (
+from uncertis.linalg import (
     conjugate_gradient, from_triplets, ic0, ilu0, preconditioned_cg,
     sparse_poisson_2d, ssor,
 )
@@ -1180,7 +1180,7 @@ so the fill-in and the operation count are known before any value is read
   an oracle, not a fast solver.
 
 ```python
-from probstat.linalg import (
+from uncertis.linalg import (
     from_triplets,
     sparse_cholesky,
     sparse_ldl_quasidefinite,
@@ -1252,7 +1252,7 @@ It takes the `NonlinearProblem` of section 13, with the same sign convention
   elastic mode and correction as coded.
 
 ```python
-from probstat.optimization import ConstraintBlock, NonlinearProblem, minimize_sqp
+from uncertis.optimization import ConstraintBlock, NonlinearProblem, minimize_sqp
 
 # min (x - 2)^2 + y^2 on x^2 + y^2 <= 1: the solution is (1, 0), nu = 1.
 disc = NonlinearProblem(
@@ -1345,8 +1345,8 @@ the projection of `(a, b)` onto the unit disc, `z = theta / r` with `r = |theta|
 Then `dz/dtheta = (I - z z') / r` and `dnu/dtheta = z'`.
 
 ```python
-from probstat.numerics import ParametricNLP, nlp_solution_map
-from probstat.optimization import ConstraintBlock, NonlinearProblem, minimize_interior_point
+from uncertis.numerics import ParametricNLP, nlp_solution_map
+from uncertis.optimization import ConstraintBlock, NonlinearProblem, minimize_interior_point
 
 def build(theta):
     a, b = theta
@@ -1407,7 +1407,7 @@ decomposition.
 
 ```python
 from math import dist
-from probstat.linalg import DenseOperator, minres, minres_qlp
+from uncertis.linalg import DenseOperator, minres, minres_qlp
 
 neumann = [[1.0, -1.0, 0.0, 0.0], [-1.0, 2.0, -1.0, 0.0], [0.0, -1.0, 2.0, -1.0], [0.0, 0.0, -1.0, 1.0]]
 operator = DenseOperator(neumann)
@@ -1456,7 +1456,7 @@ the work follows the arithmetic and not `n`.
   shadow the module.
 
 ```python
-from probstat.linalg import from_dense, sparse_lu_factor, structural_rank
+from uncertis.linalg import from_dense, sparse_lu_factor, structural_rank
 
 a = from_dense([[3.0, 0.0, -1.0], [0.0, 4.0, 0.0], [5.0, 0.0, 2.0]])
 f = sparse_lu_factor(a, "natural")
@@ -1480,7 +1480,7 @@ so its structural rank is 1.
 
 Three small modules give the other sections a common language.
 
-- `probstat.foundations` holds the fourteen statuses of the specification as
+- `uncertis.foundations` holds the fourteen statuses of the specification as
   constants. Only `converged` is a success. `infeasible_certified` and
   `unbounded_certified` are the only certified ones.
   `map_external_status` translates the status of an outside routine through a
@@ -1501,8 +1501,8 @@ Three small modules give the other sections a common language.
   misses and actual calls are counted apart. A context belongs to one thread.
 
 ```python
-from probstat.foundations import is_success, is_certified, map_external_status, STATUSES
-from probstat.numerics import (
+from uncertis.foundations import is_success, is_certified, map_external_status, STATUSES
+from uncertis.numerics import (
     ProductProvider, EvaluationContext, EvaluationKey, dot_test,
 )
 
@@ -1575,7 +1575,7 @@ the same component at a snapshot plus the full gradient at the snapshot.
   can be compared at an equal evaluation budget.
 
 ```python
-from probstat.optimization import svrg_minimize, saga_minimize
+from uncertis.optimization import svrg_minimize, saga_minimize
 
 def component(x, i):
     xi = (-1.0, 3.0, 0.0, 2.0)[i]
@@ -1618,8 +1618,8 @@ therefore an approximate inverse of `H`.
   Cholesky factorization, which costs `O(n^3)`.
 
 ```python
-from probstat.inverse import GaussNewtonOperator
-from probstat.linalg import (
+from uncertis.inverse import GaussNewtonOperator
+from uncertis.linalg import (
     DenseCovariance,
     DenseMatrixCovariance,
     DenseOperator,
@@ -1687,8 +1687,8 @@ given by sparse Jacobians and Hessians (`SparseNonlinearProblem`,
 
 ```python
 import math
-from probstat.linalg import from_dense
-from probstat.optimization import (
+from uncertis.linalg import from_dense
+from uncertis.optimization import (
     SparseConstraintBlock, SparseNonlinearProblem, minimize_interior_point_sparse,
 )
 
@@ -1842,7 +1842,7 @@ changes is what a result may claim.
   the band nothing changes.
 
 ```python
-from probstat.linalg import DiagonalOperator, conjugate_gradient, lanczos_eigenpairs, lsqr
+from uncertis.linalg import DiagonalOperator, conjugate_gradient, lanczos_eigenpairs, lsqr
 
 d = [float((i + 1) ** 5) for i in range(40)]
 r = conjugate_gradient(DiagonalOperator(d), [1.0] * 40, tolerance=1e-15, max_iterations=800)
@@ -1904,7 +1904,7 @@ within type-`p` Wasserstein distance `rho` of the empirical one?
   or unbounded supports is offered.
 
 ```python
-from probstat.risk import (
+from uncertis.risk import (
     ground_distance_matrix,
     worst_case_expectation_tv,
     worst_case_expectation_wasserstein,
@@ -1961,7 +1961,7 @@ still off the manifold is refused.
   tangent-valued and linear.
 
 ```python
-from probstat.optimization import PolarStiefel, Stiefel, check_vector_transport, riemannian_lbfgs
+from uncertis.optimization import PolarStiefel, Stiefel, check_vector_transport, riemannian_lbfgs
 
 n, p = 6, 2  # Brockett cost tr(X'AXN), A = diag(1..6), N = diag(1, 2)
 f = lambda x: sum((i + 1) * (j + 1) * x[i * p + j] ** 2 for i in range(n) for j in range(p))
@@ -2007,7 +2007,7 @@ sequence with the mesh held fixed.
 
 ```python
 import math
-from probstat.inverse import (
+from uncertis.inverse import (
     DORMAND_PRINCE_54, TrajectoryObjective, adaptive_adjoint_gradient,
     frozen_vs_adaptive_gap, verified_order,
 )
@@ -2059,10 +2059,10 @@ linear forward map.
 
 ```python
 import math
-from probstat.inverse import (
+from uncertis.inverse import (
     GaussNewtonOperator, low_rank_laplace_posterior, posterior_covariance_action,
 )
-from probstat.linalg import DenseOperator, DiagonalCovariance
+from uncertis.linalg import DenseOperator, DiagonalCovariance
 
 jac = DenseOperator([[1.0, 0.0], [0.0, 1.0]])
 noise = DiagonalCovariance([1.0, 1.0])
@@ -2116,7 +2116,7 @@ both directions, and the problem is feasible.
 
 ```python
 import math
-from probstat.optimization import (
+from uncertis.optimization import (
     ConstraintBlock, FeasibilityFilter, FilterOptions, NonlinearProblem,
     minimize_interior_point,
 )
@@ -2195,7 +2195,7 @@ symmetric positive-definite sparse matrix.
   of the module.
 
 ```python
-from probstat.linalg import (
+from uncertis.linalg import (
     jacobi_preconditioner, preconditioned_cg, smoothed_aggregation_amg, sparse_poisson_2d,
 )
 
@@ -2248,13 +2248,13 @@ A study is auditable when its report has one fixed shape.
 import json
 from pathlib import Path
 
-import probstat
-from probstat.foundations import (
+import uncertis
+from uncertis.foundations import (
     Preregistration, PreregistrationError, check_preregistration,
     load_stored_campaign_report, validate_campaign_report,
 )
 
-root = Path(probstat.__file__).resolve().parents[2]
+root = Path(uncertis.__file__).resolve().parents[2]
 report = load_stored_campaign_report(root / "benchmarks" / "results" / "case_b4_budgeted_design.json")
 validate_campaign_report(json.loads(report.canonical_json()))  # ()
 report.claims_statistical_target  # False
@@ -2326,7 +2326,7 @@ Three helpers check the checks (ADR-0447).
   otherwise the `getrusage` peak) and reports `unavailable` instead of zero.
 
 ```python
-from probstat.foundations import measure_resources, rss_snapshot
+from uncertis.foundations import measure_resources, rss_snapshot
 
 held = []
 
@@ -2387,7 +2387,7 @@ does not need a dense `K`.
   local to the support of each constraint row.
 
 ```python
-from probstat.numerics import (
+from uncertis.numerics import (
     BilevelObjective,
     InnerSolution,
     KKTPoint,
@@ -2485,7 +2485,7 @@ cases and comparisons.
   without a witness. `probe_steps_run` records the probe depth, and
   `second_order_sufficient` is `None`, because the inertia of an operator is not
   available.
-- The probe runs `probstat.linalg.lanczos_eigenpairs` on `K^2`, where the null
+- The probe runs `uncertis.linalg.lanczos_eigenpairs` on `K^2`, where the null
   value is at the edge of the spectrum. One fresh product with `K` for the
   largest and the smallest Ritz vector gives a lower bound of `|K|_2` and an
   upper bound of the smallest singular value. They are bounds for any vector, so
@@ -2493,7 +2493,7 @@ cases and comparisons.
   number. A large ratio proves nothing.
 
 ```python
-from probstat.numerics import operator_kkt_solution_map, operator_problem_from_dense
+from uncertis.numerics import operator_kkt_solution_map, operator_problem_from_dense
 
 regular = operator_kkt_solution_map(
     operator_problem_from_dense(kink), KKTPoint((2.0,), (2.0,), (), (0.0,))
@@ -2685,8 +2685,8 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
   multiplier: with the objective multiplied by `omega`, the scaled multiplier is
   `omega lambda / t`. A convergence test on `||g_z||` after scaling is a
   different test from one on `||g_x||`.
-- `no_dense_guard` (a test helper) patches the name `materialize` in `probstat`
-  modules. A test module that did `from probstat.linalg import materialize`
+- `no_dense_guard` (a test helper) patches the name `materialize` in `uncertis`
+  modules. A test module that did `from uncertis.linalg import materialize`
   keeps the original, so call it through the package. A guard patches names, not
   behaviour: densifying through `matvec` is invisible to it.
 - The library's `normal_linear_chance_margin` is the margin of
@@ -3059,7 +3059,7 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
 - The probe cost is the Ritz decomposition of a `k x k` tridiagonal matrix with
   the pure-Python Jacobi routine, which dominates near `k = 100`, plus full
   reorthogonalization at `O(k^2 n)`. A tridiagonal eigensolver in
-  `probstat.linalg` would remove it and was not added.
+  `uncertis.linalg` would remove it and was not added.
 
 ## References
 

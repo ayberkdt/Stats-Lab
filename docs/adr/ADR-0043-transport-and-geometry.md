@@ -6,7 +6,7 @@
 ## Context
 
 Roadmap Phase 6 lists "Information geometry and optimal transport".
-`probstat.information` (layer 2, ADR-0036) already had entropies, KL, JS, and
+`uncertis.information` (layer 2, ADR-0036) already had entropies, KL, JS, and
 mutual information. It also had closed-form differential entropies, Gaussian
 KL, and nearest-neighbour estimators. It had no transport plans, Wasserstein
 distances, Fisher information, or non-KL divergences.
@@ -20,7 +20,7 @@ enforced by `tests/test_architecture.py`.
 
 ## Decision
 
-1. **Four new modules inside `probstat.information`, no new package.**
+1. **Four new modules inside `uncertis.information`, no new package.**
    - `transport` holds discrete OT.
    - `wasserstein` holds closed forms and barycenters.
    - `geometry` holds Fisher information and Fisher-Rao distances.
@@ -113,7 +113,7 @@ enforced by `tests/test_architecture.py`.
 
 ## Consequences
 
-- 48 new public names in `probstat.information`. The API reference was
+- 48 new public names in `uncertis.information`. The API reference was
   regenerated.
 - `tests/test_transport_and_geometry.py` has 26 tests and runs in about 3 s
   under `unittest`. Exact OT matches brute force; certificates hold;

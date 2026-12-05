@@ -14,7 +14,7 @@ import unittest
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     ChiSquare,
     FisherF,
@@ -23,9 +23,9 @@ from probstat.distributions import (
     TruncatedNormal,
     Uniform,
 )
-from probstat.distributions._special import regularized_beta, regularized_gamma_p
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inference import (
+from uncertis.distributions._special import regularized_beta, regularized_gamma_p
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inference import (
     bootstrap_confidence_interval,
     kolmogorov_smirnov_test,
     noncentral_t_cdf,
@@ -33,11 +33,11 @@ from probstat.inference import (
     permutation_test,
     two_sample_t_test,
 )
-from probstat.inference.goodness_of_fit import kolmogorov_exact_sf
-from probstat.inference.resampling import _resamples
-from probstat.numerics import trigamma
-from probstat.processes import MarkovChain
-from probstat.validation import ValidationDomain, u_pooling
+from uncertis.inference.goodness_of_fit import kolmogorov_exact_sf
+from uncertis.inference.resampling import _resamples
+from uncertis.numerics import trigamma
+from uncertis.processes import MarkovChain
+from uncertis.validation import ValidationDomain, u_pooling
 
 _PI = Decimal(
     "3.14159265358979323846264338327950288419716939937510582097494459230781640"

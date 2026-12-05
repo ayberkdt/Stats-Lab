@@ -25,8 +25,8 @@ of the design and the scan rules are choices made here, not results.
 
 1. **New module `measurement.calibration_gain_cubic` (layer 5)**, standard
    library only, using `measurement.calibration_gain_extended`,
-   `measurement.calibration_matrix_gain` and `probstat.linalg`. It changes no
-   existing module; the public names are exported from `probstat.measurement`.
+   `measurement.calibration_matrix_gain` and `uncertis.linalg`. It changes no
+   existing module; the public names are exported from `uncertis.measurement`.
 2. **Model.** `y = G x + Q(x) + C(x) + b + e` with `Q_j` a sum over a stated
    list of index pairs and `C_j(x) = sum_s d_js x_a x_b x_c` over a stated list
    of index triples `a <= b <= c`, the same lists for every channel and

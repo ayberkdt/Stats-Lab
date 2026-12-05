@@ -33,8 +33,8 @@ source is cited.
 
 ## Decision
 
-New modules `probstat.risk.optimization` (EQ-RISK-CVAROPT-001 to 003) and
-`probstat.risk.dro` (EQ-RISK-DRO-001 and 002), exported from `probstat.risk` and
+New modules `uncertis.risk.optimization` (EQ-RISK-CVAROPT-001 to 003) and
+`uncertis.risk.dro` (EQ-RISK-DRO-001 and 002), exported from `uncertis.risk` and
 listed as experimental in `MODULE_STABILITY`. Tests are in
 `tests/test_risk_cvar_dro.py`. The existing `measures.py` is untouched and every
 value of the new representation is computed next to, and compared with, its

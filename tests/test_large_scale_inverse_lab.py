@@ -31,7 +31,7 @@ def load_lab() -> ModuleType:
         [REF-PYTHON-DATAMODEL]. No equation is evaluated.
 
     """
-    name = "_probstat_large_scale_inverse_lab"
+    name = "_uncertis_large_scale_inverse_lab"
     spec = importlib.util.spec_from_file_location(name, LAB_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

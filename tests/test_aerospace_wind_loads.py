@@ -17,7 +17,7 @@ import pickle
 import random
 import unittest
 
-from probstat.aerospace.ascent import (
+from uncertis.aerospace.ascent import (
     DragModel,
     GuidanceSpec,
     StageSpec,
@@ -25,7 +25,7 @@ from probstat.aerospace.ascent import (
     atmosphere,
     simulate_ascent,
 )
-from probstat.aerospace.wind_loads import (
+from uncertis.aerospace.wind_loads import (
     SYNTHETIC_DEMONSTRATION_WIND,
     SyntheticWindField,
     relative_flow,
@@ -36,9 +36,9 @@ from probstat.aerospace.wind_loads import (
     wind_loads_model,
     wind_reliability_study,
 )
-from probstat.distributions import Normal
-from probstat.reliability import form_hlrf
-from probstat.sensitivity import sobol_analysis
+from uncertis.distributions import Normal
+from uncertis.reliability import form_hlrf
+from uncertis.sensitivity import sobol_analysis
 
 _DRAG = DragModel.tabulated(
     [(0.0, 0.3), (0.8, 0.3), (1.2, 0.5), (2.0, 0.4), (5.0, 0.25), (50.0, 0.2)]
@@ -519,7 +519,7 @@ class ExtremeValueTests(unittest.TestCase):
             wind_extreme_study(model, -1.0, samples=200)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudies(unittest.TestCase):
     """Larger studies at a small exceedance probability (synthetic limit)."""
 

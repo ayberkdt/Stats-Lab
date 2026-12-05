@@ -12,7 +12,7 @@ every mapping into a finite hashable image is measurable. The induced PMF is the
 probability of each preimage [EQ-RV-001].
 
 ```python
-from probstat.probability import (
+from uncertis.probability import (
     FiniteProbabilityMeasure,
     FiniteRandomVariable,
     FiniteSampleSpace,

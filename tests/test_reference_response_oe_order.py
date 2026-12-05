@@ -21,8 +21,8 @@ import math
 import random
 import unittest
 
-from probstat.linalg import cholesky
-from probstat.measurement import (
+from uncertis.linalg import cholesky
+from uncertis.measurement import (
     asymptotic_overfit_probability,
     known_reference_response,
     output_error_criteria,

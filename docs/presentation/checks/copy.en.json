@@ -5,12 +5,12 @@
   {
    "id": "s1",
    "role": "kapak",
-   "kicker": "Stats-Lab · probstat 0.27.0",
+   "kicker": "Stats-Lab · uncertis 0.27.0",
    "headline": "One probabilistic model answers every uncertainty question",
    "body": [],
    "bullets": [],
    "labels": [],
-   "notes": "Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. Stats-Lab is the repository, probstat the Python package; it has 0 runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all.",
+   "notes": "Open with the claim, not the topic: one model object answers every uncertainty question an engineer asks about a simulator. Stats-Lab is the repository, uncertis the Python package; it has 0 runtime dependencies. Everything on the next slides comes from one seeded run of the library, a recorded benchmark, and counts read from the repository at build time; no number was typed by hand. Bridge: first, why one object matters at all.",
    "font_px": {
     "headline": 60,
     "body": 34,
@@ -248,7 +248,7 @@
    "body": [],
    "bullets": [
     "FORM and SORM fail on the four-branch system benchmark.",
-    "Benchmarks: probstat 0.27.0, quick mode, 2 to 5 seeds; coverage is coarse.",
+    "Benchmarks: uncertis 0.27.0, quick mode, 2 to 5 seeds; coverage is coarse.",
     "Monte Carlo digits move with the seed; each carries its 95% interval."
    ],
    "labels": [],

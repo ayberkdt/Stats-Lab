@@ -24,9 +24,9 @@ the limit of a wide Gaussian line prior), each checked numerically.
 ## Decision
 
 1. **A new module `measurement.calibration_gain_eiv` (layer 5)**, standard
-   library only, using `probstat.linalg` and
+   library only, using `uncertis.linalg` and
    `measurement.calibration_matrix_gain`. No existing module changes. The new
-   public names are exported from `probstat.measurement`:
+   public names are exported from `uncertis.measurement`:
    - `eiv_gain_fit` and `EivGainFit`: the joint maximum-likelihood estimate
      of `G`, `b` and the true reference vectors for measured vectors with
      known covariances `Sx_i` and a stated reading covariance `Se`; the true

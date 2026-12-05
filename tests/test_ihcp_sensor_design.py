@@ -1,7 +1,7 @@
 """Tests of the Bayesian thermocouple design for heat-flux inversion.
 
 Oracles: the posterior covariance ``(C0^-1 + A' A / s^2)^-1`` and the goal
-variances from ``probstat.linalg`` dense routines, the equivalence of halved
+variances from ``uncertis.linalg`` dense routines, the equivalence of halved
 noise and four replicate readings, a hand-built instance where greedy differs
 from the exhaustive optimum, and a Monte Carlo check of the design variances
 against the error of ``bayesian_flux_posterior`` over data simulated from the
@@ -16,7 +16,7 @@ import os
 import unittest
 from dataclasses import replace
 
-from probstat.design.ihcp_sensor_design import (
+from uncertis.design.ihcp_sensor_design import (
     IHCPDesignProblem,
     IHCPSensorCandidate,
     build_ihcp_design_problem,
@@ -31,12 +31,12 @@ from probstat.design.ihcp_sensor_design import (
     second_sensor_value,
     sensor_frequency_profile,
 )
-from probstat.design.linear_optimal import linear_design_criteria
-from probstat.inverse.heat_conduction_inverse import (
+from uncertis.design.linear_optimal import linear_design_criteria
+from uncertis.inverse.heat_conduction_inverse import (
     SlabFluxOperator,
     synthetic_ablator_slab,
 )
-from probstat.linalg import inverse_spd, log_det_spd, matmul, matvec, transpose
+from uncertis.linalg import inverse_spd, log_det_spd, matmul, matvec, transpose
 
 SLAB = synthetic_ablator_slab()
 DEPTHS = (0.001, 0.002, 0.004, 0.007, 0.010)
@@ -581,7 +581,7 @@ class FailureTest(unittest.TestCase):
             evaluation.reduction("trace")
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudyTest(unittest.TestCase):
     """Full grids of the physical findings; the numbers are printed."""
 

@@ -26,7 +26,7 @@ posterior sampler.
 
 ## Decision
 
-1. **Three modules in `probstat.inference` (layer 2):** `pcn`, `smc`, and
+1. **Three modules in `uncertis.inference` (layer 2):** `pcn`, `smc`, and
    `abc`. They depend only on `foundations`, `linalg`, `statistics`, and
    `inference.mcmc`, so the layer graph is unchanged.
 2. **`preconditioned_crank_nicolson` returns an `MCMCResult`.** The target is

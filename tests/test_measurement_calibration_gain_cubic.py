@@ -26,9 +26,9 @@ from collections.abc import Callable
 from dataclasses import replace
 from unittest import mock
 
-import probstat.measurement.calibration_gain_cubic as cubic_module
-from probstat.linalg import cholesky_semidefinite
-from probstat.measurement import (
+import uncertis.measurement.calibration_gain_cubic as cubic_module
+from uncertis.linalg import cholesky_semidefinite
+from uncertis.measurement import (
     CubicGainFit,
     CubicGainInverse,
     cube_terms,

@@ -12,7 +12,7 @@ derived from prose drifts; this audit derives each status from code and
 tests only.
 
 Evidence rule. A capability counts as present only when (a) a public name
-implements it under `src/probstat`, and (b) a test file exercises it against
+implements it under `src/uncertis`, and (b) a test file exercises it against
 an independent oracle (closed form, exact enumeration, published value, or a
 seeded Monte Carlo check with a tolerance derived from its standard error).
 A capability exercised only by an example lab is reported as such.
@@ -222,5 +222,5 @@ UQ-5:
   `tests/test_multivariate_protocols.py` pass together with
   `tests/test_documentation_contract.py`, `tests/test_architecture.py`, and
   the existing test files of the touched packages.
-- `python -m ruff check .` and `python -m mypy src/probstat` (strict) report
+- `python -m ruff check .` and `python -m mypy src/uncertis` (strict) report
   no findings.

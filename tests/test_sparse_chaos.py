@@ -5,10 +5,10 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import Normal
-from probstat.foundations.random_streams import resolve_stream
-from probstat.linalg import householder_qr, inverse_spd
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.linalg import householder_qr, inverse_spd
+from uncertis.modeling import (
     ISHIGAMI_FIRST_ORDER,
     ISHIGAMI_TOTAL,
     JointInput,
@@ -16,8 +16,8 @@ from probstat.modeling import (
     flood_model,
     ishigami_model,
 )
-from probstat.propagation import make_design
-from probstat.surrogates import (
+from uncertis.propagation import make_design
+from uncertis.surrogates import (
     SPARSE_CHAOS_METHODS,
     fit_polynomial_chaos,
     fit_sparse_polynomial_chaos,

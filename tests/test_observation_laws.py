@@ -1,7 +1,7 @@
 """Tests of the observation laws and the Fisher-scoring estimator.
 
 Oracles are independent of the implementation: hand-evaluated 2x2 and 3x3
-Gaussian densities, ``probstat.distributions`` mass and density functions,
+Gaussian densities, ``uncertis.distributions`` mass and density functions,
 ``statistics.NormalDist``, asymptotic tail series, quadrature of the expected
 squared score, a direct Newton solve and ``solve_regularized``.
 """
@@ -13,9 +13,9 @@ import unittest
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
-from probstat.distributions import Binomial, Poisson, StudentT
-from probstat.inverse.linear_problem import LinearInverseProblem, solve_regularized
-from probstat.inverse.observation_laws import (
+from uncertis.distributions import Binomial, Poisson, StudentT
+from uncertis.inverse.linear_problem import LinearInverseProblem, solve_regularized
+from uncertis.inverse.observation_laws import (
     BinomialLaw,
     CensoredGaussianLaw,
     GaussianLaw,
@@ -25,7 +25,7 @@ from probstat.inverse.observation_laws import (
     StudentTLaw,
     maximum_likelihood_linear,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     BlockDiagonalCovariance,
     DenseCovariance,
     DiagonalCovariance,
@@ -182,7 +182,7 @@ class MissingMaskTests(unittest.TestCase):
 
 
 class CountLawTests(unittest.TestCase):
-    """Poisson and binomial laws against probstat.distributions."""
+    """Poisson and binomial laws against uncertis.distributions."""
 
     def test_poisson_identity_exact_small_probabilities(self) -> None:
         """Match closed forms and the distribution mass function."""

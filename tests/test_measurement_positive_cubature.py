@@ -29,7 +29,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     PositiveRule,
     fifth_degree_rule,
     positive_cubature_expectation,
@@ -37,7 +37,7 @@ from probstat.measurement import (
     positive_gaussian_rule,
     positive_rule_min_support,
 )
-from probstat.measurement import positive_cubature as pc
+from uncertis.measurement import positive_cubature as pc
 
 
 def normal_moment(exponents: Sequence[int]) -> float:

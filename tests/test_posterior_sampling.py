@@ -15,8 +15,8 @@ import os
 import unittest
 from statistics import NormalDist
 
-from probstat.inverse import CallbackForward, linear_gaussian_posterior
-from probstat.inverse.posterior_sampling import (
+from uncertis.inverse import CallbackForward, linear_gaussian_posterior
+from uncertis.inverse.posterior_sampling import (
     TemperedSMCPosterior,
     banana_target,
     chain_region_fractions,
@@ -29,12 +29,12 @@ from probstat.inverse.posterior_sampling import (
     tempered_smc_from_target,
     tempered_smc_posterior,
 )
-from probstat.inverse.posterior_targets import (
+from uncertis.inverse.posterior_targets import (
     WhitenedGaussianPriorTarget,
     sample_hmc,
     sample_pcn,
 )
-from probstat.linalg import DenseOperator, DiagonalCovariance, Vector
+from uncertis.linalg import DenseOperator, DiagonalCovariance, Vector
 
 _A = ((1.0, 0.5, -0.3), (0.2, -1.0, 0.4), (0.7, 0.1, 0.9), (-0.4, 0.6, 0.3))
 _P = ((1.0, 0.0, 0.0), (0.4, 0.8, 0.0), (-0.2, 0.3, 0.6))
@@ -76,7 +76,7 @@ class SMCAdapterTests(unittest.TestCase):
 
     def test_linear_gaussian_evidence_mean_and_variance(self) -> None:
         """Evidence, mean and variance match the closed form within MCSE bands."""
-        from probstat.linalg import DenseCovariance
+        from uncertis.linalg import DenseCovariance
 
         target = _linear_target()
         exact = linear_gaussian_posterior(
@@ -114,7 +114,7 @@ class SMCAdapterTests(unittest.TestCase):
 
     def test_rwm_mutation_gives_the_same_evidence(self) -> None:
         """The random-walk mutation estimates the same evidence."""
-        from probstat.linalg import DenseCovariance
+        from uncertis.linalg import DenseCovariance
 
         target = _linear_target()
         exact = linear_gaussian_posterior(
@@ -253,7 +253,7 @@ class DimensionStudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pcn_dimension_study((), draws=5, warmup=0)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_slow_tier_larger_dimensions(self) -> None:
         """Larger n and more draws: print the measured table."""
         study = pcn_dimension_study(

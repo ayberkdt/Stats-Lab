@@ -8,7 +8,7 @@
 A measurement result is only as useful as the process that produced it.
 Work package 06 of the measurement roadmap asks how much of the observed
 variation comes from the measurement system, whether two methods agree, and
-how both should enter an uncertainty budget. `probstat.inference` already
+how both should enter an uncertainty budget. `uncertis.inference` already
 fits general mixed models, but the balanced designs that laboratories run
 have closed-form estimators whose behaviour, including negative estimates,
 should be visible rather than hidden inside an optimizer.

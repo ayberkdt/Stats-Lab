@@ -86,7 +86,7 @@ this work package came from is a proposal and is not cited as a source.
    times, a second-order (Hessian) sweep, and optimal checkpoint schedules.
 7. **Stability.** The module `numerics.ode_adjoint` lives in a stable package;
    it must be registered as experimental in
-   `probstat.foundations.stability.MODULE_STABILITY` (done at integration; the
+   `uncertis.foundations.stability.MODULE_STABILITY` (done at integration; the
    file is not touched by this change).
 8. **No existing behaviour changes.** Public signatures, defaults, numerical
    output and seed streams of every existing routine are unchanged; the only
@@ -142,7 +142,7 @@ All commands from the repository root, with
   passed.
 - `python -m ruff check` and `python -m ruff format` on the three Python files
   of this change: clean; `python -m mypy --strict
-  src/probstat/numerics/ode_adjoint.py`: no issues found in 1 source file.
+  src/uncertis/numerics/ode_adjoint.py`: no issues found in 1 source file.
 - A first run of `tests/test_documentation_contract.py` failed because four
   `References:` sections of private helpers had no citation key; they were
   fixed before the commit (the contract needs a key even when no equation is

@@ -21,7 +21,7 @@ import random
 import unittest
 from functools import cache
 
-from probstat.measurement import (
+from uncertis.measurement import (
     PowerScaledNormal,
     PowerScalingEstimate,
     conjugate_mvn_sbc,

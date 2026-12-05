@@ -28,7 +28,7 @@ read; each is checked in the tests as stated below.
 1. **New module `design.orthogonal_mate_search` (layer 5)**, standard library
    only, reusing `is_latin_square`, `is_graeco_latin_square` and
    `graeco_latin_square`. It changes no existing module; the public names are
-   exported from `probstat.design`:
+   exported from `uncertis.design`:
    - `enumerate_transversals` and `TransversalEnumeration`: the transversals
      of a Latin square by backtracking with bit masks, with the node count
      and a completeness flag [EQ-MEAS-DOE-120];

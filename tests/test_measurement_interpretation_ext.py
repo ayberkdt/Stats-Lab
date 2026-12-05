@@ -21,7 +21,7 @@ import math
 import unittest
 from typing import Any
 
-from probstat.measurement import (
+from uncertis.measurement import (
     InterpretationRecord,
     ScientificObjective,
     check_run_leakage,
@@ -45,7 +45,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0

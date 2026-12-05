@@ -5,7 +5,7 @@ No roadmap fixture covers this search; every oracle is named without the
 over all permutations of the columns, a separate row-by-row search over the
 permutations of the symbols for a mate (compared with the search of the
 module for every square of a seeded sample of orders 4, 5 and 6), the
-orthogonality count of :func:`probstat.design.check_mols` and an exact
+orthogonality count of :func:`uncertis.design.check_mols` and an exact
 recomputation of the analysis of variance sums of squares. Tarry's result for
 order 6 is quoted by the module and not re-derived here: the order-6 tests
 only check that the search is exhaustive and finds no mate for the squares
@@ -25,7 +25,7 @@ import random
 import unittest
 from collections import Counter
 
-from probstat.design import (
+from uncertis.design import (
     analyze_graeco_latin_square,
     check_mols,
     enumerate_transversals,
@@ -39,7 +39,7 @@ from probstat.design import (
     random_latin_square,
     search_graeco_latin_square,
 )
-from probstat.design.orthogonal_mate_search import (
+from uncertis.design.orthogonal_mate_search import (
     ORDER_10_GREEK,
     ORDER_10_LATIN,
     ORDER_10_SEED,

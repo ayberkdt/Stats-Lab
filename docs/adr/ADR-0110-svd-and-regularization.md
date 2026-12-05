@@ -74,9 +74,9 @@ without a prior. Constraints:
    optimization and are out of scope, as are the generalized SVD and
    iterative regularization (CGLS, LSQR).
 
-Public names added to `probstat.linalg`: `SingularValueDecomposition`,
+Public names added to `uncertis.linalg`: `SingularValueDecomposition`,
 `singular_value_decomposition`, `pseudo_inverse`, `numerical_rank`,
-`DEFAULT_JACOBI_TOLERANCE`. Added to `probstat.inverse`: `tikhonov`,
+`DEFAULT_JACOBI_TOLERANCE`. Added to `uncertis.inverse`: `tikhonov`,
 `TikhonovSolution`, `truncated_svd`, `TruncatedSVDSolution`,
 `picard_coefficients`, `PicardCoefficients`, `l_curve`,
 `generalized_cross_validation`, `discrepancy_principle`,

@@ -5,15 +5,15 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import LogNormal, Normal
-from probstat.modeling import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     gauss_hermite,
     standard_normal_cdf,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     ModelLimitState,
     bivariate_normal_cdf,
     compare_reliability_methods,
@@ -31,7 +31,7 @@ from probstat.reliability import (
     subset_simulation,
     system_failure_probability,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 
@@ -604,13 +604,13 @@ class ComparisonRobustnessTests(unittest.TestCase):
 
     def test_negative_beta_omits_sorm_rows(self) -> None:
         """With beta < 0 the comparison keeps FORM and MC and skips SORM."""
-        from probstat.distributions import Normal as _Normal
-        from probstat.modeling import JointInput as _Joint
-        from probstat.modeling import ProbabilisticModel as _Model
-        from probstat.modeling import RandomInput as _Input
-        from probstat.reliability import ModelLimitState as _State
-        from probstat.reliability import compare_reliability_methods as _compare
-        from probstat.uq import QuantityOfInterest as _QoI
+        from uncertis.distributions import Normal as _Normal
+        from uncertis.modeling import JointInput as _Joint
+        from uncertis.modeling import ProbabilisticModel as _Model
+        from uncertis.modeling import RandomInput as _Input
+        from uncertis.reliability import ModelLimitState as _State
+        from uncertis.reliability import compare_reliability_methods as _compare
+        from uncertis.uq import QuantityOfInterest as _QoI
 
         model = _Model(
             _Joint.independent(_Input("x", _Normal(0.0, 1.0))),

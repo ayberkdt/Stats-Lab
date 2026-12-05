@@ -26,7 +26,7 @@ regions and its use for a guard band are derived here.
 
 1. **New module `risk.conformity_ellipsoid_lot` (layer 6)**, standard library
    only, reusing `ellipsoid_global_risks` and `scale_ellipsoid`; it changes no
-   existing module. Public names, exported from `probstat.risk`:
+   existing module. Public names, exported from `uncertis.risk`:
    - `LotEllipsoidItem` (a group of `count` identical items with tolerance and
      acceptance ellipsoids, prior mean, process covariance and reading error
      covariance, the components of an item possibly correlated),

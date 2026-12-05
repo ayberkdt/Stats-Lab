@@ -45,7 +45,7 @@ rows having been run in quick mode only.
    measurement`), with output `benchmarks/results/measurement-full-newer.json`
    so the first full run is not overwritten. The test suite runs row M12 at
    full size and a selection test with the runner replaced; running all newer
-   rows at full size needs `PROBSTAT_SLOW=1`, the repository's slow tier.
+   rows at full size needs `UNCERTIS_SLOW=1`, the repository's slow tier.
 
 ## Consequences
 
@@ -64,7 +64,7 @@ rows having been run in quick mode only.
 ## Verification evidence
 
 `tests/test_measurement_benchmark.py` (36 passed, 2 skipped: the slow-tier
-test without `PROBSTAT_SLOW=1` and the certificate test without its sample):
+test without `UNCERTIS_SLOW=1` and the certificate test without its sample):
 
 - FX-07-NIST-EDDY, replicated: pure error 0.0168 (= `2 sum d^2`, `sum d^2 =
   0.0084`) on 8 df, mean square 0.0021, lack of fit 0.7453 (= `16 * 0.046582`

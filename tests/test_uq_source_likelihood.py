@@ -20,7 +20,7 @@ import json
 import math
 import unittest
 
-from probstat.uq import (
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceGraphRecord,

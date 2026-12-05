@@ -29,7 +29,7 @@ existed at the base:
 1. **`tools/mutation_check.py`** (standard library only). A `Mutant` is one
    exact text replacement in one file below `src/`, with the unittest ids that
    must fail. `check_mutants` copies `src/` once to a temporary directory,
-   verifies by a probe that a fresh interpreter imports `probstat` from the
+   verifies by a probe that a fresh interpreter imports `uncertis` from the
    copy, runs every distinct test set unmutated (baseline; a failing baseline
    gives the verdict `error`, since a kill would prove nothing), then applies
    each mutant to the copy, runs the tests against it and restores the file.
@@ -56,7 +56,7 @@ existed at the base:
    raises on a stale result. It is applied to the evaluation context (state
    outside the key is invisible by design: reported, not hidden), to the orbit
    model (four public attributes) and to `EllipticDiffusion1D` (finding below).
-3. **`probstat.foundations.resource_records`** (experimental): `rss_snapshot`
+3. **`uncertis.foundations.resource_records`** (experimental): `rss_snapshot`
    (Windows `K32GetProcessMemoryInfo` through `ctypes`: working set and peak
    working set; Linux `VmRSS` and `VmHWM`, fallback `getrusage` peak; `None`
    with method `unavailable` otherwise, never zero), `measure_resources`
@@ -81,7 +81,7 @@ tests).
 - RSS is a whole-process, page-granular quantity; freed memory may stay
   resident, and the peak never decreases. The record says so.
 - Cost: each mutant run is a subprocess (seconds on the reference machine);
-  the full list runs in the slow tier (`PROBSTAT_SLOW=1`).
+  the full list runs in the slow tier (`UNCERTIS_SLOW=1`).
 - Defect fixed in existing code, `inverse.pde_models.EllipticDiffusion1D`
   (found by the stale-cache check, reproduced with a linearity oracle
   `u_(a,b) = a + (b - a) u_(0,1)` for no source). Two causes: the cached
@@ -135,7 +135,7 @@ Commands run at the repository root (base 9d3ca1af) with
   `test_inverse_study`, `test_inverse_multifidelity`, `test_laplace_nonlinear`:
   299 passed, 11 skipped, 2149 subtests passed. Python 3.11.15 (`unittest`),
   four modules: 115 tests OK (3 skipped). The real-tree mutant test and the
-  run of every mutant are in the slow tier (`PROBSTAT_SLOW=1`).
+  run of every mutant are in the slow tier (`UNCERTIS_SLOW=1`).
 - `python tools/mutation_check.py`: all eight mutants `killed` (failing tests
   of the named set: 9, 8, 9, 12 of 39; 3 of 18; 1 of 4; 1 of 3; 2 of 4) and
   `source and tests tree unchanged: True` (SHA-256 prefix `e5f75634a16c555d`

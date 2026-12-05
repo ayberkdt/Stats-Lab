@@ -69,7 +69,7 @@ variance on the real line the normal law, and `E[log X]` with `E[X]` on
 `[0, inf)` the gamma law.
 
 ```python
-from probstat.distributions import maximum_entropy
+from uncertis.distributions import maximum_entropy
 
 maximum_entropy(0.0, mean=2.0).multipliers  # (0.5,), the exponential rate
 normal = maximum_entropy(mean=1.0, variance=4.0)
@@ -135,7 +135,7 @@ except ValueError as error:
   raises instead of returning a law with mass at infinity.
 - **`excess_kurtosis` is excess.** The course writes the standardized fourth
   moment (10); pass `excess_kurtosis=7.0`, consistent with the `kurtosis`
-  property of every distribution in `probstat.distributions`.
+  property of every distribution in `uncertis.distributions`.
 
 ## Kernel density estimates with selected bandwidths
 
@@ -158,8 +158,8 @@ Leaving `x_i` out is essential: the in-sample log-likelihood contains
 `h -> 0`, while the leave-one-out version falls.
 
 ```python
-from probstat.distributions import Mixture, Normal
-from probstat.statistics import (
+from uncertis.distributions import Mixture, Normal
+from uncertis.statistics import (
     gaussian_kde,
     gaussian_kde_multivariate,
     kde_bandwidth,
@@ -276,8 +276,8 @@ statistics get small but conservative p-values.
 ```python
 import random
 
-from probstat.distributions import Uniform
-from probstat.inference import (
+from uncertis.distributions import Uniform
+from uncertis.inference import (
     NORMAL_FAMILY,
     anderson_darling_asymptotic_cdf,
     anderson_darling_cdf,
@@ -488,8 +488,8 @@ moment estimate of the Gumbel scale has a standard error a third larger
 than the MLE:
 
 ```python
-from probstat.distributions import Gumbel
-from probstat.inference import (
+from uncertis.distributions import Gumbel
+from uncertis.inference import (
     GUMBEL_FAMILY,
     LOGNORMAL_FAMILY,
     NORMAL_FAMILY,
@@ -523,8 +523,8 @@ simulation reproduces both risks within their Monte Carlo errors:
 ```python
 import math
 
-from probstat.distributions import Uniform
-from probstat.inference import evaluate_estimator, uniform_maximum_risks
+from uncertis.distributions import Uniform
+from uncertis.inference import evaluate_estimator, uniform_maximum_risks
 
 risks = {risk.label: risk.mse for risk in uniform_maximum_risks(1.0, 10)}
 risks["2 mean"]       # 0.03333, theta^2/(3n)
@@ -578,7 +578,7 @@ In the tails the simulated band is asymmetric and the symmetric delta band
 can reach below zero, where it is clipped.
 
 ```python
-from probstat.inference import parameter_uncertainty_band
+from uncertis.inference import parameter_uncertainty_band
 
 band = parameter_uncertainty_band(
     gumbel_mle, (14.0, 18.0, 22.0, 28.0), draws=2000, seed=11,
@@ -647,7 +647,7 @@ results could be anticipated from how the values were formed.
 
 Synthetic data show that a method works when its assumptions hold; historical
 data show what happens when nobody arranged them to hold.
-`probstat.statistics.datasets` bundles five small public-domain records,
+`uncertis.statistics.datasets` bundles five small public-domain records,
 each frozen with its units, the original page or table, a secondary source
 against which the values were checked, and a licence statement (ADR-0080):
 
@@ -813,8 +813,8 @@ than hiding it.
 ```python
 import statistics
 
-from probstat.distributions import LogNormal
-from probstat.inference import fit_normal_mle
+from uncertis.distributions import LogNormal
+from uncertis.inference import fit_normal_mle
 
 LogNormal(0.0, 0.25).mean                        # 1.0317, that is exp(0.25^2 / 2)
 fit_normal_mle([1.0, 2.0, 3.0, 4.0]).sigma ** 2  # 1.25, divisor n
@@ -848,7 +848,7 @@ In early design some inputs have no data at all: a specific impulse, an
 efficiency, a drag coefficient, a surface absorptance. The input law then
 comes from engineers' judgement, stated as a most likely value and a range
 ("most likely 0.28, I would be surprised below 0.26 or above 0.30"). The
-tools of `probstat.inference` turn such statements into a law, show the
+tools of `uncertis.inference` turn such statements into a law, show the
 expert what the law implies, and combine several experts. They summarise
 statements; they do not estimate anything from data, so a fitted law has no
 sampling error, only a misfit to what was said.
@@ -902,8 +902,8 @@ is optimised by the decision maker's own calibration times information.
 `cooke_decision_maker_law` returns the pooled law of one item as a `Mixture`.
 
 ```python
-from probstat.distributions import Normal
-from probstat.inference import (
+from uncertis.distributions import Normal
+from uncertis.inference import (
     cooke_classical_model,
     fit_from_quantiles,
     logarithmic_opinion_pool,

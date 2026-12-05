@@ -31,7 +31,7 @@ not read for this change.
 1. **New module `design.nested_importance` (layer 5)**, standard library only,
    using `design.nonlinear_optimal` and `design.nested_gain_control`. It
    changes no existing module; the public names are exported from
-   `probstat.design`:
+   `uncertis.design`:
    - `laplace_proposal` and `LaplaceProposal`: the Gaussian proposal of one
      reading, from damped Gauss-Newton steps on the negative log posterior
      kernel from the prior mean, with covariance `a (S^-1 + J' R^-1 J)^-1`

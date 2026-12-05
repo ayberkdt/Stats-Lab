@@ -189,9 +189,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.distributions import ChiSquare  # noqa: E402
-from probstat.foundations import RandomStream  # noqa: E402
-from probstat.inference import (  # noqa: E402
+from uncertis.distributions import ChiSquare  # noqa: E402
+from uncertis.foundations import RandomStream  # noqa: E402
+from uncertis.inference import (  # noqa: E402
     adaptive_metropolis,
     effective_sample_size,
     monte_carlo_standard_error,
@@ -200,7 +200,7 @@ from probstat.inference import (  # noqa: E402
     split_rhat,
     wilson_score_interval,
 )
-from probstat.monte_carlo import multilevel_monte_carlo  # noqa: E402
+from uncertis.monte_carlo import multilevel_monte_carlo  # noqa: E402
 
 #: Replicate seeds of one unit occupy a block of this size.
 BLOCK = 10_000

@@ -17,7 +17,7 @@ predictive check that works with sampler output.
 
 ## Decision
 
-1. **Four new layer-2 modules** in `probstat.inference`:
+1. **Four new layer-2 modules** in `uncertis.inference`:
    - `em`;
    - `mixtures`;
    - `hierarchical`;

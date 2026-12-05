@@ -12,7 +12,7 @@ import time
 import unittest
 from fractions import Fraction
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Affine,
     Bernoulli,
     Beta,
@@ -35,8 +35,8 @@ from probstat.distributions import (
     Truncated,
     Uniform,
 )
-from probstat.multivariate import Dirichlet
-from probstat.numerics import integrate
+from uncertis.multivariate import Dirichlet
+from uncertis.numerics import integrate
 
 
 def exact_binomial_cdf(n: int, p: Fraction, k: int) -> Fraction:

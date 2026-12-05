@@ -18,7 +18,7 @@ Linear algebra (Cholesky, SPD solves) was duplicated in `multivariate` and
 
 ## Decision
 
-1. `probstat.modeling.ProbabilisticModel` = `JointInput` + `ForwardModel` +
+1. `uncertis.modeling.ProbabilisticModel` = `JointInput` + `ForwardModel` +
    quantities of interest (+ optional fixed parameters) is the single model
    contract. Every new workflow accepts it; older APIs stay for teaching and
    backward compatibility.

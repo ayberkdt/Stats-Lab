@@ -23,8 +23,8 @@ import random
 import unittest
 from pathlib import Path
 
-from probstat.linalg import solve_spd
-from probstat.measurement import (
+from uncertis.linalg import solve_spd
+from uncertis.measurement import (
     SecondOrderSensor,
     calibrate_second_order_frequency,
     calibrate_second_order_step,
@@ -57,7 +57,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -75,7 +75,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -91,7 +91,7 @@ class StoredValueMixin(unittest.TestCase):
             rel: Relative tolerance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -111,7 +111,7 @@ def fixture(identifier: str) -> dict[str, object]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     data = json.loads(FIXTURES.read_text(encoding="utf-8"))
@@ -130,7 +130,7 @@ def spd(size: int, seed: int, scale: float = 0.05) -> list[list[float]]:
         The matrix as nested lists.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     rng = random.Random(seed)

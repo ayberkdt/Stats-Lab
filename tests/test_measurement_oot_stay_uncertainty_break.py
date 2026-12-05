@@ -28,7 +28,7 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     DriftHistory,
     NoisyBrownianFit,
     StayProbabilityUncertainty,
@@ -43,7 +43,7 @@ from probstat.measurement import (
     piecewise_brownian_loglikelihood,
     stay_probability_uncertainty,
 )
-from probstat.measurement.oot_stay_uncertainty_break import (
+from uncertis.measurement.oot_stay_uncertainty_break import (
     _hermite_rule,
     _normal_average,
 )

@@ -33,7 +33,7 @@ import unittest
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from probstat.measurement import (
+from uncertis.measurement import (
     PosixTimeZone,
     TransitionRule,
     civil_from_unix_seconds,

@@ -119,16 +119,16 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from probstat.cost import CostElement, LifeCycleCostModel
-from probstat.distributions import Triangular
-from probstat.reliability import (
+from uncertis.cost import CostElement, LifeCycleCostModel
+from uncertis.distributions import Triangular
+from uncertis.reliability import (
     arinc_allocation,
     demand_failure_probability,
     failure_rate_bounds,
     failure_rate_estimate,
 )
-from probstat.risk import FailureMode, Fmeca, Risk, RiskRegister
-from probstat.systems import (
+from uncertis.risk import FailureMode, Fmeca, Risk, RiskRegister
+from uncertis.systems import (
     BetaFactorGroup,
     DemandComponent,
     ExponentialComponent,
@@ -144,10 +144,10 @@ from probstat.systems import (
     series,
     standby_system,
 )
-from probstat.visualization import save_figure
-from probstat.visualization.theme import matplotlib_available
-from probstat.visualization.uq import plot_sobol_indices
-from probstat.workflow import MissionAssessment, MissionAssessmentResult
+from uncertis.visualization import save_figure
+from uncertis.visualization.theme import matplotlib_available
+from uncertis.visualization.uq import plot_sobol_indices
+from uncertis.workflow import MissionAssessment, MissionAssessmentResult
 
 OUTPUT = Path(__file__).parent / "generated"
 MISSION_HOURS = 720.0

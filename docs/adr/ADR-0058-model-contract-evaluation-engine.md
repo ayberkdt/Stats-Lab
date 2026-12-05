@@ -21,7 +21,7 @@ provenance, an evaluation engine, and honest accuracy statements.
 
 ## Decision
 
-1. **Failure policy** (`probstat.uq.evaluation`, `ProbabilisticModel`).
+1. **Failure policy** (`uncertis.uq.evaluation`, `ProbabilisticModel`).
    `on_failure="raise"` (default; the original exception propagates
    unchanged), `"skip"` (drop the run, log its error text), or `"record"`
    (drop the run, log its inputs and error text). A run failure is an
@@ -53,7 +53,7 @@ provenance, an evaluation engine, and honest accuracy statements.
    (or pass `passthrough=`).
 4. **Picklability and derived counters.** `FrozenMapping` replaces
    `MappingProxyType` in the model, its outputs, propagation results, and
-   stage records. `probstat.uq.evaluation` also registers a `copyreg`
+   stage records. `uncertis.uq.evaluation` also registers a `copyreg`
    reducer for `MappingProxyType`, so the read-only result fields of every
    other package pickle too (unpickling builds a proxy over a private copy).
    `dataclasses.replace(model, ...)` gives the new model its own counter
@@ -80,7 +80,7 @@ provenance, an evaluation engine, and honest accuracy statements.
    Sensitivity (`sobol_analysis`, `shapley_effects`, `morris_screening`)
    evaluates point by point through `scalar_function`, so it uses the cache
    but not the executor; parallel pick-freeze designs need a change in
-   `probstat.sensitivity`.
+   `uncertis.sensitivity`.
 6. **NaN sentinels.** `TargetedPropagation.probability`,
    `probability_standard_error`, `probability_interval` and
    `TailAnalysis.pot_probability` are `None` when not applicable; the
@@ -98,7 +98,7 @@ provenance, an evaluation engine, and honest accuracy statements.
    `2 * max_samples` runs. `final="reuse"` keeps the legacy behaviour and
    warns. The pilot streams are unchanged, so `reuse` reproduces earlier
    pilots.
-8. **Accuracy statements** (`probstat.propagation`). `propagate(...,
+8. **Accuracy statements** (`uncertis.propagation`). `propagate(...,
    replicates=r)` draws the design `r` times on `("propagation", design,
    "replicate", k)`; `OutputDistribution.mean_interval` and
    `exceedance_interval` give Student-t intervals over replicate estimates

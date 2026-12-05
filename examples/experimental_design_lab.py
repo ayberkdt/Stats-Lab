@@ -64,7 +64,7 @@ import math
 import time
 from pathlib import Path
 
-from probstat.design import (
+from uncertis.design import (
     ApproximateDesign,
     BayesianDesignProblem,
     d_efficiency,
@@ -72,12 +72,12 @@ from probstat.design import (
     greedy_design,
     polynomial_basis,
 )
-from probstat.distributions import LogNormal, Normal
-from probstat.inverse import NoiseModel
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import save_figure
-from probstat.visualization.design_plots import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.inverse import NoiseModel
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import save_figure
+from uncertis.visualization.design_plots import (
     plot_greedy_design,
     plot_optimal_design,
 )

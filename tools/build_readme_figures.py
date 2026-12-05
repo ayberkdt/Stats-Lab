@@ -24,7 +24,7 @@ Needs a LaTeX installation and the datawiz toolkit, which are not library
 dependencies; the README test needs neither.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-PYTHON-AST].
+    [REF-UNCERTIS-REPORTING], [REF-PYTHON-AST].
 
 """
 
@@ -77,9 +77,9 @@ def architecture_layers(path: Path = ARCHITECTURE_TEST) -> dict[int, list[str]]:
         path: ``tests/test_architecture.py``.
 
     Returns:
-        Layer number to subpackage names (without the ``probstat.`` prefix),
+        Layer number to subpackage names (without the ``uncertis.`` prefix),
         in the order of the ``LAYER`` dictionary. The root package
-        ``probstat`` (version metadata only) is left out.
+        ``uncertis`` (version metadata only) is left out.
 
     Raises:
         ValueError: If the file has no literal ``LAYER`` dictionary.
@@ -99,7 +99,7 @@ def architecture_layers(path: Path = ARCHITECTURE_TEST) -> dict[int, list[str]]:
             table = ast.literal_eval(node.value)
             layers: dict[int, list[str]] = {}
             for module, layer in table.items():
-                if module == "probstat":
+                if module == "uncertis":
                     continue
                 layers.setdefault(int(layer), []).append(module.split(".", 1)[1])
             return dict(sorted(layers.items()))
@@ -116,7 +116,7 @@ def _diagram_class() -> Any:
         SystemExit: If datawiz is not importable.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     try:
@@ -136,7 +136,7 @@ def workflow_diagram(dark: bool) -> Any:
         An unsaved ``Diyagram``.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     diagram = _diagram_class()(
@@ -188,7 +188,7 @@ def layer_diagram(layers: dict[int, list[str]], dark: bool) -> Any:
         An unsaved ``Diyagram``.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     diagram = _diagram_class()(
@@ -229,7 +229,7 @@ def manifest(layers: dict[int, list[str]]) -> dict[str, Any]:
         layers, checked by ``tests/test_documentation_examples.py``.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     return {
@@ -257,7 +257,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ``0`` when every audit reports no error, ``1`` otherwise.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])

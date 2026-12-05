@@ -9,7 +9,7 @@
 - **Failed evaluations: 17 (0.182% of attempts)**
 - Cache hits (not evaluations): 257
 - Evaluation budget: 50,000 (40,674 remaining)
-- Software: probstat 0.0.test · Python 3.12.0 · TestOS-1.0
+- Software: uncertis 0.0.test · Python 3.12.0 · TestOS-1.0
 - Created (UTC): 2026-11-11T09:30:00+00:00
 
 ## 1. propagation: Monte Carlo propagation of g

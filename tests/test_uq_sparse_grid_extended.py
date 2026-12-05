@@ -12,9 +12,9 @@ with ``FX-``. The oracles are:
   law of propagation ``c' S c`` for a linear model of eight correlated inputs,
   the variance of a product of independent gamma inputs and the second moment
   ``nu / (nu - 2)`` of a Student ``t`` law;
-* the tensor rule of :func:`probstat.uq.propagate_correlated_quadrature` for
+* the tensor rule of :func:`uncertis.uq.propagate_correlated_quadrature` for
   three inputs, and the independent sparse grid of
-  :func:`probstat.uq.propagate_sparse_grid` for a diagonal covariance;
+  :func:`uncertis.uq.propagate_sparse_grid` for a diagonal covariance;
 * an independent one-dimensional integral of the Student ``t`` density
   (composite Simpson rule) and seeded Monte Carlo for eight correlated inputs
   and for a model with a ``t`` input, compared within four standard errors.
@@ -34,7 +34,7 @@ import unittest
 from fractions import Fraction
 from functools import cache
 
-from probstat.uq import (
+from uncertis.uq import (
     GammaPosterior,
     NormalPosterior,
     StudentTPosterior,

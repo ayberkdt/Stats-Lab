@@ -8,7 +8,7 @@ differences of the potential, symmetry (longitude rotation, equatorial
 reflection), the attenuation in the singular values, the exact Gaussian
 posterior against ``linear_gaussian_posterior``, resolved degrees, then the
 failure cases (omission aliasing, polar-cap coverage) and invalid inputs. The
-slow tier (``PROBSTAT_SLOW=1``) runs a larger design.
+slow tier (``UNCERTIS_SLOW=1``) runs a larger design.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import os
 import random
 import unittest
 
-from probstat.inverse.benchmark_gravity_sphere import (
+from uncertis.inverse.benchmark_gravity_sphere import (
     GravitySphereBenchmark,
     attenuation,
     coefficient_labels,
@@ -39,8 +39,8 @@ from probstat.inverse.benchmark_gravity_sphere import (
     resolved_degree,
     sphere_design,
 )
-from probstat.inverse.linear_gaussian import linear_gaussian_posterior
-from probstat.linalg import DiagonalCovariance, ScaledIdentityCovariance
+from uncertis.inverse.linear_gaussian import linear_gaussian_posterior
+from uncertis.linalg import DiagonalCovariance, ScaledIdentityCovariance
 
 
 class LegendreTests(unittest.TestCase):
@@ -454,7 +454,7 @@ class ValidationTests(unittest.TestCase):
             )
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowGravityStudy(unittest.TestCase):
     """Larger design: degrees 2..10, 300 observations, spectrum by Gram."""
 

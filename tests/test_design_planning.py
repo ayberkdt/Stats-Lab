@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     anova_power,
     design_effect,
     effective_sample_size,
@@ -33,7 +33,7 @@ from probstat.design import (
     shift_sample_size,
     tost_power,
 )
-from probstat.numerics import integrate
+from uncertis.numerics import integrate
 
 N01 = NormalDist()
 LOOKS = [0.2, 0.4, 0.6, 0.8, 1.0]

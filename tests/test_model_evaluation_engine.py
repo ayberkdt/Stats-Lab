@@ -15,15 +15,15 @@ import unittest
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from types import MappingProxyType
 
-from probstat.distributions import Normal, Uniform
-from probstat.modeling import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.modeling import (
     EvaluationBatch,
     EvaluationCounter,
     JointInput,
     ProbabilisticModel,
     RandomInput,
 )
-from probstat.uq import (
+from uncertis.uq import (
     ConvergenceType,
     EvaluationBudgetExceeded,
     EvaluationCache,

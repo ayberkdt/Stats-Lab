@@ -107,7 +107,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     Localization,
     Relaxation,
     ensemble_kalman_filter,
@@ -116,14 +116,14 @@ from probstat.data_assimilation import (
     four_dimensional_variational_cost,
     incremental_four_dimensional_variational,
 )
-from probstat.filtering import (
+from uncertis.filtering import (
     lorenz63,
     lorenz63_rhs,
     lorenz96,
     lorenz96_rhs,
     simulate,
 )
-from probstat.numerics import integrate_fixed_step
+from uncertis.numerics import integrate_fixed_step
 
 # Root seed: Lorenz-96 filters use SEED; the Lorenz-96 truth uses seed 1 as
 # in the guide; Lorenz-63 twin ``s`` draws from random.Random(s), as in the
@@ -466,7 +466,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -480,7 +480,7 @@ def rmse_figure(part: dict[str, Any]) -> str:
         [EQ-DA-ENKF-002], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     plt = theme.pyplot()
     figure, grid = plt.subplots(
@@ -536,7 +536,7 @@ def trajectory_figure(short: dict[str, Any], long: dict[str, Any]) -> str:
         [EQ-DA-4DVAR-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     plt = theme.pyplot()
     figure, (left, right) = plt.subplots(

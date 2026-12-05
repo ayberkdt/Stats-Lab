@@ -15,16 +15,16 @@ right sides, a refusal instead of a random regularization for a singular
 matrix, and an optional SciPy path that is lazily imported, with the copy,
 dtype and duplicate policies stated, never the oracle.
 
-A search of `src/probstat` for `lu`, `splu`, `sparse_lu` and `scipy` found no
+A search of `src/uncertis` for `lu`, `splu`, `sparse_lu` and `scipy` found no
 sparse LU and no SciPy code outside the lazy NumPy backend. The dense
 `linalg.lu` factorizations are not sparse and are not touched.
 
 ## Decision
 
-1. **Module.** `probstat.linalg.sparse_lu` (experimental in
-   `MODULE_STABILITY`, exported from `probstat.linalg`). The factorization
+1. **Module.** `uncertis.linalg.sparse_lu` (experimental in
+   `MODULE_STABILITY`, exported from `uncertis.linalg`). The factorization
    function is named `sparse_lu_factor`, not `sparse_lu`, so that the package
-   attribute `probstat.linalg.sparse_lu` stays the module. Input is a square
+   attribute `uncertis.linalg.sparse_lu` stays the module. Input is a square
    `CSRMatrix` or `CSCMatrix`; stored explicit zeros are ignored.
 2. **Algorithm** (EQ-LINALG-SPLU-001). Left-looking LU in the form of Gilbert
    and Peierls (classical, not read in this work): column `j` of `A Q` is
@@ -139,7 +139,7 @@ Commands run at the repository root (base 9c55d815) with
 
 - `python -m pytest tests/test_sparse_lu.py`: see the notes of the package for
   the counts under Python 3.12 and 3.11; the slow tier
-  (`PROBSTAT_SLOW=1`, `n = 10^5`, natural order) is separate.
+  (`UNCERTIS_SLOW=1`, `n = 10^5`, natural order) is separate.
 - Oracles in the tests (none imports the module): an exact Doolittle
   factorization of `P A Q` for the reported permutations (30 random matrices,
   factors, nonzero counts, fill and the flop count), an exact Gauss-Jordan

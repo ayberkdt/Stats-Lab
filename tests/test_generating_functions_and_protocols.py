@@ -6,8 +6,8 @@ import cmath
 import math
 import unittest
 
-from probstat.distributions import Bernoulli, Binomial, Categorical, Normal, Poisson
-from probstat.foundations import (
+from uncertis.distributions import Bernoulli, Binomial, Categorical, Normal, Poisson
+from uncertis.foundations import (
     ContinuousProbabilityLaw,
     CumulativeDistribution,
     DiscreteProbabilityLaw,
@@ -15,7 +15,7 @@ from probstat.foundations import (
     LogProbabilityMassFunction,
     ProbabilityMassFunction,
 )
-from probstat.probability import (
+from uncertis.probability import (
     FiniteProbabilityMeasure,
     FiniteRandomVariable,
     FiniteSampleSpace,

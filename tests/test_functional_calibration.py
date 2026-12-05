@@ -10,7 +10,7 @@ two-dimensional output subspace (closed form), the reduced likelihood against
 a dense oracle assembled in the test from the kernel definition, synthetic
 calibration with a known truth (recovery, bias with and without discrepancy,
 single-location comparison, predictive bands), then failure cases. The
-many-seed coverage study runs only when ``PROBSTAT_SLOW=1``.
+many-seed coverage study runs only when ``UNCERTIS_SLOW=1``.
 """
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ import unittest
 import warnings
 from decimal import Decimal, getcontext
 
-from probstat.linalg import inverse_spd, log_det_spd, matvec, symmetric_eigen
-from probstat.surrogates.gaussian_process import GaussianProcessConditioningWarning
-from probstat.validation import KOHResult, LogNormalPrior
-from probstat.validation.functional_calibration import (
+from uncertis.linalg import inverse_spd, log_det_spd, matvec, symmetric_eigen
+from uncertis.surrogates.gaussian_process import GaussianProcessConditioningWarning
+from uncertis.validation import KOHResult, LogNormalPrior
+from uncertis.validation.functional_calibration import (
     EmulatorValidation,
     FieldBasis,
     FieldEmulator,
@@ -705,7 +705,7 @@ class SyntheticCalibrationTests(unittest.TestCase):
             calibration.compare_with_scalar(result, 3)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class CoverageStudyTests(unittest.TestCase):
     """Many-seed study of recovery, bias and predictive coverage."""
 

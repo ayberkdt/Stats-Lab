@@ -14,7 +14,7 @@ only if the two precisions agree to 45 significant digits; that checks the
 working precision, not the formula. The formula is the classical Gaussian
 log density, not read from a source here.
 
-The module imports nothing from ``probstat``.
+The module imports nothing from ``uncertis``.
 
 References:
     [EQ-DIST-MVN-001]. No source was read for the formula.

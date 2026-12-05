@@ -114,8 +114,8 @@ The Fisher-z interval of `S_3` on the Monte Carlo design is
 from Gaussian, so prefer replicate intervals when that assumption is doubtful.
 
 ```python
-from probstat.modeling import ishigami_model
-from probstat.sensitivity import SOBOL_ESTIMATORS, sobol_analysis
+from uncertis.modeling import ishigami_model
+from uncertis.sensitivity import SOBOL_ESTIMATORS, sobol_analysis
 
 ishigami = ishigami_model()
 by_estimator = {
@@ -207,13 +207,13 @@ whose slope vanishes there or changes sign across the input range.
 ```python
 import math
 
-from probstat.modeling import (
+from uncertis.modeling import (
     FLOOD_NOMINAL,
     FLOOD_NOMINAL_STANDARD_DEVIATIONS,
     flood_model,
     ishigami_model,
 )
-from probstat.sensitivity import taylor_importance_factors
+from uncertis.sensitivity import taylor_importance_factors
 
 def overflow_gradient(x):
     q, ks, zv, zm, hd, cb, length, width = x
@@ -325,10 +325,10 @@ Shapley effects give a variance budget that sums to one. The estimated rows
 are reproduced by:
 
 ```python
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.sensitivity import linear_gaussian_shapley, shapley_effects
-from probstat.uq import QuantityOfInterest
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.sensitivity import linear_gaussian_shapley, shapley_effects
+from uncertis.uq import QuantityOfInterest
 
 sum_qoi = (QuantityOfInterest("y", "sum"),)
 pair_inputs = JointInput(
@@ -470,8 +470,8 @@ Reading the table:
   `p > 0.79`.
 
 ```python
-from probstat.modeling import flood_model
-from probstat.sensitivity import model_hsic_indices, model_regression_sensitivity
+from uncertis.modeling import flood_model
+from uncertis.sensitivity import model_hsic_indices, model_regression_sensitivity
 
 overflow = model_regression_sensitivity(flood_model(), "overflow", 1000, seed=2026, rank=True)
 round(overflow.r_squared, 3)   # 0.98
@@ -615,8 +615,8 @@ subspace.
 import math
 import random
 
-from probstat.modeling.benchmarks import ishigami
-from probstat.sensitivity import (
+from uncertis.modeling.benchmarks import ishigami
+from uncertis.sensitivity import (
     active_subspace_from_gradients,
     borgonovo_delta,
     chatterjee_indices,
@@ -712,11 +712,11 @@ Sources: [REF-GAMBOA-ETAL-2022], [REF-CHATTERJEE-2021], [REF-BORGONOVO-2007],
 ```python
 import math
 
-from probstat.distributions import Normal, Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.sensitivity import morris_screening, sobol_analysis
-from probstat.uq import QuantityOfInterest
-from probstat.workflow import UQStudy
+from uncertis.distributions import Normal, Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.sensitivity import morris_screening, sobol_analysis
+from uncertis.uq import QuantityOfInterest
+from uncertis.workflow import UQStudy
 
 def total(p):
     return {"y": p["a"] + p["b"]}
@@ -786,8 +786,8 @@ independent inputs; the plain-callable entries are `tornado_function`,
 `fast_indices` and `rbd_fast_indices`.
 
 ```python
-from probstat.modeling.benchmarks import ishigami_model
-from probstat.sensitivity import (
+from uncertis.modeling.benchmarks import ishigami_model
+from uncertis.sensitivity import (
     fast_analysis,
     fast_sample_size,
     rbd_fast_analysis,

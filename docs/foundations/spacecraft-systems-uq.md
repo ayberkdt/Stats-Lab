@@ -13,7 +13,7 @@ teach about a thermal model (section 10) and what can a manoeuvre teach about
 an inertia tensor (section 11). Section 6 compares the first-order
 reliability method with simulation on four of these events, because the honest
 answer to "does FORM work" is different for each. The models live in
-`probstat.aerospace`, `probstat.inverse` and `probstat.surrogates`
+`uncertis.aerospace`, `uncertis.inverse` and `uncertis.surrogates`
 (experimental since 0.28,
 [ADR-0145](../adr/ADR-0145-aerospace-uq-gaussian-processes-and-hybrid-models.md)).
 
@@ -44,19 +44,19 @@ validity, and offers the statistical question that goes with it:
 
 | Section | Module | Deterministic model | Question |
 | --- | --- | --- | --- |
-| 2 | `probstat.aerospace.power_budget` | eclipse geometry, array and battery ageing | probability of an end-of-life shortfall |
-| 3 | `probstat.aerospace.orbital_decay` | drag decay in a synthetic thermosphere | probability of missing a disposal deadline |
-| 4 | `probstat.aerospace.debris_risk` | ballistic limits and a Poisson flux | probability of no penetration |
-| 5 | `probstat.aerospace.reentry_casualty` | fragment heating, demise, casualty area | probability that the casualty expectation exceeds a limit |
-| 7 | `probstat.aerospace.attitude_estimation` | gyro and star-tracker Kalman filter | knowledge accuracy and pointing budget |
-| 8 | `probstat.aerospace.health_monitoring` | chamber lag with efficiency loss | fault detection and remaining useful life |
-| 9 | `probstat.surrogates.gp_anomaly` | Gaussian-process telemetry model | alarm thresholds with a stated false-alarm rate |
-| 10 | `probstat.inverse.thermal_correlation` | lumped thermal network | which conductances a test identifies |
-| 11 | `probstat.inverse.inertia_identification` | Euler's rigid-body equations | inertia tensor and torque design |
+| 2 | `uncertis.aerospace.power_budget` | eclipse geometry, array and battery ageing | probability of an end-of-life shortfall |
+| 3 | `uncertis.aerospace.orbital_decay` | drag decay in a synthetic thermosphere | probability of missing a disposal deadline |
+| 4 | `uncertis.aerospace.debris_risk` | ballistic limits and a Poisson flux | probability of no penetration |
+| 5 | `uncertis.aerospace.reentry_casualty` | fragment heating, demise, casualty area | probability that the casualty expectation exceeds a limit |
+| 7 | `uncertis.aerospace.attitude_estimation` | gyro and star-tracker Kalman filter | knowledge accuracy and pointing budget |
+| 8 | `uncertis.aerospace.health_monitoring` | chamber lag with efficiency loss | fault detection and remaining useful life |
+| 9 | `uncertis.surrogates.gp_anomaly` | Gaussian-process telemetry model | alarm thresholds with a stated false-alarm rate |
+| 10 | `uncertis.inverse.thermal_correlation` | lumped thermal network | which conductances a test identifies |
+| 11 | `uncertis.inverse.inertia_identification` | Euler's rigid-body equations | inertia tensor and torque design |
 
 Sections 2 to 5 build a `ProbabilisticModel`
 ([probabilistic modeling](probabilistic-modeling.md)) and use
-`probstat.reliability` and `probstat.sensitivity`; sections 7 to 11 are
+`uncertis.reliability` and `uncertis.sensitivity`; sections 7 to 11 are
 estimation and detection problems with their own closed forms, which the
 module tests use as oracles.
 
@@ -75,8 +75,8 @@ the battery fades.
 import dataclasses
 import math
 
-from probstat.aerospace import power_budget as pb
-from probstat.distributions import LogNormal, Normal, Uniform
+from uncertis.aerospace import power_budget as pb
+from uncertis.distributions import LogNormal, Normal, Uniform
 
 design = pb.demonstration_design()
 round(math.degrees(pb.critical_beta(design.altitude)), 2)  # 66.07
@@ -186,7 +186,7 @@ as a continuous input ([EQ-AERO-POWER-009], [EQ-AERO-POWER-010]).
 
 A disposal rule such as "reenter within 25 years" is a statement about
 lifetime, and the lifetime depends on the thermosphere through an exponential.
-`probstat.aerospace.orbital_decay` integrates the circular decay equation in a
+`uncertis.aerospace.orbital_decay` integrates the circular decay equation in a
 synthetic piecewise-exponential atmosphere whose density scales with a
 synthetic solar-activity index ([EQ-AERO-DECAY-001], [EQ-AERO-DECAY-002],
 [EQ-AERO-DECAY-003]; [REF-KING-HELE-1987], [REF-CURTIS-2014]). The atmosphere
@@ -199,8 +199,8 @@ lifetime is a quadrature that shares no code with the time stepping
 ([EQ-AERO-DECAY-004]):
 
 ```python
-from probstat.aerospace import orbital_decay as od
-from probstat.reliability import ModelLimitState
+from uncertis.aerospace import orbital_decay as od
+from uncertis.reliability import ModelLimitState
 
 single = od.SyntheticThermosphere((150.0e3,), (60.0e3,), 1.0e-9)
 bounds = od.exponential_lifetime_bounds(500.0e3, 50.0, 150.0e3, 1.0e-9, 60.0e3)
@@ -239,7 +239,7 @@ non-compliance probability for a 640 km orbit with the phase fixed and with
 the phase uniform on a cycle:
 
 ```python
-from probstat.sensitivity import sobol_analysis
+from uncertis.sensitivity import sobol_analysis
 
 
 def lifetime_model(altitude, random_phase):
@@ -308,18 +308,18 @@ common random numbers ([EQ-AERO-DECAY-008]).
 
 The penetration model of section 11 of the
 [propulsion guide](aerospace-propulsion-uq.md#11-debris-and-micrometeoroid-penetration-risk)
-(`probstat.aerospace.debris_risk`; the flux and the ballistic limits are
+(`uncertis.aerospace.debris_risk`; the flux and the ballistic limits are
 synthetic power laws, not ORDEM, MASTER or a published equation) gives a
 Poisson count of penetrations whose mean adds over surfaces, so that
 independent surfaces multiply their probabilities of no penetration
 ([EQ-AERO-MMOD-001], [EQ-AERO-MMOD-002]; [REF-CHRISTIANSEN-1993]):
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     ImpactEnvironment, PowerLawBallisticLimit, PowerLawFlux, SingleWallShield,
     Surface, mmod_risk_model, penetration_risk,
 )
-from probstat.reliability import form_hlrf, model_monte_carlo
+from uncertis.reliability import form_hlrf, model_monte_carlo
 
 half = PowerLawBallisticLimit(0.5, 1.0, 0.0, 0.0, 0.0, 0.0)  # d_c = t / 2
 flux = PowerLawFlux(1.0e-3, 1.0e-3, 2.0)
@@ -382,7 +382,7 @@ the limit of `1e-4` is a placeholder that has to be checked against the
 governing standard before it is used for anything.**
 
 ```python
-from probstat.aerospace import reentry_casualty as rc
+from uncertis.aerospace import reentry_casualty as rc
 
 fragments = rc.demonstration_fragments()
 assessment = rc.assess_reentry_casualty(
@@ -403,8 +403,8 @@ melt temperature of the panel's alloy and the panel's ballistic coefficient
 uncertain and look at what the 150 draws do:
 
 ```python
-from probstat.distributions import LogNormal, Normal
-from probstat.reliability import form_hlrf
+from uncertis.distributions import LogNormal, Normal
+from uncertis.reliability import form_hlrf
 
 three = tuple(f for f in fragments if f.name in ("tank", "panel", "shaft"))
 casualty = rc.reentry_casualty_model(
@@ -503,13 +503,13 @@ analysis, and the module states that the steady state it implements was derived
 and verified numerically, not copied from that paper):
 
 ```python
-from probstat.aerospace import (
+from uncertis.aerospace import (
     GyroStarTrackerModel, attitude_state_space, fit_allan_noise,
     overlapping_allan_deviation, pointing_budget, simulate_attitude_error,
     simulate_gyro_rate, steady_state_attitude_closed_form,
     steady_state_attitude_riccati,
 )
-from probstat.filtering import kalman_filter, nees_test_from_filters
+from uncertis.filtering import kalman_filter, nees_test_from_filters
 
 model = GyroStarTrackerModel(sigma_v=2.0e-4, sigma_u=5.0e-6, sigma_n=5.0e-4, dt=0.5)
 closed = steady_state_attitude_closed_form(model)
@@ -592,7 +592,7 @@ coverage by a factor of three in the miss probability.
 
 ## 8. Engine health: detection with a stated run length, prognosis with a calibration
 
-`probstat.aerospace.health_monitoring` couples a chamber-pressure lag with a
+`uncertis.aerospace.health_monitoring` couples a chamber-pressure lag with a
 slowly degrading efficiency `eta` and estimates the joint state `[p, m, eta,
 r]` with the extended or unscented Kalman filter ([EQ-AERO-PHM-001],
 [EQ-AERO-PHM-002]; [REF-KALMAN-1960], [REF-JULIER-UHLMANN-2004]). The statistical
@@ -609,7 +609,7 @@ integral equation, which is independent of it ([EQ-AERO-PHM-004]; [REF-SIEGMUND-
 [REF-BROOK-EVANS-1972]):
 
 ```python
-from probstat.aerospace import health_monitoring as hm
+from uncertis.aerospace import health_monitoring as hm
 
 arl = hm.cusum_arl_siegmund(0.5, 4.0)
 exact = hm.cusum_arl_numerical(0.5, 4.0, cells=120)
@@ -689,7 +689,7 @@ predictive law of a sliding-window GP of bounded cost per sample
 channel is synthetic: a 96-minute orbit sampled twelve times per revolution.
 
 ```python
-from probstat.surrogates import gp_anomaly as ga
+from uncertis.surrogates import gp_anomaly as ga
 
 spec = ga.ChannelSpec(dt=8.0)
 path = ga.simulate_telemetry(300, spec, seed=11)
@@ -811,7 +811,7 @@ apart; a transient can, through the heat capacity of the bracket
 ([EQ-INV-THERM-007]):
 
 ```python
-from probstat.inverse import thermal_correlation as tc
+from uncertis.inverse import thermal_correlation as tc
 
 truth = (1.3, 0.75, 1.2, 0.9)  # scale factors of the four parameters
 noise = 0.2  # K, sensor noise standard deviation
@@ -917,7 +917,7 @@ seeds of one synthetic manoeuvre; the quantity is the error in the trace of `J`,
 the most strongly biased combination:
 
 ```python
-from probstat.inverse import inertia_identification as ii
+from uncertis.inverse import inertia_identification as ii
 
 truth_inertia = ((10.0, 0.4, -0.3), (0.4, 12.0, 0.5), (-0.3, 0.5, 15.0))
 guess = ((11.0, 0.0, 0.0), (0.0, 11.0, 0.0), (0.0, 0.0, 11.0))

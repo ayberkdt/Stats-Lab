@@ -6,8 +6,8 @@ process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
 acceptance [8.5, 11.5]) and are compared within half a unit of the last stored
 digit. The global risks in three and four components have no stored value:
 each is checked against a formula recomputed here by another route (the scalar
-risks of ``probstat.risk.global_conformity_risks`` at one component, the
-ellipse integral of ``probstat.risk.region_global_risks`` at two, a
+risks of ``uncertis.risk.global_conformity_risks`` at one component, the
+ellipse integral of ``uncertis.risk.region_global_risks`` at two, a
 one-dimensional integral of a noncentral chi-square law for concentric spheres
 with isotropic laws, exact integrals of monomials over the unit sphere and a
 seeded simulation within four standard errors), never used as an expected
@@ -25,11 +25,11 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.distributions import ChiSquare
-from probstat.multivariate import noncentral_chi_square_cdf
-from probstat.numerics import integrate
-from probstat.optimization import brent_root
-from probstat.risk import (
+from uncertis.distributions import ChiSquare
+from uncertis.multivariate import noncentral_chi_square_cdf
+from uncertis.numerics import integrate
+from uncertis.optimization import brent_root
+from uncertis.risk import (
     Ellipse,
     Ellipsoid,
     ellipsoid_global_risks,
@@ -39,7 +39,7 @@ from probstat.risk import (
     region_global_risks,
     scale_ellipsoid,
 )
-from probstat.risk.conformity_ellipsoid_global import _Kernel, _sphere_rule
+from uncertis.risk.conformity_ellipsoid_global import _Kernel, _sphere_rule
 
 _STANDARD = NormalDist()
 
@@ -475,7 +475,7 @@ class TiltedThreeComponents(unittest.TestCase):
 
     def test_series_kernel_equals_ellipsoid_probability(self) -> None:
         """The shared-series kernel equals the library ellipsoid probability."""
-        from probstat.risk.conformity_ellipsoid import _posterior
+        from uncertis.risk.conformity_ellipsoid import _posterior
 
         post, gain, shift = _posterior(
             tuple(MU3), tuple(map(tuple, SQ3)), tuple(map(tuple, SE3))

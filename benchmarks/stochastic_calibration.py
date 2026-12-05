@@ -165,11 +165,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.design import importance_sampling_normal_mean  # noqa: E402
-from probstat.inference import wilson_score_interval  # noqa: E402
-from probstat.methodlab import interval_verdict, performance_measures  # noqa: E402
-from probstat.monte_carlo import estimate_mean, estimate_probability  # noqa: E402
-from probstat.sampling import rqmc_mean  # noqa: E402
+from uncertis.design import importance_sampling_normal_mean  # noqa: E402
+from uncertis.inference import wilson_score_interval  # noqa: E402
+from uncertis.methodlab import interval_verdict, performance_measures  # noqa: E402
+from uncertis.monte_carlo import estimate_mean, estimate_probability  # noqa: E402
+from uncertis.sampling import rqmc_mean  # noqa: E402
 
 #: Two-sided 95 percent normal quantile.
 Z95 = NormalDist().inv_cdf(0.975)
@@ -783,7 +783,7 @@ def seed_block(spec: CaseSpec, partition: str, replicates: int) -> range:
             ``[2, BLOCK]``.
 
     References:
-        Project reporting policy [REF-PROBSTAT-REPORTING]. No mathematical
+        Project reporting policy [REF-UNCERTIS-REPORTING]. No mathematical
         equation is evaluated.
 
     """
@@ -819,7 +819,7 @@ def assert_disjoint_partitions(
             blocks of different numbers or of different partitions overlap.
 
     References:
-        Project reporting policy [REF-PROBSTAT-REPORTING]. No mathematical
+        Project reporting policy [REF-UNCERTIS-REPORTING]. No mathematical
         equation is evaluated.
 
     """

@@ -12,10 +12,10 @@ simulators also require explicit accounting of model calls.
 
 ## Decision
 
-`probstat.numerics` owns domain-neutral deterministic integration rules and
-their evaluation counts. `probstat.monte_carlo` owns sample-mean,
+`uncertis.numerics` owns domain-neutral deterministic integration rules and
+their evaluation counts. `uncertis.monte_carlo` owns sample-mean,
 event-probability, integration, confidence, convergence, and cost metadata but
-does not know about forward models or QoIs. `probstat.propagation` combines
+does not know about forward models or QoIs. `uncertis.propagation` combines
 explicit parameter samples with the lower-level forward-model/QoI contract and
 Monte Carlo estimators.
 

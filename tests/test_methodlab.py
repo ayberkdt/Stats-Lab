@@ -16,9 +16,9 @@ import random
 import statistics
 import unittest
 
-from probstat.distributions import StudentT
-from probstat.foundations import RandomStream
-from probstat.methodlab import (
+from uncertis.distributions import StudentT
+from uncertis.foundations import RandomStream
+from uncertis.methodlab import (
     MEASURES,
     DataGeneratingMechanism,
     Draw,

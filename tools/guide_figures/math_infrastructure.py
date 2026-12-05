@@ -11,7 +11,7 @@ step and one true residual per cycle). The facts are those counts at the
 tolerance ``1e-8``.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [EQ-LINALG-GMRES-001].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [EQ-LINALG-GMRES-001].
 
 """
 
@@ -23,8 +23,8 @@ from typing import Any
 
 from matplotlib import ticker
 
-from probstat.linalg import from_triplets, gmres
-from probstat.visualization import theme
+from uncertis.linalg import from_triplets, gmres
+from uncertis.visualization import theme
 
 from . import GuideFigure
 
@@ -94,7 +94,7 @@ def _restart_counts() -> tuple[Any, dict[str, str]]:
     """Draw the residual history against the operator products.
 
     References:
-        [EQ-LINALG-GMRES-001], [REF-PROBSTAT-REPORTING].
+        [EQ-LINALG-GMRES-001], [REF-UNCERTIS-REPORTING].
 
     """
     runs = _runs()

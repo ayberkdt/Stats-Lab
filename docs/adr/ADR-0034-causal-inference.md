@@ -14,7 +14,7 @@ Effect estimation needs logistic regression and least squares
 
 ## Decision
 
-1. **New package `probstat.causal` at layer 3.** It imports `inference`,
+1. **New package `uncertis.causal` at layer 3.** It imports `inference`,
    `linalg`, and `foundations` and nothing above layer 2. Nothing imports
    it. It is a peer of `modeling` and `monte_carlo` and does not depend on
    either. The package has four modules: `graphs`, `discrete`, `effects`,

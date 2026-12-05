@@ -32,7 +32,7 @@ the result here carries the two residuals it actually recomputes.
 ## Decision
 
 New module `inverse/reduced_functional.py` (experimental in `MODULE_STABILITY`,
-names exported from `probstat.inverse`).
+names exported from `uncertis.inverse`).
 
 1. **Reduced gradient** (EQ-INV-REDUCED-001, derived here). Tangent
    `R_u du = -R_m dm`, adjoint `R_u' p = -Q_u`, gradient `Q_m + R_m' p`. With
@@ -98,7 +98,7 @@ names exported from `probstat.inverse`).
    `exact` and `slope_two` pass.
 
 Fixture values come from `tests/math_infra_oracles.py` (`mi_37` to `mi_40`),
-which imports nothing from `probstat`. The discrete MI-37 oracle is derived in
+which imports nothing from `uncertis`. The discrete MI-37 oracle is derived in
 that module: `sin(pi x_i)` is an eigenvector of the stencil with eigenvalue
 `4 sin^2(pi h/2)/h^2` and `h sum sin^2 = 1/2` on the grid, so
 `J_h(m) = (m/lam_h - beta)^2/4 + alpha m^2/2`.

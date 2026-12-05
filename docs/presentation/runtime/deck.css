@@ -5,7 +5,7 @@
  * Type floors (sunumatik enforce-slide-copy-density): headline >= 48, body >= 30, label >= 24,
  * citation >= 20. This file uses five sizes (24 · 34 · 64 · 88 · 200 px); with the runtime's
  * chrome (14 · 15 · 17 px) the deck has eight.
- * Colours are the library chart palettes (probstat.visualization.theme): PORCELAIN (light),
+ * Colours are the library chart palettes (uncertis.visualization.theme): PORCELAIN (light),
  * GRAPHITE (dark). Tokens resolve on :root; the stage and the chrome read them. */
 
 :root {

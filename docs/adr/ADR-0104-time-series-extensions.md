@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.timeseries` (ADR-0031) covered univariate second-order models:
+`uncertis.timeseries` (ADR-0031) covered univariate second-order models:
 correlograms, the Ljung-Box test, Durbin-Levinson, ARIMA on the exact
 state-space likelihood, exponential smoothing, and the Schur-Cohn
 stationarity check `is_stationary`. Four standard questions had no answer
@@ -27,7 +27,7 @@ compute p-values by a documented simulation.
 
 ## Decision
 
-Four new modules of `probstat.timeseries`, each exported through the
+Four new modules of `uncertis.timeseries`, each exported through the
 package `__all__`; nothing in the existing modules changed.
 
 **`garch`.** `fit_garch(series, p, q, distribution="normal"|"t")` maximizes

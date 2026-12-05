@@ -10,9 +10,9 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import Beta, Gamma
-from probstat.modeling import RandomInput
-from probstat.reliability import (
+from uncertis.distributions import Beta, Gamma
+from uncertis.modeling import RandomInput
+from uncertis.reliability import (
     MettasCost,
     agree_allocation,
     arinc_allocation,

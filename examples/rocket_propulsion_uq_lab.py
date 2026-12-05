@@ -3,7 +3,7 @@
 Run with ``PYTHONPATH=src python examples/rocket_propulsion_uq_lab.py``. The
 lab applies the library's propagation, sensitivity, rare-event, Bayesian
 calibration, model-selection and surrogate tools to the physical models of
-``probstat.aerospace``: (a) a liquid engine (dispersion of vacuum specific
+``uncertis.aerospace``: (a) a liquid engine (dispersion of vacuum specific
 impulse and thrust, Sobol ranking, probability of missing an impulse
 requirement by FORM, subset simulation and Monte Carlo), (b) a solid motor
 (impulse dispersion, probability that the peak chamber pressure exceeds the
@@ -133,7 +133,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from probstat.aerospace import (
+from uncertis.aerospace import (
     BatesGrain,
     ChamberConfig,
     ClusterUncertainty,
@@ -149,23 +149,23 @@ from probstat.aerospace import (
     solid_motor_model,
     thermoacoustic_model,
 )
-from probstat.distributions import Beta, Normal, TruncatedNormal
-from probstat.foundations.random_streams import resolve_stream
-from probstat.inference.transitional_mcmc import (
+from uncertis.distributions import Beta, Normal, TruncatedNormal
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.inference.transitional_mcmc import (
     TMCMCResult,
     model_class_selection,
     transitional_mcmc,
 )
-from probstat.reliability import ModelLimitState, model_monte_carlo, subset_simulation
-from probstat.reliability.reliability_sensitivity import (
+from uncertis.reliability import ModelLimitState, model_monte_carlo, subset_simulation
+from uncertis.reliability.reliability_sensitivity import (
     form_sensitivities,
     normal_input_limit_state,
     normal_parameter_names,
 )
-from probstat.sampling import latin_hypercube
-from probstat.surrogates.gaussian_process import fit_gaussian_process
-from probstat.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
-from probstat.workflow import UQStudy
+from uncertis.sampling import latin_hypercube
+from uncertis.surrogates.gaussian_process import fit_gaussian_process
+from uncertis.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
+from uncertis.workflow import UQStudy
 
 # Root seed; every stage below derives its own seeds from it.
 SEED = 2026
@@ -1040,7 +1040,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -1060,7 +1060,7 @@ def engine_figure(engine: dict[str, Any]) -> str:
         [EQ-AERO-LRE-010], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     values = sorted(engine["forward"]["vacuum_specific_impulse"].values)
     count = len(values)
@@ -1098,7 +1098,7 @@ def motor_figure(motor: dict[str, Any]) -> str:
         [EQ-AERO-SRM-007], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     traces = motor["traces"]
     horizon = min(trace[2] for trace in traces)
@@ -1156,7 +1156,7 @@ def instability_figure(instability: dict[str, Any]) -> str:
         [EQ-SUR-GPB-006], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     sobol = instability["sobol"]
     names = instability["names"]

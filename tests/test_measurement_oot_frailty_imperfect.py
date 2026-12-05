@@ -29,7 +29,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgeReplacementCosts,
     CheckedReplacementCosts,
     ImperfectCheckCosts,
@@ -48,8 +48,8 @@ from probstat.measurement import (
     optimal_imperfect_checked_age,
     simulate_imperfect_checked_replacement,
 )
-from probstat.numerics import integrate
-from probstat.optimization import minimize_nelder_mead
+from uncertis.numerics import integrate
+from uncertis.optimization import minimize_nelder_mead
 
 CHECKS = [0.5 * k for k in range(1, 9)]
 R = IntervalOotRecord

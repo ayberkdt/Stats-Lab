@@ -17,7 +17,7 @@ under test:
   resolution of the Plackett-Burman design and of its projections against a
   direct enumeration of column products with exact fractions;
 * the pattern of regular fractions against the existing ordinary
-  word-length vector of :mod:`probstat.design.factorial`;
+  word-length vector of :mod:`uncertis.design.factorial`;
 * the identity ``sum_S J_S^2 = 2^k sum_g m_g^2`` (``m_g`` the multiplicities
   of the distinct runs), derived in the record of [EQ-MEAS-DOE-085].
 
@@ -36,7 +36,7 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     compare_aberration,
     generalized_word_length_pattern,
     j_characteristic,
@@ -47,7 +47,7 @@ from probstat.design import (
     split_plot_information,
     split_plot_model_matrix,
 )
-from probstat.design.factorial import (
+from uncertis.design.factorial import (
     aberration_vector,
     fractional_factorial,
     minimum_aberration,

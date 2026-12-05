@@ -29,7 +29,7 @@ names experimental.
      uncertainty budget: `uq.measurement_sources` (layer 2), so `inverse` (4)
      and `design` (5) can consume them. The name is `MeasurementSource`
      because `uq.UncertaintySource` already names the simulation taxonomy.
-   - A new package `probstat.measurement` at layer 5 holds calibration lines,
+   - A new package `uncertis.measurement` at layer 5 holds calibration lines,
      inverse prediction, indication records and held-out checks. It may
      import `inverse`, `inference`, `uq` and the foundations and is imported
      by `risk` (6) and `workflow` (7).

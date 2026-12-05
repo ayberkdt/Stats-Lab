@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.uq import (
+from uncertis.uq import (
     functional_cross_covariance,
     functional_sample_covariance,
     integral_coverage_study,

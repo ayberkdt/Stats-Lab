@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.uq` already had an uncertainty budget, Monte Carlo propagation and
+`uncertis.uq` already had an uncertainty budget, Monte Carlo propagation and
 a comparison of the two. Work package 03 of the measurement roadmap asks for
 the GUM itself as a checked toolkit: Type A and Type B evaluations, the
 Welch-Satterthwaite degrees of freedom, a vector law of propagation with the
@@ -35,7 +35,7 @@ whose first-order uncertainty is 30 % low) must be reproduced, not avoided.
    - `joint_box_coverage`, `joint_box_halfwidth`, `chi_square_radius` and
      `gaussian_quadratic_moments` [EQ-MEAS-GUM-006].
 2. **Named `propagate_gum`**, not `propagate`, because
-   `probstat.propagation.propagate` already exists with another contract.
+   `uncertis.propagation.propagate` already exists with another contract.
 
 ## Consequences
 
@@ -83,7 +83,7 @@ closed-form budgets only.
 
 ### Decision
 
-- `probstat.uq.gum_monte_carlo` holds the Monte Carlo side: input laws
+- `uncertis.uq.gum_monte_carlo` holds the Monte Carlo side: input laws
   (arcsine, curvilinear trapezoid, a t law rescaled to a stated standard
   deviation), vector propagation with exact accounting of rejected and failed
   draws, highest-density regions, joint coverage factors, the Gaussian
@@ -91,7 +91,7 @@ closed-form budgets only.
   the comparison of intervals of JCGM 101 clause 8 and the signed-rank
   interval ([EQ-MEAS-GUM-007] to [EQ-MEAS-GUM-012], [EQ-MEAS-GUM-015],
   [EQ-MEAS-GUM-019]).
-- `probstat.uq.gum` gains the correlated Welch-Satterthwaite formula, the
+- `uncertis.uq.gum` gains the correlated Welch-Satterthwaite formula, the
   vector Type A evaluation with its multivariate t law, matrix definiteness,
   the linearization table, the repeated-input flag and polar complex
   arithmetic ([EQ-MEAS-GUM-013], [EQ-MEAS-GUM-014], [EQ-MEAS-GUM-016] to

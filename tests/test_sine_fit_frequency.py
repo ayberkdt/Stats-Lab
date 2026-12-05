@@ -20,7 +20,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     Sinusoid,
     ar1_covariance,
     fit_sine_unknown_frequency,

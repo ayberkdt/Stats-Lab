@@ -1,6 +1,6 @@
 # Causal Inference: Graphs, Interventions, and Effect Estimation
 
-`probstat.causal` (layer 3) covers three steps of a causal analysis:
+`uncertis.causal` (layer 3) covers three steps of a causal analysis:
 
 1. **Graphs.** Encode assumptions as a DAG and decide whether an effect is
    identified.
@@ -376,12 +376,12 @@ and an instrument `z`; the true coefficient of `d` is 0.5.
 ```python
 import math
 import random
-from probstat.causal import (
+from uncertis.causal import (
     adjust_for_confounder, dml_partially_linear, group_time_effects,
     knn_learner, sensitivity_statistics, synthetic_control_placebo,
     two_stage_least_squares,
 )
-from probstat.inference import fit_linear_model
+from uncertis.inference import fit_linear_model
 
 rng = random.Random(7)
 x = [(rng.uniform(-2, 2),) for _ in range(400)]
@@ -512,7 +512,7 @@ sensitivity analysis cannot tell which strength is the true one.
 
 ```python
 import math
-from probstat.causal import (
+from uncertis.causal import (
     CausalGraph, e_value, estimate_ipw, estimate_regression_adjustment,
     minimal_adjustment_sets, satisfies_backdoor,
 )

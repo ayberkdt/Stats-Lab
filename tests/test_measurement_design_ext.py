@@ -17,7 +17,7 @@ import itertools
 import math
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     ExactDesign,
     MeasurementAwareDesignProblem,
     budgeted_exchange_design,
@@ -32,8 +32,8 @@ from probstat.design import (
     shared_offset_joint_information_gain,
     simulate_sequential_design,
 )
-from probstat.linalg import inverse_spd
-from probstat.measurement import Quantizer
+from uncertis.linalg import inverse_spd
+from uncertis.measurement import Quantizer
 
 
 def half_unit(text: str) -> float:

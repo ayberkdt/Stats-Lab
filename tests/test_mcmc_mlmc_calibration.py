@@ -34,8 +34,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks import mcmc_mlmc_calibration as bench  # noqa: E402
-from probstat.foundations import RandomStream  # noqa: E402
-from probstat.inference import adaptive_metropolis  # noqa: E402
+from uncertis.foundations import RandomStream  # noqa: E402
+from uncertis.inference import adaptive_metropolis  # noqa: E402
 
 RESULTS = ROOT / "benchmarks" / "results"
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None

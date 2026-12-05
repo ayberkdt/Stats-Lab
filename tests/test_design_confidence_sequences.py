@@ -20,7 +20,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.design import (
+from uncertis.design import (
     ExperimentProtocol,
     MixtureDesignPrior,
     ProtocolFactor,

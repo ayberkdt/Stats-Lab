@@ -7,8 +7,8 @@ Usage (from the repository root)::
 
 A stream of ``N`` cheap scalar samples ``u = random()`` is consumed through a
 chunked loop: every chunk (at most 65536 values) is generated as a list,
-summarized by a fresh :class:`probstat.statistics.RunningMoments` (of ``u``)
-and a fresh :class:`probstat.statistics.LogWeightAccumulator` (of
+summarized by a fresh :class:`uncertis.statistics.RunningMoments` (of ``u``)
+and a fresh :class:`uncertis.statistics.LogWeightAccumulator` (of
 ``log w = 40 (u - 0.5)``), merged into the running totals, and dropped. Only
 one chunk is alive at a time, so the memory should not grow with ``N``.
 
@@ -43,7 +43,7 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 # Imported before any timer starts, so the first size does not pay for it.
-from probstat.statistics import LogWeightAccumulator, RunningMoments  # noqa: E402
+from uncertis.statistics import LogWeightAccumulator, RunningMoments  # noqa: E402
 
 SCHEMA = "streaming_memory/1"
 MAX_CHUNK = 65536

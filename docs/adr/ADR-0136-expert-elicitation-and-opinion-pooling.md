@@ -16,7 +16,7 @@ or combines several experts, with or without performance weights.
 
 ## Decision
 
-1. **One module, `probstat.inference.elicitation`** (layer 2). It needs only
+1. **One module, `uncertis.inference.elicitation`** (layer 2). It needs only
    distributions, optimization and numerics (layers 0 and 1).
 2. **Fit on the quantile function, in value units.** `fit_from_quantiles`
    minimises `sum w (Q(p; theta) - v)^2` ([EQ-INF-ELICIT-001]). This differs
@@ -26,7 +26,7 @@ or combines several experts, with or without performance weights.
    specific impulse fraction reads directly; it is also linear for
    location-scale families, which gives closed forms. Closed form for normal,
    Student-t at fixed degrees of freedom, uniform and the two-pair lognormal;
-   Levenberg-Marquardt (`probstat.optimization.least_squares`) from several
+   Levenberg-Marquardt (`uncertis.optimization.least_squares`) from several
    starts for gamma, Weibull, beta on a stated interval, triangular and PERT.
    Every fit returns residuals and feedback quantiles.
 3. **Student-t uses the library's `StudentT(nu, mu, sigma)`**, which already

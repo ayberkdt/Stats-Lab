@@ -1,4 +1,4 @@
-"""Tests for exact importance measures of ``probstat.systems``.
+"""Tests for exact importance measures of ``uncertis.systems``.
 
 Oracles: brute-force enumeration over all component states in exact
 rational arithmetic (conditional unreliabilities, critical state counts,
@@ -14,8 +14,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.risk import BasicEvent, FaultTree, and_gate, k_of_n_gate, or_gate
-from probstat.systems import (
+from uncertis.risk import BasicEvent, FaultTree, and_gate, k_of_n_gate, or_gate
+from uncertis.systems import (
     Component,
     Parallel,
     Series,

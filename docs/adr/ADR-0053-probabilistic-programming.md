@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.inference` already had the engines a Bayesian workflow needs:
+`uncertis.inference` already had the engines a Bayesian workflow needs:
 adaptive Metropolis, HMC and NUTS, ADVI, Laplace, and posterior predictive
 checks. All of them take a log-density on `R^d`. Users therefore had to write
 the log-density by hand, which meant:
@@ -21,9 +21,9 @@ representation and an inference API on top of it.
 
 ## Decision
 
-1. **Location.** The interface is the subpackage `probstat.inference.ppl`,
+1. **Location.** The interface is the subpackage `uncertis.inference.ppl`,
    layer 2, beside `inference.survival`. It is not a new top-level package.
-   It is not re-exported from `probstat.inference`, because its natural
+   It is not re-exported from `uncertis.inference`, because its natural
    names (`sample`, `laplace`, `posterior_predictive`) would clash with
    existing ones. As a subpackage with `__all__`, it gets its own section in
    `docs/api-reference.md`.
@@ -109,7 +109,7 @@ representation and an inference API on top of it.
 
 ## Rejected alternatives
 
-- **A new top-level `probstat.ppl` package.** The feature is an
+- **A new top-level `uncertis.ppl` package.** The feature is an
   inference module, and nothing above layer 2 is needed.
 - **Dual numbers threaded through the model.** Distribution validation
   converts parameters to `float`, so the derivatives would be lost silently.

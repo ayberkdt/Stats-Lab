@@ -123,25 +123,25 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.inverse import (
+from uncertis.foundations import RandomStream
+from uncertis.inverse import (
     ModalData,
     ModalStructure,
     ModalUpdatingProblem,
     modal_laplace,
     simulate_modal_data,
 )
-from probstat.inverse.modal_updating import ModalLaplace
-from probstat.linalg import inverse_spd, symmetric_eigen
-from probstat.measurement import (
+from uncertis.inverse.modal_updating import ModalLaplace
+from uncertis.linalg import inverse_spd, symmetric_eigen
+from uncertis.measurement import (
     TwoDofChain,
     cross_spectrum,
     one_way_components,
     welch_psd,
 )
-from probstat.measurement.signal import dft, idft
-from probstat.optimization import least_squares
-from probstat.visualization import save_figure, theme
+from uncertis.measurement.signal import dft, idft
+from uncertis.optimization import least_squares
+from uncertis.visualization import save_figure, theme
 
 SEED = 2085
 

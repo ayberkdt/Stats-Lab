@@ -15,7 +15,7 @@ of the library:
   attitude (the first-order error must shrink like the square of the
   coefficient standard deviations);
 - the static first-order function
-  ``probstat.measurement.rotate_with_attitude_uncertainty``;
+  ``uncertis.measurement.rotate_with_attitude_uncertainty``;
 - a seeded simulation compared within a few Monte Carlo standard errors.
 
 Analytic values are compared at relative 1e-12.
@@ -34,8 +34,8 @@ import random
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.linalg import cholesky, matmul, transpose
-from probstat.measurement import (
+from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.measurement import (
     AttitudePolynomial,
     FramedVector,
     Quaternion,
@@ -46,7 +46,7 @@ from probstat.measurement import (
     rotate_with_attitude_uncertainty,
     rotation_zyx,
 )
-from probstat.modeling.inputs import gauss_hermite
+from uncertis.modeling.inputs import gauss_hermite
 
 Matrix = tuple[tuple[float, ...], ...]
 

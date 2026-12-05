@@ -21,7 +21,7 @@ guides whose quoted numbers are checked (ADR-0095).
 
 ## Decision
 
-1. **Placement.** All new code lives in `probstat.inference` (layer 2), in
+1. **Placement.** All new code lives in `uncertis.inference` (layer 2), in
    new modules: `splines`, `smoothing`, `additive_models`,
    `multivariate_analysis`, `discriminant`, `clustering`, and the private
    engine `_penalized`. `inference` owns estimation and regression;
@@ -90,7 +90,7 @@ guides whose quoted numbers are checked (ADR-0095).
 
 ## Consequences
 
-- 36 public names are added to `probstat.inference.__all__`, with 25
+- 36 public names are added to `uncertis.inference.__all__`, with 25
   equation records (`EQ-SMOOTH-001` to `-013`, `EQ-GAM-001` to `-003`,
   `EQ-MVA-001` to `-009`) and 27 bibliography entries, all DOIs checked
   through Crossref except Lawley and Maxwell (1971), which has none and was

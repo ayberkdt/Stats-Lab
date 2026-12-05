@@ -19,7 +19,7 @@ only, although the subjects of a trial are usually a random sample.
 ## Decision
 
 1. **New module `design.bounded_mixture_crossover`**, standard library only,
-   importing `inference.mixed_models` through `probstat.inference` and the
+   importing `inference.mixed_models` through `uncertis.inference` and the
    existing design modules without editing them:
    - `to_pseudo_components`, `from_pseudo_components`: the lower
      pseudo-components `x'_i = (x_i - L_i) / (1 - L)` and their inverse

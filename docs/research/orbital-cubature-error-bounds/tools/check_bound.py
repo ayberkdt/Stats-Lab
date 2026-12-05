@@ -50,7 +50,7 @@ sys.path.insert(0, str(ROOT / "benchmarks"))
 
 import orbital_directional_cubature as bench  # noqa: E402
 
-from probstat.measurement import directional_gaussian_rule  # noqa: E402
+from uncertis.measurement import directional_gaussian_rule  # noqa: E402
 
 STORED = ROOT / "benchmarks" / "results" / "orbital_directional_cubature.json"
 ANGLES = tuple(math.radians(v) for v in (50.0, 30.0, 40.0))

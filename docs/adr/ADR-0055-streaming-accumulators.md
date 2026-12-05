@@ -6,7 +6,7 @@
 ## Context
 
 The roadmap line "streaming accumulation" (UQ-2) was open. Every summary in
-`probstat.statistics` and `monte_carlo.estimate_mean` / `estimate_probability`
+`uncertis.statistics` and `monte_carlo.estimate_mean` / `estimate_probability`
 materialized the whole sample. Long Monte Carlo runs, chunked or parallel
 evaluation, and "sample until the error is small enough" loops need
 summaries that see each value once, use fixed memory, and combine across
@@ -14,7 +14,7 @@ chunks.
 
 ## Decision
 
-1. New module `probstat.statistics.streaming` (layer 1; it imports only
+1. New module `uncertis.statistics.streaming` (layer 1; it imports only
    `foundations` and `statistics.order`). Public names: `RunningMoments`,
    `WeightedRunningMoments`, `RunningCovariance`, `P2Quantile`,
    `ReservoirSampler`, `ExceedanceCounter`, `run_until`,

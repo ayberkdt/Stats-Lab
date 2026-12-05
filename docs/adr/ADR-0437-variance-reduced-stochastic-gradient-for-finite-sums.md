@@ -11,13 +11,13 @@ optimum, so a constant step stalls at a noise floor and a decaying step is
 slow. For a finite sum `f(x) = (1/n) sum_i f_i(x)` two methods remove that
 floor: SVRG (a snapshot full gradient corrects each component gradient) and
 SAGA (a table of the last gradient seen of each component). The ledger row
-MR-10-02 listed them as not implemented. A search of `src/probstat` for
+MR-10-02 listed them as not implemented. A search of `src/uncertis` for
 `svrg`, `saga` and `variance_reduced` found only unrelated text.
 
 ## Decision
 
-1. **Module** `probstat.optimization.variance_reduced` (experimental in
-   `MODULE_STABILITY`, exported from `probstat.optimization`): `svrg_minimize`,
+1. **Module** `uncertis.optimization.variance_reduced` (experimental in
+   `MODULE_STABILITY`, exported from `uncertis.optimization`): `svrg_minimize`,
    `saga_minimize`, `VarianceReducedResult`, `sample_ids`,
    `uniform_component_objective`.
 2. **Interface.** `component(x, i) -> (loss_i, grad_i)` for `i` in `range(n)`.

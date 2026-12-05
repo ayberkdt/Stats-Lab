@@ -8,7 +8,7 @@ The harness has two separate parts.
 - The producer, `tests/engineering_oracles.py`, computes every target from the
   definitions: exact `fractions.Fraction` arithmetic, closed forms,
   enumeration, and 60-digit `decimal` evaluation for irrational numbers. It
-  imports nothing from `probstat`, NumPy or SciPy; a meta-test checks this by
+  imports nothing from `uncertis`, NumPy or SciPy; a meta-test checks this by
   syntax tree and in a clean interpreter. Each fixture function carries its
   derivation in its docstring and verifies its own algebra.
 - The consumer, `tests/test_engineering_acceptance_fixtures.py`, calls the

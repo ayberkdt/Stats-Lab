@@ -6,7 +6,7 @@ checks that the stored registry is consistent with the repository and that the
 checks themselves fail on the conditions they are meant to catch: an unknown
 fixture ID used by a consumer, a registered fixture with no consumer, a
 duplicate ID, a stored data file whose digest differs from the registry, and a
-producer that imports ``probstat`` where the registry says it does not (found
+producer that imports ``uncertis`` where the registry says it does not (found
 by syntax tree, not by reading the registry text). It also runs the mutation
 checks of ``tests/oracle_mutations.py``: three known scientific defects are
 installed in memory and the matched existing tests must fail.
@@ -262,7 +262,7 @@ class DetectionTest(unittest.TestCase):
 
         Args:
             source: Python source of the scratch producer.
-            declared: Value of ``imports_probstat`` in the entry.
+            declared: Value of ``imports_uncertis`` in the entry.
 
         Returns:
             The problems reported.
@@ -279,39 +279,39 @@ class DetectionTest(unittest.TestCase):
                 "producer": {
                     "file": "producer.py",
                     "language": "python",
-                    "imports_probstat": declared,
+                    "imports_uncertis": declared,
                 },
             }
             return gen.check_producer(root, entry)
 
-    def test_producer_import_of_probstat_is_found_by_syntax_tree(self) -> None:
+    def test_producer_import_of_uncertis_is_found_by_syntax_tree(self) -> None:
         """Imports at any depth, relative imports and dynamic imports count."""
         clean = "import math\nfrom fractions import Fraction\n\nX = Fraction(1)\n"
         self.assertEqual(self._producer_problems(clean, False), [])
         variants = {
-            "plain": "import probstat\n",
-            "submodule": "import probstat.linalg as la\n",
-            "from": "from probstat.linalg import cholesky\n",
-            "nested": "def f():\n    from probstat import design\n    return design\n",
+            "plain": "import uncertis\n",
+            "submodule": "import uncertis.linalg as la\n",
+            "from": "from uncertis.linalg import cholesky\n",
+            "nested": "def f():\n    from uncertis import design\n    return design\n",
             "relative": "from . import sibling\n",
             "dynamic": "import importlib\nm = importlib.import_module(name)\n",
             "builtin": "m = __import__(name)\n",
-            "dynamic probstat": "m = __import__('probstat.linalg')\n",
+            "dynamic uncertis": "m = __import__('uncertis.linalg')\n",
             "relative name": "import importlib\nm = importlib.import_module('.x')\n",
-            "string": "NAME = 'probstat.linalg'\n",
+            "string": "NAME = 'uncertis.linalg'\n",
         }
         for label, source in variants.items():
             with self.subTest(variant=label):
                 problems = self._producer_problems(source, False)
                 self.assertEqual(len(problems), 1)
-                self.assertIn("imports probstat", problems[0])
+                self.assertIn("imports uncertis", problems[0])
                 # Declared true: consistent.
                 self.assertEqual(self._producer_problems(source, True), [])
         # Declared true without any import is also an inconsistency.
         self.assertEqual(len(self._producer_problems(clean, True)), 1)
         # A mention in a comment is not an import.
         self.assertEqual(
-            self._producer_problems("# uses probstat only in this comment\n", False), []
+            self._producer_problems("# uses uncertis only in this comment\n", False), []
         )
 
     def test_a_dynamic_import_of_a_literal_name_is_a_third_party_import(self) -> None:
@@ -320,23 +320,23 @@ class DetectionTest(unittest.TestCase):
         problems = self._producer_problems(source, False)
         self.assertEqual(len(problems), 1)
         self.assertIn("imports scipy", problems[0])
-        self.assertNotIn("imports probstat", problems[0])
+        self.assertNotIn("imports uncertis", problems[0])
         stdlib = "m = __import__('json')\n"
         self.assertEqual(self._producer_problems(stdlib, False), [])
 
-    def test_real_independent_producers_do_not_import_probstat(self) -> None:
+    def test_real_independent_producers_do_not_import_uncertis(self) -> None:
         """The producers the registry declares independent really are."""
         independent = [
             e["id"]
             for e in STORED["entries"]
-            if e["producer"]["imports_probstat"] is False
+            if e["producer"]["imports_uncertis"] is False
         ]
         self.assertEqual(len(independent), 14)
         for identifier in independent:
             entry = _entry(identifier)
             self.assertEqual(gen.check_producer(ROOT, entry), [], identifier)
             self.assertFalse(
-                gen.import_scan(ROOT / entry["producer"]["file"])["imports_probstat"]
+                gen.import_scan(ROOT / entry["producer"]["file"])["imports_uncertis"]
             )
 
     def test_a_stale_tolerance_or_evidence_text_is_reported(self) -> None:
@@ -437,7 +437,7 @@ class MutationTest(unittest.TestCase):
 
     def test_the_mutation_leaves_no_trace(self) -> None:
         """After a mutation the library behaves as before."""
-        from probstat import linalg
+        from uncertis import linalg
 
         before = linalg.log_det_spd(((4.0, 1.0), (1.0, 3.0)))
         with om.omit_log_determinant():
@@ -447,8 +447,8 @@ class MutationTest(unittest.TestCase):
 
     def test_the_measurement_mutations_leave_no_trace(self) -> None:
         """The three fixture mutations change the result inside and not after."""
-        from probstat.measurement import reliability
-        from probstat.uq import gum
+        from uncertis.measurement import reliability
+        from uncertis.uq import gum
 
         table = [[40.0, 9.0, 1.0], [6.0, 30.0, 4.0], [2.0, 5.0, 23.0]]
 
@@ -474,8 +474,8 @@ class MutationTest(unittest.TestCase):
         sources = {
             path: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in (
-                ROOT / "src" / "probstat" / "uq" / "gum.py",
-                ROOT / "src" / "probstat" / "measurement" / "reliability.py",
+                ROOT / "src" / "uncertis" / "uq" / "gum.py",
+                ROOT / "src" / "uncertis" / "measurement" / "reliability.py",
             )
         }
         changed = {
@@ -516,7 +516,7 @@ class FollowUpDetectionTest(unittest.TestCase):
 
         """
         root = Path(folder)
-        for name in ("tests/data", "benchmarks/results", "docs/adr", "src/probstat"):
+        for name in ("tests/data", "benchmarks/results", "docs/adr", "src/uncertis"):
             (root / name).mkdir(parents=True)
         return root
 
@@ -567,18 +567,18 @@ class FollowUpDetectionTest(unittest.TestCase):
                 "producer": {
                     "file": "tests/producer.py",
                     "language": "python",
-                    "imports_probstat": False,
+                    "imports_uncertis": False,
                     "allowed_third_party": allowed or [],
                 },
             }
             return gen.check_producer(root, entry)
 
-    def test_a_local_helper_that_imports_probstat_fails_the_producer(self) -> None:
+    def test_a_local_helper_that_imports_uncertis_fails_the_producer(self) -> None:
         """The scan follows repository modules, directly and in two steps."""
         clean = "import math\n"
         self.assertEqual(self._helper_problems(clean, "import helper_x\n"), [])
         for producer in ("import helper_x\n", "from helper_x import thing\n"):
-            problems = self._helper_problems("import probstat.linalg\n", producer)
+            problems = self._helper_problems("import uncertis.linalg\n", producer)
             self.assertEqual(len(problems), 1, producer)
             self.assertIn("helper_x.py", problems[0])
         with tempfile.TemporaryDirectory() as folder:
@@ -591,17 +591,17 @@ class FollowUpDetectionTest(unittest.TestCase):
                 "import helper_y\n", encoding="utf-8"
             )
             (root / "tests" / "helper_y.py").write_text(
-                "from probstat import design\n", encoding="utf-8"
+                "from uncertis import design\n", encoding="utf-8"
             )
             scan = gen.transitive_scan(root, root / "tests" / "producer.py")
-            self.assertTrue(scan["imports_probstat"])
+            self.assertTrue(scan["imports_uncertis"])
             self.assertEqual(
                 scan["local_modules"], ["tests/helper_x.py", "tests/helper_y.py"]
             )
 
     def test_a_literal_dynamic_import_of_a_repository_module_is_followed(self) -> None:
         """``__import__("helper_x")`` reaches the module and what it imports."""
-        helper = "import probstat.linalg\n"
+        helper = "import uncertis.linalg\n"
         for producer in (
             "m = __import__('helper_x')\n",
             "import importlib\nm = importlib.import_module('helper_x')\n",
@@ -890,10 +890,10 @@ class MeasurementFixtureTest(unittest.TestCase):
             {KIND_OF_CLASS[name]: n for name, n in listed.items()}, dict(by_kind)
         )
 
-    def test_the_producer_is_independent_of_probstat(self) -> None:
-        """The catalogue generator imports no ``probstat`` (syntax tree)."""
+    def test_the_producer_is_independent_of_uncertis(self) -> None:
+        """The catalogue generator imports no ``uncertis`` (syntax tree)."""
         producer = SECTION["producer"]
-        self.assertIs(producer["imports_probstat"], False)
+        self.assertIs(producer["imports_uncertis"], False)
         self.assertEqual(
             producer["found_third_party_imports"], ["mpmath", "numpy", "scipy"]
         )
@@ -903,10 +903,10 @@ class MeasurementFixtureTest(unittest.TestCase):
         tree = ast.parse((ROOT / producer["file"]).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom):
-                self.assertNotEqual((node.module or "").split(".")[0], "probstat")
+                self.assertNotEqual((node.module or "").split(".")[0], "uncertis")
             elif isinstance(node, ast.Import):
                 for alias in node.names:
-                    self.assertNotEqual(alias.name.split(".")[0], "probstat")
+                    self.assertNotEqual(alias.name.split(".")[0], "uncertis")
 
 
 def found_by_path(found: dict[str, set[str]]) -> dict[str, set[str]]:
@@ -1058,15 +1058,15 @@ class MeasurementDetectionTest(unittest.TestCase):
         for text in ("New.dat", "external_files", gen.COMMAND):
             self.assertIn(text, problems[0])
 
-    def test_a_producer_that_imports_probstat_or_an_unlisted_module_fails(self) -> None:
+    def test_a_producer_that_imports_uncertis_or_an_unlisted_module_fails(self) -> None:
         """The measurement producer gets the same import checks as the others."""
         producer = copy.deepcopy(SECTION["producer"])
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "gen.py").write_text("import probstat\nimport numpy\n", "utf-8")
+            (root / "gen.py").write_text("import uncertis\nimport numpy\n", "utf-8")
             producer["file"] = "gen.py"
             problems = gen.check_producer(root, {"id": "FX", "producer": producer})
-            self.assertIn("imports probstat", problems[0])
+            self.assertIn("imports uncertis", problems[0])
             (root / "gen.py").write_text("import numpy\nimport pandas\n", "utf-8")
             problems = gen.check_producer(root, {"id": "FX", "producer": producer})
             self.assertIn("pandas", problems[0])

@@ -8,8 +8,8 @@ digit: a single item whose reading error is the sum of a common normal error
 and an item normal error with the stored total variance. The lot risks with a
 common error of another law have no stored value; each is checked against a
 formula or an assembly recomputed here by another route (the existing lot of
-``probstat.risk.lot_risks_nonnormal`` and the normal lots and pairs of
-``probstat.risk.lot_global_risks`` and ``probstat.risk.pair_global_risks``, an
+``uncertis.risk.lot_risks_nonnormal`` and the normal lots and pairs of
+``uncertis.risk.lot_global_risks`` and ``uncertis.risk.pair_global_risks``, an
 assembly that conditions on the common error and integrates the existing lot
 over it, a closed form for a rectangular item error and a seeded simulation of
 whole lots within four standard errors), never used as an expected value.
@@ -27,8 +27,8 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.numerics import integrate
-from probstat.risk import (
+from uncertis.numerics import integrate
+from uncertis.risk import (
     CommonErrorLotRisks,
     MeasurementErrorLaw,
     PairModel,
@@ -40,7 +40,7 @@ from probstat.risk import (
     student_t_error,
     uniform_error,
 )
-from probstat.risk.conformity import _legendre_rule
+from uncertis.risk.conformity import _legendre_rule
 
 _STANDARD = NormalDist()
 LIMITS = {"lower": 8.0, "upper": 12.0, "accept_lower": 8.5, "accept_upper": 11.5}
@@ -236,7 +236,7 @@ def closed_form_lot(
     """Return ``(P(accept), P(accept and conform))`` for a rectangular item error.
 
     For independent items (``rho = 0``) the integral over the common error is
-    the adaptive rule of ``probstat.numerics.integrate`` over the closed-form
+    the adaptive rule of ``uncertis.numerics.integrate`` over the closed-form
     single-item probabilities. For correlated items the common error must be
     rectangular and the integral over it, and over the common factor of the
     process, are fixed Gauss-Legendre rules (16 nodes on 4 panels of width 4

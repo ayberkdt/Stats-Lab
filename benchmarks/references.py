@@ -1,4 +1,4 @@
-"""Reference values computed without probstat.
+"""Reference values computed without uncertis.
 
 Every function here uses only the standard library (``math``, ``random``), so
 a defect in the library cannot contaminate the answer it is judged against.
@@ -114,7 +114,7 @@ def four_branch_failure_probability(k: float = 6.0, panels: int = 4000) -> float
 def four_branch_monte_carlo(samples: int, seed: int) -> tuple[float, float]:
     """Return a crude Monte Carlo ``(P_f, standard error)`` of the four-branch system.
 
-    Uses :class:`random.Random` directly (no probstat code) so it is an
+    Uses :class:`random.Random` directly (no uncertis code) so it is an
     independent check of :func:`four_branch_failure_probability`.
     """
     generator = random.Random(seed)
@@ -163,7 +163,7 @@ def oscillator_importance_sampling(
     drawn from ``N(center, I)`` in ``u`` and weighted by
     ``phi(u) / phi(u - c) = exp(|c|^2 / 2 - u . c)``. The estimator is
     unbiased for any ``center``; a centre at the design point keeps its
-    variance small. Uses :class:`random.Random` only (no probstat code).
+    variance small. Uses :class:`random.Random` only (no uncertis code).
     """
     laws = (
         OSCILLATOR_FIXED_LAWS["m"],
@@ -400,8 +400,8 @@ def deblur_truth(size: int, refinement: int) -> tuple[float, ...]:
     ``[0.25, 0.5)``, 0.3 on ``[0.5, 0.7)``, 0.8 on ``[0.7, 1]``) sampled at the
     centres of a grid ``refinement`` times finer than the ``size`` coarse
     cells and averaged over each coarse cell. This is the definition stated in
-    the docstring of ``probstat.inverse.deconvolution_benchmark``, written
-    out again here without probstat.
+    the docstring of ``uncertis.inverse.deconvolution_benchmark``, written
+    out again here without uncertis.
     """
 
     def profile(s: float) -> float:
@@ -468,14 +468,14 @@ def correlated_gaussian_posterior_mean(
     """Return the exact posterior mean of the correlated-Gaussian problem ``L06``.
 
     Model (the definition in the docstring of
-    ``probstat.inverse.correlated_gaussian_benchmark``, rewritten here without
-    probstat): ``x ~ N(0, C0)`` with ``C0_ij = v exp(-|s_i - s_j| / l)`` on
+    ``uncertis.inverse.correlated_gaussian_benchmark``, rewritten here without
+    uncertis): ``x ~ N(0, C0)`` with ``C0_ij = v exp(-|s_i - s_j| / l)`` on
     ``s_i = i / (n - 1)``; observations ``y_k`` are the mean of three
     neighbouring points centred at ``1 + round(k (n - 3) / max(m - 1, 1))``
     plus ``N(0, s^2)`` noise. The posterior mean solves the normal equations
     ``(A'A / s^2 + C0^-1) x = A'y / s^2``; ``C0^-1`` and the solve both use
     a Cholesky factorization. The *data* are an input (they come from
-    probstat's seeded stream); everything computed from them is independent.
+    uncertis's seeded stream); everything computed from them is independent.
     """
     grid = [i / (size - 1) for i in range(size)]
     prior = [
@@ -547,7 +547,7 @@ def kalman_filter_2d(
 
 #: Additive discs of the tomography phantom (catalog case L07b) in fractions of
 #: the grid side, ``(cx, cy, radius, value)``: copied from the docstring-level
-#: definition of ``probstat.inverse.masked_tomography_benchmark`` so that the
+#: definition of ``uncertis.inverse.masked_tomography_benchmark`` so that the
 #: reference below shares the phantom but not the code.
 TOMOGRAPHY_DISCS = (
     (0.35, 0.40, 0.20, 1.0),

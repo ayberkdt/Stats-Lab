@@ -2,7 +2,7 @@
 
 Every figure in the library follows one set of rules (ADR-0024), adapted from
 the `sunumatik` chart-aesthetics guide. You can use the same rules for your
-own figures through `probstat.visualization.theme`.
+own figures through `uncertis.visualization.theme`.
 
 ## The five rules
 
@@ -58,8 +58,8 @@ normal-vision separation, and contrast against the canvas.
 ## Using the theme
 
 ```python
-from probstat.visualization import GRAPHITE, chart_theme, save_figure
-from probstat.visualization.theme import (
+from uncertis.visualization import GRAPHITE, chart_theme, save_figure
+from uncertis.visualization.theme import (
     active_palette, band, line, new_axes, points, reference_line, title_block,
 )
 
@@ -80,7 +80,7 @@ with chart_theme():                      # or chart_theme(GRAPHITE)
     save_figure(ax.figure, "my-figure.png")
 ```
 
-Set `PROBSTAT_CHART_THEME=graphite` to render every library figure in the dark
+Set `UNCERTIS_CHART_THEME=graphite` to render every library figure in the dark
 palette, for example to produce dark-mode documentation images.
 
 ## One contract for the whole set
@@ -124,7 +124,7 @@ colours and axis titles locally.
   of forecasters, chains, methods, and sampling designs.
 
 ```python
-from probstat.visualization.theme import axis_title, entity_style
+from uncertis.visualization.theme import axis_title, entity_style
 
 axis_title("failure_probability")  # 'Failure probability'
 entity_style("truth").role  # 'reference'
@@ -140,9 +140,9 @@ checks the traces against the contract and against each other.
 
 ## Foundation figures
 
-`probstat.visualization.foundation_plots` (named `foundations` before
+`uncertis.visualization.foundation_plots` (named `foundations` before
 ADR-0096) draws the definitions of the probability and statistics guides. All
-of its functions are re-exported by `probstat.visualization`.
+of its functions are re-exported by `uncertis.visualization`.
 
 | Functions | Shows | Lab |
 |---|---|---|
@@ -177,18 +177,18 @@ uncertain.
 
 ## Study reports
 
-`probstat.visualization.study.write_study_html(study, "report.html")` writes a
+`uncertis.visualization.study.write_study_html(study, "report.html")` writes a
 self-contained page for a `UQStudy`: one section per stage with its numbers,
 cost, stream seed, and figures embedded in both palettes so the page follows
 the reader's light or dark preference.
 
 Both reports take `locale=` (`"en"` by default, `"tr"` for Turkish); the
-text comes from the message catalogue `probstat.foundations.messages`, and
+text comes from the message catalogue `uncertis.foundations.messages`, and
 Turkish numbers use the decimal comma (ADR-0085).
 
 ## Interactive explanations
 
-`probstat.visualization.interactive` writes offline HTML explainers: one
+`uncertis.visualization.interactive` writes offline HTML explainers: one
 file each, inline SVG in the same palette tokens (light and dark), native
 labelled controls, and an `aria-live` sentence with the current numbers.
 Every number is computed by the library in Python and embedded as JSON; the
@@ -295,7 +295,7 @@ the simultaneous band by fewer than 5%.
 ## Accessibility
 
 Every figure written by `save_figure` carries a text alternative (ADR-0078).
-`probstat.visualization.accessibility.describe_figure` composes it from what
+`uncertis.visualization.accessibility.describe_figure` composes it from what
 the figure already states: the assertion title, the subtitle naming the
 marks, and each axis with its label, displayed range, and log scale. It is
 stored in the file itself (PNG and SVG `Title` and `Description`, PDF
@@ -305,8 +305,8 @@ the same text as each image's `alt` attribute. Pass `description=` to
 clear description.
 
 ```python
-from probstat.visualization.accessibility import describe_figure
-from probstat.visualization.theme import axis_labels
+from uncertis.visualization.accessibility import describe_figure
+from uncertis.visualization.theme import axis_labels
 
 with chart_theme():
     ax = new_axes()
@@ -345,9 +345,9 @@ stage results, and uses `header`, `nav`, `main`, and `footer` landmarks
   `theme.matplotlib_available()`. HTML study reports still work and omit the
   figures.
 - **The default theme is light.** `chart_theme()` without an argument always
-  applies `PORCELAIN`. `PROBSTAT_CHART_THEME=graphite` changes only the
+  applies `PORCELAIN`. `UNCERTIS_CHART_THEME=graphite` changes only the
   palette that library figures use outside an explicit theme, and it is read
-  once, when `probstat.visualization.theme` is first imported; set it before
+  once, when `uncertis.visualization.theme` is first imported; set it before
   that import.
 - **Bands are capped.** `band(..., alpha=...)` never exceeds
   `MAX_BAND_ALPHA = 0.18`; a larger value is lowered without a warning.
@@ -357,8 +357,8 @@ stage results, and uses `header`, `nav`, `main`, and `footer` landmarks
   `description=` to replace it.
 
 ```python
-from probstat.visualization import PORCELAIN
-from probstat.visualization.theme import matplotlib_available
+from uncertis.visualization import PORCELAIN
+from uncertis.visualization.theme import matplotlib_available
 
 matplotlib_available()           # True
 with chart_theme() as chosen:

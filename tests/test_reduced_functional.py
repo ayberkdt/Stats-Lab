@@ -18,10 +18,10 @@ from unittest import mock
 
 import math_infra_oracles as oracles
 
-import probstat.inverse.reduced_functional as rf
-from probstat import inverse
-from probstat.foundations.stability import MODULE_STABILITY
-from probstat.inverse import (
+import uncertis.inverse.reduced_functional as rf
+from uncertis import inverse
+from uncertis.foundations.stability import MODULE_STABILITY
+from uncertis.inverse import (
     EllipticDiffusion1D,
     ForwardMapFunctional,
     ReducedFunctional,
@@ -35,7 +35,7 @@ from probstat.inverse import (
     misfit_objective,
     taylor_test,
 )
-from probstat.linalg import assemble_bar_stiffness, lu_solve
+from uncertis.linalg import assemble_bar_stiffness, lu_solve
 
 Q = Fraction
 

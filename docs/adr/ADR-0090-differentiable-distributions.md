@@ -5,15 +5,15 @@
 
 ## Context
 
-The probabilistic-programming layer (`probstat.inference.ppl`) takes the
+The probabilistic-programming layer (`uncertis.inference.ppl`) takes the
 gradient of a program by reverse-mode automatic differentiation when the
 program is traceable (ADR-0069) and by central differences otherwise. Its
 traceability stopped at the library's own laws: the constructors of
-`probstat.distributions` validated their parameters with float-only
+`uncertis.distributions` validated their parameters with float-only
 validators, so `Normal(mu, 1.0)` with a latent `mu` raised
 `AutodiffUnsupportedError` ("mu must be a real number") and the run fell
 back to finite differences. ADR-0065 (Decision 5) recorded this as future
-work in `probstat.distributions`, and ADR-0082 recorded the same for
+work in `uncertis.distributions`, and ADR-0082 recorded the same for
 `multivariate.Multinomial` with a latent probability vector. A latent site
 with a library prior such as `Gamma(2, 1)` fell back as well, because
 `Gamma.log_pdf` validated its point with `float()`. A user who writes a
@@ -107,7 +107,7 @@ a generic name.
    bracketing helper), `truncated.py` (`Truncated`), and the private
    `_wrapped.py` with the helpers the three share (structural interface
    check, `sf`/`isf`/`log_pdf` dispatch, sampling of a base law). Every
-   definition moved unchanged; `probstat.distributions.__all__` is
+   definition moved unchanged; `uncertis.distributions.__all__` is
    unchanged. As in ADR-0073, the old module path is removed without a
    shim: it was absent from every `__all__` and from the API reference,
    and only `distributions/__init__.py` imported it. The equation registry
@@ -138,7 +138,7 @@ a generic name.
   fallback path is kept under test by a latent support bound
   (`test_latent_support_bound_falls_back`).
 - Each composite law reports its own module
-  (`probstat.distributions.affine`, `.mixture`, `.truncated`); pickles of
+  (`uncertis.distributions.affine`, `.mixture`, `.truncated`); pickles of
   those three classes written by earlier versions reference the removed
   module and no longer load.
 - Remaining limits: latent support bounds, latent Dirichlet concentrations
@@ -150,7 +150,7 @@ a generic name.
 ## Verification
 
 - **Float behaviour is bit-identical.** A comparison script drew seeded
-  random parameters for every family exported by `probstat.distributions`
+  random parameters for every family exported by `uncertis.distributions`
   (25 laws each, including shapes above `LARGE_SHAPE`, `xi = 0` and
   endpoint cases), the three composite laws, and Multinomial,
   DirichletMultinomial, Dirichlet, MultivariateNormal,
@@ -213,7 +213,7 @@ a generic name.
 - **Split.** An AST comparison of every top-level definition of the old
   `wrappers.py` with the definitions in `affine.py`, `mixture.py`,
   `truncated.py` and `_wrapped.py` finds the same twelve names and no
-  difference; `probstat.distributions.__all__` is unchanged.
+  difference; `uncertis.distributions.__all__` is unchanged.
 - The documentation contract, architecture, distribution, multivariate,
   automatic-differentiation, Hamiltonian-sampler and PPL test modules pass;
   `ruff` and strict `mypy` report no issue.

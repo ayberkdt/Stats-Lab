@@ -23,7 +23,7 @@ not read for this change.
 1. **New module `design.quantized_information` (layer 5)**, standard library
    only, using `design.heteroscedastic_information` for the model class. It
    changes no existing module; the public names are exported from
-   `probstat.design`:
+   `uncertis.design`:
    - `Quantizer`, `bin_probabilities`, `BinLaw` and
      `quantized_point_information`: the bin law of a midtread quantizer
      without dither [EQ-MEAS-DES-130], with a non-subtractive uniform dither

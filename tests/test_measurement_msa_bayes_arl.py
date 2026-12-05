@@ -23,7 +23,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     GibbsState,
     InverseGammaPrior,
     crossed_cluster_bootstrap,
@@ -39,7 +39,7 @@ from probstat.measurement import (
     shewhart_arl_estimated,
     shewhart_conditional_arl,
 )
-from probstat.measurement.msa_bayes_arl import _crossed_components, _finite_condition
+from uncertis.measurement.msa_bayes_arl import _crossed_components, _finite_condition
 
 REPORT: dict[str, object] = {}  # numbers of the last run, read by the report script
 
@@ -62,7 +62,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0

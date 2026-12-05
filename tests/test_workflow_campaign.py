@@ -9,7 +9,7 @@ with hash checks, resuming, and the aborted, failed, incomplete and amendment
 paths. The data are small deterministic lines with invented numbers.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-JCGM-100-2008].
+    [REF-UNCERTIS-REPORTING], [REF-JCGM-100-2008].
 
 """
 
@@ -23,12 +23,12 @@ import math
 import unittest
 from datetime import date
 
-from probstat.measurement import (
+from uncertis.measurement import (
     CalibrationCertificate,
     TraceabilityGraph,
     TraceabilityNode,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     SCHEMA_VERSION,
     TRANSITIONS,
     CampaignBudget,
@@ -130,7 +130,7 @@ def fresh(budget: float | None = None, **kwargs) -> ExperimentCampaign:  # type:
         A campaign in the draft state.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     args = {
@@ -169,7 +169,7 @@ def drive(campaign: ExperimentCampaign, upto: str) -> ExperimentCampaign:
         The same campaign.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     done = {e.kind for e in campaign.events}
@@ -622,7 +622,7 @@ class PersistenceTests(unittest.TestCase):
         self,
     ) -> None:
         """Even a recomputed event hash cannot hide an edited raw file."""
-        from probstat.workflow.campaign import _event_hash
+        from uncertis.workflow.campaign import _event_hash
 
         data = json.loads(drive(fresh(), "ingest").to_json())
         previous = data["events"][0]["event_sha256"]
@@ -655,7 +655,7 @@ class PersistenceTests(unittest.TestCase):
             swapped["events"][2],
         )
         versioned = json.loads(text)
-        versioned["schema_version"] = "probstat.campaign/99"
+        versioned["schema_version"] = "uncertis.campaign/99"
         for bad in (dropped, swapped, versioned):
             with self.assertRaises(CampaignIntegrityError):
                 ExperimentCampaign.from_json(json.dumps(bad))

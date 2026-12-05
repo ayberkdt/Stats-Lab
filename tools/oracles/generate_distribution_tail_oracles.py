@@ -15,8 +15,8 @@ evaluated at 90 digits at the stored (rounded) root, which must be below
 SciPy is stored as a second, independent library value; it never decides a
 primary value.
 
-The module imports nothing from ``probstat``. Parameter conventions are those
-of the ``probstat`` classes (read from their docstrings), mapped to the
+The module imports nothing from ``uncertis``. Parameter conventions are those
+of the ``uncertis`` classes (read from their docstrings), mapped to the
 formulas below and to the SciPy keyword names recorded in each record.
 Quantiles are found by a bisection and a Newton polish written here, and the
 ``cdf`` and ``sf`` records of the continuous families (only those) are

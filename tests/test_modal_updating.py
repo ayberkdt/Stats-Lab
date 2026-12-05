@@ -15,7 +15,7 @@ import os
 import random
 import unittest
 
-from probstat.inverse.modal_updating import (
+from uncertis.inverse.modal_updating import (
     ModalData,
     ModalStructure,
     ModalUpdatingProblem,
@@ -433,7 +433,7 @@ class FailureTests(unittest.TestCase):
             problem.prior_sample(random.Random(0))
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowCoverageTests(unittest.TestCase):
     """TMCMC coverage and class selection over ten seeds."""
 

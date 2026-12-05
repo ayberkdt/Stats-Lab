@@ -23,7 +23,7 @@ record (it needs the inequality QP of the next package).
 
 ## Decision
 
-1. **Problem model** (`probstat.optimization.nlp`, EQ-OPT-NLP-001):
+1. **Problem model** (`uncertis.optimization.nlp`, EQ-OPT-NLP-001):
    `NonlinearProblem` (objective, gradient, optional exact Hessian, at most
    one equality block and one inequality block, bounds, variable and objective
    scales, a budget on the total number of callback evaluations),
@@ -41,7 +41,7 @@ record (it needs the inequality QP of the next package).
    compares the callbacks with central differences and reports the Hessian
    asymmetry. A missing Hessian callback is refused (status `unsupported`),
    never replaced by an approximation.
-2. **Solver** (`probstat.optimization.interior_point.minimize_interior_point`,
+2. **Solver** (`uncertis.optimization.interior_point.minimize_interior_point`,
    EQ-OPT-NLP-002, EQ-OPT-NLP-003): primal-dual barrier Newton steps on the
    slack form `g + s = 0`; the eliminated symmetric system is factored by the
    symmetric indefinite factorization and must have inertia `(n, m, 0)`; if it
@@ -95,7 +95,7 @@ record (it needs the inequality QP of the next package).
    `derivative_claim == "none"`: convergence is not a statement that the
    solution map is differentiable.
 6. **Registration.** `optimization.nlp` and `optimization.interior_point` are
-   registered experimental; the names are exported from `probstat.optimization`.
+   registered experimental; the names are exported from `uncertis.optimization`.
 
 Expected values of the fixtures (derived here; the tests check each in exact
 `Fraction` arithmetic or recompute the residual from the returned values):

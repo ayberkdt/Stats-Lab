@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 1,
-  "probstat_version": "0.27.0",
+  "uncertis_version": "0.27.0",
   "seed": 2026
  },
  "repository": {
@@ -316,7 +316,7 @@
   }
  },
  "benchmark": {
-  "probstat_version": "0.27.0",
+  "uncertis_version": "0.27.0",
   "generated": "2026-11-26",
   "problems": 23,
   "rows": 212,

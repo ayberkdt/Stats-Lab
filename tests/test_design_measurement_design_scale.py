@@ -23,7 +23,7 @@ import random
 import unittest
 from itertools import combinations_with_replacement, permutations
 
-from probstat.design import (
+from uncertis.design import (
     ChangeoverCosts,
     ExactDesign,
     MeasurementAwareDesignProblem,
@@ -42,7 +42,7 @@ from probstat.design import (
     whole_plot_exchange_design,
     whole_plot_order_cost,
 )
-from probstat.design.measurement_design_scale import _digamma, _exp_sinh
+from uncertis.design.measurement_design_scale import _digamma, _exp_sinh
 
 EULER_GAMMA = 0.5772156649015329
 
@@ -51,7 +51,7 @@ def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -65,7 +65,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert ``actual`` equals the decimal ``text`` to its last digit.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(abs(actual - float(text)), half_unit(text))
@@ -75,7 +75,7 @@ def close(left: float, right: float, tol: float) -> bool:
     """Return whether two values agree, equal infinities included.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     if math.isinf(left) or math.isinf(right):
@@ -87,7 +87,7 @@ def eliminate(matrix: list[list[float]]) -> tuple[float, list[list[float]]]:
     """Return ``ln |det A|`` and ``A^-1`` by Gauss-Jordan with pivoting.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent of the library routines.
+        [REF-UNCERTIS-VALIDATION]. Independent of the library routines.
 
     """
     n = len(matrix)
@@ -115,7 +115,7 @@ def moment(rows: list[tuple[float, ...]]) -> list[list[float]]:
     """Return ``(1/m) sum f f'`` of the rows.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     p = len(rows[0])
@@ -127,7 +127,7 @@ def t_logpdf(y, mu, sigma, nu):
     """Return the log density of a multivariate t law (dense, any size).
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent recomputation of the density.
+        [REF-UNCERTIS-VALIDATION]. Independent recomputation of the density.
 
     """
     n = len(y)
@@ -150,7 +150,7 @@ def entropy_1d(nu: float, variance: float) -> float:
     midpoint rule on ``(-pi/2, pi/2)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent of the library formula.
+        [REF-UNCERTIS-VALIDATION]. Independent of the library formula.
 
     """
     steps = 4000
@@ -233,7 +233,7 @@ def line_problem(variance=None) -> MeasurementAwareDesignProblem:
     """Return a straight-line problem on four levels.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return MeasurementAwareDesignProblem(
@@ -510,7 +510,7 @@ def split_problem() -> MeasurementAwareDesignProblem:
     """Return a problem with a three-level hard factor and a two-level easy one.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return MeasurementAwareDesignProblem(
@@ -523,7 +523,7 @@ def brute_force_cost(problem, runs, hard, weights, initial):
     """Return the least cost and transitions over every order of the runs.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent enumeration.
+        [REF-UNCERTIS-VALIDATION]. Independent enumeration.
 
     """
     best = None
@@ -625,7 +625,7 @@ def factorial_problem() -> MeasurementAwareDesignProblem:
     """Return two hard two-level factors, one easy factor and a linear model.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return MeasurementAwareDesignProblem(
@@ -652,7 +652,7 @@ class WholePlotDesignTests(unittest.TestCase):
         and the criteria are dense Gauss-Jordan computations.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Independent dense criterion.
+            [REF-UNCERTIS-VALIDATION]. Independent dense criterion.
 
         """
         if hasattr(self.__class__, "_table"):
@@ -675,7 +675,7 @@ class WholePlotDesignTests(unittest.TestCase):
         """Return the best score over every multiset of the table.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Independent dense criterion.
+            [REF-UNCERTIS-VALIDATION]. Independent dense criterion.
 
         """
         pick = 0 if criterion == "D" else 1

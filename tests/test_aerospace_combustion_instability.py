@@ -16,7 +16,7 @@ import os
 import unittest
 from dataclasses import replace
 
-from probstat.aerospace.combustion_instability import (
+from uncertis.aerospace.combustion_instability import (
     PARAMETER_NAMES,
     UNCERTAIN_NAMES,
     ChamberConfig,
@@ -31,7 +31,7 @@ from probstat.aerospace.combustion_instability import (
     thermoacoustic_model,
     thermoacoustic_modes,
 )
-from probstat.modeling import ProbabilisticModel
+from uncertis.modeling import ProbabilisticModel
 
 LENGTH = 1.0
 SPEED = 400.0
@@ -514,7 +514,7 @@ class InstabilityProbabilityTests(unittest.TestCase):
             instability_probability(reference_model(), mc_samples=0)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class InstabilityProbabilitySlow(unittest.TestCase):
     """A larger comparison; prints the numbers it measures."""
 

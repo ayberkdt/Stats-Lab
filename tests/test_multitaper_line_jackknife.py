@@ -22,8 +22,8 @@ import math
 import random
 import unittest
 
-from probstat.inference import f_sf, student_t_quantile
-from probstat.measurement import (
+from uncertis.inference import f_sf, student_t_quantile
+from uncertis.measurement import (
     ar_spectrum,
     harmonic_f_critical,
     harmonic_f_power,

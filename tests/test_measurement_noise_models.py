@@ -20,7 +20,7 @@ import random
 import statistics
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AccuracyStatement,
     AffineResponse,
     ClipStage,
@@ -45,7 +45,7 @@ from probstat.measurement import (
     sample_with_jitter,
     sinusoid_jitter_mse,
 )
-from probstat.measurement.signal import hann_window, stability_estimate, welch_psd
+from uncertis.measurement.signal import hann_window, stability_estimate, welch_psd
 
 
 class Close(unittest.TestCase):

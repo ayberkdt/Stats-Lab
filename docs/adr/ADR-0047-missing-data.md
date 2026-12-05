@@ -13,7 +13,7 @@ no pooling rules.
 
 ## Decision
 
-1. **One new layer-2 module, `probstat.inference.missing`.**
+1. **One new layer-2 module, `uncertis.inference.missing`.**
    - It imports from `foundations`, `linalg`, `distributions` and
      `optimization` (layers 0 and 1).
    - It imports `multivariate.MultivariateNormal`, from layer 2. That module

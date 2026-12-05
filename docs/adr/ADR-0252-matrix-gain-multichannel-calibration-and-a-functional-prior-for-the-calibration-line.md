@@ -47,7 +47,7 @@ by independent routes in the tests.
    - `functional_prior_study`: data drawn from the prior to check the
      standardised curve error and the coverage of the curve and of the
      inverse prediction [EQ-MEAS-CAL-066].
-3. **The new public names are exported from `probstat.measurement`.** No
+3. **The new public names are exported from `uncertis.measurement`.** No
    existing module changes.
 4. **The weights of the inversion** are the identity when there are as many
    channels as quantities (they drop out) and the inverse of the new

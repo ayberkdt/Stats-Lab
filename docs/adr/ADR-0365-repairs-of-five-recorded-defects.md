@@ -102,7 +102,7 @@ an unmodified copy of the source at the base commit `fc630761`.
    for documented behaviour, both are kept and the docstrings of the two
    functions now state the difference and that they agree for `n >= 1`. This
    row is closed as "documented, not a defect"; no code changes.
-5. **Krylov label.** `package_stability("probstat.linalg.krylov")` is
+5. **Krylov label.** `package_stability("uncertis.linalg.krylov")` is
    `"stable"` (the `linalg` package; the module has no entry in
    `MODULE_STABILITY`). The module docstring now says so. The sibling modules
    `linalg/operators.py` and `linalg/covariance_operators.py` carry the same

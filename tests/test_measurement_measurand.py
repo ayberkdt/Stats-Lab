@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.foundations import (
+from uncertis.foundations import (
     ScaleType,
     TimeScale,
     TimeStamp,
@@ -26,13 +26,13 @@ from probstat.foundations import (
     parse_unit,
     power_level_db,
 )
-from probstat.measurement import (
+from uncertis.measurement import (
     Measurand,
     MeasurandUndefinedError,
     MeasurementProcedure,
     variance_shares,
 )
-from probstat.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
+from uncertis.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
 
 
 def half_unit(text: str) -> float:
@@ -45,7 +45,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -63,7 +63,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

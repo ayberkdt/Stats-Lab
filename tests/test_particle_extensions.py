@@ -12,7 +12,7 @@ import math
 import statistics
 import unittest
 
-from probstat.filtering import (
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     NonlinearStateSpace,
     auxiliary_particle_filter,

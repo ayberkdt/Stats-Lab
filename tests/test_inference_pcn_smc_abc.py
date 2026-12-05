@@ -15,8 +15,8 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from probstat.distributions import LogNormal, Normal
-from probstat.inference import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.inference import (
     ABCResult,
     ConvergenceWarning,
     SMCResult,
@@ -27,17 +27,17 @@ from probstat.inference import (
     random_walk_metropolis,
     sequential_monte_carlo,
 )
-from probstat.inference.smc import _next_temperature
-from probstat.inverse import (
+from uncertis.inference.smc import _next_temperature
+from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
     NoiseModel,
     calibrate_linear_gaussian,
     predict,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.multivariate import MultivariateNormal
-from probstat.uq import QuantityOfInterest
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.multivariate import MultivariateNormal
+from uncertis.uq import QuantityOfInterest
 
 # Conjugate model: x_k ~ N(0, 1) a priori, y_kj ~ N(x_k, NOISE^2) independently.
 DATA = ((0.8, 1.1, 0.5, 1.3), (-0.4, -0.9, -0.2, -0.6))

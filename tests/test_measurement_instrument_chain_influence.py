@@ -33,7 +33,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AffineResponse,
     Backlash,
     CrossChannelNoiseStage,
@@ -61,7 +61,7 @@ from probstat.measurement import (
     quantized_log_likelihood,
     simulate_quantized_codes,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     LikelihoodAdapter,
     chain_holdout,
     chain_inverse_problem,

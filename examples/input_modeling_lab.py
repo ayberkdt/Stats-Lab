@@ -139,8 +139,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Gumbel, MaximumEntropy, Weibull, maximum_entropy
-from probstat.inference import (
+from uncertis.distributions import Gumbel, MaximumEntropy, Weibull, maximum_entropy
+from uncertis.inference import (
     GAMMA_FAMILY,
     GEV_FAMILY,
     LOGNORMAL_FAMILY,
@@ -158,9 +158,9 @@ from probstat.inference import (
     kolmogorov_smirnov_test,
     parameter_uncertainty_band,
 )
-from probstat.numerics import gauss_kronrod
-from probstat.risk import block_maxima
-from probstat.statistics import (
+from uncertis.numerics import gauss_kronrod
+from uncertis.risk import block_maxima
+from uncertis.statistics import (
     excess_kurtosis,
     gaussian_kde,
     gaussian_kde_multivariate,
@@ -174,7 +174,7 @@ from probstat.statistics import (
     skewness,
     standard_deviation,
 )
-from probstat.visualization import save_figure, theme
+from uncertis.visualization import save_figure, theme
 
 # Seed of the speeds, the bootstrap refits, and the parameter draws.
 SEED = 2026

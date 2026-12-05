@@ -38,7 +38,7 @@ two steps.
    checked design with the randomized run order of the child seed of the plan
    and writes the design summary into the plan label. The campaign state
    machine is unchanged.
-4. Both classes are exported from `probstat.workflow`.
+4. Both classes are exported from `uncertis.workflow`.
 
 ## Consequences
 
@@ -70,4 +70,4 @@ out-of-range level, too many runs and a cost above the budget are refused;
 a stage out of order is refused.
 
 References: [REF-JCGM-100-2008], [REF-MONTGOMERY-2017],
-[REF-PROBSTAT-REPORTING].
+[REF-UNCERTIS-REPORTING].

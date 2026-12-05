@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.design` offered information-matrix optimal designs, Bayesian and
+`uncertis.design` offered information-matrix optimal designs, Bayesian and
 sequential design and, since ADR-0146, a seeded randomized run order. The
 designs a laboratory actually runs first -- full and fractional two-level
 factorials, screening designs, central composite and Box-Behnken designs --

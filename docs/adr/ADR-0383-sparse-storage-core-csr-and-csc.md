@@ -23,8 +23,8 @@ a dense reference built in the tests). No new bibliography key is added.
 
 ## Decision
 
-`probstat.linalg.sparse` (experimental, [EQ-LINALG-SPARSE-001] to
-[EQ-LINALG-SPARSE-004]) adds, and exports from `probstat.linalg`:
+`uncertis.linalg.sparse` (experimental, [EQ-LINALG-SPARSE-001] to
+[EQ-LINALG-SPARSE-004]) adds, and exports from `uncertis.linalg`:
 
 1. **Storage.** `CSRMatrix` and `CSCMatrix`: immutable (attribute assignment
    raises, the three arrays are tuples, `copy` and `pickle` work), canonical
@@ -125,7 +125,7 @@ Commands run at the repository root (base 63c6e0a5) with
 - `python -m pytest tests/test_linalg_sparse.py -q -p no:cacheprovider`:
   58 passed, 2 skipped (the slow tier), 35 subtests passed, 17 s on Windows
   Python 3.12. `python -m unittest test_linalg_sparse` under Python 3.11.15:
-  60 tests, OK (2 skipped), 9.0 s. `PROBSTAT_SLOW=1 python -m pytest
+  60 tests, OK (2 skipped), 9.0 s. `UNCERTIS_SLOW=1 python -m pytest
   tests/test_linalg_sparse.py -k slow`: 2 passed, 34 s (the `n = 10^5` guard and the traced growth ratio).
 - MI-06 (exact values): the six triplets give `indptr (0, 2, 3, 5)`,
   `indices (0, 2, 1, 0, 2)`, `data (3, -1, 4, 5, 2)`; `A x = (0, 8, 11)` and

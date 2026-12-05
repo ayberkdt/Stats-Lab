@@ -1,8 +1,8 @@
-"""Tests for the advanced GP models of ``probstat.surrogates.gp_advanced``.
+"""Tests for the advanced GP models of ``uncertis.surrogates.gp_advanced``.
 
 Closed forms and finite differences come first (kernel algebra, derivative
 kernel blocks, operator covariances), then independent oracles (the exact GP of
-``probstat.surrogates.gaussian_process``, the sparse-to-exact limit), then
+``uncertis.surrogates.gaussian_process``, the sparse-to-exact limit), then
 noisy recovery studies with fixed seeds, then adversarial failure cases. The
 file avoids NumPy and runs in well under 30 s.
 """
@@ -15,13 +15,13 @@ import unittest
 import warnings
 from collections.abc import Sequence
 
-from probstat.linalg import Vector
-from probstat.surrogates import (
+from uncertis.linalg import Vector
+from uncertis.surrogates import (
     GaussianProcessConditioningWarning,
     fit_gaussian_process,
     gaussian_process_log_marginal_likelihood,
 )
-from probstat.surrogates.gp_advanced import (
+from uncertis.surrogates.gp_advanced import (
     Kernel,
     LinearDifferentialOperator,
     LinearKernel,

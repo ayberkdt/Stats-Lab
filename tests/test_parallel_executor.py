@@ -20,7 +20,7 @@ from unittest import mock
 
 import parallel_executor_tasks as tasks
 
-from probstat.foundations import (
+from uncertis.foundations import (
     BLOCK_RNG_RULE,
     BlockExecutionError,
     CheckpointError,
@@ -36,7 +36,7 @@ from probstat.foundations import (
     run_named_tasks,
     sha256_digest,
 )
-from probstat.statistics import RunningMoments
+from uncertis.statistics import RunningMoments
 
 _M = (1 << 64) - 1
 

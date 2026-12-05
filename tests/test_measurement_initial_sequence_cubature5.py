@@ -25,9 +25,9 @@ import math
 import random
 import unittest
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference.sbc import simulation_based_calibration
-from probstat.measurement import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference.sbc import simulation_based_calibration
+from uncertis.measurement import (
     cubature5_expectation,
     cubature5_kalman_filter,
     cubature5_rts_smoother,
@@ -62,7 +62,7 @@ def close(
         ``True`` if ``|actual - expected| <= rel |expected| + tiny``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(actual - expected) <= rel * abs(expected) + tiny

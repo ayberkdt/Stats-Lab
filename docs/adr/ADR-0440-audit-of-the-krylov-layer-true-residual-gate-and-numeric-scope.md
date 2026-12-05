@@ -26,8 +26,8 @@ file against the contracts of document 03 and document 01:
 
 ## Decision
 
-Everything below is in `src/probstat/linalg/krylov.py`, except decision 8 (one
-caller in `src/probstat/inverse/observation_laws.py`). `_setup` is shared with
+Everything below is in `src/uncertis/linalg/krylov.py`, except decision 8 (one
+caller in `src/uncertis/inverse/observation_laws.py`). `_setup` is shared with
 `gmres`, `minres` and `minres_qlp`, so decision 4 also changes those three.
 
 1. **Success on the recomputed residual (MR-03-14).** `_finish` already
@@ -100,7 +100,7 @@ caller in `src/probstat/inverse/observation_laws.py`). `_setup` is shared with
    `lsmr` damps `x - x_0`, not `x` (finding below); the docstrings of the
    result and of the stop reasons say so.
 7. **Stability label.** `linalg.krylov` keeps the package label `stable`. Reason:
-   it is existing public API (exported from `probstat.linalg`, used by
+   it is existing public API (exported from `uncertis.linalg`, used by
    `gmres`, `minres`, `kkt`, `incomplete_factorization`, `inverse`, `design`),
    all signatures stay compatible (one new keyword-only argument with a
    default), and the changed outcomes are listed under Consequences; every one
@@ -268,8 +268,8 @@ reference keys are cited as before, no key was added.
   recomputed normal residual, randomized-SVD values not scaled back, the text check
   disabled: 7 of 7 killed. Against the base source (`git archive 9d3ca1af src`) the new
   module fails in the rows of the defect table.
-- `python -m ruff check` and `python -m ruff format --check` on `src/probstat/linalg/krylov.py`
-  and `tests/test_krylov_audit.py`; `python -m mypy --strict src/probstat/linalg/krylov.py`:
+- `python -m ruff check` and `python -m ruff format --check` on `src/uncertis/linalg/krylov.py`
+  and `tests/test_krylov_audit.py`; `python -m mypy --strict src/uncertis/linalg/krylov.py`:
   no issues. `python tools/generate_api_signatures.py` regenerated the three changed signatures.
 
 ### Review-fix round (second commit)

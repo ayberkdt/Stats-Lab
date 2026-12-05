@@ -34,7 +34,7 @@ size). A record is kept only if
   derivative at 80 more digits (``mpmath.diff``).
 
 That is precision stability plus two independent checks, not a proof of
-accuracy. The module imports nothing from ``probstat``; the closed form and
+accuracy. The module imports nothing from ``uncertis``; the closed form and
 the reflection are classical and were derived here, not read from a source.
 ``--output PATH`` writes elsewhere than the fixture.
 

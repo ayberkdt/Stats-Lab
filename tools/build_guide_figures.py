@@ -24,7 +24,7 @@ Usage::
 Needs Matplotlib and the datawiz toolkit; neither is a library dependency.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-PNG-SPEC-2003].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-PNG-SPEC-2003].
 
 """
 
@@ -47,7 +47,7 @@ def _audit(figure: Any) -> list[str]:
     """Return the datawiz web-audit errors of a figure (empty when clean).
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
     import datawiz
@@ -67,7 +67,7 @@ def _render(spec: Any, palette: Any, path: Path) -> dict[str, str]:
         [REF-MATPLOTLIB], [REF-PNG-SPEC-2003].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     plt = theme.pyplot()
     with theme.chart_theme(palette):
@@ -88,7 +88,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Build the requested guide figures and their manifests.
 
     References:
-        [REF-PROBSTAT-REPORTING].
+        [REF-UNCERTIS-REPORTING].
 
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
@@ -102,7 +102,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     matplotlib.use("Agg")
     import guide_figures
 
-    from probstat.visualization.theme import GRAPHITE, PORCELAIN
+    from uncertis.visualization.theme import GRAPHITE, PORCELAIN
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     seen: dict[str, str] = {}

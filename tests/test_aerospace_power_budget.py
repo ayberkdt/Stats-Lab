@@ -23,10 +23,10 @@ import os
 import pickle
 import unittest
 
-from probstat.aerospace import power_budget as pb
-from probstat.aerospace.ascent import EARTH_MU, EARTH_RADIUS
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.sensitivity import sobol_analysis
+from uncertis.aerospace import power_budget as pb
+from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.sensitivity import sobol_analysis
 
 DESIGN = pb.demonstration_design()
 # Depth-of-discharge mode active: tighter limit than the demonstration design.
@@ -700,7 +700,7 @@ def self_build(p: float):
     return DesignTests.build(p)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowTests(unittest.TestCase):
     """Larger studies (slow tier)."""
 

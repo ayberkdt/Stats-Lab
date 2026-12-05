@@ -5,7 +5,7 @@
 
 ## Context
 
-`probstat.inference.power` covered z and t tests for means. Work package 08
+`uncertis.inference.power` covered z and t tests for means. Work package 08
 of the measurement roadmap asks for planning before the data: exact power
 for linear models, precision targets with shared errors, clustered data,
 equivalence, sequential looks, and sample-size formulas whose

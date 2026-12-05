@@ -25,9 +25,9 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.reliability import (
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.reliability import (
     ModelLimitState,
     certify_design,
     certify_violation_frequency,
@@ -44,7 +44,7 @@ from probstat.reliability import (
     solve_chance_constrained,
     verify_design_reliability,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 NORMAL = NormalDist()
@@ -194,7 +194,7 @@ class ScenarioGuaranteeTests(unittest.TestCase):
             [EQ-REL-SCENARIO-001].
 
         """
-        from probstat.distributions import Binomial
+        from uncertis.distributions import Binomial
 
         for n, d, eps in ((50, 3, 0.1), (400, 8, 0.03), (12, 12, 0.5)):
             value = scenario_confidence(n, d, eps)
@@ -278,7 +278,7 @@ class ScenarioGuaranteeTests(unittest.TestCase):
         """Out-of-range or mistyped arguments raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         with self.assertRaises(ValueError):
@@ -386,7 +386,7 @@ class ScenarioCoverageTests(unittest.TestCase):
             seed=seed,
             count_support_constraints=True,
         )
-        from probstat.foundations.random_streams import resolve_stream
+        from uncertis.foundations.random_streams import resolve_stream
 
         rng = resolve_stream(seed).child("optimise").generator()
         (cost, vertex, _), _ = corner_program(rng, n, mu, sigma)
@@ -520,7 +520,7 @@ class CertificationTests(unittest.TestCase):
         """Invalid counts, confidences, and callables raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         with self.assertRaises(ValueError):
@@ -674,7 +674,7 @@ class DeterministicEquivalentTests(unittest.TestCase):
         """Bad shapes, covariances, levels, and inequality names raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         with self.assertRaises(ValueError):
@@ -823,7 +823,7 @@ class SampleAverageTests(unittest.TestCase):
         """Invalid arguments raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
 
@@ -942,7 +942,7 @@ class ConstrainedMinimisationTests(unittest.TestCase):
         """Invalid arguments and a changing or non-finite constraint raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
 
@@ -1118,7 +1118,7 @@ class LinearRBDOTests(unittest.TestCase):
         """Invalid arguments raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         factory = linear_factory((1.0, 2.0), 6.0, self.SD)
@@ -1262,7 +1262,7 @@ class NonlinearRBDOTests(unittest.TestCase):
         """Unknown methods and bad targets raise.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         factory = linear_factory((1.0, 2.0), 6.0, 0.3)

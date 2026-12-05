@@ -1,11 +1,11 @@
 # Stochastic Processes and Random Fields
 
-`probstat.processes` covers random quantities that evolve in time or vary in
+`uncertis.processes` covers random quantities that evolve in time or vary in
 space: finite Markov chains, Poisson and compound Poisson processes, Brownian
 diffusions with exact samplers, discretization schemes for scalar SDEs,
 Gaussian random fields represented by Karhunen-Loeve (KL) expansions,
 score-based diffusion samplers, and neural SDEs.
-`probstat.modeling.RandomFieldInput` turns a truncated KL expansion into
+`uncertis.modeling.RandomFieldInput` turns a truncated KL expansion into
 ordinary model inputs, so a forward model driven by a random field runs
 through propagation, reliability, and sensitivity like any other
 `ProbabilisticModel`. All numbers below were produced by the library with the
@@ -206,10 +206,10 @@ interpolation [EQ-PROC-KL-005], which reproduces the nodal values exactly.
 
 ```python
 import math
-from probstat.modeling import ProbabilisticModel, RandomFieldInput
-from probstat.processes import CovarianceKernel, karhunen_loeve_interval
-from probstat.propagation import propagate
-from probstat.uq import QuantityOfInterest
+from uncertis.modeling import ProbabilisticModel, RandomFieldInput
+from uncertis.processes import CovarianceKernel, karhunen_loeve_interval
+from uncertis.propagation import propagate
+from uncertis.uq import QuantityOfInterest
 
 kl = karhunen_loeve_interval(CovarianceKernel("exponential", 0.3**2, 0.5),
                              0.0, 1.0, 30, variance_fraction=0.9)
@@ -375,7 +375,7 @@ The fitted drift stays within 0.056 of `-x` on the grid.
   `drift - volatility^2 / 2`.
 
 ```python
-from probstat.processes import (
+from uncertis.processes import (
     GeometricBrownianMotion, MarkovChain, OrnsteinUhlenbeck,
 )
 

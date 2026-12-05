@@ -16,7 +16,7 @@ independent of the code under test:
 * the Graeco-Latin squares are checked by counting every (Latin, Greek)
   symbol pair with ``collections.Counter``;
 * the crossover identity is compared with the exact rational least-squares
-  fit of :func:`probstat.design.analyze_crossover_carryover` and with a dense
+  fit of :func:`uncertis.design.analyze_crossover_carryover` and with a dense
   generalized least-squares solve ``(X' V^-1 X)^-1 X' V^-1 y`` built from the
   fitted variance components; the subject-mean spread of a Williams design with
   carryover is ``2 / t`` by hand; the type I error is a seeded simulation
@@ -37,7 +37,7 @@ import unittest
 from collections import Counter
 from fractions import Fraction
 
-from probstat.design import (
+from uncertis.design import (
     CrossoverDesign,
     analyze_crossover_carryover,
     analyze_crossover_random_subjects,
@@ -57,8 +57,8 @@ from probstat.design import (
     to_pseudo_components,
     williams_design,
 )
-from probstat.inference.sampling_distributions import student_t_two_sided_p
-from probstat.linalg import inverse_spd, matmul, transpose
+from uncertis.inference.sampling_distributions import student_t_two_sided_p
+from uncertis.linalg import inverse_spd, matmul, transpose
 
 # ----------------------------------------------------------------- helpers
 

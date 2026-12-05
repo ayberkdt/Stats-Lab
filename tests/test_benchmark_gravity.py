@@ -18,8 +18,8 @@ import math
 import os
 import unittest
 
-from probstat.inverse import linear_gaussian_posterior
-from probstat.inverse.benchmark_gravity import (
+from uncertis.inverse import linear_gaussian_posterior
+from uncertis.inverse.benchmark_gravity import (
     GRAVITY_BENCHMARK_CATALOG,
     centroid_depth,
     depth_weighted_tikhonov,
@@ -33,8 +33,8 @@ from probstat.inverse.benchmark_gravity import (
     sensitivity_depth_exponent,
     single_layer_fit,
 )
-from probstat.inverse.regularization import tikhonov
-from probstat.linalg import ScaledIdentityCovariance, matvec
+from uncertis.inverse.regularization import tikhonov
+from uncertis.linalg import ScaledIdentityCovariance, matvec
 
 _NODES = (
     (-0.9061798459386640, 0.2369268850561891),
@@ -413,7 +413,7 @@ class InvalidInputTests(unittest.TestCase):
             single_layer_fit(case.matrix, case.data, 20, 0, 0.0)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowDepthWeightingStudy(unittest.TestCase):
     """Seed sweep: depth weighting shifts the centroid down in (almost) every draw."""
 

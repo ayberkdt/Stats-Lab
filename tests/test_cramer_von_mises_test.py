@@ -34,8 +34,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import ChiSquare, Normal, Uniform
-from probstat.inference import (
+from uncertis.distributions import ChiSquare, Normal, Uniform
+from uncertis.inference import (
     CramerVonMisesResult,
     cramer_von_mises_asymptotic_cdf,
     cramer_von_mises_asymptotic_sf,
@@ -44,7 +44,7 @@ from probstat.inference import (
     cramer_von_mises_statistic,
     cramer_von_mises_test,
 )
-from probstat.inference.cramer_von_mises import _lower_series, _upper_tail
+from uncertis.inference.cramer_von_mises import _lower_series, _upper_tail
 
 GOLDEN = 0.6180339887498949
 
@@ -228,7 +228,7 @@ class AsymptoticLawTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-INF-GOF-CVM-002].
 
         """
@@ -369,7 +369,7 @@ class FiniteSampleLawTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-INF-GOF-CVM-004].
 
         """
@@ -506,7 +506,7 @@ class CramerVonMisesTestTests(unittest.TestCase):
         """Invalid inputs raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-INF-GOF-CVM-001].
 
         """

@@ -58,20 +58,20 @@ The registry gets a new top-level key, `measurement_fixtures`. The 23 existing
 - Checks: the count is 128; every consumer file and test exists; every kind is
   valid; every hyphenated `FX-` identifier found in the tests is a catalogued
   fixture (an unregistered one is a problem); the catalogue producer imports no
-  `probstat` module and only mpmath, numpy and scipy from outside the standard
+  `uncertis` module and only mpmath, numpy and scipy from outside the standard
   library; the external files are all registered; a changed digest needs
   `--reason` and keeps the old digest in `history`. The command-line check
   strips `history` from every data record, including the catalogue and the
   external files.
 - Scanner change: `import_scan` reads a dynamic import with a literal name
   (`__import__("scipy")`, `importlib.import_module("scipy")`) as an import of
-  that module; before, it counted as a possible `probstat` import. For a
+  that module; before, it counted as a possible `uncertis` import. For a
   producer declared independent this is looser: `__import__("numpy")` is now
   accepted when numpy is allowed, which is why the catalogue generator's own
   `__import__("scipy")` passes. It is stricter only for a producer declared to
-  import `probstat` whose only dynamic import is a literal name of another
+  import `uncertis` whose only dynamic import is a literal name of another
   module. A literal name of a repository module is followed into that module,
-  and `__import__("probstat...")` is still an import of `probstat`. The AF and
+  and `__import__("uncertis...")` is still an import of `uncertis`. The AF and
   CALIB results are unchanged (the 23 `entries` are identical to the base).
   Test variants that used literal names now use computed names; new tests cover
   the literal cases, including a repository module.
@@ -122,7 +122,7 @@ Findings.
    `tests/test_measurement_fixture_coverage.py` checks the same identifier
    coverage; the registry check adds the kind, the consumers and the
    tolerances.
-7. The scanner treated `__import__("scipy")` as a possible `probstat` import
+7. The scanner treated `__import__("scipy")` as a possible `uncertis` import
    (changed above).
 8. The Q01 ledger row said no fixture is a published reference; 65 are now
    registered as published examples (their reproduction is asserted by tests).

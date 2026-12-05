@@ -24,7 +24,7 @@ known-rank curves, a known cosine process, simulation within MCSE).
 ## Decision
 
 1. **A new module `measurement.functional_regression` (layer 5)**, standard
-   library only. It uses `probstat.linalg.symmetric_eigen` (layer 0) and
+   library only. It uses `uncertis.linalg.symmetric_eigen` (layer 0) and
    imports nothing from the other functional modules.
    - `functional_pca(curves, grid=, n_components=, tolerance=)` returns the
      eigenvalues, eigenfunctions with unit norm in the trapezoid-weighted

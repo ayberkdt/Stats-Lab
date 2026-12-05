@@ -6,9 +6,9 @@ process N(10, 1), tolerance [8, 12], measurement standard uncertainty 0.25,
 acceptance [8.5, 11.5]) and are compared within half a unit of the last stored
 digit. The lot risks for a Student-t or rectangular error have no stored value:
 each is checked against a formula recomputed here by another route (the
-single-item risks of ``probstat.risk.global_risks_nonnormal`` and their powers,
-the normal-error lot and pair risks of ``probstat.risk.lot_global_risks`` and
-``probstat.risk.pair_global_risks``, a closed form for a rectangular error
+single-item risks of ``uncertis.risk.global_risks_nonnormal`` and their powers,
+the normal-error lot and pair risks of ``uncertis.risk.lot_global_risks`` and
+``uncertis.risk.pair_global_risks``, a closed form for a rectangular error
 (a normal density against a piecewise linear function), the limit of large
 degrees of freedom and a seeded simulation within four standard errors), never
 used as an expected value.
@@ -25,8 +25,8 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.numerics import integrate
-from probstat.risk import (
+from uncertis.numerics import integrate
+from uncertis.risk import (
     LotModel,
     NonNormalLotRisks,
     PairModel,
@@ -38,7 +38,7 @@ from probstat.risk import (
     student_t_error,
     uniform_error,
 )
-from probstat.risk.conformity import _legendre_rule
+from uncertis.risk.conformity import _legendre_rule
 
 _STANDARD = NormalDist()
 LIMITS = {"lower": 8.0, "upper": 12.0, "accept_lower": 8.5, "accept_upper": 11.5}
@@ -332,7 +332,7 @@ def adaptive_lot_probabilities(
     """Return ``(P(accept), P(accept and conform))`` of a lot, normal error.
 
     Each single-item integral over the true value uses the adaptive rule of
-    ``probstat.numerics.integrate`` and the common factor a 16-node
+    ``uncertis.numerics.integrate`` and the common factor a 16-node
     Gauss-Legendre rule on 8 panels of width 2, an assembly that shares no
     code with the grid of ``lot_risks_nonnormal`` (derived here).
 

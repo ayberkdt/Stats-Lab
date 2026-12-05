@@ -12,7 +12,7 @@ bookkeeping count of the module and are marked as pins in their docstrings,
 and one test checks a helper of this file (marked as such).
 
 References:
-    [REF-PROBSTAT-REPORTING]. The formulas are named in the docstrings of the
+    [REF-UNCERTIS-REPORTING]. The formulas are named in the docstrings of the
     tests; classical results are cited in ADR-0448.
 
 """
@@ -45,52 +45,52 @@ from test_experimental_design import (
 )
 from test_workflow_campaign import drive, fresh
 
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     four_dimensional_variational,
     incremental_four_dimensional_variational,
     weak_constraint_four_dimensional_variational,
 )
-from probstat.design import (
+from uncertis.design import (
     empirical_bernstein_confidence_sequence,
     hedged_capital_confidence_sequence,
     hoeffding_confidence_sequence,
     laplace_information_gain,
 )
-from probstat.foundations import (
+from uncertis.foundations import (
     CheckpointError,
     derive_seed,
     run_blocks,
 )
-from probstat.foundations.parallel_executor import BlockRunCancelled
-from probstat.inference import laplace_approximation
-from probstat.inverse import (
+from uncertis.foundations.parallel_executor import BlockRunCancelled
+from uncertis.inference import laplace_approximation
+from uncertis.inverse import (
     ExpansionData,
     ExpansionInferenceProblem,
     ModelSpec,
     WhitenedGaussianPriorTarget,
     laplace_fit,
 )
-from probstat.inverse.gauss_newton import CallbackForward
-from probstat.inverse.laplace_nonlinear import NonlinearBayesProblem
-from probstat.inverse.laplace_nonlinear import (
+from uncertis.inverse.gauss_newton import CallbackForward
+from uncertis.inverse.laplace_nonlinear import NonlinearBayesProblem
+from uncertis.inverse.laplace_nonlinear import (
     laplace_approximation as inverse_laplace_approximation,
 )
-from probstat.linalg import DenseCovariance, DenseOperator, DiagonalCovariance
-from probstat.measurement import (
+from uncertis.linalg import DenseCovariance, DenseOperator, DiagonalCovariance
+from uncertis.measurement import (
     DatasetManifest,
     ManifestVerificationError,
     RawFile,
     derived_cache_key,
 )
-from probstat.numerics import performance_profile
-from probstat.optimization import adam_minimize
-from probstat.reliability import (
+from uncertis.numerics import performance_profile
+from uncertis.optimization import adam_minimize
+from uncertis.reliability import (
     scenario_confidence,
     scenario_posterior_violation_bound,
     scenario_sample_size,
     scenario_violation_bound,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     CampaignInputError,
     CampaignIntegrityError,
     ExperimentCampaign,
@@ -261,7 +261,7 @@ class LaplaceLinearGaussianTests(unittest.TestCase):
     """MR-08-06: ``inverse.benchmark_inference.laplace_fit`` is exact when linear.
 
     Scope: the row names ``inference.laplace_fit``; the function audited is
-    ``probstat.inverse.benchmark_inference.laplace_fit`` (the benchmark fit of
+    ``uncertis.inverse.benchmark_inference.laplace_fit`` (the benchmark fit of
     the expansion-history problem, dense Gauss-Newton Hessian). The general
     routes ``inference.laplace_approximation`` and ``inverse.laplace_approximation``
     are separate functions, audited in ``InverseLaplaceApproximationTests`` and
@@ -633,7 +633,7 @@ class StructuredSourceModelTests(unittest.TestCase):
     @classmethod
     def model(cls) -> Any:
         """Return the structured model."""
-        from probstat.uq import (
+        from uncertis.uq import (
             LinearSourceModel,
             MeasurementSource,
             SourceGraph,
@@ -724,7 +724,7 @@ class StructuredSourceModelTests(unittest.TestCase):
 
     def test_posterior_and_evidence_equal_the_dense_model(self) -> None:
         """Mean, covariance, precision and log evidence match the dense route."""
-        from probstat.uq.linear_source_model import SourceData
+        from uncertis.uq.linear_source_model import SourceData
 
         model = self.model()
         ref = self.dense_reference()
@@ -1168,7 +1168,7 @@ class AdamReplayTests(unittest.TestCase):
 
     def test_block_streams_are_deterministic_and_distinct(self) -> None:
         """Step ``t`` draws from ``RandomStream(seed).child('adam', t)``."""
-        from probstat.foundations import RandomStream
+        from uncertis.foundations import RandomStream
 
         _, _, streams = self._run(5)
         root = RandomStream(11)

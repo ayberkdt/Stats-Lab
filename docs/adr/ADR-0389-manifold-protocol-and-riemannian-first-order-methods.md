@@ -8,7 +8,7 @@
 Orthogonality, unit norm and rotation constraints are geometry, not box or
 penalty constraints. A search of `src/` and `tests/` for `manifold`,
 `retraction`, `riemann`, `stiefel` and `grassmann` found no optimizer on a
-manifold; the optimizers of `probstat.optimization` are Euclidean
+manifold; the optimizers of `uncertis.optimization` are Euclidean
 (`minimize_bfgs`, `trust_region_newton_cg`, `adam_minimize`). `measurement/
 rotations.py` has `Quaternion`, `skew` and `rotation_to_quaternion` for
 rotations as measurement quantities, but `measurement` is layer 5 and
@@ -24,7 +24,7 @@ records.
 
 ## Decision
 
-`probstat.optimization.manifolds` and `probstat.optimization.riemannian`
+`uncertis.optimization.manifolds` and `uncertis.optimization.riemannian`
 (both registered as experimental in `MODULE_STABILITY`, exported from the
 package `__init__`).
 
@@ -153,7 +153,7 @@ package `__init__`).
 Commands run at the repository root (base 63c6e0a5), `PYTHONPATH="src;tests"`.
 
 - `python -m pytest tests/test_riemannian.py`: 62 passed, 1 skipped (the slow
-  tier, `PROBSTAT_SLOW=1`, a conjugate-gradient run on a sphere with n = 10^5,
+  tier, `UNCERTIS_SLOW=1`, a conjugate-gradient run on a sphere with n = 10^5,
   passed in 103 s when enabled). Under Python 3.11.15, `python -m unittest
   test_riemannian`: 63 tests, OK (skipped=1).
 - `python -m pytest tests/test_documentation_contract.py

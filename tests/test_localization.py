@@ -1,7 +1,7 @@
 """Tests for the message catalogue and the localized study reports (ADR-0085).
 
 The English output of :meth:`UQStudy.report` and
-:func:`probstat.visualization.study.study_html` must be byte-identical to
+:func:`uncertis.visualization.study.study_html` must be byte-identical to
 the output recorded before the catalogue existed. The recorded files in
 ``tests/fixtures/`` were written by the code as it stood before the change,
 from the deterministic study built by :func:`fixture_study`, which reaches
@@ -21,11 +21,11 @@ from collections.abc import Iterator
 from pathlib import Path
 from unittest import mock
 
-from probstat.distributions import LogNormal, Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
-from probstat.workflow import UQStudy
-from probstat.workflow.study import StageRecord
+from uncertis.distributions import LogNormal, Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
+from uncertis.workflow import UQStudy
+from uncertis.workflow.study import StageRecord
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CREATED = "2026-11-11T09:30:00+00:00"
@@ -131,12 +131,12 @@ def fixture_study() -> UQStudy:
 def fixed_provenance() -> Iterator[None]:
     """Fix the library, Python, and platform strings of the provenance."""
     with (
-        mock.patch("probstat.__version__", "0.0.test"),
+        mock.patch("uncertis.__version__", "0.0.test"),
         mock.patch("platform.python_version", return_value="3.12.0"),
         mock.patch("platform.python_implementation", return_value="CPython"),
         mock.patch("platform.platform", return_value="TestOS-1.0"),
         mock.patch(
-            "probstat.visualization.theme.matplotlib_available", return_value=False
+            "uncertis.visualization.theme.matplotlib_available", return_value=False
         ),
     ):
         yield
@@ -160,7 +160,7 @@ class EnglishOutputIsUnchanged(unittest.TestCase):
 
     def test_html_report_is_byte_identical(self) -> None:
         """``study_html`` reproduces the recorded page byte for byte."""
-        from probstat.visualization.study import study_html
+        from uncertis.visualization.study import study_html
 
         with fixed_provenance():
             page = study_html(fixture_study())
@@ -168,13 +168,13 @@ class EnglishOutputIsUnchanged(unittest.TestCase):
 
     def test_locale_is_never_read_from_the_environment(self) -> None:
         """Turkish environment variables leave the default report English."""
-        from probstat.visualization.study import study_html
+        from uncertis.visualization.study import study_html
 
         environment = {
             "LANG": "tr_TR.UTF-8",
             "LC_ALL": "tr_TR.UTF-8",
             "LANGUAGE": "tr",
-            "PROBSTAT_LOCALE": "tr",
+            "UNCERTIS_LOCALE": "tr",
         }
         with mock.patch.dict("os.environ", environment), fixed_provenance():
             report = fixture_study().report()
@@ -188,7 +188,7 @@ class CatalogueTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Load both catalogues."""
-        from probstat.foundations.messages import catalogue
+        from uncertis.foundations.messages import catalogue
 
         self.english = catalogue("en")
         self.turkish = catalogue("tr")
@@ -199,7 +199,7 @@ class CatalogueTests(unittest.TestCase):
 
     def test_plural_forms_and_placeholders_match(self) -> None:
         """Each entry has the same plural forms and placeholders in both locales."""
-        from probstat.foundations.messages import placeholders
+        from uncertis.foundations.messages import placeholders
 
         for key, english in self.english.items():
             turkish = self.turkish[key]
@@ -247,7 +247,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_turkish_uses_decimal_comma_and_group_dot(self) -> None:
         """CLDR Turkish symbols: decimal ``,`` and group ``.``."""
-        from probstat.foundations.messages import format_number
+        from uncertis.foundations.messages import format_number
 
         self.assertEqual(format_number(0.0243, ".3g", "tr"), "0,0243")
         self.assertEqual(format_number(1234567.891, ",.2f", "tr"), "1.234.567,89")
@@ -258,7 +258,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_message_localizes_numbers_but_not_text(self) -> None:
         """Numeric fields get locale separators; string fields stay as given."""
-        from probstat.foundations.messages import message
+        from uncertis.foundations.messages import message
 
         self.assertEqual(
             message("report.budget", "tr", budget=50_000, remaining=1_234),
@@ -271,7 +271,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_plural_categories(self) -> None:
         """CLDR plural rules: English ``one`` only for the integer 1."""
-        from probstat.foundations.messages import message, plural_category
+        from uncertis.foundations.messages import message, plural_category
 
         self.assertEqual(plural_category(1, "en"), "one")
         self.assertEqual(plural_category(1.0, "en"), "other")
@@ -289,7 +289,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_unknown_locale_is_rejected(self) -> None:
         """Only the shipped catalogues are accepted."""
-        from probstat.foundations.messages import check_locale, message
+        from uncertis.foundations.messages import check_locale, message
 
         with self.assertRaises(ValueError):
             message("report.root_seed", "de", seed=1)
@@ -300,7 +300,7 @@ class NumberAndPluralTests(unittest.TestCase):
 
     def test_html_message_escapes_fields_and_text(self) -> None:
         """Field values cannot inject markup into an HTML report."""
-        from probstat.foundations.messages import html_message
+        from uncertis.foundations.messages import html_message
 
         self.assertEqual(
             html_message("study_html.warning", "en", message="<b>x</b> & y"),
@@ -335,7 +335,7 @@ class TurkishReportTests(unittest.TestCase):
 
     def test_html_report(self) -> None:
         """The Turkish HTML report declares ``lang="tr"`` and keeps its structure."""
-        from probstat.visualization.study import study_html
+        from uncertis.visualization.study import study_html
 
         with fixed_provenance():
             english = study_html(fixture_study())

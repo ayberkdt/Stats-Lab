@@ -89,16 +89,16 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Normal
-from probstat.foundations.random_streams import resolve_stream
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     gauss_hermite,
     standard_normal_cdf,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     ModelLimitState,
     ak_mcs,
     bivariate_normal_cdf,
@@ -110,7 +110,7 @@ from probstat.reliability import (
     model_monte_carlo,
     multi_point_form,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 # Root seed of the AK-MCS runs and of the redrawn AK-MCS population.
 SEED = 1
@@ -138,7 +138,7 @@ def save(figure_or_axes: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     figure = getattr(figure_or_axes, "figure", figure_or_axes)
     path = save_figure(figure, OUTPUT / name)
@@ -335,7 +335,7 @@ def design_point_section() -> None:
         f"crude MC (2e5)={crude.probability:.4e} +- {crude.standard_error:.1e}"
     )
     if has_matplotlib():
-        from probstat.visualization.reliability_plots import plot_design_points
+        from uncertis.visualization.reliability_plots import plot_design_points
 
         rng = random.Random(3)
         centres = mixture.centers
@@ -413,7 +413,7 @@ def ak_mcs_figures(result: Any, *, seed: int) -> None:
         [EQ-REL-AKMCS-001], [REF-ECHARD-GAYTON-LEMAIRE-2011].
 
     """
-    from probstat.visualization.reliability_plots import (
+    from uncertis.visualization.reliability_plots import (
         plot_ak_mcs_classification,
         plot_ak_mcs_convergence,
     )

@@ -104,7 +104,7 @@ definitions, no change to constructors, `log_pdf`, or `pdf` methods.
    [EQ-DIST-DIR-007]. `Dirichlet.log_pdf` is not edited; it improves through
    the normalizer.
 8. **One Euler constant.** `numerics.special.EULER_GAMMA` (DLMF 5.2.3,
-   exported from `probstat.numerics`) replaces the four literals;
+   exported from `uncertis.numerics`) replaces the four literals;
    `distributions.gev`, which imported the Gumbel copy, imports it too. All
    four former literals round to the same double, so the change is
    numerically neutral.
@@ -153,7 +153,7 @@ two-product (500 random pairs), 45-digit references for the split constants,
 50-digit decimal logarithms and `log Gamma` for `dd_log`, `dd_log1pmx`, and
 `sigma`, the exact-rational re-derivation of the Temme table (13 x 26 entries
 equal after rounding; `c_2(0) = 25/6048`), 40- and 30-digit references
-(`probstat.numerics.reference`) for the normal, gamma, and beta functions,
+(`uncertis.numerics.reference`) for the normal, gamma, and beta functions,
 reference `log Gamma` and the digamma asymptotic series (DLMF 5.11.2) in
 50-digit arithmetic for the Dirichlet, and the four former literals for the
 Euler constant. `tests/test_profiles_and_reference.py` keeps the ADR-0077
@@ -212,7 +212,7 @@ Euler constant: `float(0.57721566490153286060651209008240243)`,
 `0.57721566490153286061`, and `0.5772156649015329` are the same double,
 equal to the correctly rounded DLMF 5.2.3 value; the test asserts that
 `gev`, `gumbel`, `rayleigh`, `fitting`, and `differential` hold the same
-object as `probstat.numerics.EULER_GAMMA`.
+object as `uncertis.numerics.EULER_GAMMA`.
 
 The existing suites of every touched package pass unchanged
 (distributions, multivariate, information, inference fitting, extreme

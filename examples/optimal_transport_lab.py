@@ -113,8 +113,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from probstat.distributions import Bernoulli, Beta, Exponential, Gamma, Normal, Poisson
-from probstat.information import (
+from uncertis.distributions import Bernoulli, Beta, Exponential, Gamma, Normal, Poisson
+from uncertis.information import (
     exact_transport,
     fisher_information,
     fisher_rao_categorical,
@@ -134,7 +134,7 @@ from probstat.information import (
     sinkhorn_divergence,
     squared_euclidean_cost_matrix,
 )
-from probstat.numerics import composite_simpson
+from uncertis.numerics import composite_simpson
 
 # Seed of the transport problems; the figure problem uses SEED + 1.
 SEED = 2026
@@ -160,7 +160,7 @@ def save(figure_or_axes: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     figure = getattr(figure_or_axes, "figure", figure_or_axes)
     path = save_figure(figure, OUTPUT / name)
@@ -180,7 +180,7 @@ def figures(rng: random.Random) -> None:
         [REF-PEYRE-CUTURI-2019], [REF-VILLANI-2009].
 
     """
-    from probstat.visualization.transport_plots import (
+    from uncertis.visualization.transport_plots import (
         plot_displacement_interpolation,
         plot_plan_matrices,
         plot_quantile_wasserstein,

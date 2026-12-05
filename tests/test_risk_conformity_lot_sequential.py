@@ -21,8 +21,8 @@ import unittest
 from fractions import Fraction
 from itertools import product
 
-from probstat.numerics import integrate
-from probstat.risk import (
+from uncertis.numerics import integrate
+from uncertis.risk import (
     LotInspectionModel,
     LotStoppingPlan,
     lot_conformance_probability,

@@ -21,8 +21,8 @@ Chapter 5; Pearlmutter 1994).
 
 ## Decision
 
-1. **`probstat.numerics.reverse_autodiff`** (exported from
-   `probstat.numerics`): `ReverseVariable` records each operation on an
+1. **`uncertis.numerics.reverse_autodiff`** (exported from
+   `uncertis.numerics`): `ReverseVariable` records each operation on an
    append-only tape as (parent indices, local partials) and supports the
    same programs as forward mode: `+ - * / **`, comparisons, `bool`,
    `hash`, `abs`, and every `admath` function (exp, expm1, log [base],
@@ -66,7 +66,7 @@ Chapter 5; Pearlmutter 1994).
    reverse-mode module.
 5. **`GradientEvaluator` moved** from `numerics.autodiff` to the new
    `numerics.gradient_oracle` (it needs both modes; the public name
-   `probstat.numerics.GradientEvaluator` is unchanged). Options
+   `uncertis.numerics.GradientEvaluator` is unchanged). Options
    (`numerics.GRADIENT_OPTIONS`): `"auto"` (forward mode with
    finite-difference fallback, unchanged), `"auto-reverse"` (reverse mode
    with the same fallback), `"autodiff"` and its alias `"forward"`,
@@ -89,7 +89,7 @@ Chapter 5; Pearlmutter 1994).
    would change the recorded `gradient_method` and, at rounding level, the
    draws of every seeded run. It is therefore opt-in for direct sampler
    calls.
-8. **PPL.** In `probstat.inference.ppl` the option `"auto"` (and `None`)
+8. **PPL.** In `uncertis.inference.ppl` the option `"auto"` (and `None`)
    now means `"auto-reverse"` (`ppl_gradient_option`) for `sample`,
    `fit_advi`, `laplace`, `ModelIR.gradient` and
    `ModelIR.gradient_evaluator`: a traceable program (model code and
@@ -99,7 +99,7 @@ Chapter 5; Pearlmutter 1994).
    and `gradient_fallback_reason`. Density mode passes `ReverseVariable`
    values through `log_pdf` results and deterministic sites like duals.
    `"autodiff"`/`"forward"` still select forward mode. The distribution
-   classes of `probstat.distributions` still validate parameters as reals,
+   classes of `uncertis.distributions` still validate parameters as reals,
    so a latent parameter of a library distribution remains non-traceable
    (ADR-0065, item 5).
 
@@ -111,7 +111,7 @@ Chapter 5; Pearlmutter 1994).
   `gradient_method` reads `"reverse"` instead of `"autodiff"`. One existing
   assertion (`tests/test_mcmc_diagnostics_autodiff.py`, dual-capable PPL
   model) was updated accordingly. Programs that fall back are unaffected.
-- `probstat.numerics.autodiff.GradientEvaluator` and its private type
+- `uncertis.numerics.autodiff.GradientEvaluator` and its private type
   aliases no longer exist at that module path; the package-level name is
   unchanged.
 - The forward-mode `admath` functions take one extra `isinstance` check for

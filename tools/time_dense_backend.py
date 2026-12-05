@@ -24,14 +24,14 @@ import random
 import time
 from collections.abc import Callable
 
-from probstat.linalg import (
+from uncertis.linalg import (
     Matrix,
     NumPyBackend,
     PythonBackend,
     use_backend,
 )
-from probstat.multivariate import MultivariateNormal
-from probstat.surrogates import gaussian_process_log_marginal_likelihood
+from uncertis.multivariate import MultivariateNormal
+from uncertis.surrogates import gaussian_process_log_marginal_likelihood
 
 
 def best_time(task: Callable[[], object], repeats: int = 3) -> float:

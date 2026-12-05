@@ -6,15 +6,15 @@ import math
 import statistics
 import unittest
 
-from probstat.distributions import LogNormal, Normal, Uniform, Weibull
-from probstat.foundations import (
+from uncertis.distributions import LogNormal, Normal, Uniform, Weibull
+from uncertis.foundations import (
     ContinuousProbabilityLaw,
     HazardFunction,
     LogProbabilityDensity,
     QuantileFunction,
     SurvivalFunction,
 )
-from probstat.inference import (
+from uncertis.inference import (
     anderson_darling_test,
     fit_lognormal_mle,
     fit_normal_mle,
@@ -22,7 +22,7 @@ from probstat.inference import (
     normal_mean_confidence_interval,
     wilson_score_interval,
 )
-from probstat.multivariate import MultivariateNormal
+from uncertis.multivariate import MultivariateNormal
 
 
 class LogNormalTests(unittest.TestCase):

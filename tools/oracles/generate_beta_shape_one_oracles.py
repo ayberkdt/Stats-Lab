@@ -12,7 +12,7 @@ the two tails that are small for a small shape,
 ``1 - (1 - x)^b`` (the CDF of ``Beta(1, b)``), with mpmath at 50 decimal digits
 and prints each as a ``repr`` of the correctly rounded double, together with a
 second evaluation at 80 digits that must give the same double. The script
-imports nothing from ``probstat``; the numbers pasted into
+imports nothing from ``uncertis``; the numbers pasted into
 ``tests/test_recorded_defect_repairs.py`` come from its output.
 
 References:

@@ -35,8 +35,8 @@ from datetime import date
 from decimal import Decimal, getcontext
 from fractions import Fraction
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.measurement import (
     BULLETIN_A_PREDICTION,
     EARTH_ROTATION_RATE,
     IANA_LEAP_SECOND_TABLE,
@@ -102,7 +102,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0

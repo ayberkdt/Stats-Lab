@@ -1,17 +1,17 @@
-"""Parity of probstat with R on fixed public datasets.
+"""Parity of uncertis with R on fixed public datasets.
 
 ``tools/r_oracles/parity.R`` evaluates R 4.6.2 (base, recommended packages,
 fitdistrplus, ismev, e1071) on literal copies of classic R datasets and writes
 ``tests/data/r_parity.json``: the R version, the package versions, the
 datasets, and one record per case with the exact R call, the R values, the
-tolerance, and its reason. This module repeats every case in probstat and
-requires ``|probstat - R| <= absolute + relative |R|`` for every value. R is
+tolerance, and its reason. This module repeats every case in uncertis and
+requires ``|uncertis - R| <= absolute + relative |R|`` for every value. R is
 not needed to run it; regenerate the file with
 ``Rscript tools/r_oracles/parity.R`` from the repository root.
 
 References:
     [REF-R-CORE-TEAM], [REF-HYNDMAN-FAN-1996]. No new equation; each case
-    names the probstat function whose equations it checks.
+    names the uncertis function whose equations it checks.
 
 """
 
@@ -26,8 +26,8 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from probstat import distributions
-from probstat.inference import (
+from uncertis import distributions
+from uncertis.inference import (
     GAMMA_FAMILY,
     LOGNORMAL_FAMILY,
     WEIBULL_FAMILY,
@@ -70,16 +70,16 @@ from probstat.inference import (
     wilcoxon_signed_rank_test,
     wilson_score_interval,
 )
-from probstat.inference.survival import (
+from uncertis.inference.survival import (
     fit_cox_model,
     kaplan_meier,
     log_rank_test,
     survival_data,
 )
-from probstat.modeling import kendall_tau
-from probstat.optimization import gauss_newton_covariance, least_squares
-from probstat.risk import fit_gev
-from probstat.statistics import (
+from uncertis.modeling import kendall_tau
+from uncertis.optimization import gauss_newton_covariance, least_squares
+from uncertis.risk import fit_gev
+from uncertis.statistics import (
     STUDENT_SLEEP,
     excess_kurtosis,
     interquartile_range,
@@ -94,7 +94,7 @@ from probstat.statistics import (
     trimmed_mean,
     variance,
 )
-from probstat.timeseries import acf, fit_arima, pacf, yule_walker
+from uncertis.timeseries import acf, fit_arima, pacf, yule_walker
 
 REPOSITORY_ROOT = Path(__file__).parents[1]
 PARITY_FILE = REPOSITORY_ROOT / "tests" / "data" / "r_parity.json"
@@ -110,7 +110,7 @@ ADAPTERS: dict[str, Adapter] = {}
 
 
 def adapter(*case_ids: str) -> Callable[[Adapter], Adapter]:
-    """Register a function that computes the probstat side of some cases.
+    """Register a function that computes the uncertis side of some cases.
 
     Args:
         *case_ids: Ids of the JSON cases the function answers.
@@ -220,13 +220,13 @@ def pair(interval: Any) -> list[float]:
 
 
 def law_values(case: dict[str, Any]) -> Values:
-    """Evaluate a probstat law's method at the case's points.
+    """Evaluate a uncertis law's method at the case's points.
 
     References:
         [REF-R-CORE-TEAM]. No new equation; the law's own equations apply.
 
     """
-    spec = case["probstat"]
+    spec = case["uncertis"]
     law = getattr(distributions, spec["law"])(**spec["parameters"])
     method = getattr(law, spec["method"])
     discrete = spec["method"] == "pmf" or spec["law"] in {
@@ -239,14 +239,14 @@ def law_values(case: dict[str, Any]) -> Values:
 
 
 for _case in CASES:
-    if _case["area"] == "distributions" and "law" in _case.get("probstat", {}):
+    if _case["area"] == "distributions" and "law" in _case.get("uncertis", {}):
         adapter(_case["id"])(law_values)
 
 
 @adapter("dist.noncentral_t.cdf")
 def _noncentral_t(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``dist.noncentral_t.cdf``."""
-    spec = case["probstat"]
+    """Compute the uncertis side of case ``dist.noncentral_t.cdf``."""
+    spec = case["uncertis"]
     return {
         "values": [
             noncentral_t_cdf(x, spec["df"], spec["noncentrality"])
@@ -257,8 +257,8 @@ def _noncentral_t(case: dict[str, Any]) -> Values:
 
 @adapter("dist.studentized_range.cdf")
 def _studentized_range(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``dist.studentized_range.cdf``."""
-    spec = case["probstat"]
+    """Compute the uncertis side of case ``dist.studentized_range.cdf``."""
+    spec = case["uncertis"]
     return {
         "values": [
             studentized_range_cdf(q, spec["groups"], spec["df"]) for q in spec["points"]
@@ -271,8 +271,8 @@ def _studentized_range(case: dict[str, Any]) -> Values:
 
 @adapter(*(f"descriptive.quantile.type{kind}" for kind in range(1, 10)))
 def _quantile(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
-    spec = case["probstat"]
+    """Compute the uncertis side of the cases named in its decorator."""
+    spec = case["uncertis"]
     values = quantiles(
         column("sleep", "extra"), spec["probabilities"], method=spec["method"]
     )
@@ -281,8 +281,8 @@ def _quantile(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.quantile.all_types.faithful")
 def _quantile_all_types(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.quantile.all_types.faithful``."""
-    levels = case["probstat"]["probabilities"]
+    """Compute the uncertis side of case ``descriptive.quantile.all_types.faithful``."""
+    levels = case["uncertis"]["probabilities"]
     eruptions = column("faithful", "eruptions")
     return {
         f"type{kind}": quantiles(eruptions, levels, method=kind)
@@ -292,7 +292,7 @@ def _quantile_all_types(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.variance")
 def _variance(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.variance``."""
+    """Compute the uncertis side of case ``descriptive.variance``."""
     mpg = column("mtcars", "mpg")
     return {
         "variance": variance(mpg, ddof=1),
@@ -302,7 +302,7 @@ def _variance(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.mad")
 def _mad(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.mad``."""
+    """Compute the uncertis side of case ``descriptive.mad``."""
     x = column("faithful", "eruptions")
     return {
         "raw": median_absolute_deviation(x, normal_consistent=False),
@@ -312,19 +312,19 @@ def _mad(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.iqr")
 def _iqr(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.iqr``."""
+    """Compute the uncertis side of case ``descriptive.iqr``."""
     return {"iqr": interquartile_range(column("faithful", "waiting"))}
 
 
 @adapter("descriptive.trimmed_mean")
 def _trimmed_mean(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.trimmed_mean``."""
+    """Compute the uncertis side of case ``descriptive.trimmed_mean``."""
     return {"trimmed_mean": trimmed_mean(column("chickwts", "weight"), 0.1)}
 
 
 @adapter("descriptive.cor.pearson")
 def _pearson(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.cor.pearson``."""
+    """Compute the uncertis side of case ``descriptive.cor.pearson``."""
     return {
         "correlation": pearson_correlation(
             column("mtcars", "mpg"), column("mtcars", "wt")
@@ -334,7 +334,7 @@ def _pearson(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.cor.spearman")
 def _spearman(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.cor.spearman``."""
+    """Compute the uncertis side of case ``descriptive.cor.spearman``."""
     return {
         "correlation": spearman_correlation(
             column("mtcars", "mpg"), column("mtcars", "hp")
@@ -344,33 +344,33 @@ def _spearman(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.cor.kendall")
 def _kendall(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.cor.kendall``."""
+    """Compute the uncertis side of case ``descriptive.cor.kendall``."""
     return {"correlation": kendall_tau(column("mtcars", "mpg"), column("mtcars", "hp"))}
 
 
 @adapter("descriptive.skewness.type1")
 def _skewness(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.skewness.type1``."""
+    """Compute the uncertis side of case ``descriptive.skewness.type1``."""
     return {"skewness": skewness(column("faithful", "eruptions"))}
 
 
 @adapter("descriptive.kurtosis.type1")
 def _kurtosis(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``descriptive.kurtosis.type1``."""
+    """Compute the uncertis side of case ``descriptive.kurtosis.type1``."""
     return {"excess_kurtosis": excess_kurtosis(column("faithful", "eruptions"))}
 
 
 @adapter("descriptive.skewness.type2", "descriptive.skewness.type3")
 def _skewness_types(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
-    kind = case["probstat"]["type"]
+    """Compute the uncertis side of the cases named in its decorator."""
+    kind = case["uncertis"]["type"]
     return {"skewness": skewness(column("faithful", "eruptions"), type=kind)}
 
 
 @adapter("descriptive.kurtosis.type2", "descriptive.kurtosis.type3")
 def _kurtosis_types(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
-    kind = case["probstat"]["type"]
+    """Compute the uncertis side of the cases named in its decorator."""
+    kind = case["uncertis"]["type"]
     return {
         "excess_kurtosis": excess_kurtosis(column("faithful", "eruptions"), type=kind)
     }
@@ -378,16 +378,16 @@ def _kurtosis_types(case: dict[str, Any]) -> Values:
 
 @adapter("descriptive.bandwidth.nrd0", "descriptive.bandwidth.nrd")
 def _bandwidth_rule(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
-    rule = case["probstat"]["rule"]
+    """Compute the uncertis side of the cases named in its decorator."""
+    rule = case["uncertis"]["rule"]
     return {"bandwidth": kde_bandwidth(column("faithful", "eruptions"), rule=rule)}
 
 
 @adapter("descriptive.bandwidth.ucv", "descriptive.bandwidth.bcv")
 def _bandwidth_cv(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     selection = select_kde_bandwidth(
-        column("faithful", "eruptions"), method=case["probstat"]["method"]
+        column("faithful", "eruptions"), method=case["uncertis"]["method"]
     )
     if selection.at_boundary:
         raise AssertionError("an end-point minimum would only compare search bounds")
@@ -425,13 +425,13 @@ def t_values(result: Any) -> dict[str, Any]:
 
 @adapter("tests.t.one_sample")
 def _t_one(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.t.one_sample``."""
+    """Compute the uncertis side of case ``tests.t.one_sample``."""
     return t_values(one_sample_t_test(sleep_group("2"), null_mean=1.0))
 
 
 @adapter("tests.t.welch", "tests.t.pooled")
 def _t_two(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     groups = split("ToothGrowth", "len", "supp")
     pooled = case["id"] == "tests.t.pooled"
     return t_values(
@@ -441,13 +441,13 @@ def _t_two(case: dict[str, Any]) -> Values:
 
 @adapter("tests.t.paired")
 def _t_paired(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.t.paired``."""
+    """Compute the uncertis side of case ``tests.t.paired``."""
     return t_values(paired_t_test(sleep_group("1"), sleep_group("2")))
 
 
 @adapter("tests.t.power")
 def _t_power(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.t.power``."""
+    """Compute the uncertis side of case ``tests.t.power``."""
     return {
         "one_sample": t_test_power(0.6, 20),
         "two_sample": t_test_power(0.8, 15, design="two-sample"),
@@ -456,7 +456,7 @@ def _t_power(case: dict[str, Any]) -> Values:
 
 @adapter("tests.wilcoxon.signed_rank_exact")
 def _signed_rank_exact(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.wilcoxon.signed_rank_exact``."""
+    """Compute the uncertis side of case ``tests.wilcoxon.signed_rank_exact``."""
     result = wilcoxon_signed_rank_test(
         vector("depression_x"),
         vector("depression_y"),
@@ -468,7 +468,7 @@ def _signed_rank_exact(case: dict[str, Any]) -> Values:
 
 @adapter("tests.wilcoxon.signed_rank_normal")
 def _signed_rank_normal(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.wilcoxon.signed_rank_normal``."""
+    """Compute the uncertis side of case ``tests.wilcoxon.signed_rank_normal``."""
     result = wilcoxon_signed_rank_test(
         sleep_group("2"), sleep_group("1"), method="normal", continuity_correction=True
     )
@@ -477,7 +477,7 @@ def _signed_rank_normal(case: dict[str, Any]) -> Values:
 
 @adapter("tests.wilcoxon.rank_sum_exact")
 def _rank_sum_exact(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.wilcoxon.rank_sum_exact``."""
+    """Compute the uncertis side of case ``tests.wilcoxon.rank_sum_exact``."""
     result = mann_whitney_u_test(
         vector("permeability_x"),
         vector("permeability_y"),
@@ -489,7 +489,7 @@ def _rank_sum_exact(case: dict[str, Any]) -> Values:
 
 @adapter("tests.wilcoxon.rank_sum_normal")
 def _rank_sum_normal(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.wilcoxon.rank_sum_normal``."""
+    """Compute the uncertis side of case ``tests.wilcoxon.rank_sum_normal``."""
     groups = split("InsectSprays", "count", "spray")
     result = mann_whitney_u_test(
         groups["C"], groups["D"], method="normal", continuity_correction=True
@@ -499,20 +499,20 @@ def _rank_sum_normal(case: dict[str, Any]) -> Values:
 
 @adapter("tests.binomial")
 def _binomial(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.binomial``."""
+    """Compute the uncertis side of case ``tests.binomial``."""
     result = binomial_test(682, 925, null_probability=0.75)
     return {"p_value": result.p_value, "conf_int": pair(result.confidence_interval)}
 
 
 @adapter("tests.wilson_interval")
 def _wilson(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.wilson_interval``."""
+    """Compute the uncertis side of case ``tests.wilson_interval``."""
     return {"conf_int": pair(wilson_score_interval(15, 40))}
 
 
 @adapter("tests.fisher.greater")
 def _fisher_greater(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.fisher.greater``."""
+    """Compute the uncertis side of case ``tests.fisher.greater``."""
     return {
         "p_value": fisher_exact_test(
             table("tea_tasting"), alternative="greater"
@@ -522,19 +522,19 @@ def _fisher_greater(case: dict[str, Any]) -> Values:
 
 @adapter("tests.fisher.two_sided")
 def _fisher_two_sided(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.fisher.two_sided``."""
+    """Compute the uncertis side of case ``tests.fisher.two_sided``."""
     return {"p_value": fisher_exact_test(table("convictions")).p_value}
 
 
 @adapter("tests.fisher.rxc.job_satisfaction")
 def _fisher_rxc_job(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.fisher.rxc.job_satisfaction``."""
+    """Compute the uncertis side of case ``tests.fisher.rxc.job_satisfaction``."""
     return {"p_value": fisher_exact_rxc_test(table("job_satisfaction")).p_value}
 
 
 @adapter("tests.fisher.rxc.mtcars")
 def _fisher_rxc_mtcars(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.fisher.rxc.mtcars``."""
+    """Compute the uncertis side of case ``tests.fisher.rxc.mtcars``."""
     pairs = list(zip(column("mtcars", "cyl"), column("mtcars", "am"), strict=True))
     counts = [
         [
@@ -548,7 +548,7 @@ def _fisher_rxc_mtcars(case: dict[str, Any]) -> Values:
 
 @adapter("tests.fisher.rxc.large_counts")
 def _fisher_rxc_large(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.fisher.rxc.large_counts``."""
+    """Compute the uncertis side of case ``tests.fisher.rxc.large_counts``."""
     return {"p_value": fisher_exact_rxc_test(table("party_by_gender")).p_value}
 
 
@@ -564,13 +564,13 @@ def chi_values(result: Any) -> dict[str, Any]:
 
 @adapter("tests.chisq.independence")
 def _chisq_independence(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.chisq.independence``."""
+    """Compute the uncertis side of case ``tests.chisq.independence``."""
     return chi_values(chi_square_independence_test(table("party_by_gender")))
 
 
 @adapter("tests.chisq.yates")
 def _chisq_yates(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.chisq.yates``."""
+    """Compute the uncertis side of case ``tests.chisq.yates``."""
     return chi_values(
         chi_square_independence_test(table("ucb_admissions"), yates_correction=True)
     )
@@ -578,7 +578,7 @@ def _chisq_yates(case: dict[str, Any]) -> Values:
 
 @adapter("tests.chisq.goodness_of_fit")
 def _chisq_gof(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.chisq.goodness_of_fit``."""
+    """Compute the uncertis side of case ``tests.chisq.goodness_of_fit``."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", SmallExpectedCountWarning)
         result = chi_square_goodness_of_fit(
@@ -589,14 +589,14 @@ def _chisq_gof(case: dict[str, Any]) -> Values:
 
 @adapter("tests.mcnemar")
 def _mcnemar(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.mcnemar``."""
+    """Compute the uncertis side of case ``tests.mcnemar``."""
     result = mcnemar_test(table("performance"), exact=False, continuity_correction=True)
     return {"statistic": result.statistic, "p_value": result.p_value}
 
 
 @adapter("tests.ks.one_sample_exact")
 def _ks_exact(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.ks.one_sample_exact``."""
+    """Compute the uncertis side of case ``tests.ks.one_sample_exact``."""
     result = kolmogorov_smirnov_test(
         vector("depression_x"), distributions.Normal(1.5, 0.6)
     )
@@ -605,7 +605,7 @@ def _ks_exact(case: dict[str, Any]) -> Values:
 
 @adapter("tests.ks.one_sample_statistic")
 def _ks_statistic(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.ks.one_sample_statistic``."""
+    """Compute the uncertis side of case ``tests.ks.one_sample_statistic``."""
     result = kolmogorov_smirnov_test(
         column("faithful", "eruptions"), distributions.Normal(3.5, 1.1)
     )
@@ -614,7 +614,7 @@ def _ks_statistic(case: dict[str, Any]) -> Values:
 
 @adapter("tests.ks.two_sample_exact")
 def _ks_two(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.ks.two_sample_exact``."""
+    """Compute the uncertis side of case ``tests.ks.two_sample_exact``."""
     result = kolmogorov_smirnov_two_sample_test(
         vector("permeability_x"), vector("permeability_y"), exact=True
     )
@@ -623,7 +623,7 @@ def _ks_two(case: dict[str, Any]) -> Values:
 
 @adapter("tests.shapiro.small", "tests.shapiro.large")
 def _shapiro(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     if case["id"] == "tests.shapiro.small":
         values = column("PlantGrowth", "weight")
     else:
@@ -634,7 +634,7 @@ def _shapiro(case: dict[str, Any]) -> Values:
 
 @adapter("tests.kruskal.chickwts", "tests.kruskal.insectsprays")
 def _kruskal(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     if case["id"] == "tests.kruskal.chickwts":
         groups = split("chickwts", "weight", "feed")
     else:
@@ -644,14 +644,14 @@ def _kruskal(case: dict[str, Any]) -> Values:
 
 @adapter("tests.friedman")
 def _friedman(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.friedman``."""
+    """Compute the uncertis side of case ``tests.friedman``."""
     blocks = [[float(v) for v in row] for row in DATA["rounding_times"]]
     return chi_values(friedman_test(blocks))
 
 
 @adapter("tests.bartlett.plantgrowth", "tests.bartlett.chickwts")
 def _bartlett(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     if case["id"] == "tests.bartlett.plantgrowth":
         groups = split("PlantGrowth", "weight", "group")
     else:
@@ -661,21 +661,21 @@ def _bartlett(case: dict[str, Any]) -> Values:
 
 @adapter("tests.levene.mean")
 def _levene(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.levene.mean``."""
+    """Compute the uncertis side of case ``tests.levene.mean``."""
     groups = split("PlantGrowth", "weight", "group")
     return chi_values(levene_test(*groups.values(), center="mean"))
 
 
 @adapter("tests.levene.median")
 def _brown_forsythe(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.levene.median``."""
+    """Compute the uncertis side of case ``tests.levene.median``."""
     groups = split("chickwts", "weight", "feed")
     return chi_values(brown_forsythe_test(*groups.values()))
 
 
 @adapter("tests.anova.welch.plantgrowth", "tests.anova.welch.chickwts")
 def _welch_anova(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     if case["id"] == "tests.anova.welch.plantgrowth":
         groups = split("PlantGrowth", "weight", "group")
     else:
@@ -685,7 +685,7 @@ def _welch_anova(case: dict[str, Any]) -> Values:
 
 @adapter("tests.fligner.insectsprays", "tests.fligner.plantgrowth")
 def _fligner(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     if case["id"] == "tests.fligner.insectsprays":
         groups = split("InsectSprays", "count", "spray")
     else:
@@ -695,7 +695,7 @@ def _fligner(case: dict[str, Any]) -> Values:
 
 @adapter("tests.anova.one_way")
 def _anova(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.anova.one_way``."""
+    """Compute the uncertis side of case ``tests.anova.one_way``."""
     result = one_way_anova(*split("PlantGrowth", "weight", "group").values())
     return {
         "statistic": result.statistic,
@@ -705,7 +705,7 @@ def _anova(case: dict[str, Any]) -> Values:
 
 
 def tukey_rows() -> list[Any]:
-    """Return probstat's Tukey comparisons in R's order (2-1, 3-1, 3-2).
+    """Return uncertis's Tukey comparisons in R's order (2-1, 3-1, 3-2).
 
     References:
         [REF-R-CORE-TEAM]. No mathematical equation is evaluated.
@@ -718,7 +718,7 @@ def tukey_rows() -> list[Any]:
 
 @adapter("tests.tukey.difference_and_p")
 def _tukey(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.tukey.difference_and_p``."""
+    """Compute the uncertis side of case ``tests.tukey.difference_and_p``."""
     comparisons = tukey_rows()
     return {
         "difference": [-c.difference for c in comparisons],
@@ -728,7 +728,7 @@ def _tukey(case: dict[str, Any]) -> Values:
 
 @adapter("tests.tukey.interval")
 def _tukey_interval(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``tests.tukey.interval``."""
+    """Compute the uncertis side of case ``tests.tukey.interval``."""
     comparisons = tukey_rows()
     return {
         "lower": [-c.confidence_interval.upper for c in comparisons],
@@ -741,8 +741,8 @@ def _tukey_interval(case: dict[str, Any]) -> Values:
     "tests.p_adjust.by",
 )  # fmt: skip
 def _p_adjust(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
-    method = case["probstat"]["method"]
+    """Compute the uncertis side of the cases named in its decorator."""
+    method = case["uncertis"]["method"]
     result = adjust_p_values(vector("p_values"), method=method)
     return {"adjusted": result.adjusted_p_values}
 
@@ -751,7 +751,7 @@ def _p_adjust(case: dict[str, Any]) -> Values:
 
 
 def mtcars_fit() -> Any:
-    """Return ``lm(mpg ~ wt + hp, mtcars)`` in probstat.
+    """Return ``lm(mpg ~ wt + hp, mtcars)`` in uncertis.
 
     References:
         [REF-R-CORE-TEAM]. No mathematical equation is evaluated.
@@ -763,7 +763,7 @@ def mtcars_fit() -> Any:
 
 @adapter("regression.lm.coefficients")
 def _lm_coefficients(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.lm.coefficients``."""
+    """Compute the uncertis side of case ``regression.lm.coefficients``."""
     fit = mtcars_fit()
     return {
         "coefficients": fit.coefficients,
@@ -775,7 +775,7 @@ def _lm_coefficients(case: dict[str, Any]) -> Values:
 
 @adapter("regression.lm.summary")
 def _lm_summary(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.lm.summary``."""
+    """Compute the uncertis side of case ``regression.lm.summary``."""
     fit = mtcars_fit()
     return {
         "r_squared": fit.r_squared,
@@ -787,20 +787,20 @@ def _lm_summary(case: dict[str, Any]) -> Values:
 
 @adapter("regression.lm.information")
 def _lm_information(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.lm.information``."""
+    """Compute the uncertis side of case ``regression.lm.information``."""
     fit = mtcars_fit()
     return {"log_likelihood": fit.log_likelihood, "aic": fit.aic, "bic": fit.bic}
 
 
 @adapter("regression.lm.hatvalues")
 def _lm_leverage(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.lm.hatvalues``."""
+    """Compute the uncertis side of case ``regression.lm.hatvalues``."""
     return {"leverage": mtcars_fit().leverage}
 
 
 @adapter("regression.lm.residuals")
 def _lm_residuals(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.lm.residuals``."""
+    """Compute the uncertis side of case ``regression.lm.residuals``."""
     fit = mtcars_fit()
     return {
         "standardized": fit.standardized_residuals,
@@ -811,7 +811,7 @@ def _lm_residuals(case: dict[str, Any]) -> Values:
 
 @adapter("regression.anova.sequential")
 def _anova_sequential(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.anova.sequential``."""
+    """Compute the uncertis side of case ``regression.anova.sequential``."""
     cyl = [str(int(v)) for v in column("mtcars", "cyl")]
     design = rows(column("mtcars", "wt"), indicator(cyl, "6"), indicator(cyl, "8"))
     anova = linear_model_anova(
@@ -849,7 +849,7 @@ def glm_values(fit: Any) -> dict[str, Any]:
 
 @adapter("regression.glm.binomial")
 def _glm_binomial(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.glm.binomial``."""
+    """Compute the uncertis side of case ``regression.glm.binomial``."""
     fit = fit_glm(
         rows(column("mtcars", "wt")), column("mtcars", "am"), family="binomial"
     )
@@ -858,7 +858,7 @@ def _glm_binomial(case: dict[str, Any]) -> Values:
 
 @adapter("regression.glm.binomial_trials")
 def _glm_binomial_trials(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.glm.binomial_trials``."""
+    """Compute the uncertis side of case ``regression.glm.binomial_trials``."""
     cases = column("esoph", "ncases")
     totals = [a + b for a, b in zip(cases, column("esoph", "ncontrols"), strict=True)]
     fit = fit_glm(
@@ -884,14 +884,14 @@ def warpbreaks_design() -> list[list[float]]:
 
 @adapter("regression.glm.poisson")
 def _glm_poisson(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.glm.poisson``."""
+    """Compute the uncertis side of case ``regression.glm.poisson``."""
     fit = fit_glm(warpbreaks_design(), column("warpbreaks", "breaks"), family="poisson")
     return glm_values(fit)
 
 
 @adapter("regression.glm.gamma_log", "regression.glm.gamma_inverse")
 def _glm_gamma(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     link = "log" if case["id"] == "regression.glm.gamma_log" else "inverse"
     fit = fit_glm(
         rows(column("airquality", "Temp")),
@@ -904,7 +904,7 @@ def _glm_gamma(case: dict[str, Any]) -> Values:
 
 @adapter("regression.glm_nb", "regression.glm_nb.standard_errors")
 def _glm_nb(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     fit = fit_negative_binomial_regression(
         warpbreaks_design(), column("warpbreaks", "breaks")
     )
@@ -919,7 +919,7 @@ def _glm_nb(case: dict[str, Any]) -> Values:
 
 @adapter("regression.rlm_huber")
 def _rlm(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.rlm_huber``."""
+    """Compute the uncertis side of case ``regression.rlm_huber``."""
     design = rows(
         column("stackloss", "Air.Flow"),
         column("stackloss", "Water.Temp"),
@@ -933,7 +933,7 @@ def _rlm(case: dict[str, Any]) -> Values:
 
 @adapter("regression.nls")
 def _nls(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``regression.nls``."""
+    """Compute the uncertis side of case ``regression.nls``."""
     conc = column("Puromycin", "conc")
     rate = column("Puromycin", "rate")
 
@@ -957,7 +957,7 @@ def _nls(case: dict[str, Any]) -> Values:
 
 @adapter("regression.lme_reml", "regression.lme_reml.closed_form")
 def _lme(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     group = labels("sleep", "group")
     fit = fit_linear_mixed_model(
         rows(indicator(group, "2")),
@@ -992,7 +992,7 @@ def aml_data(level: str | None = None) -> Any:
 
 @adapter("survival.kaplan_meier", "survival.kaplan_meier.interval")
 def _kaplan_meier(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     estimate = kaplan_meier(aml_data())
     return {
         "times": estimate.times,
@@ -1007,7 +1007,7 @@ def _kaplan_meier(case: dict[str, Any]) -> Values:
 
 @adapter("survival.log_rank")
 def _log_rank(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``survival.log_rank``."""
+    """Compute the uncertis side of case ``survival.log_rank``."""
     result = log_rank_test(aml_data("Maintained"), aml_data("Nonmaintained"))
     return {
         "statistic": result.statistic,
@@ -1019,7 +1019,7 @@ def _log_rank(case: dict[str, Any]) -> Values:
 
 @adapter("survival.cox.efron", "survival.cox.breslow")
 def _cox(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     ties = "efron" if case["id"] == "survival.cox.efron" else "breslow"
     covariates = [[v] for v in indicator(labels("aml", "x"), "Nonmaintained")]
     fit = fit_cox_model(aml_data(), covariates, ties=ties)
@@ -1037,19 +1037,19 @@ def _cox(case: dict[str, Any]) -> Values:
 
 @adapter("timeseries.acf")
 def _acf(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``timeseries.acf``."""
+    """Compute the uncertis side of case ``timeseries.acf``."""
     return {"values": acf(vector("lh"), 10)}
 
 
 @adapter("timeseries.pacf")
 def _pacf(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``timeseries.pacf``."""
+    """Compute the uncertis side of case ``timeseries.pacf``."""
     return {"values": pacf(vector("lh"), 10)}
 
 
 @adapter("timeseries.yule_walker")
 def _yule_walker(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``timeseries.yule_walker``."""
+    """Compute the uncertis side of case ``timeseries.yule_walker``."""
     return {"coefficients": yule_walker(vector("lh"), 3).coefficients}
 
 
@@ -1065,7 +1065,7 @@ ARIMA_MODELS = {
     *(f"timeseries.arima.{name}.log_likelihood" for name in ARIMA_MODELS),
 )
 def _arima(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     series, order = ARIMA_MODELS[case["id"].split(".")[2]]
     fit = fit_arima(vector(series), order)
     coefficients = [*fit.ar, *fit.ma]
@@ -1090,7 +1090,7 @@ FAMILIES = {"gamma": GAMMA_FAMILY, "weibull": WEIBULL_FAMILY, "lnorm": LOGNORMAL
     "fitting.lnorm.mle.standard_errors",
 )  # fmt: skip
 def _fit_mle(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of the cases named in its decorator."""
+    """Compute the uncertis side of the cases named in its decorator."""
     family = FAMILIES[case["id"].split(".")[1]]
     fit = fit_distribution(column("airquality", "Ozone"), family)
     return {
@@ -1102,7 +1102,7 @@ def _fit_mle(case: dict[str, Any]) -> Values:
 
 @adapter("fitting.gamma.mme")
 def _fit_mme(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``fitting.gamma.mme``."""
+    """Compute the uncertis side of case ``fitting.gamma.mme``."""
     return {
         "estimates": fit_distribution_moments(
             column("airquality", "Ozone"), GAMMA_FAMILY
@@ -1112,7 +1112,7 @@ def _fit_mme(case: dict[str, Any]) -> Values:
 
 @adapter("fitting.gev.mle")
 def _fit_gev(case: dict[str, Any]) -> Values:
-    """Compute the probstat side of case ``fitting.gev.mle``."""
+    """Compute the uncertis side of case ``fitting.gev.mle``."""
     fit = fit_gev(vector("portpirie")).fit
     return {
         "estimates": fit.estimates,
@@ -1140,7 +1140,7 @@ class RParityTests(unittest.TestCase):
     """Every recorded R value is reproduced within its stated tolerance."""
 
     def test_every_case_matches_r(self) -> None:
-        """``|probstat - R| <= absolute + relative |R|`` for every value.
+        """``|uncertis - R| <= absolute + relative |R|`` for every value.
 
         References:
             [REF-R-CORE-TEAM]. Each case checks its target's own equations.
@@ -1158,7 +1158,7 @@ class RParityTests(unittest.TestCase):
                         self.assertLessEqual(
                             abs(p - r),
                             absolute + relative * abs(r),
-                            f"{key}[{index}]: probstat {p!r}, R {r!r}",
+                            f"{key}[{index}]: uncertis {p!r}, R {r!r}",
                         )
 
     def test_cases_and_adapters_correspond(self) -> None:
@@ -1184,7 +1184,7 @@ class RParityTests(unittest.TestCase):
         self.assertTrue(GENERATOR.is_file())
         for case in CASES:
             with self.subTest(case=case["id"]):
-                self.assertTrue(case["target"].startswith("probstat."))
+                self.assertTrue(case["target"].startswith("uncertis."))
                 self.assertTrue(case["r_call"].strip())
                 self.assertGreater(len(case["tolerance_reason"]), 20)
                 tolerance = case["tolerance"]
@@ -1197,7 +1197,7 @@ class RParityTests(unittest.TestCase):
             self.assertGreater(len(entry["reason"]), 20)
 
     def test_embedded_sleep_data_matches_the_library_copy(self) -> None:
-        """R's ``sleep`` equals ``probstat.statistics.STUDENT_SLEEP``.
+        """R's ``sleep`` equals ``uncertis.statistics.STUDENT_SLEEP``.
 
         References:
             [REF-R-CORE-TEAM]. No mathematical equation is evaluated.
@@ -1208,7 +1208,7 @@ class RParityTests(unittest.TestCase):
         self.assertEqual(tuple(sleep_group("2")), tuple(columns["drug_2"]))
 
     def test_targets_resolve(self) -> None:
-        """Every recorded probstat target names an importable object.
+        """Every recorded uncertis target names an importable object.
 
         References:
             [REF-R-CORE-TEAM]. No mathematical equation is evaluated.

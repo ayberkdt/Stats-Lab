@@ -118,7 +118,7 @@ expected calls, more than a thousand times fewer than crude Monte Carlo. At
 602 runs), because the cost grows like `-ln p_f` rather than `1/p_f`.
 
 ```python
-from probstat.reliability import (
+from uncertis.reliability import (
     certification_probability,
     certification_sample_size,
     moving_particles_certification_probability,
@@ -186,9 +186,9 @@ re-checks the final design with SORM or importance sampling. A design enters a
 limit state through a factory `design -> ModelLimitState`.
 
 ```python
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.reliability import (
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.reliability import (
     ModelLimitState,
     certify_violation_frequency,
     rbdo_sora,
@@ -197,7 +197,7 @@ from probstat.reliability import (
     scenario_violation_bound,
     verify_design_reliability,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 sizes = scenario_sample_size(0.05, 0.99999, 10)
 sizes.size, sizes.explicit_size                  # (581, 821)
@@ -256,7 +256,7 @@ SORM agrees with FORM exactly.
   returns `None` (no failure on that ray) or the radius where failure begins.
 
 ```python
-from probstat.reliability import LimitState, estimate_failure_probability, linear_normal_form
+from uncertis.reliability import LimitState, estimate_failure_probability, linear_normal_form
 
 capacity = LimitState(lambda x: 3.0 - x[0], "capacity")
 capacity.failed((3.0,))                          # True

@@ -26,8 +26,8 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.foundations import resolve_stream
-from probstat.inference import (
+from uncertis.foundations import resolve_stream
+from uncertis.inference import (
     factor_analysis,
     fit_linear_discriminant,
     fit_quadratic_discriminant,
@@ -37,8 +37,8 @@ from probstat.inference import (
     silhouette_score,
     varimax,
 )
-from probstat.linalg import inverse_spd, log_det_spd, use_backend
-from probstat.multivariate import MultivariateNormal
+from uncertis.linalg import inverse_spd, log_det_spd, use_backend
+from uncertis.multivariate import MultivariateNormal
 
 DATA = [
     [2.5, 2.4, 1.2],

@@ -20,7 +20,7 @@ numerical derivative of the log mass at 80 digits (``mpmath.diff``) to 30
 digits. That is precision stability plus an independent derivative check, not
 a proof of accuracy.
 
-The module imports nothing from ``probstat``. The formulas are the classical
+The module imports nothing from ``uncertis``. The formulas are the classical
 ones: ``d mass / d mu = -(phi(b') - phi(a')) / sigma`` and ``d mass / d sigma
 = -(b' phi(b') - a' phi(a')) / sigma``, written out below and not read from a
 source. ``--output PATH`` writes elsewhere than the fixture.

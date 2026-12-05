@@ -1,4 +1,4 @@
-"""Tests for fixed-step ODE integration to an event (``probstat.numerics.ode``).
+"""Tests for fixed-step ODE integration to an event (``uncertis.numerics.ode``).
 
 The convergence checks compare the located event time with closed forms:
 exponential decay ``y' = -y`` reaching ``1/2`` at ``ln 2``, the logistic
@@ -14,7 +14,7 @@ import math
 import unittest
 from collections.abc import Callable, Sequence
 
-from probstat.numerics import (
+from uncertis.numerics import (
     EVENT_LOCATIONS,
     METHOD_ORDERS,
     ODE_METHODS,

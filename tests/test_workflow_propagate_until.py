@@ -14,16 +14,16 @@ import unittest
 import warnings
 from statistics import NormalDist
 
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import (
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
     StepStatus,
     UQWorkflowRecord,
     WorkflowStep,
 )
-from probstat.workflow import TargetedPropagation, UQStudy
+from uncertis.workflow import TargetedPropagation, UQStudy
 
 #: Exact law of the QoI below: ``Y ~ Normal(10, 2)``, coefficient of variation 0.2.
 EXACT = NormalDist(10.0, 2.0)
@@ -248,7 +248,7 @@ class PropagateUntilWorkflowTests(unittest.TestCase):
         """The record maps to the propagation step and the report shows it."""
         guide = WORKFLOW_GUIDE[WorkflowStep.PROPAGATION]
         self.assertIn("sequential_propagation", guide.study_stages)
-        self.assertIn("probstat.workflow.UQStudy.propagate_until", guide.library_calls)
+        self.assertIn("uncertis.workflow.UQStudy.propagate_until", guide.library_calls)
         study = UQStudy(sum_model(), seed=3)
         study.propagate_until("y", target_relative_error=0.05, threshold=12.0)
         record = UQWorkflowRecord.start("sum", study.model.quantities)

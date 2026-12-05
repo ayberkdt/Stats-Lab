@@ -23,7 +23,7 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
 ## Decision
 
 1. **A new module `design.split_plot_optimal` (layer 5)**, standard library
-   only, exported from `probstat.design`:
+   only, exported from `uncertis.design`:
    - `split_plot_model_matrix`, `split_plot_information` and
      `split_plot_d_criterion`: the information `X' V^-1 X` with
      `V = I + eta Z Z'` in the closed form `X'X - sum_j eta / (1 + k_j eta)
@@ -34,7 +34,7 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
      constant within a whole plot, best of several starts
      [EQ-MEAS-DOE-082].
 2. **A new module `design.nonregular_aberration` (layer 5)**, exported from
-   `probstat.design`: `j_characteristic` [EQ-MEAS-DOE-083],
+   `uncertis.design`: `j_characteristic` [EQ-MEAS-DOE-083],
    `generalized_word_length_pattern` with `GeneralizedWordLength` (exact
    fractions, generalized resolution, strength), `compare_aberration` and
    `minimum_aberration_index` [EQ-MEAS-DOE-084], and

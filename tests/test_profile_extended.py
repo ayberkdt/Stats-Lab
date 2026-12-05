@@ -7,8 +7,8 @@ import os
 import random
 import unittest
 
-from probstat.distributions import ChiSquare
-from probstat.inverse.profile_extended import (
+from uncertis.distributions import ChiSquare
+from uncertis.inverse.profile_extended import (
     BootstrapCalibrationResult,
     Profile2DResult,
     bootstrap_lr_calibration,
@@ -16,9 +16,9 @@ from probstat.inverse.profile_extended import (
     profile_likelihood_2d,
     profile_region_2d,
 )
-from probstat.inverse.profile_likelihood import efficient_information
-from probstat.linalg import matmul, solve_spd, transpose
-from probstat.numerics import integrate_fixed_step
+from uncertis.inverse.profile_likelihood import efficient_information
+from uncertis.linalg import matmul, solve_spd, transpose
+from uncertis.numerics import integrate_fixed_step
 
 X = (
     (1.0, 0.0, 0.5),
@@ -362,7 +362,7 @@ class BootstrapCalibrationTest(unittest.TestCase):
         self.assertTrue(math.isnan(res.coverage_at_chi2))
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class BootstrapSlowTest(unittest.TestCase):
     """1000-replicate versions of the two calibration studies."""
 

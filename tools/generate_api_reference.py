@@ -1,4 +1,4 @@
-"""Generate ``docs/api-reference.md`` from the public API of ``probstat``.
+"""Generate ``docs/api-reference.md`` from the public API of ``uncertis``.
 
 Every package's ``__all__`` (and that of public subpackages such as
 ``inference.survival``) is listed with the kind of each name and the first
@@ -141,19 +141,19 @@ def _module_labels(dotted: str, label: str) -> dict[str, str]:
         Project documentation tooling. No equation is evaluated.
 
     """
-    from probstat.foundations.stability import MODULE_STABILITY
+    from uncertis.foundations.stability import MODULE_STABILITY
 
-    own = dotted.removeprefix("probstat.")
+    own = dotted.removeprefix("uncertis.")
     package = importlib.import_module(dotted)
     exported = list(getattr(package, "__all__", ()))
     found: dict[str, str] = {}
     for module_name, module_label in MODULE_STABILITY.items():
         if module_label == label or not module_name.startswith(own + "."):
             continue
-        module = importlib.import_module(f"probstat.{module_name}")
+        module = importlib.import_module(f"uncertis.{module_name}")
         for item in getattr(module, "__all__", ()):
             found[item] = module_label
-        full = f"probstat.{module_name}"
+        full = f"uncertis.{module_name}"
         for item in exported:
             value = getattr(package, item, None)
             if not (inspect.isclass(value) or inspect.isroutine(value)):
@@ -173,7 +173,7 @@ def _public_modules(name: str) -> list[ModuleType]:
         Project documentation tooling. No equation is evaluated.
 
     """
-    package = importlib.import_module(f"probstat.{name}")
+    package = importlib.import_module(f"uncertis.{name}")
     found = [package]
     for info in sorted(pkgutil.iter_modules(package.__path__), key=lambda m: m.name):
         if info.ispkg and not info.name.startswith("_"):
@@ -195,7 +195,7 @@ def _anchor(text: str) -> str:
 
 
 def render() -> str:
-    """Return the Markdown API reference for the installed ``probstat``.
+    """Return the Markdown API reference for the installed ``uncertis``.
 
     Raises:
         ValueError: If a package is missing from, or listed twice in,
@@ -205,12 +205,12 @@ def render() -> str:
         Project documentation tooling. No equation is evaluated.
 
     """
-    import probstat
-    from probstat.foundations.stability import PACKAGE_STABILITY
+    import uncertis
+    from uncertis.foundations.stability import PACKAGE_STABILITY
 
     packages = sorted(
         info.name
-        for info in pkgutil.iter_modules(probstat.__path__)
+        for info in pkgutil.iter_modules(uncertis.__path__)
         if info.ispkg and not info.name.startswith("_")
     )
     grouped = [name for _, _, names in GROUPS for name in names]

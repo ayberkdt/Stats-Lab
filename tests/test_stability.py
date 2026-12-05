@@ -6,8 +6,8 @@ import pkgutil
 import unittest
 import warnings
 
-import probstat
-from probstat.foundations import PACKAGE_STABILITY, deprecated, package_stability
+import uncertis
+from uncertis.foundations import PACKAGE_STABILITY, deprecated, package_stability
 
 
 class StabilityLabelTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class StabilityLabelTests(unittest.TestCase):
         """Labels cover the installed packages and nothing else."""
         packages = {
             info.name
-            for info in pkgutil.iter_modules(probstat.__path__)
+            for info in pkgutil.iter_modules(uncertis.__path__)
             if info.ispkg and not info.name.startswith("_")
         }
         self.assertEqual(set(PACKAGE_STABILITY), packages)
@@ -27,10 +27,10 @@ class StabilityLabelTests(unittest.TestCase):
 
     def test_lookup_accepts_dotted_names(self) -> None:
         """Submodules inherit their package's label."""
-        self.assertEqual(package_stability("probstat.linalg.qr"), "stable")
+        self.assertEqual(package_stability("uncertis.linalg.qr"), "stable")
         self.assertEqual(package_stability("causal"), "experimental")
         with self.assertRaises(KeyError):
-            package_stability("probstat.nonexistent")
+            package_stability("uncertis.nonexistent")
 
 
 class DeprecatedDecoratorTests(unittest.TestCase):

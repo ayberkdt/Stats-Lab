@@ -50,7 +50,7 @@ nine definitions [EQ-STAT-QUANT-001], [EQ-STAT-QUANT-002]; `quantile` and
 | 4 | linear interpolation of the empirical CDF, `p_k = k / n` | a continuous version of type 1 |
 | 5 | `p_k = (k - 1/2) / n`, midpoints of the CDF steps | hydrology conventions |
 | 6 | `p_k = k / (n + 1) = E[F(X_(k))]` (Minitab, SPSS) | matching Minitab or SPSS; Weibull's plotting positions |
-| 7 | `p_k = (k - 1) / (n - 1)` (R, NumPy, and probstat default) | matching R's and NumPy's defaults |
+| 7 | `p_k = (k - 1) / (n - 1)` (R, NumPy, and uncertis default) | matching R's and NumPy's defaults |
 | 8 | `p_k = (k - 1/3) / (n + 1/3)`, approximately median-unbiased | the distribution is unknown; Hyndman and Fan recommend it |
 | 9 | `p_k = (k - 3/8) / (n + 1/4)` | normal data (approximately unbiased for normal order statistics) |
 
@@ -75,7 +75,7 @@ and `b2 = (g2 + 3)(1 - 1/n)^2 - 3` (MINITAB, BMDP, and e1071's default). Of
 the three kurtosis measures only `G2` is unbiased for normal data.
 
 ```python
-from probstat.statistics import excess_kurtosis, quantile, skewness
+from uncertis.statistics import excess_kurtosis, quantile, skewness
 
 x = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0]
 tuple(quantile(x, 0.25, method=k) for k in range(1, 10))
@@ -115,7 +115,7 @@ References: [REF-NIST-EDA], [REF-WASSERMAN-2004, Chapter 7].
 
 ## Streaming (one-pass) summaries
 
-`probstat.statistics.streaming` summarizes data that arrive one value at a
+`uncertis.statistics.streaming` summarizes data that arrive one value at a
 time, or that are too long to store, in constant memory.
 
 | Accumulator | Keeps | Mergeable | Equation |
@@ -147,7 +147,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 from functools import reduce
 
-from probstat.statistics import RunningMoments, skewness, variance
+from uncertis.statistics import RunningMoments, skewness, variance
 
 generator = random.Random(7)
 values = [1e9 + generator.expovariate(1.0) for _ in range(2000)]
@@ -345,7 +345,7 @@ Pearson and Spearman correlations vanish for many dependent pairs.
 import math
 import random
 
-from probstat.statistics import (
+from uncertis.statistics import (
     catoni_mean,
     chatterjee_correlation,
     distance_correlation,
@@ -402,7 +402,7 @@ References: [REF-LUGOSI-MENDELSON-2019], [REF-CATONI-2012],
   type 6, so pass `method=` to match them. `skewness` and `excess_kurtosis`
   default to `type=1` (`g1`, `g2`), whereas `e1071::skewness` and
   `e1071::kurtosis` default to type 3 (`b1`, `b2`); call R with
-  `type = 1` or probstat with `type=3` before comparing.
+  `type = 1` or uncertis with `type=3` before comparing.
 - **Robust means are tuned to one confidence level.** `median_of_means`
   and `catoni_mean` take `delta` (or `blocks`, `scale`) as input, depend on
   it, and are biased for skewed laws; `median_of_means` with the random
@@ -421,7 +421,7 @@ References: [REF-LUGOSI-MENDELSON-2019], [REF-CATONI-2012],
 ```python
 import statistics as standard_library
 
-from probstat.statistics import (
+from uncertis.statistics import (
     P2Quantile,
     RunningMoments,
     median_absolute_deviation,

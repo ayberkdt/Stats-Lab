@@ -1,4 +1,4 @@
-"""Tests for ``probstat.information``.
+"""Tests for ``uncertis.information``.
 
 Discrete identities are checked exactly; closed-form differential entropies
 and Gaussian divergences are compared with independent Simpson integration of
@@ -14,7 +14,7 @@ import math
 import unittest
 from collections.abc import Callable
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     Exponential,
     Gamma,
@@ -26,8 +26,8 @@ from probstat.distributions import (
     Uniform,
     Weibull,
 )
-from probstat.foundations import RandomStream
-from probstat.information import (
+from uncertis.foundations import RandomStream
+from uncertis.information import (
     beta_entropy,
     conditional_entropy,
     cross_entropy,
@@ -49,7 +49,7 @@ from probstat.information import (
     normal_entropy,
     uniform_entropy,
 )
-from probstat.numerics import composite_simpson
+from uncertis.numerics import composite_simpson
 
 JOINT = ((0.30, 0.10, 0.05), (0.05, 0.20, 0.30))
 

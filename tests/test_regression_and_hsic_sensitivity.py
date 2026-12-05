@@ -12,14 +12,14 @@ import math
 import random
 import unittest
 
-from probstat.modeling import flood_model
-from probstat.sensitivity import (
+from uncertis.modeling import flood_model
+from uncertis.sensitivity import (
     hsic_indices,
     model_hsic_indices,
     model_regression_sensitivity,
     regression_sensitivity,
 )
-from probstat.statistics import pearson_correlation
+from uncertis.statistics import pearson_correlation
 
 HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 
@@ -405,8 +405,8 @@ class SensitivityPlotTests(unittest.TestCase):
 
     def test_cobweb_highlights_exceeding_runs(self) -> None:
         """Two line bundles, one axis per input plus the output, a claim title."""
-        from probstat.visualization import plot_cobweb
-        from probstat.visualization.theme import TITLE_GID
+        from uncertis.visualization import plot_cobweb
+        from uncertis.visualization.theme import TITLE_GID
 
         axes = plot_cobweb(self.rows, ("a", "b", "c"), output=self.y, threshold=1.5)
         self.assertEqual(len(axes.collections), 2)
@@ -427,8 +427,8 @@ class SensitivityPlotTests(unittest.TestCase):
 
     def test_input_scatter_draws_one_panel_per_input(self) -> None:
         """Panels, smoother lines, units, and the derived title."""
-        from probstat.visualization import plot_input_scatter
-        from probstat.visualization.theme import TITLE_GID
+        from uncertis.visualization import plot_input_scatter
+        from uncertis.visualization.theme import TITLE_GID
 
         figure = plot_input_scatter(
             self.rows, self.y, ("a", "b", "c"), units=("m", "", "s"), columns=2
@@ -459,7 +459,7 @@ class SensitivityPlotTests(unittest.TestCase):
             [EQ-SENS-TORNADO-001]. No equation is evaluated.
 
         """
-        from probstat.sensitivity import tornado_function
+        from uncertis.sensitivity import tornado_function
 
         return tornado_function(
             lambda x: 2.0 * x[0] - x[1] + x[2] ** 2,
@@ -476,8 +476,8 @@ class SensitivityPlotTests(unittest.TestCase):
             [EQ-SENS-TORNADO-001], [REF-MATPLOTLIB].
 
         """
-        from probstat.visualization import plot_tornado
-        from probstat.visualization.theme import TITLE_GID
+        from uncertis.visualization import plot_tornado
+        from uncertis.visualization.theme import TITLE_GID
 
         axes = plot_tornado(self._tornado(), output_name="Net force", unit="N")
         labels = [tick.get_text() for tick in axes.get_yticklabels()]
@@ -507,8 +507,8 @@ class SensitivityPlotTests(unittest.TestCase):
             [REF-MATPLOTLIB]. No equation is evaluated.
 
         """
-        from probstat.visualization import plot_tornado
-        from probstat.visualization.theme import (
+        from uncertis.visualization import plot_tornado
+        from uncertis.visualization.theme import (
             GRAPHITE,
             chart_theme,
             fit_text_to_canvas,
@@ -541,7 +541,7 @@ class SensitivityPlotTests(unittest.TestCase):
             [EQ-SENS-TORNADO-001].
 
         """
-        from probstat.visualization import plot_tornado
+        from uncertis.visualization import plot_tornado
 
         axes = plot_tornado(self._tornado(), top=2, title="Custom claim")
         self.assertEqual(len(axes.patches), 4)
@@ -550,13 +550,13 @@ class SensitivityPlotTests(unittest.TestCase):
             plot_tornado("not a result")
         with self.assertRaises(ValueError):
             plot_tornado(self._tornado(), top=0)
-        from probstat.sensitivity import tornado_function
+        from uncertis.sensitivity import tornado_function
 
         flat = tornado_function(
             lambda x: 1.0, low=(0.0,), base=(1.0,), high=(2.0,), names=("a",)
         )
         axes = plot_tornado(flat)
-        title = next(t for t in axes.get_children() if t.get_gid() == "probstat-title")
+        title = next(t for t in axes.get_children() if t.get_gid() == "uncertis-title")
         self.assertTrue(title.get_text().startswith("No single input"))
 
 

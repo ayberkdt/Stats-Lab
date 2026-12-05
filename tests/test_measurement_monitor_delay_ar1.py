@@ -2,7 +2,7 @@
 
 No fixture of ``docs/research/measurement-roadmap/20_ORACLE_FIXTURES.md``
 covers these charts, so the oracles carry ``ORACLE-`` names and are
-independent routes: the Brook-Evans chain of :mod:`probstat.measurement.monitors`
+independent routes: the Brook-Evans chain of :mod:`uncertis.measurement.monitors`
 extrapolated in the cell count, closed forms of the Shewhart chart, a Simpson
 solution of the one-dimensional integral equation, and seeded simulation of
 the library monitors. Monte Carlo is a check within its standard error, never
@@ -21,9 +21,9 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from probstat.foundations.random_streams import derive_seed
-from probstat.linalg import lu_solve
-from probstat.measurement import (
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.linalg import lu_solve
+from uncertis.measurement import (
     CusumMonitor,
     EwmaMonitor,
     cusum_arl,

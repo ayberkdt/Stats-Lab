@@ -5,21 +5,21 @@
 
 ## Context
 
-The only nonlinear least-squares routine of `probstat.optimization` is the
+The only nonlinear least-squares routine of `uncertis.optimization` is the
 dense `least_squares`: it forms the Jacobian by central differences or from a
 callback and builds `J'J` (EQ-OPT-LM-001). The matrix-free Gauss-Newton of
 `inverse.gauss_newton_krylov` (EQ-INV-GN-004) already solves the linearized
 step with LSQR or CGLS without forming `J'J`, but for a fixed regularization
 weight with an Armijo line search; it has no adaptive damping, no record of
 accepted and rejected attempts, and it lives in layer 4, so
-`probstat.optimization` (layer 1) cannot import it. Document 04 of the
+`uncertis.optimization` (layer 1) cannot import it. Document 04 of the
 mathematical-infrastructure proposal (acceptance rows MI-14 to MI-17) asks for
 a damped operator route that keeps the dense LM as the reference, and for an
 audit of `steihaug_cg` / `trust_region_newton_cg` against MI-14.
 
 ## Decision
 
-1. **New module** `probstat.optimization.operator_least_squares` (experimental),
+1. **New module** `uncertis.optimization.operator_least_squares` (experimental),
    leaving `nonlinear_least_squares.py`, `trust_region.py` and
    `inverse/gauss_newton.py` unchanged. Public names: `operator_least_squares`,
    `OperatorLeastSquaresResult`, `OperatorLMIteration`, `jacobian_operator`,
@@ -141,7 +141,7 @@ Commands run at the repository root (base 63c6e0a5), with
 
 - `python -m pytest tests/test_operator_least_squares.py -q -p no:cacheprovider`:
   41 passed, 1 skipped (the slow-tier case `n = 10^5`) after the review fixes.
-- `PROBSTAT_SLOW=1 python -m unittest tests.test_operator_least_squares.TestMatrixFree.test_matrix_free_n_100000`:
+- `UNCERTIS_SLOW=1 python -m unittest tests.test_operator_least_squares.TestMatrixFree.test_matrix_free_n_100000`:
   passes in 11.8 s.
 - Python 3.11.15: `python -m unittest tests.test_operator_least_squares`:
   28 tests, OK (skipped 1).

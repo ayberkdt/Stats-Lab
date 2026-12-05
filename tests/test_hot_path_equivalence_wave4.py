@@ -3,14 +3,14 @@
 Covered: the shifted-stencil fast path of ``Convolution1DOperator``, the
 slice formulations of ``FirstDifferenceOperator`` and ``GridGradientOperator``,
 ``materialize``, the validation and the Thomas sweeps of
-``TridiagonalFactorization`` (``probstat.inverse.pde_models``), the time
+``TridiagonalFactorization`` (``uncertis.inverse.pde_models``), the time
 stepping of ``HeatEquation1D`` / ``HeatSource1D`` and the marching and adjoint
 loops of ``SlabFluxOperator``.
 
 The ``_ref_*`` code below is the implementation of git revision ``315d501``
-(``probstat.linalg.operators``, ``probstat.inverse.pde_models`` and
-``probstat.inverse.heat_models``) and of the working-tree version of the
-untracked ``probstat.inverse.heat_conduction_inverse`` that existed before this
+(``uncertis.linalg.operators``, ``uncertis.inverse.pde_models`` and
+``uncertis.inverse.heat_models``) and of the working-tree version of the
+untracked ``uncertis.inverse.heat_conduction_inverse`` that existed before this
 wave, copied verbatim apart from removed docstrings and the ``_ref_`` prefix.
 Every test feeds fixed-seed and adversarial inputs (NaN, inf, ``-0.0``,
 ``bool``, ``int`` and ``float`` subclasses, huge integers, wrong lengths,
@@ -20,7 +20,7 @@ golden digests at the end were produced by the reference code for whole
 workloads.
 
 References:
-    [REF-PROBSTAT-VALIDATION]. Equivalence harness only; no equation is
+    [REF-UNCERTIS-VALIDATION]. Equivalence harness only; no equation is
     evaluated.
 
 """
@@ -40,20 +40,20 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
-from probstat.inverse import heat_conduction_inverse as slab_module
-from probstat.inverse import pde_models
-from probstat.inverse.heat_conduction_inverse import (
+from uncertis.inverse import heat_conduction_inverse as slab_module
+from uncertis.inverse import pde_models
+from uncertis.inverse.heat_conduction_inverse import (
     SlabFluxOperator,
     synthetic_ablator_slab,
 )
-from probstat.inverse.heat_models import HeatEquation1D, HeatSource1D, _HeatOperator
-from probstat.inverse.pde_models import (
+from uncertis.inverse.heat_models import HeatEquation1D, HeatSource1D, _HeatOperator
+from uncertis.inverse.pde_models import (
     EllipticDiffusion1D,
     TridiagonalFactorization,
     _check_tridiagonal,
     _finite_vector,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     Convolution1DOperator,
     DenseOperator,
     FirstDifferenceOperator,
@@ -62,7 +62,7 @@ from probstat.linalg import (
     lsqr,
     materialize,
 )
-from probstat.linalg.operators import _apply, require_operator
+from uncertis.linalg.operators import _apply, require_operator
 
 # The golden digests hash ``float.hex`` of whole workloads run on Windows
 # (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
@@ -1070,7 +1070,7 @@ def _checked(op: OperatorBase, x: Any, n: int) -> tuple[float, ...]:
 
 def _operator_vector(values: Any, size: int, name: str) -> tuple[float, ...]:
     """Mirror of the operator vector validation (unchanged by the wave)."""
-    from probstat.linalg.operators import _vector
+    from uncertis.linalg.operators import _vector
 
     return _vector(values, size, name)
 

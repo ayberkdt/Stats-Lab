@@ -1,4 +1,4 @@
-"""Smoke-test an installed ``probstat-library`` distribution.
+"""Smoke-test an installed ``uncertis`` distribution.
 
 Run it with the interpreter of an environment into which the wheel was
 installed, from any directory, in isolated mode so that neither the working
@@ -6,8 +6,8 @@ directory nor ``PYTHONPATH`` can put the source tree on the path::
 
     python -I tools/smoke_test_wheel.py
 
-The script checks that ``probstat`` is imported from the installed
-distribution and not from ``src/``; that ``probstat.__version__`` equals the
+The script checks that ``uncertis`` is imported from the installed
+distribution and not from ``src/``; that ``uncertis.__version__`` equals the
 installed metadata version; that ``py.typed`` and both licence files are
 installed; that every module of the package imports and every name in a
 package's ``__all__`` resolves; and that a small propagation and a FORM
@@ -31,14 +31,14 @@ import pkgutil
 import sys
 from pathlib import Path
 
-DISTRIBUTION = "probstat-library"
+DISTRIBUTION = "uncertis"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 OPTIONAL_DEPENDENCIES = frozenset({"matplotlib", "numpy"})
-REQUIRED_FILES = ("probstat/py.typed", "licenses/LICENSE", "JOE-KUO-SOBOL.txt")
+REQUIRED_FILES = ("uncertis/py.typed", "licenses/LICENSE", "JOE-KUO-SOBOL.txt")
 
 
 def check_installation() -> list[str]:
-    """Check where ``probstat`` comes from, its version, and installed files.
+    """Check where ``uncertis`` comes from, its version, and installed files.
 
     Returns:
         Failure messages; empty when every check passes.
@@ -48,16 +48,16 @@ def check_installation() -> list[str]:
         No equation is evaluated.
 
     """
-    import probstat
+    import uncertis
 
     failures: list[str] = []
-    location = Path(probstat.__file__).resolve()
+    location = Path(uncertis.__file__).resolve()
     if location.is_relative_to(REPOSITORY_ROOT / "src"):
-        failures.append(f"probstat was imported from the source tree: {location}")
+        failures.append(f"uncertis was imported from the source tree: {location}")
     metadata_version = importlib.metadata.version(DISTRIBUTION)
-    if probstat.__version__ != metadata_version:
+    if uncertis.__version__ != metadata_version:
         failures.append(
-            f"probstat.__version__ {probstat.__version__!r} differs from the "
+            f"uncertis.__version__ {uncertis.__version__!r} differs from the "
             f"metadata version {metadata_version!r}"
         )
     files = importlib.metadata.distribution(DISTRIBUTION).files or []
@@ -65,12 +65,12 @@ def check_installation() -> list[str]:
     for required in REQUIRED_FILES:
         if not any(name.endswith(required) for name in installed):
             failures.append(f"installed distribution lacks {required}")
-    print(f"probstat {probstat.__version__} from {location.parent}")
+    print(f"uncertis {uncertis.__version__} from {location.parent}")
     return failures
 
 
 def check_imports() -> list[str]:
-    """Import every module of ``probstat`` and resolve every ``__all__`` name.
+    """Import every module of ``uncertis`` and resolve every ``__all__`` name.
 
     Returns:
         Failure messages; empty when every module imports.
@@ -79,11 +79,11 @@ def check_imports() -> list[str]:
         [REF-PYTHON-IMPORTLIB-METADATA]. No equation is evaluated.
 
     """
-    import probstat
+    import uncertis
 
     failures: list[str] = []
     imported = skipped = 0
-    for info in pkgutil.walk_packages(probstat.__path__, prefix="probstat."):
+    for info in pkgutil.walk_packages(uncertis.__path__, prefix="uncertis."):
         try:
             module = importlib.import_module(info.name)
         except ModuleNotFoundError as error:
@@ -119,11 +119,11 @@ def check_example() -> list[str]:
         [EQ-REL-FORM-001], [REF-MELCHERS-BECK-2018, Chapters 2 and 3].
 
     """
-    from probstat.distributions import Normal
-    from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-    from probstat.propagation import propagate
-    from probstat.reliability import ModelLimitState, form_hlrf
-    from probstat.uq import QuantityOfInterest
+    from uncertis.distributions import Normal
+    from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+    from uncertis.propagation import propagate
+    from uncertis.reliability import ModelLimitState, form_hlrf
+    from uncertis.uq import QuantityOfInterest
 
     inputs = JointInput.independent(
         RandomInput("strength", Normal(5.0, 0.5)),

@@ -22,7 +22,7 @@ import random
 import unittest
 from itertools import permutations
 
-from probstat.design import (
+from uncertis.design import (
     ChangeoverCosts,
     LevelChangeoverCosts,
     MeasurementAwareDesignProblem,
@@ -47,7 +47,7 @@ def half_unit(text: str) -> float:
     """Return half a unit in the last digit of a decimal written as text.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -61,7 +61,7 @@ class StoredValueMixin(unittest.TestCase):
         """Assert ``actual`` equals the decimal ``text`` to its last digit.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(abs(actual - float(text)), half_unit(text))
@@ -71,7 +71,7 @@ def log_abs_det(matrix: list[list[float]]) -> float:
     """Return ``ln |det A|`` by Gaussian elimination with partial pivoting.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Independent of the library routines.
+        [REF-UNCERTIS-VALIDATION]. Independent of the library routines.
 
     """
     a = [row[:] for row in matrix]
@@ -117,7 +117,7 @@ def hermite_e(order: int) -> tuple[list[float], list[float]]:
     sum to one.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Classical quadrature rule, checked here by
+        [REF-UNCERTIS-VALIDATION]. Classical quadrature rule, checked here by
         the moments it must reproduce.
 
     """
@@ -126,7 +126,7 @@ def hermite_e(order: int) -> tuple[list[float], list[float]]:
         """Return ``He_n(x)`` and ``He_(n-1)(x)`` by the three-term rule.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation of the library.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation of the library.
 
         """
         a, b = 1.0, x
@@ -277,7 +277,7 @@ def decay(theta: tuple[float, ...], run: tuple[float, ...]) -> float:
     """Return ``theta_0 exp(-theta_1 x)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+        [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
     """
     return theta[0] * math.exp(-theta[1] * run[0])
@@ -289,7 +289,7 @@ def decay_derivative(
     """Return the derivative of :func:`decay` with respect to the parameters.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+        [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
     """
     e = math.exp(-theta[1] * run[0])
@@ -316,7 +316,7 @@ class LinearModelThroughNonlinearApi(unittest.TestCase):
         """Return ``theta_0 + theta_1 x``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
         """
         return theta[0] + theta[1] * run[0]
@@ -333,7 +333,7 @@ class LinearModelThroughNonlinearApi(unittest.TestCase):
             """Return the constant derivative ``(1, x)``.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+                [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
             """
             return 1.0, run[0]
@@ -414,7 +414,7 @@ class DiagonalNoiseMatchesLibrary(unittest.TestCase):
             """Return the decay model at the time with this index.
 
             References:
-                [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+                [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
             """
             return theta[0] * math.exp(-theta[1] * times[int(index)])
@@ -507,7 +507,7 @@ class OneParameterNonlinearOracle(unittest.TestCase):
         """Return the two noise-free readings ``t x + c (t x)^2``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
         """
         return [t * x + cls.CURVE * (t * x) ** 2 for x in cls.XS]
@@ -517,7 +517,7 @@ class OneParameterNonlinearOracle(unittest.TestCase):
         """Return the derivative of the readings with respect to ``t``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
         """
         return [x + 2.0 * cls.CURVE * t * x * x for x in cls.XS]
@@ -527,7 +527,7 @@ class OneParameterNonlinearOracle(unittest.TestCase):
         """Return the second derivative of the readings.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
         """
         return [2.0 * cls.CURVE * x * x for x in cls.XS]
@@ -537,7 +537,7 @@ class OneParameterNonlinearOracle(unittest.TestCase):
         """Return ``L^-1 v`` for the covariance ``sd^2 [[1, rho], [rho, 1]]``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test arithmetic, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test arithmetic, no library equation.
 
         """
         a = v[0] / cls.SD
@@ -655,7 +655,7 @@ class OneParameterNonlinearOracle(unittest.TestCase):
         """Return ``t x + c (t x)^2`` for the run ``x``.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test model, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test model, no library equation.
 
         """
         u = theta[0] * run[0]
@@ -809,7 +809,7 @@ def table_cost(table: dict[tuple[float, float], float]):  # type: ignore[no-unty
     """Return a level-cost function backed by a lookup table.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. Test helper, no library equation.
+        [REF-UNCERTIS-VALIDATION]. Test helper, no library equation.
 
     """
 
@@ -817,7 +817,7 @@ def table_cost(table: dict[tuple[float, float], float]):  # type: ignore[no-unty
         """Return the tabulated cost of the move.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. Test helper, no library equation.
+            [REF-UNCERTIS-VALIDATION]. Test helper, no library equation.
 
         """
         return table[(start, stop)]

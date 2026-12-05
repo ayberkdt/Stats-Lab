@@ -28,7 +28,7 @@ normal variable.
    (`_panels`, the composite Gauss-Legendre panels that end at chosen points)
    and the error laws of `risk.conformity_nonnormal`. It changes no existing
    module; `lot_risks_common_error` and `CommonErrorLotRisks` are exported from
-   `probstat.risk`.
+   `uncertis.risk`.
 2. **Model.** `q_i = mu + s (sqrt(rho) c + sqrt(1 - rho) z_i)` and
    `y_i = q_i + u + w_i`, with `u` of one stated `MeasurementErrorLaw` shared by
    all readings and the `w_i` independent of each other, of `u` and of the true

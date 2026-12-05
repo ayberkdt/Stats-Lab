@@ -117,13 +117,13 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from probstat.design import (
+from uncertis.design import (
     shared_bias_sample_size,
     shared_offset_information_gain,
     shared_offset_information_limit,
 )
-from probstat.foundations import resolve_stream
-from probstat.measurement import (
+from uncertis.foundations import resolve_stream
+from uncertis.measurement import (
     CalibrationCertificate,
     TraceabilityGraph,
     TraceabilityNode,
@@ -131,9 +131,9 @@ from probstat.measurement import (
     ols_line,
     york_line,
 )
-from probstat.risk import decide_conformity
-from probstat.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
-from probstat.workflow import (
+from uncertis.risk import decide_conformity
+from uncertis.uq import MeasurementSource, SourceGraph, SourceObservation, SourceScope
+from uncertis.workflow import (
     CampaignBudget,
     CampaignBudgetError,
     CampaignInputError,
@@ -510,7 +510,7 @@ def make_registry() -> ModelRegistry:
         The registry.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     registry = ModelRegistry()
@@ -759,7 +759,7 @@ def residual_figure(campaign: ExperimentCampaign) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure, theme
+    from uncertis.visualization import save_figure, theme
 
     summary = residual_summary(campaign)
     excluded = campaign.result("qc")["excluded"]
@@ -868,7 +868,7 @@ def print_campaign(campaign: ExperimentCampaign) -> None:
         campaign: The campaign to describe.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     ledger = campaign.ledger()

@@ -24,10 +24,10 @@ import random
 import unittest
 import warnings
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.foundations import RandomStream
-from probstat.inference import ConvergenceWarning
-from probstat.inverse import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.foundations import RandomStream
+from uncertis.inference import ConvergenceWarning
+from uncertis.inverse import (
     CalibrationProblem,
     ConsensusSamplingResult,
     Experiment,
@@ -39,11 +39,11 @@ from probstat.inverse import (
     interacting_langevin_sampler,
     unscented_kalman_inversion,
 )
-from probstat.inverse.consensus_sampling import _tempered_weights, _weights
-from probstat.inverse.unscented_inversion import _sigma_points
-from probstat.linalg import inverse_spd, solve_spd
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
+from uncertis.inverse.consensus_sampling import _tempered_weights, _weights
+from uncertis.inverse.unscented_inversion import _sigma_points
+from uncertis.linalg import inverse_spd, solve_spd
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
 
 LINE_X = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
 LINE_NOISE = 0.3

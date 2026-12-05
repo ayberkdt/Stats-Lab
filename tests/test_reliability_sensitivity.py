@@ -7,8 +7,8 @@ import random
 import statistics
 import unittest
 
-from probstat.modeling import gauss_hermite
-from probstat.reliability.reliability_sensitivity import (
+from uncertis.modeling import gauss_hermite
+from uncertis.reliability.reliability_sensitivity import (
     failure_indicator_sobol,
     form_sensitivities,
     form_sensitivities_finite_difference,

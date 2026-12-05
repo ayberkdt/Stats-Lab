@@ -91,8 +91,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.inverse import (
+from uncertis.foundations import RandomStream
+from uncertis.inverse import (
     DiscreteIllPosedProblem,
     RegularizationParameterChoice,
     backward_heat_problem,
@@ -104,7 +104,7 @@ from probstat.inverse import (
     tikhonov,
     truncated_svd,
 )
-from probstat.linalg import SingularValueDecomposition, singular_value_decomposition
+from uncertis.linalg import SingularValueDecomposition, singular_value_decomposition
 
 # Root seed of the data noise (child stream "noise") and of the nonlinear
 # example (child stream "decay").
@@ -489,7 +489,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -507,7 +507,7 @@ def reconstruction_figure(
         [REF-MATPLOTLIB], [REF-TARANTOLA-2005]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     axes = theme.new_axes(figsize=(7.2, 4.4))
     grid = list(case.problem.grid)
@@ -581,7 +581,7 @@ def l_curve_figure(
         [EQ-INV-REG-004], [REF-HANSEN-OLEARY-1993], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     operator, data, svd = case.problem.operator, case.data, case.svd
     grid = [10.0 ** (-4.0 + 3.7 * i / 300) for i in range(301)]

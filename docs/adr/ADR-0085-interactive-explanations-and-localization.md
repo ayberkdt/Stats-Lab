@@ -20,14 +20,14 @@ the mathematics in another language where it could drift from the Python
 code.
 
 The English study reports (`UQStudy.report()` and
-`probstat.visualization.study.study_html`) are consumed by existing users and
+`uncertis.visualization.study.study_html`) are consumed by existing users and
 tests; centralizing their strings must not change a byte of them.
 
 ## Decision
 
 ### 1. Interactive explainers as single offline HTML files
 
-`probstat.visualization.interactive` writes self-contained explainers: one
+`uncertis.visualization.interactive` writes self-contained explainers: one
 HTML file each, with inline CSS, inline SVG charts, and a 37-line vanilla
 script. There is no external script, stylesheet, font, image, or network
 request, and no `http(s)` URL anywhere in the file.
@@ -101,7 +101,7 @@ contract with a file that carries its text description.
 
 ### 2. A message catalogue with explicit locales
 
-`probstat.foundations.messages` holds the catalogue API; the entries live in
+`uncertis.foundations.messages` holds the catalogue API; the entries live in
 `_messages_en.py` and `_messages_tr.py`. It is in `foundations` (layer 0)
 because both `workflow` (the Markdown report) and `visualization` (the HTML
 report and the explainers) use it. No package `__all__` changed; the
@@ -226,7 +226,7 @@ Existing English report wording that does not inflect ("1 cache hits",
   tests/test_lab_contract.py tests/test_interactive_explainers.py
   tests/test_localization.py tests/test_workflow_study.py
   tests/test_visualization*.py tests/test_api_reference.py`: 149 passed.
-- `python -m ruff check .` and `python -m mypy src/probstat`: no findings.
+- `python -m ruff check .` and `python -m mypy src/uncertis`: no findings.
 - Every lab runs with `MPLBACKEND=Agg`.
 
 ### Figure audit

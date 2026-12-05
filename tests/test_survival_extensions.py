@@ -7,7 +7,7 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.inference.survival import (
+from uncertis.inference.survival import (
     compare_restricted_means,
     cumulative_incidence,
     cumulative_incidence_curves,

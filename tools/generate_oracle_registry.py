@@ -196,14 +196,14 @@ def import_scan(path: Path) -> dict[str, Any]:
         path: File to scan.
 
     Returns:
-        ``imports_probstat`` (an import of ``probstat`` at any depth, a
+        ``imports_uncertis`` (an import of ``uncertis`` at any depth, a
         relative import, a dynamic import call whose module name is not a
         string literal, or ``eval``/``exec``, or a string constant that starts
-        with ``probstat``; a dynamic import of a literal name such as
+        with ``uncertis``; a dynamic import of a literal name such as
         ``__import__("scipy")`` is read as an import of that module),
         ``third_party`` (sorted
-        top-level modules that are neither standard library nor ``probstat``)
-        and ``probstat_packages`` (sorted names of the ``probstat`` packages and
+        top-level modules that are neither standard library nor ``uncertis``)
+        and ``uncertis_packages`` (sorted names of the ``uncertis`` packages and
         modules imported).
 
     References:
@@ -228,7 +228,7 @@ def _import_scan_text(text: str) -> dict[str, Any]:
 
     """
     tree = parse_text(text)
-    found_probstat = False
+    found_uncertis = False
     third_party: set[str] = set()
     modules: set[str] = set()
     packages: set[str] = set()
@@ -237,10 +237,10 @@ def _import_scan_text(text: str) -> dict[str, Any]:
         if isinstance(node, ast.Import):
             for alias in node.names:
                 root = alias.name.split(".")[0]
-                if root not in stdlib and root != "probstat":
+                if root not in stdlib and root != "uncertis":
                     modules.add(alias.name)
-                if root == "probstat":
-                    found_probstat = True
+                if root == "uncertis":
+                    found_uncertis = True
                     parts = alias.name.split(".")
                     if len(parts) > 1:
                         packages.add(parts[1])
@@ -250,9 +250,9 @@ def _import_scan_text(text: str) -> dict[str, Any]:
             module = node.module or ""
             root = module.split(".")[0]
             if node.level:
-                found_probstat = True
-            elif root == "probstat":
-                found_probstat = True
+                found_uncertis = True
+            elif root == "uncertis":
+                found_uncertis = True
                 parts = module.split(".")
                 if len(parts) > 1:
                     packages.add(parts[1])
@@ -274,25 +274,25 @@ def _import_scan_text(text: str) -> dict[str, Any]:
                     else None
                 )
                 if literal is None:
-                    found_probstat = True
-                elif literal.split(".")[0] == "probstat":
-                    found_probstat = True
+                    found_uncertis = True
+                elif literal.split(".")[0] == "uncertis":
+                    found_uncertis = True
                 elif literal.split(".")[0] not in stdlib:
                     third_party.add(literal.split(".")[0])
                     modules.add(literal)
             elif name in {"eval", "exec"}:
-                found_probstat = True
+                found_uncertis = True
         elif (
             isinstance(node, ast.Constant)
             and isinstance(node.value, str)
-            and node.value.startswith("probstat")
+            and node.value.startswith("uncertis")
         ):
-            found_probstat = True
+            found_uncertis = True
     return {
-        "imports_probstat": found_probstat,
+        "imports_uncertis": found_uncertis,
         "third_party": sorted(third_party),
         "modules": sorted(modules),
-        "probstat_packages": sorted(packages),
+        "uncertis_packages": sorted(packages),
     }
 
 
@@ -336,12 +336,12 @@ def transitive_scan(root: Path, file: Path) -> dict[str, Any]:
         file: Producer file.
 
     Returns:
-        ``imports_probstat`` (any scanned file imports ``probstat`` or uses
+        ``imports_uncertis`` (any scanned file imports ``uncertis`` or uses
         a construct that :func:`import_scan` flags), ``third_party`` (sorted
-        top-level modules that are neither standard library, ``probstat`` nor
+        top-level modules that are neither standard library, ``uncertis`` nor
         a repository module), ``local_modules`` (repository files reached, as
         POSIX paths relative to ``root``, the producer excluded) and
-        ``probstat_packages``. Dynamic imports and imports by
+        ``uncertis_packages``. Dynamic imports and imports by
         ``importlib`` of a computed name are not followed.
 
     References:
@@ -367,11 +367,11 @@ def transitive_scan(root: Path, file: Path) -> dict[str, Any]:
     )
     # A root name whose every import resolved locally is not third party.
     return {
-        "imports_probstat": any(r["imports_probstat"] for r in seen.values()),
+        "imports_uncertis": any(r["imports_uncertis"] for r in seen.values()),
         "third_party": sorted(third),
         "local_modules": local,
-        "probstat_packages": sorted(
-            {p for r in seen.values() for p in r["probstat_packages"]}
+        "uncertis_packages": sorted(
+            {p for r in seen.values() for p in r["uncertis_packages"]}
         ),
     }
 
@@ -1391,7 +1391,7 @@ def build_measurement(root: Path, spec: Mapping[str, Any]) -> dict[str, Any]:
     elsewhere = other_reference_files(root, spec["other_reference_files"])
     producer = dict(spec["producer"])
     scan = transitive_scan(root, root / producer["file"])
-    producer["found_imports_probstat"] = scan["imports_probstat"]
+    producer["found_imports_uncertis"] = scan["imports_uncertis"]
     producer["found_third_party_imports"] = scan["third_party"]
     producer["found_local_modules"] = scan["local_modules"]
     names = [Path(item["path"]).name for item in spec["external_files"]]
@@ -1587,7 +1587,7 @@ def check_measurement(
         published fixture without a source (or another one with a source), a
         source key that is not in ``docs/references.md`` or a location text
         that its entry no longer holds, a changed catalogue or external file
-        digest, and a producer that imports ``probstat`` or an unlisted
+        digest, and a producer that imports ``uncertis`` or an unlisted
         third-party module.
 
     References:
@@ -1869,7 +1869,7 @@ def build_entry(
         and producer_file != NOT_RECORDED
     ):
         found_scan = transitive_scan(root, root / producer_file)
-        producer["found_imports_probstat"] = found_scan["imports_probstat"]
+        producer["found_imports_uncertis"] = found_scan["imports_uncertis"]
         producer["found_third_party_imports"] = found_scan["third_party"]
         producer["found_local_modules"] = found_scan["local_modules"]
         if producer.get("function"):
@@ -1877,7 +1877,7 @@ def build_entry(
                 root / producer_file, producer["function"]
             )
     else:
-        producer["found_imports_probstat"] = "not applicable"
+        producer["found_imports_uncertis"] = "not applicable"
         producer["found_third_party_imports"] = "not applicable"
         producer["found_local_modules"] = "not applicable"
     result = {
@@ -2194,7 +2194,7 @@ def check_producer(root: Path, entry: Mapping[str, Any]) -> list[str]:
 
     Returns:
         Problem descriptions. For a Python producer the syntax-tree scan must
-        agree with ``imports_probstat`` in both directions; a producer in
+        agree with ``imports_uncertis`` in both directions; a producer in
         another language must declare ``"not applicable"``.
 
     References:
@@ -2203,7 +2203,7 @@ def check_producer(root: Path, entry: Mapping[str, Any]) -> list[str]:
     """
     identifier = entry["id"]
     producer = entry["producer"]
-    declared = producer["imports_probstat"]
+    declared = producer["imports_uncertis"]
     if producer["language"] != "python":
         if declared != "not applicable":
             return [f"{identifier}: non-Python producer must declare not applicable"]
@@ -2212,7 +2212,7 @@ def check_producer(root: Path, entry: Mapping[str, Any]) -> list[str]:
     if file in (None, NOT_RECORDED) or not (root / file).is_file():
         return [f"{identifier}: producer file {file!r} is missing"]
     scan = transitive_scan(root, root / file)
-    found = scan["imports_probstat"]
+    found = scan["imports_uncertis"]
     if declared is False and found:
         via = (
             f" (it also reads {', '.join(scan['local_modules'])})"
@@ -2220,7 +2220,7 @@ def check_producer(root: Path, entry: Mapping[str, Any]) -> list[str]:
             else ""
         )
         return [
-            f"{identifier}: producer {file}{via} imports probstat (by syntax "
+            f"{identifier}: producer {file}{via} imports uncertis (by syntax "
             "tree, following repository modules) but the registry says it does not"
         ]
     if declared is False:
@@ -2235,7 +2235,7 @@ def check_producer(root: Path, entry: Mapping[str, Any]) -> list[str]:
             ]
     if declared is True and not found:
         return [
-            f"{identifier}: the registry says producer {file} imports probstat "
+            f"{identifier}: the registry says producer {file} imports uncertis "
             "but the syntax tree shows no such import"
         ]
     return []
@@ -2333,7 +2333,7 @@ def check_packages(root: Path, entry: Mapping[str, Any]) -> list[str]:
         entry: One registry entry.
 
     Returns:
-        Problem descriptions. Each declared package must be a ``probstat``
+        Problem descriptions. Each declared package must be a ``uncertis``
         package or module and must be imported by a consumer or the producer.
 
     References:
@@ -2353,13 +2353,13 @@ def check_packages(root: Path, entry: Mapping[str, Any]) -> list[str]:
         if not (root / file).is_file():
             problems.append(f"{entry['id']}: file {file} is missing")
             continue
-        imported.update(import_scan(root / file)["probstat_packages"])
+        imported.update(import_scan(root / file)["uncertis_packages"])
     for package in entry["packages"]:
-        base = root / "src" / "probstat"
+        base = root / "src" / "uncertis"
         if not ((base / package).is_dir() or (base / f"{package}.py").is_file()):
-            problems.append(f"{entry['id']}: probstat has no package {package!r}")
+            problems.append(f"{entry['id']}: uncertis has no package {package!r}")
         elif package not in imported:
-            problems.append(f"{entry['id']}: no consumer imports probstat.{package}")
+            problems.append(f"{entry['id']}: no consumer imports uncertis.{package}")
     return problems
 
 
@@ -2495,7 +2495,7 @@ def render_measurement(section: Mapping[str, Any]) -> list[str]:
         f"`{producer['file']}` (regenerate with `{section['regenerate']}`), "
         "which imports "
         + ", ".join(f"`{m}`" for m in producer["found_third_party_imports"])
-        + " and not `probstat`. The catalogue records "
+        + " and not `uncertis`. The catalogue records "
         + ", ".join(f"{k} {v}" for k, v in environment.items())
         + ". The kind of reference of a fixture is read from the evidence "
         "class that the catalogue records for it; the repository does not "
@@ -2639,7 +2639,7 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
         "and E6 are not claimed for any fixture.",
         "",
         "| ID | Estimand | Types | Axes | Packages | Producer "
-        "| Imports probstat | ADR |",
+        "| Imports uncertis | ADR |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for e in entries:
@@ -2654,7 +2654,7 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
         lines.append(
             f"| {e['id']} | {e['estimand']} | {types} | "
             f"{' '.join(e['evidence_axes']) or '-'} | {', '.join(e['packages'])} | "
-            f"`{where}` | {producer['found_imports_probstat']} | {e['adr']} |"
+            f"`{where}` | {producer['found_imports_uncertis']} | {e['adr']} |"
         )
     lines += [
         "",

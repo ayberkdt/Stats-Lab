@@ -1,12 +1,12 @@
 # Cost Analysis: Life-Cycle Cost, Cost Risk, and Maintenance Economics
 
-`probstat.cost` covers the cost side of systems engineering: discounting,
+`uncertis.cost` covers the cost side of systems engineering: discounting,
 life-cycle cost (LCC) models, cost-risk analysis with S-curves and reserves,
 learning curves, preventive-maintenance optimisation, spare provisioning, and
 the cost of unreliability. The package plugs into the rest of the library:
 an LCC model becomes a `ProbabilisticModel`, so `UQStudy` can propagate it and
 rank the cost drivers by Sobol indices. Reliability parameters estimated in
-`probstat.reliability.data` can enter as epistemic inputs.
+`uncertis.reliability.data` can enter as epistemic inputs.
 
 All numbers below were produced by the library and, where marked, are checked
 in `tests/test_cost_analysis.py`. Independent oracles (SciPy, closed forms,
@@ -37,8 +37,8 @@ fixed or has a continuous law, and its *profile* `((t, m), ...)` says when it
 is paid. Helper constructors build the usual shapes:
 
 ```python
-from probstat.cost import CostElement, LifeCycleCostModel
-from probstat.distributions import LogNormal, Normal
+from uncertis.cost import CostElement, LifeCycleCostModel
+from uncertis.distributions import LogNormal, Normal
 
 model = LifeCycleCostModel(
     (
@@ -233,9 +233,9 @@ which scenario holds, for example through a test programme.
   `point_estimate=` the point estimate is the mean total.
 
 ```python
-from probstat.cost import LearningCurve, cost_risk_analysis, optimize_age_replacement, real_rate
-from probstat.distributions import Exponential, Normal
-from probstat.modeling import RandomInput
+from uncertis.cost import LearningCurve, cost_risk_analysis, optimize_age_replacement, real_rate
+from uncertis.distributions import Exponential, Normal
+from uncertis.modeling import RandomInput
 
 round(real_rate(0.07, 0.03), 6)                      # 0.038835, not 0.04
 result = cost_risk_analysis(
@@ -254,7 +254,7 @@ optimize_age_replacement(Exponential(0.01), 1.0, 10.0).finite_optimum   # False
 `cost_risk_analysis` gives a cost S-curve and `joint_confidence_level` scores a
 (cost, date) pair, but both need paired samples that something has to produce.
 `ActivityNetwork` is that source: an activity-on-node network whose durations
-are numbers or laws from `probstat.distributions`, with finish-to-start (the
+are numbers or laws from `uncertis.distributions`, with finish-to-start (the
 default), start-to-start (`"SS"`) and finish-to-finish (`"FF"`) relations and
 optional lags. A cycle is rejected with its name (`a -> b -> a`).
 
@@ -287,11 +287,11 @@ stated joint confidence therefore needs a cost and a date that each have a
 higher marginal confidence.
 
 ```python
-from probstat.cost import (
+from uncertis.cost import (
     Activity, ActivityNetwork, cost_schedule_frontier, cost_schedule_samples,
     critical_path, joint_cost_schedule_confidence, simulate_schedule,
 )
-from probstat.distributions import Normal, Uniform
+from uncertis.distributions import Normal, Uniform
 
 network = ActivityNetwork((
     Activity("design", 10),

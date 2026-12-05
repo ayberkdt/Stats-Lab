@@ -11,8 +11,8 @@ import threading
 import time
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.statistics import RunningMoments
+from uncertis.foundations import RandomStream
+from uncertis.statistics import RunningMoments
 
 BLOCK = 64
 

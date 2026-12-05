@@ -8,7 +8,7 @@ polygonal regions have no stored value: each is checked against a formula
 recomputed here by a different route (a closed form for a circle, polar
 coordinates about the centre of an ellipse and a triangle fan about the
 centroid of a polygon, both on product Gauss-Legendre rules in the plane, the
-existing box code of ``probstat.risk.lot_global_risks`` for a rectangle, a
+existing box code of ``uncertis.risk.lot_global_risks`` for a rectangle, a
 rotation of everything, the total-probability identity) and by seeded
 simulation within four standard errors, never used as an expected value.
 
@@ -26,7 +26,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from probstat.risk import (
+from uncertis.risk import (
     ConvexPolygon,
     Ellipse,
     LotModel,
@@ -37,7 +37,7 @@ from probstat.risk import (
     region_probability,
     region_specific_risk,
 )
-from probstat.risk.conformity import _legendre_rule
+from uncertis.risk.conformity import _legendre_rule
 
 _STANDARD = NormalDist()
 _NODES = {n: _legendre_rule(n) for n in (16, 24, 40)}

@@ -10,7 +10,7 @@ The facts are the numbers the captions in the guide quote. Every case is
 synthetic; none is data from a real motor or engine.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-SUTTON-BIBLARZ-2017],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-SUTTON-BIBLARZ-2017],
     [REF-MAGRI-JUNIPER-2013].
 
 """
@@ -27,9 +27,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from probstat.aerospace import simulate_solid_motor, thermoacoustic_model
-from probstat.reliability import ModelLimitState, subset_simulation
-from probstat.visualization import theme
+from uncertis.aerospace import simulate_solid_motor, thermoacoustic_model
+from uncertis.reliability import ModelLimitState, subset_simulation
+from uncertis.visualization import theme
 
 from . import GuideFigure
 
@@ -65,7 +65,7 @@ def _motor_band() -> dict[str, Any]:
 
     """
     lab = _lab()
-    from probstat.aerospace import solid_motor_model
+    from uncertis.aerospace import solid_motor_model
 
     model = solid_motor_model(lab.GRAIN, lab.MOTOR, lab.BURST_MEDIAN, steps=40)
     draws = model.inputs.sample(150, seed=SEED)
@@ -250,9 +250,9 @@ def _gp_indices() -> dict[str, Any]:
         [EQ-SUR-GPB-004], [EQ-SUR-GPB-006].
 
     """
-    from probstat.sampling import latin_hypercube
-    from probstat.surrogates.gaussian_process import fit_gaussian_process
-    from probstat.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
+    from uncertis.sampling import latin_hypercube
+    from uncertis.surrogates.gaussian_process import fit_gaussian_process
+    from uncertis.surrogates.gp_bayes import gp_sobol_posterior, validate_gp_emulator
 
     lab = _lab()
     model = thermoacoustic_model(lab.CHAMBER)

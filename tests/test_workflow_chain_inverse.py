@@ -17,9 +17,9 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.inverse import LinearInverseProblem
-from probstat.linalg import DenseOperator, DiagonalCovariance
-from probstat.measurement import (
+from uncertis.inverse import LinearInverseProblem
+from uncertis.linalg import DenseOperator, DiagonalCovariance
+from uncertis.measurement import (
     AffineResponse,
     ClipStage,
     CrossChannelNoiseStage,
@@ -34,7 +34,7 @@ from probstat.measurement import (
     TemperatureResponseStage,
     WhiteNoise,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     ChainForwardModel,
     InverseStudy,
     chain_inverse_problem,

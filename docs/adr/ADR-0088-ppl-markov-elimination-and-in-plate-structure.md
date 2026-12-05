@@ -5,7 +5,7 @@
 
 ## Context
 
-ADR-0084 left three items of `probstat.inference.ppl` open:
+ADR-0084 left three items of `uncertis.inference.ppl` open:
 
 - discrete sites inside plate iterations could not control the site
   structure of the iteration (a branch that declares a further continuous

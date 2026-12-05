@@ -29,7 +29,7 @@ from fractions import Fraction as Q
 
 from test_ode_event_adjoint import FALL_THETA, FALL_Y0, fall_event, fall_exact, fall_rhs
 
-from probstat.numerics import (
+from uncertis.numerics import (
     GRADIENT_METHODS,
     ApproximateGradientError,
     AutodiffUnsupportedError,

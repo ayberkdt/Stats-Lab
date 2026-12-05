@@ -26,7 +26,7 @@ references only.
    library only. It sits in `filtering` because it uses the Kalman filter, and
    it imports the information criteria of `design` (layer 5), which the layer
    rule allows. It changes no existing module. The new public names are
-   exported from `probstat.filtering`:
+   exported from `uncertis.filtering`:
    - `StateSpaceParameterModel`: `F(theta)`, `Q(theta)` and `R(theta)` as
      functions, with exact derivatives when given and central differences
      otherwise, a known `H`, `m_0` and `P_0`;

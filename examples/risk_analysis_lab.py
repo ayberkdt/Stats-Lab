@@ -128,20 +128,20 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from probstat.distributions import Normal
-from probstat.foundations import RandomStream
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.foundations import RandomStream
+from uncertis.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     four_branch,
     four_branch_model,
 )
-from probstat.propagation import (
+from uncertis.propagation import (
     wilks_bound,
     wilks_rank,
     wilks_sample_size,
     wilks_tolerance_interval,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     ModelLimitState,
     certification_probability,
     certification_sample_size,
@@ -156,8 +156,8 @@ from probstat.reliability import (
     splitting_coefficient_of_variation,
     subset_simulation,
 )
-from probstat.visualization import save_figure, theme
-from probstat.visualization.uq import plot_method_comparison
+from uncertis.visualization import save_figure, theme
+from uncertis.visualization.uq import plot_method_comparison
 
 SEED = 2026
 K = 7.0

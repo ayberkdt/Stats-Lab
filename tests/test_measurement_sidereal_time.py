@@ -29,7 +29,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.measurement import (
+from uncertis.measurement import (
     EQUATION_OF_EQUINOXES_COMPLEMENTARY_TERMS,
     MEAN_OBLIQUITY_J2000_ARCSEC,
     NUTATION_LONGITUDE_TERMS_1_TO_30,

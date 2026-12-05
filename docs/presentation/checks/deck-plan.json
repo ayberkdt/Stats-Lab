@@ -24,7 +24,7 @@
  },
  "design": {
   "source": "generated",
-  "theme": "probstat PORCELAIN (light) / GRAPHITE (dark)"
+  "theme": "uncertis PORCELAIN (light) / GRAPHITE (dark)"
  },
  "runtime": {
   "profile": "static fixed-stage HTML, sunumatik deste-kabuk",

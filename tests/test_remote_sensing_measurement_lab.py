@@ -39,9 +39,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from probstat.linalg import cholesky, symmetric_eigen
-from probstat.measurement import interpolate_with_covariance, pixel_covariance
-from probstat.uq import propagate_gum
+from uncertis.linalg import cholesky, symmetric_eigen
+from uncertis.measurement import interpolate_with_covariance, pixel_covariance
+from uncertis.uq import propagate_gum
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB_PATH = ROOT / "examples" / "remote_sensing_measurement_lab.py"
@@ -62,7 +62,7 @@ def fixture(fixture_id: str) -> dict[str, Any]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return _ALL[fixture_id]
@@ -78,7 +78,7 @@ def half_unit(value: float) -> float:
         ``0.5 * 10**(-decimals)`` from the shortest repr of ``value``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     text = repr(float(value)).lower()
@@ -124,7 +124,7 @@ class StoredValueMixin(unittest.TestCase):
             extra: Additional absolute allowance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -142,7 +142,7 @@ def valid_flags(*invalid: tuple[int, int]) -> list[bool]:
         One flag per pixel of the lab grid.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     flags = [True] * N
@@ -172,7 +172,7 @@ def run_once() -> Any:
         The lab results with 4000 draws and 600 coverage realizations.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     global _RESULTS

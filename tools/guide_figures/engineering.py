@@ -9,7 +9,7 @@ the computed time) and for ``"flow"``. The facts are the fitted log-log
 slopes and the step range that the caption quotes.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [EQ-NUM-ODE-005].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [EQ-NUM-ODE-005].
 
 """
 
@@ -21,8 +21,8 @@ from typing import Any
 
 from matplotlib import ticker
 
-from probstat.numerics import rk4_event_sensitivity
-from probstat.visualization import theme
+from uncertis.numerics import rk4_event_sensitivity
+from uncertis.visualization import theme
 
 from . import GuideFigure
 
@@ -54,7 +54,7 @@ def _slope(steps: list[float], errors: list[float]) -> float:
     """Return the least-squares slope of ``log error`` against ``log h``.
 
     References:
-        [REF-PROBSTAT-REPORTING]. No other equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No other equation is evaluated.
 
     """
     xs = [math.log(h) for h in steps]
@@ -93,7 +93,7 @@ def _event_derivative_orders() -> tuple[Any, dict[str, str]]:
     """Draw the error of both event derivatives against the step size.
 
     References:
-        [EQ-NUM-ODE-005], [REF-PROBSTAT-REPORTING].
+        [EQ-NUM-ODE-005], [REF-UNCERTIS-REPORTING].
 
     """
     example = _example()

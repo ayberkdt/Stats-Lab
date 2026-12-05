@@ -22,7 +22,7 @@ that is not positive definite) and the tests check it independently.
 
 1. **New module `measurement.reverting_trend_bias` (layer 5)**, standard library
    only, using `measurement.bias_dynamics` and `measurement.fusion_ext`. It
-   changes no existing module except the exports of `probstat.measurement`.
+   changes no existing module except the exports of `uncertis.measurement`.
    - `RevertingTrendBiasModel`: the bias `b(t) = mu + c (t - t0) + d(t)` with
      `d` an Ornstein-Uhlenbeck deviation (diffusion rate `q_b`, reversion time
      `tau`) and `c` a constant rate with a Gaussian prior [EQ-MEAS-FUS-110].

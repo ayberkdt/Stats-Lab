@@ -14,7 +14,7 @@ import math
 import random
 import unittest
 
-from probstat.conformal import (
+from uncertis.conformal import (
     AdaptiveConformalPredictor,
     adaptive_conformal_intervals,
     conformal_quantile,

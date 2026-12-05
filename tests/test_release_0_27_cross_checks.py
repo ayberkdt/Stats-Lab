@@ -14,40 +14,40 @@ import math
 import random
 import unittest
 
-from probstat.causal import omitted_variable_bias, robustness_value
-from probstat.conformal import conformal_quantile, weighted_conformal_quantile
-from probstat.design import improvement_function, log_improvement_function
-from probstat.distributions import Normal
-from probstat.generative import GaussianMarginalVelocity, integrate_flow
-from probstat.inference import (
+from uncertis.causal import omitted_variable_bias, robustness_value
+from uncertis.conformal import conformal_quantile, weighted_conformal_quantile
+from uncertis.design import improvement_function, log_improvement_function
+from uncertis.distributions import Normal
+from uncertis.generative import GaussianMarginalVelocity, integrate_flow
+from uncertis.inference import (
     adjust_p_values,
     betting_mean_test,
     e_benjamini_hochberg,
     pareto_smooth,
 )
-from probstat.inference.survival import cumulative_incidence
-from probstat.information import sliced_wasserstein
-from probstat.inverse import (
+from uncertis.inference.survival import cumulative_incidence
+from uncertis.information import sliced_wasserstein
+from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
     NoiseModel,
     unscented_kalman_inversion,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.monte_carlo import mfmc_variance, mlblue_variance
-from probstat.numerics import integrate
-from probstat.reliability import ModelLimitState, improved_cross_entropy
-from probstat.risk import FiniteMDP, value_iteration
-from probstat.sampling import lattice_squared_error, rqmc_mean
-from probstat.sensitivity import rank_sobol_indices
-from probstat.statistics import (
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.monte_carlo import mfmc_variance, mlblue_variance
+from uncertis.numerics import integrate
+from uncertis.reliability import ModelLimitState, improved_cross_entropy
+from uncertis.risk import FiniteMDP, value_iteration
+from uncertis.sampling import lattice_squared_error, rqmc_mean
+from uncertis.sensitivity import rank_sobol_indices
+from uncertis.statistics import (
     chatterjee_correlation,
     distance_correlation,
     ledoit_wolf_covariance,
 )
-from probstat.surrogates import GaussianMeasure, kernel_mean
-from probstat.timeseries import hierarchy_summing_matrix, reconcile_forecasts
-from probstat.uq import QuantityOfInterest
+from uncertis.surrogates import GaussianMeasure, kernel_mean
+from uncertis.timeseries import hierarchy_summing_matrix, reconcile_forecasts
+from uncertis.uq import QuantityOfInterest
 
 
 class MonteCarloCrossChecks(unittest.TestCase):

@@ -16,7 +16,7 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     CountingOperator,
     DenseOperator,
@@ -24,9 +24,9 @@ from probstat.linalg import (
     ZeroOperator,
     gmres,
 )
-from probstat.linalg.krylov import KrylovResult
+from uncertis.linalg.krylov import KrylovResult
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 
 
 def exact_solve(matrix, rhs):
@@ -928,7 +928,7 @@ class MatrixFreeTests(unittest.TestCase):
         rhs = list(operator.matvec(x_true))
         calls_before = operator.counts.forward
         with mock.patch(
-            "probstat.linalg.operators.materialize",
+            "uncertis.linalg.operators.materialize",
             side_effect=AssertionError("dense materialization"),
         ):
             result = gmres(operator, rhs, restart=restart, tolerance=1e-10)

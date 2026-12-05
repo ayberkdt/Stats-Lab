@@ -24,9 +24,9 @@ import unittest
 from fractions import Fraction
 from statistics import NormalDist
 
-from probstat.inference.bayesian import student_t_quantile
-from probstat.inference.sampling_distributions import chi_square_sf, f_sf
-from probstat.measurement import (
+from uncertis.inference.bayesian import student_t_quantile
+from uncertis.inference.sampling_distributions import chi_square_sf, f_sf
+from uncertis.measurement import (
     CalibrationInversionError,
     NonlinearCalibrationFit,
     ResponseModel,
@@ -57,7 +57,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -75,7 +75,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored decimal.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(abs(actual - float(text)), half_unit(text))

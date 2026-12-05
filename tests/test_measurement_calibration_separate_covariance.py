@@ -6,7 +6,7 @@ statistic of the test of equal covariances is the classical likelihood-ratio
 form with the divisors r_j - 1, which was not read (its Monte Carlo null law
 and affine invariance are derived here), so they are checked by independent
 routes: the existing equal-covariance fit of
-``probstat.measurement.calibration_matrix_gain`` (relative 1e-12), noise-free
+``uncertis.measurement.calibration_matrix_gain`` (relative 1e-12), noise-free
 recovery, a dense solve of the weighted normal equations written in this
 module (explicit design matrices, closed-form 2 by 2 inverses, Gaussian
 elimination), central differences of an inverse-prediction solver written in
@@ -28,8 +28,8 @@ import math
 import random
 import unittest
 
-from probstat.distributions import ChiSquare
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare
+from uncertis.measurement import (
     equal_covariance_test,
     matrix_gain_fit,
     per_standard_gain_fit,

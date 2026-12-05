@@ -1,7 +1,7 @@
 # Generative Models: Normalizing Flows and Energy-Based Models
 
 A generative model is a probability density fitted to data that can also
-produce new draws. `probstat.generative` provides two families that answer
+produce new draws. `uncertis.generative` provides two families that answer
 the two hard questions of density modelling in opposite ways:
 
 - a **normalizing flow** has an exact, normalized density, at the price of
@@ -26,7 +26,7 @@ A flow writes `x = T(z)` with `z ~ N(0, I)` and an invertible
 
 [REF-PAPAMAKARIOS-ETAL-2021, Section 2.1]. Each layer therefore needs two
 things: an inverse (to evaluate the density of data) and a cheap
-log-determinant. In `probstat` every layer maps the base side to the data
+log-determinant. In `uncertis` every layer maps the base side to the data
 side with `forward` and back with `inverse`, and both return the
 log-determinant of the map they apply. `NormalizingFlow.log_density` uses the
 inverse direction; `sample_with_log_density` uses the forward direction and
@@ -34,7 +34,7 @@ returns `log N(z) - log |det J_T(z)|` with each draw, which needs no inverse.
 
 ```python
 import random
-from probstat.generative import fit_flow, real_nvp_flow
+from uncertis.generative import fit_flow, real_nvp_flow
 
 def banana(size, seed):
     # x1 ~ N(0, 1), x2 | x1 ~ N(x1^2 / 2 - 1, 0.35^2)
@@ -172,7 +172,7 @@ Metropolis-Hastings proposal (MALA) the bias disappears [EQ-GEN-LANG-002]
 with `admath`; `EnergyFit.sample_langevin` samples a fitted energy model.
 
 ```python
-from probstat.generative import EnergyModel, fit_score_matching
+from uncertis.generative import EnergyModel, fit_score_matching
 
 fit = fit_score_matching(data, EnergyModel(2, hidden=(8,)), iterations=150)
 chain = fit.sample_langevin((0.0, 0.0), n_samples=5000, step_size=0.2,
@@ -221,7 +221,7 @@ the model targets the (standardized) data convolved with `N(0, s^2 I)`, and
   minimum is the conditional variance of `u`), and Adam has no convergence
   test, so judge a fit by its samples.
 - `integrate_flow(v, x0)` integrates any field with the fixed-step solver
-  `probstat.numerics.integrate_fixed_step` (RK4, 20 steps by default; no
+  `uncertis.numerics.integrate_fixed_step` (RK4, 20 steps by default; no
   error control).
 - `flow_log_density(v, x)` uses the instantaneous change of variables
   `d log p / dt = -div v` along the trajectory [EQ-GEN-FM-004]: the point
@@ -244,7 +244,7 @@ tape for these networks.
 
 ## Simulation-based inference without a Gaussian assumption
 
-`probstat.inference.fit_amortized_gaussian_posterior` fits a diagonal
+`uncertis.inference.fit_amortized_gaussian_posterior` fits a diagonal
 Gaussian `q(theta | x)`, which cannot represent a skewed or multimodal
 posterior. Two estimators here remove that restriction for small problems.
 Both take the same `prior_sampler(rng)` and `simulator(theta, rng)`
@@ -267,13 +267,13 @@ shuffled. The cross-entropy is minimized by
 the logit, `posterior_on_grid(x_obs, log_prior, grid)` tabulates a scalar
 posterior and reports `ratio_normalization`
 (`int p(theta) r(theta, x) d theta`, one for the exact ratio), and
-`sample_posterior` runs `probstat.inference.random_walk_metropolis` on
+`sample_posterior` runs `uncertis.inference.random_walk_metropolis` on
 `log_prior + log_ratio` [EQ-GEN-NRE-002].
 
 Amortized neural posteriors and ratio estimators can be overconfident, and
 nothing in the training loss reveals it [REF-HERMANS-ETAL-2022]. Check
 every trained estimator on fresh simulations, for example with
-`probstat.inference.simulation_based_calibration` [REF-TALTS-ETAL-2018],
+`uncertis.inference.simulation_based_calibration` [REF-TALTS-ETAL-2018],
 and do not trust it at observations far from the simulated data. On the
 linear-Gaussian test problem of ADR-0129 the rank test with 200 replicates
 gave p-values from 0.07 to 0.99 over six training seeds, which is too few
@@ -287,7 +287,7 @@ problem below the error has the other sign: the two modes are found with
 the right masses, but each mode is about twice as wide as the exact one.
 
 ```python
-from probstat.generative import (
+from uncertis.generative import (
     GaussianMarginalVelocity, fit_flow_matching_posterior,
     flow_log_density, integrate_flow,
 )
@@ -356,7 +356,7 @@ scope.
 
 ```python
 import inspect
-from probstat.generative import (
+from uncertis.generative import (
     EnergyModel, quadrature_normalizing_constant, sample_langevin,
 )
 

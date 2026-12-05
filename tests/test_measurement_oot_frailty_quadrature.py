@@ -9,7 +9,7 @@ itself are named as such (self-consistency checks):
   gamma law, the Laplace transform ``E exp(-s Z) = (1 + theta s)^(-1/theta)``
   and a ``2 x 2`` matrix whose eigenvalues are known;
 - the likelihood against the closed form of
-  :func:`probstat.measurement.oot_frailty_imperfect.frailty_weibull_loglikelihood`
+  :func:`uncertis.measurement.oot_frailty_imperfect.frailty_weibull_loglikelihood`
   for groups that it accepts, the closed forms of a group of one record, an
   adaptive Simpson integral over the frailty written in this file with the
   standard library only (for groups of 8 to 20 narrow intervals that the
@@ -46,7 +46,7 @@ import random
 import unittest
 from collections.abc import Callable
 
-from probstat.measurement import (
+from uncertis.measurement import (
     IntervalOotRecord,
     fit_frailty_weibull,
     fit_quadrature_frailty,
@@ -58,7 +58,7 @@ from probstat.measurement import (
     quadrature_frailty_loglikelihood,
     quadrature_frailty_scores,
 )
-from probstat.measurement import oot_frailty_quadrature as quad_module
+from uncertis.measurement import oot_frailty_quadrature as quad_module
 
 R = IntervalOotRecord
 
@@ -356,7 +356,7 @@ def rel(a: float, b: float) -> float:
         ``|a - b| / max(|b|, 1)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(a - b) / max(abs(b), 1.0)

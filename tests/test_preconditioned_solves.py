@@ -19,12 +19,12 @@ from fractions import Fraction
 
 import krylov_cg_base_snapshot as base
 
-from probstat.design import (
+from uncertis.design import (
     gaussian_fisher_information,
     gaussian_fisher_trace_term,
     matrix_free_gaussian_fisher_information,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     DenseOperator,
     DiagonalOperator,
@@ -1070,7 +1070,7 @@ class FisherTraceTests(unittest.TestCase):
 
     def test_mean_derivative_length_is_checked_before_any_solve(self):
         """Check that a wrong number of mean vectors fails before the probes run."""
-        from probstat.linalg import CountingOperator
+        from uncertis.linalg import CountingOperator
 
         r, derivatives = covariance_case()
         counted = CountingOperator(DenseOperator(r))

@@ -1,4 +1,4 @@
-"""Run the probstat benchmark suite and write JSON results and a Markdown report.
+"""Run the uncertis benchmark suite and write JSON results and a Markdown report.
 
 Usage (from the repository root)::
 
@@ -30,11 +30,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _prepare_path() -> None:
-    """Make ``benchmarks`` and (if not installed) ``probstat`` importable."""
+    """Make ``benchmarks`` and (if not installed) ``uncertis`` importable."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     try:
-        import probstat  # noqa: F401
+        import uncertis  # noqa: F401
     except ImportError:
         sys.path.insert(0, str(ROOT / "src"))
 
@@ -42,7 +42,7 @@ def _prepare_path() -> None:
 def parse_arguments(argv: list[str]) -> argparse.Namespace:
     """Parse command-line options."""
     parser = argparse.ArgumentParser(
-        description="Benchmark probstat methods against known reference answers."
+        description="Benchmark uncertis methods against known reference answers."
     )
     parser.add_argument(
         "--quick", action="store_true", help="CI-sized run (< 60 s); default is full"
@@ -123,7 +123,7 @@ def write_figures(
     ``relative_to``; an empty mapping when Matplotlib is not installed.
     """
     from benchmarks import problems, report
-    from probstat.visualization.theme import matplotlib_available
+    from uncertis.visualization.theme import matplotlib_available
 
     if not matplotlib_available():
         print("--figures: Matplotlib is not installed; figures skipped", flush=True)
@@ -131,8 +131,8 @@ def write_figures(
     import matplotlib
 
     matplotlib.use("Agg")
-    from probstat.visualization.profile_plots import plot_performance_profile
-    from probstat.visualization.theme import (
+    from uncertis.visualization.profile_plots import plot_performance_profile
+    from uncertis.visualization.theme import (
         GRAPHITE,
         PORCELAIN,
         chart_theme,
@@ -194,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     command = "python benchmarks/run.py" + "".join(
         f" {item}" for item in (sys.argv[1:] if argv is None else argv)
     )
-    print(f"probstat benchmarks, {mode} mode: {len(chosen)} problems", flush=True)
+    print(f"uncertis benchmarks, {mode} mode: {len(chosen)} problems", flush=True)
     if omitted:
         print(
             "  full mode only, omitted: " + ", ".join(p.key for p in omitted),
@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     elapsed = time.perf_counter() - start
     summary = harness.aggregate(records, chosen)
-    import probstat
+    import uncertis
 
     meta = {
         "command": command,
@@ -223,7 +223,7 @@ def main(argv: list[str] | None = None) -> int:
         "python": platform.python_version(),
         "platform": platform.platform(),
         "processor": platform.processor() or platform.machine(),
-        "probstat_version": getattr(probstat, "__version__", "unknown"),
+        "uncertis_version": getattr(uncertis, "__version__", "unknown"),
     }
     json_path = Path(arguments.json or ROOT / "benchmarks" / "results" / f"{mode}.json")
     json_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-# ADR-0060: Exact system reliability engine `probstat.systems`
+# ADR-0060: Exact system reliability engine `uncertis.systems`
 
 - Status: Accepted
 - Date: 2026-10-16
@@ -17,7 +17,7 @@ missions, and the epistemic uncertainty of the answer.
 
 ## Decision
 
-1. **New package `probstat.systems`, layer 6, experimental.** It may import
+1. **New package `uncertis.systems`, layer 6, experimental.** It may import
    lower layers and `risk.fault_tree` (for `from_fault_tree`); `risk` never
    imports it. It is registered in `tests/test_architecture.py` `LAYER`,
    `foundations.stability.PACKAGE_STABILITY` and the API-reference

@@ -3,7 +3,7 @@
 A systems engineer usually knows a mission system as a set of subsystems and
 components and the logic that connects them. Examples are "two pumps, either
 one is enough", "two of three sensors must agree", and "the valve and the
-controller are both needed". `probstat.systems` turns that description into
+controller are both needed". `uncertis.systems` turns that description into
 the **exact** probability that the system works, together with the usual
 diagnostics: minimal cut sets, bounds, importance measures, common-cause
 failures, MTTF, availability, phased missions, and the epistemic uncertainty
@@ -34,7 +34,7 @@ reason why series-parallel reduction formulas are not enough in practice. The
 BDD handles them exactly.
 
 ```python
-from probstat.systems import SystemStructure, series, parallel, k_out_of_n
+from uncertis.systems import SystemStructure, series, parallel, k_out_of_n
 
 structure = SystemStructure(
     series(parallel("P1", "P2"), "V", k_out_of_n(2, "S1", "S2", "S3"), "C")
@@ -322,7 +322,7 @@ hour):
 | `lambda` | `1e-4` | `2e-5` | `5e-5` | `1e-5` |
 
 ```python
-from probstat.systems import (BetaFactorGroup, ExponentialComponent,
+from uncertis.systems import (BetaFactorGroup, ExponentialComponent,
                               SystemModel, series, parallel, k_out_of_n)
 
 structure = series(parallel("P1", "P2"), "V", k_out_of_n(2, "S1", "S2", "S3"), "C")
@@ -478,7 +478,7 @@ renewal equation [EQ-SYS-SMP-001] (Limnios and Oprişan 2001, Chapter 5
   for availability (Section 7).
 
 ```python
-from probstat.systems import (
+from uncertis.systems import (
     DemandComponent, FixedProbability, SystemModel, SystemStructure, parallel,
 )
 

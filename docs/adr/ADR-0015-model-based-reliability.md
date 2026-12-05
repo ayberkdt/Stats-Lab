@@ -20,7 +20,7 @@ They must also keep the closed failure convention `g <= 0`.
    standard-normal space through `model.inputs.from_standard_normal`, and it
    charges every call to the model's own evaluation counter.
 2. FORM uses HL-RF in `u`, with the iHL-RF merit-function Armijo search on by
-   default. Gradients are central differences from `probstat.optimization`
+   default. Gradients are central differences from `uncertis.optimization`
    unless an analytic gradient is supplied. Reaching the iteration limit
    returns `converged=False` and is never reported as success. A vanishing
    gradient raises an error.
@@ -74,4 +74,4 @@ Known limits:
   runtime dependencies, and computing the nodes is auditable through the
   existing Jacobi eigen-solver.
 - Re-implementing a Nataf transform inside reliability: it would duplicate the
-  joint law owned by `probstat.modeling`.
+  joint law owned by `uncertis.modeling`.

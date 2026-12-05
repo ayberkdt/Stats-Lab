@@ -42,7 +42,7 @@ cycles.
 The diagram lists every package once, on its layer; the arrows mean "may
 import from", not "imports from". Layer 8 is unused.
 
-`probstat.__init__` exposes version metadata only. This keeps domain ownership
+`uncertis.__init__` exposes version metadata only. This keeps domain ownership
 visible and avoids a root import hub that could become a cycle.
 
 ## The central model
@@ -115,7 +115,7 @@ type implements only when they are mathematically defined and numerically
 supported.
 
 The architecture test enforces two things: no import points to a higher
-layer, and the module graph has no cycle. It reads absolute `probstat`
+layer, and the module graph has no cycle. It reads absolute `uncertis`
 imports. It has no allow-list, so a sibling import inside one layer passes as
 long as it stays acyclic; the default is still that siblings do not import
 each other, and a decision record should say why when they do.

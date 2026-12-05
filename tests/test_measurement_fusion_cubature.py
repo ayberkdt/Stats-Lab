@@ -22,9 +22,9 @@ import math
 import random
 import unittest
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference.sbc import simulation_based_calibration
-from probstat.measurement import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference.sbc import simulation_based_calibration
+from uncertis.measurement import (
     assemble_block_covariance,
     cholesky_t_fusion,
     cholesky_t_log_likelihood,
@@ -44,7 +44,7 @@ from probstat.measurement import (
     thinning_rule,
     unscented_rts_smoother,
 )
-from probstat.optimization import minimize_nelder_mead
+from uncertis.optimization import minimize_nelder_mead
 
 REL = 1e-12
 
@@ -64,7 +64,7 @@ def close(
         ``True`` if ``|actual - expected| <= rel |expected| + tiny``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(actual - expected) <= rel * abs(expected) + tiny
@@ -831,7 +831,7 @@ class CorrelatedGlsTests(unittest.TestCase):
         standard errors of ``(A' Sigma^-1 A)^-1``, while the covariance claimed
         by a fit that ignores the cross-sensor correlation is not.
         """
-        from probstat.linalg import cholesky
+        from uncertis.linalg import cholesky
 
         sigma = common_mode_covariance(R_BLOCKS, TAU3, RHO3)
         designs = [
@@ -923,7 +923,7 @@ def t_data(seed: int, truth: float, dof: float, blocks: int, scale: float):  # n
         [EQ-MEAS-FUS-045]. Simulation of the model.
 
     """
-    from probstat.linalg import cholesky
+    from uncertis.linalg import cholesky
 
     lower = cholesky(CORR_BLOCK)
     gen = random.Random(seed)

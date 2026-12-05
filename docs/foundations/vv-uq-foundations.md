@@ -98,7 +98,7 @@ only the cubic Hermite interpolant keeps order four.
 
 ```python
 import math
-from probstat.numerics import integrate_to_event
+from uncertis.numerics import integrate_to_event
 
 
 def decay(t, y):
@@ -220,7 +220,7 @@ stated as such.
 
 ## Prediction with separate uncertainty components
 
-`predict_with_uncertainty_components` (in `probstat.validation`, layer 5,
+`predict_with_uncertainty_components` (in `uncertis.validation`, layer 5,
 because the model-form part needs the validation domain and validation
 comparisons that layer-4 `propagation` may not import) reports three
 components separately [REF-ROY-OBERKAMPF-2011]:
@@ -252,7 +252,7 @@ cannot be complete without evidence or not applicable without a note, and
 `gaps` reports unsettled steps and steps completed before their prerequisites
 (validation before verification, prediction before verification and
 validation, prediction without propagation or calibration).
-`record_stages(study.records)` attaches `probstat.workflow.UQStudy` stage
+`record_stages(study.records)` attaches `uncertis.workflow.UQStudy` stage
 records (stage, label, stream seed, evaluations) as evidence.
 
 | Step | Question | Direction | Library calls | `UQStudy` stage |
@@ -265,7 +265,7 @@ records (stage, label, stream seed, evaluations) as evidence.
 | Calibration | What do observed outputs say about the inputs? | inverse | `inverse.CalibrationProblem`, `inverse.calibrate_linear_gaussian` | `calibrate` |
 | Prediction | What is claimed at the intended use? | forward | `inverse.predict`, `validation.predict_with_uncertainty_components`, `validation.PredictionStatement` | `predict` |
 
-The same map is available in code as `probstat.uq.WORKFLOW_GUIDE`; a test
+The same map is available in code as `uncertis.uq.WORKFLOW_GUIDE`; a test
 imports every listed call.
 
 ## Forward versus inverse: a worked example
@@ -357,7 +357,7 @@ is not represented as completed until tested implementation evidence exists.
   and by 1.96 with `"normal95"`; state which conversion enters a budget.
 
 ```python
-from probstat.uq import observed_order_of_accuracy, verify_solution
+from uncertis.uq import observed_order_of_accuracy, verify_solution
 
 # phi(h) = 1 + h^2 on h = 1, 1/2, 1/4
 observed_order_of_accuracy(2.0, 1.25, 1.0625)   # 2.0
@@ -401,7 +401,7 @@ Six terms of a downlink budget, all in dB, with `c = +1` for gains and
 half-width `a` (rectangular `u = a / sqrt(3)`, triangular `u = a / sqrt(6)`):
 
 ```python
-from probstat.uq import BudgetEntry, UncertaintyBudget
+from uncertis.uq import BudgetEntry, UncertaintyBudget
 
 budget = UncertaintyBudget(
     (
@@ -446,8 +446,8 @@ the GUM interval at the number of significant digits wanted in `u(y)`:
 ```python
 import math
 
-from probstat.distributions import Uniform
-from probstat.uq import (
+from uncertis.distributions import Uniform
+from uncertis.uq import (
     budget_from_model,
     compare_with_law_of_propagation,
     monte_carlo_budget,
@@ -483,7 +483,7 @@ first, `stabilized` is `False` and the numbers must not be read as meeting
 `delta` (the clause gives no guarantee).
 
 ```python
-from probstat.uq import adaptive_monte_carlo_budget
+from uncertis.uq import adaptive_monte_carlo_budget
 
 adaptive = adaptive_monte_carlo_budget(
     lambda x: sum(x),

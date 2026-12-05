@@ -20,7 +20,7 @@ import math
 import random
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     separate_bootstrap_coverage_study,
     separate_covariance_bootstrap,
     separate_covariance_fit,

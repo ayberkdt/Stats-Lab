@@ -97,8 +97,8 @@ import random
 import time
 from pathlib import Path
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference import (
     MultipleImputation,
     PooledEstimate,
     complete_cases,
@@ -111,7 +111,7 @@ from probstat.inference import (
     pool_estimates,
     student_t_quantile,
 )
-from probstat.multivariate import MultivariateNormal
+from uncertis.multivariate import MultivariateNormal
 
 TRUE_MEAN = (1.0, 2.0, -1.0)
 TRUE_COVARIANCE = ((1.0, 0.6, 0.3), (0.6, 1.5, 0.4), (0.3, 0.4, 0.8))
@@ -369,13 +369,13 @@ def save_figures(
     if importlib.util.find_spec("matplotlib") is None:
         print("\n(install matplotlib to write the figures)")
         return
-    from probstat.visualization import save_figure
-    from probstat.visualization.missing_plots import (
+    from uncertis.visualization import save_figure
+    from uncertis.visualization.missing_plots import (
         plot_imputation_diagnostic,
         plot_missing_pattern,
         plot_rubin_summary,
     )
-    from probstat.visualization.theme import pyplot
+    from uncertis.visualization.theme import pyplot
 
     names = ("x0", "x1", "x2")
     figures = {

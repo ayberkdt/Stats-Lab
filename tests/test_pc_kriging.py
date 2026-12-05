@@ -15,16 +15,16 @@ import warnings
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from probstat.distributions import Normal, Uniform
-from probstat.foundations.random_streams import resolve_stream
-from probstat.modeling import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     ishigami_model,
 )
-from probstat.propagation import make_design
-from probstat.surrogates import (
+from uncertis.propagation import make_design
+from uncertis.surrogates import (
     KERNELS,
     PC_KRIGING_VARIANTS,
     ChaosTrend,
@@ -38,8 +38,8 @@ from probstat.surrogates import (
     pc_kriging_from_samples,
     surrogate_probabilistic_model,
 )
-from probstat.surrogates.pc_kriging import _objective, _pair_data
-from probstat.uq import QuantityOfInterest
+from uncertis.surrogates.pc_kriging import _objective, _pair_data
+from uncertis.uq import QuantityOfInterest
 
 # Seven points in [0, 1]^2 with y = sin(3 x1) + x2^2; Matern 5/2 correlation
 # with fixed length scales (0.4, 0.6) and nugget 1e-10.

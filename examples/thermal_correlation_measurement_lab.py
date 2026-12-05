@@ -122,15 +122,15 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.inverse.thermal_correlation import (
+from uncertis.foundations import RandomStream
+from uncertis.inverse.thermal_correlation import (
     ThermalLink,
     ThermalNetwork,
     TransientTest,
     simulate_transient,
     step_power,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     Matrix,
     Vector,
     cholesky,
@@ -140,7 +140,7 @@ from probstat.linalg import (
     symmetric_eigen,
     transpose,
 )
-from probstat.measurement import (
+from uncertis.measurement import (
     FirstOrderSensor,
     chi_square_quantile,
     gls_fusion,
@@ -149,15 +149,15 @@ from probstat.measurement import (
     node_energy_balance,
     zoh_first_order,
 )
-from probstat.numerics import integrate_fixed_step
-from probstat.uq import (
+from uncertis.numerics import integrate_fixed_step
+from uncertis.uq import (
     EvaluationType,
     MeasurementSource,
     SourceGraph,
     SourceObservation,
     SourceScope,
 )
-from probstat.visualization import save_figure, theme
+from uncertis.visualization import save_figure, theme
 
 # Seed of every random stream in the laboratory.
 SEED = 2058

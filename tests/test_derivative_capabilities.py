@@ -10,7 +10,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.numerics import (
+from uncertis.numerics import (
     CapabilityError,
     EvaluationContext,
     EvaluationKey,

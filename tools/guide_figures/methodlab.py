@@ -8,7 +8,7 @@ variance at five values of ``q`` against the prediction
 ``(V + m / q)(c + q c')``. The facts are the numbers the caption quotes.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [REF-RHEE-GLYNN-2015],
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [REF-RHEE-GLYNN-2015],
     [REF-GLASSERMAN-2003].
 
 """
@@ -19,8 +19,8 @@ import functools
 import math
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.methodlab import (
+from uncertis.foundations import RandomStream
+from uncertis.methodlab import (
     Draw,
     control_variate_estimator,
     estimator_from_function,
@@ -31,7 +31,7 @@ from probstat.methodlab import (
     summarize,
     thinned_estimator,
 )
-from probstat.visualization import theme
+from uncertis.visualization import theme
 
 from . import GuideFigure
 

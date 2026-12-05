@@ -21,7 +21,7 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.uq import (
+from uncertis.uq import (
     ErrorLaw,
     LocationPrior,
     flat_location_prior,
@@ -31,7 +31,7 @@ from probstat.uq import (
     rectangular_posterior,
     student_t_errors,
 )
-from probstat.uq.gum_bayes_reading_laws import (
+from uncertis.uq.gum_bayes_reading_laws import (
     ReadingLaw,
     arcsine_posterior,
     arcsine_reading_law,

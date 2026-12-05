@@ -1,6 +1,6 @@
 """Figures of the reliability, systems, risk, and cost guides (ADR-0105).
 
-Every figure runs a seeded computation of ``probstat`` and states its
+Every figure runs a seeded computation of ``uncertis`` and states its
 finding in the title: FORM geometry and the method comparisons of the
 structural-reliability guides, design points and AK-MCS learning, exact
 system reliability and importance, Markov availability and standby,
@@ -26,16 +26,16 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from guide_figures import GuideFigure
-from probstat.cost import (
+from uncertis.cost import (
     CostElement,
     LifeCycleCostModel,
     age_replacement_cost_rate,
     life_cycle_cost_risk,
     optimize_age_replacement,
 )
-from probstat.distributions import LogNormal, Normal, Weibull
-from probstat.inference.confidence import wilson_score_interval
-from probstat.modeling import (
+from uncertis.distributions import LogNormal, Normal, Weibull
+from uncertis.inference.confidence import wilson_score_interval
+from uncertis.modeling import (
     FOUR_BRANCH_REFERENCE_PROBABILITY,
     JointInput,
     ProbabilisticModel,
@@ -44,7 +44,7 @@ from probstat.modeling import (
     gauss_hermite,
     standard_normal_cdf,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     LimitState,
     ModelLimitState,
     ak_mcs,
@@ -63,7 +63,7 @@ from probstat.reliability import (
     sorm,
     subset_simulation,
 )
-from probstat.risk import (
+from uncertis.risk import (
     DiscreteImpact,
     FailureMode,
     Fmeca,
@@ -71,7 +71,7 @@ from probstat.risk import (
     RiskRegister,
     assess_risk,
 )
-from probstat.systems import (
+from uncertis.systems import (
     BetaFactorGroup,
     ExponentialComponent,
     Phase,
@@ -84,13 +84,13 @@ from probstat.systems import (
     single_repairable_unit,
     standby_system,
 )
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import theme
-from probstat.visualization.reliability_plots import (
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import theme
+from uncertis.visualization.reliability_plots import (
     plot_ak_mcs_convergence,
     plot_design_points,
 )
-from probstat.visualization.theme import (
+from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     CATEGORY_ORDERS,
     METHOD_NAMES,
@@ -109,7 +109,7 @@ from probstat.visualization.theme import (
     style_axes,
     title_block,
 )
-from probstat.visualization.uq import (
+from uncertis.visualization.uq import (
     plot_form_geometry,
     plot_loss_exceedance,
     plot_method_comparison,

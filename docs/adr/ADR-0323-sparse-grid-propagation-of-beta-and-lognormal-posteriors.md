@@ -23,7 +23,7 @@ the tests.
 
 1. **New module `uq.sparse_grid_beta_lognormal` (layer 2)**, standard library
    only, built on `uq.sparse_grid_posteriors` and `uq.sparse_grid_extended`
-   without changing them, and exported from `probstat.uq`:
+   without changing them, and exported from `uncertis.uq`:
    - `beta_recurrence`, `beta_gauss_rule`, `BetaPosterior`: the Gauss rule of
      the `Beta(alpha, beta)` law as the eigenvalues of the Jacobi matrix of its
      monic recurrence, Newton-polished, with Christoffel weights

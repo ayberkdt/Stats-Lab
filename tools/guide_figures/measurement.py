@@ -8,7 +8,7 @@ quantization error. The facts are the numbers the caption in the guide
 quotes; they match fixture FX-04-QUANT-AVERAGING.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB], [EQ-MEAS-INST-002].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB], [EQ-MEAS-INST-002].
 
 """
 
@@ -16,8 +16,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from probstat.measurement import Quantizer
-from probstat.visualization import theme
+from uncertis.measurement import Quantizer
+from uncertis.visualization import theme
 
 from . import GuideFigure
 

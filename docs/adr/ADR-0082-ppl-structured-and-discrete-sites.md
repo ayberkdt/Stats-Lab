@@ -5,14 +5,14 @@
 
 ## Context
 
-`probstat.inference.ppl` (ADR-0053, ADR-0069) accepted only scalar and flat
+`uncertis.inference.ppl` (ADR-0053, ADR-0069) accepted only scalar and flat
 vector latent sites of continuous laws on intervals. The roadmap (Phase 6)
 and the evidence audit of ADR-0079 list what remained: structured latent
 supports (simplex, correlation and covariance matrices), discrete latent
 sites, and dynamic site structure. Without the first two, a mixture model,
 a multinomial model with a Dirichlet prior, or a model with an unknown
 covariance matrix had to be marginalized and transformed by hand, which is
-what the interface exists to avoid. `probstat.multivariate` already provides
+what the interface exists to avoid. `uncertis.multivariate` already provides
 the Dirichlet, Wishart, and inverse-Wishart laws (ADR-0067) but no law on
 correlation matrices.
 

@@ -8,7 +8,7 @@ import unittest
 from collections.abc import Callable
 from typing import Any
 
-from probstat.distributions import (
+from uncertis.distributions import (
     Beta,
     ChiSquare,
     Exponential,
@@ -24,19 +24,19 @@ from probstat.distributions import (
     Uniform,
     Weibull,
 )
-from probstat.distributions._continuous import (
+from uncertis.distributions._continuous import (
     log_normal_interval_mass,
     log_standard_normal_sf,
 )
-from probstat.foundations import (
+from uncertis.foundations import (
     ContinuousProbabilityLaw,
     LogProbabilityDensity,
     QuantileFunction,
     SurvivalFunction,
 )
-from probstat.inference import fit_gamma_mle, fit_weibull_mle, student_t_cdf
-from probstat.modeling import JointInput, RandomInput
-from probstat.numerics import (
+from uncertis.inference import fit_gamma_mle, fit_weibull_mle, student_t_cdf
+from uncertis.modeling import JointInput, RandomInput
+from uncertis.numerics import (
     composite_simpson,
     digamma,
     log_minus_digamma,

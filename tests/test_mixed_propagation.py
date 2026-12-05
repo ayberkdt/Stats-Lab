@@ -14,16 +14,16 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import Normal, Uniform
-from probstat.modeling import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.modeling import (
     ClaytonCopula,
     IntervalInput,
     JointInput,
     ProbabilisticModel,
     RandomInput,
 )
-from probstat.propagation import nested_propagation
-from probstat.uq import QuantityOfInterest
+from uncertis.propagation import nested_propagation
+from uncertis.uq import QuantityOfInterest
 
 
 def _phi(z: float) -> float:

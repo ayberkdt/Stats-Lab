@@ -4,7 +4,7 @@ No roadmap fixture exists for this propagation, so no identifier starts with
 ``FX-``. The oracles are closed forms recomputed in the test (the moments of
 a product of correlated normal variables by Isserlis' formula, the lognormal
 moments of an exponential of a linear form, the law of propagation with
-correlation of :func:`probstat.uq.propagate_gum`, the closed-form covariance
+correlation of :func:`uncertis.uq.propagate_gum`, the closed-form covariance
 of a straight-line fit), exactness of the Gauss-Hermite rule on monomials,
 the independent product rule written in the test, and seeded sampling
 compared within Monte Carlo standard errors. A simulation is never an
@@ -22,7 +22,7 @@ import math
 import random
 import unittest
 
-from probstat.uq import (
+from uncertis.uq import (
     gauss_hermite_rule,
     gaussian_joint_posterior,
     joint_posterior_from_samples,

@@ -7,12 +7,12 @@ import math
 import os
 import unittest
 
-from probstat.inverse.function_space import (
+from uncertis.inverse.function_space import (
     HatBasis,
     PiecewiseConstantBasis,
     SineBasis,
 )
-from probstat.inverse.function_space_extended import (
+from uncertis.inverse.function_space_extended import (
     CosineBasis,
     ShiftedLegendreBasis,
     WhittleMaternPrior1D,
@@ -29,11 +29,11 @@ from probstat.inverse.function_space_extended import (
     resolution_kernel_surface,
     resolution_operator,
 )
-from probstat.inverse.linear_gaussian import (
+from uncertis.inverse.linear_gaussian import (
     linear_gaussian_posterior,
     prior_whitened_information,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseCovariance,
     DenseOperator,
     DiagonalCovariance,
@@ -1009,7 +1009,7 @@ class CosineAndLegendreTests(unittest.TestCase):
             cosine_spectral_prior(5, 1.0, -1.0)
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudies(unittest.TestCase):
     """Larger sweeps: boundary-effect tables and sampler accuracy."""
 

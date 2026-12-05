@@ -1,4 +1,4 @@
-"""Tests for probstat.cost against closed forms and SciPy-derived oracles.
+"""Tests for uncertis.cost against closed forms and SciPy-derived oracles.
 
 Literal reference values marked "scipy" were computed once with SciPy 1.18 in
 a separate verification environment (scipy.integrate.quad,
@@ -12,7 +12,7 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat.cost import (
+from uncertis.cost import (
     CostElement,
     DesignAlternative,
     FailureCostItem,
@@ -55,8 +55,8 @@ from probstat.cost import (
     spare_demand_mean,
     spare_plan_cost,
 )
-from probstat.distributions import Exponential, Gamma, LogNormal, Normal, Weibull
-from probstat.modeling import RandomInput
+from uncertis.distributions import Exponential, Gamma, LogNormal, Normal, Weibull
+from uncertis.modeling import RandomInput
 
 
 class DiscountingTests(unittest.TestCase):
@@ -181,7 +181,7 @@ class LifeCycleCostTests(unittest.TestCase):
 
     def test_uq_study_propagates_and_ranks_costs(self) -> None:
         """UQStudy on the CBS: mean matches; Sobol indices match a_i^2 s_i^2 / Var."""
-        from probstat.workflow import UQStudy
+        from uncertis.workflow import UQStudy
 
         model = LifeCycleCostModel(
             (

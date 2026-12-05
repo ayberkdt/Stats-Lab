@@ -24,7 +24,7 @@ import unittest
 from collections.abc import Sequence
 from typing import Any
 
-from probstat.uq import propagate_gum
+from uncertis.uq import propagate_gum
 
 E_X, E_S1, E_S2 = -1.875, 6.15, -26.35
 PH_S1_25, PH_S2_25, PH_S1_20, PH_S2_20 = 6.8640, 7.4157, 6.8796, 7.4323
@@ -45,7 +45,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -150,7 +150,7 @@ class GUM5Example1Tests(unittest.TestCase):
             text: Stored value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

@@ -18,17 +18,17 @@ import math
 import unittest
 from fractions import Fraction
 
-from probstat import design
-from probstat.distributions import Beta, Normal
-from probstat.distributions._autodiff import Dual
-from probstat.distributions._continuous import standardized_double_double
-from probstat.foundations.stability import package_stability
-from probstat.measurement.monitor_delay_ar1 import (
+from uncertis import design
+from uncertis.distributions import Beta, Normal
+from uncertis.distributions._autodiff import Dual
+from uncertis.distributions._continuous import standardized_double_double
+from uncertis.foundations.stability import package_stability
+from uncertis.measurement.monitor_delay_ar1 import (
     cusum_arl_ar1,
     cusum_delay_ar1,
     ewma_arl_ar1,
 )
-from probstat.measurement.monitor_steady_ar1 import (
+from uncertis.measurement.monitor_steady_ar1 import (
     cusum_limit_for_arl_ar1,
     ewma_steady_delay_ar1,
 )
@@ -635,8 +635,8 @@ class KrylovLabelTests(unittest.TestCase):
 
     def test_docstring_matches_registry(self) -> None:
         """The registry says stable; the docstring no longer says experimental."""
-        self.assertEqual(package_stability("probstat.linalg.krylov"), "stable")
-        doc = importlib.import_module("probstat.linalg.krylov").__doc__ or ""
+        self.assertEqual(package_stability("uncertis.linalg.krylov"), "stable")
+        doc = importlib.import_module("uncertis.linalg.krylov").__doc__ or ""
         self.assertNotIn("Experimental", doc)
         self.assertIn("Stable (added in 0.28)", doc)
 

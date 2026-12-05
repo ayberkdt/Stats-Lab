@@ -12,8 +12,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.foundations.random_streams import RandomStream
-from probstat.inference import (
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.inference import (
     GeneralizedParetoFit,
     fit_generalized_pareto,
     pareto_k_threshold,

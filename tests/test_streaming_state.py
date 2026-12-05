@@ -18,13 +18,13 @@ from typing import Any
 
 import streaming_state_tasks as tasks
 
-from probstat.foundations import (
+from uncertis.foundations import (
     BlockRunCancelled,
     checkpoint_status,
     merge_tree,
     run_blocks,
 )
-from probstat.statistics import (
+from uncertis.statistics import (
     AccumulatorStateError,
     ExceedanceCounter,
     LogWeightAccumulator,
@@ -374,7 +374,7 @@ class ExtremeTests(unittest.TestCase):
 
     def test_existing_outputs_are_bit_identical_to_the_base(self) -> None:
         """A battery of existing-call outputs has the digest of the base module."""
-        import probstat.statistics.streaming as streaming
+        import uncertis.statistics.streaming as streaming
 
         self.assertEqual(_battery(streaming), BASE_DIGEST)
 

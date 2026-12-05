@@ -1,6 +1,6 @@
 """Tests for the 1D finite-volume diffusion model with tangent and adjoint.
 
-Oracles: the dense pivoted ``lu_solve`` of ``probstat.linalg`` for the Thomas
+Oracles: the dense pivoted ``lu_solve`` of ``uncertis.linalg`` for the Thomas
 solver, closed-form manufactured solutions for the discretization (observed
 second-order convergence), central finite differences for the derivatives, and
 the dot-product identity ``w'(J v) = (J' w)' v`` for adjoint consistency.
@@ -12,13 +12,13 @@ import math
 import random
 import unittest
 
-from probstat.inverse.pde_models import (
+from uncertis.inverse.pde_models import (
     EllipticDiffusion1D,
     adjoint_gradient,
     solve_tridiagonal,
     solve_tridiagonal_transpose,
 )
-from probstat.linalg import lu_solve
+from uncertis.linalg import lu_solve
 
 
 def dot(a: tuple[float, ...], b: tuple[float, ...]) -> float:

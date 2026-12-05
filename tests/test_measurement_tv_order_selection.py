@@ -25,8 +25,8 @@ import random
 import unittest
 from fractions import Fraction
 
-from probstat.inverse import total_variation_regularized_least_squares
-from probstat.measurement import (
+from uncertis.inverse import total_variation_regularized_least_squares
+from uncertis.measurement import (
     armax_fit,
     arx_fit,
     order_criteria,
@@ -317,7 +317,7 @@ class TvReconstructionTests(unittest.TestCase):
             self.assertLess(abs(a - b), 1e-6)
 
     def test_agrees_with_the_inverse_module(self) -> None:
-        """The same convex problem solved by the PDHG route of probstat.inverse."""
+        """The same convex problem solved by the PDHG route of uncertis.inverse."""
         rng = random.Random(33)
         n = 24
         truth = [0.0] * 8 + [2.0] * 8 + [1.0] * 8

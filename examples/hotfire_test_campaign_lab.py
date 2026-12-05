@@ -154,11 +154,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.aerospace.liquid_engine import (
+from uncertis.aerospace.liquid_engine import (
     MixtureRatioTable,
     ideal_rocket_performance,
 )
-from probstat.aerospace.nozzle_cooling import (
+from uncertis.aerospace.nozzle_cooling import (
     ChannelGeometry,
     CoolantProperties,
     GasProperties,
@@ -166,25 +166,25 @@ from probstat.aerospace.nozzle_cooling import (
     solve_regenerative_cooling,
     station_profile,
 )
-from probstat.design.nonlinear_optimal import (
+from uncertis.design.nonlinear_optimal import (
     NonlinearExperimentModel,
     exhaustive_nonlinear_design,
     greedy_nonlinear_design,
     laplace_eig,
     nested_monte_carlo_eig,
 )
-from probstat.foundations.random_streams import resolve_stream
-from probstat.sampling import latin_hypercube
-from probstat.surrogates.gaussian_process import (
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.sampling import latin_hypercube
+from uncertis.surrogates.gaussian_process import (
     GaussianProcessRegularization,
     fit_gaussian_process,
 )
-from probstat.surrogates.gp_bayes import validate_gp_emulator
-from probstat.validation.functional_calibration import (
+from uncertis.surrogates.gp_bayes import validate_gp_emulator
+from uncertis.validation.functional_calibration import (
     FieldEmulator,
     FunctionalCalibration,
 )
-from probstat.validation.koh_emulator import KOHEmulatorCalibration
+from uncertis.validation.koh_emulator import KOHEmulatorCalibration
 
 # Root seed; every stage below derives its own seeds from it.
 SEED = 2027
@@ -1152,7 +1152,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -1173,7 +1173,7 @@ def prediction_figure(calibrated: dict[str, Any], budget: Budget) -> str:
         [EQ-VAL-KOHEM-005], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     slice_pressure = UNTESTED[1]
     grid = [2.0 + 1.2 * k / 24 for k in range(25)]
@@ -1269,7 +1269,7 @@ def information_figure(design: dict[str, Any]) -> str:
         [EQ-DES-NOED-003], [REF-MATPLOTLIB]. No equation is evaluated.
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     singles = design["singles"]
     order = sorted(range(len(singles)), key=lambda k: singles[k]["laplace"].value)

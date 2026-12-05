@@ -2,7 +2,7 @@
 
 Each :class:`Problem` builds a *fresh* instance per run (so the model's
 evaluation counter starts at zero) and supplies reference values from
-:mod:`benchmarks.references`, which never imports probstat. The calibration
+:mod:`benchmarks.references`, which never imports uncertis. The calibration
 problem regenerates its data from the seed, so its references depend on the
 seed; so do the inverse-problem noise and the tracking data of the
 assimilation category. Problems without a probabilistic model (inverse and
@@ -18,14 +18,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from benchmarks import references as ref
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.filtering import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     lorenz96,
     lorenz96_rhs,
     simulate,
 )
-from probstat.inverse import (
+from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
     NoiseModel,
@@ -39,15 +39,15 @@ from probstat.inverse import (
     second_derivative_problem,
     squared_map_benchmark,
 )
-from probstat.modeling import (
+from uncertis.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     oscillator_model,
 )
-from probstat.numerics import integrate_fixed_step
-from probstat.reliability import ModelLimitState
-from probstat.uq import QuantityOfInterest
+from uncertis.numerics import integrate_fixed_step
+from uncertis.reliability import ModelLimitState
+from uncertis.uq import QuantityOfInterest
 
 CATEGORIES = (
     "reliability",
@@ -71,13 +71,13 @@ FOUR_BRANCH_MC = {
 #: Load of the rare oscillator variant, ``F1 ~ N(0.6, 0.2)``.
 OSCILLATOR_RARE_LOAD = (0.6, 0.2)
 #: FORM design point of that variant in standard-normal space (order m, c1,
-#: c2, r, F1, t1; ``beta = 3.234``, 182 calls of ``probstat.reliability.
+#: c2, r, F1, t1; ``beta = 3.234``, 182 calls of ``uncertis.reliability.
 #: form_hlrf``), used only as the centre of the reference importance density.
 OSCILLATOR_RARE_CENTER = (-0.2631, -0.6894, -0.0689, -1.4358, 2.3139, 1.5787)
 #: Importance-sampling reference of the rare oscillator, executed once with
 #: ``references.oscillator_importance_sampling(5_000_000, 20261119, 0.6, 0.2,
 #: OSCILLATOR_RARE_CENTER)``. The estimator is unbiased for any centre, so the
-#: design point found by probstat cannot bias it.
+#: design point found by uncertis cannot bias it.
 OSCILLATOR_RARE_IS = {
     "samples": 5_000_000,
     "seed": 20261119,
@@ -733,7 +733,7 @@ def tracking_model() -> LinearGaussianStateSpace:
 
 
 def tracking_data(seed: int) -> tuple[float, ...]:
-    """Simulate the tracking observations with ``random.Random`` (no probstat)."""
+    """Simulate the tracking observations with ``random.Random`` (no uncertis)."""
     generator = random.Random(2_000_003 * seed + 29)
     x0 = TRACK_M0[0] + math.sqrt(TRACK_P0[0][0]) * generator.gauss(0.0, 1.0)
     x1 = TRACK_M0[1] + math.sqrt(TRACK_P0[1][1]) * generator.gauss(0.0, 1.0)
@@ -886,7 +886,7 @@ def registry() -> tuple[Problem, ...]:
             "design points at distance 3 (two) and 3.5 (two).",
             "1-D quadrature in rotated coordinates (Simpson, 4000 panels); "
             "crude Monte Carlo with 2 x 10^8 draws gives 2.2245e-3 +/- 3.3e-6 "
-            "(probstat.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).",
+            "(uncertis.modeling.FOUR_BRANCH_REFERENCE_PROBABILITY).",
             _four_branch(7.0),
             _constant({"Pf": ref.four_branch_failure_probability(7.0)}),
             pf,
@@ -966,7 +966,7 @@ def registry() -> tuple[Problem, ...]:
             "Linear model, correlated Gaussian inputs",
             "Y = X1 + X2 + X3, sd = (1, 1, 2), corr(X2, X3) = 0.9.",
             "Closed-form Shapley effects s_J' Sigma_JJ^-1 s_J (independent "
-            "implementation; equals probstat's linear_gaussian_shapley).",
+            "implementation; equals uncertis's linear_gaussian_shapley).",
             _build_correlated_linear,
             _constant({f"Sh[x{i + 1}]": value for i, value in enumerate(shapley)}),
             {"Sh": "absolute"},
@@ -1055,7 +1055,7 @@ def registry() -> tuple[Problem, ...]:
             "||x_exact||.",
             "Exact coarse-grid truth: the cell average of the profile "
             "(benchmarks.references.deblur_truth, equal to the withheld truth of "
-            "probstat.inverse.deconvolution_benchmark). Cost: applications of "
+            "uncertis.inverse.deconvolution_benchmark). Cost: applications of "
             "the forward operator and of its transpose, counted by a wrapper.",
             _build_deblur,
             _constant({"relerr": 0.0}),
@@ -1075,7 +1075,7 @@ def registry() -> tuple[Problem, ...]:
             "Exact posterior mean from the normal equations (A'A / s^2 + "
             "C0^-1) x = A'y / s^2, solved by a pure-Python Cholesky "
             "factorization of the given data (benchmarks.references."
-            "correlated_gaussian_posterior_mean); the data come from probstat's "
+            "correlated_gaussian_posterior_mean); the data come from uncertis's "
             "seeded stream, the solve does not. Cost: forward and transpose "
             "applications of the operator.",
             _build_gaussian,
@@ -1095,7 +1095,7 @@ def registry() -> tuple[Problem, ...]:
             "noise per seed; the error is ||x - x_exact|| / ||x_exact||.",
             "Exact pixel averages of the disc phantom from disc-rectangle areas "
             "(benchmarks.references.disc_phantom_cell_averages), independent of "
-            "probstat's 4 x 4 sampled truth. Cost: forward and transpose "
+            "uncertis's 4 x 4 sampled truth. Cost: forward and transpose "
             "applications of the ray transform.",
             _build_tomography,
             _constant({"relerr": 0.0}),

@@ -50,7 +50,7 @@ EQ-MC-ESS-001.
 
 2. **New module `statistics.log_weights`** (standard library only, layer of
    `statistics`): class `LogWeightAccumulator`, exported from
-   `probstat.statistics` with `NonFiniteCounts`. State: the number of
+   `uncertis.statistics` with `NonFiniteCounts`. State: the number of
    log-weights, the number of zero weights (`-inf`), the shift `m` (largest
    finite log-weight seen) and the shifted sums `S1 = sum exp(l - m)`,
    `S2 = sum exp(2 (l - m))` over positive weights. Outputs:
@@ -128,7 +128,7 @@ EQ-MC-ESS-001.
   and reservoir accumulators, thread safety (accumulators are not locked),
   and the process-level resource limits of the specification (the benchmark
   is a single process).
-- The register of stability: `probstat.statistics` is labelled stable, so
+- The register of stability: `uncertis.statistics` is labelled stable, so
   the new names are experimental by this ADR and their docstrings only; the
   module should be registered as experimental at integration.
 
@@ -170,7 +170,7 @@ Commands run in the worktree, Windows, Python 3.12.1 unless stated.
   | 1e6 | 2.22 s | 451,069 | 0.203 s | 4,274,488 B (4.08 MiB) | 25.0 s |
   | 1e7 | 29.92 s | 334,188 | 0.214 s | 4,274,488 B (4.08 MiB) | 329.0 s |
 
-  The 1e5 and 1e6 rows are a rerun after the `probstat.statistics` import was
+  The 1e5 and 1e6 rows are a rerun after the `uncertis.statistics` import was
   moved before the timers; the first run charged that import (about 0.9 s) to
   the 1e5 pass, which is why it had shown 1.16 s and 85,896 samples per
   second. The 1e7 row is kept from the first run (its traced pass takes
@@ -190,6 +190,6 @@ Commands run in the worktree, Windows, Python 3.12.1 unless stated.
   merges); it is not the speed of one accumulator.
 - Lint and types: `python -m ruff check` and `ruff format` on the changed
   `src` files, the test and the benchmark; `python -m mypy --strict
-  src/probstat/statistics/streaming.py src/probstat/statistics/log_weights.py
-  src/probstat/statistics/__init__.py benchmarks/streaming_memory.py`: no
+  src/uncertis/statistics/streaming.py src/uncertis/statistics/log_weights.py
+  src/uncertis/statistics/__init__.py benchmarks/streaming_memory.py`: no
   issues.

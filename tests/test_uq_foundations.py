@@ -6,7 +6,7 @@ import math
 import unittest
 from dataclasses import FrozenInstanceError
 
-from probstat.uq import (
+from uncertis.uq import (
     NumericalErrorBudget,
     QuantityOfInterest,
     UncertaintyNature,

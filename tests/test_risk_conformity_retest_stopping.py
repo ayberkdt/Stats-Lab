@@ -3,11 +3,11 @@
 No roadmap fixture covers these results; every expected number is recomputed
 here by a different route or checked by seeded simulation within four standard
 errors, which is never used as an expected value. The retest rule is compared
-with the single-reading risks of ``probstat.risk.region_global_risks`` when the
+with the single-reading risks of ``uncertis.risk.region_global_risks`` when the
 doubt zone is empty, with the probabilities of the first reading as region
 probabilities, with a conditioning on the first reading in polar coordinates
 for circles, and with simulation for an ellipse and a triangle. The stopping
-rule is compared with ``probstat.risk.global_risks_nonnormal`` for one
+rule is compared with ``uncertis.risk.global_risks_nonnormal`` for one
 reading, with a recursion on the sufficient statistic for a normal error, with
 the prior average of its operating characteristic, and with simulation.
 
@@ -24,7 +24,7 @@ import unittest
 from collections.abc import Callable
 from statistics import NormalDist
 
-from probstat.risk import (
+from uncertis.risk import (
     ConvexPolygon,
     Ellipse,
     global_risks_nonnormal,
@@ -42,7 +42,7 @@ from probstat.risk import (
     student_t_error,
     student_t_reading_error,
 )
-from probstat.risk.conformity import _legendre_rule
+from uncertis.risk.conformity import _legendre_rule
 
 _STANDARD = NormalDist()
 _SQ = ((0.25, 0.05), (0.05, 0.16))

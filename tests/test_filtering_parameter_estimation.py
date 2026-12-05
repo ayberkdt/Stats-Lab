@@ -13,7 +13,7 @@ import math
 import statistics
 import unittest
 
-from probstat.filtering import (
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     fit_state_space_mle,
     kalman_filter,
@@ -23,9 +23,9 @@ from probstat.filtering import (
     simulate,
     smoothed_lag_one_covariances,
 )
-from probstat.inference import condition_linear_gaussian, monte_carlo_standard_error
-from probstat.multivariate import MultivariateNormal
-from probstat.numerics import composite_simpson
+from uncertis.inference import condition_linear_gaussian, monte_carlo_standard_error
+from uncertis.multivariate import MultivariateNormal
+from uncertis.numerics import composite_simpson
 
 SIGMAS = 4.0
 

@@ -22,7 +22,7 @@ and checked by an independent route in the tests.
 
 1. **New module `design.mixed_aberration` (layer 5)**, standard library only.
    It changes no existing module; the public names are exported from
-   `probstat.design`:
+   `uncertis.design`:
    - `orthonormal_contrasts`, `mixed_word_length_pattern` and
      `MixedWordLength`: the pattern `A_s = n^-2 sum_S sum_a J_{S,a}^2` from
      orthonormal contrasts (orthogonal polynomials by default, user contrasts

@@ -6,12 +6,12 @@ import math
 import statistics
 import unittest
 
-from probstat.distributions import Binomial, Categorical, Poisson
-from probstat.distributions._special import (
+from uncertis.distributions import Binomial, Categorical, Poisson
+from uncertis.distributions._special import (
     regularized_gamma_p,
     regularized_gamma_q,
 )
-from probstat.foundations import (
+from uncertis.foundations import (
     DiscreteProbabilityLaw,
     LogProbabilityMassFunction,
     ProbabilityMassFunction,

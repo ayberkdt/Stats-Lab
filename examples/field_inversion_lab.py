@@ -126,31 +126,31 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     ConvergenceWarning,
     bulk_effective_sample_size,
     preconditioned_crank_nicolson,
     random_walk_metropolis,
     rank_normalized_rhat,
 )
-from probstat.inverse import (
+from uncertis.inverse import (
     CalibrationProblem,
     Experiment,
     NoiseModel,
     ensemble_kalman_inversion,
     ensemble_smoother_mda,
 )
-from probstat.linalg import cholesky, matvec
-from probstat.modeling import ProbabilisticModel, RandomFieldInput
-from probstat.processes import (
+from uncertis.linalg import cholesky, matvec
+from uncertis.modeling import ProbabilisticModel, RandomFieldInput
+from uncertis.processes import (
     CovarianceKernel,
     KarhunenLoeveExpansion,
     covariance_matrix,
     karhunen_loeve_interval,
 )
-from probstat.statistics import quantile
-from probstat.uq import QuantityOfInterest
+from uncertis.statistics import quantile
+from uncertis.uq import QuantityOfInterest
 
 # Root seed: child streams "truth" (field), "noise" (data), and the samplers
 # and ensembles use SEED itself or SEED + 1 (truncation study).
@@ -719,7 +719,7 @@ def save(figure: Any, name: str) -> str:
     """
     import matplotlib.pyplot as plt
 
-    from probstat.visualization import save_figure
+    from uncertis.visualization import save_figure
 
     path = save_figure(figure, OUTPUT / name)
     plt.close(figure)
@@ -733,7 +733,7 @@ def field_figure(truth: Truth, summaries: Sequence[FieldSummary]) -> str:
         [EQ-PROC-KL-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     plt = theme.pyplot()
     figure, grid = plt.subplots(
@@ -796,7 +796,7 @@ def acceptance_figure(rates: dict[str, tuple[float, ...]]) -> str:
         [EQ-MCMC-PCN-001], [EQ-MCMC-MH-001], [REF-MATPLOTLIB].
 
     """
-    from probstat.visualization import theme
+    from uncertis.visualization import theme
 
     axes = theme.new_axes(figsize=(7.2, 4.0))
     palette = theme.active_palette()

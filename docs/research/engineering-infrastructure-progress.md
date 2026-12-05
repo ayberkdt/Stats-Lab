@@ -35,7 +35,7 @@ A skip is recorded as absence of evidence, not as a pass.
 | Lint, types | `ruff check .`: all checks passed; `mypy`: no issues in 867 source files | baseline commands |
 | Core benchmarks, quick | 23 problems, 348 runs, 20 failed (all declared expected failures on the four-branch problems), 0 unexpected, 18 skipped | `benchmarks/run.py --quick` |
 | Measurement benchmarks, quick | 84 cases, 0 failed to run, 1 not run, 0 over the wall-time ceiling | `benchmarks/run.py --suite measurement --quick` |
-| Test suite, Windows, Python 3.12.1 | 12,434 passed, 86 skipped (83 slow tier, 2 `PROBSTAT_DCC_SAMPLE` not set, 1 Matplotlib-absent test), 0 failed | 4 pytest shards |
+| Test suite, Windows, Python 3.12.1 | 12,434 passed, 86 skipped (83 slow tier, 2 `UNCERTIS_DCC_SAMPLE` not set, 1 Matplotlib-absent test), 0 failed | 4 pytest shards |
 | Test suite, Linux, Python 3.12 (Docker) | 12,520 run, 95 skipped, 0 failed | 4 unittest shards |
 | GitHub CI at `724d313f` | test (3.11), test (3.12), test (3.13) and package jobs succeeded | GitHub Actions |
 | Dense backend timing | NumPy over pure Python: SPD factor + solve + logdet 4.3x (n=100), 19.5x (200), 52.7x (400); GP likelihood + gradient 2.2x, 3.9x, 7.7x | `tools/time_dense_backend.py` |
@@ -76,7 +76,7 @@ AF-15 (PyDynamic parity not run).
   (Python 3.12, pytest). Under Docker `python:3.11-slim` and
   `python:3.12-slim` with unittest: 74 run, OK, 2 skipped (NumPy backend,
   SciPy comparator).
-- The producer imports nothing from `probstat`, NumPy or SciPy; a meta-test
+- The producer imports nothing from `uncertis`, NumPy or SciPy; a meta-test
   checks this.
 
 ### Derivative products and kinks (ADR-0343)
@@ -1171,7 +1171,7 @@ manifest key and the CI step read by structure. Q24 stays partial.
 | `ExperimentCampaign.ingest_manifest` refuses a file with a byte order mark that `read_dataset_csv` accepts, because the unchanged indication reader does not accept it | documented (ADR-0372); not a defect of the existing code, a consequence of replaying the stored text |
 | `linalg.conjugate_gradient` declared convergence from the recursive residual alone, so for `diag((i + 1)^5)`, `i < 40`, tolerance `1e-13` it reported `"residual_tolerance"` with a true relative residual of `1.3e-13` | opt-in `verify_residual` added (ADR-0363); the default is unchanged |
 | The module docstring of `linalg/krylov.py` says "Experimental (added in 0.28)" while its names carry the stable label | fixed (ADR-0365); `linalg/operators.py` and `linalg/covariance_operators.py` carry the same wrong text and are not changed |
-| The producer import scan of the oracle registry counted `__import__("scipy")` as a possible `probstat` import | fixed (ADR-0376); a dynamic import with a literal name is read as an import of that module |
+| The producer import scan of the oracle registry counted `__import__("scipy")` as a possible `uncertis` import | fixed (ADR-0376); a dynamic import with a literal name is read as an import of that module |
 | For 43 of the 65 published `FX-` fixtures the entry of the cited source in `docs/references.md` does not name the location the fixture cites (FX-03-GUM-H1 cites REF-JCGM-100-2008, H.1) | recorded (ADR-0376) as `location_named_in_reference_entry: false`; the reference entries are not changed |
 | 29 `FX-` fixtures carry a printed-value discrepancy flag, and a literal match for one of them can be a printed value (FX-06-NIST-NESTED matches the printed 0.0658 in a test that asserts the computed value differs from it) | recorded, not checked (ADR-0376) |
 | `measurement.load_jsonl_limited` split lines with `str.splitlines`, which also ends a line at U+0085, U+2028 and U+2029, so a valid JSON Lines line holding one of them in a string was refused as an unterminated string | fixed (ADR-0381); lines end at a line feed, a carriage return, a vertical tab, a form feed and U+001C to U+001E, and every input the base accepted parses to the same values |

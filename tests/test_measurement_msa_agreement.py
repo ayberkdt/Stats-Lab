@@ -20,8 +20,8 @@ import unittest
 from collections.abc import Sequence
 from pathlib import Path
 
-from probstat.distributions import StudentT
-from probstat.measurement import (
+from uncertis.distributions import StudentT
+from uncertis.measurement import (
     NestedReading,
     bland_altman,
     concordance_correlation,

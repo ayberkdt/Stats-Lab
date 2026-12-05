@@ -5,7 +5,7 @@
 
 ## Context
 
-The Krylov solvers of `probstat.linalg` cover symmetric positive-definite systems
+The Krylov solvers of `uncertis.linalg` cover symmetric positive-definite systems
 (`conjugate_gradient`, with an optional preconditioner), symmetric indefinite systems
 (`minres`) and least squares (`cgls`, `lsqr`, `lsmr`). A general square nonsymmetric
 system had no solver other than the dense LU. A search of `src`, `tests` and `docs/adr` at
@@ -24,7 +24,7 @@ bibliography key is added.
 
 ## Decision
 
-`probstat.linalg.gmres(operator, data, *, initial, tolerance=1e-8, atol=0.0, restart,
+`uncertis.linalg.gmres(operator, data, *, initial, tolerance=1e-8, atol=0.0, restart,
 max_iterations, preconditioner, flexible=False, reorthogonalize=False,
 stagnation_tolerance=1e-12, callback)` in the new module `linalg/gmres.py`, returning the
 frozen dataclass `GMRESResult`, a subclass of the existing `KrylovResult` (all new fields
@@ -129,7 +129,7 @@ applied). `krylov.py`, `minres.py` and `preconditioners.py` are unchanged.
 Commands run at the repository root (base 63c6e0a5) with `PYTHONPATH="src;tests"`.
 
 - `python -m unittest tests/test_linalg_gmres.py`: 48 tests (1 skipped, the slow tier),
-  OK on Python 3.12; with `PROBSTAT_SLOW=1` 48 tests OK; the 3.11.15 interpreter of
+  OK on Python 3.12; with `UNCERTIS_SLOW=1` 48 tests OK; the 3.11.15 interpreter of
   earlier waves runs it OK as well. The fast tier finishes in about 2 s, the slow tier
   (n = 100000) in about 9 s.
 - MI-09 against `Fraction` routes written in the test: elimination gives `(1, 2, 3)`;

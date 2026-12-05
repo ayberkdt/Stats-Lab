@@ -26,8 +26,8 @@ import random
 import unittest
 from collections.abc import Callable
 
-from probstat.linalg import inverse_spd
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd
+from uncertis.measurement import (
     IntervalOotRecord,
     ModeRecord,
     OotRecord,
@@ -40,13 +40,13 @@ from probstat.measurement import (
     interval_weibull_loglikelihood,
     mode_cumulative_incidence,
 )
-from probstat.measurement.oot_covariates_modes import (
+from uncertis.measurement.oot_covariates_modes import (
     _competing_eval,
     _group_modes,
     _maximize,
 )
-from probstat.numerics import integrate
-from probstat.optimization import minimize_nelder_mead
+from uncertis.numerics import integrate
+from uncertis.optimization import minimize_nelder_mead
 
 CHECKS = [0.5 * k for k in range(1, 7)]
 
@@ -324,7 +324,7 @@ class CovariateWeibullTests(unittest.TestCase):
 
     def test_scores_equal_central_differences(self) -> None:
         """Analytic scores equal central differences of the likelihood."""
-        from probstat.measurement.oot_covariates_modes import _aft_eval, _prepare
+        from uncertis.measurement.oot_covariates_modes import _aft_eval, _prepare
 
         recs, zs = mixed_aft()
         bounds, z = _prepare(recs, zs)

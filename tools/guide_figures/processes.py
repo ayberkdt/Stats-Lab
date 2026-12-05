@@ -13,7 +13,7 @@ quotes; computations that take seconds are cached, so the light and the dark
 run share one result.
 
 References:
-    [REF-PROBSTAT-REPORTING], [REF-MATPLOTLIB].
+    [REF-UNCERTIS-REPORTING], [REF-MATPLOTLIB].
 
 """
 
@@ -26,26 +26,26 @@ import statistics
 from typing import Any
 
 from guide_figures import GuideFigure
-from probstat.causal import (
+from uncertis.causal import (
     estimate_aipw,
     estimate_ipw,
     estimate_regression_adjustment,
 )
-from probstat.data_assimilation import (
+from uncertis.data_assimilation import (
     Localization,
     Relaxation,
     ensemble_kalman_filter,
     four_dimensional_variational,
     four_dimensional_variational_cost,
 )
-from probstat.design import (
+from uncertis.design import (
     ApproximateDesign,
     d_optimal_design,
     polynomial_basis,
     standardized_variances,
 )
-from probstat.distributions import GeneralizedExtremeValue
-from probstat.filtering import (
+from uncertis.distributions import GeneralizedExtremeValue
+from uncertis.filtering import (
     LinearGaussianStateSpace,
     kalman_filter,
     lorenz63,
@@ -55,8 +55,8 @@ from probstat.filtering import (
     rts_smoother,
     simulate,
 )
-from probstat.foundations import RandomStream
-from probstat.inference import (
+from uncertis.foundations import RandomStream
+from uncertis.inference import (
     complete_cases,
     fit_incomplete_multivariate_normal,
     fit_linear_model,
@@ -65,22 +65,22 @@ from probstat.inference import (
     pool_estimates,
     student_t_quantile,
 )
-from probstat.inference.survival import (
+from uncertis.inference.survival import (
     fit_parametric_survival,
     kaplan_meier,
     survival_data,
 )
-from probstat.multivariate import MultivariateNormal
-from probstat.numerics import integrate_fixed_step
-from probstat.processes import (
+from uncertis.multivariate import MultivariateNormal
+from uncertis.numerics import integrate_fixed_step
+from uncertis.processes import (
     CovarianceKernel,
     GeometricBrownianMotion,
     ScalarSDE,
     karhunen_loeve_interval,
     strong_convergence_study,
 )
-from probstat.risk import fit_gev, gev_return_level
-from probstat.timeseries import (
+from uncertis.risk import fit_gev, gev_return_level
+from uncertis.timeseries import (
     fit_arima,
     fit_garch,
     pelt,
@@ -88,11 +88,11 @@ from probstat.timeseries import (
     simulate_arma,
     simulate_garch,
 )
-from probstat.visualization import theme
-from probstat.visualization.causal_plots import plot_effect_estimates
-from probstat.visualization.design_plots import plot_optimal_design
-from probstat.visualization.extremes_plots import hazen_return_periods
-from probstat.visualization.inference_plots import plot_filter_track
+from uncertis.visualization import theme
+from uncertis.visualization.causal_plots import plot_effect_estimates
+from uncertis.visualization.design_plots import plot_optimal_design
+from uncertis.visualization.extremes_plots import hazen_return_periods
+from uncertis.visualization.inference_plots import plot_filter_track
 
 FIGSIZE = (7.2, 4.0)
 

@@ -16,8 +16,8 @@ import math
 import random
 import unittest
 
-from probstat.foundations import RandomStream
-from probstat.information import (
+from uncertis.foundations import RandomStream
+from uncertis.information import (
     discrete_wasserstein,
     empirical_wasserstein_1d,
     quantile_wasserstein,

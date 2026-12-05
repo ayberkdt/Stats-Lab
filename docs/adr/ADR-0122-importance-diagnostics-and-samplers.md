@@ -7,7 +7,7 @@
 
 ## Context
 
-`probstat.inference` had random-walk and adaptive Metropolis, HMC and NUTS,
+`uncertis.inference` had random-walk and adaptive Metropolis, HMC and NUTS,
 pCN, tempered SMC, ABC, and Gaussian ADVI, with the R-hat and ESS
 diagnostics of Vehtari et al. (2021). Four gaps remained:
 
@@ -24,7 +24,7 @@ diagnostics of Vehtari et al. (2021). Four gaps remained:
 
 ## Decision
 
-1. **Six new modules in `probstat.inference`** (layer 2; imports only
+1. **Six new modules in `uncertis.inference`** (layer 2; imports only
    `foundations`, `linalg`, `statistics`, and the sibling modules
    `inference.mcmc` and `inference.hamiltonian`): `psis`, `nested_rhat`,
    `particle_vi`, `slice_sampling`, `langevin_mcmc`, `ensemble_samplers`.
@@ -37,7 +37,7 @@ diagnostics of Vehtari et al. (2021). Four gaps remained:
      reference implementation of the source (the `loo` R package,
      `n_pareto`); the task statement gave the rule without rounding.
    - The generalized Pareto fit is implemented locally
-     (`fit_generalized_pareto`), because `probstat.risk.fit_gpd` is in
+     (`fit_generalized_pareto`), because `uncertis.risk.fit_gpd` is in
      layer 6. It is the estimator PSIS itself uses: the Zhang-Stephens
      empirical-Bayes profile estimator with the grid, quartile, and prior
      constants of the reference implementation (`posterior::gpdfit`, read
@@ -124,7 +124,7 @@ diagnostics of Vehtari et al. (2021). Four gaps remained:
 
 ## Rejected alternatives
 
-- **Importing `probstat.risk.fit_gpd`.** Forbidden by the layer map, and a
+- **Importing `uncertis.risk.fit_gpd`.** Forbidden by the layer map, and a
   maximum-likelihood fit is not the estimator the `k-hat` thresholds were
   calibrated with.
 - **Returning an `MCMCResult` from the stretch move.** It would run R-hat

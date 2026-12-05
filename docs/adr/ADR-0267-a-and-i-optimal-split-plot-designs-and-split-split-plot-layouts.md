@@ -23,7 +23,7 @@ split-plot structure (`REF-JONES-NACHTSHEIM-2009`) was not read either.
 ## Decision
 
 1. **A new module `design.split_plot_criteria` (layer 5)**, standard library
-   only, exported from `probstat.design`. The existing modules are not
+   only, exported from `uncertis.design`. The existing modules are not
    changed.
 2. **A and I criteria** of a split-plot design for a known ratio:
    `split_plot_a_criterion` is `tr M^-1` and `split_plot_i_criterion` is the

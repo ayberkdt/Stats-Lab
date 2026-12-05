@@ -11,7 +11,7 @@ recomputed in the test or an independent route:
 * ``mean-reverting`` and ``trending``: the existing models of
   ``measurement.bias_dynamics`` for the two limits;
 * seeded simulation, only as a check within a few Monte Carlo standard errors;
-* the stationary Matern matrices of :class:`probstat.processes.CovarianceKernel`,
+* the stationary Matern matrices of :class:`uncertis.processes.CovarianceKernel`,
   hand-evaluated entries, the local expansion of the Matern profiles and the
   smallest eigenvalue of dense matrices on random inputs for the Gibbs-Matern
   correlation.
@@ -28,15 +28,15 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.linalg import inverse_spd, log_det_spd, matvec, solve_spd, symmetric_eigen
-from probstat.measurement import (
+from uncertis.linalg import inverse_spd, log_det_spd, matvec, solve_spd, symmetric_eigen
+from uncertis.measurement import (
     MeanRevertingBiasModel,
     RevertingTrendBiasModel,
     exponential_correlation,
     gibbs_matern_correlation,
     gibbs_matern_covariance,
 )
-from probstat.processes import CovarianceKernel, covariance_matrix
+from uncertis.processes import CovarianceKernel, covariance_matrix
 
 INF = float("inf")
 FAST_T = [0.7, 1.1, 1.6, 2.4, 3.0, 3.1, 4.2, 5.0, 5.9, 7.3, 8.0, 9.4]

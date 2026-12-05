@@ -34,13 +34,13 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-from probstat.distributions import TruncatedNormal
-from probstat.inference import (
+from uncertis.distributions import TruncatedNormal
+from uncertis.inference import (
     NORMAL_FAMILY,
     bootstrap_goodness_of_fit,
     parameter_uncertainty_band,
 )
-from probstat.statistics import gaussian_kde, kde_loo_log_likelihood
+from uncertis.statistics import gaussian_kde, kde_loo_log_likelihood
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB_PATH = ROOT / "examples" / "input_modeling_lab.py"

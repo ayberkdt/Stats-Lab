@@ -35,7 +35,7 @@ import unittest
 from collections.abc import Callable, Sequence
 from statistics import NormalDist
 
-from probstat.measurement import (
+from uncertis.measurement import (
     AgingModel,
     HeteroscedasticFit,
     LevelStatistics,

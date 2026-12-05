@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.measurement import (
+from uncertis.measurement import (
     difference_interval,
     exact_likelihood_score_test,
     log_risk_ratio_effects,
@@ -37,7 +37,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -56,7 +56,7 @@ class StoredValueMixin(unittest.TestCase):
             slack: Extra absolute allowance, stated where used.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

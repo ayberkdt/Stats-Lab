@@ -6,7 +6,7 @@ import math
 import os
 import unittest
 
-from probstat.reliability.time_variant import (
+from uncertis.reliability.time_variant import (
     HarmonicProcess,
     Matern32Process,
     first_passage_comparison,
@@ -391,7 +391,7 @@ class ComparisonTests(unittest.TestCase):
         )
         self.assertGreater(mid.rice_bound, mid.monte_carlo.probability)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_slow_threshold_sweep_report(self) -> None:
         """Print the full threshold sweep (Matern 3/2, T = 10 ell)."""
         process = Matern32Process(1.0, 1.0)

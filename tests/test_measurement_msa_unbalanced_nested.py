@@ -30,7 +30,7 @@ import unittest
 from fractions import Fraction
 from itertools import product
 
-from probstat.measurement import (
+from uncertis.measurement import (
     fit_nested_reml,
     nested_gauge_study,
     nested_reml_study,

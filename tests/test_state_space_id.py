@@ -29,8 +29,8 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.linalg import determinant, inverse_spd, solve_spd
-from probstat.measurement import (
+from uncertis.linalg import determinant, inverse_spd, solve_spd
+from uncertis.measurement import (
     StateSpaceFit,
     armax_to_state_space,
     box_jenkins_prediction_errors,

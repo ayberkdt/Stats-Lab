@@ -25,7 +25,7 @@ derivative and the refusal rules are derived here.
 
 1. **New module `numerics.ode_event_sensitivity`**, standard library only,
    layer 0 (it imports `numerics.autodiff` and the interpolation helpers of
-   `numerics.ode`). Public names, exported from `probstat.numerics`:
+   `numerics.ode`). Public names, exported from `uncertis.numerics`:
    `rk4_state_sensitivity`, `FixedTimeSensitivity`, `rk4_event_sensitivity`,
    `EventSensitivity`, `NonTransversalEventError`, `UnresolvedEventError`. The module docstring states
    that it is experimental inside a stable package, as `numerics.autodiff`

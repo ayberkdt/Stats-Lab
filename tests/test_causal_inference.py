@@ -15,7 +15,7 @@ import unittest
 import warnings
 from itertools import combinations
 
-from probstat.causal import (
+from uncertis.causal import (
     CausalGraph,
     CyclicGraphError,
     DiscreteCausalModel,
@@ -38,7 +38,7 @@ from probstat.causal import (
     satisfies_frontdoor,
     standardized_mean_differences,
 )
-from probstat.foundations import RandomStream
+from uncertis.foundations import RandomStream
 
 TRUE_ATE = 2.0
 

@@ -61,8 +61,8 @@ conventions).
    quoted inline, because their digits differ across platforms.
 5. **Prose checks.** The same test module requires that every dotted
    library name in inline code (`reliability.form_hlrf`,
-   `probstat.modeling.JointInput`, `UQStudy.reliability`) and every
-   `from probstat... import` resolves; that every relative link, image, and
+   `uncertis.modeling.JointInput`, `UQStudy.reliability`) and every
+   `from uncertis... import` resolves; that every relative link, image, and
    heading anchor exists; and that the README's counts (packages, public
    names, equation records, labs, ATHENS topics, distribution families),
    version badge, optional extras, stage table, and package table match the
@@ -150,6 +150,6 @@ conventions).
   tests/test_prerequisite_guides.py tests/test_measure_theory.py
   tests/test_learning_paths.py tests/test_documentation_contract.py
   tests/test_architecture.py tests/test_api_reference.py`, `ruff check .`, and
-  `mypy src/probstat` pass. `tests/test_math_reference.py` reports
+  `mypy src/uncertis` pass. `tests/test_math_reference.py` reports
   `docs/math-reference/surrogates.md` as stale until the generated
   mathematical reference is rebuilt from the corrected `EQ-SUR-PCE-005`.

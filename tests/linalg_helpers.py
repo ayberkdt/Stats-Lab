@@ -11,22 +11,22 @@ them a second implementation of it:
     to rounding is reported as an exact cancellation (valid for a polynomial
     of lower degree), never as a slope.
 ``adjoint_probe``
-    A wrong-transpose probe: the library's :func:`~probstat.linalg.adjoint_test`
+    A wrong-transpose probe: the library's :func:`~uncertis.linalg.adjoint_test`
     on several seeded vector pairs, with the worst relative error and the
     pass flag.
 ``no_dense_guard``
     A context manager that makes every call of
-    :func:`~probstat.linalg.materialize` (under the name ``materialize`` in
-    any ``probstat`` module; an aliased import is not patched) raise
+    :func:`~uncertis.linalg.materialize` (under the name ``materialize`` in
+    any ``uncertis`` module; an aliased import is not patched) raise
     :class:`DenseMaterializationError`, which derives from
     ``AssertionError`` so a solver cannot swallow it with ``except
     ValueError``; the calls are recorded.
 ``counted`` and ``assert_call_budget``
-    The library's :class:`~probstat.linalg.CountingOperator` and a check of
+    The library's :class:`~uncertis.linalg.CountingOperator` and a check of
     its forward and transpose counts against a budget.
 
 The expected values of the fixtures are not here: they come from
-``tests/math_infra_oracles.py``, which imports nothing from ``probstat``.
+``tests/math_infra_oracles.py``, which imports nothing from ``uncertis``.
 
 References:
     [EQ-LINALG-OP-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3],
@@ -45,7 +45,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from types import ModuleType
 
-from probstat.linalg import (
+from uncertis.linalg import (
     AdjointTestResult,
     CountingOperator,
     LinearOperator,
@@ -287,7 +287,7 @@ class AdjointProbe:
     """Outcome of the dot-product test over several seeded vector pairs.
 
     Attributes:
-        results: The library's :class:`~probstat.linalg.AdjointTestResult` of
+        results: The library's :class:`~uncertis.linalg.AdjointTestResult` of
             every pair.
         worst_relative_error: Largest relative error.
         passed: Whether every pair passed.
@@ -306,7 +306,7 @@ def adjoint_probe(
     seed: int = 0,
     tolerance: float = 1e-12,
 ) -> AdjointProbe:
-    """Run :func:`~probstat.linalg.adjoint_test` on seeded vector pairs.
+    """Run :func:`~uncertis.linalg.adjoint_test` on seeded vector pairs.
 
     One pair is deterministic (``x = (1, 2, ..., n)``, ``y = (1, 2, ..., m)``)
     so a transpose that is only wrong on structured vectors is not missed by
@@ -378,7 +378,7 @@ class DenseGuardRecord:
 def no_dense_guard(*, allow_up_to: int = 0) -> Iterator[DenseGuardRecord]:
     """Forbid ``materialize`` of operators with more than ``allow_up_to`` entries.
 
-    Every module of ``probstat`` that holds the library's ``materialize`` under
+    Every module of ``uncertis`` that holds the library's ``materialize`` under
     that name (the defining module, the package and any ``from ... import
     materialize``) has it replaced for the duration of the block and restored
     afterwards, also after an exception and also in a module that was first
@@ -415,7 +415,7 @@ def no_dense_guard(*, allow_up_to: int = 0) -> Iterator[DenseGuardRecord]:
 
     patched: list[tuple[ModuleType, str]] = []
     for name, module in list(sys.modules.items()):
-        if module is None or not name.split(".")[0] == "probstat":
+        if module is None or not name.split(".")[0] == "uncertis":
             continue
         if getattr(module, "materialize", None) is original:
             module.materialize = guarded  # type: ignore[attr-defined]
@@ -428,7 +428,7 @@ def no_dense_guard(*, allow_up_to: int = 0) -> Iterator[DenseGuardRecord]:
             module.materialize = original  # type: ignore[attr-defined]
         # A module first imported inside the block bound the guarded function.
         for name, module in list(sys.modules.items()):
-            if module is None or not name.split(".")[0] == "probstat":
+            if module is None or not name.split(".")[0] == "uncertis":
                 continue
             if getattr(module, "materialize", None) is guarded:
                 module.materialize = original  # type: ignore[attr-defined]

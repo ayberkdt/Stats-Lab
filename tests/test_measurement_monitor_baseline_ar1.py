@@ -10,7 +10,7 @@ independent routes:
   local three-dimensional grid around the estimate;
 * ``ORACLE-FD``: central differences of the log-likelihood;
 * ``ORACLE-CHAIN``: the two-sided Brook-Evans chain of
-  :func:`probstat.measurement.cusum_signal_probabilities` for the
+  :func:`uncertis.measurement.cusum_signal_probabilities` for the
   false-alarm probability of independent readings;
 * ``ORACLE-SIM``: seeded replication, only a check within its standard
   error, never an expected value.
@@ -27,9 +27,9 @@ import math
 import random
 import unittest
 
-from probstat.foundations.random_streams import derive_seed
-from probstat.linalg import cholesky, cholesky_solve, log_det_spd
-from probstat.measurement import (
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.linalg import cholesky, cholesky_solve, log_det_spd
+from uncertis.measurement import (
     ar1_log_likelihood,
     ar1_observed_information,
     ar1_score,
@@ -253,7 +253,7 @@ class TestPeakAndLimits(unittest.TestCase):
 
     def test_peak_identity_matches_the_library_monitor(self) -> None:
         """A chart with limit h signals within the path exactly when peak >= h."""
-        from probstat.measurement import CusumMonitor
+        from uncertis.measurement import CusumMonitor
 
         rng = random.Random(derive_seed(6, "peak"))
         for _ in range(200):

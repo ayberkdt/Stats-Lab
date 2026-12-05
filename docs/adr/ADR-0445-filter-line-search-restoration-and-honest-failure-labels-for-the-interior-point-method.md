@@ -28,8 +28,8 @@ labelled `suspected_infeasible`.
 
 ## Decision
 
-1. **Module.** `probstat.optimization.filter_line_search` (experimental,
-   exported from `probstat.optimization`): `FilterOptions` (the margins),
+1. **Module.** `uncertis.optimization.filter_line_search` (experimental,
+   exported from `uncertis.optimization`): `FilterOptions` (the margins),
    `FeasibilityFilter` (corners, acceptance, `f`/`h` classification, minimal
    step length), `restore_feasibility` and `RestorationOutcome` (damped
    Gauss-Newton restoration on a residual given as a callback),

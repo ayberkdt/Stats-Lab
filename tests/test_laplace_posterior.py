@@ -2,7 +2,7 @@
 
 Every expected value comes from a route that does not use the code under test:
 exact ``Fraction`` arithmetic written in this file, fixture MI-41 read from
-``math_infra_oracles`` (which imports nothing from ``probstat``), a spectrum
+``math_infra_oracles`` (which imports nothing from ``uncertis``), a spectrum
 fixed by construction (a diagonal matrix rotated by a Householder reflector),
 the Sherman-Morrison identity for the large run, and a one-dimensional
 quadrature of a nonlinear posterior. The importance-sampling tests assert
@@ -19,14 +19,14 @@ from fractions import Fraction
 import math_infra_oracles as oracles
 from linalg_helpers import no_dense_guard
 
-from probstat import inverse
-from probstat.design import (
+from uncertis import inverse
+from uncertis.design import (
     BayesianDesignProblem,
     laplace_information_gain,
     linear_gaussian_information_gain,
 )
-from probstat.distributions import Normal
-from probstat.inverse import (
+from uncertis.distributions import Normal
+from uncertis.inverse import (
     CallbackForward,
     GaussNewtonOperator,
     ImportanceCorrection,
@@ -41,21 +41,21 @@ from probstat.inverse import (
     low_rank_posterior,
     posterior_covariance_action,
 )
-from probstat.inverse.benchmark_inference import (
+from uncertis.inverse.benchmark_inference import (
     build_problem,
     laplace_fit,
     model_spec,
     synthetic_expansion_data,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     CallbackOperator,
     DenseOperator,
     DiagonalCovariance,
     DiagonalOperator,
     ScaledIdentityCovariance,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
 
 F = Fraction
 
@@ -1309,7 +1309,7 @@ class ExportTests(unittest.TestCase):
 
     def test_names_are_exported_and_registered(self) -> None:
         """Every public name is on the package; the module is experimental."""
-        from probstat.foundations.stability import MODULE_STABILITY
+        from uncertis.foundations.stability import MODULE_STABILITY
 
         for name in (
             "ImportanceCorrection",

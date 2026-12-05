@@ -28,12 +28,13 @@ import unittest
 from collections.abc import Callable, Mapping
 from typing import Any
 
-import probstat.distributions as dist
-import probstat.inference as inf
-import probstat.monte_carlo as mc
-import probstat.statistics as st
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.reliability import (
+import uncertis.distributions as dist
+import uncertis.inference as inf
+import uncertis.monte_carlo as mc
+import uncertis.statistics as st
+from tests._properties import Draw, case_count, case_seed
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.reliability import (
     LimitState,
     ModelLimitState,
     demand_failure_probability,
@@ -41,15 +42,14 @@ from probstat.reliability import (
     failure_rate_estimate,
     form_hlrf,
 )
-from probstat.sensitivity import estimate_sobol_indices, sobol_analysis
-from probstat.systems import (
+from uncertis.sensitivity import estimate_sobol_indices, sobol_analysis
+from uncertis.systems import (
     SystemStructure,
     k_out_of_n,
     parallel,
     series,
 )
-from probstat.uq import QuantityOfInterest
-from tests._properties import Draw, case_count, case_seed
+from uncertis.uq import QuantityOfInterest
 
 EPS = 2.0**-52
 Y = (QuantityOfInterest("y", "response"),)

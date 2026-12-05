@@ -1,4 +1,4 @@
-"""Standard-library property-testing harness for the probstat test suite.
+"""Standard-library property-testing harness for the uncertis test suite.
 
 The harness draws random *valid* parameters for every distribution family
 from generators that encode each family's constructor constraints, runs a
@@ -12,14 +12,14 @@ Runs are deterministic. Every case seed is a CRC-32 of
 family never changes the cases of another one. Two environment variables
 lengthen local runs without editing the tests:
 
-* ``PROBSTAT_PROPERTY_CASES`` replaces the default case count of the cheap
+* ``UNCERTIS_PROPERTY_CASES`` replaces the default case count of the cheap
   properties (``DEFAULT_CASES``); the expensive ones (quadrature, sampling)
   scale in proportion;
-* ``PROBSTAT_PROPERTY_SEED`` replaces ``PROPERTY_SEED`` to explore a fresh
+* ``UNCERTIS_PROPERTY_SEED`` replaces ``PROPERTY_SEED`` to explore a fresh
   set of cases.
 
 The module is test-side only and imports nothing outside the standard
-library and ``probstat`` itself.
+library and ``uncertis`` itself.
 
 References:
     [REF-CLAESSEN-HUGHES-2000] (random property testing),
@@ -39,13 +39,13 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-import probstat.distributions as dist
+import uncertis.distributions as dist
 
 PROPERTY_SEED = 20261111
 DEFAULT_CASES = 50
 HEAVY_FRACTION = 5
-CASES_VARIABLE = "PROBSTAT_PROPERTY_CASES"
-SEED_VARIABLE = "PROBSTAT_PROPERTY_SEED"
+CASES_VARIABLE = "UNCERTIS_PROPERTY_CASES"
+SEED_VARIABLE = "UNCERTIS_PROPERTY_SEED"
 
 
 def _environment_integer(name: str, default: int) -> int:
@@ -65,7 +65,7 @@ def _environment_integer(name: str, default: int) -> int:
 
 
 def property_seed() -> int:
-    """Return the master seed (``PROBSTAT_PROPERTY_SEED`` or ``PROPERTY_SEED``).
+    """Return the master seed (``UNCERTIS_PROPERTY_SEED`` or ``PROPERTY_SEED``).
 
     References:
         Test configuration; no equation is evaluated.
@@ -880,7 +880,7 @@ def all_specs() -> list[FamilySpec]:
     return continuous_specs() + discrete_specs() + categorical_specs()
 
 
-# Classes exported from ``probstat.distributions`` that are not laws.
+# Classes exported from ``uncertis.distributions`` that are not laws.
 NON_LAW_EXPORTS = frozenset(
     {
         "ContinuousDistribution",

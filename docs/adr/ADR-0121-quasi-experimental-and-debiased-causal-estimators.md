@@ -7,7 +7,7 @@
 
 ## Context
 
-`probstat.causal` estimated the average effect of a binary treatment under
+`uncertis.causal` estimated the average effect of a binary treatment under
 conditional exchangeability with linear outcome models and a logistic
 propensity score, and measured sensitivity to unmeasured confounding only
 on the risk-ratio scale (E-values). Its guide listed "flexible learners and

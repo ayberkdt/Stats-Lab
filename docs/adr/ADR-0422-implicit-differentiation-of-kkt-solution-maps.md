@@ -20,8 +20,8 @@ import `optimization` (same architecture layer).
 
 ## Decision
 
-New module `probstat.numerics.solution_derivatives` (experimental, exported
-from `probstat.numerics`). It does not bind to an optimizer: the caller
+New module `uncertis.numerics.solution_derivatives` (experimental, exported
+from `uncertis.numerics`). It does not bind to an optimizer: the caller
 supplies a record `KKTPoint(x, theta, equality_multipliers,
 inequality_multipliers)` and a `ParametricKKTProblem` of dense callables
 (gradient, Lagrangian Hessian, the mixed derivative of the Lagrangian

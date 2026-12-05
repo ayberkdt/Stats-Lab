@@ -12,12 +12,12 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.processes import (
+from uncertis.processes import (
     BoundedValue,
     ContinuousTimeMarkovChain,
     MarkovChain,
 )
-from probstat.processes.ctmc import _poisson_window
+from uncertis.processes.ctmc import _poisson_window
 
 FOUR_RATES = {
     ("a", "b"): 1.5,

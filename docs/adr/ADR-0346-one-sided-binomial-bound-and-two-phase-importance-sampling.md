@@ -49,7 +49,7 @@ method is implemented under it.
    layer 3, labelled experimental in its docstring (the package label stays
    `provisional`; `PACKAGE_STABILITY` holds package keys only and
    `tests/test_stability.py` asserts that its keys are exactly the packages).
-   Public names exported from `probstat.monte_carlo`:
+   Public names exported from `uncertis.monte_carlo`:
    `estimate_two_phase_importance`, `TwoPhaseImportanceResult`,
    `two_phase_contribution`, `check_selection_support`, `defensive_mixture`,
    `DefensiveMixture` [EQ-MC-IS-002, EQ-MC-IS-003].

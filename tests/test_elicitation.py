@@ -23,7 +23,7 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.distributions import (
+from uncertis.distributions import (
     PERT,
     Affine,
     Beta,
@@ -36,7 +36,7 @@ from probstat.distributions import (
     Uniform,
     Weibull,
 )
-from probstat.inference import (
+from uncertis.inference import (
     LogarithmicPool,
     VincentizedLaw,
     compare_elicited_fits,
@@ -56,7 +56,7 @@ from probstat.inference import (
     triangular_from_quantiles,
     triangular_from_three_points,
 )
-from probstat.inference.elicitation import _decision_maker_item
+from uncertis.inference.elicitation import _decision_maker_item
 
 P3 = (0.05, 0.5, 0.95)
 Z95 = 1.6448536269514715  # R: qnorm(0.95)
@@ -240,7 +240,7 @@ class FitFromQuantilesTests(unittest.TestCase):
         """Bad families, orderings, bounds and weights are rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         with self.assertRaises(ValueError):
@@ -656,7 +656,7 @@ class OpinionPoolTests(unittest.TestCase):
         """Empty inputs, bad weights and non-laws are rejected by every pool.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         for pool in (linear_opinion_pool, logarithmic_opinion_pool, quantile_average):
@@ -1016,7 +1016,7 @@ class CookeScoreTests(unittest.TestCase):
         """Shape, ordering and range errors are rejected.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION].
+            Project validation policy [REF-UNCERTIS-VALIDATION].
 
         """
         row = [1.0, 2.0, 3.0]

@@ -24,9 +24,9 @@ import random
 import unittest
 from datetime import date
 
-from probstat.foundations.timescales import TimeScale, TimeStamp
-from probstat.linalg import cholesky, matmul, transpose
-from probstat.measurement import (
+from uncertis.foundations.timescales import TimeScale, TimeStamp
+from uncertis.linalg import cholesky, matmul, transpose
+from uncertis.measurement import (
     IANA_LEAP_SECOND_TABLE,
     LEAP_LIST_EXPIRES_NTP,
     LEAP_LIST_LAST_UPDATE_NTP,

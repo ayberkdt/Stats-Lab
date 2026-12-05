@@ -42,7 +42,7 @@ difference of the cross-check is the classical definition (not read).
 
 New module `numerics/gradient_provider.py` (standard library only; experimental
 inside a stable package, registered in `MODULE_STABILITY`). Public names
-exported from `probstat.numerics`:
+exported from `uncertis.numerics`:
 
 1. **`GradientProvider`**, a `runtime_checkable` `typing.Protocol` like the
    existing ones: a `route` string and `value_and_grad(x) -> GradientResult`.
@@ -171,5 +171,5 @@ stated:
 - Python 3.11.15: `python -m unittest test_gradient_provider`: 36 passed
   (numpy and scipy are not used by this test).
 - `python -m ruff check` and `python -m ruff format` on the module and the
-  test, `python -m mypy --strict src/probstat/numerics/gradient_provider.py`:
+  test, `python -m mypy --strict src/uncertis/numerics/gradient_provider.py`:
   clean.

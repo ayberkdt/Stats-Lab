@@ -13,12 +13,12 @@ import math
 import unittest
 from collections.abc import Sequence
 
-from probstat.inverse import (
+from uncertis.inverse import (
     CallbackForward,
     correlated_gaussian_benchmark,
     linear_gaussian_posterior,
 )
-from probstat.inverse.posterior_targets import (
+from uncertis.inverse.posterior_targets import (
     SBC_CAVEAT,
     WhitenedGaussianPriorTarget,
     physical_posterior,
@@ -26,13 +26,13 @@ from probstat.inverse.posterior_targets import (
     sample_pcn,
     simulation_based_calibration_linear_gaussian,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseCovariance,
     DenseOperator,
     DiagonalCovariance,
     Vector,
 )
-from probstat.optimization import minimize_bfgs
+from uncertis.optimization import minimize_bfgs
 
 _A = (
     (1.0, 0.5, -0.3),

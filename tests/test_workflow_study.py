@@ -7,11 +7,11 @@ import math
 import tempfile
 import unittest
 
-from probstat.distributions import LogNormal, Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.risk import step_loss
-from probstat.uq import QuantityOfInterest
-from probstat.workflow import UQStudy
+from uncertis.distributions import LogNormal, Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.risk import step_loss
+from uncertis.uq import QuantityOfInterest
+from uncertis.workflow import UQStudy
 
 
 def capacity_model() -> ProbabilisticModel:
@@ -82,7 +82,7 @@ class StudyTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.visualization.study import save_study_figures
+        from uncertis.visualization.study import save_study_figures
 
         study = UQStudy(capacity_model(), seed=2)
         study.propagate(256)
@@ -100,7 +100,7 @@ class StudyTests(unittest.TestCase):
         import matplotlib
 
         matplotlib.use("Agg")
-        from probstat.visualization.study import study_html
+        from uncertis.visualization.study import study_html
 
         study = UQStudy(capacity_model(), seed=2)
         study.propagate(256)
@@ -162,7 +162,7 @@ class StudyTests(unittest.TestCase):
         matplotlib.use("Agg")
         from pathlib import Path
 
-        from probstat.visualization.study import save_study_figures
+        from uncertis.visualization.study import save_study_figures
 
         study = UQStudy(capacity_model(), seed=2, name="../../evil/name")
         study.propagate(128)
@@ -178,8 +178,8 @@ class CalibrationAndEmulationTests(unittest.TestCase):
 
     def test_calibrate_then_predict_closes_the_loop(self) -> None:
         """Calibration recovers a decay rate and prediction uses the posterior."""
-        from probstat.distributions import Uniform
-        from probstat.inverse import Experiment, NoiseModel
+        from uncertis.distributions import Uniform
+        from uncertis.inverse import Experiment, NoiseModel
 
         inputs = JointInput.independent(
             RandomInput("A", Uniform(2.0, 8.0)), RandomInput("k", Uniform(0.05, 1.0))
@@ -236,7 +236,7 @@ class CalibrationAndEmulationTests(unittest.TestCase):
 
     def test_emulator_on_bounded_inputs_survives_large_designs(self) -> None:
         """Uniform inputs get a Legendre basis, so far-tail design points stay sane."""
-        from probstat.distributions import Uniform
+        from uncertis.distributions import Uniform
 
         inputs = JointInput.independent(
             RandomInput("a", Uniform(-1.0, 1.0)), RandomInput("b", Uniform(-1.0, 1.0))
@@ -258,7 +258,7 @@ class CalibrationAndEmulationTests(unittest.TestCase):
         """Unbiased data are consistent; biased data are not."""
         import random
 
-        from probstat.validation import ValidationExperiment
+        from uncertis.validation import ValidationExperiment
 
         inputs = JointInput.independent(RandomInput("k", Normal(2.0, 0.1)))
 

@@ -30,9 +30,9 @@ import random
 import unittest
 from statistics import NormalDist
 
-from probstat.foundations.random_streams import derive_seed
-from probstat.linalg import lu_solve
-from probstat.measurement import (
+from uncertis.foundations.random_streams import derive_seed
+from uncertis.linalg import lu_solve
+from uncertis.measurement import (
     BaselineChartStudy,
     EstimatedBaselineLimit,
     EstimatedBaselineRunLength,

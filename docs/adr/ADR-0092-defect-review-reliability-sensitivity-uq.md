@@ -5,9 +5,9 @@
 
 ## Context
 
-`probstat.reliability`, `probstat.sensitivity`, `probstat.propagation`,
-`probstat.uq`, `probstat.monte_carlo`, `probstat.modeling`,
-`probstat.sampling`, `probstat.inverse` and `probstat.validation` were
+`uncertis.reliability`, `uncertis.sensitivity`, `uncertis.propagation`,
+`uncertis.uq`, `uncertis.monte_carlo`, `uncertis.modeling`,
+`uncertis.sampling`, `uncertis.inverse` and `uncertis.validation` were
 reviewed for results that are wrong, misleading, or poorly explained. Each
 public function was checked against its equation record and source
 (conventions such as failure above/below, strict and non-strict thresholds,

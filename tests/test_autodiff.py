@@ -6,7 +6,7 @@ import cmath
 import math
 import unittest
 
-from probstat.numerics import (
+from uncertis.numerics import (
     AutodiffUnsupportedError,
     Dual,
     GradientEvaluator,

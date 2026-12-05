@@ -6,9 +6,9 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import (
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import (
     WORKFLOW_GUIDE,
     QuantityOfInterest,
     StepStatus,
@@ -17,8 +17,8 @@ from probstat.uq import (
     grid_convergence_index,
     verify_solution,
 )
-from probstat.validation import ValidationExperiment
-from probstat.workflow import UQStudy
+from uncertis.validation import ValidationExperiment
+from uncertis.workflow import UQStudy
 
 #: Fine-to-coarse QoI values ``phi(h) = 2 + 0.03 h^2 + 0.004 h^3`` on
 #: ``h = 1, 2, 4`` (refinement ratio 2): observed order between 2 and 3.
@@ -142,7 +142,7 @@ class VerifyStageTests(unittest.TestCase):
         """The guide lists the stage and record_stages completes verification."""
         guide = WORKFLOW_GUIDE[WorkflowStep.VERIFICATION]
         self.assertIn("verification", guide.study_stages)
-        self.assertIn("probstat.workflow.UQStudy.verify", guide.library_calls)
+        self.assertIn("uncertis.workflow.UQStudy.verify", guide.library_calls)
         study = UQStudy(spring_model(), seed=1)
         study.verify("x", GRID_VALUES, 2.0)
         record = UQWorkflowRecord.start(

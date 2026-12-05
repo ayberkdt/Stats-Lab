@@ -9,7 +9,7 @@ state machine for refusal of out-of-order stages. Every case is synthetic.
 
 References:
     [EQ-WF-LAB-010], [EQ-MEAS-LAB-001], [EQ-MEAS-LAB-002],
-    [EQ-MEAS-LAB-003], [EQ-MEAS-LAB-004], [REF-PROBSTAT-REPORTING].
+    [EQ-MEAS-LAB-003], [EQ-MEAS-LAB-004], [REF-UNCERTIS-REPORTING].
 
 """
 
@@ -24,7 +24,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from probstat.measurement import (
+from uncertis.measurement import (
     TwoDofChain,
     heater_step_response,
     lag_peak,
@@ -33,7 +33,7 @@ from probstat.measurement import (
     tilt_from_gravity,
     tilt_uncertainty,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     LABORATORIES,
     CampaignInputError,
     CampaignIntegrityError,
@@ -142,7 +142,7 @@ def fixture(fixture_id: str) -> dict[str, Any]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return _ALL[fixture_id]
@@ -158,7 +158,7 @@ def half_unit(value: float) -> float:
         ``0.5 * 10**(-decimals)`` from the shortest repr of ``value``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     text = repr(float(value)).lower()
@@ -208,7 +208,7 @@ class Base(unittest.TestCase):
             expected: Direct value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -225,7 +225,7 @@ class Base(unittest.TestCase):
             stored: Fixture value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

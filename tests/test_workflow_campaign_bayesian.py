@@ -22,7 +22,7 @@ import unittest
 
 from test_workflow_campaign import drive, fresh
 
-from probstat.workflow import (
+from uncertis.workflow import (
     CampaignBudgetError,
     CampaignInputError,
     CampaignIntegrityError,
@@ -144,7 +144,7 @@ def at_inference(**overrides: object) -> ExperimentCampaign:
     """Return a campaign driven through calibration (inference complete).
 
     References:
-        [REF-PROBSTAT-REPORTING]. No equation is evaluated.
+        [REF-UNCERTIS-REPORTING]. No equation is evaluated.
 
     """
     campaign = drive(fresh(budget=1.0, **overrides), "calibrate")  # type: ignore[arg-type]
@@ -601,7 +601,7 @@ class ReplayTests(unittest.TestCase):
             [EQ-WF-CAMPAIGN-003]. No equation is evaluated.
 
         """
-        from probstat.workflow.campaign import _event_hash
+        from uncertis.workflow.campaign import _event_hash
 
         data = json.loads(self.full().to_json())
         edit(data["events"])  # type: ignore[operator]

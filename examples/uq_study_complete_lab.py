@@ -117,17 +117,17 @@ import time
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.distributions import LogNormal, Normal
-from probstat.inverse import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.inverse import (
     DiscrepancyProcess,
     Experiment,
     KnownNoise,
     NoiseModel,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
-from probstat.validation import ValidationExperiment
-from probstat.workflow import DiscrepancyStudyPrediction, UQStudy
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
+from uncertis.validation import ValidationExperiment
+from uncertis.workflow import DiscrepancyStudyPrediction, UQStudy
 
 NOMINAL = 4.0 * math.exp(-0.5)
 NOISE = 0.03
@@ -287,7 +287,7 @@ def write_report(study: UQStudy) -> None:
     if importlib.util.find_spec("matplotlib") is None:
         print("(install matplotlib to write the HTML report)")
         return
-    from probstat.visualization.study import write_study_html
+    from uncertis.visualization.study import write_study_html
 
     path = write_study_html(study, OUTPUT / f"uq-study-{study.name}.html")
     print(f"  report: {path}")

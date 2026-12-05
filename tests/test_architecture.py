@@ -6,45 +6,45 @@ import ast
 import unittest
 from pathlib import Path
 
-SOURCE_ROOT = Path(__file__).parents[1] / "src" / "probstat"
+SOURCE_ROOT = Path(__file__).parents[1] / "src" / "uncertis"
 LAYER = {
-    "probstat": 0,
-    "probstat.foundations": 0,
-    "probstat.numerics": 0,
-    "probstat.linalg": 0,
-    "probstat.optimization": 1,
-    "probstat.sampling": 1,
-    "probstat.probability": 1,
-    "probstat.statistics": 1,
-    "probstat.distributions": 1,
-    "probstat.inference": 2,
-    "probstat.multivariate": 2,
-    "probstat.uq": 2,
-    "probstat.processes": 2,
-    "probstat.information": 2,
-    "probstat.monte_carlo": 3,
-    "probstat.modeling": 3,
-    "probstat.propagation": 4,
-    "probstat.inverse": 4,
-    "probstat.design": 5,
-    "probstat.reliability": 5,
-    "probstat.sensitivity": 5,
-    "probstat.validation": 5,
-    "probstat.measurement": 5,
-    "probstat.risk": 6,
-    "probstat.systems": 6,
-    "probstat.cost": 6,
-    "probstat.surrogates": 5,
-    "probstat.filtering": 6,
-    "probstat.data_assimilation": 6,
-    "probstat.conformal": 6,
-    "probstat.causal": 3,
-    "probstat.generative": 3,
-    "probstat.workflow": 7,
-    "probstat.timeseries": 7,
-    "probstat.methodlab": 7,
-    "probstat.aerospace": 7,
-    "probstat.visualization": 9,
+    "uncertis": 0,
+    "uncertis.foundations": 0,
+    "uncertis.numerics": 0,
+    "uncertis.linalg": 0,
+    "uncertis.optimization": 1,
+    "uncertis.sampling": 1,
+    "uncertis.probability": 1,
+    "uncertis.statistics": 1,
+    "uncertis.distributions": 1,
+    "uncertis.inference": 2,
+    "uncertis.multivariate": 2,
+    "uncertis.uq": 2,
+    "uncertis.processes": 2,
+    "uncertis.information": 2,
+    "uncertis.monte_carlo": 3,
+    "uncertis.modeling": 3,
+    "uncertis.propagation": 4,
+    "uncertis.inverse": 4,
+    "uncertis.design": 5,
+    "uncertis.reliability": 5,
+    "uncertis.sensitivity": 5,
+    "uncertis.validation": 5,
+    "uncertis.measurement": 5,
+    "uncertis.risk": 6,
+    "uncertis.systems": 6,
+    "uncertis.cost": 6,
+    "uncertis.surrogates": 5,
+    "uncertis.filtering": 6,
+    "uncertis.data_assimilation": 6,
+    "uncertis.conformal": 6,
+    "uncertis.causal": 3,
+    "uncertis.generative": 3,
+    "uncertis.workflow": 7,
+    "uncertis.timeseries": 7,
+    "uncertis.methodlab": 7,
+    "uncertis.aerospace": 7,
+    "uncertis.visualization": 9,
 }
 
 
@@ -52,7 +52,7 @@ def module_name(path: Path) -> str:
     """Convert a package source path to its importable module name.
 
     Args:
-        path: Python file below ``src/probstat``.
+        path: Python file below ``src/uncertis``.
 
     Returns:
         Fully qualified module or package name.
@@ -68,8 +68,8 @@ def module_name(path: Path) -> str:
     return ".".join(parts)
 
 
-def imported_probstat_modules(path: Path) -> set[str]:
-    """Extract absolute ``probstat`` import targets from one syntax tree.
+def imported_uncertis_modules(path: Path) -> set[str]:
+    """Extract absolute ``uncertis`` import targets from one syntax tree.
 
     Args:
         path: Python source file to parse.
@@ -88,10 +88,10 @@ def imported_probstat_modules(path: Path) -> set[str]:
             imports.update(
                 alias.name
                 for alias in node.names
-                if alias.name.startswith("probstat")
+                if alias.name.startswith("uncertis")
             )
         elif isinstance(node, ast.ImportFrom) and node.module:
-            if node.module.startswith("probstat"):
+            if node.module.startswith("uncertis"):
                 imports.add(node.module)
     return imports
 
@@ -100,7 +100,7 @@ def package_layer(module: str) -> int:
     """Return the declared layer for a module or its nearest package.
 
     Args:
-        module: Fully qualified ``probstat`` module name.
+        module: Fully qualified ``uncertis`` module name.
 
     Returns:
         Integer layer, where a larger value may depend on a smaller value.
@@ -127,7 +127,7 @@ class ArchitectureTests(unittest.TestCase):
         violations: list[str] = []
         for path in SOURCE_ROOT.rglob("*.py"):
             source = module_name(path)
-            for target in imported_probstat_modules(path):
+            for target in imported_uncertis_modules(path):
                 if package_layer(target) > package_layer(source):
                     violations.append(f"{source} -> {target}")
         self.assertEqual(violations, [], "Upward imports: " + ", ".join(violations))
@@ -137,7 +137,7 @@ class ArchitectureTests(unittest.TestCase):
         paths = tuple(SOURCE_ROOT.rglob("*.py"))
         modules = {module_name(path) for path in paths}
         graph = {
-            module_name(path): imported_probstat_modules(path) & modules
+            module_name(path): imported_uncertis_modules(path) & modules
             for path in paths
         }
         visiting: set[str] = set()

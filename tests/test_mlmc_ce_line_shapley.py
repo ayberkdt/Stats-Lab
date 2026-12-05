@@ -6,22 +6,22 @@ import functools
 import math
 import unittest
 
-from probstat.distributions import LogNormal, Normal
-from probstat.foundations.random_streams import RandomStream
-from probstat.modeling import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.foundations.random_streams import RandomStream
+from uncertis.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
     gauss_hermite,
     standard_normal_cdf,
 )
-from probstat.monte_carlo import (
+from uncertis.monte_carlo import (
     adaptive_multilevel_monte_carlo,
     convergence_rates,
     multilevel_monte_carlo,
     optimal_level_allocation,
 )
-from probstat.reliability import (
+from uncertis.reliability import (
     AVAILABLE_METHODS,
     METHODS,
     ModelLimitState,
@@ -30,12 +30,12 @@ from probstat.reliability import (
     form_hlrf,
     line_sampling,
 )
-from probstat.sensitivity import (
+from uncertis.sensitivity import (
     exact_shapley_values,
     linear_gaussian_shapley,
     shapley_effects,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 Y = (QuantityOfInterest("y", "response"),)
 

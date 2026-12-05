@@ -13,7 +13,7 @@ import math
 import random
 import unittest
 
-from probstat.linalg import (
+from uncertis.linalg import (
     SingularValueDecomposition,
     matmul,
     numerical_rank,

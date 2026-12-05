@@ -18,20 +18,20 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
-from probstat.distributions import LogNormal, Normal
-from probstat.foundations.random_streams import resolve_stream
-from probstat.information import ksg_mutual_information
-from probstat.inverse import Experiment, NoiseModel
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.propagation import propagate
-from probstat.uq import (
+from uncertis.distributions import LogNormal, Normal
+from uncertis.foundations.random_streams import resolve_stream
+from uncertis.information import ksg_mutual_information
+from uncertis.inverse import Experiment, NoiseModel
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.propagation import propagate
+from uncertis.uq import (
     EvaluationBudgetExceeded,
     QuantityOfInterest,
     StepStatus,
     UQWorkflowRecord,
     WorkflowStep,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     EmpiricalMarginal,
     StageRecord,
     UQStudy,
@@ -355,7 +355,7 @@ class FormFlagTests(unittest.TestCase):
 
     def test_unconverged_form_warns_in_record_and_report(self) -> None:
         """A non-converged search is flagged instead of silently reported."""
-        from probstat.reliability import form_hlrf
+        from uncertis.reliability import form_hlrf
 
         def stalled(*args, **kwargs):
             """Run FORM, then mark it as stopped by the iteration limit."""
@@ -365,7 +365,7 @@ class FormFlagTests(unittest.TestCase):
             )
 
         study = UQStudy(capacity_model(), seed=2)
-        with mock.patch("probstat.workflow.study._reliability.form_hlrf", stalled):
+        with mock.patch("uncertis.workflow.study._reliability.form_hlrf", stalled):
             with self.assertWarnsRegex(UserWarning, "did not converge"):
                 study.form("g", 0.0)
             with self.assertWarnsRegex(UserWarning, "unconverged design point"):
@@ -445,12 +445,12 @@ class HtmlReportTests(unittest.TestCase):
 
     def test_html_degrades_without_matplotlib_and_shows_root_seed(self) -> None:
         """The page is written without figures and says why."""
-        from probstat.visualization import study as page
+        from uncertis.visualization import study as page
 
         study = UQStudy(capacity_model(), seed=31)
         study.propagate(128, design="mc")
         with mock.patch(
-            "probstat.visualization.theme.matplotlib_available", return_value=False
+            "uncertis.visualization.theme.matplotlib_available", return_value=False
         ):
             text = page.study_html(study)
             with tempfile.TemporaryDirectory() as directory:
@@ -468,8 +468,8 @@ class HtmlReportTests(unittest.TestCase):
     )
     def test_figures_without_matplotlib_raise_actionable_error(self) -> None:
         """Figure functions name the extra to install."""
-        from probstat.visualization.study import save_study_figures
-        from probstat.visualization.theme import PORCELAIN, chart_theme
+        from uncertis.visualization.study import save_study_figures
+        from uncertis.visualization.theme import PORCELAIN, chart_theme
 
         with self.assertRaisesRegex(ImportError, r"\[visualization\]"):
             with chart_theme(PORCELAIN):

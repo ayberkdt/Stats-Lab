@@ -24,14 +24,14 @@ import math
 import random
 import unittest
 
-from probstat.design import (
+from uncertis.design import (
     ParameterGaussianModel,
     fixed_covariance_model,
     gaussian_fisher_information,
     rank_designs,
 )
-from probstat.inverse import DifferentiableForward
-from probstat.uq import (
+from uncertis.inverse import DifferentiableForward
+from uncertis.uq import (
     MeasurementSource,
     SourceGraph,
     SourceLikelihood,
@@ -40,7 +40,7 @@ from probstat.uq import (
     Transformation,
     default_transformations,
 )
-from probstat.workflow import (
+from uncertis.workflow import (
     SourceInverseRun,
     source_inverse_problem,
 )

@@ -14,8 +14,8 @@ import math
 import random
 import unittest
 
-from probstat.inverse import tikhonov
-from probstat.inverse.linear_problem import (
+from uncertis.inverse import tikhonov
+from uncertis.inverse.linear_problem import (
     LinearInverseProblem,
     bounded_least_squares,
     equality_constrained_least_squares,
@@ -25,7 +25,7 @@ from probstat.inverse.linear_problem import (
     solve_regularized,
     total_least_squares,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     CountingOperator,
     DenseCovariance,
     DenseOperator,

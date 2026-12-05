@@ -47,11 +47,11 @@ rules of PEP 440 behind the version comparison below.
 
 1. **`tools/generate_sbom.py`** builds the record from `pyproject.toml` (read
    with `tomllib`) and, when given paths, from the bytes of the built wheel and
-   sdist. It is standard library only, does not import `probstat`, uses no
+   sdist. It is standard library only, does not import `uncertis`, uses no
    network and records no path, user name or host name.
    - `metadata.component`: the package (`name`, `version`, `purl`
      `pkg:pypi/<normalised name>@<version>`, `bom-ref` equal to the purl,
-     `description`, the property `probstat:requires-python`, and the licence
+     `description`, the property `uncertis:requires-python`, and the licence
      from `project.license` when that is a string: one identifier (letters,
      digits, `.`, `-`, not a `LicenseRef-` or `DocumentRef-` name) is written
      `license.id`, any other string (a space, a parenthesis, `+`, a
@@ -71,12 +71,12 @@ rules of PEP 440 behind the version comparison below.
    - CycloneDX `version` holds one version identifier, and a requirement such
      as `numpy>=1.26` is a constraint, not a version. The component therefore
      has no `version`; the constraint is the property
-     `probstat:version-constraint`, the extra is `probstat:extra`, an
-     environment marker (text, not evaluated) is `probstat:marker`, and the
-     requirement as written is `probstat:declared`. The `purl` has no version.
+     `uncertis:version-constraint`, the extra is `uncertis:extra`, an
+     environment marker (text, not evaluated) is `uncertis:marker`, and the
+     requirement as written is `uncertis:declared`. The `purl` has no version.
    - With `--wheel` and `--sdist`: one `file` component each, named by its base
      file name, with `hashes` `[{"alg": "SHA-256", "content": ...}]` and the
-     property `probstat:artifact-kind` and no `scope` (an artifact is not a
+     property `uncertis:artifact-kind` and no `scope` (an artifact is not a
      dependency). A path that is not a file is refused (`FileNotFoundError`,
      exit status 2 on the command line). The version in the file name is read
      from its field (second dash-separated field of a wheel name of five or six
@@ -141,7 +141,7 @@ optional extras (they are named and constrained, not resolved), signing and
 provenance attestations. The build-system requirements (`setuptools`, `wheel`)
 are not listed, and changing them does not fail the check. The extras requested
 inside a requirement (`name[extra]`) are parsed and kept only in the property
-`probstat:declared`. The rest of `pyproject.toml` (keywords, URLs, authors) is
+`uncertis:declared`. The rest of `pyproject.toml` (keywords, URLs, authors) is
 not recorded, so a change there leaves the stored file in sync. Validation of the record against the full CycloneDX
 schema was not run (no validator was installed or downloaded); the test checks
 the field names against the facts listed in the context. A digest in the record

@@ -6,9 +6,9 @@ import math
 import statistics
 import unittest
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.foundations import RandomStream, derive_seed, splitmix64
-from probstat.linalg import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.foundations import RandomStream, derive_seed, splitmix64
+from uncertis.linalg import (
     cholesky,
     inverse_spd,
     log_det_spd,
@@ -20,7 +20,7 @@ from probstat.linalg import (
     symmetric_eigen,
     transpose,
 )
-from probstat.modeling import (
+from uncertis.modeling import (
     JointInput,
     ProbabilisticModel,
     RandomInput,
@@ -29,8 +29,8 @@ from probstat.modeling import (
     standard_normal_cdf,
     standard_normal_quantile,
 )
-from probstat.multivariate import MultivariateNormal
-from probstat.optimization import (
+from uncertis.multivariate import MultivariateNormal
+from uncertis.optimization import (
     brent_root,
     central_hessian,
     gauss_newton_covariance,
@@ -38,10 +38,10 @@ from probstat.optimization import (
     minimize_bfgs,
     minimize_nelder_mead,
 )
-from probstat.propagation import compare_designs, propagate
-from probstat.sampling import halton, latin_hypercube, sobol, star_discrepancy_bound
-from probstat.sampling.designs import _SOBOL_TABLE
-from probstat.statistics import (
+from uncertis.propagation import compare_designs, propagate
+from uncertis.sampling import halton, latin_hypercube, sobol, star_discrepancy_bound
+from uncertis.sampling.designs import _SOBOL_TABLE
+from uncertis.statistics import (
     excess_kurtosis,
     interquartile_range,
     median,
@@ -51,7 +51,7 @@ from probstat.statistics import (
     skewness,
     spearman_correlation,
 )
-from probstat.uq import QuantityOfInterest
+from uncertis.uq import QuantityOfInterest
 
 
 def _is_primitive(degree: int, code: int) -> bool:
@@ -447,7 +447,7 @@ class UpperTailAccuracyTests(unittest.TestCase):
 
     def test_form_reaches_beta_nine_and_a_half(self) -> None:
         """FORM recovers beta = 9.5 for a monotone lognormal exceedance."""
-        from probstat.reliability import ModelLimitState, form_hlrf
+        from uncertis.reliability import ModelLimitState, form_hlrf
 
         joint = JointInput.independent(RandomInput("x", LogNormal(0.0, 0.5)))
         model = ProbabilisticModel(

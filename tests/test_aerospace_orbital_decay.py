@@ -22,10 +22,10 @@ import os
 import pickle
 import unittest
 
-from probstat.aerospace import orbital_decay as od
-from probstat.aerospace.ascent import EARTH_MU, EARTH_RADIUS
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.sensitivity import sobol_analysis
+from uncertis.aerospace import orbital_decay as od
+from uncertis.aerospace.ascent import EARTH_MU, EARTH_RADIUS
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.sensitivity import sobol_analysis
 
 YEAR = od.SECONDS_PER_YEAR
 TH = od.demonstration_thermosphere()
@@ -494,7 +494,7 @@ class SensitivityTests(unittest.TestCase):
         self.assertGreater(total["solar_phase"], 0.25)
         self.assertLess(total["initial_altitude"], 0.1)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_density_factor_dominates_at_a_high_altitude(self) -> None:
         """At 750 km the lifetime spans many cycles: the phase washes out.
 
@@ -577,7 +577,7 @@ class DesignTests(unittest.TestCase):
         )
         self.assertLess(abs(mc.probability - target), 3.5 * mc.standard_error + 0.03)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_monte_carlo_root_agrees_with_form_root(self) -> None:
         """The two root finders agree within 25 km (MC noise, FORM bias)."""
         form = od.maximum_compliant_altitude(

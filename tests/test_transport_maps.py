@@ -22,15 +22,15 @@ import os
 import random
 import unittest
 
-from probstat.inverse.posterior_sampling import quadrature_reference
-from probstat.inverse.transport_maps import (
+from uncertis.inverse.posterior_sampling import quadrature_reference
+from uncertis.inverse.transport_maps import (
     TriangularTransportMap,
     compare_samples_to_reference,
     fit_triangular_map_from_density,
     fit_triangular_map_from_samples,
     svgd_posterior,
 )
-from probstat.linalg import cholesky, solve_lower
+from uncertis.linalg import cholesky, solve_lower
 
 
 def banana_log_density(x):
@@ -93,7 +93,7 @@ class MonotoneParametrizationTests(unittest.TestCase):
     def random_map(seed, scale):
         """Return a map with random (possibly adversarial) coefficients."""
         rng = random.Random(seed)
-        from probstat.inverse.transport_maps import _exponents
+        from uncertis.inverse.transport_maps import _exponents
 
         coefficients = []
         for k in range(2):
@@ -547,7 +547,7 @@ class SVGDAndComparisonTests(unittest.TestCase):
             compare_samples_to_reference([(0.0,), (1.0,)], banana_reference())
 
 
-@unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+@unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
 class SlowStudies(unittest.TestCase):
     """Larger comparison of the three posterior approximations on the banana."""
 

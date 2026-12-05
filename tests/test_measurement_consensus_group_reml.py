@@ -23,8 +23,8 @@ import random
 import unittest
 from collections.abc import Hashable, Sequence
 
-from probstat.linalg import log_det_spd, solve_spd
-from probstat.measurement import (
+from uncertis.linalg import log_det_spd, solve_spd
+from uncertis.measurement import (
     consensus_value,
     correlated_consensus,
     fit_group_correlation_consensus,

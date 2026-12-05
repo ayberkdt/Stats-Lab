@@ -62,17 +62,17 @@ import random
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.distributions import Normal, Uniform
-from probstat.monte_carlo import (
+from uncertis.distributions import Normal, Uniform
+from uncertis.monte_carlo import (
     convergence_trace,
     estimate_mean,
     estimate_probability,
     estimate_uniform_integral,
 )
-from probstat.numerics import composite_simpson
-from probstat.propagation import propagate_samples
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import plot_monte_carlo_convergence, save_figure
+from uncertis.numerics import composite_simpson
+from uncertis.propagation import propagate_samples
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import plot_monte_carlo_convergence, save_figure
 
 # Seed of the quarter-circle points and of the Monte Carlo integral.
 SEED = 2026

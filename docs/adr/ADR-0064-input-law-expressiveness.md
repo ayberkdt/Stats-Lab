@@ -16,7 +16,7 @@ propagation.
 
 ## Decision
 
-1. **Copula interface** (`probstat.modeling.copulas`). An abstract `Copula`
+1. **Copula interface** (`uncertis.modeling.copulas`). An abstract `Copula`
    provides: `log_density`, `density`, `cdf` (generic boundary rules, then
    `_interior_cdf`), `kendall_tau(i, j)` and `tail_dependence(i, j)` in closed
    form, `rosenblatt`/`inverse_rosenblatt`, `marginal(indices)`, and
@@ -79,7 +79,7 @@ propagation.
    `repair=False` they raise. Behaviour change: `from_pearson` with a non-PD
    target used to raise; it now warns and repairs. `fit_gaussian_copula`
    keeps its eigenvalue-clipping repair, so its results are unchanged.
-4. **Copula fitting** (`probstat.modeling.fitting`). New functions:
+4. **Copula fitting** (`uncertis.modeling.fitting`). New functions:
    `kendall_tau` (tau-b, O(n²) pair count), `kendall_to_latent_correlation`,
    `pseudo_observations`, `archimedean_theta_from_tau`, and `fit_copula(data,
    family, method="kendall" | "pseudo-likelihood", nu=None)`, which returns
@@ -125,7 +125,7 @@ propagation.
      default; string values are accepted.
    - `IntervalInput(name, lower, upper)` represents a quantity known only by
      its bounds.
-   - `probstat.propagation.mixed.nested_propagation(model, quantity, *,
+   - `uncertis.propagation.mixed.nested_propagation(model, quantity, *,
      intervals, outer_size, inner_size, inner_design, corners, thresholds,
      probabilities, refine, common_random_numbers, levels, seed)` runs a
      double loop.

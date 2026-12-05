@@ -4,8 +4,8 @@ Work package 11 of the measurement roadmap has no stored fixture for these
 two additions (the stored FX-11 fixtures are covered by
 ``tests/test_measurement_fusion.py``). Every expected number is therefore a
 closed form recomputed in the test or an independent route: the linear
-Rauch-Tung-Striebel smoother of ``probstat.measurement.fusion_ext``, the
-unscented filter and RTS smoother of ``probstat.filtering``, brute-force
+Rauch-Tung-Striebel smoother of ``uncertis.measurement.fusion_ext``, the
+unscented filter and RTS smoother of ``uncertis.filtering``, brute-force
 maximisation of an independently coded likelihood on a grid, and simulation
 within a few Monte Carlo standard errors with a fixed seed. Test names start
 with ``wp11f``.
@@ -22,15 +22,15 @@ import math
 import random
 import unittest
 
-from probstat.filtering import (
+from uncertis.filtering import (
     NonlinearStateSpace,
     unscented_kalman_filter,
 )
-from probstat.filtering import (
+from uncertis.filtering import (
     rts_smoother as filtering_rts_smoother,
 )
-from probstat.linalg import cholesky, inverse_spd, log_det_spd
-from probstat.measurement import (
+from uncertis.linalg import cholesky, inverse_spd, log_det_spd
+from uncertis.measurement import (
     StudentTFusion,
     UnscentedSmoothed,
     gls_fusion,
@@ -44,7 +44,7 @@ from probstat.measurement import (
     unscented_rts_smoother,
     unscented_weights,
 )
-from probstat.numerics import digamma
+from uncertis.numerics import digamma
 
 REL = 1e-12
 
@@ -64,7 +64,7 @@ def close(
         ``True`` if ``|actual - expected| <= rel |expected| + tiny``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return abs(actual - expected) <= rel * abs(expected) + tiny
@@ -247,7 +247,7 @@ class UnscentedSmootherTests(unittest.TestCase):
                     )
 
     def test_wp11f_urts_matches_filtering_package_on_nonlinear_model(self) -> None:
-        """Same smoothed moments as ``probstat.filtering`` (UKF plus RTS)."""
+        """Same smoothed moments as ``uncertis.filtering`` (UKF plus RTS)."""
         _, ys = simulate_pendulum(5, 30)
         ours = unscented_rts_smoother(
             pendulum, sine_observation, Q_PEND, R_PEND, M_PEND, P_PEND, ys

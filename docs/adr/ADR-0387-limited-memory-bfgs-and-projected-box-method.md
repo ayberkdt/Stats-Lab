@@ -84,13 +84,13 @@ stationary point in the transformed coordinate and gives no KKT evidence;
    counted as active, and `converged` implies `kkt.satisfied` (tested).
 6. All new names are experimental (`optimization.lbfgs`,
    `optimization.box_active_set` in `MODULE_STABILITY`) and exported from
-   `probstat.optimization`.
+   `uncertis.optimization`.
 
 ## Consequences
 
 - Memory and cost per iteration are `O(n m)`; MI-17 at `n = 4000` peaks at about
   2.3 MB of traced allocations (the dense matrix would need 128 MB), and the
-  `n = 10^5` case runs in the slow tier (`PROBSTAT_SLOW=1`).
+  `n = 10^5` case runs in the slow tier (`UNCERTIS_SLOW=1`).
 - The absolute gradient tolerance cannot be met below the rounding of `f`:
   with `f` of order `10^3` and `n = 10^4` a request of `1e-6` ended with status
   `stagnation`; the tests therefore use `1e-4` to `1e-6` where `|f|` is large.
@@ -108,7 +108,7 @@ Commands run at the repository root (base 63c6e0a5), with
 `PYTHONPATH="src;tests"`:
 
 - `python -m pytest tests/test_lbfgs_box.py -q -p no:cacheprovider`: 34 passed,
-  1 skipped (the `n = 10^5` slow-tier case). With `PROBSTAT_SLOW=1` and `-k
+  1 skipped (the `n = 10^5` slow-tier case). With `UNCERTIS_SLOW=1` and `-k
   hundred_thousand`: 1 passed in 177 s (machine under load).
 - Python 3.11.15: `python -m unittest test_lbfgs_box`: 35 tests, OK, 1 skipped.
 - MI-12 (`diag(1,10,100)`, `b=(1,2,3)`): `x* = (1, 0.2, 0.03)`, `f* = -0.745 =

@@ -15,7 +15,7 @@ import random
 import unittest
 from collections.abc import Sequence
 
-from probstat.design import (
+from uncertis.design import (
     Factor,
     box_behnken,
     central_composite,
@@ -45,7 +45,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0
@@ -63,7 +63,7 @@ def dot(u: Sequence[float], v: Sequence[float]) -> float:
         ``sum u_i v_i``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return math.fsum(a * b for a, b in zip(u, v, strict=True))
@@ -80,7 +80,7 @@ class StoredMixin(unittest.TestCase):
             text: Stored value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

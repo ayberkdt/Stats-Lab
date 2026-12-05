@@ -17,9 +17,9 @@ import unittest
 from fractions import Fraction
 from unittest import mock
 
-from probstat import inverse
-from probstat.foundations.stability import MODULE_STABILITY
-from probstat.inverse import (
+from uncertis import inverse
+from uncertis.foundations.stability import MODULE_STABILITY
+from uncertis.inverse import (
     BOGACKI_SHAMPINE_32,
     DORMAND_PRINCE_54,
     GRADIENT_MEANING,
@@ -35,8 +35,8 @@ from probstat.inverse import (
     order_condition_residuals,
     verified_order,
 )
-from probstat.inverse import adaptive_adjoint as module
-from probstat.numerics import (
+from uncertis.inverse import adaptive_adjoint as module
+from uncertis.numerics import (
     ApproximateGradientError,
     ExactOnlyProvider,
     GradientProvider,

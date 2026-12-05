@@ -23,9 +23,9 @@ from collections.abc import Sequence
 from statistics import NormalDist
 from typing import Any
 
-from probstat.distributions import ChiSquare, StudentT
-from probstat.numerics import admath
-from probstat.uq import (
+from uncertis.distributions import ChiSquare, StudentT
+from uncertis.numerics import admath
+from uncertis.uq import (
     chi_square_radius,
     gaussian_quadratic_moments,
     implicit_propagation,

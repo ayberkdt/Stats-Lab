@@ -19,9 +19,9 @@ import math
 import random
 import unittest
 
-from probstat.distributions import ChiSquare
-from probstat.linalg import symmetric_eigen
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare
+from uncertis.linalg import symmetric_eigen
+from uncertis.measurement import (
     allan_edf,
     deviation_edf,
     deviation_interval,
@@ -44,7 +44,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     decimals = len(text.split(".")[1]) if "." in text else 0

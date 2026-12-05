@@ -16,8 +16,8 @@ keep reusing the existing `MCMCResult` diagnostics.
 
 ## Decision
 
-1. New modules `probstat.inference.hamiltonian` and
-   `probstat.inference.variational` (layer 2). They depend only on
+1. New modules `uncertis.inference.hamiltonian` and
+   `uncertis.inference.variational` (layer 2). They depend only on
    `foundations`, `linalg`, `optimization.central_gradient`, and
    `inference.mcmc`, so the layer graph is unchanged.
 2. **Results reuse `MCMCResult`.** `HamiltonianResult` wraps an `MCMCResult`

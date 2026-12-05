@@ -88,7 +88,7 @@ prediction code.
    best, acquisition values, and cost counters; its `summary()` says it is
    not a certified optimum.
 8. **Sibling import inside layer 5.** `design.bayesian_optimization`
-   imports `probstat.surrogates` (both layer 5), exactly as
+   imports `uncertis.surrogates` (both layer 5), exactly as
    `reliability.active_learning` already does. `tests/test_architecture.py`
    has no allow-list: it requires imports to point to the same or a lower
    layer and the module graph to be acyclic. `surrogates` imports nothing

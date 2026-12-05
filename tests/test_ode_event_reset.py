@@ -15,7 +15,7 @@ Expected values come from routes that do not use the code under test:
   step ``(T - t*)/N``), which is the derivative of the discrete object to
   rounding and shares no code with the module;
 - central differences of the same discrete objective, built from
-  :func:`probstat.numerics.integrate_to_event` (RK4, Hermite location) and an
+  :func:`uncertis.numerics.integrate_to_event` (RK4, Hermite location) and an
   own RK4 after the reset;
 - the forward route against the reverse route on the same object.
 
@@ -36,7 +36,7 @@ from collections.abc import Callable, Sequence
 from types import SimpleNamespace
 from typing import Any
 
-from probstat.numerics import (
+from uncertis.numerics import (
     EventResetAdjointGradient,
     EventResetError,
     EventResetSensitivity,
@@ -177,7 +177,7 @@ def reference_run(
     Own RK4 until the real part of ``g`` is not positive, own cubic Hermite
     interpolant, a real bisection of the real part of ``g`` on it followed by
     complex Newton steps (fixed real slope) for the root, the reset, and ``N``
-    own RK4 steps of size ``(T - t*)/N`` after it. Nothing here uses ``probstat``.
+    own RK4 steps of size ``(T - t*)/N`` after it. Nothing here uses ``uncertis``.
 
     References:
         [EQ-NUM-ODE-001], [EQ-NUM-ODE-002], [EQ-NUM-ODE-010]. The discrete

@@ -16,7 +16,7 @@ median wall time of
   per-point time is multiplied by ``n``; the full-``n`` figure is therefore an
   extrapolation and is labelled as such in the record;
 * ``loop``: one law, ``log_pdf`` called once per point (one factorization);
-* ``batch``: ``probstat.multivariate.batch_log_pdf`` (one factorization).
+* ``batch``: ``uncertis.multivariate.batch_log_pdf`` (one factorization).
 
 The factorization counts come from a separate untimed run through a counting
 backend. The agreement of ``batch`` with ``loop`` is recorded as the largest
@@ -49,8 +49,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from probstat.linalg import PythonBackend, use_backend  # noqa: E402
-from probstat.multivariate import MultivariateNormal, batch_log_pdf  # noqa: E402
+from uncertis.linalg import PythonBackend, use_backend  # noqa: E402
+from uncertis.multivariate import MultivariateNormal, batch_log_pdf  # noqa: E402
 
 SCHEMA = "batch_gaussian/1"
 DIMENSIONS = (3, 10, 50)

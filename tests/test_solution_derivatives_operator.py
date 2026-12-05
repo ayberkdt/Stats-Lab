@@ -37,14 +37,14 @@ from test_solution_derivatives import (
     ridge_problem,
 )
 
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseOperator,
     ScaledOperator,
     from_triplets,
     sparse_cholesky,
     sparse_poisson_1d,
 )
-from probstat.numerics import (
+from uncertis.numerics import (
     OPERATOR_NOT_ESTABLISHED,
     OPERATOR_SINGULAR_WITNESS,
     REGULARIZED_LABEL,
@@ -63,7 +63,7 @@ from probstat.numerics import (
     operator_problem_from_dense,
     regularized_kkt_solution_map,
 )
-from probstat.numerics import solution_derivatives as sd
+from uncertis.numerics import solution_derivatives as sd
 
 Q = Fraction
 

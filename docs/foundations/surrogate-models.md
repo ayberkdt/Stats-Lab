@@ -1,7 +1,7 @@
 # Surrogate Models: Polynomial Chaos and Gaussian Processes
 
 A surrogate (emulator) is a cheap approximation of an expensive forward model,
-fitted to a limited number of model runs. `probstat.surrogates` builds
+fitted to a limited number of model runs. `uncertis.surrogates` builds
 surrogates directly from a `ProbabilisticModel`, so the joint input law used
 for propagation, reliability, and sensitivity also defines the training
 design. A fitted surrogate can then replace the model inside a new
@@ -124,8 +124,8 @@ LAR path of any regressors, with the entry order, the correlation level, and
 the coefficients at every knot.
 
 ```python
-from probstat.modeling import flood_model
-from probstat.surrogates import fit_sparse_polynomial_chaos
+from uncertis.modeling import flood_model
+from uncertis.surrogates import fit_sparse_polynomial_chaos
 
 flood = fit_sparse_polynomial_chaos(
     flood_model(), "overflow", size=150, degrees=range(1, 6), q_norms=(0.75,), seed=1
@@ -301,7 +301,7 @@ no residual process to learn; `exact_trend` is then set and the length
 scales stay at the first start.
 
 ```python
-from probstat.surrogates import fit_universal_kriging
+from uncertis.surrogates import fit_universal_kriging
 
 xs = [(0.0,), (1.0,), (2.0,), (3.0,), (4.0,), (5.0,)]
 ys = [1.0 + 2.0 * x[0] - 0.5 * x[0] ** 2 for x in xs]
@@ -571,7 +571,7 @@ and handles any number of nested levels.
 ```python
 import math
 
-from probstat.surrogates import fit_gaussian_process, fit_recursive_cokriging
+from uncertis.surrogates import fit_gaussian_process, fit_recursive_cokriging
 
 
 def expensive(x):
@@ -623,7 +623,7 @@ to 0.95).
 import math
 import random
 
-from probstat.surrogates import fit_stochastic_kriging
+from uncertis.surrogates import fit_stochastic_kriging
 
 generator = random.Random(4)
 points = [(i / 5,) for i in range(6)]
@@ -648,7 +648,7 @@ EQ-SUR-BQ-003), and for products of them in several dimensions.
 ```python
 import math
 
-from probstat.surrogates import GaussianMeasure, bayesian_quadrature
+from uncertis.surrogates import GaussianMeasure, bayesian_quadrature
 
 nodes = [(-3 + 0.5 * i,) for i in range(13)]
 result = bayesian_quadrature(
@@ -737,10 +737,10 @@ and its uncertainty is not included.
 ```python
 import inspect
 
-from probstat.distributions import Normal
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.surrogates import fit_gaussian_process, fit_polynomial_chaos
-from probstat.uq import QuantityOfInterest
+from uncertis.distributions import Normal
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.surrogates import fit_gaussian_process, fit_polynomial_chaos
+from uncertis.uq import QuantityOfInterest
 
 gp_defaults = inspect.signature(fit_gaussian_process).parameters
 gp_defaults["nugget"].default                  # 1e-10

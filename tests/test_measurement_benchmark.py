@@ -559,7 +559,7 @@ class CertificateRowTests(unittest.TestCase):
     """Row M13 (digital certificate): runs only with the pinned sample."""
 
     def test_m13_not_run_without_the_sample(self) -> None:
-        """Without PROBSTAT_DCC_SAMPLE the row reports 'not run', not a failure."""
+        """Without UNCERTIS_DCC_SAMPLE the row reports 'not run', not a failure."""
         environment = {
             k: v for k, v in os.environ.items() if k != measurement.DCC_SAMPLE_VARIABLE
         }
@@ -588,7 +588,7 @@ class CertificateRowTests(unittest.TestCase):
         """With the sample supplied every scored quantity equals the printed one."""
         location = os.environ.get(measurement.DCC_SAMPLE_VARIABLE)
         if not location:
-            self.skipTest("not run: PROBSTAT_DCC_SAMPLE is not set")
+            self.skipTest("not run: UNCERTIS_DCC_SAMPLE is not set")
         records, _ = measurement.run_rows("quick", ["M13"])
         digest = measurement.file_digest(Path(location))
         if digest != measurement.DCC_SAMPLE_SHA256:
@@ -868,7 +868,7 @@ class FullModeNewerRowsTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(calls, [("full", list(measurement.NEWER_ROWS))])
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_full_mode_of_every_newer_row(self) -> None:
         """Every newer row runs at full size (minutes; M13 needs its sample)."""
         peak: dict[str, int] = {}

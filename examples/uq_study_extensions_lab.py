@@ -102,12 +102,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.inverse import Experiment, NoiseModel
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.sensitivity import ModelSobolResult
-from probstat.uq import QuantityOfInterest
-from probstat.workflow import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.inverse import Experiment, NoiseModel
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.sensitivity import ModelSobolResult
+from uncertis.uq import QuantityOfInterest
+from uncertis.workflow import (
     DesignRecommendation,
     InformationSensitivity,
     TailAnalysis,
@@ -296,7 +296,7 @@ def write_reports(results: LabResults) -> None:
     if importlib.util.find_spec("matplotlib") is None:
         print("(install matplotlib to write the figures and HTML reports)")
         return
-    from probstat.visualization.study import save_study_figures, write_study_html
+    from uncertis.visualization.study import save_study_figures, write_study_html
 
     for study in (results.beam, results.benchmark, results.decay):
         figures = save_study_figures(study, OUTPUT)

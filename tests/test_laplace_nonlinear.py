@@ -1,10 +1,10 @@
 """Tests for Laplace, RTO, RML and Laplace-preconditioned MCMC.
 
 Oracles, in the order used: closed-form dense linear-Gaussian posterior and
-evidence (``probstat.linalg`` Cholesky/inverse), a two-dimensional quadrature
+evidence (``uncertis.linalg`` Cholesky/inverse), a two-dimensional quadrature
 grid for a mildly nonlinear two-parameter posterior (moments and evidence), and
 long reference chains (plain pCN) for the 1D finite-volume elliptic problem. The
-slow tier (``PROBSTAT_SLOW=1``) runs the long chains and the dimension sweep.
+slow tier (``UNCERTIS_SLOW=1``) runs the long chains and the dimension sweep.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import random
 import time
 import unittest
 
-from probstat.inverse.laplace_nonlinear import (
+from uncertis.inverse.laplace_nonlinear import (
     EvaluationCounts,
     NonlinearBayesProblem,
     compute_map,
@@ -27,8 +27,8 @@ from probstat.inverse.laplace_nonlinear import (
     randomized_maximum_likelihood,
     sample_moments,
 )
-from probstat.inverse.pde_models import EllipticDiffusion1D
-from probstat.linalg import (
+from uncertis.inverse.pde_models import EllipticDiffusion1D
+from uncertis.linalg import (
     DenseOperator,
     DiagonalCovariance,
     inverse_spd,
@@ -36,7 +36,7 @@ from probstat.linalg import (
     solve_spd,
 )
 
-SLOW = os.environ.get("PROBSTAT_SLOW") == "1"
+SLOW = os.environ.get("UNCERTIS_SLOW") == "1"
 Vec = tuple[float, ...]
 
 
@@ -651,7 +651,7 @@ class ValidationTests(unittest.TestCase):
         self.assertFalse(lap.converged)
 
 
-@unittest.skipUnless(SLOW, "slow tier: set PROBSTAT_SLOW=1")
+@unittest.skipUnless(SLOW, "slow tier: set UNCERTIS_SLOW=1")
 class SlowStudies(unittest.TestCase):
     """Long reference comparison and the dimension-robustness sweep."""
 

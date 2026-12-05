@@ -226,7 +226,7 @@ The learning function rates every population point from the surrogate's
 predictive law `G(u) ~ N(mu, sigma^2)`. The next model call goes to the best
 rated point, and learning stops when the best rating is no longer worth a
 call. `ak_mcs(learning=...)` offers three functions; `learning_value`,
-`select_learning_point`, and `stopping_satisfied` in `probstat.reliability`
+`select_learning_point`, and `stopping_satisfied` in `uncertis.reliability`
 expose them for other candidate pools.
 
 | `learning` | value | next point | default stop | source |
@@ -246,7 +246,7 @@ the same band; the stopping value 0.5 is the one used by Du and Xu
 [REF-DU-XU-2023].
 
 ```python
-from probstat.reliability import LEARNING_THRESHOLDS, learning_value
+from uncertis.reliability import LEARNING_THRESHOLDS, learning_value
 
 LEARNING_THRESHOLDS["EFF"]               # 0.001
 learning_value("U", 0.3, 0.2)            # 1.5
@@ -286,7 +286,7 @@ point as failed when `mu + 1.96 sigma <= 0` gives `P_f^-`, when
 `upper_probability` under either rule.
 
 ```python
-from probstat.reliability import bounds_satisfied, probability_bounds
+from uncertis.reliability import bounds_satisfied, probability_bounds
 
 bounds = probability_bounds([-1.0, -0.1, 0.1, 1.0], [0.01] * 4)
 bounds                                   # (0.25, 0.5, 0.75)
@@ -428,12 +428,12 @@ Implementation choices that are not part of the published scheme:
 
 ```python
 import math
-from probstat.distributions import Normal
-from probstat.modeling import (
+from uncertis.distributions import Normal
+from uncertis.modeling import (
     JointInput, ProbabilisticModel, RandomInput, standard_normal_cdf,
 )
-from probstat.reliability import ModelLimitState, ak_ss
-from probstat.uq import QuantityOfInterest
+from uncertis.reliability import ModelLimitState, ak_ss
+from uncertis.uq import QuantityOfInterest
 
 def margin(p):
     return {"g": 4.5 - (p["u1"] + p["u2"]) / math.sqrt(2.0)}
@@ -580,7 +580,7 @@ detects it when `P_f` times the check size gives several failures.
 
 ```python
 import inspect
-from probstat.reliability import (
+from uncertis.reliability import (
     CE_COVARIANCE_FLOOR, CE_MAX_UNCOVERED_ELITE_FRACTION, ak_mcs,
     cross_entropy_importance_sampling, line_sampling,
 )

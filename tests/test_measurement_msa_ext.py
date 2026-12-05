@@ -23,9 +23,9 @@ import statistics
 import unittest
 from statistics import NormalDist
 
-from probstat.distributions import ChiSquare, StudentT
-from probstat.linalg import inverse_spd
-from probstat.measurement import (
+from uncertis.distributions import ChiSquare, StudentT
+from uncertis.linalg import inverse_spd
+from uncertis.measurement import (
     c4_constant,
     chart_constants,
     consensus_value,
@@ -75,7 +75,7 @@ def half_unit(text: str) -> float:
         ``0.5 * 10**(-decimals)``, scaled for an exponent if present.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     mantissa, _, exponent = text.lower().partition("e")
@@ -94,7 +94,7 @@ class StoredValueMixin(unittest.TestCase):
             text: Stored or printed value.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -110,7 +110,7 @@ class StoredValueMixin(unittest.TestCase):
             rel: Relative tolerance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(

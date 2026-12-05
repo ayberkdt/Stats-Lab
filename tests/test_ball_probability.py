@@ -22,8 +22,8 @@ from __future__ import annotations
 import math
 import unittest
 
-from probstat.foundations import RandomStream
-from probstat.multivariate import (
+from uncertis.foundations import RandomStream
+from uncertis.multivariate import (
     MultivariateNormal,
     gaussian_ball_probability,
     gaussian_disc_probability,
@@ -206,7 +206,7 @@ class IsotropicClosedFormTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-MVN-RICE-001].
 
         """
@@ -410,7 +410,7 @@ class DiscQuadratureTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-MVN-DISC-001].
 
         """
@@ -568,7 +568,7 @@ class RubenSeriesTests(unittest.TestCase):
         """Invalid arguments raise ``TypeError`` or ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-MVN-BALL-001].
 
         """
@@ -676,7 +676,7 @@ class SmallDiscAndDilutionTests(unittest.TestCase):
         """Invalid arguments raise ``ValueError``.
 
         References:
-            Project validation policy [REF-PROBSTAT-VALIDATION]. Checks
+            Project validation policy [REF-UNCERTIS-VALIDATION]. Checks
             [EQ-MVN-SMALLDISC-001].
 
         """

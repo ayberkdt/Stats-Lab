@@ -7,8 +7,8 @@ import random
 import unittest
 from collections.abc import Mapping
 
-from probstat.distributions import LogNormal, Normal, Uniform
-from probstat.inverse import (
+from uncertis.distributions import LogNormal, Normal, Uniform
+from uncertis.inverse import (
     CalibrationProblem,
     DiscrepancyCalibration,
     DiscrepancyProcess,
@@ -18,8 +18,8 @@ from probstat.inverse import (
     NoiseModel,
     discrepancy_kernel,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
 
 DECAY_RATE = 0.4
 DECAY_NOISE = 0.03

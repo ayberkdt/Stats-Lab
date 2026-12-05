@@ -61,10 +61,10 @@ import math
 import time
 from pathlib import Path
 
-from probstat.foundations import RandomStream
-from probstat.information import ksg_mutual_information, mutual_information
-from probstat.visualization import save_figure
-from probstat.visualization.information_plots import (
+from uncertis.foundations import RandomStream
+from uncertis.information import ksg_mutual_information, mutual_information
+from uncertis.visualization import save_figure
+from uncertis.visualization.information_plots import (
     plot_entropy_decomposition,
     plot_estimator_check,
 )

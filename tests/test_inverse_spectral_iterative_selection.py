@@ -15,12 +15,12 @@ import os
 import random
 import unittest
 
-from probstat.inverse import backward_heat_problem, second_derivative_problem, tikhonov
-from probstat.inverse.benchmark_problems import (
+from uncertis.inverse import backward_heat_problem, second_derivative_problem, tikhonov
+from uncertis.inverse.benchmark_problems import (
     deconvolution_benchmark,
     diagonal_spectrum_benchmark,
 )
-from probstat.inverse.iterative import (
+from uncertis.inverse.iterative import (
     _adaptive_gcv_weight,
     _projected_tikhonov,
     expected_noise_norm,
@@ -28,20 +28,20 @@ from probstat.inverse.iterative import (
     krylov_regularization,
     landweber,
 )
-from probstat.inverse.linear_problem import LinearInverseProblem, solve_regularized
-from probstat.inverse.parameter_selection import (
+from uncertis.inverse.linear_problem import LinearInverseProblem, solve_regularized
+from uncertis.inverse.parameter_selection import (
     grouped_cross_validation,
     logarithmic_grid,
     regularization_path,
     select_regularization,
     selection_rule_study,
 )
-from probstat.inverse.spectral import (
+from uncertis.inverse.spectral import (
     generalized_svd,
     gsvd_tikhonov,
     spectral_diagnostics,
 )
-from probstat.linalg import (
+from uncertis.linalg import (
     DenseCovariance,
     DiagonalCovariance,
     ScaledIdentityCovariance,
@@ -349,7 +349,7 @@ class IterativeRegularizationTests(unittest.TestCase):
 
     def test_hybrid_general_penalty_equals_affine_tikhonov(self) -> None:
         """A first-difference penalty and a reference are honoured exactly."""
-        from probstat.linalg import FirstDifferenceOperator
+        from uncertis.linalg import FirstDifferenceOperator
 
         base = second_derivative_problem(16)
         y, sigma = noisy(base.exact_data, 0.01, SEED + 9)
@@ -422,7 +422,7 @@ class WeightedGCVTests(unittest.TestCase):
         beta = 2.3
         omega_hat = _adaptive_gcv_weight(bidiagonal, beta)
         assert omega_hat is not None
-        from probstat.linalg import singular_value_decomposition
+        from uncertis.linalg import singular_value_decomposition
 
         svd = singular_value_decomposition(tuple(tuple(r) for r in bidiagonal))
         cache = (
@@ -720,7 +720,7 @@ class SelectionRuleStudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             selection_rule_study(STUDY_FAMILIES, [0], grid, tau=0.5)
 
-    @unittest.skipUnless(os.environ.get("PROBSTAT_SLOW") == "1", "slow tier")
+    @unittest.skipUnless(os.environ.get("UNCERTIS_SLOW") == "1", "slow tier")
     def test_three_families_ten_seeds(self) -> None:
         """3 families x 10 seeds, 33-point grid (about 100 s; measured table).
 

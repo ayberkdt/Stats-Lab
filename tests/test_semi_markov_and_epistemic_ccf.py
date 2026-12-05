@@ -12,11 +12,11 @@ import math
 import random
 import unittest
 
-from probstat.distributions import Beta, Gamma, LogNormal, Truncated, Uniform, Weibull
-from probstat.modeling import IntervalInput, RandomInput
-from probstat.numerics import integrate
-from probstat.processes import ContinuousTimeMarkovChain, SemiMarkovProcess
-from probstat.systems import (
+from uncertis.distributions import Beta, Gamma, LogNormal, Truncated, Uniform, Weibull
+from uncertis.modeling import IntervalInput, RandomInput
+from uncertis.numerics import integrate
+from uncertis.processes import ContinuousTimeMarkovChain, SemiMarkovProcess
+from uncertis.systems import (
     AlphaFactorGroup,
     BetaFactorGroup,
     ExponentialComponent,
@@ -34,7 +34,7 @@ from probstat.systems import (
     series,
     single_repairable_unit,
 )
-from probstat.workflow import MissionAssessment
+from uncertis.workflow import MissionAssessment
 
 FOUR_RATES = {
     ("a", "b"): 1.5,

@@ -5,10 +5,10 @@ identifier; every expected number is recomputed here by another route and
 none is a stored value. The routes are: a noncentral chi-square law summed
 here as a Poisson mixture of chi-square laws (the lot probabilities of
 circles and spheres with isotropic laws), the powers of single-item results
-of ``probstat.risk.ellipsoid_global_risks`` (the independence products), a
+of ``uncertis.risk.ellipsoid_global_risks`` (the independence products), a
 seeded simulation of whole lots written in this file (never used as an
 expected value, only as a check within four standard errors), inscribed and
-circumscribed boxes evaluated by ``probstat.risk.lot_global_risks`` (bounds
+circumscribed boxes evaluated by ``uncertis.risk.lot_global_risks`` (bounds
 from both sides), and the risks recomputed at the scale returned by the
 guard band. Correlation across items is not supported by the module and not
 tested.
@@ -25,7 +25,7 @@ import math
 import random
 import unittest
 
-from probstat.risk import (
+from uncertis.risk import (
     Ellipsoid,
     EllipsoidLotRisks,
     LotEllipsoidItem,

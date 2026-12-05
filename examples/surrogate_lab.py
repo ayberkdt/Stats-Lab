@@ -62,14 +62,14 @@ import math
 from collections.abc import Mapping
 from pathlib import Path
 
-from probstat.distributions import Uniform
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.surrogates import fit_polynomial_chaos
-from probstat.uq import QuantityOfInterest
-from probstat.visualization import save_figure
-from probstat.visualization.inference_plots import plot_surrogate_parity
-from probstat.visualization.uq import plot_sobol_indices
-from probstat.workflow import UQStudy
+from uncertis.distributions import Uniform
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.surrogates import fit_polynomial_chaos
+from uncertis.uq import QuantityOfInterest
+from uncertis.visualization import save_figure
+from uncertis.visualization.inference_plots import plot_surrogate_parity
+from uncertis.visualization.uq import plot_sobol_indices
+from uncertis.workflow import UQStudy
 
 ANALYTIC_FIRST = (0.3139, 0.4424, 0.0)
 ANALYTIC_TOTAL = (0.5576, 0.4424, 0.2437)

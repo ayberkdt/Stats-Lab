@@ -50,12 +50,12 @@ and the code uses the `O(n)` sum of independent Gaussian terms.
 ```python
 import math
 import random
-from probstat.distributions import LogNormal
-from probstat.inverse import (
+from uncertis.distributions import LogNormal
+from uncertis.inverse import (
     DiscrepancyCalibration, DiscrepancyProcess, Experiment, KnownNoise,
 )
-from probstat.modeling import JointInput, ProbabilisticModel, RandomInput
-from probstat.uq import QuantityOfInterest
+from uncertis.modeling import JointInput, ProbabilisticModel, RandomInput
+from uncertis.uq import QuantityOfInterest
 
 # The worked example of section 4: simulator 4 exp(-k x), biased truth.
 prior = JointInput.independent(RandomInput("k", LogNormal(math.log(0.5), 0.5)))
@@ -276,7 +276,7 @@ With the problem of Section 2:
 
 ```python
 import inspect
-from probstat.inverse import DiscrepancyPrediction
+from uncertis.inverse import DiscrepancyPrediction
 
 problem.vector_names          # ('k', 'log_sigma_delta', 'log_length[x]')
 problem.physical_names        # ('k', 'sigma_delta', 'length[x]')

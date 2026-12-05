@@ -24,7 +24,7 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
-from probstat.measurement import (
+from uncertis.measurement import (
     CalibrationCertificate,
     CertificateStatus,
     LinearDriftModel,
@@ -66,7 +66,7 @@ def fixture(fixture_id: str) -> dict[str, Any]:
         The fixture dictionary.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return _ALL[fixture_id]
@@ -82,7 +82,7 @@ def half_unit(value: float) -> float:
         ``0.5 * 10**(-decimals)`` from the shortest repr of ``value``.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     text = repr(float(value)).lower()
@@ -105,7 +105,7 @@ class StoredValueMixin(unittest.TestCase):
             extra: Additional absolute allowance.
 
         References:
-            [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+            [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
         """
         self.assertLessEqual(
@@ -125,7 +125,7 @@ def day(offset: int) -> date:
         The date.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return date.fromordinal(date(2024, 1, 1).toordinal() + offset)
@@ -162,7 +162,7 @@ def certificate(
         A synthetic certificate.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     return CalibrationCertificate(
@@ -191,7 +191,7 @@ def shared_standard_nodes() -> list[TraceabilityNode]:
         National standard, laboratory reference and instruments A and B.
 
     References:
-        [REF-PROBSTAT-VALIDATION]. No mathematical equation is evaluated.
+        [REF-UNCERTIS-VALIDATION]. No mathematical equation is evaluated.
 
     """
     inp = fixture("FX-15-SHARED-STANDARD")["inputs"]
@@ -860,7 +860,7 @@ class WeibullStrengthTests(StoredValueMixin):
 
     def test_profile_interval_equals_likelihood_ratio_boundary(self) -> None:
         """Both profile endpoints sit where twice the log-likelihood drop is 3.8415."""
-        from probstat.measurement import laboratories as lab
+        from uncertis.measurement import laboratories as lab
 
         s = weibull_strength_summary(self.data)
         peak = lab._weibull_loglik(self.data, s.shape, s.scale)
