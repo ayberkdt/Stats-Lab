@@ -27,6 +27,7 @@ from probstat.linalg import (
     cgls,
     conjugate_gradient,
     hutchinson_trace,
+    krylov,
     lanczos_eigenpairs,
     lsmr,
     lsqr,
@@ -1003,19 +1004,55 @@ class ReviewFixTests(unittest.TestCase):
                 with self.assertRaises(ZeroDivisionError):
                     solver(self._failing_operator(), b)
         with self.subTest("preconditioner"):
+            calls = [0]
 
-            def overflow(_: tuple[float, ...]) -> list[float]:
-                """Raise OverflowError like a failing preconditioner.
+            def overflow(v: tuple[float, ...]) -> list[float]:
+                """Fail on the second application, inside the protected loop.
 
                 References:
                     [EQ-LINALG-KRY-011]. No equation is evaluated.
 
                 """
-                raise OverflowError("preconditioner")
+                calls[0] += 1
+                if calls[0] >= 2:
+                    raise OverflowError("preconditioner")
+                return list(v)
 
             pre = CallbackOperator((2, 2), overflow, overflow)
             with self.assertRaises(OverflowError):
                 conjugate_gradient(self.A, b, preconditioner=pre)
+            self.assertGreaterEqual(calls[0], 2)
+
+    def test_nested_own_code_inside_user_operator_propagates(self) -> None:
+        """An overflow of krylov code run by a user operator is not a breakdown."""
+        calls = [0]
+
+        def matvec(v: tuple[float, ...]) -> list[float]:
+            """Run an overflowing helper of the module on the second call only.
+
+            References:
+                [EQ-LINALG-KRY-004]. No equation is evaluated.
+
+            """
+            calls[0] += 1
+            if calls[0] == 2:
+                krylov._dot([1e308, 1e308], [1.0, 1.0])
+            return [2.0 * v[0], 3.0 * v[1]]
+
+        op = CallbackOperator((2, 2), matvec, matvec)
+        with self.assertRaises(OverflowError):
+            conjugate_gradient(op, [1.0, 2.0])
+        self.assertGreaterEqual(calls[0], 2)
+
+    def test_cgls_underflowed_normal_product_is_not_exact(self) -> None:
+        """A'r underflows with a moderate residual: breakdown, never exact."""
+        a = [[4e-300, 1e-300], [1e-300, 3e-300], [1e-300, 1e-300]]
+        result = cgls(a, [1e-30, 2e-30, 1e-30])
+        self.assertEqual(result.stop_reason, "breakdown")
+        self.assertFalse(result.converged)
+        genuine = cgls([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], [0.0, 0.0, 1e-120])
+        self.assertEqual(genuine.stop_reason, "exact")
+        self.assertTrue(genuine.converged)
 
     def test_own_arithmetic_breakdown_where_the_base_raised(self) -> None:
         """Squared residual underflows: base raised ZeroDivisionError, now breakdown."""

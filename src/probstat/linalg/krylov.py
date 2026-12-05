@@ -51,7 +51,9 @@ recurrence's own scalar arithmetic ends a run of the four solvers with
 ``raise_on_breakdown`` is set); the same errors raised by a callback, an
 operator or a preconditioner propagate. Supported range: ``b`` scaled alone
 between about ``1e-150`` and ``1e150`` for an operator of moderate scale, and
-the spectral routines for operator entries across the normal range. Beyond it
+``lanczos_eigenpairs`` and ``randomized_svd`` for operator entries across the
+normal range (``hutchinson_trace`` overflows at operator scale of about 1e155,
+as before). Beyond it
 a non-finite value met inside a dot product or an operator input can still
 raise ``ValueError`` (the finiteness checks of the dtype rule) and entries in
 the subnormal range lose digits silently. An operator scaled far from one is
@@ -171,12 +173,15 @@ def _require_own_arithmetic(error: BaseException) -> None:
     The recurrences are guarded against ``ZeroDivisionError`` and
     ``OverflowError`` of their scalar arithmetic. The same exceptions raised by
     a callback, an operator or a preconditioner are not a breakdown of the
-    method and must reach the caller: the innermost frame of the traceback
-    decides (a C routine such as ``math.fsum`` has no frame of its own, so the
-    calling frame of this module is the innermost one).
+    method and must reach the caller: every frame of the traceback below the
+    handler must belong to this module (a C routine such as ``math.fsum`` has
+    no frame of its own, so the calling frame of this module is the innermost
+    one). A frame of any other module, for instance a user operator that in
+    turn runs code of this module, makes the error foreign. A C callback
+    without a Python frame cannot be told from own arithmetic.
 
     Raises:
-        BaseException: ``error`` itself, when its innermost frame is outside
+        BaseException: ``error`` itself, when any traceback frame is outside
             this module.
 
     References:
@@ -185,10 +190,12 @@ def _require_own_arithmetic(error: BaseException) -> None:
 
     """
     tb = error.__traceback__
-    while tb is not None and tb.tb_next is not None:
-        tb = tb.tb_next
-    if tb is None or tb.tb_frame.f_globals.get("__name__") != __name__:
+    if tb is None:
         raise error
+    while tb is not None:
+        if tb.tb_frame.f_globals.get("__name__") != __name__:
+            raise error
+        tb = tb.tb_next
 
 
 def _require_positive_int(value: object, name: str) -> int:
@@ -612,9 +619,9 @@ def cgls(
             method="cgls",
         )
     start_reason = "exact"
-    if snorm == 0.0 and 0.0 < rnorm < 1e-100:
+    if snorm == 0.0 and rnorm > 0.0:
         # ``A'r`` may have underflowed to zero: test it on the unit residual
-        # (one counted transpose product, only for tiny residuals).
+        # (one counted transpose product, only when ``A'r`` is exactly zero).
         unit_s = _axpy(-damp2 / rnorm, x, counted.rmatvec(_scale(1.0 / rnorm, r)))
         if _norm(unit_s) > 0.0:
             start_reason = "breakdown"

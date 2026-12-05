@@ -271,10 +271,9 @@ reference keys are cited as before, no key was added.
 
 ### Review-fix round (second commit)
 
-Commands: `PYTHONPATH="src;tests" python -u -m pytest ...` over `.claude/tmp/math/rev_m32/run_list.txt`
-split into 8 parallel chunks (machine loaded); every chunk finished without failure:
-206 passed/4 skipped/524 subtests, 192/1/758, 211/4/2244, 207/8/6489, 217/3/176, 243/4/83,
-181/4/21, 169/5/88 (1426 passed, 33 skipped in total). `tests/test_krylov_audit.py`: 47 tests,
-136 subtests; under Python 3.11 (uv) OK with 2 skipped (NumPy absent). Differential against the
-base (`diff_runs.py`): 357 of 360 cases identical, the 3 differences are the intended gate and
-floor changes. `ruff check`, `ruff format --check` and `mypy --strict` clean on the touched modules.
+Commands: `PYTHONPATH="src;tests" python -m pytest` over the 54 test modules that call the Krylov
+layer (found by searching the tests for imports of the routines), split into 8 chunks run in parallel; every
+chunk finished without failure: 206 passed/4 skipped/524 subtests, 192/1/758, 211/4/2244, 207/8/6489,
+217/3/176, 243/4/83, 181/4/21, 169/5/88 (1626 passed, 33 skipped in total). A differential run of the
+base and the new code over 360 cases gave 357 identical results; the 3 differences are the intended gate
+and floor changes. `ruff check`, `ruff format --check` and `mypy --strict` are clean on the touched modules.
