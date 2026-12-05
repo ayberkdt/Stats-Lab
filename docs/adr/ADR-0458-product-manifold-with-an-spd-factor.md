@@ -36,12 +36,18 @@ whole product (requirement MR-09-02, "a product with an SPD factor is refused").
 3. `_has_hidden_metric` returns `False` for an object that has its own
    `riemannian_gradient`, which a `ProductManifold` now has. An object that
    exposes `components` with a metric-bearing component and no gradient map of
-   its own is refused as before.
+   its own is refused as before. The product itself does the check for its
+   components: `ProductManifold.riemannian_gradient` raises `ValueError` for a
+   component that has orthonormal frame maps and no gradient map of its own
+   when its metric is not the dot product at the gradient block (the same test
+   as the frame check, with the tolerance `1e-8` of the trust region). A
+   component without frame maps keeps the `project_tangent` gradient as in the
+   base code.
 4. The conjugate gradient and L-BFGS still need a transport (or the ambient
    metric); the SPD factor has no transport, so a product with it reports
-   `transport_available() == False` and those methods refuse it (`TypeError` or
-   `ValueError`). Steepest descent, `check_gradient`, the trust region
-   (with `escape_saddles`) and `riemannian_hessian_eigenvalues` run.
+   `transport_available() == False` and those methods refuse it (`TypeError`).
+   Steepest descent, `check_gradient`, the trust region (with
+   `escape_saddles`) and `riemannian_hessian_eigenvalues` run.
 
 Two existing tests asserted the refusal (`test_riemannian_spd_trust_region`,
 `test_product_with_spd_component_is_refused` and
@@ -50,8 +56,10 @@ that the same problems converge.
 
 ## Consequences
 
-- Behaviour changes only for a product with an SPD factor (refused before,
-  accepted now). A product of embedded factors maps the gradient with the same
+- Behaviour changes for a product with an SPD factor (refused before,
+  accepted now) and for a product with a framed factor that has no gradient
+  map and a metric other than the dot product (refused before and refused now,
+  at the gradient map of the product instead of in the first-order method). A product of embedded factors maps the gradient with the same
   `project_tangent` and uses the identity frame, so its results do not change
   (the existing product tests pass without change).
 - Not provided: a vector transport on the SPD factor, hence no conjugate

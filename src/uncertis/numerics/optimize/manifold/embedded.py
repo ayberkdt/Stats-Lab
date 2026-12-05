@@ -63,6 +63,7 @@ from uncertis.numerics.linalg import (
 )
 
 _DEFAULT_TOLERANCE = 1e-9
+_METRIC_TOLERANCE = 1e-8
 
 
 @runtime_checkable
@@ -1797,10 +1798,34 @@ class ProductManifold:
             strict=True,
         ):
             mapper = getattr(c, "riemannian_gradient", None)
-            out.extend(
-                mapper(xb, gb) if callable(mapper) else c.project_tangent(xb, gb)
-            )
+            if callable(mapper):
+                out.extend(mapper(xb, gb))
+                continue
+            if hasattr(c, "to_orthonormal_frame"):
+                # A framed component without its own gradient map may have a
+                # metric other than the dot product, for which project_tangent
+                # would be the wrong gradient: refuse it.
+                self._require_dot_metric(c, xb, gb)
+            out.extend(c.project_tangent(xb, gb))
         return tuple(out)
+
+    @staticmethod
+    def _require_dot_metric(
+        component: Manifold, xb: Sequence[float], vb: Sequence[float]
+    ) -> None:
+        """Raise if a component metric differs from the dot product on ``vb``.
+
+        References:
+            [EQ-OPT-RIEM-010]. No mathematical equation is evaluated.
+
+        """
+        plain = math.fsum(a * a for a in vb)
+        if abs(component.inner(xb, vb, vb) - plain) > _METRIC_TOLERANCE * (1.0 + plain):
+            raise ValueError(
+                f"the metric of component {component.name} is not the ambient dot "
+                "product and the component has no "
+                "riemannian_gradient / to_orthonormal_frame/from_orthonormal_frame"
+            )
 
     def _frame(
         self, x: Sequence[float], v: Sequence[float], name: str, forward: bool
@@ -1824,13 +1849,7 @@ class ProductManifold:
             if callable(to_frame) and callable(from_frame):
                 out.extend((to_frame if forward else from_frame)(xb, vb))
                 continue
-            plain = math.fsum(a * a for a in vb)
-            if abs(c.inner(xb, vb, vb) - plain) > 1e-9 * (1.0 + plain):
-                raise ValueError(
-                    f"the metric of component {c.name} is not the ambient dot "
-                    "product and the component has no "
-                    "to_orthonormal_frame/from_orthonormal_frame"
-                )
+            self._require_dot_metric(c, xb, vb)
             out.extend(vb)
         return tuple(out)
 

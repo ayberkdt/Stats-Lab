@@ -445,6 +445,56 @@ class FactorAgreement(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "metric"):
             product.to_orthonormal_frame((1.0, 1.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0))
 
+    def test_framed_component_without_a_gradient_map_and_a_foreign_metric(
+        self,
+    ) -> None:
+        """A framed factor with metric ``4 u v`` and no gradient map is refused.
+
+        ``project_tangent`` would give the ambient gradient, which is wrong in
+        the metric ``4 u v`` (the gradient there is a quarter of it), so the
+        product and the methods that call it must raise, as the first-order
+        methods did for a hidden metric before products had a gradient map.
+        """
+
+        class ScaledFramed(EuclideanSpace):
+            """Line with the metric ``4 u v`` and its orthonormal frame maps."""
+
+            def inner(self, x: Any, u: Any, v: Any) -> float:
+                """Return ``4 u v``."""
+                return 4.0 * super().inner(x, u, v)
+
+            def norm(self, x: Any, v: Any) -> float:
+                """Return ``2 |v|``."""
+                return math.sqrt(self.inner(x, v, v))
+
+            def to_orthonormal_frame(self, x: Any, v: Any) -> tuple[float, ...]:
+                """Scale by 2."""
+                return tuple(2.0 * c for c in v)
+
+            def from_orthonormal_frame(self, x: Any, w: Any) -> tuple[float, ...]:
+                """Scale by 1/2."""
+                return tuple(c / 2.0 for c in w)
+
+        product = ProductManifold(ScaledFramed(1), EuclideanSpace(1))
+        with self.assertRaisesRegex(ValueError, "metric"):
+            product.riemannian_gradient((1.0, 1.0), (-2.0, 2.0))
+
+        def cost(z: Sequence[float]) -> float:
+            return (z[0] - 2.0) ** 2 + z[1] ** 2
+
+        def cost_gradient(z: Sequence[float]) -> tuple[float, ...]:
+            return (2.0 * (z[0] - 2.0), 2.0 * z[1])
+
+        def cost_hessian(z: Sequence[float], v: Sequence[float]) -> tuple[float, ...]:
+            return (2.0 * v[0], 2.0 * v[1])
+
+        with self.assertRaisesRegex(ValueError, "metric"):
+            riemannian_steepest_descent(product, cost, cost_gradient, (1.0, 1.0))
+        with self.assertRaisesRegex(ValueError, "metric"):
+            riemannian_trust_region(
+                product, cost, cost_gradient, cost_hessian, (1.0, 1.0)
+            )
+
 
 class SolversOnTheProduct(unittest.TestCase):
     """The trust region and the first-order methods on ``S^2 x SPD(2)``."""
@@ -519,6 +569,20 @@ class SolversOnTheProduct(unittest.TestCase):
         for got, want in zip(sorted(values), expected, strict=True):
             self.assertAlmostEqual(got, want, delta=1e-9)
 
+    def test_hessian_spectrum_depends_on_the_metric(self) -> None:
+        """With the Frobenius metric on the SPD block the spectrum is not that."""
+        mutant = EuclideanSpdMetricProduct(Sphere(3), SymmetricPositiveDefinite(2))
+        minimum = (1.0, 0.0, 0.0) + Q
+        values = sorted(
+            riemannian_hessian_eigenvalues(mutant, minimum, gradient, hessian_action)
+        )
+        expected = (1.0, 1.0, 1.0, 2.0, 8.0)
+        self.assertEqual(len(values), 5)
+        self.assertGreater(
+            max(abs(got - want) for got, want in zip(values, expected, strict=True)),
+            0.1,
+        )
+
     def test_steepest_descent_on_the_distance_cost(self) -> None:
         """``x' A x + d(P, Q)^2`` is minimal at ``(e1, Q)`` with value 1."""
         check = check_gradient(
@@ -544,7 +608,7 @@ class SolversOnTheProduct(unittest.TestCase):
         """Conjugate gradient needs a transport the SPD factor lacks."""
         with self.assertRaises(TypeError):
             riemannian_conjugate_gradient(self.product, objective, gradient, START)
-        with self.assertRaises((TypeError, ValueError)):
+        with self.assertRaises(TypeError):
             riemannian_lbfgs(self.product, objective, gradient, START)
 
 

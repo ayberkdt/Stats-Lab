@@ -227,10 +227,11 @@ def _has_hidden_metric(manifold: object) -> bool:
 
     A :class:`~uncertis.numerics.optimize.manifold.embedded.ProductManifold`
     maps the ambient gradient block by block (``riemannian_gradient``) and
-    provides the block orthonormal frames, so it is never hidden. A different
-    object that exposes ``components`` with a component that has its own
-    gradient map or frame but no such map of its own cannot be used by methods
-    that take ``project_tangent`` as the gradient.
+    provides the block orthonormal frames, so it is not hidden here (it refuses
+    a framed component without a gradient map and with a non-dot metric
+    itself). A different object that exposes ``components`` with a component
+    that has its own gradient map or frame but no such map of its own cannot be
+    used by methods that take ``project_tangent`` as the gradient.
 
     References:
         [EQ-OPT-RIEM-005]. No mathematical equation is evaluated.

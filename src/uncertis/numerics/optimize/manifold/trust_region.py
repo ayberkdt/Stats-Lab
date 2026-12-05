@@ -88,6 +88,7 @@ from uncertis.numerics.linalg import (
 )
 from uncertis.numerics.optimize._common import _EPS
 from uncertis.numerics.optimize.manifold.embedded import (
+    _METRIC_TOLERANCE,
     HessianManifold,
     _tangent_basis,
 )
@@ -100,7 +101,6 @@ EuclideanGradient = Callable[[Vector], Sequence[float]]
 EuclideanHessianAction = Callable[[Vector, Vector], Sequence[float]]
 
 _BOUNDARY_SLACK = 1.0 - 1e-10
-_METRIC_TOLERANCE = 1e-8
 _ESCAPE_DIMENSION_LIMIT = 400
 
 
