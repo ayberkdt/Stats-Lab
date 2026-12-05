@@ -25,7 +25,11 @@ One test class (or two) per row. For every row the module and names found by
 `grep` are listed, the existing tests that were run, the new tests and the
 status proposed for the row.
 
-1. **MR-08-06, Laplace approximation.** Four routes exist; three are audited.
+1. **MR-08-06, Laplace approximation.** Four routes are audited. Other Laplace-type functions exist and were not
+   audited: the probabilistic-programming `laplace` (`inference/ppl/_api.py`),
+   `inverse.nonlinear.laplace_posterior`, the Laplace step of
+   `workflow.inverse_study`, and domain fits such as `thermal_laplace` and
+   `modal_laplace`.
    - `probstat.inverse.benchmark_inference.laplace_fit` (record `LaplaceFit`):
      the function the ledger text calls `inference.laplace_fit`; there is no
      `laplace_fit` in `probstat.inference`. It is the benchmark fit of the
@@ -123,7 +127,9 @@ status proposed for the row.
    (`BoundedConfidenceSequenceTests`) are a coverage sanity check with limited
    power: a stated simulation, Bernoulli(0.3) and Uniform(0, 1), level
    `alpha = 0.1`, 500 paths of 60 observations (200 of 30 for the hedged
-   sequence, grid 40, as document 10 asks for at least 200),
+   sequence, grid 40; 200 is document 10's minimum, raised from 150 after the
+   review, and the band was placed with the observed counts in view, not fixed
+   in advance by the power calculation),
    `random.Random(20261205)`; a path is a miss if the true mean leaves the
    interval at any time; the count must not exceed the exact `1e-6` upper
    quantile of `Binomial(N, alpha)` (computed in `Fraction`: 85 for

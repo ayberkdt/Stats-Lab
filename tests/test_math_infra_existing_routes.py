@@ -590,17 +590,18 @@ class InferenceLaplaceApproximationTests(unittest.TestCase):
 
         result = laplace_approximation(log_density, (0.0, 0.0))
         self.assertTrue(result.converged)
+        self.assertEqual(result.hessian_method, "autodiff")
         for got, want in zip(result.mode, m, strict=True):
-            self.assertAlmostEqual(got, want, places=5)
+            self.assertAlmostEqual(got, want, places=9)
         for i in range(2):
             for j in range(2):
                 self.assertAlmostEqual(
-                    result.covariance[i][j], float(exact["cov"][i][j]), places=7
+                    result.covariance[i][j], float(exact["cov"][i][j]), places=12
                 )
         expected = math.log(2.0 * math.pi) + 0.5 * _frac_log(
             oracles.determinant(exact["cov"])
         )
-        self.assertAlmostEqual(result.log_normalizer, expected, places=6)
+        self.assertAlmostEqual(result.log_normalizer, expected, places=12)
 
 
 # ---------------------------------------------------------------------------
@@ -1242,9 +1243,11 @@ class BoundedConfidenceSequenceTests(unittest.TestCase):
 
     Replications: 500 paths of length 60 for the closed-form sequences (band
     85) and 200 paths of length 30 for the hedged one (band 43; document 10
-    asks for at least 200). The count comes from the power calculation below,
-    not from a sample-size rule: the band has to sit well above the observed
-    counts (largest valid-case count 9) and as low as possible.
+    asks for at least 200). The 200 is that minimum, raised from 150 after the
+    review of the first version. The count was not fixed in advance by the
+    power calculation below: the band was placed with the counts already
+    observed in view (largest valid-case count 9), and the power calculation
+    states what the chosen counts can detect.
 
     Power, computed in ``test_power_of_the_band_is_the_stated_one`` from the
     binomial distribution. A sequence whose true miss probability is ``q``
