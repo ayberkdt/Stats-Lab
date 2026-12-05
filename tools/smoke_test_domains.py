@@ -10,12 +10,12 @@ environment into which the wheel was installed, in isolated mode::
 
 Each call has a result that follows from a short derivation, written next to
 the call; a tolerance covers rounding only. The exit status is non-zero when
-any call fails. The visualization domain needs Matplotlib for its figures:
-without it only the palette constants are read.
+any call fails. The visualization domain computes a contrast ratio without
+Matplotlib; when Matplotlib is installed it also draws a density with the
+``Agg`` backend (no window) and checks the plotted values.
 
 References:
-    [REF-PYPA-CORE-METADATA] for the installed distribution; the equations
-    named at each call.
+    The equations and sources named at each call.
 
 """
 
@@ -45,19 +45,25 @@ def close(value: float, expected: float, tol: float = 1e-9) -> bool:
 
 
 def core() -> str:
-    """Check a probability argument through ``core``.
+    """Convert values between units through ``core``.
 
     Returns:
         Failure text, empty when the call passes.
 
     References:
-        No mathematical equation is evaluated.
+        ``1 km = 1000 m``, so 2.5 km is 2500 m; ``T/K = T/degC + 273.15``,
+        so 25 degC is 298.15 K [EQ-MEAS-UNIT-001], [REF-BIPM-SI-2019].
 
     """
-    from uncertis.core import require_probability
+    from uncertis.core.units import convert_value
 
-    value = require_probability(0.25)
-    return "" if value == 0.25 else f"require_probability(0.25) gave {value}"
+    metres = convert_value(2.5, "km", "m")
+    kelvin = convert_value(25.0, "degC", "K")
+    if not close(metres, 2500.0):
+        return f"convert_value(2.5, 'km', 'm') gave {metres}"
+    if not close(kelvin, 298.15):
+        return f"convert_value(25, 'degC', 'K') gave {kelvin}"
+    return ""
 
 
 def numerics() -> str:
@@ -240,18 +246,38 @@ def methodlab() -> str:
 
 
 def visualization() -> str:
-    """Read the palette constants (no figure is drawn).
+    """Compute a contrast ratio and, with Matplotlib, draw a normal density.
 
     Returns:
         Failure text, empty when the call passes.
 
     References:
-        No mathematical equation is evaluated.
+        Contrast ratio ``(L1 + 0.05) / (L2 + 0.05)``: black on white is 21
+        and a colour on itself is 1 [EQ-VIZ-WCAG-002]. The standard normal
+        density at zero is ``1 / sqrt(2 pi)``, a grid point of the plot.
 
     """
-    from uncertis.visualization import GRAPHITE, PORCELAIN
+    from uncertis.visualization.accessibility import contrast_ratio
 
-    return "" if GRAPHITE is not None and PORCELAIN is not None else "no palette"
+    best = contrast_ratio("#000000", "#FFFFFF")
+    same = contrast_ratio("#FFFFFF", "#FFFFFF")
+    if not (close(best, 21.0) and close(same, 1.0)):
+        return f"contrast_ratio gave {best} and {same}"
+    try:
+        import matplotlib
+    except ImportError:
+        return ""  # the optional extra is not installed: no figure is drawn
+    matplotlib.use("Agg")
+    from uncertis.stats.distributions import Normal
+    from uncertis.visualization import plot_normal_pdf
+
+    axes = plot_normal_pdf(Normal(0.0, 1.0))
+    try:
+        peak = max(float(y) for y in axes.lines[0].get_ydata())
+    finally:
+        matplotlib.pyplot.close(axes.figure)
+    expected = 1.0 / math.sqrt(2.0 * math.pi)
+    return "" if close(peak, expected, 1e-9) else f"density peak {peak} is wrong"
 
 
 CHECKS: tuple[Callable[[], str], ...] = (

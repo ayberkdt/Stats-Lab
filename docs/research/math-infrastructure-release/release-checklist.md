@@ -15,8 +15,9 @@ Result column, with the exit status.
 Commands run at the repository root. With the package not installed in the interpreter, set `PYTHONPATH=src`
 (the commands that import `uncertis`, such as G5-1, fail with `ModuleNotFoundError` without it). `<out>` is a
 new empty directory outside the repository; `build` and `twine` come from the package index and need
-network access. G4-4 rewrites two tracked files (`benchmarks/results/quick.json` and `docs/benchmarks.md`):
-restore them with `git checkout -- <file>` unless the new results are meant to be committed.
+network access, unless `setuptools>=77` and `wheel` are installed and the build runs with `--no-isolation`.
+G4-4 writes its results and its report to the paths given after `--json` and `--report`, so no tracked file
+changes; without those two options the run rewrites `benchmarks/results/quick.json` and `docs/benchmarks.md`.
 
 A gate is passed only when every line in it has a recorded result. Local results do not by themselves
 show release readiness: the continuous-integration run of the same commit is a separate line of
@@ -46,7 +47,7 @@ project's promotion criteria are met; a release does not change a label.
 | G4 engineering integration | G4-1 | The four integrated cases run on their fast tier | `test: tests/test_case_b1_inverse_diffusion.py`; `test: tests/test_case_b2_elastic_bar.py`; `test: tests/test_case_b3_dynamic_calibration.py`; `test: tests/test_case_b4_budgeted_design.py` | |
 | G4 engineering integration | G4-2 | Each stored result converts to a valid campaign report | `test: tests/test_campaign_report.py`; `file: benchmarks/results/case_b1_inverse_diffusion.json`; `file: benchmarks/results/case_b2_elastic_bar.json`; `file: benchmarks/results/case_b3_dynamic_calibration.json`; `file: benchmarks/results/case_b4_budgeted_design.json` | |
 | G4 engineering integration | G4-3 | A statistical target is preregistered and the report is refused without it | `test: tests/test_campaign_report.py` | |
-| G4 engineering integration | G4-4 | The quick benchmark suite runs | `command: python benchmarks/run.py --quick` | |
+| G4 engineering integration | G4-4 | The quick benchmark suite runs | `command: python benchmarks/run.py --quick --json <out>/quick.json --report <out>/benchmarks.md` | |
 | G5 packaging | G5-1 | The public API snapshot matches the code | `command: python tools/generate_api_signatures.py --check`; `test: tests/test_api_reference.py` | |
 | G5 packaging | G5-2 | The stability label of the campaign report module is registered (other new modules are not checked by any test) | `test: tests/test_campaign_report.py`; `test: tests/test_stability.py` | |
 | G5 packaging | G5-3 | Every cited equation and reference key resolves | `test: tests/test_documentation_contract.py` | |

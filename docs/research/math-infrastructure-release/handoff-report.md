@@ -1,11 +1,22 @@
 # Handoff report: mathematical infrastructure programme
 
-State recorded: base commit `25052f56` plus the release-evidence package (ADR-0463). The fifth wave
+Measured at commit `25052f56`; valid for that commit only. This report is the record of one run: every count
+and result below was read at that commit plus the release-evidence package (ADR-0463), not recomputed since. The
+alias package `probstat` and `uncertis._moved` were removed after this run (ADR-0464); the counts of modules and
+wheel members that include them are marked where they occur. The fifth wave
 (packages m43 to m51) was built at the same time on separate branches and is not part of this state; the
 rows it changes are open here. Every number below comes from a command named in section 5. Results are
 labelled by environment: Windows 11 (AMD64), CPython 3.12.1 unless another version is named, and
 CPython 3.11.15 for the Python 3.11 runs. No Linux run was made for this report: the Linux result of the
 same commit is the continuous run (`.github/workflows/ci.yml`).
+
+## Refresh
+
+To record a later commit, run the commands of section 5 again at that commit and replace section 1 (commits),
+the counts of section 3 (public names, stability labels), section 5 (every row), section 6 (every value), the
+counts in sections 7 to 9 and section 12 (every Result and every verdict). Sections 2, 4, 10, 11 and 13 hold
+prose and the fixture matrix; read them against the new state before keeping them. Change the commit named in the
+first paragraph last, so that no mixed state carries the new name.
 
 ## 1. Commits
 
@@ -81,29 +92,29 @@ All commands ran at the repository root; commands that import `uncertis` ran wit
 | `python tools/generate_sbom.py --check` | 0 | stored record equals the one built from `pyproject.toml` | Python 3.12.1, Windows 11 |
 | `python tools/release_evidence.py --out-dir <out>` | 0 | manifest, Markdown and bill of materials written; 165 s | Python 3.12.1, Windows 11 |
 | `python -m ruff check .` | 0 | all checks passed with 0.17.2 and with the pinned 0.16.10 | Python 3.12.1, Windows 11 |
-| `python -m mypy src/uncertis` | 0 | no issues in 1,053 source files; 236 s | Python 3.12.1, Windows 11 |
+| `python -m mypy src/uncertis` | 0 | no issues in 1,053 source files (counted with the alias modules; removed after this run, ADR-0464); 236 s | Python 3.12.1, Windows 11 |
 | `python -m pytest` on the 25 test modules of the checklist (G0 to G5, without the new module) | 0 | 957 passed, 3 skipped (slow tier), 456 subtests passed; 658 s | Python 3.12.1, Windows 11 |
-| `python benchmarks/run.py --quick` | 0 | 348 runs, 20 failed (0 unexpected), 18 skipped; 181 s | Python 3.12.1, Windows 11 |
-| `python -m build --outdir <out> .` | 0 | one wheel, one sdist | Python 3.12.1, Windows 11, build 1.6.1 |
-| `python -m twine check --strict <out>/*` | 0 | both PASSED | Python 3.12.1, Windows 11, twine 7.0.0 |
-| `python -I tools/smoke_test_wheel.py` in a clean environment with the wheel | 0 | 1,052 modules imported, 0 skipped; FORM and Monte Carlo agree with the closed form | Python 3.12.1 and 3.11.15, Windows 11 |
+| `python benchmarks/run.py --quick` (as run; the checklist command now names `--json` and `--report` paths outside the repository) | 0 | 348 runs, 20 failed (0 unexpected), 18 skipped; 181 s; the two tracked files it rewrote were restored | Python 3.12.1, Windows 11 |
+| `python -m build --outdir <out> .` | 0 | one wheel, one sdist; built with Python 3.12.1 only | Python 3.12.1, Windows 11, build 1.6.1 |
+| `python -m twine check --strict <out>/*` | 0 | both PASSED; run with Python 3.12.1 only | Python 3.12.1, Windows 11, twine 7.0.0 |
+| `python -I tools/smoke_test_wheel.py` in a clean environment with the wheel | 0 | 1,052 modules imported (counted with the alias modules; removed after this run, ADR-0464), 0 skipped; FORM and Monte Carlo agree with the closed form | Python 3.12.1 and 3.11.15, Windows 11 |
 | `python -I tools/smoke_test_domains.py` in a clean environment into which the sdist was installed (built from it by pip) | 0 | 11 calls ok | Python 3.12.1, Windows 11 |
 | `python -I tools/smoke_test_domains.py` in the wheel environments | 0 | 11 calls ok | Python 3.12.1 and 3.11.15, Windows 11 |
 | `python -m pytest tests/test_release_evidence_m5.py` (default tier) | 0 | 26 passed, 11 skipped (slow tier), 147 subtests passed; 59 s | Python 3.12.1, Windows 11 |
 | `python -m unittest tests.test_release_evidence_m5` (default tier) | 0 | 37 tests, OK, 11 skipped (slow tier); 53 s | Python 3.11.15, Windows 11 |
 | `python -m pytest` on every `tests/test_*.py` file (645), in 8 partitions run at the same time | 0 in each | 15,823 passed, 116 skipped (slow tier and unavailable features), 0 failed, 47,592 subtests passed; the longest partition took 45 min | Python 3.12.1, Windows 11 |
 | `python -m pytest` on the documentation, architecture, stability, API, math-reference, oracle, contract, campaign-report and release-evidence tests | 0 | 304 passed, 12 skipped, 8,399 subtests passed; 475 s | Python 3.12.1, Windows 11 |
-| `UNCERTIS_SLOW=1 python -m unittest tests.test_release_evidence_m5.WheelPipelineTests` | 0 | 7 tests passed; 492 s (build, venv and install included) | Python 3.12.1, Windows 11 |
+| `UNCERTIS_SLOW=1 python -m unittest tests.test_release_evidence_m5.WheelPipelineTests` | 0 | 7 tests passed (member lists, metadata and sdist members on the wheel built with Python 3.12.1 only); 492 s (build, venv and install included) | Python 3.12.1, Windows 11 |
 | `UNCERTIS_SLOW=1 python -m pytest tests/test_lbfgs_box.py -k mi17` | 0 | 2 passed (4,000 and 10^5 unknowns); 202 s | Python 3.12.1, Windows 11 |
 
 ## 6. Measured data
 
 | Quantity | Value | Command |
 |---|---|---|
-| Wheel members | 1,061 (1,053 package modules and 1 alias module, 1 typing marker, 6 metadata files) | `python -m build` and a read of the zip |
+| Wheel members | 1,061 (1,053 package modules and 1 alias module, 1 typing marker, 6 metadata files); the alias package and `uncertis._moved` were removed after this run (ADR-0464) | `python -m build` and a read of the zip |
 | Wheel and sdist size | about 7.3 MB and 6.6 MB | `python -m build` |
 | Test methods defined | 15,825 | `release_evidence.py` |
-| Equation records, references, ADRs | 3,404, 1,203, 428 | `release_evidence.py` |
+| Equation records, references, ADRs | 3,404, 1,203, 428 (the manifest ran before ADR-0463 was added, so the ADR count does not include it) | `release_evidence.py` |
 | Public names | 6,950 | `release_evidence.py` |
 | Wall times | see section 5 | each command; the machine was shared with other jobs, so the times are upper bounds of an idle run |
 | Whole suite, 8 partitions | 25 to 45 min per partition | `python -m pytest` per partition |
@@ -127,6 +138,10 @@ compared by the command of G5-5 instead.
 - The listed whole-suite command G0-2 was not run to its end; the same files ran under pytest in partitions (section 12). The suite was run before this report was committed, so it did not run the final text of this section.
 - Results on Linux and Python 3.13: only the continuous run holds them.
 - The 32 `partial` requirement rows of the ledger: each states its open part in the ledger.
+- Requirement row MR-13-05 (staged checklist and handoff report) stays `partial`, not `verified`. Open: the
+  listed whole-suite command G0-2 was not run to its end; no Linux, Python 3.13 or continuous-run result is
+  held here; the continuous workflow does not run the per-domain smoke script; the wheel pipeline ran on one
+  platform and on Python 3.12.1 for the build, the metadata check and the member checks.
 
 ## 9. Not done
 
@@ -138,8 +153,10 @@ compared by the command of G5-5 instead.
 
 ## 10. Limitations and deferred queue
 
-- The results of the wheel pipeline hold for one platform and two interpreters; the build needs network
-  access to the package index.
+- The results of the wheel pipeline hold for one platform; the build, `twine check` and the member checks ran
+  on one interpreter (3.12.1) and the smoke scripts on two. The build test uses `--no-isolation` when
+  `setuptools>=77` and `wheel` are installed, and is skipped with a reason when an isolated build cannot reach
+  the package index.
 - The built archives are not byte-reproducible, so no digest is recorded.
 - G5-2 checks the stability label of the campaign report module and the package labels (`test_stability`);
   a module-level label in `MODULE_STABILITY` is checked by the test of the package that adds the module (a
@@ -151,8 +168,9 @@ compared by the command of G5-5 instead.
 
 ## 11. Assumptions and decisions
 
-- The wheel is built from a copy of the tracked tree, in an empty directory outside the repository, so that
-  no build directory or egg-info appears in the checkout.
+- The wheel is built in an empty directory outside the repository, so that no build directory or egg-info
+  appears in the checkout. The run recorded here copied the listed top-level files and `src`; the test now
+  builds from `git archive HEAD`, the tracked tree of the commit.
 - A gate with a line that was not run is reported as open, not passed, even when every other line passed. The
   whole suite was run as eight pytest partitions in parallel because the serial command was too slow on a
   shared machine; the partitions cover every test file once.
@@ -165,14 +183,14 @@ compared by the command of G5-5 instead.
 
 | Gate | Line | Check | Backed by | Result |
 |---|---|---|---|---|
-| G0 baseline | G0-1 | Commit, environment and changed files are captured in a release evidence manifest | `command: python tools/release_evidence.py --out-dir <out>`; `test: tests/test_release_evidence.py` | exit 0; manifest, Markdown rendering and bill of materials written (counts: 15,825 test methods, 3,404 equations, 428 ADRs, 6,950 public names); 165 s on Windows, Python 3.12.1 |
-| G0 baseline | G0-2 | Existing tests run with their failures listed, not hidden | `command: python tools/ci_test_report.py` | exit 0 for each of 8 pytest partitions of the same 645 test files (15,823 passed, 116 skipped, 0 failed, 47,592 subtests passed); the listed command itself ran serially for a while and was stopped, because its run time on this shared machine was several hours; it is never started from inside the suite |
+| G0 baseline | G0-1 | Commit, environment and changed files are captured in a release evidence manifest | `command: python tools/release_evidence.py --out-dir <out>`; `test: tests/test_release_evidence.py` | exit 0; manifest, Markdown rendering and bill of materials written (counts: 15,825 test methods, 3,404 equations, 428 ADRs, 6,950 public names; the manifest ran before ADR-0463 was added); 165 s on Windows, Python 3.12.1 |
+| G0 baseline | G0-2 | Existing tests run with their failures listed, not hidden | `command: python tools/ci_test_report.py` | not run (stopped); substitute: 8 pytest partitions of the same 645 test files, each with exit 0 (15,823 passed, 116 skipped, 0 failed, 47,592 subtests passed). The listed command ran serially for a while and was stopped, because its run time on this shared machine was several hours; it is never started from inside the suite |
 | G0 baseline | G0-3 | The engineering baseline record exists | `file: docs/research/engineering-baseline.json` | exit 0; the file exists (checked by `test_release_evidence_m5.ChecklistTargetTests`) |
 | G1 mathematical kernels | G1-1 | Every fixture MI-01 to MI-58 has a status, an oracle and a test in the ledger | `file: docs/research/math-infrastructure-progress.md`; `test: tests/test_math_infra_contracts.py` | exit 0; ledger file and `test_math_infra_contracts` in the run of section 5 |
 | G1 mathematical kernels | G1-2 | Oracle values come from an independent route and are registered | `test: tests/test_oracle_registry.py`; `file: tests/math_infra_oracles.py` | exit 0; `test_oracle_registry` in the run of section 5 |
 | G1 mathematical kernels | G1-3 | The sparse interior-point tests run under a no-dense guard on `materialize` (a dense matrix built through `matvec` or `to_dense` is not seen) | `file: tests/linalg_helpers.py`; `test: tests/test_interior_point_sparse.py` | exit 0; `linalg_helpers.py` exists, `test_interior_point_sparse` in the run of section 5 |
 | G1 mathematical kernels | G1-4 | Lint is clean | `command: python -m ruff check .` | exit 0; ruff 0.17.2 and the pinned ruff 0.16.10: all checks passed |
-| G1 mathematical kernels | G1-5 | Types are clean | `command: python -m mypy src/uncertis` | exit 0; mypy: no issues in 1,053 source files; 236 s |
+| G1 mathematical kernels | G1-5 | Types are clean | `command: python -m mypy src/uncertis` | exit 0; mypy: no issues in 1,053 source files (counted with the alias modules, removed after this run, ADR-0464); 236 s |
 | G1 mathematical kernels | G1-6 | Layering of the packages holds | `test: tests/test_architecture.py` | exit 0; `test_architecture` in the run of section 5 |
 | G2 solver | G2-1 | Constrained solvers recompute stationarity and feasibility at the returned point | `test: tests/test_interior_point.py`; `test: tests/test_qp_active_set.py`; `test: tests/test_kkt_equality_qp.py` | exit 0; three test modules in the run of section 5 |
 | G2 solver | G2-2 | Sparse and matrix-free routes agree with the dense twin | `test: tests/test_interior_point_sparse.py` | exit 0; `test_interior_point_sparse` in the run of section 5 |
@@ -184,24 +202,24 @@ compared by the command of G5-5 instead.
 | G4 engineering integration | G4-1 | The four integrated cases run on their fast tier | `test: tests/test_case_b1_inverse_diffusion.py`; `test: tests/test_case_b2_elastic_bar.py`; `test: tests/test_case_b3_dynamic_calibration.py`; `test: tests/test_case_b4_budgeted_design.py` | exit 0; four case modules in the run of section 5 (one slow-tier test of B3 skipped) |
 | G4 engineering integration | G4-2 | Each stored result converts to a valid campaign report | `test: tests/test_campaign_report.py`; `file: benchmarks/results/case_b1_inverse_diffusion.json`; `file: benchmarks/results/case_b2_elastic_bar.json`; `file: benchmarks/results/case_b3_dynamic_calibration.json`; `file: benchmarks/results/case_b4_budgeted_design.json` | exit 0; `test_campaign_report` (67 tests) and the four stored files |
 | G4 engineering integration | G4-3 | A statistical target is preregistered and the report is refused without it | `test: tests/test_campaign_report.py` | exit 0; `test_campaign_report` (67 tests) |
-| G4 engineering integration | G4-4 | The quick benchmark suite runs | `command: python benchmarks/run.py --quick` | exit 0; 348 runs, 20 failed (0 unexpected), 18 skipped; 181 s. The run rewrites two tracked files, which were restored |
+| G4 engineering integration | G4-4 | The quick benchmark suite runs | `command: python benchmarks/run.py --quick` | exit 0; 348 runs, 20 failed (0 unexpected), 18 skipped; 181 s. The command as run rewrote two tracked files, which were restored; the checklist command now writes its results and report outside the repository |
 | G5 packaging | G5-1 | The public API snapshot matches the code | `command: python tools/generate_api_signatures.py --check`; `test: tests/test_api_reference.py` | exit 0 with `PYTHONPATH=src`; without it the command fails with `ModuleNotFoundError` (the checklist now says so); `test_api_reference` in the run of section 5 |
 | G5 packaging | G5-2 | The stability label of the campaign report module is registered (other new modules are not checked by any test) | `test: tests/test_campaign_report.py`; `test: tests/test_stability.py` | exit 0; `test_campaign_report` and `test_stability` in the run of section 5 |
 | G5 packaging | G5-3 | Every cited equation and reference key resolves | `test: tests/test_documentation_contract.py` | exit 0; `test_documentation_contract` in the run of section 5 |
 | G5 packaging | G5-4 | Integration contracts resolve | `test: tests/test_campaign_report.py` | exit 0; `test_campaign_report` in the run of section 5 |
 | G5 packaging | G5-5 | The software bill of materials matches the tree | `command: python tools/generate_sbom.py --check`; `file: docs/sbom.cdx.json` | exit 0; stored bill of materials equals the one built from `pyproject.toml` |
 | G5 packaging | G5-6 | Dependency licences and notices are present | `file: LICENSE`; `file: LICENSES` | exit 0; both files exist (`ChecklistTargetTests`) and are in the wheel |
-| G5 packaging | G5-7 | A wheel and an sdist build | `command: python -m build --outdir <out> .` | exit 0; one wheel (1,061 members) and one sdist; build 1.6.1, Python 3.12.1 |
-| G5 packaging | G5-8 | Distribution metadata passes | `command: python -m twine check --strict <out>/*` | exit 0; twine 7.0.0: wheel PASSED, sdist PASSED |
-| G5 packaging | G5-9 | The wheel installed in a clean environment passes the smoke tests (installation, every module imports, one call in each domain) | `command: python -I tools/smoke_test_wheel.py`; `command: python -I tools/smoke_test_domains.py` | exit 0 on Python 3.12.1 and 3.11.15 (wheel) and 3.12.1 (sdist): 1,052 modules imported, FORM and Monte Carlo example agree with the closed form, one call in each of the domains |
-| G5 packaging | G5-10 | The wheel holds the packages, the typing marker and the licences, and no test, documentation or tooling file; the sdist holds no tooling directory | `test: tests/test_release_evidence_m5.py` | exit 0; slow tier of `test_release_evidence_m5`: 7 tests passed (member lists, metadata, sdist, twine, clean install) |
+| G5 packaging | G5-7 | A wheel and an sdist build | `command: python -m build --outdir <out> .` | exit 0; one wheel (1,061 members, counted with the alias package, removed after this run, ADR-0464) and one sdist; build 1.6.1, Python 3.12.1 only |
+| G5 packaging | G5-8 | Distribution metadata passes | `command: python -m twine check --strict <out>/*` | exit 0; twine 7.0.0: wheel PASSED, sdist PASSED; Python 3.12.1 only |
+| G5 packaging | G5-9 | The wheel installed in a clean environment passes the smoke tests (installation, every module imports, one call in each domain) | `command: python -I tools/smoke_test_wheel.py`; `command: python -I tools/smoke_test_domains.py` | exit 0 on Python 3.12.1 and 3.11.15 (wheel) and 3.12.1 (sdist): 1,052 modules imported (counted with the alias modules, removed after this run, ADR-0464), FORM and Monte Carlo example agree with the closed form, one call in each of the domains |
+| G5 packaging | G5-10 | The wheel holds the packages, the typing marker and the licences, and no test, documentation or tooling file; the sdist holds no tooling directory | `test: tests/test_release_evidence_m5.py` | exit 0; slow tier of `test_release_evidence_m5` on Python 3.12.1: 7 tests passed (member lists, metadata, sdist, twine, clean install) |
 
-G0 baseline: passed; G0-2 is met by the partitioned pytest run named in its Result, not by the listed command, which was stopped before it ended.
+G0 baseline: open (G0-2 listed command not run to completion; the partitioned pytest run named in its Result is a substitute, not the listed command)
 G1 mathematical kernels: passed, every line ran with exit 0.
 G2 solver: passed, every line ran with exit 0.
 G3 differentiability: passed, every line ran with exit 0.
 G4 engineering integration: passed, every line ran with exit 0 (the quick benchmark run has 20 expected failures and 0 unexpected ones).
-G5 packaging: passed on Windows with Python 3.12.1 and 3.11.15; the Linux and Python 3.13 results are the continuous run's.
+G5 packaging: passed on Windows. The build, `twine check` and the member and metadata checks ran on Python 3.12.1 only; `tools/smoke_test_wheel.py` and `tools/smoke_test_domains.py` ran in clean environments on Python 3.12.1 and 3.11.15 (the sdist environment on 3.12.1 only). The Linux and Python 3.13 results are the continuous run's.
 
 ## 13. Fixture matrix MI-01 to MI-58
 
