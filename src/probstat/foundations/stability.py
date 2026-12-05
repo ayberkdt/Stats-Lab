@@ -121,6 +121,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "reliability.robust": "experimental",
         "risk.dro": "experimental",
         "risk.optimization": "experimental",
+        "risk.wasserstein_dro": "experimental",
         "statistics.accumulator_state": "experimental",
         "statistics.log_weights": "experimental",
         "statistics.model_calls": "experimental",

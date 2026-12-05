@@ -471,6 +471,15 @@ from .value_of_information_multi import (
     multi_parameter_partial_evpi,
     regression_evsi,
 )
+from .wasserstein_dro import (
+    MAX_WASSERSTEIN_ORDER,
+    WASSERSTEIN_METRICS,
+    WassersteinWorstCase,
+    ground_distance_matrix,
+    wasserstein_dual_bound,
+    worst_case_expectation_wasserstein,
+    worst_case_expectation_wasserstein_points,
+)
 
 __all__ = [
     "LotInspectionModel",
@@ -803,4 +812,11 @@ __all__ = [
     "linear_gaussian_partial_evpi",
     "multi_parameter_partial_evpi",
     "regression_evsi",
+    "MAX_WASSERSTEIN_ORDER",
+    "WASSERSTEIN_METRICS",
+    "WassersteinWorstCase",
+    "ground_distance_matrix",
+    "wasserstein_dual_bound",
+    "worst_case_expectation_wasserstein",
+    "worst_case_expectation_wasserstein_points",
 ]
