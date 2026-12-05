@@ -79,26 +79,32 @@ common list and a `reason_code`:
    scales stored in the result) exceeds `kkt_threshold` (default `1e-6`). The
    solver's own record is reported next to it, not trusted.
 7. `weakly_active` (`nondifferentiable`): scaled primal margin `-g t` at most
-   `tau_p` and scaled dual margin `omega nu / t` at most `tau_d` (both default
-   `1e-6`); also the unresolved case in which both margins are above their
+   `tau` and scaled dual margin `omega nu / t` at most `tau` (one threshold
+   `margin_tolerance`, default `1e-6`, for both margins: the solution map
+   classifies with a single tolerance and its dual-sign and complementarity
+   fields share the scales, so separate thresholds would not be honoured; a
+   review found that the effective rule was `max(tau_p, tau_d)` on both when
+   two were accepted); also the unresolved case in which both margins are above their
    thresholds while the KKT product is within the threshold (observed: an
    interior-point result for `min (x - p)^2`, `x <= 1`, at `p = 1` stops at
    `x = 1 - 2.2e-6`, `nu = 4.3e-6`).
 8. `map_<status>`: `kkt_solution_map` refused (singular `K`, second-order
    condition, breakdown, ...); `nonfinite` from it is `nonfinite_products`.
-9. `active_set_mismatch`: defensive; the map classified the rows differently
-   (not reachable with the two thresholds, since the unresolved case is
-   refused earlier).
 
 The solution map receives scales that make its margins the adapter's
 (`primal_scale = 1/t`, `dual_scale = t/omega`), the classification tolerance
-`max(tau_p, tau_d)` and the record with the multipliers of the inactive rows
-set to zero: with a tiny inactive multiplier the map's relative stationarity
-test divides by a gradient of the size of that multiplier (finding: it refused
-`min (x - p)^2`, `x <= 1` at `p = 0.4`, scaled stationarity `8.7e-6` from
-multiplier `1.7e-12`); the map's Newton-correction test still decides whether
-the record is a solution. The thresholds are conventions of units, not a
-theorem, and must be at least the solver accuracy.
+`tau` and the record as it is (inactive multipliers included; an earlier
+version passed zeros for inactive rows, which is not needed since the fix of
+section 6 and would change the stationarity residual of the record by
+`nu_i J_i`). The thresholds are conventions of units, not a theorem, and must
+be at least the solver accuracy.
+
+Input handling: each side of the bounds is normalised on its own (`None`
+means no bound on that side; a wrong length raises
+`SolutionDerivativeInputError`); `equality_scales` and `inequality_scales` of
+the result must be empty (the problem's scales are used) or of the right
+length, otherwise `SolutionDerivativeInputError`, as `nlp_kkt_residual`
+raises `ValueError`.
 
 ### 3. Batched directions (EQ-IMPL-NLP-003, derived here)
 
@@ -152,6 +158,19 @@ accepted row) or the status of a refused map (no solve is made).
   `dnu_up/dp = 2`; `p = -1`: `nu_lo = -2 p = 2`, `dnu_lo/dp = -2`; interior:
   `dx/dp = 1`.
 
+### 6. Fix in `kkt_solution_map` (existing function, defect found by review)
+
+The relative stationarity ratio `|r|_inf / max(|terms|, |grad|)` is now
+evaluated only if that scale exceeds `1e-8` (a private constant); below it the
+field is `None`, as without constraint terms, and the Newton-correction test
+(EQ-IMPL-KKT-007) decides whether the record is a solution. A ratio of two
+quantities at the level of rounding noise is not a test. The change is one
+condition and one comment; scale invariance is kept through the Newton test
+(an objective multiplied by `1e-9` is decided by it). `tests/test_solution_derivatives.py`
+(its 69 earlier tests) and `tests/test_math_infra_contracts.py` pass
+unchanged, and a new regression test reproduces the reviewer's case (equality multiplier `1e-13` and
+`2e-9`); with the floor set to zero it fails.
+
 ## Consequences
 
 - A derivative is the derivative of the local solution map under the
@@ -161,17 +180,19 @@ accepted row) or the status of a refused map (no solve is made).
   result without scales is read with the problem's own.
 - A parameter in the bounds is not supported. There is no operator route;
   `K` is dense.
-- Findings: (a) the relative stationarity test of `kkt_solution_map` refuses a
-  record whose gradient and constraint terms are both of the size of a tiny
-  inactive multiplier (worked around in the adapter by zeroing inactive
-  multipliers; `solution_derivatives.py` is not edited); (b) an interior-point
+- Findings: (a) the relative stationarity test of `kkt_solution_map` refused a
+  record whose gradient and constraint terms are both at the level of
+  rounding noise: a tiny inactive inequality multiplier (`min (x - p)^2`,
+  `x <= 1`, `p = 0.4`, multiplier `1.7e-12`, scaled stationarity `8.7e-6`) and
+  also a tiny equality multiplier of a regular point (`lambda = 2 (p - 0.4)`
+  at `p = 0.4` and `0.4 + 1e-9`); fixed in section 6; (b) an interior-point
   result at a weakly active point need not have a margin below `1e-8`.
 
 ## Verification evidence
 
 Commands at the repository root (base 9c55d815), `PYTHONPATH="src;tests"`.
 
-- `python -m unittest tests.test_nlp_solution_adapter` (20 tests): OK.
+- `python -m unittest tests.test_nlp_solution_adapter` (28 tests): OK.
 - Mutants of the module applied one at a time (kept out of the commit), each
   fails at least one test: the jvp assembly of `primal_jacobian` without the
   transpose; `equality_mixed` dropped; the upper/lower order of the stacked

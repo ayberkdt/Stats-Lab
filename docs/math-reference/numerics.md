@@ -427,7 +427,7 @@ and `l_j <= x_j` stacked after the user inequality rows as the rows
 
 Scaled margins of a stacked inequality row: primal `-g t` and dual
 `omega nu / t` (row scale `t`, objective scale `omega`); active if
-`-g t <= tau_p` and `omega nu / t > tau_d`, inactive in the converse case,
+`-g t <= tau` and `omega nu / t > tau`, inactive in the converse case,
 weakly active if both are at most their thresholds, unresolved if both are
 above while the KKT product is small. The KKT residual is recomputed from
 fresh evaluations with the scaled components of the optimization package.

@@ -24,6 +24,7 @@ from probstat.numerics import (
     nlp_solution_map,
     resolve_check,
 )
+from probstat.numerics.nlp_solution_adapter import _Evaluator, _scaled_kkt
 from probstat.optimization import (
     ConstraintBlock,
     NonlinearProblem,
@@ -280,7 +281,7 @@ class FixtureTests(unittest.TestCase):
             (pure.status, pure.reason_code), ("nondifferentiable", "weakly_active")
         )
         self.assertEqual(pure.report.weakly_active, ("g[0]",))
-        # the margins are thresholds: a looser primal margin keeps it refused
+        # a point 1e-3 beyond the switch is far above the margins: regular
         near, _ = adapt(fam, (1.001,), (3.0,))
         self.assertEqual(near.status, "converged")
         close(self, near.jvp((1.0,)).dx, (0.0,))
@@ -494,7 +495,12 @@ class GateTests(unittest.TestCase):
         loose = nlp_solution_map(
             self.fam, self.theta, replace(self.result, x=x), kkt_threshold=1e-1
         )
-        self.assertNotEqual(loose.reason_code, "kkt_residual")
+        # the recomputed gate passes, and the map still refuses the point: its
+        # constraint is violated by 1e-3 (classification of the rows)
+        self.assertEqual(
+            (loose.status, loose.reason_code),
+            ("invalid_structure", "map_invalid_structure"),
+        )
 
     def test_multiplier_sign(self) -> None:
         """A negative inequality multiplier is refused before the residual."""
@@ -745,6 +751,325 @@ class ResolveTests(unittest.TestCase):
             refused, fam, (1.0,), lambda p, s: solve_ipm(p, s), (3.0,), (1.0,)
         )
         self.assertEqual((out.status, out.resolves), ("nondifferentiable", 0))
+
+
+# ---------------------------------------------------------------------------
+# Review fixes: families G (all row kinds, scales) and H (inequality in theta)
+# ---------------------------------------------------------------------------
+
+
+def family_g(rhs=1.2) -> ParametricNLP:
+    """Equality (scale 0.5), inequality (scale 4), mixed bounds, scaled variables."""
+    inf = math.inf
+
+    def build(th):
+        a, b = th
+        return NonlinearProblem(
+            3,
+            lambda x: (
+                (x[0] - a) ** 2
+                + 2 * (x[1] - b) ** 2
+                + (x[2] - 1) ** 2
+                + 0.5 * x[0] * x[1]
+            ),
+            lambda x: (
+                2 * (x[0] - a) + 0.5 * x[1],
+                4 * (x[1] - b) + 0.5 * x[0],
+                2 * (x[2] - 1),
+            ),
+            hessian=lambda x: ((2.0, 0.5, 0.0), (0.5, 4.0, 0.0), (0.0, 0.0, 2.0)),
+            equality=ConstraintBlock(
+                "equality",
+                1,
+                lambda x: (x[0] + x[1] + x[2] - rhs,),
+                jacobian=lambda x: ((1.0, 1.0, 1.0),),
+                hessian=zero_hessian(3),
+                scale=(0.5,),
+            ),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (x[0] ** 2 + x[1] ** 2 - 1,),
+                jacobian=lambda x: ((2 * x[0], 2 * x[1], 0.0),),
+                hessian=lambda x, w: (
+                    (2 * w[0], 0.0, 0.0),
+                    (0.0, 2 * w[0], 0.0),
+                    (0.0, 0.0, 0.0),
+                ),
+                scale=(4.0,),
+            ),
+            lower=(-10.0, -inf, -10.0),
+            upper=(10.0, 10.0, 0.5),
+            variable_scale=(2.0, 0.5, 1.0),
+            objective_scale=3.0,
+        )
+
+    return ParametricNLP(build, 2, lambda x, th: ((-2.0, 0.0), (0.0, -4.0), (0.0, 0.0)))
+
+
+def family_h() -> ParametricNLP:
+    """``f = (x0-2)^2 + (x1-1)^2``, ``g = x0^2 + s x1^2 - 1 - s / 10``, theta = (s,)."""
+
+    def build(th):
+        s_ = th[0]
+        return NonlinearProblem(
+            2,
+            lambda x: (x[0] - 2) ** 2 + (x[1] - 1) ** 2,
+            lambda x: (2 * (x[0] - 2), 2 * (x[1] - 1)),
+            hessian=lambda x: ((2.0, 0.0), (0.0, 2.0)),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (x[0] ** 2 + s_ * x[1] ** 2 - 1 - s_ / 10,),
+                jacobian=lambda x: ((2 * x[0], 2 * s_ * x[1]),),
+                hessian=lambda x, w: ((2 * w[0], 0.0), (0.0, 2 * s_ * w[0])),
+            ),
+        )
+
+    return ParametricNLP(
+        build,
+        1,
+        lambda x, th: ((0.0,), (0.0,)),
+        inequality_theta=lambda x, th: ((x[1] ** 2 - 0.1,),),
+        inequality_mixed=lambda x, w, th: ((0.0,), (2 * x[1] * w[0],)),
+    )
+
+
+class _Protocol:
+    """A protocol-only problem: any object with the attributes is accepted."""
+
+    def __init__(self, problem, lower, upper):
+        self._p = problem
+        self.lower = lower
+        self.upper = upper
+
+    def __getattr__(self, name):
+        return getattr(self._p, name)
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Defects D1 to D4 of the review and the widened comparisons."""
+
+    def test_tiny_equality_multiplier_is_regular(self) -> None:
+        """D1: lambda = 2 (p - 0.4) of 1e-13 and 2e-9 is not a stationarity failure."""
+
+        def build(th):
+            p = th[0]
+            return NonlinearProblem(
+                2,
+                lambda x: (x[0] - p) ** 2 + (x[1] - 1) ** 2,
+                lambda x: (2 * (x[0] - p), 2 * (x[1] - 1)),
+                hessian=lambda x: ((2.0, 0.0), (0.0, 2.0)),
+                equality=ConstraintBlock(
+                    "equality",
+                    1,
+                    lambda x: (x[0] - 0.4,),
+                    jacobian=lambda x: ((1.0, 0.0),),
+                    hessian=zero_hessian(2),
+                ),
+                inequality=ConstraintBlock(
+                    "inequality",
+                    1,
+                    lambda x: (x[0] + x[1] - 3.0,),
+                    jacobian=lambda x: ((1.0, 1.0),),
+                    hessian=zero_hessian(2),
+                ),
+            )
+
+        fam = ParametricNLP(build, 1, lambda x, th: ((-2.0,), (0.0,)))
+        for p in (0.4, 0.4 + 1e-9, 0.41):
+            m, res = adapt(fam, (p,), (0.0, 0.0))
+            self.assertEqual(m.status, "converged", (p, m.reason))
+            t = m.jvp((1.0,))
+            close(self, t.dx, (0.0, 0.0), 1e-6)
+            close(self, t.dequality_multipliers, (2.0,), 1e-6)  # lambda = 2 (p - 0.4)
+
+    def test_single_margin_tolerance(self) -> None:
+        """D2: one threshold for both margins; the effective rule is stated."""
+        fam = family_a()
+        p = 1.0 + 2e-7
+        res = replace(edge_result(fam), x=(1.0,), inequality_multipliers=(4e-7,))
+        loose = nlp_solution_map(fam, (p,), res)
+        self.assertEqual(
+            (loose.status, loose.reason_code), ("nondifferentiable", "weakly_active")
+        )
+        tight = nlp_solution_map(fam, (p,), res, margin_tolerance=1e-8)
+        self.assertEqual(tight.status, "converged", tight.reason)
+        self.assertEqual(tight.report.active, ("g[0]",))
+        close(self, tight.jvp((1.0,)).dx, (0.0,))
+        with self.assertRaises(SolutionDerivativeInputError):
+            nlp_solution_map(fam, (p,), res, margin_tolerance=0.0)
+
+    def test_one_sided_bounds_of_a_protocol_problem(self) -> None:
+        """D3: each side is normalised on its own; wrong length raises."""
+        fam = family_e()
+        base = fam.build
+
+        def build(th):
+            return _Protocol(base(th), (0.0,), None)
+
+        one_sided = replace(fam, build=build)
+        res = replace(
+            solve_ipm(base((0.0,)), (0.5,)),
+            x=(0.0,),
+            inequality_scales=(),
+            lower_multipliers=(0.0,),
+            upper_multipliers=(0.0,),
+        )
+        weak = nlp_solution_map(one_sided, (0.0,), res)
+        self.assertEqual(
+            (weak.status, weak.reason_code), ("nondifferentiable", "weakly_active")
+        )
+        self.assertEqual(weak.report.weakly_active, ("lower[0]",))
+        res = replace(
+            solve_ipm(base((-1.0,)), (0.5,)),
+            x=(0.0,),
+            inequality_scales=(),
+            lower_multipliers=(2.0,),
+            upper_multipliers=(0.0,),
+        )
+        act = nlp_solution_map(one_sided, (-1.0,), res)
+        self.assertEqual(act.status, "converged", act.reason)
+        close(self, act.jvp((1.0,)).dlower_multipliers, (-2.0,))
+        bad = replace(fam, build=lambda th: _Protocol(base(th), (0.0, 0.0), None))
+        with self.assertRaises(SolutionDerivativeInputError):
+            nlp_solution_map(bad, (0.0,), res)
+
+    def test_result_scales_of_the_wrong_length_raise(self) -> None:
+        """D4: empty scales mean defaults, any other wrong length is an error."""
+        fam = family_a()
+        res = solve_ipm(fam.build((0.4,)), (3.0,))
+        ok = nlp_solution_map(fam, (0.4,), replace(res, inequality_scales=()))
+        self.assertEqual(ok.status, "converged")
+        with self.assertRaises(SolutionDerivativeInputError):
+            nlp_solution_map(fam, (0.4,), replace(res, inequality_scales=(1.0, 7.0)))
+        with self.assertRaises(SolutionDerivativeInputError):
+            nlp_solution_map(fam, (0.4,), replace(res, equality_scales=(1.0,)))
+
+    def test_sign_gate_precedes_the_callbacks(self) -> None:
+        """The gate order: a negative multiplier wins over a NaN parameter callback."""
+        fam = family_b()
+        res = solve_ipm(fam.build((3.0, 4.0)), (0.0, 0.5))
+        bad = replace(fam, gradient_theta=lambda x, th: ((math.nan, 0.0), (0.0, 0.0)))
+        m = nlp_solution_map(
+            bad, (3.0, 4.0), replace(res, inequality_multipliers=(-0.5,))
+        )
+        self.assertEqual(m.reason_code, "multiplier_sign")
+
+    def test_residual_matches_for_all_row_kinds_and_scales(self) -> None:
+        """Equality rows, both bound sides, all scales, both scaling modes."""
+        for rhs, th in ((1.2, (3.0, 1.0)), (1.2, (0.5, 0.2))):
+            fam = family_g(rhs)
+            for scaling in ("none", "row_norm"):
+                r = minimize_interior_point(
+                    fam.build(th),
+                    (0.0, 0.0, 0.0),
+                    tolerance=1e-11,
+                    constraint_scaling=scaling,
+                    max_iterations=300,
+                )
+                self.assertEqual(r.status, "converged")
+                m = nlp_solution_map(fam, th, r)
+                self.assertEqual(m.status, "converged", (th, scaling, m.reason))
+                self.assertEqual(m.report.kkt.max_scaled, r.kkt.max_scaled)
+                # a point away from the solution: O(1) residuals on every row kind
+                x = (r.x[0] + 0.3, r.x[1] - 0.2, r.x[2] + 0.4)
+                lam = tuple(v + 0.7 for v in r.equality_multipliers)
+                nu_user = tuple(v + 0.5 for v in r.inequality_multipliers)
+                lo = (0.4, 0.0, 0.9)
+                up = (0.2, 0.6, 0.3)
+                ref = nlp_kkt_residual(
+                    fam.build(th),
+                    x,
+                    lam,
+                    nu_user,
+                    lo,
+                    up,
+                    r.equality_scales,
+                    r.inequality_scales,
+                )
+                ev = _Evaluator(fam.build(th))
+                nu = ev.stack(nu_user, lo, up)
+                rec = _scaled_kkt(
+                    ev, x, lam, nu, tuple(r.equality_scales), tuple(r.inequality_scales)
+                )[0]
+                for name in (
+                    "stationarity",
+                    "equality_violation",
+                    "inequality_violation",
+                    "dual_sign_violation",
+                    "complementarity",
+                    "scaled_stationarity",
+                    "scaled_stationarity_relative",
+                    "scaled_equality",
+                    "scaled_inequality",
+                    "scaled_dual_sign",
+                    "scaled_complementarity",
+                ):
+                    self.assertAlmostEqual(
+                        getattr(rec, name),
+                        getattr(ref, name),
+                        delta=1e-12 * max(1.0, abs(getattr(ref, name))),
+                        msg=(th, scaling, name),
+                    )
+                self.assertGreater(rec.scaled_equality, 1e-3)
+                self.assertGreater(rec.scaled_complementarity, 1e-3)
+
+    def test_inequality_callbacks_are_checked(self) -> None:
+        """A wrong inequality_theta and a wrong inequality_mixed are detected."""
+        fam = family_h()
+        args = ((1.5,), (0.7, 0.4), (), (0.8,))
+        self.assertTrue(check_parameter_derivatives(fam, *args).ok)
+        wrong_theta = replace(
+            fam, inequality_theta=lambda x, th: ((-(x[1] ** 2) + 0.1,),)
+        )
+        chk = check_parameter_derivatives(wrong_theta, *args)
+        self.assertFalse(chk.ok)
+        self.assertGreater(chk.inequality_error, 0.1)
+        no_mixed = replace(fam, inequality_mixed=None)
+        chk = check_parameter_derivatives(no_mixed, *args)
+        self.assertFalse(chk.ok)
+        self.assertGreater(chk.lagrangian_error, 0.1)
+        self.assertLess(chk.inequality_error, 1e-6)
+
+    def test_batched_with_inequality_and_bound_rows(self) -> None:
+        """jvp_many and vjp_many on family G (upper bound active): layout and counts."""
+        fam = family_g(1.2)
+        th = (0.5, 0.2)
+        m, _ = adapt(fam, th, (0.0, 0.0, 0.0))
+        self.assertEqual(m.status, "converged", m.reason)
+        self.assertEqual(m.report.active, ("upper[2]",))
+        before = m.counts
+        dirs = [(1.0, 0.0), (0.0, 1.0), (1.0, -2.0)]
+        batch = m.jvp_many(dirs)
+        self.assertEqual((batch.status, batch.factorizations), ("converged", 0))
+        for d, t in zip(dirs, batch.tangents, strict=True):
+            single, _ = adapt(fam, th, (0.0, 0.0, 0.0))
+            one = single.jvp(d)
+            self.assertEqual(one.dx, t.dx)
+            self.assertEqual(one.dupper_multipliers, t.dupper_multipliers)
+            self.assertEqual(one.dinequality_multipliers, t.dinequality_multipliers)
+            self.assertEqual(t.dlower_multipliers, (0.0, 0.0, 0.0))
+            self.assertEqual(t.dinequality_multipliers, (0.0,))
+        self.assertTrue(
+            any(abs(t.dupper_multipliers[2]) > 1e-3 for t in batch.tangents)
+        )
+        goals = [NLPGoal((0.0,) * 3, upper=(0.0, 0.0, 1.0)), NLPGoal((1.0, 0.0, 0.0))]
+        adj = m.vjp_many(goals)
+        self.assertEqual((adj.status, adj.factorizations), ("converged", 0))
+        # the upper-multiplier goal gives the dupper[2] column of the tangents
+        for k, d in enumerate(((1.0, 0.0), (0.0, 1.0))):
+            t = m.jvp(d)
+            self.assertAlmostEqual(
+                adj.adjoints[0].gradient[k], t.dupper_multipliers[2], places=9
+            )
+            self.assertAlmostEqual(adj.adjoints[1].gradient[k], t.dx[0], places=9)
+        for route in ("jvp", "vjp"):
+            j = m.primal_jacobian(route)
+            self.assertEqual((len(j.matrix), len(j.matrix[0])), (3, 2))
+        self.assertEqual(m.counts.factorizations, 1)
+        self.assertEqual(m.counts.evaluations, before.evaluations)
+        self.assertEqual(m.dot_test().status, "converged")
 
 
 if __name__ == "__main__":

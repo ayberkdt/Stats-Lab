@@ -49,10 +49,9 @@ Gates (every refusal carries a status of the common list and a reason code):
 * ``"kkt_residual"``: the KKT residual recomputed here from fresh evaluations
   exceeds ``kkt_threshold`` (``"unsupported"``);
 * ``"weakly_active"``: a row has a scaled primal margin ``-g t`` and a scaled
-  dual margin ``omega nu / t`` that are both at most their thresholds
-  (``"nondifferentiable"``) [EQ-IMPL-NLP-002];
-* ``"active_set_mismatch"``: the solution map classified the rows differently
-  from this module (the two thresholds differ);
+  dual margin ``omega nu / t`` that are both at most ``margin_tolerance``,
+  or both above it with a KKT product within the threshold (an unresolved
+  row) (``"nondifferentiable"``) [EQ-IMPL-NLP-002];
 * ``"map_<status>"``: the solution map refused (singular KKT matrix, a
   second-order condition that fails, a breakdown, and so on).
 
@@ -71,9 +70,10 @@ Common pitfalls:
       is read with the problem's own scales; pass the result of the solver
       that used ``constraint_scaling="row_norm"`` unchanged, since its scales
       are part of the record.
-    - The thresholds are in scaled units and must be at least the accuracy of
-      the solver: a weakly active constraint that a loose solve leaves with a
-      multiplier of ``1e-7`` is classified active at ``1e-8``.
+    - ``margin_tolerance`` is in scaled units and must be at least the
+      accuracy of the solver: a weakly active constraint that a loose solve
+      leaves with a multiplier of ``1e-7`` is classified active at
+      ``margin_tolerance = 1e-8`` and weakly active at the default ``1e-6``.
     - ``jvp_many`` and ``vjp_many`` differentiate the same map: the first is
       the better route for few parameters, the second for few outputs.
 
@@ -541,8 +541,7 @@ class NLPGateReport:
         dual_margins: Scaled ``omega nu / t`` of every stacked row.
         kkt_threshold: Threshold of the recomputed KKT residual.
         sign_tolerance: Threshold of the multiplier sign.
-        primal_margin_tolerance: Threshold of the primal margin.
-        dual_margin_tolerance: Threshold of the dual margin.
+        margin_tolerance: Threshold of both scaled margins.
 
     References:
         [EQ-IMPL-NLP-002].
@@ -560,8 +559,7 @@ class NLPGateReport:
     dual_margins: tuple[float, ...] = ()
     kkt_threshold: float = NLP_KKT_THRESHOLD
     sign_tolerance: float = NLP_SIGN_TOLERANCE
-    primal_margin_tolerance: float = NLP_MARGIN_TOLERANCE
-    dual_margin_tolerance: float = NLP_MARGIN_TOLERANCE
+    margin_tolerance: float = NLP_MARGIN_TOLERANCE
 
 
 @dataclass(frozen=True)
@@ -1012,11 +1010,8 @@ class _Evaluator:
         eq, ineq = problem.equality, problem.inequality
         self.m = 0 if eq is None else int(eq.size)
         self.p_user = 0 if ineq is None else int(ineq.size)
-        lower = tuple(problem.lower) if problem.lower is not None else ()
-        upper = tuple(problem.upper) if problem.upper is not None else ()
-        if len(lower) != self.n or len(upper) != self.n:
-            lower = (-math.inf,) * self.n
-            upper = (math.inf,) * self.n
+        lower = self._bound("lower", problem.lower, -math.inf)
+        upper = self._bound("upper", problem.upper, math.inf)
         self.upper_index = tuple(j for j, v in enumerate(upper) if math.isfinite(v))
         self.lower_index = tuple(j for j, v in enumerate(lower) if math.isfinite(v))
         self.upper = upper
@@ -1030,6 +1025,35 @@ class _Evaluator:
             "hessian": 0,
             "parameter_callbacks": 0,
         }
+
+    def _bound(
+        self, name: str, values: Sequence[float] | None, default: float
+    ) -> tuple[float, ...]:
+        """Return one side of the bounds, each side normalised on its own.
+
+        Args:
+            name: ``"lower"`` or ``"upper"`` for the message.
+            values: The bound vector or ``None`` (no bound on this side).
+            default: The infinite bound that stands for ``None``.
+
+        Returns:
+            ``n`` bounds.
+
+        Raises:
+            SolutionDerivativeInputError: If ``values`` has the wrong length.
+
+        References:
+            [EQ-IMPL-NLP-001]. No equation is evaluated.
+
+        """
+        if values is None:
+            return (default,) * self.n
+        out = tuple(float(v) for v in values)
+        if len(out) != self.n:
+            raise SolutionDerivativeInputError(
+                f"{name} bounds must have length {self.n}"
+            )
+        return out
 
     def gradient(self, x: Vector) -> Vector:
         """Return ``grad f(x)``.
@@ -1239,8 +1263,16 @@ class _Evaluator:
         in_default = (*user_default, *bounds)
         t_eq = tuple(result.equality_scales)
         t_in = tuple(result.inequality_scales)
-        t_eq = tuple(float(v) for v in (t_eq if len(t_eq) == self.m else eq_default))
-        t_in = tuple(float(v) for v in (t_in if len(t_in) == self.p else in_default))
+        for name, got, want in (
+            ("equality_scales", t_eq, self.m),
+            ("inequality_scales", t_in, self.p),
+        ):
+            if len(got) not in (0, want):
+                raise SolutionDerivativeInputError(
+                    f"{name} must be empty or have length {want}, got {len(got)}"
+                )
+        t_eq = tuple(float(v) for v in (t_eq or eq_default))
+        t_in = tuple(float(v) for v in (t_in or in_default))
         if any(not (math.isfinite(v) and v > 0.0) for v in (*t_eq, *t_in)):
             raise _Gate(
                 "invalid_structure", "invalid_shape", "row scales must be positive"
@@ -2142,8 +2174,7 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
     *,
     kkt_threshold: float = NLP_KKT_THRESHOLD,
     sign_tolerance: float = NLP_SIGN_TOLERANCE,
-    primal_margin_tolerance: float = NLP_MARGIN_TOLERANCE,
-    dual_margin_tolerance: float = NLP_MARGIN_TOLERANCE,
+    margin_tolerance: float = NLP_MARGIN_TOLERANCE,
     require_second_order: bool = True,
     tolerance: float = SOLUTION_DERIVATIVE_TOLERANCE,
     max_condition: float | None = None,
@@ -2152,10 +2183,12 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
 
     The gates run in this order and the first that fails refuses (see the
     module text): solver status, finiteness of the result, existence of the
-    exact Hessian, finiteness of every evaluation, multiplier sign, the KKT
-    residual recomputed here from fresh evaluations, the weakly active rows,
-    and then the refusals of :func:`kkt_solution_map` itself. A derivative is
-    produced only when every gate passed.
+    exact Hessian, multiplier sign (no callback is evaluated before this
+    gate except the problem builder), the KKT residual recomputed here from
+    fresh evaluations (where a non-finite product of the problem is found),
+    the weakly active rows, and then the refusals of
+    :func:`kkt_solution_map` itself (where a non-finite parameter callback is
+    found). A derivative is produced only when every gate passed.
 
     Args:
         parametric: The problem family and its parameter derivatives.
@@ -2166,10 +2199,12 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
             residual (also the record tolerance of the solution map).
         sign_tolerance: Largest accepted ``-omega nu / t`` of an inequality or
             bound multiplier.
-        primal_margin_tolerance: ``tau_p`` of the classification: a row is
-            primal-active when ``-g t <= tau_p``.
-        dual_margin_tolerance: ``tau_d``: a row has a multiplier when
-            ``omega nu / t > tau_d``.
+        margin_tolerance: ``tau``, one threshold for both scaled margins: a
+            row is primal-active when ``-g t <= tau`` and has a multiplier
+            when ``omega nu / t > tau``. One value serves both because the
+            solution map classifies with a single tolerance and its dual-sign
+            and complementarity fields share the same scales; separate
+            thresholds would not be honoured by it.
         require_second_order: As in :func:`kkt_solution_map`.
         tolerance: Accepted scaled residual of every solve of the map.
         max_condition: As in :func:`kkt_solution_map`.
@@ -2191,8 +2226,8 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
     thresholds = _Thresholds(
         _positive("kkt_threshold", kkt_threshold),
         _positive("sign_tolerance", sign_tolerance),
-        _positive("primal_margin_tolerance", primal_margin_tolerance),
-        _positive("dual_margin_tolerance", dual_margin_tolerance),
+        _positive("margin_tolerance", margin_tolerance),
+        _positive("margin_tolerance", margin_tolerance),
     )
     tol = _positive("tolerance", tolerance)
     p = int(parametric.parameter_size)
@@ -2207,8 +2242,7 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
         result_status,
         kkt_threshold=thresholds.kkt,
         sign_tolerance=thresholds.sign,
-        primal_margin_tolerance=thresholds.primal,
-        dual_margin_tolerance=thresholds.dual,
+        margin_tolerance=thresholds.primal,
     )
 
     def refuse(
@@ -2308,8 +2342,7 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
                 min_nu,
                 kkt_threshold=thresholds.kkt,
                 sign_tolerance=thresholds.sign,
-                primal_margin_tolerance=thresholds.primal,
-                dual_margin_tolerance=thresholds.dual,
+                margin_tolerance=thresholds.primal,
             )
             return refuse(
                 "invalid_structure",
@@ -2342,7 +2375,6 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
         thresholds.kkt,
         thresholds.sign,
         thresholds.primal,
-        thresholds.dual,
     )
     if not record.max_scaled <= thresholds.kkt:
         return refuse(
@@ -2380,14 +2412,9 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
             report,
             ev,
         )
-    # The solution map, with scales that make its margins the adapter's.
-    # Inactive rows are classified by the margins above; their multipliers
-    # are zero in a neighbourhood and are passed as exact zeros, so that the
-    # relative stationarity test of the map is not applied to a gradient that
-    # is itself of the size of those multipliers (the Newton-correction test
-    # of the map still decides whether the record is a solution).
-    nu_record = tuple(0.0 if i in inactive else v for i, v in enumerate(nu))
-    point = KKTPoint(x, theta_v, lam, nu_record)
+    # The solution map, with scales that make its margins the adapter's; the
+    # record is passed as it is (inactive multipliers included).
+    point = KKTPoint(x, theta_v, lam, nu)
     primal_scales = tuple(1.0 / t for t in t_in) if ev.p else None
     dual_scales = tuple(t / omega for t in t_in) if ev.p else None
     map_problem = _parametric_problem(parametric, ev)
@@ -2396,7 +2423,7 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
             map_problem,
             point,
             tolerance=tol,
-            active_tolerance=max(thresholds.primal, thresholds.dual),
+            active_tolerance=thresholds.primal,
             kkt_tolerance=thresholds.kkt,
             require_second_order=require_second_order,
             primal_scales=primal_scales,
@@ -2421,17 +2448,6 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
             parameter_size=p,
             thresholds=thresholds,
             tolerance=tol,
-        )
-    if tuple(inner.certificate.active) != active:
-        return refuse(
-            "invalid_structure",
-            "active_set_mismatch",
-            f"the solution map classified the active rows as "
-            f"{tuple(inner.certificate.active)}, the adapter as {active}: the "
-            "primal and dual margin tolerances differ and a row is not "
-            "classified the same way by both",
-            report,
-            ev,
         )
     return NLPSolutionMap(
         status=_CONVERGED,
