@@ -116,7 +116,7 @@
   "metadata": {
     "component": {
       "bom-ref": "pkg:pypi/uncertis@0.27.0",
-      "description": "A citation-first, layered probability and statistics library.",
+      "description": "Uncertainty quantification, inverse problems and reliability from one probabilistic model, with every formula traced to a published source.",
       "licenses": [
         {
           "license": {

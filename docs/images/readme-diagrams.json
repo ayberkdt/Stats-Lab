@@ -1,27 +1,5 @@
 {
   "source": "tools/build_readme_figures.py",
-  "workflow": {
-    "images": [
-      "readme-one-model-workflow.png",
-      "readme-one-model-workflow-dark.png"
-    ],
-    "classes": {
-      "JointInput": "uq.modeling",
-      "ProbabilisticModel": "uq.modeling",
-      "UQStudy": "workflow",
-      "SystemModel": "engineering.systems",
-      "MissionAssessment": "workflow"
-    },
-    "stages": [
-      "propagate",
-      "sensitivity",
-      "reliability",
-      "calibrate",
-      "validate",
-      "extremes",
-      "design"
-    ]
-  },
   "layers": {
     "images": [
       "readme-package-layers.png",

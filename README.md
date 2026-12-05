@@ -1,33 +1,38 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner-dark.svg"><img alt="uncertis: scientific computing that reports its uncertainty. Domains: numerics, stats, uq, inverse, measurement, engineering." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner.svg"></picture>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner-dark.svg"><img alt="uncertis: Propagate uncertainty. Infer from data. Certify reliability. Domains: numerics, statistics, uq, inverse problems, measurement, engineering." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/uncertis-banner.svg"></picture></p>
 
-# uncertis
+<p align="center">
+<img alt="Version 0.27.0" src="https://img.shields.io/badge/version-0.27.0-44599C">
+<img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+<img alt="License: BSD-3-Clause" src="https://img.shields.io/badge/license-BSD--3--Clause-blue">
+<img alt="Runtime dependencies: 0" src="https://img.shields.io/badge/runtime%20dependencies-0-success">
+<img alt="Proofs: Lean 4" src="https://img.shields.io/badge/proofs-Lean%204-6E4C9E">
+</p>
 
-**One probabilistic model answers forward, inverse, risk, and
-system-reliability questions, and every formula in the code is traced to a
-published source.**
+<p align="center">
+<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#quick-start"><b>Quick start</b></a> ·
+<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#six-domains-one-model">Domains</a> ·
+<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#why-trust-it-tested-numbers-and-machine-checked-proofs">Why trust it</a> ·
+<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#a-tour-of-the-domains">Tour</a> ·
+<a href="https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#documentation-pick-the-entry-point-that-fits-your-question">Documentation</a>
+</p>
 
-![Version 0.27.0](https://img.shields.io/badge/version-0.27.0-44599C)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)
-![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue)
-![Runtime dependencies: 0](https://img.shields.io/badge/runtime%20dependencies-0-success)
-![Proofs: Lean 4](https://img.shields.io/badge/proofs-Lean%204-6E4C9E)
+**uncertis is a Python library that answers forward, inverse, risk and
+system-reliability questions from one probabilistic model, with every formula
+traced to a published source.**
 
-uncertis is a Python library for engineers, analysts, and students who need
-to say how uncertain a simulator's answer is, how likely failure is, and what
-the data say about the inputs. Those questions are usually answered with
+Engineers, analysts and students usually answer these questions with
 scattered tools: a sampler, a sensitivity package, a reliability code, an
 MCMC library, a fault-tree program. Each redefines the inputs, draws from its
-own random seed, and reports in its own format, so the answers do not line
-up.
+own seed and reports in its own format, so the answers do not line up. In
+uncertis you define the uncertain inputs and the simulator once, as a
+`ProbabilisticModel`, and a `UQStudy` runs every analysis on that object:
+one root seed, counted model evaluations, one report.
 
-Here you define the uncertain inputs and the simulator once, as a
-`ProbabilisticModel`. A `UQStudy` runs every analysis on that one object,
-derives each stage's random stream from one root seed, counts model
-evaluations, and writes one report. Every formula carries an equation ID that
-resolves to a primary source, and the core library runs on the Python
-standard library alone.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-one-model-workflow-dark.png"><img alt="Block diagram: JointInput and a simulator form one ProbabilisticModel; UQStudy runs propagate, sensitivity, reliability, calibrate, validate, extremes, and design on it and writes one report; SystemModel feeds MissionAssessment, which writes to the same report." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-one-model-workflow.png"></picture>
+| One model, every question | Traced to the literature | Proved where it counts |
+|---|---|---|
+| Propagation, sensitivity, reliability, calibration, validation and experimental design run on the same `ProbabilisticModel` and write one Markdown or HTML report. | Every public function cites an equation record, and every record resolves to a primary source with its assumptions and code location. | Lean 4 proofs back the cubature rules, the e-BH bound, betting confidence sequences and the Kalman recursion; the rest is tested against independent oracles. |
+| **Standard library only** | **Honest about its limits** | **From the lab to the mission** |
+| The core runs on the Python standard library; Matplotlib and NumPy are optional extras. | Estimators report assumptions, cost and convergence; unconverged results are flagged, and validation returns a scoped verdict. | Calibration lines and conformity decisions, structural and system reliability, launch vehicles and spacecraft, each as a `ProbabilisticModel`. |
 
 ## Six domains, one model
 
@@ -46,7 +51,7 @@ laboratory for new estimators, and `uncertis.visualization` draws every
 figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-7-domains-36-package-areas-in-9-dependency-layers)
 below lists all 36 package areas.
 
-## Quick start: one model, four answers, one report
+## Quick start
 
 Install from a clone (other options follow the example):
 
@@ -302,9 +307,9 @@ Start with
 
 ### Recent methods, and a laboratory for deriving new ones
 
-Release 0.27 adds methods from the last decade to every layer, each
-re-derived and tested against an independent oracle, and a package for
-building and certifying estimators the library does not contain.
+Methods from the last decade reach every layer, each re-derived and tested
+against an independent oracle, and one package builds and certifies
+estimators the library does not contain.
 
 ```python
 import statistics
@@ -441,7 +446,7 @@ and see the
 for the evidence and the limitations of each method. All of it is
 experimental: names may change before they are promoted.
 
-Release 0.28 adds the research-grade layer around these tools:
+A research-grade layer sits around these tools:
 
 | Question | Tools (experimental) |
 |---|---|
@@ -548,9 +553,9 @@ rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
 36 package areas and 6,950 public names, all documented in the
-[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md). Code written for the old
-`probstat` paths keeps working, with a deprecation warning, until 0.30
-([ADR-0452](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/adr/ADR-0452-domain-subpackages.md)).
+[API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
+Blocks are coloured by domain; the orchestration packages share the hue of
+the foundations.
 
 | Domain | Package areas | Highlights |
 |---|---|---|
@@ -589,7 +594,7 @@ and the primary sources linked from the equation records you rely on.
 
 ```text
 @software{uncertis,
-  title   = {uncertis: scientific computing that reports its uncertainty},
+  title   = {uncertis: propagate uncertainty, infer from data, certify reliability},
   author  = {{Probability and Statistics Library contributors}},
   version = {0.27.0},
   year    = {2026},
