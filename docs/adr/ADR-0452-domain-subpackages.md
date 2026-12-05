@@ -108,3 +108,11 @@ import from a package.
 - The golden digests of waves 5 and 6 were recomputed on the last revision
   before the rename, which passes the old digests, and on the new layout: the
   55 and 11 entries agree.
+- Full suite on Windows (Python 3.12, pytest, 644 test files): 15,795 passed
+  and 2 failed. Both failures were module paths built inside strings (a
+  module list in `test_log_tail_repair`, code passed to a child interpreter
+  in `test_linalg_backend`); both were corrected and those files pass.
+- Full suite on Linux (`python:3.12-slim`, unittest) after the corrections
+  and the merge of the main line: 15,902 tests, OK (130 skipped). The test
+  files edited by hand passed on `python:3.11-slim` and `python:3.13-slim`
+  (512 tests).
