@@ -5010,6 +5010,8 @@
    "SAAResult": {"kind": "class", "signature": "(x, value, stationarity, converged, status, solver, solver_result, n_scenarios, scenario_digest, loss_evaluations, gradient_evaluations, visits, failed_visits, failure_rate, failure_policy, penalty)", "stability": "experimental"},
    "SAAValidationReport": {"kind": "class", "signature": "(replicates, n_scenarios, n_holdout, holdout_digest, optimal_values, lower_bound_estimate, lower_bound_se, holdout_values, holdout_ses, gap_estimates, gap_ses, decision_mean, decision_std, decision_spread, n_unconverged, max_stationarity, gap_reliable, loss_evaluations, gradient_evaluations, visits, failed_visits, failure_rate, failure_policy, notes)", "stability": "experimental"},
    "SGDResult": {"kind": "class", "signature": "(x, final_iterate, averaged_iterate, losses, iterations, gradient_evaluations, averaged_over, projected_steps, nonfinite_steps, status, stop_reason, converged)", "stability": "experimental"},
+   "SQPRecord": {"kind": "class", "signature": "(iteration, objective, infeasibility, kkt_residual, penalty, merit, merit_slope, merit_trial, qp_status, qp_iterations, elastic, elastic_penalty, hessian_shift, damped, step_norm, step_length, trials, second_order, accepted, qp_shift=0.0)", "stability": "experimental"},
+   "SQPResult": {"kind": "class", "signature": "(x, value, gradient_norm, iterations, evaluations, converged, message, status, stop_reason, equality_multipliers, inequality_multipliers, lower_multipliers, upper_multipliers, kkt, counts, accepted_steps, rejected_steps, history=<_HAS_DEFAULT_FACTORY_CLASS>, qp_solves=0, qp_iterations=0, qp_statuses=(), elastic_iterations=0, elastic_phases=(), second_order_tried=0, second_order_accepted=0, hessian_kind='damped_bfgs', hessian_shifts=(), max_hessian_shift=0.0, bfgs_updates=0, bfgs_damped=0, bfgs_skipped=0, bfgs_resets=0, bfgs_guard_resets=0, qp_regularization_shifts=(), last_hessian=(), penalty_history=(), final_penalty=nan, diagnostics=None, certificate=None, infeasibility=nan, equality_scales=(), inequality_scales=(), method='sqp')", "stability": "experimental"},
    "SampleAverageObjective": {"kind": "class", "signature": "(scenarios, loss, gradient=None, *, failure='refuse', penalty=None)", "stability": "experimental"},
    "SampleFailureError": {"kind": "class", "signature": "(message, sample_id=None)", "stability": "experimental"},
    "Scenario": {"kind": "class", "signature": "(sample_id, seed, value, weight=1.0)", "stability": "experimental"},
@@ -5051,6 +5053,7 @@
    "minimize_interior_point": {"kind": "function", "signature": "(problem, x0, *, equality_multipliers0=None, inequality_multipliers0=None, tolerance=1e-08, max_iterations=200, mu0=0.1, slack_floor=0.01, constraint_scaling='none', check_derivatives=False, activity_tolerance=0.001, licq_tolerance=0.001)", "stability": "experimental"},
    "minimize_lbfgs": {"kind": "function", "signature": "(function, gradient, x0, *, memory=10, gradient_tolerance=1e-08, max_iterations=500, max_function_evaluations=None, curvature='skip')", "stability": "experimental"},
    "minimize_nelder_mead": {"kind": "function", "signature": "(function, x0, *, initial_step=0.1, tolerance=1e-10, max_evaluations=20000, bounds=None)", "stability": "stable"},
+   "minimize_sqp": {"kind": "function", "signature": "(problem, x0, *, equality_multipliers0=None, inequality_multipliers0=None, hessian='bfgs', tolerance=1e-08, max_iterations=200, kkt_residual='unscaled', second_order_correction=True, initial_penalty=1.0, elastic_penalty=10.0, qp_tolerance=1e-10, check_derivatives=False, activity_tolerance=0.001, licq_tolerance=0.001)", "stability": "experimental"},
    "multi_start": {"kind": "function", "signature": "(function, bounds, *, starts=10, seed=None, method='bfgs', x0=None, gradient=None, bounded=True, **options)", "stability": "stable"},
    "nlp_kkt_residual": {"kind": "function", "signature": "(problem, x, equality_multipliers=(), inequality_multipliers=(), lower_multipliers=None, upper_multipliers=None, equality_scales=None, inequality_scales=None)", "stability": "experimental"},
    "operator_least_squares": {"kind": "function", "signature": "(residual, jvp, vjp, x0, *, gradient_tolerance=1e-08, step_tolerance=1e-12, max_iterations=100, max_residual_evaluations=None, initial_damping=0.001, min_damping=1e-12, max_damping=1e+16, damping_increase=10.0, damping_decrease=10.0, acceptance=0.0001, scaling=None, inner_solver='lsqr', inner_atol=1e-10, inner_btol=1e-10, inner_max_iterations=None, adjoint_tolerance=1e-06)", "stability": "experimental"},
@@ -6846,6 +6849,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6769,
+ "public_names": 6772,
  "schema": 1
 }

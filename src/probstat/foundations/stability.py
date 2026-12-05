@@ -108,6 +108,7 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "optimization.riemannian_trust_region": "experimental",
         "optimization.saa": "experimental",
         "optimization.sgd": "experimental",
+        "optimization.sqp": "experimental",
         "reliability.robust": "experimental",
         "risk.dro": "experimental",
         "risk.optimization": "experimental",

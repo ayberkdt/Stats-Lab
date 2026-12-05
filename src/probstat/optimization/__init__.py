@@ -212,6 +212,7 @@ from .sgd import (
     box_gradient_mapping,
     sgd_minimize,
 )
+from .sqp import SQPRecord, SQPResult, minimize_sqp
 from .stochastic import AdamResult, adam_minimize
 from .trust_region import (
     SteihaugResult,
@@ -308,6 +309,9 @@ __all__ = [
     "NonlinearProblem",
     "check_problem_derivatives",
     "minimize_interior_point",
+    "SQPRecord",
+    "SQPResult",
+    "minimize_sqp",
     "nlp_kkt_residual",
     "EqualityQPResult",
     "KKTResidual",
