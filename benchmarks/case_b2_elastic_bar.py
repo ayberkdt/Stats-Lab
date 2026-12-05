@@ -2,8 +2,8 @@
 
 Usage (from the repository root; standard library only)::
 
-    python benchmarks/case_b2_elastic_bar.py             # full study, writes the JSON
-    python benchmarks/case_b2_elastic_bar.py --smoke     # reduced, no file
+    python benchmarks/case_b2_elastic_bar.py --profile full   # writes the JSON
+    python benchmarks/case_b2_elastic_bar.py --profile smoke  # reduced, no file
     python benchmarks/case_b2_elastic_bar.py --output PATH
 
 A bar of ``n`` elements in series, element ``i`` of length ``h_i``, modulus
@@ -82,10 +82,15 @@ from probstat.optimization import (  # noqa: E402
 )
 from probstat.risk import cvar_representation  # noqa: E402
 
-SCHEMA_VERSION = "integrated-case-report/1"
+SCHEMA_VERSION = 1
 MODEL_VERSION = "b2-serial-bar-v1"
+DUAL_BOUND_ITERATIONS = 2000
 DEFAULT_OUTPUT = ROOT / "benchmarks" / "results" / "case_b2_elastic_bar.json"
-COMMAND = "python benchmarks/case_b2_elastic_bar.py"
+COMMAND = (
+    "python benchmarks/case_b2_elastic_bar.py --profile full "
+    "--output benchmarks/results/case_b2_elastic_bar.json"
+)
+SMOKE_COMMAND = "python benchmarks/case_b2_elastic_bar.py --profile smoke"
 
 ROOT_SEED = 20261205
 IPM_TOLERANCE = 1e-9
@@ -110,6 +115,9 @@ def rational_sqrt(value: Fraction) -> Fraction:
 
     Raises:
         ValueError: If ``value`` is negative or not a rational square.
+
+    References:
+        No mathematical equation is evaluated beyond an exact integer square root.
 
     """
     if value < 0:
@@ -148,11 +156,17 @@ def water_filling(
     Returns:
         A dictionary with ``a``, ``nu`` (volume multiplier), ``mu`` (multipliers
         of the lower bounds), ``bounded`` (indices at ``a_min``) and
-        ``compliance``. When ``a_min sum h == V`` every area is ``a_min``, the
-        multipliers are not unique and ``nu`` is ``None``.
+        ``compliance``. When ``a_min sum h >= V`` in the arithmetic in use, or
+        when rounding leaves no free element at ``k = n - 1`` (``V`` within
+        rounding of ``a_min sum h``), every area is ``a_min``, the multipliers
+        are not unique and ``nu`` is ``None``.
 
     Raises:
         ValueError: If ``a_min sum h > V`` (no feasible design).
+
+    References:
+        ADR-0434 section 1 (derived there); [REF-NOCEDAL-WRIGHT-2006] for the
+        KKT conditions.
 
     """
     n = len(h)
@@ -162,15 +176,19 @@ def water_filling(
     root = [sqrt(e) for e in modulus]
     order = sorted(range(n), key=lambda i: -root[i])
     f2 = force * force
-    if a_min * total == volume:
-        areas = [a_min] * n
+
+    def saturated() -> dict[str, object]:
+        """Return the one-point design ``a = a_min`` (no unique multipliers)."""
         return {
-            "a": areas,
+            "a": [a_min] * n,
             "nu": None,
             "mu": None,
             "bounded": tuple(range(n)),
             "compliance": f2 * sum(h[i] / (modulus[i] * a_min) for i in range(n)),
         }
+
+    if a_min * total >= volume:
+        return saturated()
     for k in range(n):
         bounded, free = order[:k], order[k:]
         s = (volume - a_min * sum(h[i] for i in bounded)) / sum(
@@ -192,7 +210,11 @@ def water_filling(
                 "bounded": tuple(sorted(bounded)),
                 "compliance": compliance,
             }
-    raise AssertionError("unreachable: k = n - 1 always has a free element")
+    # In exact arithmetic k = n - 1 always qualifies when a_min sum h < V. Here
+    # rounding made V - a_min sum h smaller than the rounding level of the
+    # last free area: the volume is saturated to working precision, so the
+    # design is the one-point design and the multipliers are not unique.
+    return saturated()
 
 
 def kkt_violations(
@@ -222,6 +244,9 @@ def kkt_violations(
     Returns:
         Largest violation of stationarity, primal feasibility, dual sign and
         complementarity, in the arithmetic of the inputs.
+
+    References:
+        ADR-0434 section 1; [REF-NOCEDAL-WRIGHT-2006].
 
     """
     n = len(h)
@@ -260,7 +285,12 @@ def compliance_direct(
     force: float,
     areas: Sequence[float],
 ) -> float:
-    """Return ``F^2 sum h_i / (E_i a_i)`` (the series-bar formula)."""
+    """Return ``F^2 sum h_i / (E_i a_i)`` (the series-bar formula).
+
+    References:
+        ADR-0434 section 1 (series-bar formula, derived there).
+
+    """
     return math.fsum(
         force * force * hi / (ei * ai)
         for hi, ei, ai in zip(h, modulus, areas, strict=True)
@@ -273,7 +303,12 @@ def gradient_direct(
     force: float,
     areas: Sequence[float],
 ) -> list[float]:
-    """Return ``-F^2 h_i / (E_i a_i^2)``."""
+    """Return ``-F^2 h_i / (E_i a_i^2)``.
+
+    References:
+        ADR-0434 section 2 (derived there).
+
+    """
     return [
         -force * force * hi / (ei * ai * ai)
         for hi, ei, ai in zip(h, modulus, areas, strict=True)
@@ -286,7 +321,12 @@ def hessian_diagonal_direct(
     force: float,
     areas: Sequence[float],
 ) -> list[float]:
-    """Return the diagonal ``2 F^2 h_i / (E_i a_i^3)`` of the Hessian."""
+    """Return the diagonal ``2 F^2 h_i / (E_i a_i^3)`` of the Hessian.
+
+    References:
+        ADR-0434 section 2 (derived there).
+
+    """
     return [
         2.0 * force * force * hi / (ei * ai**3)
         for hi, ei, ai in zip(h, modulus, areas, strict=True)
@@ -314,6 +354,9 @@ class AssembledBar:
     Raises:
         ValueError: If the factorization is refused.
 
+    References:
+        [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
     """
 
     def __init__(
@@ -324,7 +367,12 @@ class AssembledBar:
         areas: Sequence[float],
         ordering: str = "rcm",
     ) -> None:
-        """Assemble and factor the stiffness matrix."""
+        """Assemble and factor the stiffness matrix.
+
+        References:
+            [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
+        """
         n = len(h)
         self.n = n
         self.h = tuple(h)
@@ -346,23 +394,43 @@ class AssembledBar:
         self.solves = 1
 
     def _jump(self, vector: Sequence[float], element: int) -> float:
-        """Return ``b_e' v`` with the fixed node 0 carrying zero."""
+        """Return ``b_e' v`` with the fixed node 0 carrying zero.
+
+        References:
+            [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
+        """
         left = vector[element - 1] if element >= 1 else 0.0
         return vector[element] - left
 
     def compliance(self) -> float:
-        """Return ``f' u``."""
+        """Return ``f' u``.
+
+        References:
+            [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
+        """
         return math.fsum(f * x for f, x in zip(self.load, self.u, strict=True))
 
     def gradient(self) -> list[float]:
-        """Return ``-(E_i / h_i) (b_i' u)^2`` (adjoint; no extra solve)."""
+        """Return ``-(E_i / h_i) (b_i' u)^2`` (adjoint; no extra solve).
+
+        References:
+            [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
+        """
         return [
             -self.modulus[i] / self.h[i] * self._jump(self.u, i) ** 2
             for i in range(self.n)
         ]
 
     def hessian_vector(self, v: Sequence[float]) -> list[float]:
-        """Return ``H v`` from one more solve with the factor of ``K``."""
+        """Return ``H v`` from one more solve with the factor of ``K``.
+
+        References:
+            [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
+        """
         n = self.n
         c = [self.modulus[i] / self.h[i] for i in range(n)]
         du = [self._jump(self.u, i) for i in range(n)]
@@ -390,17 +458,25 @@ def design_problem(
     a_min: float,
     volume: float,
 ) -> NonlinearProblem:
-    """Return the design problem with an exact Hessian and affine volume row."""
+    """Return the design problem with an exact Hessian and affine volume row.
+
+    References:
+        [EQ-OPT-NLP-001], ADR-0434 section 1.
+
+    """
     n = len(h)
     f2 = force * force
 
     def objective(a: Sequence[float]) -> float:
+        """Return the objective value."""
         return math.fsum(f2 * h[i] / (modulus[i] * a[i]) for i in range(n))
 
     def gradient(a: Sequence[float]) -> list[float]:
+        """Return the gradient."""
         return [-f2 * h[i] / (modulus[i] * a[i] ** 2) for i in range(n)]
 
     def hessian(a: Sequence[float]) -> list[list[float]]:
+        """Return the Hessian (or the weighted constraint Hessian)."""
         return [
             [
                 2.0 * f2 * h[i] / (modulus[i] * a[i] ** 3) if i == j else 0.0
@@ -433,7 +509,12 @@ def design_problem(
 
 
 def _history(result: object) -> list[dict[str, float]]:
-    """Return the compact iteration history of an ``NLPResult``."""
+    """Return the compact iteration history of an ``NLPResult``.
+
+    References:
+        [EQ-OPT-NLP-002].
+
+    """
     return [
         {
             "iteration": r.iteration,
@@ -446,7 +527,12 @@ def _history(result: object) -> list[dict[str, float]]:
 
 
 def _kkt_record(result: object) -> dict[str, float | None]:
-    """Return the unscaled and scaled KKT residuals of an ``NLPResult``."""
+    """Return the unscaled and scaled KKT residuals of an ``NLPResult``.
+
+    References:
+        [EQ-OPT-NLP-001].
+
+    """
     k = result.kkt
     if k is None:
         return {}
@@ -461,7 +547,12 @@ def _kkt_record(result: object) -> dict[str, float | None]:
 
 
 def ipm_summary(result: object) -> dict[str, object]:
-    """Return the solver record of one interior-point run."""
+    """Return the solver record of one interior-point run.
+
+    References:
+        [EQ-OPT-NLP-002].
+
+    """
     r = result
     diag = r.diagnostics
     return {
@@ -509,6 +600,9 @@ def qp_model_check(
     Returns:
         Status, step size, volume multiplier and lower-bound multipliers.
 
+    References:
+        [EQ-OPT-QP-002], ADR-0434 section 3.
+
     """
     n = len(h)
     g = gradient_direct(h, modulus, force, point)
@@ -533,12 +627,22 @@ def qp_model_check(
 
 
 def _fraction_text(value: Fraction | None) -> str | None:
-    """Return ``"p/q"`` (or ``"p"``) for a fraction, ``None`` otherwise."""
+    """Return ``"p/q"`` (or ``"p"``) for a fraction, ``None`` otherwise.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
     return None if value is None else str(value)
 
 
 def deterministic_cases() -> list[dict[str, object]]:
-    """Return the data of the deterministic design cases (all rational)."""
+    """Return the data of the deterministic design cases (all rational).
+
+    References:
+        ADR-0434 section 1 (named cases).
+
+    """
     q = Fraction
     base_h = [q(1), q(1, 2), q(2), q(1)]
     return [
@@ -602,7 +706,12 @@ def deterministic_cases() -> list[dict[str, object]]:
 
 
 def solve_deterministic_case(case: dict[str, object]) -> dict[str, object]:
-    """Solve one deterministic case exactly and with the interior-point method."""
+    """Solve one deterministic case exactly and with the interior-point method.
+
+    References:
+        [EQ-OPT-NLP-002], [EQ-OPT-QP-002], ADR-0434.
+
+    """
     h_q, e_q = case["h"], case["E"]
     f_q, amin_q, v_q = case["F"], case["a_min"], case["V"]
     h = [float(v) for v in h_q]
@@ -682,9 +791,10 @@ def solve_deterministic_case(case: dict[str, object]) -> dict[str, object]:
         "at_ipm": qp_model_check(h, e, force, a_min, volume, ipm.x),
     }
     out["global_certificate"] = (
-        "convex problem (sum of 1/a_i terms on a_i > 0, affine constraints, "
-        "Slater point exists when a_min sum(h) < V): the exact KKT point is "
-        "the global minimizer and the minimizer is unique (strictly convex)"
+        "convex problem (sum of 1/a_i terms on a_i > 0) with affine "
+        "constraints only, so the KKT conditions are necessary without a "
+        "Slater point and sufficient by convexity: the exact KKT point is "
+        "the global minimizer and it is unique (strictly convex)"
         if nu_q is not None
         else "feasible set is a single point: it is the minimizer"
     )
@@ -697,14 +807,24 @@ def solve_deterministic_case(case: dict[str, object]) -> dict[str, object]:
 
 
 def _rel(a: float, b: float) -> float:
-    """Return ``|a - b| / max(|b|, tiny)``."""
+    """Return ``|a - b| / max(|b|, tiny)``.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
     return abs(a - b) / max(abs(b), 1e-300)
 
 
 def derivative_study(
     n: int, seed: RandomStream, *, ordering: str = "rcm"
 ) -> dict[str, object]:
-    """Compare the assembled bar with the direct formulas for ``n`` elements."""
+    """Compare the assembled bar with the direct formulas for ``n`` elements.
+
+    References:
+        [EQ-LINALG-SPARSE-004], ADR-0434 section 2.
+
+    """
     gen = seed.child("derivative", n).generator()
     h = [1.0 / n * (0.5 + gen.random()) for _ in range(n)]
     modulus = [float(gen.choice((1, 4, 9))) for _ in range(n)]
@@ -747,7 +867,12 @@ def derivative_study(
 
 
 def callback_check(seed: RandomStream) -> dict[str, object]:
-    """Compare the problem callbacks with central differences at a random point."""
+    """Compare the problem callbacks with central differences at a random point.
+
+    References:
+        [EQ-OPT-NLP-001].
+
+    """
     gen = seed.child("callbacks").generator()
     n = 5
     h = [0.5 + gen.random() for _ in range(n)]
@@ -779,6 +904,10 @@ def sample_flexibility(
     The modulus factor is ``m_i = exp(sigma_i z_i - sigma_i^2 / 2)`` with
     ``z_i`` independent standard normal, so ``E[m_i] = 1`` and the flexibility
     factor ``1 / m_i`` has mean ``exp(sigma_i^2)`` above one.
+
+    References:
+        ADR-0434 section 4.
+
     """
     gen = stream.generator()
     return [
@@ -794,7 +923,12 @@ def scenario_losses(
     areas: Sequence[float],
     flex: Sequence[Sequence[float]],
 ) -> list[float]:
-    """Return the compliance of ``areas`` in every scenario."""
+    """Return the compliance of ``areas`` in every scenario.
+
+    References:
+        ADR-0434 section 4.
+
+    """
     base = [
         force * force * hi / (ei * ai)
         for hi, ei, ai in zip(h, modulus, areas, strict=True)
@@ -816,6 +950,10 @@ def cvar_problem(
     Variables ``(a_1..a_n, eta, t_1..t_S)``; objective ``eta + sum t_s /
     ((1 - alpha) S)``; rows ``C_s(a) - eta - t_s <= 0`` and the volume row;
     bounds ``a >= a_min``, ``t >= 0``.
+
+    References:
+        [EQ-RISK-CVAROPT-001], [REF-ROCKAFELLAR-URYASEV-2000].
+
     """
     n, count = len(h), len(flex)
     dim = n + 1 + count
@@ -825,15 +963,19 @@ def cvar_problem(
     coef = [[f2 * h[i] * row[i] / modulus[i] for i in range(n)] for row in flex]
 
     def objective(x: Sequence[float]) -> float:
+        """Return the objective value."""
         return x[n] + weight * math.fsum(x[n + 1 :])
 
     def gradient(x: Sequence[float]) -> list[float]:
+        """Return the gradient."""
         return [0.0] * n + [1.0] + [weight] * count
 
     def zero_hessian(x: Sequence[float]) -> list[list[float]]:
+        """Return the zero objective Hessian."""
         return [[0.0] * dim for _ in range(dim)]
 
     def value(x: Sequence[float]) -> list[float]:
+        """Return the constraint values."""
         rows = [
             math.fsum(coef[s][i] / x[i] for i in range(n)) - x[n] - x[n + 1 + s]
             for s in range(count)
@@ -842,6 +984,7 @@ def cvar_problem(
         return rows
 
     def jacobian(x: Sequence[float]) -> list[list[float]]:
+        """Return the constraint Jacobian."""
         rows = []
         for s in range(count):
             row = [-coef[s][i] / x[i] ** 2 for i in range(n)] + [-1.0]
@@ -852,6 +995,7 @@ def cvar_problem(
         return rows
 
     def hessian(x: Sequence[float], w: Sequence[float]) -> list[list[float]]:
+        """Return the Hessian (or the weighted constraint Hessian)."""
         out = [[0.0] * dim for _ in range(dim)]
         for i in range(n):
             out[i][i] = (
@@ -889,7 +1033,12 @@ def design_cvar(
     flex: Sequence[Sequence[float]],
     alpha: float,
 ) -> tuple[object, list[float]]:
-    """Solve the CVaR design problem and return ``(result, areas)``."""
+    """Solve the CVaR design problem and return ``(result, areas)``.
+
+    References:
+        [EQ-RISK-CVAROPT-001], [EQ-OPT-NLP-002].
+
+    """
     n = len(h)
     a0 = [volume / sum(h)] * n
     losses = scenario_losses(h, modulus, force, a0, flex)
@@ -915,6 +1064,10 @@ def design_saa_mean(
     The scenario mean of ``C_s(a)`` is ``F^2 sum h_i m_i / (E_i a_i)`` with
     ``m_i`` the sample mean of the flexibility factor, so the mean design is the
     deterministic design with effective modulus ``E_i / m_i`` (ADR-0434).
+
+    References:
+        ADR-0434 section 4 (derived there).
+
     """
     count = len(flex)
     eff = [
@@ -924,6 +1077,41 @@ def design_saa_mean(
     return [float(v) for v in solution["a"]]
 
 
+def cvar_influence(losses: Sequence[float], alpha: float) -> tuple[float, list[float]]:
+    """Return the empirical CVaR and its influence values.
+
+    The influence value of loss ``L_j`` is ``eta + (L_j - eta)^+ / (1 - alpha)``
+    with ``eta`` the lower ``alpha`` quantile; the standard deviation of these
+    values divided by ``sqrt(m)`` is the large-sample Monte Carlo error of the
+    empirical CVaR of ``m`` independent losses (plug-in quantile).
+
+    Args:
+        losses: Independent scenario losses.
+        alpha: Level in ``(0, 1)``.
+
+    Returns:
+        The CVaR value and the list of influence values.
+
+    References:
+        [EQ-RISK-CVAROPT-001], [REF-ROCKAFELLAR-URYASEV-2000].
+
+    """
+    rep = cvar_representation(losses, alpha)
+    eta = rep.eta
+    scale = 1.0 / (1.0 - alpha)
+    return rep.value, [eta + max(v - eta, 0.0) * scale for v in losses]
+
+
+def _mcse(values: Sequence[float]) -> float:
+    """Return ``sd / sqrt(m)`` of independent values.
+
+    References:
+        No mathematical equation beyond a sample standard error.
+
+    """
+    return statistics.stdev(values) / math.sqrt(len(values))
+
+
 def evaluate_design(
     areas: Sequence[float],
     h: Sequence[float],
@@ -931,18 +1119,128 @@ def evaluate_design(
     force: float,
     flex: Sequence[Sequence[float]],
     alpha: float,
+    *,
+    influence: dict[str, list[float]] | None = None,
 ) -> dict[str, float]:
-    """Return mean, CVaR and worst compliance of ``areas`` on a sample."""
+    """Return mean, CVaR and worst compliance of ``areas`` on a sample.
+
+    Args:
+        areas: Design.
+        h: Element lengths.
+        modulus: Nominal moduli.
+        force: End load.
+        flex: Scenario flexibility factors.
+        alpha: CVaR level.
+        influence: If given, filled with the per-scenario values of ``mean``
+            (the losses) and ``cvar`` (influence values) for Monte Carlo errors.
+
+    Returns:
+        ``mean``, ``cvar`` and ``worst`` of the scenario compliances.
+
+    References:
+        [EQ-RISK-CVAROPT-001].
+
+    """
     losses = scenario_losses(h, modulus, force, areas, flex)
+    value, psi = cvar_influence(losses, alpha)
+    if influence is not None:
+        influence["mean"] = losses
+        influence["cvar"] = psi
     return {
         "mean": math.fsum(losses) / len(losses),
-        "cvar": cvar_representation(losses, alpha).value,
+        "cvar": value,
         "worst": max(losses),
     }
 
 
+def cvar_dual_bound(
+    h: Sequence[float],
+    modulus: Sequence[float],
+    force: float,
+    volume: float,
+    flex: Sequence[Sequence[float]],
+    alpha: float,
+    iterations: int = DUAL_BOUND_ITERATIONS,
+) -> dict[str, object]:
+    """Return a certified lower bound of the sample CVaR design problem.
+
+    Weak duality (derived in ADR-0434): ``CVaR_alpha(C(a)) = max_q sum_s q_s
+    C_s(a)`` over ``q`` in the envelope ``{0 <= q_s <= 1 / ((1 - alpha) S),
+    sum q = 1}``, so for every such ``q`` the minimum of the CVaR over the
+    feasible designs is at least ``min_a sum_s q_s C_s(a)``. Dropping
+    ``a >= a_min`` only lowers the right side. With ``g_i(q) = F^2 sum_s q_s
+    phi_is / E_i`` the weighted objective is ``sum_i h_i g_i / a_i`` and the
+    Cauchy-Schwarz inequality gives the minimum over ``sum h a <= V``,
+    ``(sum_i h_i sqrt(g_i))^2 / V``. The bound is concave in ``q`` through
+    ``f(q) = sum_i h_i sqrt(g_i)``; it is raised by Frank-Wolfe steps whose
+    linear step puts the mass on the scenarios with the largest gradient. Every
+    iterate is feasible, so every value is a valid bound and the best one is
+    returned.
+
+    Args:
+        h: Element lengths.
+        modulus: Nominal moduli.
+        force: End load.
+        volume: Volume bound ``V``.
+        flex: Scenario flexibility factors (rows are scenarios).
+        alpha: CVaR level.
+        iterations: Frank-Wolfe steps.
+
+    Returns:
+        ``lower_bound``, the weights ``q`` and the number of steps.
+
+    References:
+        [EQ-RISK-CVAROPT-001], [REF-ROCKAFELLAR-URYASEV-2000], ADR-0434
+        section 5.
+
+    """
+    count, n = len(flex), len(h)
+    cap = 1.0 / ((1.0 - alpha) * count)
+    unit = [[force * force * row[i] / modulus[i] for i in range(n)] for row in flex]
+
+    def value(q: Sequence[float]) -> float:
+        """Return ``f(q) = sum_i h_i sqrt(g_i(q))``."""
+        return math.fsum(
+            h[i] * math.sqrt(math.fsum(q[s] * unit[s][i] for s in range(count)))
+            for i in range(n)
+        )
+
+    q = [1.0 / count] * count
+    best_q, best = list(q), value(q)
+    for t in range(iterations):
+        g = [math.fsum(q[s] * unit[s][i] for s in range(count)) for i in range(n)]
+        grad = [
+            math.fsum(h[i] * unit[s][i] / (2.0 * math.sqrt(g[i])) for i in range(n))
+            for s in range(count)
+        ]
+        target = [0.0] * count
+        left = 1.0
+        for s in sorted(range(count), key=lambda j: -grad[j]):
+            take = min(cap, left)
+            target[s] = take
+            left -= take
+            if left <= 1e-15:
+                break
+        step = 2.0 / (t + 2.0)
+        q = [(1.0 - step) * a + step * b for a, b in zip(q, target, strict=True)]
+        v = value(q)
+        if v > best:
+            best, best_q = v, list(q)
+    return {
+        "lower_bound": best * best / volume,
+        "q": best_q,
+        "iterations": iterations,
+        "bound_note": "valid for the training-sample CVaR problem; a_min dropped",
+    }
+
+
 def _summary(values: Sequence[float]) -> dict[str, float]:
-    """Return mean, standard deviation and standard error of ``values``."""
+    """Return mean, standard deviation and standard error of ``values``.
+
+    References:
+        No mathematical equation beyond a sample mean and standard error.
+
+    """
     mean = math.fsum(values) / len(values)
     sd = statistics.stdev(values) if len(values) > 1 else 0.0
     return {"mean": mean, "sd": sd, "se": sd / math.sqrt(len(values))}
@@ -961,6 +1259,9 @@ def uncertainty_study(
         A record with the per-replicate test losses, paired differences and the
         solver evidence of the first replicate.
 
+    References:
+        [EQ-RISK-CVAROPT-001], ADR-0434 section 4.
+
     """
     h = list(config["h"])
     modulus = list(config["E"])
@@ -975,7 +1276,10 @@ def uncertainty_study(
     test_flex = sample_flexibility(root.child("test"), n_test, sigma)
     nominal = water_filling(h, modulus, force, a_min, volume, math.sqrt)
     det_areas = [float(v) for v in nominal["a"]]
-    det_test = evaluate_design(det_areas, h, modulus, force, test_flex, alpha)
+    det_inf: dict[str, list[float]] = {}
+    det_test = evaluate_design(
+        det_areas, h, modulus, force, test_flex, alpha, influence=det_inf
+    )
     rows: list[dict[str, object]] = []
     excluded = 0
     first_evidence: dict[str, object] | None = None
@@ -987,6 +1291,37 @@ def uncertainty_study(
         result, cvar_areas = design_cvar(h, modulus, force, a_min, volume, train, alpha)
         timing_cvar += time.perf_counter() - start
         converged = bool(result.converged)
+        saa_inf: dict[str, list[float]] = {}
+        cvar_inf: dict[str, list[float]] = {}
+        test_saa = evaluate_design(
+            saa, h, modulus, force, test_flex, alpha, influence=saa_inf
+        )
+        test_cvar = evaluate_design(
+            cvar_areas, h, modulus, force, test_flex, alpha, influence=cvar_inf
+        )
+        infl = {"deterministic": det_inf, "saa_mean": saa_inf, "cvar": cvar_inf}
+        mcse = {
+            "single": {
+                name: {k: _mcse(v[k]) for k in ("cvar", "mean")}
+                for name, v in infl.items()
+            },
+            "paired": {
+                f"{a}_minus_{b}": {
+                    k: _mcse(
+                        [x - y for x, y in zip(infl[a][k], infl[b][k], strict=True)]
+                    )
+                    for k in ("cvar", "mean")
+                }
+                for a, b in (
+                    ("cvar", "deterministic"),
+                    ("cvar", "saa_mean"),
+                    ("saa_mean", "deterministic"),
+                    ("saa_mean", "cvar"),
+                )
+            },
+        }
+        train_cvar = evaluate_design(cvar_areas, h, modulus, force, train, alpha)
+        dual = cvar_dual_bound(h, modulus, force, volume, train, alpha)
         record: dict[str, object] = {
             "replicate": r,
             "cvar_ipm_status": result.status,
@@ -1000,10 +1335,17 @@ def uncertainty_study(
             },
             "test": {
                 "deterministic": det_test,
-                "saa_mean": evaluate_design(saa, h, modulus, force, test_flex, alpha),
-                "cvar": evaluate_design(
-                    cvar_areas, h, modulus, force, test_flex, alpha
-                ),
+                "saa_mean": test_saa,
+                "cvar": test_cvar,
+            },
+            "test_sample_mcse": mcse,
+            "dual_bound": {
+                "lower_bound": dual["lower_bound"],
+                "certified_gap": train_cvar["cvar"] - dual["lower_bound"],
+                "relative_gap": (train_cvar["cvar"] - dual["lower_bound"])
+                / train_cvar["cvar"],
+                "iterations": dual["iterations"],
+                "q": dual["q"],
             },
             "ipm_objective": result.value,
         }
@@ -1028,19 +1370,41 @@ def uncertainty_study(
     good = [row for row in rows if row["cvar_ipm_status"] == "converged"]
 
     def paired(kind: str, left: str, right: str) -> dict[str, float]:
+        """Return the paired summary with the test-sample error beside the se."""
         diffs = [row["test"][left][kind] - row["test"][right][kind] for row in good]
         out = _summary(diffs)
         out["replicates_left_lower"] = float(sum(1 for d in diffs if d < 0))
+        key = f"{left}_minus_{right}"
+        out["test_sample_mcse"] = math.fsum(
+            row["test_sample_mcse"]["paired"][key][kind] for row in good
+        ) / len(good)
+        out["se_combined"] = math.hypot(out["se"], out["test_sample_mcse"])
+        return out
+
+    def level(name: str, kind: str) -> dict[str, float]:
+        """Return a level summary with the test-sample error beside the se."""
+        out = _summary([row["test"][name][kind] for row in good])
+        out["test_sample_mcse"] = math.fsum(
+            row["test_sample_mcse"]["single"][name][kind] for row in good
+        ) / len(good)
+        out["se_combined"] = math.hypot(out["se"], out["test_sample_mcse"])
         return out
 
     summary = {
+        "se_note": "se: spread over training replicates, conditional on the "
+        "one shared test sample; test_sample_mcse: Monte Carlo error of that "
+        "sample (influence-function estimate, shared by all replicates, so it "
+        "does not average out); se_combined: their root sum of squares",
         "test_cvar": {
-            name: _summary([row["test"][name]["cvar"] for row in good])
-            for name in ("deterministic", "saa_mean", "cvar")
+            name: level(name, "cvar") for name in ("deterministic", "saa_mean", "cvar")
         },
         "test_mean": {
-            name: _summary([row["test"][name]["mean"] for row in good])
-            for name in ("deterministic", "saa_mean", "cvar")
+            name: level(name, "mean") for name in ("deterministic", "saa_mean", "cvar")
+        },
+        "dual_bound_certified_gap": {
+            "max": max(row["dual_bound"]["certified_gap"] for row in good),
+            "min": min(row["dual_bound"]["certified_gap"] for row in good),
+            "max_relative": max(row["dual_bound"]["relative_gap"] for row in good),
         },
         "paired_test_cvar_cvar_minus_deterministic": paired(
             "cvar", "cvar", "deterministic"
@@ -1052,6 +1416,20 @@ def uncertainty_study(
         "paired_test_mean_saa_mean_minus_cvar": paired("mean", "saa_mean", "cvar"),
         "training_optimism_cvar_design": _summary(
             [row["test"]["cvar"]["cvar"] - row["train"]["cvar"]["cvar"] for row in good]
+        ),
+        "relative_gain_cvar_vs_deterministic": (
+            -sum(
+                row["test"]["cvar"]["cvar"] - row["test"]["deterministic"]["cvar"]
+                for row in good
+            )
+            / sum(row["test"]["deterministic"]["cvar"] for row in good)
+        ),
+        "relative_gain_cvar_vs_saa_mean": (
+            -sum(
+                row["test"]["cvar"]["cvar"] - row["test"]["saa_mean"]["cvar"]
+                for row in good
+            )
+            / sum(row["test"]["saa_mean"]["cvar"] for row in good)
         ),
     }
     return {
@@ -1066,7 +1444,12 @@ def uncertainty_study(
 
 
 def study_config(*, smoke: bool) -> dict[str, object]:
-    """Return the configuration of the uncertainty study."""
+    """Return the configuration of the uncertainty study.
+
+    References:
+        ADR-0434 section 4.
+
+    """
     return {
         "h": [1.0] * 6,
         "E": [4.0] * 6,
@@ -1087,7 +1470,12 @@ def study_config(*, smoke: bool) -> dict[str, object]:
 
 
 def build_report(*, smoke: bool = False) -> dict[str, object]:
-    """Run every part of the study and return the report dictionary."""
+    """Run every part of the study and return the report dictionary.
+
+    References:
+        ADR-0434 section 6.
+
+    """
     root = RandomStream(ROOT_SEED)
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
@@ -1102,17 +1490,20 @@ def build_report(*, smoke: bool = False) -> dict[str, object]:
     config = study_config(smoke=smoke)
     study = uncertainty_study(config, root)
     timings["uncertainty_study"] = time.perf_counter() - t0
-    command = COMMAND + (" --smoke" if smoke else "")
+    command = SMOKE_COMMAND if smoke else COMMAND
+    first = study["first_replicate_solver_evidence"]
     return {
         "schema_version": SCHEMA_VERSION,
-        "case": "B2",
+        "case": "B2-elastic-bar",
+        "profile": "smoke" if smoke else "full",
         "title": "Constrained design of a serial elastic bar",
         "command": command,
         "problem_definition": {
             "variables": "cross-sections a_i, i = 1..n",
             "objective": "compliance C(a) = F^2 sum_i h_i / (E_i a_i)",
             "constraints": "a_i >= a_min; sum_i h_i a_i <= V",
-            "convexity": "convex in a on a > 0; affine constraints",
+            "convexity": "convex in a on a > 0; all constraints affine, so the "
+            "KKT conditions are necessary without a Slater point",
             "closed_form": "free a_i = s / sqrt(E_i), nu = F^2 / s^2, "
             "mu_i = h_i (nu - F^2 / (E_i a_min^2)) on the bounded set "
             "(ADR-0434)",
@@ -1160,9 +1551,12 @@ def build_report(*, smoke: bool = False) -> dict[str, object]:
             "interior-point solver (small problems)",
             "stiffness": "probstat.linalg.sparse_cholesky, ordering rcm",
         },
-        "model_version": MODEL_VERSION,
-        "mesh": "n elements of the data of each case; derivative study "
-        f"n in {list(sizes)}",
+        "model_and_mesh_version": {
+            "model": "serial bar, element stiffness E a / h (EQ-LINALG-SPARSE-004)",
+            "model_version": MODEL_VERSION,
+            "mesh": "n elements of the data of each case; derivative study "
+            f"n in {list(sizes)}",
+        },
         "seed_lineage": {
             "root_seed": ROOT_SEED,
             "stream": "probstat.foundations.RandomStream",
@@ -1190,20 +1584,40 @@ def build_report(*, smoke: bool = False) -> dict[str, object]:
             "infeasible_case": "reported with the affine certificate margin",
             "unknown_state": "never mapped to success",
         },
-        "deterministic_cases": cases,
-        "derivative_verification": {
-            "assembled_vs_formula": derivative,
-            "callbacks_vs_central_differences": callbacks,
+        "objective_history": {
+            "meaning": "per-iteration records of the interior-point solver",
+            "deterministic_cases": {c["name"]: c["ipm"]["history"] for c in cases},
+            "cvar_design_first_replicate": first["history"],
         },
-        "uncertainty_study": study,
-        "objective_history": "per case in deterministic_cases[*].ipm.history and "
-        "in uncertainty_study.first_replicate_solver_evidence.history",
-        "kkt_evidence": "deterministic_cases[*].ipm.kkt and "
-        "deterministic_cases[*].exact.kkt_violations (exact rational)",
+        "kkt_or_residual_evidence": {
+            "meaning": "scaled and unscaled KKT residuals of the solver, exact "
+            "rational KKT violations of the closed form, and the weak-duality "
+            "gap of every stored CVaR design",
+            "deterministic_cases": {
+                c["name"]: {
+                    "ipm_kkt": c["ipm"]["kkt"],
+                    "exact_kkt_violations": c.get("exact", {}).get("kkt_violations"),
+                }
+                for c in cases
+            },
+            "cvar_design_first_replicate": first["kkt"],
+            "cvar_dual_bound_certified_gap": study["summary"][
+                "dual_bound_certified_gap"
+            ],
+        },
+        "studies": {
+            "deterministic_cases": cases,
+            "derivative_verification": {
+                "assembled_vs_formula": derivative,
+                "callbacks_vs_central_differences": callbacks,
+            },
+            "uncertainty_study": study,
+        },
         "validation_plan": {
             "verification": "exact rational KKT for perfect-square moduli; "
             "brute-force enumeration of active sets in the test; "
-            "Cauchy-Schwarz lower bound; sparse assembly against the formula",
+            "Cauchy-Schwarz lower bound; sparse assembly against the formula; "
+            "weak-duality bound for the CVaR designs",
             "validation": "independent test sample for the scenario study; "
             "no physical validation, the data are synthetic",
             "next": "add the sequential quadratic programming route after it "
@@ -1213,22 +1627,36 @@ def build_report(*, smoke: bool = False) -> dict[str, object]:
         "unresolved_findings": [
             "the SQP route is not included (not merged at the time of writing)",
             "the scenario study uses one distribution family and one level",
-            "the CVaR design is built from 40 scenarios; its optimism on the "
-            "training sample is measured but not corrected",
+            "the training optimism of the CVaR design is not established by 20 "
+            "replicates (mean 0.021, se 0.018)",
+            "the dual bound certifies the training-sample CVaR problem, not "
+            "the CVaR of the true distribution",
         ],
         "timing_seconds": timings,
     }
 
 
 def main() -> None:
-    """Command-line entry point."""
+    """Command-line entry point.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--smoke", action="store_true", help="reduced run, no file")
+    parser.add_argument(
+        "--profile",
+        choices=("full", "smoke"),
+        default="full",
+        help="smoke: reduced run, prints the summary and writes no file",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
-    report = build_report(smoke=args.smoke)
-    if args.smoke:
-        print(json.dumps(report["uncertainty_study"]["summary"], indent=2))
+    smoke = args.profile == "smoke"
+    report = build_report(smoke=smoke)
+    if smoke:
+        summary = report["studies"]["uncertainty_study"]["summary"]
+        print(json.dumps(summary, indent=2))
         return
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

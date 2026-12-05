@@ -4,7 +4,7 @@ Reference values come from routes written here: the KKT point by enumeration of
 the active sets in exact ``fractions.Fraction`` arithmetic (stationarity solved
 per candidate set, no ordering rule, no module import), hand-derived values for
 the named cases, exact optimality by sampling feasible designs, the series-bar
-displacements ``u_i = F sum_(e < i) h_e / (E_e a_e)``, and, for the scenario
+displacements ``u_i = F sum_(e <= i) h_e / (E_e a_e)``, and, for the scenario
 study, a rewrite of the flexibility sampler, the scenario compliance and the
 conditional value-at-risk (tail mean with a split atom). The stored result file
 of ``benchmarks/case_b2_elastic_bar.py`` is checked for its layout and
@@ -152,6 +152,34 @@ class ExactSolutionTests(unittest.TestCase):
         self.assertEqual(out["a"], [Q(18, 13), Q(9, 13), Q(6, 13), Q(9, 26)])
         self.assertEqual(out["mu"], [Q(0)] * 4)
         self.assertEqual(out["a"][3], case["a_min"])
+        # The Cauchy-Schwarz bound stays tight: a bound with a zero multiplier
+        # does not make it strict.
+        self.assertEqual(out["compliance"], Q(169, 108))
+
+    def test_volume_within_rounding_of_saturation_does_not_raise(self):
+        """V one ulp above ``a_min sum h`` gives the one-point design."""
+        args = (
+            [2.4574225079869345, 1.988148726190706],
+            [8.16558757601674, 1.2579037111898002],
+            1.0,
+            0.5882436534584351,
+        )
+        volume = math.nextafter(args[3] * sum(args[0]), math.inf)
+        out = bench.water_filling(*args, volume, math.sqrt)
+        self.assertEqual(out["a"], [args[3]] * 2)
+        self.assertIsNone(out["nu"])
+        rng = random.Random(5)
+        for _ in range(2000):
+            n = rng.randint(1, 5)
+            h = [0.1 + 3 * rng.random() for _ in range(n)]
+            e = [0.1 + 9 * rng.random() for _ in range(n)]
+            amin = 0.1 + rng.random()
+            volume = math.nextafter(amin * sum(h), math.inf)
+            out = bench.water_filling(h, e, 1.0, amin, volume, math.sqrt)
+            for a in out["a"]:
+                self.assertGreaterEqual(a, amin * (1 - 1e-9))
+            used = sum(hi * ai for hi, ai in zip(h, out["a"], strict=True))
+            self.assertLessEqual(used, volume * (1 + 1e-9))
 
     def test_no_slack_and_infeasible(self):
         """``a_min sum h = V`` fixes the design; ``>`` is refused."""
@@ -289,7 +317,7 @@ class InteriorPointTests(unittest.TestCase):
 
     def test_weakly_active_case_is_flagged_and_less_accurate(self):
         """A zero multiplier at an active bound is reported as weakly active."""
-        out = self._check("weakly_active", 1e-3, 1e-3)
+        out = self._check("weakly_active", 3e-5, 1e-4)
         self.assertEqual(out["ipm"]["weakly_active"], ["lower[3]"])
         self.assertEqual(out["ipm"]["active_inequalities"], ["g[0]"])
 
@@ -497,40 +525,73 @@ class ScenarioStudyTests(unittest.TestCase):
         self.assertLess(evidence["ru_gap"], 1e-6)
         self.assertLessEqual(evidence["kkt"]["max_scaled"], 1e-7)
 
-    def test_cvar_design_is_optimal_on_its_training_sample(self):
-        """No other feasible design has a smaller training CVaR (sampled search)."""
+    def test_cvar_design_is_certified_by_weak_duality(self):
+        """The dual bound, recomputed here, certifies the design on its sample.
+
+        For ``q`` in the envelope ``0 <= q_s <= 1 / ((1 - alpha) S)``,
+        ``sum q = 1``: ``min CVaR >= min_a sum_s q_s C_s(a)``, and without the
+        lower bound the minimum is ``(sum_i h_i sqrt(g_i))^2 / V`` with
+        ``g_i = F^2 sum_s q_s phi_is / E_i`` (Cauchy-Schwarz).
+        """
         cfg = self.config
-        h, e, f = cfg["h"], cfg["E"], cfg["F"]
-        train = _flexibility(self.root.child("train", 0), cfg["n_train"], cfg["sigma"])
+        h, e, f, v = cfg["h"], cfg["E"], cfg["F"], cfg["V"]
+        count = cfg["n_train"]
+        train = _flexibility(self.root.child("train", 0), count, cfg["sigma"])
         row = self.study["replicates"][0]
+        q = row["dual_bound"]["q"]
+        cap = 1.0 / ((1.0 - cfg["alpha"]) * count)
+        self.assertAlmostEqual(sum(q), 1.0, places=12)
+        self.assertGreaterEqual(min(q), 0.0)
+        self.assertLessEqual(max(q), cap + 1e-12)
+        g = [
+            f * f * sum(q[s] * train[s][i] for s in range(count)) / e[i]
+            for i in range(len(h))
+        ]
+        bound = sum(hi * math.sqrt(gi) for hi, gi in zip(h, g, strict=True)) ** 2 / v
+        self.assertAlmostEqual(bound, row["dual_bound"]["lower_bound"], delta=1e-12)
+        for name in ("deterministic", "saa_mean", "cvar"):
+            value = _cvar(_losses(h, e, f, row["areas"][name], train), cfg["alpha"])
+            self.assertLessEqual(bound, value + 1e-9, name)
         best = _cvar(_losses(h, e, f, row["areas"]["cvar"], train), cfg["alpha"])
-        for other in ("deterministic", "saa_mean"):
-            value = _cvar(_losses(h, e, f, row["areas"][other], train), cfg["alpha"])
-            self.assertLessEqual(best, value + 1e-8, other)
+        self.assertLess(best - bound, 1e-6)
+        self.assertAlmostEqual(
+            row["dual_bound"]["certified_gap"], best - bound, delta=1e-9
+        )
+        # Weak duality also holds against arbitrary feasible designs.
         rng = random.Random(21)
-        room = cfg["V"] - cfg["a_min"] * sum(h)
-        for _ in range(300):
-            weights = [rng.random() ** 2 for _ in h]
+        room = v - cfg["a_min"] * sum(h)
+        for _ in range(100):
+            w = [rng.random() ** 2 for _ in h]
             areas = [
-                cfg["a_min"] + room * w / (sum(weights) * hi)
-                for w, hi in zip(weights, h, strict=True)
+                cfg["a_min"] + room * wi / (sum(w) * hi)
+                for wi, hi in zip(w, h, strict=True)
             ]
-            value = _cvar(_losses(h, e, f, areas, train), cfg["alpha"])
-            self.assertGreaterEqual(value, best - 1e-8)
-        # Perturbations along the neighbouring designs also do not improve it.
-        base = row["areas"]["cvar"]
-        for i in range(len(h)):
-            for j in range(len(h)):
-                if i == j:
-                    continue
-                moved = list(base)
-                step = 1e-3
-                moved[i] += step / h[i]
-                moved[j] -= step / h[j]
-                if min(moved) < cfg["a_min"]:
-                    continue
-                value = _cvar(_losses(h, e, f, moved, train), cfg["alpha"])
-                self.assertGreaterEqual(value, best - 1e-8)
+            self.assertGreaterEqual(
+                _cvar(_losses(h, e, f, areas, train), cfg["alpha"]), bound - 1e-9
+            )
+
+    def test_test_sample_error_is_reported_beside_the_replicate_error(self):
+        """The influence-function error of the test CVaR is recomputed here."""
+        cfg = self.config
+        test_flex = _flexibility(self.root.child("test"), cfg["n_test"], cfg["sigma"])
+        row = self.study["replicates"][0]
+        areas = row["areas"]["cvar"]
+        losses = _losses(cfg["h"], cfg["E"], cfg["F"], areas, test_flex)
+        ordered = sorted(losses)
+        # lower alpha quantile of equally weighted losses
+        eta = ordered[math.ceil(cfg["alpha"] * len(losses) - 1e-9) - 1]
+        psi = [eta + max(x - eta, 0.0) / (1.0 - cfg["alpha"]) for x in losses]
+        mean = sum(psi) / len(psi)
+        sd = math.sqrt(sum((x - mean) ** 2 for x in psi) / (len(psi) - 1))
+        stored = row["test_sample_mcse"]["single"]["cvar"]["cvar"]
+        self.assertAlmostEqual(stored, sd / math.sqrt(len(psi)), delta=1e-9)
+        summary = self.study["summary"]["paired_test_cvar_cvar_minus_saa_mean"]
+        self.assertAlmostEqual(
+            summary["se_combined"],
+            math.hypot(summary["se"], summary["test_sample_mcse"]),
+            delta=1e-15,
+        )
+        self.assertGreater(summary["se_combined"], summary["se"])
 
     def test_mean_design_is_the_closed_form_and_optimal_for_the_sample_mean(self):
         """The mean design uses ``E_i / mean(phi_i)``; random designs do not beat it."""
@@ -600,12 +661,12 @@ class StoredReportTests(unittest.TestCase):
     """The stored JSON file: layout and internal consistency."""
 
     REQUIRED = (
-        "schema_version", "case", "command", "problem_definition", "units",
-        "assumptions", "derivative_provider", "backend", "optimizer_settings",
-        "linear_solver_settings", "model_version", "seed_lineage", "budgets",
-        "failure_handling", "objective_history", "kkt_evidence",
-        "validation_plan", "unresolved_findings", "deterministic_cases",
-        "derivative_verification", "uncertainty_study",
+        "schema_version", "case", "profile", "command", "problem_definition",
+        "units", "assumptions", "derivative_provider", "backend",
+        "optimizer_settings", "linear_solver_settings",
+        "model_and_mesh_version", "seed_lineage", "budgets", "failure_handling",
+        "objective_history", "kkt_or_residual_evidence", "studies",
+        "validation_plan", "unresolved_findings", "timing_seconds",
     )  # fmt: skip
 
     @classmethod
@@ -619,11 +680,12 @@ class StoredReportTests(unittest.TestCase):
             self.assertIn(key, self.report)
         self.assertEqual(self.report["schema_version"], bench.SCHEMA_VERSION)
         self.assertEqual(self.report["command"], bench.COMMAND)
+        self.assertEqual(self.report["profile"], "full")
         self.assertEqual(self.report["seed_lineage"]["root_seed"], bench.ROOT_SEED)
 
     def test_stored_designs_equal_the_enumeration(self):
         """The stored exact designs are the enumerated KKT points."""
-        for case in self.report["deterministic_cases"]:
+        for case in self.report["studies"]["deterministic_cases"]:
             data = case["data"]
             if not case["exact"]["feasible"]:
                 continue
@@ -638,7 +700,7 @@ class StoredReportTests(unittest.TestCase):
 
     def test_stored_solver_statuses_are_recorded_not_assumed(self):
         """Statuses come from the file; the infeasible case is not converged."""
-        by_name = {c["name"]: c for c in self.report["deterministic_cases"]}
+        by_name = {c["name"]: c for c in self.report["studies"]["deterministic_cases"]}
         for name in ("uniform", "nonuniform", "bounds_active", "weakly_active"):
             self.assertEqual(by_name[name]["ipm"]["status"], "converged")
             self.assertTrue(by_name[name]["ipm"]["history"])
@@ -646,7 +708,7 @@ class StoredReportTests(unittest.TestCase):
 
     def test_stored_summaries_recompute_from_the_rows(self):
         """Each summary mean is the mean of the stored replicate rows."""
-        study = self.report["uncertainty_study"]
+        study = self.report["studies"]["uncertainty_study"]
         rows = [r for r in study["replicates"] if r["cvar_ipm_status"] == "converged"]
         self.assertEqual(len(rows), study["converged_replicates"])
         self.assertEqual(
@@ -666,9 +728,36 @@ class StoredReportTests(unittest.TestCase):
             stored["replicates_left_lower"], float(sum(1 for d in diffs if d < 0))
         )
 
+    def test_stored_dual_bounds_certify_every_cvar_design(self):
+        """Every stored CVaR design has a small nonnegative certified gap."""
+        study = self.report["studies"]["uncertainty_study"]
+        gaps = [r["dual_bound"]["certified_gap"] for r in study["replicates"]]
+        self.assertEqual(len(gaps), len(study["replicates"]))
+        for r, gap in zip(study["replicates"], gaps, strict=True):
+            self.assertGreaterEqual(gap, -1e-9)
+            self.assertLess(gap, 1e-5)
+            self.assertLessEqual(
+                r["dual_bound"]["lower_bound"], r["train"]["cvar"]["cvar"] + 1e-9
+            )
+        self.assertEqual(study["summary"]["dual_bound_certified_gap"]["max"], max(gaps))
+
+    def test_stored_combined_errors_include_the_test_sample(self):
+        """The combined error is the root sum of squares and is not smaller."""
+        summary = self.report["studies"]["uncertainty_study"]["summary"]
+        for block in ("test_cvar", "test_mean"):
+            for entry in summary[block].values():
+                self.assertAlmostEqual(
+                    entry["se_combined"],
+                    math.hypot(entry["se"], entry["test_sample_mcse"]),
+                    delta=1e-15,
+                )
+        for key, entry in summary.items():
+            if key.startswith("paired_"):
+                self.assertGreaterEqual(entry["se_combined"], entry["se"])
+
     def test_stored_derivative_study_levels(self):
         """The stored sparse-versus-formula errors are small at every size."""
-        rows = self.report["derivative_verification"]["assembled_vs_formula"]
+        rows = self.report["studies"]["derivative_verification"]["assembled_vs_formula"]
         self.assertEqual([r["n"] for r in rows][-1], 10000)
         for r in rows:
             self.assertLess(r["compliance_relative_error"], 1e-8)
@@ -680,8 +769,9 @@ class StoredReportTests(unittest.TestCase):
         """A freshly built reduced report has no NaN or infinity."""
         fresh = bench.build_report(smoke=True)
         text = json.dumps(fresh, allow_nan=False)
-        self.assertIn("integrated-case-report/1", text)
-        self.assertEqual(fresh["command"], bench.COMMAND + " --smoke")
+        self.assertIn('"schema_version": 1', text)
+        self.assertEqual(fresh["command"], bench.SMOKE_COMMAND)
+        self.assertEqual(fresh["profile"], "smoke")
 
 
 if __name__ == "__main__":

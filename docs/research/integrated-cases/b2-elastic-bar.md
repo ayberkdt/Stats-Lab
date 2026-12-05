@@ -3,8 +3,8 @@
 Study code `benchmarks/case_b2_elastic_bar.py`, stored data
 `benchmarks/results/case_b2_elastic_bar.json`, test
 `tests/test_case_b2_elastic_bar.py`, decision record ADR-0434. Command:
-`python benchmarks/case_b2_elastic_bar.py` (about 80 s; `--smoke` runs a reduced
-version without writing a file). The bar is a generic one-dimensional example
+`python benchmarks/case_b2_elastic_bar.py --profile full` (about 80 s;
+`--profile smoke` runs a reduced version without writing a file). The bar is a generic one-dimensional example
 with round synthetic numbers; nothing here validates a three-dimensional
 finite-element model, a material model or a physical structure.
 
@@ -66,19 +66,37 @@ Moduli are multiplied by independent lognormal factors of mean one with spread
 scenarios (20 independent replicates) and evaluated on a test sample of 20000
 scenarios from a separate stream that no design used.
 
-| design | test CVaR (mean over replicates, se) | test mean compliance |
+| design | test CVaR | test mean compliance |
 |---|---|---|
-| deterministic (nominal moduli) | 2.0091 | 1.6524 |
-| sample-average mean | 1.9901 (0.0011) | 1.6499 |
-| CVaR | 1.9804 (0.0008) | 1.6638 |
+| deterministic (nominal moduli) | 2.01 | 1.652 |
+| sample-average mean | 1.99 | 1.650 |
+| CVaR | 1.98 | 1.664 |
 
-Paired differences of the test CVaR: CVaR design minus mean design `-0.0097`
-(se 0.0012, lower in 19 of 20 replicates); CVaR design minus deterministic
-`-0.0287` (se 0.0008, 20 of 20). The CVaR design pays for it in the mean
-(`+0.0139` against the mean design, se 0.0018) and moves area toward the more
-uncertain elements. For this distribution family the gain is about one percent of
-the CVaR; it is a result for these synthetic settings only. Training CVaR of the
-CVaR design is optimistic against its test CVaR by 0.021 on average (se 0.018).
+Two errors matter. Across the 20 training replicates the spread of a design's test
+CVaR gives se 0.0011 (mean design) and 0.0008 (CVaR design), but all replicates are
+scored on one shared test sample, whose Monte Carlo error (influence-function
+estimate) is about 0.0035 per design and does not average out; the combined error of
+a level is about 0.0035, which is why the levels are shown to two decimals. Paired
+differences of the test CVaR share that sample and carry a smaller test-sample error:
+
+| difference of test CVaR | mean | se over replicates | test-sample error | combined | replicates lower |
+|---|---|---|---|---|---|
+| CVaR design minus mean design | -0.0097 | 0.0012 | 0.0005 | 0.0013 | 19 of 20 |
+| CVaR design minus deterministic | -0.0287 | 0.0008 | 0.0008 | 0.0011 | 20 of 20 |
+
+Relative to the test CVaR the gain is 1.4 % against the deterministic design and
+0.49 % against the mean design. The CVaR design pays in the mean: `+0.0140` against
+the mean design (combined error 0.0018) and it moves area toward the more uncertain
+elements. The result holds for this distribution family and these sample sizes only.
+The training CVaR of the CVaR design differs from its test CVaR by `+0.021` on average
+(se 0.018): 1.15 se from zero, consistent with the usual optimism of a sample optimum
+but not established by 20 replicates.
+
+Certificate: for every stored CVaR design a weak-duality lower bound of the
+training-sample problem (maximized over the CVaR weights, `a_min` dropped, closed form
+`(sum h_i sqrt(g_i))^2 / V`, see ADR-0434 section 5) leaves a certified gap between
+`1.0e-9` and `1.1e-8`. It certifies optimality for the sample problem, not for the
+true-distribution CVaR.
 
 ## Research questions answered only as far as the data support
 
@@ -86,8 +104,8 @@ CVaR design is optimistic against its test CVaR by 0.021 on average (se 0.018).
   Yes in the exact rational cases and in the solver output at the tolerance shown.
 - Does a convexity statement give a global certificate? For the deterministic
   design, yes (exact KKT point of a strictly convex problem). For the CVaR design
-  the problem is convex too, but only a KKT residual of about `6e-9` is available,
-  no dual bound.
+  the problem is convex too and a weak-duality bound certifies each sample design
+  to about `1e-8`, for the training sample only.
 - Does the risk-aware design help? Here, slightly and at a cost in the mean; no
   claim beyond this family, level and sample sizes.
 

@@ -28,9 +28,11 @@ is `F h_i / (E_i a_i)` and `C = F u_tip`). The design problem is
 
 *Convexity.* `a -> 1 / a` is convex on `a > 0`, so `C` is convex (strictly: its
 Hessian is `diag(2 F^2 h_i / (E_i a_i^3))`, positive definite) and the
-constraints are affine. If `a_min sum h < V` the point `a = (V / sum h) 1` is
-strictly feasible (Slater), so the KKT conditions are necessary and sufficient
-and the minimizer is the unique global one. The "global certificate" of the
+constraints are affine. Because every constraint is affine, the linear
+constraint qualification holds at every feasible point, so the KKT conditions
+are necessary at a minimizer without a Slater point (a strictly feasible point
+exists when `a_min sum h < V`, for example `a = ((a_min sum h + V) / (2 sum h)) 1`, but it
+is not needed). They are sufficient by convexity, and the minimizer is the unique global one. The "global certificate" of the
 report is exactly this statement plus an exact KKT point; no numerical
 certificate is computed for an approximate point.
 
@@ -52,13 +54,16 @@ design is uniform, `a_i = V / sum h`, `nu = F^2 (sum h)^2 / (E V^2)`. Jensen
 and `sqrt(h_i / (E_i a_i))` gives `(sum h_i / r_i)^2 <= (sum h_i a_i)(sum h_i / (E_i
 a_i))`, hence `C >= F^2 (sum h_i / r_i)^2 / V`, with equality iff `a_i` is
 proportional to `1 / r_i`. This is a second derivation of the free solution;
-once a bound is active the inequality is strict.
+once a bound carries a positive multiplier (the free solution violates it) the
+inequality is strict; with a zero multiplier (the weakly active case) it stays tight.
 
 *Active lower bounds (water filling).* Sort `r_1 >= ... >= r_n` (stiffest
 first). For `k` bounded elements (the first `k`):
 `s_k = (V - a_min sum_{i<=k} h_i) / sum_{i>k} h_i / r_i`. Take the smallest
 `k` with `s_k >= a_min r_{k+1}` (free areas `s_k / r_i >= a_min`; `k = n - 1`
-always qualifies when `V >= a_min sum h`). Then `mu_i >= 0` on the bounded
+always qualifies when `V >= a_min sum h`, in exact arithmetic; in floats, when `V`
+is within rounding of `a_min sum h`, the routine returns the one-point design
+with `nu = None` instead of failing). Then `mu_i >= 0` on the bounded
 set: for `k >= 1` the test failed at `k - 1`, so `s_{k-1} < a_min r_k`, and with
 `N = V - a_min sum_{i<k} h_i`, `D = sum_{i>=k} h_i / r_i`, `s_{k-1} = N / D` and
 `s_k = (N - a_min h_k) / (D - h_k / r_k)`, the inequality `s_k <= a_min r_k`
@@ -129,17 +134,41 @@ Scenario `s`: `E_i^s = E_i m_is`, `m_is = exp(sigma_i z_is - sigma_i^2 / 2)`,
 Training scenarios of replicate `r` come from `RandomStream(root).child("train",
 r)`, the test sample from `child("test")`; the test sample is never used to
 build a design, only to evaluate (mean, CVaR at the same level, worst case)
-over `R` replicates, with paired differences and their standard errors. A
+over `R` replicates, with paired differences. Two errors are reported side by
+side: `se`, the spread over the training replicates conditional on the one shared
+test sample, and `test_sample_mcse`, the Monte Carlo error of that sample (an
+influence-function estimate: the standard deviation of `eta + (L - eta)^+ / (1 - alpha)`
+over `sqrt(m)`, per design and per paired difference). The second is common to all
+replicates, so it does not average out; `se_combined` is the root of the sum of
+squares. A
 replicate whose CVaR solve does not converge is counted and excluded from the
 summaries, never dropped silently.
 
-### 5. Layout of the report
+### 5. Weak-duality bound for the CVaR design (derived here)
 
-JSON with `schema_version = "integrated-case-report/1"` and the members named in
-the task of cases B1 to B4 (problem definition, units, assumptions, derivative
-provider, backend, optimizer and linear-solver settings, model and mesh version,
-seed lineage, budgets, failure handling, objective history, KKT evidence,
-validation plan, unresolved findings, command), plus the case data. Wall times
+`CVaR_alpha(C(a)) = max_q sum_s q_s C_s(a)` over the envelope `Q = {0 <= q_s <=
+1 / ((1 - alpha) S), sum q = 1}` (Decision 1 of ADR-0391). For any `q` in `Q`,
+`min_a CVaR >= max_q min_a sum_s q_s C_s(a)` (weak duality). Dropping `a >= a_min`
+only lowers the inner minimum. With `g_i(q) = F^2 sum_s q_s phi_is / E_i` the
+weighted objective is `sum_i h_i g_i / a_i` and Cauchy-Schwarz with weights
+`sqrt(h_i a_i)`, `sqrt(h_i g_i / a_i)` gives `(sum_i h_i sqrt(g_i))^2 <= (sum h a)
+(sum h g / a)`, so the inner minimum over `sum h a <= V` is `(sum_i h_i
+sqrt(g_i))^2 / V`. Since `f(q) = sum_i h_i sqrt(g_i)` is concave in `q`, Frank-Wolfe
+steps raise it (the linear step puts mass `1 / ((1 - alpha) S)` on the scenarios
+with the largest gradient); every iterate lies in `Q`, so every value is a valid
+bound. `certified_gap = CVaR(design) - bound` is then a certified bound on the
+suboptimality of the design for the training-sample problem (not for the true
+distribution). The study stores `q` and the gap of every CVaR design.
+
+### 6. Layout of the report
+
+JSON with the top-level keys of the B1 report: `schema_version` (1), `case`,
+`profile`, `command`, `problem_definition`, `units`, `assumptions`,
+`derivative_provider`, `backend`, `optimizer_settings`, `linear_solver_settings`,
+`model_and_mesh_version`, `seed_lineage`, `budgets`, `failure_handling`,
+`objective_history`, `kkt_or_residual_evidence`, `studies`, `validation_plan`,
+`unresolved_findings`, `timing_seconds` (and `title`); the case data is under
+`studies`. Wall times
 sit in `timing_seconds` and describe one machine.
 
 ## Consequences
@@ -162,25 +191,33 @@ sit in `timing_seconds` and describe one machine.
   not a bound.
 - Scenario study (6 elements, `sigma = (.05, .1, .2, .3, .4, .5)`, nominal `E = 4`,
   `alpha = 0.8`, 40 training scenarios, 20 replicates, a test sample of 20000):
-  mean test CVaR 2.0091 (deterministic), 1.9901 (mean design, se 0.0011) and
-  1.9804 (CVaR design, se 0.0008); the CVaR design's paired test-CVaR
-  difference to the mean design is `-0.0097` (se 0.0012; lower in 19 of 20
-  replicates) and to the deterministic design `-0.0287` (se 0.0008; 20 of
-  20). The price is in the mean: test mean compliance 1.6638 (CVaR design)
-  against 1.6499 (mean design) and 1.6524 (deterministic). The designs move
-  area to the uncertain elements (the first replicate's CVaR design is
-  `(0.85, 0.85, 0.96, 0.93, 1.16, 1.25)`). These are results for this one
-  distribution family and level, on synthetic data; they claim nothing about a
-  real structure. The training CVaR of the CVaR design is optimistic
-  against the test CVaR by `0.021` on average (se 0.018, large replicate
-  spread).
+  mean test CVaR 2.01 (deterministic), 1.99 (mean design) and 1.98 (CVaR design),
+  each with a test-sample Monte Carlo error of about 0.0035 (replicate se 0.0011 and
+  0.0008 on top, combined 0.0037 and 0.0033). The paired differences carry a
+  smaller error because the test sample is shared: CVaR design minus mean design
+  `-0.0097` (replicate se 0.0012, test-sample error 0.0005, combined 0.0013; lower
+  in 19 of 20 replicates), CVaR design minus deterministic `-0.0287` (0.0008,
+  0.0008, combined 0.0011; 20 of 20). Relative to the test CVaR the gain is 1.4 %
+  against the deterministic design and 0.49 % against the mean design. The price
+  is in the mean: test mean compliance 1.664 (CVaR design) against 1.650 (mean
+  design, combined error 0.0018 on the difference `+0.0140`) and 1.652
+  (deterministic). The designs move area to the uncertain elements (the first
+  replicate's CVaR design is `(0.85, 0.85, 0.96, 0.93, 1.16, 1.25)`). These are
+  results for this one distribution family and level, on synthetic data; they
+  claim nothing about a real structure. The training CVaR of the CVaR design
+  differs from its test CVaR by `+0.021` on average (se 0.018, 1.15 se from
+  zero): consistent with the expected optimism of a sample optimum, not
+  established by 20 replicates.
+- Dual bound: the certified gap of every stored CVaR design lies between `1.0e-9`
+  and `1.1e-8` (largest relative gap `5.8e-9`) after 2000 Frank-Wolfe steps, so
+  each design is optimal for its training-sample problem to that tolerance.
 - Findings: (a) in the weakly active case the interior-point error is three to
   four orders above the nondegenerate cases, as expected without strict
   complementarity; (b) at the no-slack case the QP model at the interior-point
   point is reported infeasible-certified because the point violates the volume
-  row by rounding while the exact point gives status `converged`; (c) no
-  numerical global certificate (dual bound) is computed for the CVaR design,
-  only convexity plus a KKT residual of `6e-9`.
+  row by rounding while the exact point gives status `converged`; (c) the
+  CVaR design has a numerical global certificate for its sample problem (the
+  weak-duality bound above); it says nothing about the true-distribution CVaR.
 - Not covered: the SQP route (after ADR-0428 is merged), a distribution other
   than independent lognormal, a chance-constrained design, a two-dimensional
   structure, any physical validation.
@@ -191,21 +228,24 @@ Commands run at the repository root (base 9c55d815) with
 `PYTHONPATH="src;tests"`.
 
 - `python benchmarks/case_b2_elastic_bar.py` writes
-  `benchmarks/results/case_b2_elastic_bar.json` (about 80 s of wall time).
-- `python -m pytest tests/test_case_b2_elastic_bar.py`: 36 passed on Python
+  `benchmarks/results/case_b2_elastic_bar.json` (about 80 s of wall time; `--profile smoke` runs a reduced version).
+- `python -m pytest tests/test_case_b2_elastic_bar.py`: 40 passed on Python
   3.12; `python -m unittest tests.test_case_b2_elastic_bar` on Python 3.11:
-  36 tests OK in about 6 s.
+  40 tests OK in about 7 s.
 - Oracles written in the test (none is imported from the benchmark): enumeration
   of the bounded sets in `Fraction` (4 named and 300 random cases, `n` from 2 to
   6, perfect-square moduli), hand values above, exact optimality by 1200 sampled
   feasible designs, the series displacements in `Fraction`, a rewrite of the
-  sampler, the scenario losses and the tail-mean CVaR, a search over 300 random
-  feasible designs and 30 pairwise moves that never beats the CVaR design on its
-  training sample.
+  sampler, the scenario losses and the tail-mean CVaR, the weak-duality bound
+  recomputed from the stored `q` (every design is at or above it, 100 random feasible
+  designs too), and the influence-function error of the test CVaR.
 - Negative controls (kept out of the commit): `a` proportional to `sqrt(E)`
   instead of `1/sqrt(E)` fails 12 tests; a Hessian-vector product missing the
   factor 2 fails 3; a dropped difference in the element jump (a wrong transpose
-  of the assembly) fails 3; a wrong tail level in the CVaR problem fails 2.
+  of the assembly) fails 3; a wrong tail level in the CVaR problem fails 2; an inflated dual bound fails 1.
 - `tests/test_documentation_contract.py`, `tests/test_architecture.py`,
   `tests/test_stability.py`; `ruff check` and `ruff format --check` on the new
-  Python files.
+  Python files; `python tools/generate_oracle_registry.py` (check mode).
+- The commit also touches `tools/oracle_registry_metadata.py` (one line excusing the
+  stored JSON as a study record), `docs/oracle-registry.json` and
+  `docs/oracle-coverage.md` (regenerated with `--write`, one line each).
