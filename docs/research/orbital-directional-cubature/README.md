@@ -185,3 +185,7 @@ resolution per direction. The contribution claimed here is narrower:
   without an analytic secular variable.
 - Drift beyond one revolution: a rule on the circle for the mean anomaly.
 - Full-text verification of the literature register (§5).
+- An a-priori error bound for the line and complement parts, with the
+  required `line_points` as a function of drift and eccentricity, is in
+  [`../orbital-cubature-error-bounds/README.md`](../orbital-cubature-error-bounds/README.md)
+  (ADR-0398).

@@ -2439,6 +2439,30 @@ the mathematics re-derived.
   hypotheses, literature and earlier formalisations. Cantelli's inequality is
   already in the Isabelle AFP.
 
+### Added (a-priori error bound for directional orbit cubature, ADR-0398)
+
+- The note `docs/research/orbital-cubature-error-bounds/README.md` gives an
+  a-priori error bound for the line part of the directional rule of
+  ADR-0395, explains its measured behaviour and recommends `line_points`.
+  No library API change.
+  - *Theorem.* A Gauss–Hermite error bound on harmonics
+    `exp(ik(alpha + beta s))`, from classical ingredients. In two-body motion
+    the line integrand is a sum of orbit harmonics at frequencies `kD` (drift
+    standard deviation `D`), with amplitudes decaying as `exp(-rho(e) k)`
+    and `rho(e) = arccosh(1/e) - sqrt(1 - e^2)`.
+  - *The 15-point failure at 1.12 rad.* The harmonic model gives 8.45e-7
+    against the stored 8.34e-7. For 1e-8 it asks for 23 points, the rigorous
+    bound for 35. The requirement grows like `D^2`, about 900 points at one
+    revolution.
+  - *Complement floor.* A closed-form estimate,
+    `(sqrt 2/8) |(Q_3 - E)[(y'Hy)^2]| / sigma_a^2`, gives 1.09e-8 against
+    1.40e-8 measured. It scales as `(sigma/a)^2` and does not depend on the
+    drift.
+  - *Limits.* With J2 the errors are 2 to 17 times the two-body model.
+- `tools/check_bound.py` (NumPy, about ten seconds) checks the lemmas and
+  compares the bound with the stored benchmark and with direct line
+  quadrature; `tools/build_tables.py` writes the tables.
+
 ### Added (engineering infrastructure, ADR-0342 to ADR-0382)
 
 - **Independent acceptance fixtures** (ADR-0342).
