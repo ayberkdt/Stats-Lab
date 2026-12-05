@@ -3609,6 +3609,77 @@ the mathematics re-derived.
   `docs/research/math-infrastructure-progress.md`, with a section per package of the
   wave, the requirement rows and the findings in existing code.
 
+### Added (mathematical infrastructure, wave 5, ADR-0454 to ADR-0462)
+
+- **Scaled residuals and counts of the Krylov results** (`uncertis.numerics.linalg.krylov`,
+  ADR-0454): `KrylovResult` reports `relative_residual_norm`, `relative_normal_residual_norm`,
+  `operator_products` and `succeeded` as derived properties, so the stored result, its counts
+  and the golden digests are unchanged. `succeeded` is `False` for the stop `"condition_limit"`,
+  whose `converged` value stays `True`. `gmres` and `minres_qlp` were not edited and inherit the
+  properties (`relative_normal_residual_norm` is `nan` for both). The binary64 rule of the
+  operators is declared in the module text of `uncertis.numerics.linalg.operators`.
+- **Preconditioner counters and sparse blocks** (ADR-0455): `IdentityPreconditioner` and
+  `identity_preconditioner(size)`; `applications`, `transpose_applications`, `setup_cost` and
+  `declared_property` on `JacobiPreconditioner` and `BlockJacobiPreconditioner`, counted by the
+  Krylov solvers without changing a solution, an iteration count or a stop reason. Tests of
+  `HStackOperator` and `ComposedOperator` with CSR and CSC blocks against exact `Fraction`
+  products, and of the sine modes of `sparse_poisson_2d` at `128^2` and `256^2`.
+- **Streaming sample means and checked theorem hypotheses** (`uncertis.numerics.optimize.stochastic`,
+  experimental, ADR-0456): `SAAResult` and `SAAValidationReport` report sample means, variances and
+  standard errors from the streaming accumulators of `stats.descriptive` (`value_streaming`,
+  `loss_variance`, `value_standard_error`, `lower_bound_streaming`, `holdout_values_streaming`
+  and the standard errors beside them); the earlier fields keep their exactly rounded `math.fsum`
+  values. `svrg_theorem_check`, `saga_theorem_check`, `saga_initial_quantity`,
+  `ConvergenceTheoremCheck` and `TheoremHypothesis` (also exported from
+  `uncertis.numerics.optimize`) check the hypotheses of the SVRG (option II) and SAGA theorems for a
+  finite-sum problem described by its constants and return the contraction factor, or the reasons
+  the theorem does not apply.
+- **Simplex projection and the Lipschitz form of Wasserstein DRO** (`uncertis.engineering.risk`,
+  experimental, ADR-0457): `project_onto_simplex`, the exact Euclidean projection onto the
+  probability simplex or a scaled simplex with an exact optimality certificate (EQ-RISK-DRO-004),
+  and `worst_case_expectation_wasserstein_lipschitz`, the closed form `mean + radius * K` of the
+  type-1 Wasserstein worst case for a Lipschitz loss on an unbounded support, evaluated only when
+  the support, the norm, the constant and the growth rate are declared and consistent
+  (EQ-RISK-DRO-005; derived in the decision record, the published theorem not read).
+- **Product manifolds with an SPD factor** (`uncertis.numerics.optimize.manifold`, ADR-0458):
+  `ProductManifold` accepts a `SymmetricPositiveDefinite` factor with the affine-invariant metric
+  on that block. New methods `riemannian_gradient`, `to_orthonormal_frame`,
+  `from_orthonormal_frame` and `tangent_basis` act factor by factor, so `riemannian_trust_region`,
+  `riemannian_steepest_descent`, `check_gradient` and `riemannian_hessian_eigenvalues` run on
+  such a product. The conjugate gradient and L-BFGS still refuse it (no transport on the SPD
+  factor).
+- **Verification helpers applied** (ADR-0459): `tools/mutation_check.py` has 30 more mutants over
+  19 modules of the first three waves, each killed by a named test, and `Mutant.registry_key`,
+  `catalogue()` and `--catalogue` link the text mutants to the in-memory defects of
+  `tests/oracle_mutations.py`. `tools/benchmark_hot_paths.py --records FILE` and `--trace-memory`
+  emit one `core.ResourceRecord` per workload.
+- **Computable sample size rules for a preregistration** (`uncertis.core`, ADR-0460):
+  `evaluate_sample_size_rule`, `SAMPLE_SIZE_RULE_KEY` and `Preregistration.computed_sample_size`:
+  a normal-theory half-width rule for a mean, an exact Clopper-Pearson rule for a proportion
+  (worst case or planned count, one or two sides) and the zero-failure rule. The rule is inside
+  the digest, `check_preregistration` recomputes it and refuses a declared size it does not give,
+  and `PreregistrationCheck` gains `sample_size`.
+- **Variable scaling and a second-order correction in the interior-point method**
+  (`uncertis.numerics.optimize.constrained.interior_point`, ADR-0461):
+  `minimize_interior_point(variable_scaling=VariableScaling(...))` runs the iteration in
+  `z = S^-1 x` and maps the point, the multipliers, the slacks and the residuals back;
+  `minimize_interior_point(second_order_correction=True)` adds a second-order correction against
+  the Maratos effect to the merit line search and counts the corrections tried and accepted. Both
+  are opt-in and the default path is unchanged; with either, the result is an `InteriorPointResult`
+  carrying a `VariableScalingReport` and `SecondOrderStatistics` (the three classes are exported
+  from `uncertis.numerics.optimize`). The correction is for the merit route only and is not
+  combined with the filter route.
+- **Event sensitivity acceptance** (`uncertis.numerics.ode`, ADR-0462): tests of the event
+  sensitivity, adjoint and reset routes against hand-derived closed forms (falling body with
+  restitution, decay with a threshold, the transversality threshold, grazing). No source change
+  beyond the export of `EventNotFoundError` from `uncertis.numerics`, next to
+  `NonTransversalEventError` and `UnresolvedEventError`; the `Raises:` sections of
+  `rk4_event_sensitivity` and `rk4_event_adjoint_gradient` name it instead of a bare
+  `RuntimeError` (it is a `RuntimeError`, so existing handlers are unaffected).
+- Guide sections 39 to 47 of `docs/foundations/mathematical-infrastructure.md` and the packages,
+  requirement rows and findings of wave 5 in the progress ledger
+  `docs/research/math-infrastructure-progress.md`.
+
 ### Fixed (engineering infrastructure)
 
 - `measurement.design.search_calibration_allocation` enumerated `floor(budget / cost)`
@@ -3878,6 +3949,39 @@ the mathematics re-derived.
   `1e+160` (overflow of the operator-norm estimate), and `lsmr` raised `OverflowError`
   there. They now end with `breakdown` (ADR-0440).
 
+### Fixed (mathematical infrastructure, wave 5)
+
+- `inverse.adjoint.ode.SimulatorAdapter`: the cache key now uses the exact bit pattern of each
+  input entry, so a request at `-0.0` is no longer answered with the result stored for `0.0`
+  (a simulator that can tell them apart, for example with `copysign`, returned the wrong sign);
+  `jvp` and `vjp` count executions of the user callable, so a cache hit is no longer counted as
+  one. Counts without a cache are unchanged (ADR-0459).
+- `inverse.linear.proximal`: the one-entry cache of the linear misfit was keyed on the point only,
+  so assigning `data` or `operator` after a call returned the old residual. It is keyed on the
+  identity of both as well as the point (latent: nothing in the repository assigns them;
+  ADR-0459).
+- `cgls`, `lsqr` and `lsmr` with `verify_normal_residual=True` refused a true stop whose recursive
+  normal residual was exactly zero under `normal_tolerance=0` (the recomputed value is rounding
+  noise); the check now has the rounding floor of the residual gate (ADR-0454).
+- `DenseOperator`, `DiagonalOperator` and `Convolution1DOperator` parsed numeric text
+  (`DiagonalOperator(["1", "2"])` was accepted) and truncated a NumPy complex array to its real
+  part with a warning. They raise `TypeError` for both, and `_vector` refuses complex numbers
+  (ADR-0454).
+- The zero-failure sample size of the new preregistration rule was first written as a copy that
+  lacked the `n >= 2**53` early return of `stats.inference.zero_failure_sample_size`, so it differed
+  at violation levels `1e-17` and `1e-18`. Both now call one shared `core._scalar.zero_failure_size`;
+  the signature, the messages and the results of `stats.inference.zero_failure_sample_size` are
+  unchanged (ADR-0460).
+- `ProductManifold.riemannian_gradient` refused nothing for a factor that has frame maps but no
+  `riemannian_gradient` and a metric that is not the dot product, and returned the plain tangent
+  projection (a wrong-metric gradient). Such a factor is refused with `ValueError`, as before
+  products had a gradient map (ADR-0458).
+- The interior-point result mapped back from a scaled run reported `converged` when the residual of
+  the original problem could not be evaluated, did not count the first trial replaced by a
+  corrected step as rejected, and kept the scaled run's "Farkas evidence only" message after the
+  certificate was verified on the original rows. All three are corrected before release
+  (ADR-0461).
+
 ### Changed (mathematical infrastructure)
 
 - `engineering.reliability.normal_linear_chance_margin` computes the margin as
@@ -3947,6 +4051,19 @@ the mathematics re-derived.
   `true_residual_check`. The accepted iterate is the one the base used, so the results
   are bit-identical to those before the audit. Without the rule 4 of the 7 benchmark
   cases that were run would have reported `linear_solve_failed` (ADR-0440).
+
+### Changed (mathematical infrastructure, wave 5)
+
+- `riemannian_trust_region`, `riemannian_steepest_descent`, `check_gradient` and
+  `riemannian_hessian_eigenvalues` no longer raise `ValueError` for a `ProductManifold` with a
+  `SymmetricPositiveDefinite` factor (ADR-0458). `_has_hidden_metric` of the first-order methods
+  is `False` for any manifold that has its own `riemannian_gradient`.
+- The default `normal_tolerance` stops of `cgls`, `lsqr` and `lsmr` stay recursive and
+  `"condition_limit"` keeps `converged=True` (a frozen golden digest contains it); the opt-in
+  `verify_normal_residual=True` is the verified stop and `succeeded` the flag that maps a failed
+  state to `False` (ADR-0454).
+- `stats.inference.zero_failure_sample_size` delegates to `core._scalar.zero_failure_size` after
+  its own argument checks (ADR-0453, ADR-0460); its results are unchanged.
 
 ### Changed
 

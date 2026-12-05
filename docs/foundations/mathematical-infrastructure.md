@@ -36,7 +36,15 @@ verification helpers (a mutation runner, a stale-cache check and resource
 records), a regularized bilevel approximation and an operator route for the
 derivative certificate. The
 acceptance audit of seven existing routes adds tests and no section; it is
-described in the ledger. Every API it introduces is experimental. The progress of the work is recorded in the
+described in the ledger. A fifth wave (sections 39 to 47) adds scaled residuals
+and product counts for the Krylov results with the input rule of the operators,
+sparse blocks, Laplacian modes and counters for the simple preconditioners,
+streaming sample moments and checked SVRG and SAGA theorem hypotheses, the
+projection onto the simplex with the Lipschitz form of Wasserstein DRO, product
+manifolds with an SPD factor, verification helpers applied to caches, mutants and
+resource records, computable sample size rules for a preregistration, variable
+scaling with a second-order correction in the interior-point method, and the
+event sensitivity routes checked against closed forms. Every API it introduces is experimental. The progress of the work is recorded in the
 [mathematical-infrastructure ledger](../research/math-infrastructure-progress.md).
 
 Three limits apply throughout:
@@ -2560,6 +2568,543 @@ gradient `-0.5` is accepted with the `"active"` policy and ridge `1e-12`, for
 of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
 `tol * min_i size_i / |J_ji|`, or a componentwise stationarity test.
 
+## 39. Scaled residuals, product counts and the input rule of the operators
+
+A Krylov result reports the residual it recomputed from the returned iterate
+(`true_residual_norm`) and, next to it, four derived values (ADR-0454):
+
+- `relative_residual_norm`: that residual over the initial residual, which is
+  `||b - A x|| / ||b||` for the default start `x_0 = 0` and `nan` when the initial
+  residual is zero;
+- `relative_normal_residual_norm`: the normal residual over its initial value,
+  the quantity `normal_tolerance` of `cgls` refers to;
+- `operator_products`: forward plus transpose applications, the final check
+  included;
+- `succeeded`: `status == "converged"`.
+
+They are properties, not fields, so the stored result and its digests are those of
+earlier releases (a new field changes three golden digests of the hot-path
+equivalence tests). `gmres` and `minres_qlp` inherit them: both keep their own counts,
+and `relative_normal_residual_norm` is `nan` for both (`gmres` records no normal
+residual, `minres_qlp` leaves the first entry of its history `nan`). `converged`
+is `True` for the stop `"condition_limit"` (status `"singular"`) for the same reason, a
+frozen digest of `lsqr(..., condition_limit=2.0)`; use `succeeded` where a failed
+state must never read as success.
+
+The default `normal_tolerance` stop of `cgls`, `lsqr` and `lsmr` is the recursive
+one. It is not a true stop where the recursion and the operator disagree, for example
+`lsqr` with `damping > 0` and a nonzero `initial` (the recursion damps `x - x_0`, so
+the normal residual of the damped problem at its stop is `-damping**2 * x_0`).
+`verify_normal_residual=True` recomputes it with two more products and reports
+`"true_residual_check"` there. For `lsqr` and `lsmr` the norm estimate in its rounding
+floor is a Frobenius-type bound at least as large as `||A||_2`, so the floor can be
+generous; for `cgls` it is a lower bound and the floor is conservative.
+
+Operators convert their numbers to binary64. Integers, `bool`, `Fraction` and real
+NumPy arrays are converted entry by entry; complex numbers (also NumPy complex arrays)
+raise `TypeError` instead of losing their imaginary part, and the constructors
+`DenseOperator`, `DiagonalOperator` and `Convolution1DOperator` also refuse text. The
+rule is declared in the module text of `numerics.linalg.operators`.
+
+```python
+from fractions import Fraction
+from uncertis.numerics.linalg import (
+    DiagonalOperator, conjugate_gradient, lsqr,
+)
+
+one_step = conjugate_gradient([[4, 1], [1, 3]], [1, 2], max_iterations=1)
+round(one_step.relative_residual_norm, 6)    # 0.25
+one_step.operator_products                   # 3
+one_step.succeeded                           # False
+
+hilbert = [[1.0 / (i + j + 1) for j in range(9)] for i in range(9)]
+limited = lsqr(hilbert, [1.0] * 9, condition_limit=10.0)
+(limited.converged, limited.status, limited.succeeded)   # (True, 'singular', False)
+
+a = [[1.0, 0.0], [0.0, 2.0], [1.0, 1.0]]
+b = [1.0, 2.0, 4.0]
+plain = lsqr(a, b, damping=1.0, initial=[5.0, 5.0])
+checked = lsqr(a, b, damping=1.0, initial=[5.0, 5.0], verify_normal_residual=True)
+(plain.converged, checked.stop_reason)       # (True, 'true_residual_check')
+round(checked.normal_residual_norm, 5)       # 7.07107
+
+DiagonalOperator([1, Fraction(1, 4)]).diagonal   # (1.0, 0.25)
+```
+
+The value `7.07107` is `5 sqrt(2)`: the damped problem's normal residual at the
+start `(5, 5)`, which the recursion never sees.
+
+## 40. Sparse blocks, Laplacian modes and preconditioner counters
+
+Stack and product operators accept CSR and CSC matrices as blocks (ADR-0455):
+`HStackOperator` and `ComposedOperator` agree with exact `Fraction` products on CSR,
+CSC and mixed blocks, forward and transposed, and refuse mismatched shapes.
+
+The five-point Laplacian `sparse_poisson_2d(nx, ny)` has no grid scale. The unknown
+`(ix, iy)` is number `ix + nx iy`, and the mode
+`sin(i k pi/(nx+1)) sin(j l pi/(ny+1))` (with `i`, `j` counted from 1) has the
+eigenvalue `4 - 2 cos(k pi/(nx+1)) - 2 cos(l pi/(ny+1))`. This holds at `128^2` and
+`256^2`, including the extreme modes, to a tolerance on the scale of the eigenvalue.
+
+`JacobiPreconditioner`, `BlockJacobiPreconditioner` and the new
+`IdentityPreconditioner` (`identity_preconditioner(size)`) carry `declared_property`,
+`applications`, `transpose_applications` and `setup_cost` with the conventions of
+ILU(0), IC(0), SSOR and AMG. The Krylov solvers that take a preconditioner count them
+without changing a solution, an iteration count or a stop reason. All three are
+stationary linear operators (a diagonal scaling, a blockwise Cholesky solve and the
+identity), so each application is the same linear map; the only flexible variant in
+`numerics.linalg` is `gmres(flexible=True)`.
+
+```python
+import math
+from uncertis.numerics.linalg import (
+    conjugate_gradient, identity_preconditioner, jacobi_preconditioner,
+    sparse_poisson_2d,
+)
+
+n = 8
+a = sparse_poisson_2d(n)
+k, l = 1, 3
+mode = [
+    math.sin((ix + 1) * k * math.pi / (n + 1)) * math.sin((iy + 1) * l * math.pi / (n + 1))
+    for iy in range(n) for ix in range(n)
+]
+eigenvalue = 4 - 2 * math.cos(k * math.pi / (n + 1)) - 2 * math.cos(l * math.pi / (n + 1))
+image = a.matvec(mode)
+max(abs(u - eigenvalue * v) for u, v in zip(image, mode)) < 1e-12   # True
+
+pre = jacobi_preconditioner([4.0] * 64)
+result = conjugate_gradient(a, [1.0] * 64, preconditioner=pre)
+pre.applications == result.preconditioner_applications   # True
+pre.transpose_applications                               # 0
+pre.declared_property                                    # 'spd'
+identity_preconditioner(64).setup_cost.apply_terms       # 0
+```
+
+## 41. Streaming sample means and checked theorem hypotheses
+
+The sample-average results report their sample moments twice and say which is which
+(ADR-0456). The fields that existed before (`value`, `optimal_values`,
+`lower_bound_estimate`, `holdout_values` and the standard errors beside them) hold
+exactly rounded `math.fsum` values. The fields ending in `_streaming`, `loss_variance`
+and `value_standard_error` come from the streaming accumulators of `stats.descriptive`
+(`WeightedRunningMoments` for one batch, `RunningMoments` across replicates). Both are
+the same quantity to rounding: compare them with a tolerance.
+
+`svrg_theorem_check` and `saga_theorem_check` take the constants of a finite-sum
+problem and return the contraction factor of Johnson and Zhang's Theorem 1 (option II)
+or of Defazio, Bach and Lacoste-Julien's Theorem 1, or the list of unmet hypotheses.
+They check the arithmetic among the declared constants (they cannot know that the
+constants are true), the snapshot rule, the step (SAGA: it must equal
+`1 / (2 (mu n + L))` up to four units in the last place) and the absence of a box
+(SVRG only; any box, even an infinite one, counts). Convexity of the components is a
+declaration (`components_convex` for SVRG, `components_strongly_convex` for SAGA), and
+a constant that is not a real number raises `TypeError`. The result is a
+`ConvergenceTheoremCheck` whose `hypotheses` are `TheoremHypothesis` records (`name`, `satisfied`, `detail`), with `applies`, `factor`,
+`reasons`, the `unit` of the factor (a stage for SVRG, a single step for SAGA) and
+`bound(units, initial)`, which is `factor ** units * initial`. For SVRG `initial` is the
+gap `P(w_0) - P(w*)`; for SAGA it is the value of `saga_initial_quantity`, the bracket
+`||x_0 - x*||^2 + n / (mu n + L) * gap` of Corollary 1. On an exact ridge least-squares
+fixture (`mu = 1`, `L = 6`, eigenvalues of `A'A/n` computed exactly) the mean
+suboptimality of SVRG option II and SAGA stays below the bounds.
+
+```python
+from uncertis.numerics.optimize import saga_theorem_check, svrg_theorem_check
+
+ok = svrg_theorem_check(
+    smoothness=2.0, strong_convexity=1.0, step_size=1 / 16, steps_per_epoch=100
+)
+ok.applies                      # True
+round(ok.factor, 6)             # 0.546667
+round(ok.bound(3, 10.0), 5)     # 1.63368
+late = svrg_theorem_check(
+    smoothness=6.0, strong_convexity=1.21, step_size=0.1 / 6.0, steps_per_epoch=48
+)
+late.applies                    # False
+late.reasons[0][:9]             # 'alpha < 1'
+saga = saga_theorem_check(
+    n=8, component_strong_convexity=1.0, smoothness=6.0, step_size=1 / 28
+)
+round(saga.factor, 6)           # 0.964286
+```
+
+The factor `0.546667` is `41/75` per stage, and `0.964286` is `27/28` per single step.
+
+## 42. Simplex projection and the Lipschitz form of Wasserstein DRO
+
+Two additions to the distributionally robust modules (ADR-0457).
+
+`project_onto_simplex(values, radius=1.0)` returns the Euclidean projection of a
+vector onto `{w >= 0, sum w = radius}`. The projection is the point
+`w_i = max(v_i - theta, 0)` whose sum is the radius, and `theta` (the multiplier of
+the sum constraint for `(1/2) |w - v|^2`) comes from the sorted entries. The
+arithmetic is exact (a float input is the rational it denotes), so the result carries
+the exact point, the exact threshold and `kkt_violation`, the exact violation of the
+optimality conditions, which is zero. A radius of zero gives the origin.
+`stats.causal.project_to_simplex` is a float routine with a unit sum; the two agree to
+1e-12 on random vectors and remain separate (layering, speed).
+
+`worst_case_expectation_wasserstein_lipschitz` evaluates the closed form
+`mean + radius * K` of the worst-case expectation over a type-1 Wasserstein ball for a
+`K`-Lipschitz loss on an unbounded support. It holds only when the loss grows at rate
+`K` at infinity (along some ray from an atom, in a direction of unit length in the
+declared norm), and the function refuses to evaluate it unless the caller declares an
+unbounded support, a norm (`euclidean`, `l1`, `linf`), the constant and a growth rate equal to the constant;
+with atom coordinates it also checks `|L_i - L_k| <= K |x_i - x_k|` exactly. The
+supremum is in general not attained. It is the limit of the finite-support program as
+the candidate grid grows, which the example shows on the loss `|z|`. The radius is an
+input without confidence meaning. The formula is derived with a proof in ADR-0457; the
+published theorem was not read, so the comparison of its hypotheses with these is
+open.
+
+```python
+from fractions import Fraction
+
+from uncertis.engineering.risk import (
+    project_onto_simplex,
+    worst_case_expectation_wasserstein_lipschitz,
+    worst_case_expectation_wasserstein_points,
+)
+
+p = project_onto_simplex([Fraction(3, 5), Fraction(1, 2), Fraction(2, 5)])
+[str(v) for v in p.point_exact]   # ['13/30', '1/3', '7/30']
+str(p.threshold_exact)            # '1/6'
+p.kkt_violation                   # 0.0
+q = project_onto_simplex([3, 1, -2], 2)
+q.point                           # (2.0, 0.0, 0.0)
+c = worst_case_expectation_wasserstein_lipschitz(
+    [1, 1], None, 1, lipschitz_constant=1, norm="euclidean",
+    support_unbounded=True, growth_rate=1, atoms=[-1, 1],
+)
+c.value                           # 2.0
+c.mean                            # 1.0
+narrow = worst_case_expectation_wasserstein_points(
+    [-1.0, 1.0], None, [-1.0, 0.0, 1.0], lambda z: abs(z[0]), 1.0
+)
+narrow.value                      # 1.0
+wide = worst_case_expectation_wasserstein_points(
+    [-1.0, 1.0], None, [-2.0, -1.0, 0.0, 1.0, 2.0], lambda z: abs(z[0]), 1.0
+)
+wide.value                        # 2.0
+```
+
+## 43. Product manifolds with a symmetric positive-definite factor
+
+`ProductManifold` takes `SymmetricPositiveDefinite` as a factor and keeps its
+affine-invariant metric inside the product (ADR-0458): the metric is the sum of the
+factor metrics, the ambient gradient is mapped factor by factor (`P sym(G) P` on the
+SPD block, the tangent projection on an embedded block), the retraction and the
+Hessian action act per block, and the Steihaug-CG frame is the concatenation of the
+block frames. `riemannian_trust_region`, `riemannian_steepest_descent`,
+`check_gradient` and `riemannian_hessian_eigenvalues` run on such a product; the
+conjugate gradient and L-BFGS do not (the SPD factor has no vector transport). Before
+this change the first-order methods and the trust region raised `ValueError` for such
+a product.
+
+The gradient map, retraction, Hessian action, frame and tangent basis equal those of
+the single-factor classes to 1e-12, and the product retraction passes the Taylor
+checks. On `S^2 x SPD(2)` with the cost `x'Ax + tr(Q^-1 P) - log det P` the trust
+region reaches the closed-form minimum `3 - log det Q` at `(+-e1, Q)` from six starts,
+and the Hessian spectrum there is `{1, 1, 1, 2, 8}`. A mutant with the Euclidean
+(Frobenius) metric on the SPD block fails the per-factor test, the gradient-map
+comparison and the spectrum test.
+
+```python
+import math
+from uncertis.numerics.optimize import (
+    ProductManifold, Sphere, SymmetricPositiveDefinite, riemannian_trust_region,
+)
+
+A = (1.0, 2.0, 5.0)
+Q = (2.0, 0.5, 0.5, 1.0)
+det_q = 1.75
+
+def inv(p):
+    d = p[0] * p[3] - p[1] * p[2]
+    return (p[3] / d, -p[1] / d, -p[2] / d, p[0] / d)
+
+def mul(m, n):
+    return (m[0]*n[0] + m[1]*n[2], m[0]*n[1] + m[1]*n[3],
+            m[2]*n[0] + m[3]*n[2], m[2]*n[1] + m[3]*n[3])
+
+def f(z):
+    p = z[3:]
+    qi = inv(Q)
+    return (sum(a * c * c for a, c in zip(A, z[:3]))
+            + qi[0]*p[0] + qi[1]*p[2] + qi[2]*p[1] + qi[3]*p[3]
+            - math.log(p[0] * p[3] - p[1] * p[2]))
+
+def g(z):
+    return (tuple(2 * a * c for a, c in zip(A, z[:3]))
+            + tuple(a - b for a, b in zip(inv(Q), inv(z[3:]))))
+
+def h(z, v):
+    pi = inv(z[3:])
+    return tuple(2 * a * c for a, c in zip(A, v[:3])) + mul(mul(pi, v[3:]), pi)
+
+product = ProductManifold(Sphere(3), SymmetricPositiveDefinite(2))
+start = (0.6, 0.0, 0.8, 3.0, 0.4, 0.4, 0.7)
+result = riemannian_trust_region(product, f, g, h, start, radius=0.5)
+result.status                                       # 'converged'
+abs(result.x[0]) > 1 - 1e-9                         # True
+abs(result.value - (3 - math.log(det_q))) < 1e-12   # True
+```
+
+## 44. Verification helpers applied: caches, mutants and records
+
+A cache that is keyed on the exact input is correct only if the input names everything
+the answer depends on (ADR-0459). `inverse.SimulatorAdapter(..., cache_size=n)` keys on
+the bit pattern of every entry, so `0.0` and `-0.0` are different requests, and it
+counts what the user callable actually ran: a cache hit is a hit, not an execution.
+State behind the callable is outside the key by design (clear the cache after changing
+it); the same holds for `ReducedFunctional` (bump `model_version` or call `invalidate`).
+The stale-cache check of section 37 found two defects in `SimulatorAdapter` (a cache
+key that ignored the sign of zero, and `jvp` and `vjp` counts that included hits) and
+one latent defect in the one-entry cache of the linear misfit of
+`inverse.linear.proximal`, which ignored a reassigned `data` or `operator`; all three
+are fixed. `numerics.ode` has no cache.
+
+```python
+import math
+from uncertis.inverse import SimulatorAdapter
+
+adapter = SimulatorAdapter(
+    1, 1, lambda x: (math.copysign(1.0, x[0]),), jvp=lambda x, v: (v[0],), cache_size=4
+)
+adapter.value((0.0,))                      # (1.0,)
+adapter.value((-0.0,))                     # (-1.0,)
+adapter.jvp((1.0,), (2.0,))                # (2.0,)
+adapter.jvp((1.0,), (2.0,))                # (2.0,)
+adapter.counts.jvp                         # 1
+adapter.diagnostics.cache_hits             # 1
+```
+
+The mutation runner grew from 8 to 38 mutants. The 30 new ones cover 19 modules of
+the first three waves (sign flips, wrong transposes, an off-by-one, a missing
+normalisation); each is killed by a named test and none survived. Mutants stay text
+patches; `tests/oracle_mutations.py` keeps its in-memory defects. They are linked, not
+merged: `Mutant.registry_key` and `mutation_check.catalogue()` show both in one table,
+each with its counterpart (four of the eight in-memory defects have a text
+counterpart). From the repository root, `python tools/mutation_check.py --catalogue`
+prints that table, and `python tools/benchmark_hot_paths.py --records out.json` writes
+one `core.ResourceRecord` per workload (wall time of every run, resident memory before
+and after, the method of each number). The other benchmark harnesses do not emit
+records yet.
+
+## 45. Sample size rules a preregistration can recompute
+
+A `Preregistration` can carry its sample size as a computation under
+`parameters["sample_size_computation"]` (constant `SAMPLE_SIZE_RULE_KEY`; ADR-0460). The
+rule is plain data: `kind`, the declared size `n` and the inputs of the kind. It lies
+inside `parameters`, so it is inside the digest: change one input and the digest
+changes, and a report that cites the old digest is refused. `check_preregistration`
+also recomputes the rule and refuses a record whose declared `n` is not what the rule
+gives. Three kinds exist:
+
+- `mean_half_width`: the smallest `n` with `z sigma / sqrt(n) <= h` (normal theory,
+  planning `sigma`, two-sided `level`, cited as EQ-INF-CI-NMEAN-001; no Student-t
+  correction).
+- `proportion_clopper_pearson`: the smallest `n` for which the exact Clopper-Pearson
+  limits stay within `h` of `x / n` (the upper limit for one side, both for two), for
+  every count (`planning="worst"`) or at the planned count `floor(n p + 1/2)`. It is
+  decided on floating-point sums of the exact binomial pmf, with no root search.
+  `sides = 1` bounds only the upper margin (a lower-bound user passes `1 - p`), and
+  `sides` must be the integer 1 or 2.
+- `zero_failure`: the smallest `n` with `(1 - p)^n <= 1 - confidence`. It is the same
+  computation as `stats.inference.zero_failure_sample_size`, shared through
+  `core._scalar.zero_failure_size`.
+
+`core` may not import `stats.inference`, so the proportion rule compares binomial tails
+itself and the tests check it against the beta-quantile interval of `stats.inference`
+and an independent exact search in `Fraction` for small cases. The float tails can
+decide a case within about `1e-9` (relative) of the boundary at the largest `n` the
+rule searches (measured against exact integer tails: `1e-12` at `n = 300` and `2000`,
+`1.2e-11` at `4000`, `5.6e-10` at `5000`, from the accumulation of the log-factorial
+table). A small half-width is costly: `h = 0.03` gives `n = 1100` in about 2 seconds.
+
+```python
+from uncertis.core import (
+    SAMPLE_SIZE_RULE_KEY, CampaignReport, Preregistration,
+    PreregistrationError, check_preregistration, evaluate_sample_size_rule,
+)
+
+rule = {"kind": "proportion_clopper_pearson", "n": 106, "half_width": 0.1,
+        "level": 0.95, "sides": 2, "planning": "worst"}
+evaluate_sample_size_rule(rule)  # 106
+evaluate_sample_size_rule(
+    {"kind": "zero_failure", "n": 1, "confidence": 0.95, "violation_level": 0.01}
+)  # 299
+evaluate_sample_size_rule(
+    {"kind": "mean_half_width", "n": 1, "sigma": 2.0, "half_width": 0.5, "level": 0.95}
+)  # 62
+
+
+def registration(sample_rule):
+    return Preregistration(
+        "PR-1", "coverage is at least 0.93", "empirical coverage",
+        "Clopper-Pearson half-width at most 0.1 at 95%", "fixed sample",
+        "pass if the lower bound is at least 0.93", "2026-12-05T08:00:00+00:00",
+        {"level": 0.95, "seeds": [1], SAMPLE_SIZE_RULE_KEY: sample_rule},
+    )
+
+
+def registered_report(record):
+    return CampaignReport(
+        case_id="C-1", title="coverage", command="python run.py",
+        seed_lineage={"root_seed": 1},
+    ).with_preregistration(record, run_started_at="2026-12-05T09:00:00+00:00")
+
+
+def refusal(record):
+    try:
+        check_preregistration(registered_report(record), record)
+    except PreregistrationError as error:
+        return str(error)
+    return None
+
+
+record = registration(rule)
+wrong = registration({**rule, "n": 100})
+check_preregistration(registered_report(record), record).sample_size  # 106
+wrong.digest() == record.digest()  # False
+refusal(wrong).startswith("the sample size rule gives n = 106")  # True
+```
+
+## 46. Variable scaling and a second-order correction in the interior-point method
+
+`minimize_interior_point` has two opt-in arguments (ADR-0461). Without them the
+iteration and the result are those of before: 122 default-path results of the existing
+tests are identical in every field. With either, the result is an `InteriorPointResult`
+(a subclass of `NLPResult`) that adds a `VariableScalingReport` and
+`SecondOrderStatistics`.
+
+`variable_scaling=VariableScaling(scales)` runs the iteration in `z = S^-1 x`: the
+objective is `f(S z)`, a constraint row has the Jacobian `J S`, the bounds become
+`l / S` and `u / S`, and every variable scale of the scaled problem is one, so `S`
+takes the place of the `variable_scale` of the problem in the scaled residuals. The
+point, the multipliers and the slacks come back in the units of the problem.
+`result.kkt` is the residual of the original problem with `S` as its variable scale (so
+`kkt.max_scaled` is not comparable with an unscaled run of a problem that has its own
+scale; the unscaled components are the true ones), and `result.variable_scaling` keeps
+`z` and both residuals. If the original residual cannot be evaluated, a scaled
+`"converged"` is reported as `"stagnation"`. The method is nearly affine invariant, so
+the option helps where its absolute thresholds (slack floor, barrier start, shifts)
+meet badly scaled bounds: a box of size `1e6` by `1e-6` takes 47 accepted and 103
+rejected steps without the option and 6 and 0 with it, at the exact solution in both
+runs. It is not combined with the filter route (`ValueError`), and the sparse routes
+have no such option.
+
+`second_order_correction=True` answers the Maratos effect: near a solution of a
+constrained problem the full Newton step can raise the l1 merit function. When the
+first trial point is rejected, one corrected step is computed from the same
+factorization with the residual `alpha r + r_trial`, and it is taken if it passes the
+same test. The first trial still counts as one rejected step. The result carries the
+number of corrections tried and accepted. The formulas are derived in ADR-0461 from
+the classical rule; the cited sources were not read, and no convergence theorem is
+claimed.
+
+```python
+import math
+from uncertis.numerics import VariableScaling
+from uncertis.numerics.optimize import (
+    ConstraintBlock,
+    NonlinearProblem,
+    minimize_interior_point,
+)
+
+a, b = 1e6, 1e-6
+box = NonlinearProblem(
+    2,
+    lambda x: 0.5 * ((x[0] - 1.5 * a) / a) ** 2 + 0.5 * ((x[1] + 0.5 * b) / b) ** 2,
+    lambda x: ((x[0] - 1.5 * a) / a**2, (x[1] + 0.5 * b) / b**2),
+    hessian=lambda x: ((1 / a**2, 0.0), (0.0, 1 / b**2)),
+    lower=(0.0, 0.0),
+    upper=(a, b),
+)
+start = (0.3 * a, 0.2 * b)
+plain = minimize_interior_point(box, start)
+scaled = minimize_interior_point(box, start, variable_scaling=VariableScaling((a, b)))
+plain.status, scaled.status  # ('converged', 'converged')
+plain.accepted_steps >= 20, scaled.accepted_steps <= 10  # (True, True)
+round(scaled.x[0] / a, 6), round(scaled.x[1] / b, 6)  # (1.0, 0.0)
+round(scaled.upper_multipliers[0] * 2 * a, 4)  # 1.0
+
+circle = NonlinearProblem(
+    2,
+    lambda x: 2 * (x[0] ** 2 + x[1] ** 2 - 1) - x[0],
+    lambda x: (4 * x[0] - 1, 4 * x[1]),
+    hessian=lambda x: ((4.0, 0.0), (0.0, 4.0)),
+    equality=ConstraintBlock(
+        "equality",
+        1,
+        lambda x: (x[0] ** 2 + x[1] ** 2 - 1,),
+        jacobian=lambda x: ((2 * x[0], 2 * x[1]),),
+        hessian=lambda x, w: ((2 * w[0], 0.0), (0.0, 2 * w[0])),
+    ),
+)
+t = 0.3
+point = (math.cos(t), math.sin(t))
+off = minimize_interior_point(circle, point, equality_multipliers0=(-1.5,))
+on = minimize_interior_point(
+    circle, point, equality_multipliers0=(-1.5,), second_order_correction=True
+)
+off.history[0].primal_step, on.history[0].primal_step  # (0.25, 1.0)
+off.rejected_steps >= 3, on.rejected_steps  # (True, 1)
+on.accepted_steps < off.accepted_steps  # True
+on.second_order.attempted, on.second_order.accepted  # (1, 1)
+```
+
+The second problem is the classical Maratos example, `min 2 (x^2 + y^2 - 1) - x` on
+`x^2 + y^2 = 1`. From `(cos t, sin t)` with the exact multiplier `-3/2` the full step
+has constraint value `sin^2 t` and raises the objective by `sin^2 t`; the corrected
+point equals `x + p - (sin^2 t / 2) x`.
+
+## 47. Events and resets in the RK4 sensitivity routes
+
+For `x' = f(t, x, theta)` and an event function `g(t, x, theta)` that is positive at
+the start, the event time `t*` is the first crossing from above (ADR-0462). Differentiating
+`g(t*, x(t*), theta) = 0` gives
+
+    dt*/dtheta = -(g_theta + g_x S) / (g_t + g_x v),
+
+with `S = dx/dtheta` at `t*` and `v` the time slope of the state. The denominator is the
+rate of `g` along the flow. When it is not clearly negative, no derivative is given: the
+call raises `NonTransversalEventError`. "Clearly" means `-rate > tol * scale`, with
+`scale` the largest of `|g_t| + sum |g_x v|` and the absolute rates at the two ends of
+the step that holds the crossing; the default `tol` is `1e-6`. The rule is a refusal
+threshold, not an accuracy statement: a crossing with a small accepted rate has a large
+and correct derivative. A touch of zero and a dip below zero inside one step are
+refused (`NonTransversalEventError`, `UnresolvedEventError`); a search that ends at
+`max_steps` without a crossing raises `EventNotFoundError`, a `RuntimeError` exported
+from `uncertis.numerics` next to the other two.
+
+```python
+from uncertis.numerics import rk4_event_sensitivity
+
+# falling body, theta = (e, g, h0), event = height, impact at t* = sqrt(2 h0 / g)
+rhs = lambda t, x, th: [x[1], -th[1]]
+event = lambda t, x, th: x[0]
+r = rk4_event_sensitivity(
+    rhs, event, [0.75, 8.0, 1.0], [1.0, 0.0], step=0.04,
+    initial_sensitivity=[[0, 0, 1.0], [0, 0, 0]],
+)
+round(r.time, 6)                            # 0.5
+[round(v, 6) for v in r.time_sensitivity]   # [0.0, -0.03125, 0.25]
+round(r.event_rate, 6)                      # -4.0
+```
+
+The values are the closed forms `t* = 1/2`, `dt*/dg = -t*/(2 g) = -1/32`,
+`dt*/dh0 = 1/(g t*) = 1/4` and the rate `-g t* = -4`. With a reset `y+ = R(t, x-, theta)`,
+`rk4_event_reset_sensitivity` and `rk4_event_reset_adjoint_gradient` differentiate the
+whole object, the jump `dy+/dtheta = R_x (dx-/dtheta) + R_t dt*/dtheta + R_theta` (the
+saltation) included. For the restitution ball `v+ = e g t*`, so the velocity column
+jumps to `(g t*, e t*/2, e/t*)` in `(e, g, h0)`. The acceptance tests cover the falling
+body with restitution (exact to rounding, with the impact in the first step or on a grid
+point), a linear decay with a threshold (the derivative error falls per halving of the
+step by more than 4 for the locator and more than 12 for the flow, from `0.05` to
+`0.0125`), the threshold of the transversality rule on a tunable linear flow, and the
+refusal of a graze. Only one event with a fixed-step RK4 is covered.
+
 ## Common pitfalls
 
 - `from_triplets` keeps a position whose duplicates cancel as a stored `0.0`
@@ -3060,6 +3605,90 @@ of `1e-6` and the `"inactive"` policy refuse it. The fix is a weighted minimum,
   the pure-Python Jacobi routine, which dominates near `k = 100`, plus full
   reorthogonalization at `O(k^2 n)`. A tridiagonal eigensolver in
   `uncertis.numerics.linalg` would remove it and was not added.
+- A relative residual needs its scale named: `relative_residual_norm` divides by the
+  INITIAL residual, which is `||b||` only for the zero start. With `initial=` set it
+  is a reduction factor, not `||r|| / ||b||`. `converged=True` does not mean success
+  for the stop `"condition_limit"`: read `status` or `succeeded`. A default
+  `normal_tolerance` stop is a statement of the recursion; for a single-precision
+  operator, or for `lsqr` and `lsmr` with damping and a nonzero start, recompute it
+  with `verify_normal_residual=True`.
+- An operator APPLICATION (`matvec`, `rmatvec`, a callback output) still converts
+  numeric text such as `"1.5"` (`float("1.5")` parses), and a NumPy complex scalar
+  that reaches `float` drops its imaginary part with a warning: reference tests pin
+  that behaviour. Do not rely on it to catch text; the operator constructors and the
+  Krylov solvers refuse text and complex input before any application.
+- `minres`, `minres_qlp` and `preconditioned_minres` apply the preconditioner twice to
+  check its symmetry before iterating (when `symmetry_tolerance` is not `None` and
+  `n > 1`): the preconditioner's own `applications` counter includes those two,
+  `result.preconditioner_applications` does not. Pass `symmetry_tolerance=None` to
+  compare the two exactly. A sine mode built with the argument `i*k*pi/(n+1)` loses
+  accuracy for large `i*k`: reduce the integer product modulo `2 (n+1)` first.
+- A theorem check is not a convergence claim for a run: the bound is on an
+  expectation, the SVRG bound covers only option II without a box, and the SAGA bound
+  only the step `1 / (2 (mu n + L))`. The default `snapshot="last"` of `svrg_minimize`
+  is outside Theorem 1. `value` and `value_streaming` agree to rounding, not bit for
+  bit; keep using `value` where a frozen test needs the `fsum`. The minibatch routes
+  `streaming_objective` and `SampleAverageObjective.batch_value_and_gradient` still return `fsum`
+  means without a variance. `stats.descriptive` and `numerics.optimize` import each
+  other at package initialization, so the streaming accumulators are imported inside
+  functions in `sample_average.py`; a module-level import raises a circular
+  `ImportError`.
+- The Lipschitz closed form of Wasserstein DRO is not an upper bound you may use for
+  any loss: it is the worst case only when the growth rate at infinity equals the
+  constant. A loss that flattens out (a bounded loss, a Huber-type loss with a smaller
+  outer slope) has a smaller worst case, and the function refuses it instead of
+  overstating it. The constant and the radius must be measured in the same norm:
+  `|x1| + |x2|` has constant 1 for the l1 norm, `sqrt 2` for the Euclidean norm and 2
+  for the linf norm, and the formula gives three different values for the same loss and
+  radius, each right for its own ground distance. A finite candidate grid always gives
+  a value at or below the closed form; the grid must reach far enough (distance
+  `radius / mass` from an atom) before the program value equals it.
+- A product manifold with an SPD factor needs the ambient (Euclidean) gradient and
+  Hessian action of the whole cost, as for every manifold here; the SPD block of the
+  Riemannian gradient is `P sym(G) P`, not `sym(G)`, so passing the Riemannian gradient
+  as the callback gives a wrong step. `riemannian_conjugate_gradient` and
+  `riemannian_lbfgs` raise `TypeError` for such a product (no transport on the SPD
+  factor). A factor that has frame maps but no `riemannian_gradient` and a metric that
+  is not the dot product is refused with a `ValueError` by
+  `ProductManifold.riemannian_gradient`; give such a factor a `riemannian_gradient`.
+  The metric test uses the tolerance `1e-8` shared with the trust region.
+- A cache key made of floats treats `0.0` and `-0.0` as one key; use the bit pattern
+  (`float.hex`) when the callable can tell them apart (`copysign`, `atan2`). A counter
+  placed before the cache lookup counts requests, not work; count where the callable
+  runs. `stale_cache_check` reports a cache that ignores state behind a callback as
+  stale: that is the documented contract of an input-keyed cache, not a defect. A
+  mutant that is killed shows that a named test pins the changed behaviour; run it
+  against the one named test, not only the module. The caches that hold a model by
+  reference (Laplace and sampling targets, the orbit and elliptic models) are outside
+  their key by design.
+- The proportion rule of a preregistration is not monotone in `n` for a planned
+  proportion: for one-sided 90%, `h = 0.1`, `p = 0.1` the size 34 meets the target and
+  35 does not. The rule returns the first size that meets it and the check requires the
+  declared `n` to be equal to it, so write the size the function returns, not a larger
+  "safe" one. The "half-width" of that rule is the larger of the two margins
+  `U - x/n` and `x/n - L`, not `(U - L) / 2`: the Clopper-Pearson interval is not
+  symmetric about `x/n`. The mean rule is z based; with an estimated `sigma` the t
+  interval needs more observations. The rules give precision, not power.
+- The evaluations that map an interior-point result back (the original residual and
+  the Farkas check) are counted neither in `counts` nor against `max_iterations`.
+  `variable_scaling` replaces the `variable_scale` of the problem in the scaled
+  residuals; a run that must keep a different stationarity test has to give the scales
+  through the problem and not use the option. The two give the same Newton steps up to
+  the absolute thresholds of the method: `variable_scale = S` in the problem also needs
+  6 steps on the box example, so do not expect the option to beat it.
+- The closed form of the Maratos step needs the exact multiplier. From
+  `lambda0 = 0` the first step of the circle example has length 1 and the rejections
+  come at later iterations (3, 3 and 5 rejected at `t = 0.1, 0.3, 0.8`, measured). The
+  correction is one step per iteration, and only after the first trial of the line
+  search is rejected; it is not available with the filter route.
+- An apex that falls just short of the event threshold is not an event: the search
+  ends in `EventNotFoundError`. Set `max_steps` to the horizon you expect. A crossing
+  that the grid resolves but that is nearly a graze (an overshoot of `1e-9` of the
+  threshold) is accepted with the true, very large derivative (`1/sqrt(2 G d)`, about
+  `8e3`); the only label is `event_rate`, so raise `transversality_tolerance` if such
+  crossings should be refused. After a reset to a level above the threshold the state
+  crosses again: a final time past the second crossing is refused (`EventResetError`),
+  and several resets are not computed.
 
 ## References
 

@@ -1071,14 +1071,23 @@ covariance, samples, information gain and an importance correction, a filter lin
 search with a restoration phase and evidence-based infeasibility labels for the
 interior-point method, a smoothed-aggregation multigrid preconditioner, and the
 campaign report with its preregistration check, integration contracts and release
-checklist.
+checklist. A fifth part adds scaled residuals and product counts to the Krylov
+results with the input rule of the operators, sparse blocks, Laplacian modes and
+counters for the simple preconditioners, streaming sample moments with checked SVRG
+and SAGA theorem hypotheses, the projection onto the simplex with the Lipschitz form
+of Wasserstein distributionally robust optimization, product manifolds with a
+symmetric positive-definite factor, verification helpers applied to caches, mutants
+and resource records, computable sample size rules for a preregistration, variable
+scaling with a second-order correction in the interior-point method, and the event
+sensitivity routes of the ODE adjoints checked against closed forms.
 
 - Requires: C7, U18
 - Lab: none; numbers asserted in [`tests/test_math_infra_contracts.py`](../tests/test_math_infra_contracts.py)
 - Decision record: [ADR-0383](adr/ADR-0383-sparse-storage-core-csr-and-csc.md);
   the second part starts at [ADR-0420](adr/ADR-0420-inequality-constrained-convex-qp-by-a-primal-active-set-method.md),
-  the third at [ADR-0428](adr/ADR-0428-sequential-quadratic-programming-reference-method.md)
-  and the fourth at [ADR-0440](adr/ADR-0440-audit-of-the-krylov-layer-true-residual-gate-and-numeric-scope.md)
+  the third at [ADR-0428](adr/ADR-0428-sequential-quadratic-programming-reference-method.md),
+  the fourth at [ADR-0440](adr/ADR-0440-audit-of-the-krylov-layer-true-residual-gate-and-numeric-scope.md)
+  and the fifth at [ADR-0454](adr/ADR-0454-krylov-solve-results-dtype-rule-of-the-operators-and-normal-residual-stops.md)
 
 ## Status
 

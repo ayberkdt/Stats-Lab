@@ -67,7 +67,9 @@ subpackages (ADR-0452); the names below are relative to this package:
 - ``stochastic.sgd``: ``sgd_minimize`` (projected SGD, momentum,
   Polyak-Ruppert averaging; experimental);
 - ``stochastic.variance_reduced``: ``svrg_minimize`` and ``saga_minimize``
-  (finite-sum variance reduction with an optional box; experimental);
+  (finite-sum variance reduction with an optional box; experimental) and the
+  checked hypotheses of their convergence theorems (``svrg_theorem_check``,
+  ``saga_theorem_check``);
 - ``stochastic.sample_average``: scenario provider with seed lineage,
   fixed-batch and replicated sample-average approximation (experimental);
 - ``results``: ``OptimizationResult``, ``LeastSquaresResult``, ``RootResult``,
@@ -99,6 +101,9 @@ from uncertis.numerics.optimize.constrained.filter_line_search import (
     restore_feasibility,
 )
 from uncertis.numerics.optimize.constrained.interior_point import (
+    InteriorPointResult,
+    SecondOrderStatistics,
+    VariableScalingReport,
     minimize_interior_point,
 )
 from uncertis.numerics.optimize.constrained.interior_point_sparse import (
@@ -244,10 +249,15 @@ from uncertis.numerics.optimize.stochastic.sgd import (
     sgd_minimize,
 )
 from uncertis.numerics.optimize.stochastic.variance_reduced import (
+    ConvergenceTheoremCheck,
+    TheoremHypothesis,
     VarianceReducedResult,
+    saga_initial_quantity,
     saga_minimize,
+    saga_theorem_check,
     sample_ids,
     svrg_minimize,
+    svrg_theorem_check,
     uniform_component_objective,
 )
 from uncertis.numerics.optimize.unconstrained.bfgs import minimize_bfgs
@@ -365,6 +375,9 @@ __all__ = [
     "NLPResult",
     "NonlinearProblem",
     "check_problem_derivatives",
+    "InteriorPointResult",
+    "SecondOrderStatistics",
+    "VariableScalingReport",
     "minimize_interior_point",
     "SQPRecord",
     "SQPResult",
@@ -410,9 +423,14 @@ __all__ = [
     "sgd_minimize",
     "solve_saa",
     "streaming_objective",
+    "ConvergenceTheoremCheck",
+    "TheoremHypothesis",
     "VarianceReducedResult",
+    "saga_initial_quantity",
     "saga_minimize",
+    "saga_theorem_check",
     "sample_ids",
     "svrg_minimize",
+    "svrg_theorem_check",
     "uniform_component_objective",
 ]

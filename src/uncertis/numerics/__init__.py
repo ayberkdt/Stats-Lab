@@ -310,6 +310,7 @@ from uncertis.numerics.ode.event_reset import (
     rk4_event_reset_sensitivity,
 )
 from uncertis.numerics.ode.event_sensitivity import (
+    EventNotFoundError,
     EventSensitivity,
     FixedTimeSensitivity,
     NonTransversalEventError,
@@ -445,6 +446,7 @@ __all__ = [
     "integrate_to_event",
     "EventSensitivity",
     "FixedTimeSensitivity",
+    "EventNotFoundError",
     "NonTransversalEventError",
     "UnresolvedEventError",
     "rk4_event_sensitivity",

@@ -66,7 +66,7 @@ Status and limits (ADR-0345, experimental inside a stable package)
       the RK4 amplitude error lifts above both is missed. If ``g`` has a later
       crossing, that later root is then returned as the event (a wrong event,
       with the derivative of that root); if there is none, the integration
-      runs to ``max_steps`` and raises ``RuntimeError`` (with the default
+      runs to ``max_steps`` and raises ``EventNotFoundError`` (with the default
       ``max_steps`` this takes long: set it to the horizon you expect).
     * The right-hand side and the event must be written with arithmetic
       operators and :class:`~uncertis.numerics.admath` functions for the
@@ -971,7 +971,7 @@ def rk4_event_sensitivity(
         max_steps: Largest number of steps before giving up. A touch that the
             step does not resolve (module docstring) is not detected: a later
             root of ``g`` is returned, or the integration ends here with
-            ``RuntimeError``.
+            ``EventNotFoundError``.
 
     Returns:
         Event time and state, the sensitivities, and the work done.
@@ -985,7 +985,8 @@ def rk4_event_sensitivity(
             or the event function touches zero.
         UnresolvedEventError: If ``g`` dips below zero and returns inside one
             step.
-        RuntimeError: If no event occurs within ``max_steps`` steps.
+        EventNotFoundError: If no event occurs within ``max_steps`` steps (a
+            :class:`RuntimeError`).
 
     Equation:
         [EQ-NUM-ODE-004], [EQ-NUM-ODE-005], [EQ-NUM-ODE-006].

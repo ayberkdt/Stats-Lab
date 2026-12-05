@@ -386,7 +386,8 @@ def rk4_event_adjoint_gradient(
             or ``g`` touches zero without crossing.
         UnresolvedEventError: If ``g`` dips below zero and returns inside one
             step.
-        RuntimeError: If no event occurs within ``max_steps`` steps.
+        EventNotFoundError: If no event occurs within ``max_steps`` steps (a
+            :class:`RuntimeError`).
         AutodiffUnsupportedError: If the right-hand side, the event or the
             cost calls a ``math`` function on a tape variable.
 
@@ -483,7 +484,7 @@ def _run_event_adjoint(
 
     Raises:
         ValueError, TypeError, NonTransversalEventError, UnresolvedEventError,
-        RuntimeError, AutodiffUnsupportedError: As for
+        EventNotFoundError, AutodiffUnsupportedError: As for
             :func:`rk4_event_adjoint_gradient`; anything ``cost_data`` raises
             propagates.
 
