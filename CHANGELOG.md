@@ -2410,6 +2410,35 @@ the mathematics re-derived.
   `docs/research/orbital-directional-cubature/README.md` (measurements,
   literature register, failed experiments).
 
+### Added (Lean proofs of engineering uncertainty theorems, ADR-0396)
+
+- Eight Lean files in `formal/StatsLabFormal/` prove known results with an
+  engineering reading:
+  - the Kalman gain minimises the Joseph-form covariance in the Loewner
+    order, and a measurement update never increases the covariance;
+  - the scalar Riccati recursion converges geometrically to its unique
+    positive fixed point;
+  - `2d + 1` samples determine harmonics `-d..d`, and `2d` samples do not;
+  - aliasing;
+  - the coherence uncertainty principle and Donoho-Stark;
+  - uniqueness of sparse solutions from the spark and from the coherence;
+  - Reuss <= Voigt, and the Weibull weakest-link size effect;
+  - Cantelli's inequality, and `P_f <= 1/(1 + beta^2)` for any distribution
+    of the safety margin;
+  - the mean-motion derivative and the Jensen along-track bias;
+  - the vis-viva partial derivatives;
+  - Kepler's equation: existence and uniqueness, the bracket `|E - M| <= e`,
+    and error amplification at most `1/(1 - e)`;
+  - the Allen-Eggers peak deceleration is independent of the ballistic
+    coefficient, the peak altitude shifts by `H log(beta_1/beta_2)`, and the
+    heat-flux peak lies `H log 3` higher.
+- `formal/scripts/check_engineering_theorems.py` checks the statements
+  numerically, calling `linear_gaussian_update` and `AllenEggersEntry`
+  where the library implements the formula.
+- The note `docs/research/formal-engineering-theorems/README.md` covers
+  hypotheses, literature and earlier formalisations. Cantelli's inequality is
+  already in the Isabelle AFP.
+
 ### Added (engineering infrastructure, ADR-0342 to ADR-0382)
 
 - **Independent acceptance fixtures** (ADR-0342).
