@@ -43,7 +43,10 @@ if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
 # Imported before any timer starts, so the first size does not pay for it.
-from uncertis.stats.descriptive import LogWeightAccumulator, RunningMoments  # noqa: E402
+from uncertis.stats.descriptive import (  # noqa: E402
+    LogWeightAccumulator,
+    RunningMoments,
+)
 
 SCHEMA = "streaming_memory/1"
 MAX_CHUNK = 65536

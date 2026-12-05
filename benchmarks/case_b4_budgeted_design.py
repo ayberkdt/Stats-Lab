@@ -122,7 +122,10 @@ from uncertis.engineering.risk import (  # noqa: E402
     worst_case_expectation_tv,
 )
 from uncertis.measurement.design import sequential_bounded_mean  # noqa: E402
-from uncertis.numerics.optimize import SampleAverageObjective, ScenarioProvider  # noqa: E402
+from uncertis.numerics.optimize import (  # noqa: E402
+    SampleAverageObjective,
+    ScenarioProvider,
+)
 from uncertis.stats.inference import (  # noqa: E402
     clopper_pearson_bound,
     wilson_score_interval,

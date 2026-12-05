@@ -75,7 +75,10 @@ from uncertis.measurement import (  # noqa: E402
     positive_gaussian_rule,
     seventh_degree_rule,
 )
-from uncertis.measurement.estimation import cubature_ninth_degree, positive_cubature  # noqa: E402
+from uncertis.measurement.estimation import (  # noqa: E402
+    cubature_ninth_degree,
+    positive_cubature,
+)
 from uncertis.uq import NormalPosterior, sparse_grid_rule  # noqa: E402
 
 DIMENSIONS = (6, 9, 12, 20)

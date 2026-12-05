@@ -73,7 +73,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from uncertis.core import RandomStream  # noqa: E402
 from uncertis.engineering.risk import cvar_representation  # noqa: E402
-from uncertis.numerics.linalg import assemble_bar_stiffness, sparse_cholesky  # noqa: E402
+from uncertis.numerics.linalg import (  # noqa: E402
+    assemble_bar_stiffness,
+    sparse_cholesky,
+)
 from uncertis.numerics.optimize import (  # noqa: E402
     ConstraintBlock,
     NonlinearProblem,

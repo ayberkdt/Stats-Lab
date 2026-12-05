@@ -43,7 +43,9 @@ from uncertis.numerics.linalg import (  # noqa: E402
     stochastic_lanczos_logdet,
     symmetric_eigen,
 )
-from uncertis.numerics.linalg.stochastic_quadrature import _tridiagonal_quadrature  # noqa: E402
+from uncertis.numerics.linalg.stochastic_quadrature import (  # noqa: E402
+    _tridiagonal_quadrature,
+)
 
 RESULTS = ROOT / "benchmarks" / "results"
 
