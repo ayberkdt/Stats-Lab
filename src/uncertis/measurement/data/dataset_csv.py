@@ -61,13 +61,13 @@ _INVALID_POLICIES = ("refuse", "report")
 _DUPLICATE_POLICIES = ("report", "refuse")
 
 # parser names are file-format identifiers kept from before the rename (ADR-0451)
-PARSER_CSV = "probstat.measurement.dataset_csv"
+PARSER_CSV = "uncertis.measurement.dataset_csv"
 """Parser name that declares comma-separated (or other delimited) text."""
 
-PARSER_TSV = "probstat.measurement.dataset_tsv"
+PARSER_TSV = "uncertis.measurement.dataset_tsv"
 """Parser name that declares tab-separated text."""
 
-PARSER_JSONL = "probstat.measurement.dataset_jsonl"
+PARSER_JSONL = "uncertis.measurement.dataset_jsonl"
 """Parser name that declares JSON Lines."""
 
 DECLARED_FORMATS = {PARSER_CSV: "csv", PARSER_TSV: "tsv", PARSER_JSONL: "jsonl"}

@@ -110,20 +110,22 @@ BASE_CONTENT_DIGEST = (
 BASE_ORDER_FREE_DIGEST = (
     "sha256:46e4b2b39cceda311c827a57e93b41c5b106a99c07e515f348dcdec4dee7fe89"
 )
+# The four values below that hold the parser name were recomputed when its
+# text took the current package name (ADR-0464).
 BASE_MANIFEST_DIGEST = (
-    "sha256:6137878f00763324fed97939203e43406603dfde760aadd953f102c4516e2fac"
+    "sha256:4e1c73861709c0cc633fa22d41b2eb77aecdb483542ff9c3523bad78e01ed7da"
 )
 BASE_CACHE_KEY = (
-    "sha256:35766711259150bfaf6b4083ec1c61ebbf5c06fad9195b4f0f7b2f2bd5534673"
+    "sha256:1eda3045d17d2ed0073acb5b333bcb2ad0fa4ad9e625710484a94a21b04c8e08"
 )
 # SHA-256 of the canonical JSON of the ``dataset`` record and of the whole
 # ``ingest`` payload of the comma route for the fixture of
 # ``test_campaign_manifest_ingest`` at the same commit.
 BASE_DATASET_RECORD_SHA256 = (
-    "35980e5bd32a4f6c65ea53cefca41c09bbe2ea4909d50443dd67943a94749b7e"
+    "96af624b9eb58a95c099b93f8ac7891ea442c1f0f9df84eadb28f062d0fca4a5"
 )
 BASE_INGEST_PAYLOAD_SHA256 = (
-    "065bf10abfb415665a4e8fa411ec9f2ffc8027af21355210c70e28d2c2e50f98"
+    "3bc76015820a6d2956a705c7155d93c7068550333fe030a72b4b7950e7669e68"
 )
 
 

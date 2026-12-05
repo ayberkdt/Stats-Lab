@@ -106,7 +106,7 @@ from uncertis.workflow.campaign_data import (
 from uncertis.workflow.measurement_report import round_to_uncertainty
 
 # a file-format identifier, kept from before the rename (ADR-0451)
-SCHEMA_VERSION = "probstat.campaign/1"
+SCHEMA_VERSION = "uncertis.campaign/1"
 """Schema identifier written to every saved record."""
 
 _GENESIS = "0" * 64

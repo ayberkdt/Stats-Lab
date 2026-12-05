@@ -14,6 +14,21 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Removed (the probstat name, ADR-0464)
+
+- The deprecated `probstat` import alias (`src/probstat`) and its path table
+  `uncertis._moved` are deleted. `import probstat` fails, and the old flat
+  module paths of 0.27 no longer resolve; use the paths of ADR-0452.
+- The file-format identifiers of saved records now start with `uncertis`:
+  `uncertis.campaign/1`, `uncertis.campaign_data_report/1`,
+  `uncertis.laboratory-run/1`, `uncertis.UQStudy/1`, the dataset parser names
+  `uncertis.measurement.dataset_csv`, `_tsv` and `_jsonl`, and the header
+  `uncertis requirement report v1`. Files that carry the old identifier are
+  no longer read; write them again with this version.
+- `tools/build_presentation_data.py` no longer reads the `probstat_version`
+  key. The stored benchmark records under `benchmarks/results` carry the
+  current names (labels only; every number is unchanged).
+
 ### Changed (banner and README)
 
 - New banner: an icon tile with a fan chart, the name and the line

@@ -99,7 +99,7 @@ from uncertis.workflow.campaign import (
 )
 
 # a file-format identifier, kept from before the rename (ADR-0451)
-SCHEMA_VERSION = "probstat.laboratory-run/1"
+SCHEMA_VERSION = "uncertis.laboratory-run/1"
 """Schema identifier written to every saved laboratory record."""
 
 LABORATORY_VERSION = "1"

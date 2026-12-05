@@ -34917,7 +34917,7 @@ State `s = (m, kappa, a, b)` after `n` readings; stop loss `l(s) = min(c_A (1 - 
 
 ### EQ-MEAS-CONF-042 — Requirement report: record, stable text and digest
 
-`P(conform) = Phi((U - y) / u) - Phi((L - y) / u)`; the item is accepted iff `y in [L + w, U - w]` (guard band `w >= 0`); specific consumer's risk `1 - P(conform)`, specific producer's risk `P(conform)`; global risks of the rule for a normal process by [EQ-MEAS-CONF-002]; lot risks by [EQ-MEAS-CONF-041]. The text is the header `probstat requirement report v1`, then one `name: value` line per field in a fixed order (floats by `repr`, negative zero as zero, missing values as `none`, one `method:` line per method name); the digest is `SHA-256(UTF-8 bytes of the text)` in lower-case hexadecimal.
+`P(conform) = Phi((U - y) / u) - Phi((L - y) / u)`; the item is accepted iff `y in [L + w, U - w]` (guard band `w >= 0`); specific consumer's risk `1 - P(conform)`, specific producer's risk `P(conform)`; global risks of the rule for a normal process by [EQ-MEAS-CONF-002]; lot risks by [EQ-MEAS-CONF-041]. The text is the header `uncertis requirement report v1`, then one `name: value` line per field in a fixed order (floats by `repr`, negative zero as zero, missing values as `none`, one `method:` line per method name); the digest is `SHA-256(UTF-8 bytes of the text)` in lower-case hexadecimal.
 
 - Domain: one-line non-empty strings, ordered limits, positive `u`, probabilities in `[0, 1]`, at least one method name.
 - Meaning: two reports have the same digest exactly when every recorded field agrees to the printed form, so a decision can be audited and compared; the text is stable across runs and platforms because it contains no locale or time-dependent field.

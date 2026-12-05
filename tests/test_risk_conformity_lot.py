@@ -695,7 +695,7 @@ class LotModelValidationTests(unittest.TestCase):
 
 
 EXPECTED_TEXT = (
-    "probstat requirement report v1\n"
+    "uncertis requirement report v1\n"
     "identifier: resistor-17\n"
     "quantity: resistance\n"
     "unit: ohm\n"

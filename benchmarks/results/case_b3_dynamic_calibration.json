@@ -69,22 +69,22 @@
     "Synthetic data only; no physical or digital-twin validation is claimed."
   ],
   "derivative_provider": {
-    "primary": "probstat.inverse.Rk4ReducedFunctional (discrete adjoint, analytic vector-Jacobian products)",
+    "primary": "uncertis.inverse.Rk4ReducedFunctional (discrete adjoint, analytic vector-Jacobian products)",
     "cross_checks": [
-      "probstat.filtering.StateSpaceParameterModel.score (exact Kalman score)",
-      "probstat.numerics.rk4_state_sensitivity (forward tangent)",
+      "uncertis.inverse.filtering.StateSpaceParameterModel.score (exact Kalman score)",
+      "uncertis.numerics.rk4_state_sensitivity (forward tangent)",
       "central differences of the direct recursion"
     ]
   },
   "backend": "pure Python reference implementation; no NumPy or SciPy",
   "optimizer_settings": {
-    "name": "probstat.optimization.minimize_box_projected",
+    "name": "uncertis.numerics.optimize.minimize_box_projected",
     "memory": 5,
     "gradient_tolerance": "1e-4 (1e-5 for the main data set, 1e-8 for the noise-free fit)",
     "max_function_evaluations": 300,
     "start": "prior mean (main) or (0.3, 3.5) (boundary)"
   },
-  "linear_solver_settings": "none beyond dense 2 x 2 factorizations (probstat.linalg.inverse_spd, adjugate)",
+  "linear_solver_settings": "none beyond dense 2 x 2 factorizations (uncertis.numerics.linalg.inverse_spd, adjugate)",
   "model_and_mesh_version": {
     "model_version": "damped-oscillator-rk4-h0.1-v1",
     "time_grid": {

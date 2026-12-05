@@ -91,7 +91,7 @@ class _Base(unittest.TestCase):
             "source": SourceInfo(),
             "license_note": "synthetic test data, no restriction",
             "files": (RawFile(name, len(data), hashlib.sha256(data).hexdigest()),),
-            "parser": "probstat.measurement.dataset_csv",
+            "parser": "uncertis.measurement.dataset_csv",
             "parser_version": "1",
             "data_schema_version": "1",
             "columns": COLUMNS,

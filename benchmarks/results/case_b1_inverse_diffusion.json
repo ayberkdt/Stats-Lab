@@ -34,14 +34,14 @@
  ],
  "derivative_provider": {
   "reduced_functional": "hand-coded discrete adjoint of the residual actually solved (R_m' p, one adjoint solve), checked by the Taylor test and against the library adjoint",
-  "gauss_newton_krylov_and_dense": "probstat.inverse.EllipticDiffusion1D jvp and vjp (tangent and adjoint solves)",
+  "gauss_newton_krylov_and_dense": "uncertis.inverse.EllipticDiffusion1D jvp and vjp (tangent and adjoint solves)",
   "finite_differences": "not used for any result"
  },
  "backend": {
   "linalg_backend": "PythonBackend()",
   "python": "3.12.1",
   "platform": "Windows-11-10.0.26300-SP0",
-  "probstat": "0.27.0",
+  "uncertis": "0.27.0",
   "arithmetic": "float64 except the verification case (Fraction)"
  },
  "optimizer_settings": {

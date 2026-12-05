@@ -33,21 +33,21 @@
     "finite_differences": "only in the one-point callback check"
   },
   "backend": {
-    "implementation": "pure Python reference backend of probstat",
+    "implementation": "pure Python reference backend of uncertis",
     "python": "3.12.1",
     "platform": "Windows-11-10.0.26300-SP0",
     "optional_packages": "none used"
   },
   "optimizer_settings": {
-    "solver": "probstat.optimization.minimize_interior_point",
+    "solver": "uncertis.numerics.optimize.minimize_interior_point",
     "tolerance_deterministic": 1e-09,
     "tolerance_cvar": 1e-08,
     "max_iterations": 200,
-    "qp_model": "probstat.optimization.solve_convex_qp defaults"
+    "qp_model": "uncertis.numerics.optimize.solve_convex_qp defaults"
   },
   "linear_solver_settings": {
     "kkt_solves": "dense symmetric indefinite factorization of the interior-point solver (small problems)",
-    "stiffness": "probstat.linalg.sparse_cholesky, ordering rcm"
+    "stiffness": "uncertis.numerics.linalg.sparse_cholesky, ordering rcm"
   },
   "model_and_mesh_version": {
     "model": "serial bar, element stiffness E a / h (EQ-LINALG-SPARSE-004)",
@@ -56,7 +56,7 @@
   },
   "seed_lineage": {
     "root_seed": 20261205,
-    "stream": "probstat.foundations.RandomStream",
+    "stream": "uncertis.core.RandomStream",
     "children": {
       "derivative": "child('derivative', n)",
       "callbacks": "child('callbacks')",

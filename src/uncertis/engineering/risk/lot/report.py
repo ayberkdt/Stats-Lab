@@ -45,7 +45,7 @@ __all__ = [
 
 # a file-format identifier, kept from before the rename (ADR-0451); the method
 # names a report lists keep their text as well (ADR-0452)
-_HEADER = "probstat requirement report v1"
+_HEADER = "uncertis requirement report v1"
 
 
 def _text(value: str, name: str) -> str:
