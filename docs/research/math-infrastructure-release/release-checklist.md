@@ -5,8 +5,18 @@ checkable line names what backs it: a test file, a command or a file, written as
 `command: <command>` or `file: <path>`. A `<name>` inside a command is a placeholder for a path the
 person running the check chooses. `tests/test_campaign_report.py` fails when a listed file or test is
 missing, when a command names a script or file that is missing, and when a checkable line names nothing.
-The test does not run the commands; the person who signs a gate does, and records the outcome in the
-handoff report (`handoff-report-template.md`) in the Result column, with the exit status.
+`tests/test_release_evidence_m5.py` runs the cheap commands and the file and test-target checks in the
+default run, and runs the expensive ones (lint, types, the benchmark quick run, the evidence manifest, the
+wheel and sdist build, `twine check`, the install into a clean environment and both smoke scripts) only with
+`UNCERTIS_SLOW=1`; the whole-suite command G0-2 is never run from inside the suite. The person who signs a
+gate runs the commands and records the outcome in the handoff report (`handoff-report-template.md`) in the
+Result column, with the exit status.
+
+Commands run at the repository root. With the package not installed in the interpreter, set `PYTHONPATH=src`
+(the commands that import `uncertis`, such as G5-1, fail with `ModuleNotFoundError` without it). `<out>` is a
+new empty directory outside the repository; `build` and `twine` come from the package index and need
+network access. G4-4 rewrites two tracked files (`benchmarks/results/quick.json` and `docs/benchmarks.md`):
+restore them with `git checkout -- <file>` unless the new results are meant to be committed.
 
 A gate is passed only when every line in it has a recorded result. Local results do not by themselves
 show release readiness: the continuous-integration run of the same commit is a separate line of
@@ -45,7 +55,8 @@ project's promotion criteria are met; a release does not change a label.
 | G5 packaging | G5-6 | Dependency licences and notices are present | `file: LICENSE`; `file: LICENSES` | |
 | G5 packaging | G5-7 | A wheel and an sdist build | `command: python -m build --outdir <out> .` | |
 | G5 packaging | G5-8 | Distribution metadata passes | `command: python -m twine check --strict <out>/*` | |
-| G5 packaging | G5-9 | The wheel installed in a clean environment passes the smoke test | `command: python -I tools/smoke_test_wheel.py` | |
+| G5 packaging | G5-9 | The wheel installed in a clean environment passes the smoke tests (installation, every module imports, one call in each domain) | `command: python -I tools/smoke_test_wheel.py`; `command: python -I tools/smoke_test_domains.py` | |
+| G5 packaging | G5-10 | The wheel holds the packages, the typing marker and the licences, and no test, documentation or tooling file; the sdist holds no tooling directory | `test: tests/test_release_evidence_m5.py` | |
 
 ## Declarations (not checkable lines)
 
