@@ -1532,9 +1532,12 @@
    "QuantileFunction": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "QuantityValue": {"kind": "class", "signature": "(value, unit)", "stability": "stable"},
    "RECORD_SCHEMA_VERSION": {"kind": "constant", "stability": "stable", "type": "int"},
+   "RESOURCE_RECORD_SCHEMA_VERSION": {"kind": "constant", "stability": "experimental", "type": "int"},
    "RandomStream": {"kind": "class", "signature": "(seed)", "stability": "stable"},
+   "ResourceRecord": {"kind": "class", "signature": "(label, repeats, warmup, wall_seconds, wall_median_seconds, wall_spread_seconds, tracemalloc_peak_bytes, rss_before_bytes, rss_after_bytes, rss_peak_bytes, methods, platform, python, schema_version=1)", "stability": "experimental"},
    "RestrictableObservation": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "ResultEvidence": {"kind": "class", "signature": "(result_id, method, semantic_kind, assumptions=(), valid_scope='', status='converged', diagnostics=<_HAS_DEFAULT_FACTORY_CLASS>, model_evaluations=0, cost=0.0, numerical_error=None, data_ids=(), data_hash='', seed_lineage=(), algorithm_version='', references=(), warnings=())", "stability": "stable"},
+   "RssSnapshot": {"kind": "class", "signature": "(current_bytes, peak_bytes, method)", "stability": "experimental"},
    "SINGULAR": {"kind": "constant", "stability": "experimental", "type": "str"},
    "SI_PREFIXES": {"kind": "constant", "stability": "stable", "type": "dict"},
    "STAGNATION": {"kind": "constant", "stability": "experimental", "type": "str"},
@@ -1586,6 +1589,7 @@
    "is_success": {"kind": "function", "signature": "(status)", "stability": "experimental"},
    "map_external_status": {"kind": "function", "signature": "(name, table)", "stability": "experimental"},
    "meaningfulness": {"kind": "function", "signature": "(statistic, scale, *, strict=False)", "stability": "stable"},
+   "measure_resources": {"kind": "function", "signature": "(func, *, label, repeats=5, warmup=1, trace_memory=True)", "stability": "experimental"},
    "merge_tree": {"kind": "function", "signature": "(items, combine)", "stability": "experimental"},
    "observation_capabilities": {"kind": "function", "signature": "(value)", "stability": "stable"},
    "package_stability": {"kind": "function", "signature": "(name)", "stability": "stable"},
@@ -1599,6 +1603,7 @@
    "require_non_negative_finite_real": {"kind": "function", "signature": "(value, *, name)", "stability": "stable"},
    "require_probability": {"kind": "function", "signature": "(value, *, name='p')", "stability": "stable"},
    "resolve_stream": {"kind": "function", "signature": "(seed)", "stability": "stable"},
+   "rss_snapshot": {"kind": "function", "signature": "()", "stability": "experimental"},
    "run_blocks": {"kind": "function", "signature": "(task, n_blocks, *, root_seed, executor='serial', workers=1, checkpoint=None, config_digest='', block_size=None, n_samples=None, combine=None, max_in_flight=None, retries=0, retry_on=(<type>,), cancel=None, recover_temp=False, timeout=None)", "stability": "experimental"},
    "run_named_tasks": {"kind": "function", "signature": "(lineage, names, task, *, workers=1)", "stability": "stable"},
    "run_procedure": {"kind": "function", "signature": "(procedure, models, *, max_batch_size=None)", "stability": "stable"},
@@ -6945,6 +6950,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6868,
+ "public_names": 6873,
  "schema": 1
 }
