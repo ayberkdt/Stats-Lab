@@ -111,8 +111,8 @@ References:
     [EQ-OPT-NLP-004], [EQ-OPT-QP-002], [REF-NOCEDAL-WRIGHT-2006]. Sequential
     quadratic programming, Powell's damped BFGS update (Powell 1978), the l1
     merit function (Han 1977), and the elastic subproblem are classical, and so is
-    the second-order correction against the Maratos effect (the effect is named after Maratos 1978; the
-    origin of the correction is not claimed here);
+    the second-order correction against the Maratos effect (the effect is named
+    after Maratos 1978; the origin of the correction is not claimed here);
     none was read for this work (the
     chapter on sequential quadratic programming of [REF-NOCEDAL-WRIGHT-2006]
     is the general reference, not read).

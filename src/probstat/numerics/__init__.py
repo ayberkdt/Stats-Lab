@@ -199,15 +199,6 @@ from .implicit_derivatives import (
 from .integration import integrate
 from .integration_result import IntegrationResult
 from .networks import ACTIVATIONS, MLP
-from .ode import (
-    EVENT_LOCATIONS,
-    METHOD_ORDERS,
-    ODE_METHODS,
-    EventSolution,
-    FixedStepTrajectory,
-    integrate_fixed_step,
-    integrate_to_event,
-)
 from .nlp_solution_adapter import (
     NLP_KKT_THRESHOLD,
     NLP_MARGIN_TOLERANCE,
@@ -231,6 +222,15 @@ from .nlp_solution_adapter import (
     check_parameter_derivatives,
     nlp_solution_map,
     resolve_check,
+)
+from .ode import (
+    EVENT_LOCATIONS,
+    METHOD_ORDERS,
+    ODE_METHODS,
+    EventSolution,
+    FixedStepTrajectory,
+    integrate_fixed_step,
+    integrate_to_event,
 )
 from .ode_adjoint import AdjointGradient, rk4_adjoint_gradient
 from .ode_event_adjoint import EventAdjointGradient, rk4_event_adjoint_gradient
