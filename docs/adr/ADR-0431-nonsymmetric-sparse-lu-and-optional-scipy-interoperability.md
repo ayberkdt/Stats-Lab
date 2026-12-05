@@ -46,15 +46,21 @@ sparse LU and no SciPy code outside the lazy NumPy backend. The dense
    counts (an arrow matrix gives a dense pattern); the test shows the arrow
    matrix with no fill under `A + A'` and with full fill under `A'A`.
 5. **Singular matrices.** A column without a candidate, with
-   `max |x| <= tau max |A(:, q_j)|` (`tau = pivot_tolerance`, default `1e-12`)
-   or with a nonfinite entry refuses the matrix: status `singular` or
+   `max |x| <= tau s_j` (`tau = pivot_tolerance`, default `1e-12`; `s_j` is the
+   largest ORIGINAL entry of column `q_j` among the rows that are still
+   candidates, so a row scaling cancels; for a column with no original entry on
+   a candidate row, the largest original entry of the candidate rows, and
+   failing that of the column) or with a nonfinite entry refuses the matrix: status `singular` or
    `nonfinite`, no factor, the failing column (position and original index),
    the largest candidate and the structural rank. The kind is `structural`
    when a maximum matching of the pattern is smaller than `n` (augmenting
-   paths, iterative) and `numerical` otherwise; the label does not rest on
-   where the elimination happened to fail (a structurally singular matrix can
-   fail numerically at an earlier column, as the test with rows 1 and 2 on one
-   column shows). No diagonal is shifted and nothing is perturbed. `solve`,
+   paths, iterative) and `numerical` otherwise. The matching is computed BEFORE
+   the numeric phase, column by column in the order `q`: a structurally
+   singular pattern is refused for every tolerance (with `tau = 0` a rounding
+   residue used to pass as a pivot in 35 of 800 probe factorizations), with
+   `failed_column` the first column that cannot be matched (for
+   `[[1,1,1],[1,0,0],[1,0,0]]` in the natural order, column 2) and
+   `failed_pivot = 0.0`. No diagonal is shifted and nothing is perturbed. `solve`,
    `solve_transpose`, `solve_many`, `lower` and `upper` then raise
    `SparseFactorizationError` (the class of ADR-0427 is reused for the same
    meaning).
@@ -83,7 +89,8 @@ sparse LU and no SciPy code outside the lazy NumPy backend. The dense
    `obj.tocoo()` in its order, sums repeated positions in that order (the
    `from_triplets` rule: a floating sum may depend on the order), accepts
    boolean, integer (each value exactly representable in `float64`) and
-   floating dtypes of at most eight bytes, and refuses complex dtypes,
+   floating dtypes of at most eight bytes, and keeps the explicit zeros that `obj.tocoo()` passes on (the DIA
+   conversion drops stored zeros), and refuses complex dtypes,
    extended-precision dtypes wider than eight bytes, nonfinite data, objects
    that are not SciPy sparse and one-dimensional arrays. `scipy_splu_solve`
    solves with `scipy.sparse.linalg.splu` (including `trans="T"`) and turns

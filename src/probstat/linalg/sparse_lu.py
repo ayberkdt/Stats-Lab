@@ -63,7 +63,8 @@ oracle): ``to_scipy_csr``, ``from_scipy_sparse``, ``scipy_splu_solve`` and
   depend on the order). The dtype must be boolean, integer (every value must
   be exactly representable in ``float64``) or floating point of at most
   eight bytes; complex and extended-precision floats are refused. Nonfinite
-  entries are refused. Explicit zeros are kept by default.
+  entries are refused. Explicit zeros that are present in ``obj.tocoo()`` are
+  kept by default (SciPy's DIA conversion drops stored zeros).
 - ``scipy_splu_solve`` solves with ``scipy.sparse.linalg.splu`` for a
   comparison; it is a comparator only.
 
@@ -99,11 +100,18 @@ Common pitfalls:
     - ``status == "converged"`` means the factorization completed. A
       refused one has no factor and ``solve`` raises; test the status or
       ``failed_kind``, do not catch the refusal to go on.
-    - ``pivot_tolerance`` is RELATIVE to the largest entry of the original
-      column: a column whose pivot cancels to below that fraction is refused
-      as numerically singular, so an exactly nonsingular but extremely ill
-      conditioned matrix may be refused (lower the tolerance and read
+    - ``pivot_tolerance`` is RELATIVE to the largest ORIGINAL entry of the
+      column among the rows that are still pivot candidates (for a column
+      with no such entry: the largest original entry of the candidate rows;
+      failing that, of the column): a column whose LARGEST
+      CANDIDATE falls to or below that fraction is refused as numerically
+      singular (a diagonal pivot taken with ``pivot_threshold < 1`` may be
+      smaller; read ``min_pivot_ratio``). Row scaling therefore does not
+      change the decision, but an exactly nonsingular, extremely ill
+      conditioned matrix may still be refused (lower the tolerance and read
       ``min_pivot_ratio`` and ``pivot_growth``).
+    - A structurally singular matrix is refused before the numeric phase for
+      every tolerance (``failed_kind == "structural"``).
     - ``pivot_growth`` is ``max |entries computed in a column| / max |A|``,
       a LOWER bound of Wilkinson's growth factor, which also counts the
       intermediate Schur-complement entries that a left-looking algorithm
@@ -243,41 +251,54 @@ def _columns(
 # ---------------------------------------------------------------------------
 
 
-def _maximum_matching(
-    rows: int, columns: int, colptr: Sequence[int], rowind: Sequence[int]
-) -> int:
-    """Return the size of a maximum matching of the bipartite pattern.
+def _match_columns(
+    rows: int,
+    columns: int,
+    colptr: Sequence[int],
+    rowind: Sequence[int],
+    order: Sequence[int],
+) -> tuple[int, int]:
+    """Match the columns one at a time in ``order`` by augmenting paths.
 
-    A cheap greedy assignment, then one augmenting-path search (iterative
-    depth first) from every unmatched column; ``O(n nnz)`` in the worst
-    case, ``O(nnz)`` when the greedy assignment is already perfect.
+    Each column first takes a free row of its own if it has one, otherwise an
+    augmenting path (iterative depth first search) is looked for. A column
+    that cannot be matched when its turn comes proves that the columns up to
+    and including it have no matching, so the first such position is the
+    first structurally dependent column of the order. ``O(n nnz)`` in the
+    worst case, ``O(nnz)`` when free rows are always found.
 
     Args:
         rows: Number of rows.
         columns: Number of columns.
         colptr: Column pointers.
         rowind: Row indices.
+        order: The columns in the order they are processed.
 
     Returns:
-        The number of matched columns.
+        ``(rank, first_failure)``: the size of a maximum matching and the
+        position in ``order`` of the first column that could not be matched
+        (``-1`` if none).
 
     References:
         [EQ-LINALG-SPLU-002]. No equation is evaluated.
 
     """
     match_row = [-1] * rows
-    match_col = [-1] * columns
     matched = 0
-    for j in range(columns):
-        for p in range(colptr[j], colptr[j + 1]):
-            if match_row[rowind[p]] < 0:
-                match_row[rowind[p]] = j
-                match_col[j] = rowind[p]
-                matched += 1
-                break
+    first_failure = -1
     visited = [-1] * rows
-    for start in range(columns):
-        if match_col[start] >= 0:
+    for position, start in enumerate(order):
+        free = next(
+            (
+                rowind[p]
+                for p in range(colptr[start], colptr[start + 1])
+                if match_row[rowind[p]] < 0
+            ),
+            -1,
+        )
+        if free >= 0:
+            match_row[free] = start
+            matched += 1
             continue
         path_cols = [start]
         path_ptr = [colptr[start]]
@@ -291,19 +312,17 @@ def _maximum_matching(
             while pos < end:
                 row = rowind[pos]
                 pos += 1
-                if visited[row] == start:
+                if visited[row] == position:
                     continue
-                visited[row] = start
+                visited[row] = position
                 path_ptr[-1] = pos
+                path_rows.append(row)
                 if match_row[row] < 0:
-                    path_rows.append(row)
                     for c, r in zip(path_cols, path_rows, strict=True):
                         match_row[r] = c
-                        match_col[c] = r
                     matched += 1
                     done = True
                 else:
-                    path_rows.append(row)
                     path_cols.append(match_row[row])
                     path_ptr.append(colptr[match_row[row]])
                     advanced = True
@@ -313,7 +332,9 @@ def _maximum_matching(
                 path_ptr.pop()
                 if path_rows:
                     path_rows.pop()
-    return matched
+        if not done and first_failure < 0:
+            first_failure = position
+    return matched, first_failure
 
 
 def structural_rank(matrix: CSRMatrix | CSCMatrix) -> int:
@@ -340,7 +361,7 @@ def structural_rank(matrix: CSRMatrix | CSCMatrix) -> int:
         raise TypeError("matrix must be a CSRMatrix or a CSCMatrix")
     colptr, rowind, _ = _columns(matrix)
     rows, columns = matrix.shape
-    return _maximum_matching(rows, columns, colptr, rowind)
+    return _match_columns(rows, columns, colptr, rowind, range(columns))[0]
 
 
 # ---------------------------------------------------------------------------
@@ -472,7 +493,8 @@ class SparseLUFactorization:
             lower bound of Wilkinson's growth factor).
         max_l: Largest magnitude of an entry of ``L`` (``<= 1`` with
             ``pivot_threshold = 1``, ``<= 1 / pivot_threshold`` otherwise).
-        min_pivot_ratio: Smallest ``|pivot| / max |A(:, j)|`` over the
+        min_pivot_ratio: Smallest ``|pivot| / s_j`` (``s_j``: the scale of the
+            singularity test, see ``pivot_tolerance``) over the
             accepted pivots (``inf`` for an empty matrix).
         pivot_threshold: The threshold ``u`` used.
         pivot_tolerance: The relative singularity tolerance used.
@@ -852,9 +874,11 @@ def sparse_lu_factor(
         pivot_threshold: ``u`` in ``(0, 1]``; the diagonal candidate is taken
             when ``|x_d| >= u * max |x|`` (``1.0``: partial pivoting).
         pivot_tolerance: A column whose largest candidate is at most this
-            fraction of the largest entry of the original column is refused
-            as numerically singular (``0`` refuses only an exactly zero
-            candidate).
+            fraction of the largest original entry of the column among the
+            rows that are still candidates (if there is none: of those rows;
+            failing that, of the column) is refused as numerically
+            singular (``0`` refuses only an exactly zero candidate). A
+            structurally singular pattern is refused for every value.
 
     Returns:
         A :class:`SparseLUFactorization` (check ``status``).
@@ -910,6 +934,10 @@ def _numeric_lu(
     """
     nnz_a = len(values)
     max_a = max((abs(v) for v in values), default=0.0)
+    rank, first_failure = _match_columns(n, n, colptr, rowind, q)
+    row_max = [0.0] * n
+    for row, value in zip(rowind, values, strict=True):
+        row_max[row] = max(row_max[row], abs(value))
     pinv = [-1] * n
     pivots: list[int] = []
     lp = [0]
@@ -935,9 +963,6 @@ def _numeric_lu(
             [EQ-LINALG-SPLU-002]. No equation is evaluated.
 
         """
-        rank = _maximum_matching(n, n, colptr, rowind)
-        if kind == "numerical" and rank < n:
-            kind = "structural"
         return SparseLUFactorization(
             status=status,
             converged=False,
@@ -974,15 +999,24 @@ def _numeric_lu(
             u_diagonal=(),
         )
 
+    if rank < n:
+        # No pivoting sequence exists for any values on this pattern: refuse
+        # before the numeric phase, whatever the tolerance.
+        return refusal("structural", "singular", first_failure, 0.0)
+
     for j in range(n):
         k = q[j]
         start, stop = colptr[k], colptr[k + 1]
         order: list[int] = []
         column_max = 0.0
+        candidate_max = 0.0
         for p in range(start, stop):
             row = rowind[p]
             work[row] = values[p]
-            column_max = max(column_max, abs(values[p]))
+            magnitude = abs(values[p])
+            column_max = max(column_max, magnitude)
+            if pinv[row] < 0:
+                candidate_max = max(candidate_max, magnitude)
             if mark[row] != j:
                 _reach(row, j, pinv, lp, li, mark, order)
         for node in reversed(order):
@@ -996,6 +1030,7 @@ def _numeric_lu(
         best = -1.0
         ipiv = -1
         candidates = 0
+        row_scale = 0.0
         finite = True
         for node in order:
             magnitude = abs(work[node])
@@ -1005,12 +1040,19 @@ def _numeric_lu(
             growth = max(growth, magnitude)
             if pinv[node] < 0:
                 candidates += 1
+                row_scale = max(row_scale, row_max[node])
                 if magnitude > best or (magnitude == best and node < ipiv):
                     best = magnitude
                     ipiv = node
         if not finite:
             return refusal("nonfinite", "nonfinite", j, math.nan)
-        if candidates == 0 or best <= tolerance * column_max or best == 0.0:
+        # Scale of the test: the original entries of this column on the rows
+        # that are still candidates (a row scaling then cancels); when none of
+        # them has an original entry in this column (pure fill rows), the
+        # largest original entry of the candidate rows, and the whole column
+        # if that is zero too.
+        scale = candidate_max or row_scale or column_max
+        if candidates == 0 or best <= tolerance * scale or best == 0.0:
             return refusal("numerical", "singular", j, max(best, 0.0))
         diagonal = pinv[k] < 0 and mark[k] == j
         if diagonal and abs(work[k]) >= threshold * best and ipiv != k:
@@ -1020,7 +1062,7 @@ def _numeric_lu(
         else:
             off_diagonal_pivots += 1
         pivot = work[ipiv]
-        min_ratio = min(min_ratio, abs(pivot) / column_max)
+        min_ratio = min(min_ratio, abs(pivot) / scale)
         for node in order:
             c = pinv[node]
             value = work[node]
@@ -1177,7 +1219,9 @@ def from_scipy_sparse(obj: Any, *, explicit_zeros: str = "keep") -> CSRMatrix:
     Args:
         obj: A SciPy sparse matrix or array of dimension two.
         explicit_zeros: ``"keep"`` (default) or ``"drop"``, as in
-            :func:`~probstat.linalg.from_triplets`.
+            :func:`~probstat.linalg.from_triplets`. Only zeros that
+            ``obj.tocoo()`` passes on can be kept (SciPy's DIA conversion
+            drops stored zeros).
 
     Returns:
         The matrix in canonical CSR form.

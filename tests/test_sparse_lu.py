@@ -168,6 +168,37 @@ def brute_structural_rank(rows: int, cols: int, nz: Sequence[Sequence[bool]]) ->
     return best(0, frozenset())
 
 
+def reference_pivot_rows(
+    dense: Sequence[Sequence[float]], q: Sequence[int], u: Fraction
+) -> list[int]:
+    """Pivot rows of exact threshold partial pivoting, columns taken in order ``q``.
+
+    A right-looking elimination in exact fractions, independent of the module:
+    at step ``j`` the candidates are the rows not yet pivotal, the diagonal row
+    is ``q[j]``, and the rule is the documented one.
+    """
+    n = len(dense)
+    work = [[Fraction(v) for v in row] for row in dense]
+    pivotal: list[int] = []
+    for j in range(n):
+        col = q[j]
+        rows = [i for i in range(n) if i not in pivotal]
+        top = max(abs(work[i][col]) for i in rows)
+        assert top > 0
+        if col in rows and abs(work[col][col]) >= u * top:
+            pick = col
+        else:
+            pick = min(i for i in rows if abs(work[i][col]) == top)
+        for i in rows:
+            if i != pick and work[i][col] != 0:
+                factor = work[i][col] / work[pick][col]
+                work[i] = [
+                    a - factor * b for a, b in zip(work[i], work[pick], strict=True)
+                ]
+        pivotal.append(pick)
+    return pivotal
+
+
 def convection_diffusion(n: int, lower: float, diag: float, upper: float) -> CSRMatrix:
     """``tridiag(lower, diag, upper)`` as a CSR matrix."""
     triplets = []
@@ -337,6 +368,43 @@ class PivotingTests(unittest.TestCase):
                 )
                 self.assertLessEqual(worst, 1.0 / u + 1e-12, (seed, u))
                 self.assertLess(abs(worst - f.max_l), 1e-10, (seed, u))
+
+    def test_pivot_choice_against_an_independent_threshold_reference(self) -> None:
+        """Pivot rows equal those of an exact threshold-pivoting elimination.
+
+        The reference does not take the module's permutation: it eliminates the
+        columns in the order ``q`` in exact fractions and applies the documented
+        rule (the diagonal row if it is a candidate and ``|x_d| >= u max``,
+        otherwise the smallest row among the largest magnitudes).
+        """
+        compared = 0
+        for seed in range(40):
+            n = 4 + seed % 6
+            dense = random_dense(500 + seed, n, 2 * n)
+            rng = random.Random(seed)
+            q = list(range(n))
+            if seed % 2:
+                rng.shuffle(q)
+            for u in (1.0, 0.3):
+                expected = reference_pivot_rows(dense, q, Fraction(u))
+                f = sparse_lu_factor(from_dense(dense), tuple(q), pivot_threshold=u)
+                self.assertTrue(f.converged, (seed, u))
+                self.assertEqual(list(f.row_permutation), expected, (seed, u))
+                compared += 1
+        self.assertEqual(compared, 80)
+
+    def test_tie_between_the_diagonal_and_a_smaller_row_goes_to_the_diagonal(
+        self,
+    ) -> None:
+        """Column 1 is ``(2, -2, 1)``: rows 0 and 1 tie and the diagonal row 1 wins."""
+        dense = [[1.0, 2.0, 0.0], [0.0, -2.0, 1.0], [1.0, 1.0, 3.0]]
+        f = sparse_lu_factor(from_dense(dense), (1, 0, 2), pivot_threshold=1.0)
+        self.assertEqual(f.row_permutation[0], 1)
+        self.assertGreaterEqual(f.diagonal_pivots, 1)
+        self.assertEqual(
+            list(f.row_permutation),
+            reference_pivot_rows(dense, [1, 0, 2], Fraction(1)),
+        )
 
 
 class ExactFactorsTests(unittest.TestCase):
@@ -592,12 +660,13 @@ class RefusalTests(unittest.TestCase):
         self.assertEqual((f.status, f.failed_kind), ("singular", "structural"))
         self.assertEqual((f.failed_column, f.failed_index, f.failed_pivot), (1, 1, 0.0))
         self.assertEqual(f.structural_rank, 2)
-        # rows 1 and 2 only meet column 0: the structural rank is 2 although the
-        # first failing elimination column (1) is a numerical cancellation.
+        # rows 1 and 2 only meet column 0, so the structural rank is 2; the
+        # first column that cannot be matched in the natural order is column 2.
         dense = [[1.0, 1.0, 1.0], [1.0, 0.0, 0.0], [1.0, 0.0, 0.0]]
         g = sparse_lu_factor(from_dense(dense), "natural")
         self.assert_refused(g)
         self.assertEqual((g.failed_kind, g.structural_rank), ("structural", 2))
+        self.assertEqual((g.failed_column, g.failed_index), (2, 2))
         self.assertEqual(structural_rank(from_dense(dense)), 2)
 
     def test_numerically_singular_exact(self) -> None:
@@ -632,8 +701,8 @@ class RefusalTests(unittest.TestCase):
         )
         self.assertLess(f.failed_pivot, 1e-12 * 9.0)
         loose = sparse_lu_factor(from_dense(dense), "natural", pivot_tolerance=0.0)
-        if loose.converged:
-            self.assertLess(loose.min_pivot_ratio, 1e-15)
+        self.assertTrue(loose.converged)
+        self.assertLess(loose.min_pivot_ratio, 1e-12)
 
     def test_nonfinite_pivot(self) -> None:
         """An overflow in the elimination is reported as ``nonfinite``."""
@@ -671,19 +740,102 @@ class RefusalTests(unittest.TestCase):
             structural_rank([[1.0]])  # type: ignore[arg-type]
 
     def test_structural_rank_needs_augmenting_paths(self) -> None:
-        """A pattern where the greedy assignment is not maximum (a path of length 3)."""
-        # columns: 0 -> rows {0, 1}; 1 -> rows {0}. Greedy matches 0-0, then 1 needs
-        # the augmenting path 1 -> 0 -> (col 0) -> 1.
-        dense = [[1.0, 1.0], [1.0, 0.0]]
-        self.assertEqual(structural_rank(from_dense(dense)), 2)
-        n = 40
-        chain = [[0.0] * n for _ in range(n)]
-        for j in range(n):
-            chain[j][j] = 1.0
-            if j:
-                chain[j - 1][j] = 1.0
-        chain[0][0] = 1.0
-        self.assertEqual(structural_rank(from_dense(chain)), n)
+        """Greedy matching is imperfect; the augmenting path has length ``n``.
+
+        Column ``j < n - 1`` holds rows ``{j, j + 1}`` and the last column only
+        row 0. Taking the first free row, column ``j`` takes row ``j`` and the
+        last column finds row 0 used; the only perfect matching shifts every
+        column by one row, an augmenting path through all ``n`` columns.
+        """
+        n = 2000
+        columns = [[j, j + 1] for j in range(n - 1)] + [[0]]
+        used: set[int] = set()
+        greedy = 0
+        for rows in columns:
+            free = [r for r in rows if r not in used]
+            if free:
+                used.add(free[0])
+                greedy += 1
+        self.assertEqual(greedy, n - 1)
+        triplets = [(r, j, 1.0) for j, rows in enumerate(columns) for r in rows]
+        a = from_triplets((n, n), triplets)
+        self.assertEqual(structural_rank(a), n)
+        small = 300
+        shifted = [(j, j, 1.0) for j in range(small - 1)]
+        shifted += [(j + 1, j, 3.0) for j in range(small - 1)] + [(0, small - 1, 1.0)]
+        s = from_triplets((small, small), shifted)
+        self.assertEqual(structural_rank(s), small)
+        f = sparse_lu_factor(s, "natural")
+        self.assertTrue(f.converged)
+        x_true = [float(1 + k % 4) for k in range(small)]
+        x = f.solve(list(s.matvec(x_true)))
+        self.assertLess(max(abs(u - v) for u, v in zip(x, x_true, strict=True)), 1e-9)
+
+    def test_deficient_pattern_is_refused_for_every_tolerance(self) -> None:
+        """``k`` columns on ``k - 1`` rows: structural refusal even with ``tau = 0``.
+
+        With ``pivot_tolerance = 0`` a rounding residue could pass as a pivot
+        (35 of 800 such factorizations did in a probe); the structural rank is
+        computed first, so none does.
+        """
+        rng = random.Random(77)
+        for trial in range(60):
+            n = 6
+            dense = [[0.0] * n for _ in range(n)]
+            for j in range(5):
+                for i in rng.sample(range(4), 2):
+                    dense[i][j] = rng.randint(1, 13) / 7.0
+            for i in range(n):
+                dense[i][5] = rng.randint(1, 13) / 7.0
+            a = from_dense(dense)
+            rank = structural_rank(a)
+            self.assertLess(rank, 6, trial)
+            for u in (1.0, 0.1):
+                for tau in (0.0, 1e-12):
+                    f = sparse_lu_factor(
+                        a, "natural", pivot_threshold=u, pivot_tolerance=tau
+                    )
+                    self.assertFalse(f.converged, (trial, u, tau))
+                    self.assertEqual(f.failed_kind, "structural", (trial, u, tau))
+                    self.assertEqual(f.structural_rank, rank)
+                    self.assertEqual(f.failed_pivot, 0.0)
+        # hand case: columns 0 and 1 both live on row 0 only
+        g = sparse_lu_factor(
+            from_dense([[1.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0, 0.0, 1.0]]),
+            "natural",
+            pivot_tolerance=0.0,
+        )
+        self.assertEqual((g.failed_kind, g.failed_column), ("structural", 1))
+
+    def test_row_scaling_does_not_cause_a_false_singular_refusal(self) -> None:
+        """Badly row-scaled nonsingular matrices factor; singular ones stay refused."""
+        for dense, b in (
+            ([[2e13, 1e13], [1.0, 2.0]], [3e13, 3.0]),
+            ([[1e13, 1e13], [0.0, 1.0]], [2e13, 1.0]),
+        ):
+            for ordering in ("natural", "rcm", "min_degree"):
+                f = sparse_lu_factor(from_dense(dense), ordering)
+                self.assertTrue(f.converged, (dense, ordering))
+                self.assertGreater(f.min_pivot_ratio, 0.1)
+                self.assertLess(max_error(f.solve(b), [1, 1]), 1e-12)
+                self.assertLess(
+                    max_error(
+                        f.solve_transpose(
+                            [dense[0][0] + dense[1][0], dense[0][1] + dense[1][1]]
+                        ),
+                        [1, 1],
+                    ),
+                    1e-12,
+                )
+        # the unscaled singular examples are still refused
+        for dense in (
+            [[1.0, 2.0], [2.0, 4.0]],
+            [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]],
+        ):
+            self.assertFalse(sparse_lu_factor(from_dense(dense), "natural").converged)
+        # scaling the rows of a singular matrix keeps it singular
+        scaled = [[1e13 * v for v in [1.0, 2.0]], [2.0, 4.0]]
+        self.assertFalse(sparse_lu_factor(from_dense(scaled), "natural").converged)
 
 
 # ---------------------------------------------------------------------------
@@ -810,15 +962,14 @@ class ConvectionDiffusionTests(unittest.TestCase):
         self.assertEqual(record.calls, [])
         self.assertEqual(f.status, "converged")
         self.assertEqual(sorted(f.column_permutation), list(range(n)))
-        scale = 2.0 * 5.0
         for solution, rhs, flag in ((x, b, False), (y, c, True)):
             residual = stencil_apply(
                 solution, self.LOWER, self.DIAG, self.UPPER, transpose_=flag
             )
             worst = max(abs(r - s) for r, s in zip(residual, rhs, strict=True))
-            self.assertLess(worst, 1e-12 * scale * 4.0)
+            self.assertLess(worst, 1e-13)
             self.assertLess(
-                max(abs(u - v) for u, v in zip(solution, x_float, strict=True)), 1e-9
+                max(abs(u - v) for u, v in zip(solution, x_float, strict=True)), 1e-11
             )
         self.assertEqual(many[0], x)
         # tridiagonal: a bounded number of entries per row in the factors
@@ -826,6 +977,52 @@ class ConvectionDiffusionTests(unittest.TestCase):
         self.assertLessEqual(f.max_l, 1.0)
         self.assertLess(f.pivot_growth, 10.0)
         self.assertEqual(f.solve_flops, 2 * f.nnz_l + 2 * (f.nnz_u - n) + n)
+
+    def test_ten_thousand_unknowns_with_off_diagonal_pivots(self) -> None:
+        """Rows swapped in pairs: pivoting off the diagonal at ``n = 10^4``.
+
+        ``A = P T`` with ``T`` the matrix above and ``P`` the exchange of rows
+        ``2i`` and ``2i + 1``. Observed (natural order): 26 off-diagonal pivots,
+        growth 1, residuals about ``4e-15`` and errors ``3e-13`` and ``1e-12``;
+        the bounds below are those levels with a margin of about 25 to 100.
+        """
+        n = 10_000
+        triplets = []
+        for i in range(n):
+            triplets.append((i ^ 1, i, self.DIAG))
+            if i > 0:
+                triplets.append((i ^ 1, i - 1, self.LOWER))
+            if i < n - 1:
+                triplets.append((i ^ 1, i + 1, self.UPPER))
+        a = from_triplets((n, n), triplets)
+        x_true = [float((7 * k) % 101 - 50) / 10.0 for k in range(n)]
+
+        def apply(x: Sequence[float]) -> list[float]:
+            t = stencil_apply(x, self.LOWER, self.DIAG, self.UPPER)
+            return [t[i ^ 1] for i in range(n)]
+
+        def apply_t(y: Sequence[float]) -> list[float]:
+            z = [0.0] * n
+            for i in range(n):
+                z[i ^ 1] = y[i]
+            return stencil_apply(z, self.LOWER, self.DIAG, self.UPPER, transpose_=True)
+
+        b, c = apply(x_true), apply_t(x_true)
+        with no_dense_guard() as record:
+            f = sparse_lu_factor(a, "natural")
+            x, y = f.solve(b), f.solve_transpose(c)
+        self.assertEqual(record.calls, [])
+        self.assertTrue(f.converged)
+        self.assertGreaterEqual(f.off_diagonal_pivots, 20)
+        self.assertEqual(f.row_permutation[:6], (1, 0, 3, 2, 5, 4))
+        self.assertLessEqual(f.max_l, 1.0)
+        self.assertLess(f.pivot_growth, 1.5)
+        self.assertLess(f.nnz_l + f.nnz_u, 4 * n)
+        for solution, rhs, op in ((x, b, apply), (y, c, apply_t)):
+            worst = max(abs(r - s) for r, s in zip(op(solution), rhs, strict=True))
+            self.assertLess(worst, 2e-13)
+        self.assertLess(max(abs(u - v) for u, v in zip(x, x_true, strict=True)), 1e-11)
+        self.assertLess(max(abs(u - v) for u, v in zip(y, x_true, strict=True)), 1e-10)
 
     @unittest.skipUnless(SLOW, "slow tier")
     def test_slow_hundred_thousand_unknowns(self) -> None:
