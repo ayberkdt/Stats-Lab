@@ -64,6 +64,7 @@ from uncertis.numerics.optimize.manifold.embedded import (
     HessianManifold,
     Manifold,
     TransportManifold,
+    _tangent_basis,
     require_manifold,
 )
 from uncertis.numerics.optimize.results import OptimizationResult
@@ -222,17 +223,22 @@ def _combine(a: float, u: Sequence[float], b: float, v: Sequence[float]) -> Vect
 
 
 def _has_hidden_metric(manifold: object) -> bool:
-    """Return whether a component of a product has its own gradient map or frame.
+    """Return whether a product hides a component metric that it does not combine.
 
-    A product manifold does not combine the ``riemannian_gradient`` or the
-    orthonormal frame of a component (``SymmetricPositiveDefinite``), so a
-    product that contains such a component cannot be used by methods that take
-    ``project_tangent`` as the gradient.
+    A :class:`~uncertis.numerics.optimize.manifold.embedded.ProductManifold`
+    maps the ambient gradient block by block (``riemannian_gradient``) and
+    provides the block orthonormal frames, so it is not hidden here (it refuses
+    a framed component without a gradient map and with a non-dot metric
+    itself). A different object that exposes ``components`` with a component
+    that has its own gradient map or frame but no such map of its own cannot be
+    used by methods that take ``project_tangent`` as the gradient.
 
     References:
         [EQ-OPT-RIEM-005]. No mathematical equation is evaluated.
 
     """
+    if hasattr(manifold, "riemannian_gradient"):
+        return False
     for component in getattr(manifold, "components", ()):
         if hasattr(component, "riemannian_gradient") or hasattr(
             component, "to_orthonormal_frame"
@@ -854,40 +860,6 @@ def check_gradient(
         best_error=best,
         relative_error=best / max(abs(derivative), 1e-300),
     )
-
-
-def _tangent_basis(manifold: Manifold, x: Vector) -> list[Vector]:
-    """Return an orthonormal basis of ``T_x M`` by Gram-Schmidt on projections.
-
-    A manifold that provides ``tangent_basis(x)`` (the SPD manifold: its metric
-    scales with the point, so an absolute Gram-Schmidt threshold is wrong
-    there) supplies the basis itself.
-
-    References:
-        [EQ-OPT-RIEM-008]. Derived here.
-
-    """
-    provided = getattr(manifold, "tangent_basis", None)
-    if callable(provided):
-        return [tuple(b) for b in provided(x)]
-    basis: list[Vector] = []
-    size = manifold.ambient_size
-    for i in range(size):
-        unit = tuple(1.0 if k == i else 0.0 for k in range(size))
-        w = manifold.project_tangent(x, unit)
-        for _ in range(2):
-            for b in basis:
-                w = _combine(1.0, w, -manifold.inner(x, b, w), b)
-        length = manifold.norm(x, w)
-        if length > 1e-8:
-            basis.append(_scale(1.0 / length, w))
-        if len(basis) == manifold.dimension:
-            break
-    if len(basis) != manifold.dimension:
-        raise ValueError(
-            f"found {len(basis)} tangent directions, expected {manifold.dimension}"
-        )
-    return basis
 
 
 def riemannian_hessian_eigenvalues(

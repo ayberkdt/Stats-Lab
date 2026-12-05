@@ -63,6 +63,7 @@ from uncertis.numerics.linalg import (
 )
 
 _DEFAULT_TOLERANCE = 1e-9
+_METRIC_TOLERANCE = 1e-8
 
 
 @runtime_checkable
@@ -1458,10 +1459,54 @@ class SpecialOrthogonal3(_EmbeddedBase):
         )
 
 
+def _tangent_basis(manifold: Manifold, x: Vector) -> list[Vector]:
+    """Return an orthonormal basis of ``T_x M`` by Gram-Schmidt on projections.
+
+    A manifold that provides ``tangent_basis(x)`` (the SPD manifold: its metric
+    scales with the point, so an absolute Gram-Schmidt threshold is wrong
+    there) supplies the basis itself.
+
+    References:
+        [EQ-OPT-RIEM-008]. Derived here.
+
+    """
+    provided = getattr(manifold, "tangent_basis", None)
+    if callable(provided):
+        return [tuple(b) for b in provided(x)]
+    basis: list[Vector] = []
+    size = manifold.ambient_size
+    for i in range(size):
+        unit = tuple(1.0 if k == i else 0.0 for k in range(size))
+        w = manifold.project_tangent(x, unit)
+        for _ in range(2):
+            for b in basis:
+                w = tuple(
+                    p - manifold.inner(x, b, w) * q for p, q in zip(w, b, strict=True)
+                )
+        length = manifold.norm(x, w)
+        if length > 1e-8:
+            basis.append(tuple(c / length for c in w))
+        if len(basis) == manifold.dimension:
+            break
+    if len(basis) != manifold.dimension:
+        raise ValueError(
+            f"found {len(basis)} tangent directions, expected {manifold.dimension}"
+        )
+    return basis
+
+
 class ProductManifold:
     """The product of manifolds with the sum metric and block retractions.
 
-    A flat point is the concatenation of the component points in order.
+    A flat point is the concatenation of the component points in order. The
+    metric is ``<u, v>_x = sum_k <u_k, v_k>_{x_k}`` with the metric of each
+    component, so a component such as
+    :class:`~uncertis.numerics.optimize.manifold.spd.SymmetricPositiveDefinite`
+    keeps its affine-invariant metric inside the product. The ambient gradient
+    is mapped block by block (``riemannian_gradient``: the component's own map
+    if it has one, ``project_tangent`` otherwise), the Steihaug-CG frame is the
+    concatenation of the block frames, and the retraction, the Hessian action
+    and the tangent basis act per block.
 
     Args:
         components: One or more manifolds (objects satisfying :class:`Manifold`).
@@ -1723,6 +1768,160 @@ class ProductManifold:
             )
             for value in c.retract(xb, vb)
         )
+
+    def riemannian_gradient(
+        self, x: Sequence[float], euclidean_gradient: Sequence[float]
+    ) -> Vector:
+        """Map an ambient gradient to the Riemannian gradient block by block.
+
+        A component with a ``riemannian_gradient`` (the SPD manifold, for which
+        it is ``P sym(G) P``) uses it; any other component uses its
+        ``project_tangent``, which is the gradient map of an embedded metric.
+
+        Args:
+            x: Point.
+            euclidean_gradient: Ambient gradient of the objective.
+
+        Returns:
+            The concatenated block gradients, the tangent vector ``g`` with
+            ``<g, v>_x = <grad f, v>`` for every tangent ``v``.
+
+        References:
+            [EQ-OPT-RIEM-004], [EQ-OPT-RIEM-009].
+
+        """
+        out: list[float] = []
+        for c, xb, gb in zip(
+            self._components,
+            self.split(x),
+            self.split(euclidean_gradient, "euclidean_gradient"),
+            strict=True,
+        ):
+            mapper = getattr(c, "riemannian_gradient", None)
+            if callable(mapper):
+                out.extend(mapper(xb, gb))
+                continue
+            if hasattr(c, "to_orthonormal_frame"):
+                # A framed component without its own gradient map may have a
+                # metric other than the dot product, for which project_tangent
+                # would be the wrong gradient: refuse it.
+                self._require_dot_metric(c, xb, gb)
+            out.extend(c.project_tangent(xb, gb))
+        return tuple(out)
+
+    @staticmethod
+    def _require_dot_metric(
+        component: Manifold, xb: Sequence[float], vb: Sequence[float]
+    ) -> None:
+        """Raise if a component metric differs from the dot product on ``vb``.
+
+        References:
+            [EQ-OPT-RIEM-010]. No mathematical equation is evaluated.
+
+        """
+        plain = math.fsum(a * a for a in vb)
+        if abs(component.inner(xb, vb, vb) - plain) > _METRIC_TOLERANCE * (1.0 + plain):
+            raise ValueError(
+                f"the metric of component {component.name} is not the ambient dot "
+                "product and the component has no "
+                "riemannian_gradient / to_orthonormal_frame/from_orthonormal_frame"
+            )
+
+    def _frame(
+        self, x: Sequence[float], v: Sequence[float], name: str, forward: bool
+    ) -> Vector:
+        """Apply the block frame map (or its inverse) to a flat vector.
+
+        A component without frame maps must have the ambient dot product as
+        its metric at its block of ``x``; otherwise the identity would not be
+        an isometry and the call raises.
+
+        References:
+            [EQ-OPT-RIEM-010]. No mathematical equation is evaluated.
+
+        """
+        out: list[float] = []
+        for c, xb, vb in zip(
+            self._components, self.split(x), self.split(v, name), strict=True
+        ):
+            to_frame = getattr(c, "to_orthonormal_frame", None)
+            from_frame = getattr(c, "from_orthonormal_frame", None)
+            if callable(to_frame) and callable(from_frame):
+                out.extend((to_frame if forward else from_frame)(xb, vb))
+                continue
+            self._require_dot_metric(c, xb, vb)
+            out.extend(vb)
+        return tuple(out)
+
+    def to_orthonormal_frame(self, x: Sequence[float], v: Sequence[float]) -> Vector:
+        """Return the block frame coordinates of a tangent vector.
+
+        The map is an isometry from the tangent space with the sum metric to
+        flat vectors with the Euclidean norm: each block is mapped by its
+        component's frame, or kept as it is for an ambient-metric component.
+
+        Args:
+            x: Base point.
+            v: Tangent vector.
+
+        Returns:
+            The concatenated block frames (length ``ambient_size``).
+
+        Raises:
+            ValueError: If a component without frame maps has a metric that
+                differs from the dot product at this point.
+
+        References:
+            [EQ-OPT-RIEM-004], [EQ-OPT-RIEM-010].
+
+        """
+        return self._frame(x, v, "v", True)
+
+    def from_orthonormal_frame(self, x: Sequence[float], w: Sequence[float]) -> Vector:
+        """Return the tangent vector whose block frames are ``w`` (the inverse).
+
+        Args:
+            x: Base point.
+            w: Concatenated block frames.
+
+        Returns:
+            The tangent vector.
+
+        Raises:
+            ValueError: As for :meth:`to_orthonormal_frame`.
+
+        References:
+            [EQ-OPT-RIEM-004], [EQ-OPT-RIEM-010].
+
+        """
+        return self._frame(x, w, "w", False)
+
+    def tangent_basis(self, x: Sequence[float]) -> list[Vector]:
+        """Return a basis of the tangent space, orthonormal in the sum metric.
+
+        Each component supplies its own basis (``tangent_basis`` if it has one,
+        Gram-Schmidt on projections otherwise); a basis vector of component
+        ``k`` is padded with zeros in the other blocks, so vectors of different
+        blocks are orthogonal in the sum metric.
+
+        Args:
+            x: Base point.
+
+        Returns:
+            ``dimension`` flat tangent vectors.
+
+        References:
+            [EQ-OPT-RIEM-004], [EQ-OPT-RIEM-008].
+
+        """
+        basis: list[Vector] = []
+        blocks = self.split(x)
+        for index, (c, xb) in enumerate(zip(self._components, blocks, strict=True)):
+            before = (0.0,) * self._offsets[index]
+            after = (0.0,) * (self._offsets[-1] - self._offsets[index + 1])
+            for b in _tangent_basis(c, xb):
+                basis.append(before + tuple(b) + after)
+        return basis
 
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
