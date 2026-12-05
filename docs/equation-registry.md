@@ -897,6 +897,60 @@ derivative, with one-sided quotients `(x(theta + h d) - x(theta)) / h` and
 - Source: derived here (the Newton step of `R = 0`; the same device as
   [EQ-IMPL-CERT-001] for the residual routes).
 
+### EQ-IMPL-NLP-001 — Parameter derivative of the Lagrangian gradient of a nonlinear program
+
+`d (grad_x L) / d theta = d (grad_x f) / d theta + d (Jc' lambda) / d theta +
+d (Jg' nu) / d theta` at fixed `x`, `lambda`, `nu`, with the bounds `x_j <= u_j`
+and `l_j <= x_j` stacked after the user inequality rows as the rows
+`x_j - u_j` and `l_j - x_j` (constant Jacobians, no `theta` dependence).
+
+- Domain: a problem family `theta -> problem` with exact Hessian callbacks and
+  differentiable data; callbacks that return `None` declare a zero block.
+- Meaning: the mixed block `R_theta` of the solution map of
+  [EQ-IMPL-KKT-001] built from user callbacks; forgetting the two weighted
+  Jacobian terms differentiates another problem.
+- Code: `numerics.nlp_solution_adapter.ParametricNLP`,
+  `numerics.nlp_solution_adapter.nlp_solution_map`,
+  `numerics.nlp_solution_adapter.check_parameter_derivatives`.
+- Source: derived here (product rule on `grad f + Jc' lambda + Jg' nu`,
+  ADR-0429).
+
+### EQ-IMPL-NLP-002 — Gates and margin classification of a solver result
+
+Scaled margins of a stacked inequality row: primal `-g t` and dual
+`omega nu / t` (row scale `t`, objective scale `omega`); active if
+`-g t <= tau` and `omega nu / t > tau`, inactive in the converse case,
+weakly active if both are at most their thresholds, unresolved if both are
+above while the KKT product is small. The KKT residual is recomputed from
+fresh evaluations with the scaled components of the optimization package.
+
+- Domain: finite result, positive scales and thresholds.
+- Meaning: a derivative is returned only for a converged solver status, a
+  recomputed scaled KKT residual at most the threshold, nonnegative scaled
+  multipliers and a strictly complementary classification; every other case
+  is a refusal with a reason code.
+- Code: `numerics.nlp_solution_adapter.nlp_solution_map`,
+  `numerics.nlp_solution_adapter.NLPGateReport`,
+  `numerics.nlp_solution_adapter.ScaledKKTRecord`.
+- Source: derived here; the scaled residual follows the convention of
+  `optimization.nlp` (ADR-0421), the thresholds are conventions (ADR-0429).
+
+### EQ-IMPL-NLP-003 — Batched directions and the two assemblies of dx/dtheta
+
+`dx/dtheta = [dx(e_1) ... dx(e_p)]` by `p` tangents (columns) and
+`dx/dtheta = [grad_theta x_1; ...; grad_theta x_n]` by `n` adjoints with goals
+`e_i` on `x` (rows); both use one factorization of `K`.
+
+- Domain: a converged solution map.
+- Meaning: the two assemblies must agree (a transposition error in either is
+  a dot-test failure of the map); factorizations and solves are counted apart
+  from evaluations of the problem callbacks.
+- Code: `numerics.nlp_solution_adapter.NLPSolutionMap`,
+  `numerics.nlp_solution_adapter.AdapterCounts`,
+  `numerics.nlp_solution_adapter.PrimalJacobian`.
+- Source: derived here (definition of tangent and adjoint, [EQ-IMPL-KKT-001],
+  [EQ-IMPL-KKT-002], ADR-0429).
+
 ## UQ-1 estimation and goodness of fit
 
 ### EQ-INF-MLE-NORM-001 — Normal maximum-likelihood estimators
@@ -14097,6 +14151,58 @@ for `1/2 < p <= 1`.
 - Code: `optimization.box_gradient_mapping`.
 - Source: derived here; classical, not read.
 
+### EQ-OPT-VR-001 — SVRG step with a snapshot full gradient
+
+Epoch snapshot `w`, `mu = (1/n) sum_i grad f_i(w)`; inner step with an index `i_t`
+uniform on `{0, ..., n-1}`: `x <- P(x - eta (grad f_{i_t}(x) - grad f_{i_t}(w) + mu))`;
+next snapshot: the last iterate (option I) or the iterate `w_t` of a `t` uniform on
+`{0, ..., m-1}` (option II).
+
+- Domain: `f = (1/n) sum f_i` with differentiable components; `eta > 0`; `P` the
+  Euclidean projection onto a box (identity without bounds).
+- Meaning: given `x` and `w`, the direction has conditional mean `grad f(x)` because
+  `E[grad f_i(w)] = mu` (derived here; also [REF-JOHNSON-ZHANG-2013], below Eq. (7)),
+  so the step is an unbiased gradient step whose variance shrinks as `x` and `w`
+  approach a minimizer. Cost per epoch with `m` inner steps: `n + 2 m` component
+  gradients ([REF-JOHNSON-ZHANG-2013], Section 2); memory held between steps `3 d`
+  floats (`4 d` with option II), a full pass accumulating in `O(d)`. Convergence as
+  read in [REF-JOHNSON-ZHANG-2013], Theorem 1 (p. 3): the procedure with option II
+  only; every component convex and `L`-smooth (their Eq. (5)); the average
+  `gamma`-strongly convex (Eq. (6)); `alpha = 1/(gamma eta (1 - 2 L eta) m) + 2 L eta
+  / (1 - 2 L eta) < 1`; then `E P(w_s) <= P(w*) + alpha^s (P(w_0) - P(w*))` for the
+  snapshots. Option I (the default here, which the authors use in practice) is not
+  covered by that theorem, and neither is the projected step: the paper treats the
+  unconstrained problem and the proximal variant (Xiao and Zhang) was not read. No
+  convergence claim is made for a given problem; the tests assert empirical envelopes
+  on settings outside these conditions.
+- Code: `optimization.svrg_minimize`.
+- Source: [REF-JOHNSON-ZHANG-2013] (Figure 1, Theorem 1); unbiasedness also derived here.
+
+### EQ-OPT-VR-002 — SAGA step with a gradient table
+
+Table `phi_i` (initially `grad f_i(x0)`), mean `a = (1/n) sum phi_i`; step with an index
+`j`, `g = grad f_j(x)`: `x <- P(x - gamma (g - phi_j + a))`, then `a <- a + (g - phi_j)/n`
+and `phi_j <- g`.
+
+- Domain: as for [EQ-OPT-VR-001]; `gamma > 0`.
+- Meaning: the direction is unbiased for `grad f(x)` because the table is fixed before
+  `j` is drawn, so `E_j[phi_j] = a` ([REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014], Section 3;
+  derived here). The update keeps `a` equal to the mean of the table (reported as
+  `table_mean` and checked through `table_mean_drift`). One component gradient per
+  step, `(n + 1) d` floats of memory, `n` gradients to build the table. Convergence as
+  read in [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014]: Theorem 1 and Corollary 1 (pp. 7 and
+  8): every `f_i` `mu`-strongly convex with `L`-Lipschitz gradient, `gamma = 1/(2(mu n +
+  L))`, and `E||x_k - x*||^2 <= (1 - mu/(2(mu n + L)))^k [||x_0 - x*||^2 + n/(mu n + L)
+  (f(x_0) - <f'(x*), x_0 - x*> - f(x*))]` for single steps `k`, also with a proximal
+  term (so a box projection is covered). Strong convexity of the average only is a
+  remark on p. 2 (rate `1 - mu/(6(mu n + L))`, step `1/(3(mu n + L))`) stated without
+  proof there. Theorem 2 (Appendix C): each `f_i` convex, `gamma = 1/(3L)`, the average
+  iterate satisfies `E F(x_k) - F(x*) <= (4n/k) [(2L/n) ||x_0 - x*||^2 + f(x_0) -
+  <f'(x*), x_0 - x*> - f(x*)]`. No convergence claim is made for a given problem.
+- Code: `optimization.saga_minimize`.
+- Source: [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014] (Section 2, Theorem 1, Corollary 1,
+  Theorem 2); unbiasedness also derived here.
+
 ### EQ-OPT-SAA-001 — Sample-average objective with a declared failure rule
 
 `F_N(x) = (sum_{i in U} w_i f(x, xi_i)) / (sum_{i in U} w_i)` and
@@ -24357,6 +24463,46 @@ spectral norm of `A`.
 - Code: `linalg.normwise_backward_error`, `linalg.BackwardErrorEstimate`,
   `linalg.KrylovResult.status`, `linalg.KrylovResult.stopped_by_callback`.
 - Source: classical, not read. Experimental.
+
+### EQ-LINALG-QLP-001 — MINRES-QLP for a symmetric, possibly singular system
+
+With the Lanczos relation `A V_k = V_(k+1) T_(k+1,k)` of [EQ-LINALG-KRY-012],
+the QR step `Q_k T_k = [R_k; 0]` is followed by right reflections `R_k P_k =
+L_k` (`L_k` lower tridiagonal, `P_k` a product of `2 x 2` reflections
+`P_(k-2,k) P_(k-1,k)` applied after each left reflection). The estimate is
+`x_k = V_k P_k u_k = W_k u_k` with `L_k u_k = t_k`, `t_k = Q_k beta_1 e_1`
+(first `k` entries). The last three columns of `W_k` and the entries
+`mu_(k-2), mu_(k-1), mu_k` of `u_k` are updated by the short recurrences of
+Algorithm 1, lines 8 to 36, of the paper; the entry `mu_k` is set to zero, in
+every iteration, when the last diagonal of `L_k` is negligible (`|gamma_k^(4)|
+<= singular_tolerance max(A_k, rho_k)`), and the run then ends: in exact
+arithmetic `|gamma_k^(4)| >= sigma_min(T_(k+1,k)) > 0` before the Lanczos
+process ends, so a negligible pivot means termination (`T_k` singular).
+The residual norm is `phi_k = |s_k| phi_(k-1)` and `||A r_(k-1)|| = phi_(k-1)
+||[gamma_k, delta_(k+1)]||`; the estimates are `||A||` by (6.2) and `cond` by
+(6.3) of the paper.
+
+- Domain: `A` symmetric (probed, not certified), possibly singular or
+  indefinite; any `b` (compatible or not); `x_0 = 0`. With an SPD
+  preconditioner `M^-1` the recurrences run on `M^(-1/2) A M^(-1/2)`: a
+  compatible system is solved but the solution is not the Euclidean
+  minimum-length one (paper, section 7.2).
+- Meaning: in exact arithmetic `x_k` equals the MINRES iterate for `k` below
+  the Lanczos termination index `ell`, and `x_ell` is the minimum-length
+  solution of a compatible system and the minimum-length least-squares
+  solution of an incompatible one (Theorem 5.1 of the paper). In floating
+  point the termination and the zero decision are thresholds
+  (`singular_tolerance`, a library choice) and the code reports `rank_deficient`
+  (the decision of the last iteration), `lanczos_terminated` and the true
+  residual and `||A r||` computed from the operator. The acceptance of a
+  rank-deficient end by `||A r|| <= (10 tol + 64 eps) ||A|| (||A|| ||x|| +
+  ||b||)` is a library choice, not from the paper. The printed line 33 (`w_(k-2)^(3)`) is replaced by `w_(k-2)^(4)` of
+  equation (5.8) and the condition `k > 2` of line 29 is not applied (ADR-0430).
+- Code: `linalg.minres_qlp`, `linalg.MinresQlpResult`.
+- Source: [REF-CHOI-PAIGE-SAUNDERS-2011], arXiv preprint (Algorithm 1, Table 6.1,
+  equations (5.1) to (5.9), (6.2), (6.3), Theorem 5.1), implemented from the
+  printed algorithm and checked against exact `Fraction` pseudo-inverse
+  solutions; the paper's code was not read. Experimental.
 
 ### EQ-LINALG-ILU-001 — Incomplete LU factorization with zero fill, ILU(0)
 
@@ -42647,6 +42793,51 @@ The fill of `P A P'` depends on `P` only through the graph of `A`. Reverse Cuthi
 - Code: `linalg.sparse_factorization.sparse_ldl_quasidefinite`, `linalg.sparse_factorization.SparseLDLFactorization`.
 - Source: derived here (the invariant above; ADR-0427); strong factorizability of quasi-definite matrices is classical, recalled from Vanderbei 1995, *Symmetric quasidefinite matrices*, not read in this work.
 
+### EQ-LINALG-SPLU-001 — Left-looking sparse LU with a column ordering: `P A Q = L U`
+
+For a square `A` and a column permutation `Q` fixed from the graph of `A` before any value is read, column `j` of `A Q` is `b`. With the columns `l_1, ..., l_(j-1)` of the unit lower factor already known (stored with the original row numbers), solve `L_(j-1) x = b` and split `x`: the entries on rows that already hold a pivot form `U(1:j-1, j)`, the others are the pivot candidates. The nonzero pattern of `x` is the set of rows reachable from the pattern of `b` in the graph with an edge `i -> r` for every stored entry `L_ri` of a pivotal row `i`; a depth-first search yields it, and its reverse postorder is a topological order, so the numeric solve visits only the reach and costs `2 sum nnz(l_k)` over the pivotal rows `k` of the reach. The pivot is the chosen candidate `p`, `U_jj = x_p`, and `L(:, j) = x(candidates except p) / x_p`. Then `P A Q = L U` with `P` the row order of the pivots.
+
+- Domain: square, finite `A`; stored explicit zeros are not part of the pattern; an entry of `L` or `U` that is exactly zero is not stored. The column ordering is `"natural"`, reverse Cuthill-McKee or minimum degree (EQ-LINALG-SPCHOL-003) on the pattern of `A'A` (default; the fill of `L + U` is then bounded for every row permutation by that of the Cholesky factor of `A'A`, a classical statement not read in this work) or of `A + A'`, or a given permutation.
+- Meaning: operation count (derived here) `flops = sum_j [ 2 sum_(k in reach(j), pivotal) nnz(l_k) + (candidates(j) - 1) ]`, a multiply-subtract counting 2 and a division 1; one solve costs `2 nnz(L) + 2 (nnz(U) - n) + n`. For the arrow matrix with the hub first, every column fills (`(n-1)(n-2)` new entries); with the hub last in the `A + A'` ordering none do.
+- Code: `linalg.sparse_lu.sparse_lu_factor`, `linalg.sparse_lu.SparseLUFactorization`.
+- Source: the left-looking algorithm is classical, not read in this work (Gilbert and Peierls, "Sparse partial pivoting in time proportional to arithmetic operations", SIAM J. Sci. Stat. Comput. 9, 1988); the count is derived here (ADR-0431) and is checked in the tests against an exact LU of `P A Q`.
+
+### EQ-LINALG-SPLU-002 — Threshold partial pivoting, pivot growth and refusal of a singular matrix
+
+Let `x` be the solved column and `m = max |x_i|` over the candidate rows. The diagonal candidate (the row whose index is the original index of the column) is taken when it is a candidate and `|x_d| >= u m`, `0 < u <= 1`; otherwise the candidate of magnitude `m` with the smallest row index. Hence `|L_ij| <= 1/u` (`<= 1` for `u = 1`). The column is refused as singular when it has no candidate, or `m <= tau s_j`, where `s_j` is the largest original entry of `A(:, q_j)` on the rows that are still candidates (if there is none, the largest original entry of those rows, failing that of the column; a row scaling therefore cancels) and `tau` is the pivot tolerance (default `1e-12`; `tau = 0` refuses only `m = 0`), and as nonfinite when a computed entry is not finite. The structural rank (the size of a maximum matching of the pattern of `A`, by augmenting paths in the order `q`) is computed first: when it is below `n` the matrix is refused as `structural` for every `tau`, at the first column that cannot be matched. A refusal reports the position and original index of the column, `m` and the structural rank; the kind is `numerical` when the pattern admits a perfect matching. Nothing is added to the diagonal.
+
+- Domain: `u` in `(0, 1]`, `tau` in `[0, 1)`. The pivot growth reported is `max |x| / max |A|` over all computed columns, a lower bound of Wilkinson's growth factor `max |a_ij^(k)| / max |a_ij|` (the intermediate Schur-complement entries of a left-looking method are not formed). The classical example (unit diagonal, `-1` below, last column of ones, `n = 10`) gives `2^(n-1) = 512` for `u = 1`.
+- Meaning: a numerically singular matrix (`[[1,2],[2,4]]`, or `[[1,2,3],[4,5,6],[7,8,9]]` whose third pivot is a rounding residue) is refused with the failing column; a structurally singular one (a zero column, two rows on one column) is refused and its structural rank reported. The refusal is relative to the column, so an exactly nonsingular but extremely ill conditioned matrix can be refused.
+- Code: `linalg.sparse_lu.sparse_lu_factor`, `linalg.sparse_lu.structural_rank`.
+- Source: threshold partial pivoting is classical, not read in this work; the bound `|L| <= 1/u` and the growth example follow from the rule above and are checked in the tests against an exact factorization and the closed form `2^(n-1)`.
+
+### EQ-LINALG-SPLU-003 — Solves with `A` and `A'`, and the SciPy interoperability policy
+
+From `P A Q = L U`, `A = P' L U Q'`. For `A x = b`: `L z = P b`, `U y = z`, `x = Q y`. For `A' x = b`: `A' = Q U' L' P`, so `U' w = Q' b`, `L' v = w`, `x = P' v`. Several right-hand sides are solved one after the other with the same factors, in the given order. Interoperability: `to_scipy_csr` copies into `float64` values and `int32` (or `int64` when `max(nnz, n) >= 2^31`) sorted unique indices, keeping explicit zeros; `from_scipy_sparse` reads `obj.tocoo()` in its order, sums repeated positions in that order, accepts boolean, integer (exactly representable) and floating dtypes of at most eight bytes, refuses complex, extended and nonfinite data, and never modifies its argument; `scipy_splu_solve` is a comparator.
+
+- Domain: finite right-hand sides of length `n`; a solution that overflows is refused.
+- Meaning: the residuals `||A x - b||` and `||A' y - c||` are small for the same factorization; SciPy is never the oracle.
+- Code: `linalg.sparse_lu.SparseLUFactorization.solve`, `linalg.sparse_lu.SparseLUFactorization.solve_transpose`, `linalg.sparse_lu.SparseLUFactorization.solve_many`, `linalg.sparse_lu.to_scipy_csr`, `linalg.sparse_lu.from_scipy_sparse`, `linalg.sparse_lu.scipy_splu_solve`.
+- Source: derived here (the permutation algebra is one line; ADR-0431).
+
+### EQ-LINALG-COVPRE-001 — Prior preconditioning of a Gauss-Newton Hessian, left and symmetric split
+
+For `H = J' R^-1 J + C^-1` with `R` and `C` symmetric positive definite and `C = L L'` (any factor `L`), `L' H L = I + L' J' R^-1 J L` because `L' C^-1 L = I`. The system `H x = b` is equivalent to `(L' H L) y = L' b` with `x = L y`. The left form runs preconditioned conjugate gradients on `H` with `P = C`. `L' H L` and `C H` have the same eigenvalues, `1` with multiplicity at least `n - rank(J)` and the rest `1 + sigma^2` with `sigma` the nonzero singular values of `R^-1/2 J L`.
+
+- Domain: `C` positive definite (a covariance that is only positive semidefinite is refused: `C^-1` does not exist and no Cholesky factor with a positive diagonal does); `H` symmetric positive definite (symmetry is assumed, not checked). The bound is `min(min(m, n) + 1, n)`; the eigenvalue `1` is absent when `rank(K) = n`. The step bound is for exact arithmetic: conjugate gradients on `I + K` with `K` positive semidefinite of rank `rank(K) <= min(m, n)` has at most `rank(K) + 1` distinct eigenvalues and ends in at most that many steps; in floating point the count holds approximately and the test allows one step of margin.
+- Meaning: the prior covariance is applied (`C v`, `L z`, `L'v`), never inverted outside of `H` itself; the misfit form `I + L' J' R^-1 J L` does not apply `C^-1` at all. The stopping test of the split form acts on `L'(b - H x)`, not on `b - H x`; the original residual and the backward error are reported separately.
+- Code: `linalg.covariance_preconditioner.prior_preconditioner`, `linalg.covariance_preconditioner.split_prior_preconditioning`, `linalg.covariance_preconditioner.prior_preconditioned_misfit`, `linalg.covariance_preconditioner.solve_prior_preconditioned`.
+- Source: the whitened posterior precision `I + K'K` of [EQ-INV-LG-003] and [EQ-INV-LIS-014], here for an arbitrary factor `L` of `C` and an arbitrary SPD Hessian, with the rank argument derived here (ADR-0438); the prior-preconditioned Hessian of inverse problems is recalled from the literature on Gaussian-linear inversion (for example [REF-BUI-THANH-ETAL-2013]) and not read in this work; the finite termination of conjugate gradients on a matrix with `d` distinct eigenvalues is classical, not read. Experimental.
+
+### EQ-LINALG-COVPRE-002 — Backward error attached to a Krylov result
+
+`eta(x) = ||b - A x|| / (||A||_2 ||x|| + ||b||)` is evaluated for the solution of an existing result with the operator and data of the ORIGINAL system, and the result is returned unchanged with `eta` and the gap `|r_solver - ||b - A x||| / max(||b - A x||, ||b||)` between the solver's own residual figure and the recomputed one.
+
+- Domain: as [EQ-LINALG-PMR-002]. `accepts(tol)` is true only when the result status is `converged` and `eta` is finite and at most `tol`; a small `eta` never upgrades a result that stopped for another reason. For `cgls`, `lsqr`, `lsmr`, damped runs and non-square operators `eta` is the backward error of `A x = b` as a consistent system, not a least-squares backward error (`least_squares_caveat`). The gap is `None` when a `solution` is given. With an estimated `||A||_2` (a lower bound) `eta` leans high and is not a certified bound.
+- Meaning: for a solution recovered from a transformed system (the split form) the solver's residual refers to `L'(b - H x)`; the attached `eta` refers to `H x = b`.
+- Code: `linalg.covariance_preconditioner.attach_backward_error`, `linalg.covariance_preconditioner.KrylovResultWithBackwardError`.
+- Source: derived here (a thin wrapper of `linalg.normwise_backward_error`; ADR-0438). Experimental.
+
 ### EQ-OPT-QP-001 — Equality-constrained QP, multiplier sign, KKT residuals and unboundedness
 
 `min 1/2 x'Hx + q'x` subject to `A x = b`, `L = f + lambda'(A x - b)`: stationarity `H x + q + A'lambda = 0`, feasibility `A x = b`. Residuals (maximum norm): `r_s = ||H x + q + A'lambda||`, `r_e = ||A x - b||`, scaled by `max(||H|| ||x||, ||q||, ||A|| ||lambda||)` and `max(||A|| ||x||, ||b||)` (infinity norms, no absolute floor; a zero scale is replaced by one). Scaling the constraint rows by a diagonal `T` (`A_hat = T A`, `b_hat = T b`) gives `lambda = T lambda_hat`. If `A d = 0` and `d'Hd < 0` then `f(x + t d)` tends to minus infinity for every feasible `x`; a direction is reported as a certificate only after `A d` and `d'Hd` were evaluated on the original data.
@@ -42701,3 +42892,66 @@ For `A_eq x + b_eq = 0`, `A_in x + b_in <= 0` (bounds are rows of the second sys
 - Meaning: for `x >= 1` and `x <= 0` the rows are `1 - x <= 0` and `x <= 0`, `y = (1/2, 1/2)` gives `A'y = 0` and `b'y = 1/2`.
 - Code: `optimization.nlp.InfeasibilityCertificate`, `optimization.interior_point.minimize_interior_point`.
 - Source: derived here (ADR-0421; the argument is the Farkas lemma in one line, classical, not read in this work).
+
+### EQ-OPT-SQP-001 — SQP subproblem, multiplier update and the elastic subproblem
+
+At `(x, lambda, nu)` the subproblem is `min_p grad f' p + 1/2 p'Bp` subject to `c + Jc p = 0`, `g + Jg p <= 0` (the bounds are rows of `g`) with `B` symmetric positive semidefinite. Its Lagrangian `grad f' p + 1/2 p'Bp + lambda_qp'(c + Jc p) + nu_qp'(g + Jg p)` has the sign convention of EQ-OPT-NLP-001, so the KKT conditions of the subproblem are `grad f + B p + Jc'lambda_qp + Jg'nu_qp = 0`, `nu_qp >= 0`, complementarity, and `(lambda_qp, nu_qp)` are used as the new multiplier estimates without conversion (a step of length `a` moves them by `(1 - a) (lambda, nu) + a (lambda_qp, nu_qp)`). If the linearized constraints are inconsistent the elastic subproblem `min grad f' p + 1/2 p'Bp + rho_e (1'u + 1'v + 1'w)` subject to `c + Jc p = u - v`, `g + Jg p <= w`, `u, v, w >= 0` is solved instead: `p = 0`, `u = [c]_+`, `v = [-c]_+`, `w = [g]_+` is feasible, so the subproblem is never infeasible; it is bounded below when `B` is positive definite (positive slack costs), but unbounded when `B` is singular and a direction `d` with `B d = 0`, `Jc d = 0`, `Jg d <= 0` has `grad f' d < 0` (`min x` with `x^2 = 1` from `x = 0`, exact Hessian `W = 0`); the iteration then retries with recorded shifts `B + tau I` (`qp_regularization_shifts`), which are not convexification; its multipliers satisfy `|lambda_i| <= rho_e`, `0 <= nu_i <= rho_e`.
+
+- Domain: `B` positive semidefinite; the subproblem solver is the dense active-set method of EQ-OPT-QP-002. An infeasible QP certificate (status of the subproblem) is a statement about the LINEARIZATION at `x` only: the nonlinear problem may be feasible (`min (x-2)^2` with `x^2 = 1` at `x = 0` has `Jc = 0`, `c = -1`). The status `infeasible_certified` of the nonlinear problem is given only by the exact Farkas vector of EQ-OPT-NLP-004 for constraints declared linear; anything else that ends with a positive stationary violation is `suspected_infeasible`.
+- Meaning: for `min (x - 2)^2` with `x - 1 <= 0` one full step from `x = 0` gives `x = 1`, `nu = 2`; for `min x^2 + y^2` with `x + y = 1` it gives `(1/2, 1/2)`, `lambda = -1`.
+- Code: `optimization.sqp.minimize_sqp`, `optimization.sqp.SQPResult`.
+- Source: derived here (ADR-0428); the SQP method and the elastic (penalty) subproblem are classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
+
+### EQ-OPT-SQP-002 — Powell-damped BFGS approximation of the Hessian of the Lagrangian and convexification
+
+After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let `y = grad f(x_+) - grad f(x) + (Jc(x_+) - Jc(x))'lambda_+ + (Jg(x_+) - Jg(x))'nu_+` (the gradient of the Lagrangian at both points, the SAME multipliers). With `B` symmetric positive definite, `theta = 1` if `s'y >= 0.2 s'Bs` and `theta = 0.8 s'Bs / (s'Bs - s'y)` otherwise, `r = theta y + (1 - theta) B s`, the update is `B_+ = B - B s s'B / s'Bs + r r' / s'r`. In both cases `s'r >= 0.2 s'Bs > 0` (for `theta < 1`: `s'r = s'Bs + theta (s'y - s'Bs) = 0.2 s'Bs`), so in exact arithmetic `B_+` is positive definite and `B_+ s = r`; in floating point a guard tests positive definiteness after each update and resets a failing matrix to the identity (`bfgs_guard_resets`). The first update replaces `B = I` by `(r's / s's) I`. For the exact option the Hessian `W = grad^2 f + sum lambda_i grad^2 c_i + sum nu_i grad^2 g_i` is used; if its smallest eigenvalue is below `-1e-9 max(1, ||W||_max)` the subproblem uses `W + tau I` with `tau = -lambda_min + 1e-3 max(1, ||W||_max)`, and `tau` is recorded.
+
+- Domain: `s'Bs > 0` and `s'r > 0` (otherwise the update is skipped and counted). `W + tau I` is NOT the exact Hessian: the shift is part of the result (`hessian_shifts`, `max_hessian_shift`), and the status message of a converged run says that a convexified Hessian was used. The criterion is the positive semidefiniteness of the whole matrix `W` (the subproblem solver requires it), not of its reduced matrix on the null space of the active rows, so a shift can be applied where the reduced matrix is positive definite.
+- Meaning: for MI-25 `grad_x L = (2 (x - 2) + 2 nu x, 2 y + 2 nu y)`, so along any step `y = (2 + 2 nu_+) s` and `B` converges to `4` in the explored direction (`2 I + 2 nu I = 4 I` at `nu = 1`); with the multiplier sign reversed it would be `(2 - 2 nu_+) s`, near zero.
+- Code: `optimization.sqp.minimize_sqp`.
+- Source: derived here (positivity of `s'r`, ADR-0428); the damped update is Powell's (1978), classical, not read in this work.
+
+### EQ-OPT-SQP-003 — l1 merit slope model, penalty rule and second-order correction
+
+`phi(x) = f(x) + rho (||c(x)||_1 + ||[g(x)]_+||_1)`, `theta = ||c||_1 + ||[g]_+||_1`. For a QP step `p` let `theta_lin = ||c + Jc p||_1 + ||[g + Jg p]_+||_1`. Since `c(x + a p) = (1 - a) c + a (c + Jc p) + o(a)` and `t -> |t|`, `t -> [t]_+` are convex, `||c(x + a p)||_1 + ||[g(x + a p)]_+||_1 <= (1 - a) theta + a theta_lin + o(a)`; hence the directional derivative of `phi` is at most `D = grad f' p - rho (theta - theta_lin)`, whatever `B` is. The penalty never decreases: `rho >= 1.1 max(||lambda_qp||_inf, ||nu_qp||_inf)` (the exact-penalty condition, classical) and, for `theta - theta_lin > 0`, `rho (theta - theta_lin) >= q / 0.9` with `q = grad f' p + 1/2 p'Bp`; then `D <= -1/2 p'Bp` (if `q > 0`, `D < grad f'p - q/0.9 < (0.05 - 0.5) p'Bp / 0.9`; if `q <= 0`, `D <= grad f' p <= -1/2 p'Bp`). In an elastic iteration `rho >= rho_e` is imposed instead of the multiplier rule (the elastic multipliers saturate at `rho_e`) and `D <= -1/2 p'Bp - (rho - rho_e)(theta - theta_lin)` from optimality of `p` against `p = 0` in the elastic subproblem. A trial `a` is accepted if `phi(x + a p) <= phi(x) + 1e-4 a D` up to `16 eps max(1, |phi|)`; a step with `D` above that allowance is not line searched. Second-order correction: when the full step is rejected by this test, the QP is solved again with `Jc d = Jc p - c(x + p)`, `Jg d <= Jg p - g(x + p)` (that is, `c(x + p) + Jc (d - p) = 0`), and `x + d` is tried against the same test with the same `D`.
+
+- Domain: `D` is a model of the slope, an upper bound of the true one; the penalty is monotone, so an early large multiplier raises it for good; no convergence theorem is claimed for the combination of damping, elastic mode and correction as coded. The Maratos problem `min 2 (x^2 + y^2 - 1) - x` subject to `x^2 + y^2 = 1` (solution `(1, 0)`, `lambda = -3/2`) is the test case of the correction.
+- Meaning: from the points of the unit circle at angles `0.3` and `0.8` the correction reduces the number of rejected trials (see ADR-0428 for the counts).
+- Code: `optimization.sqp.minimize_sqp`, `optimization.sqp.SQPRecord`.
+- Source: derived here (ADR-0428); the l1 merit function (Han 1977) and the Maratos effect (a full step rejected by the merit function near a solution) are classical, not read in this work; the second-order correction used here is the classical remedy, its origin is not claimed and it was not read.
+
+### EQ-STATUS-001 — Common status vocabulary and the external-status mapping rule
+
+The vocabulary is the list `S = {converged, max_iterations, budget_exhausted, stagnation, breakdown, nonfinite, invalid_structure, infeasible_certified, unbounded_certified, suspected_infeasible, singular, nondifferentiable, unsupported, cancelled}`. Success is `s = converged` only. For an external name `e` and a table `T: names -> S`, `map(e, T) = T[e]` if `e` is a key of `T` and `map(e, T) = unsupported` otherwise (also for a non-string `e`); a table with a value outside `S` is refused.
+
+- Domain: exact string comparison (no case folding, no stripping).
+- Meaning: an unknown, misspelled or missing external status never reads as success, and `converged` of a residual criterion is not a certificate: only `infeasible_certified` and `unbounded_certified` assert a proved conclusion.
+- Code: `foundations.solver_status.STATUSES`, `foundations.solver_status.is_success`, `foundations.solver_status.is_certified`, `foundations.solver_status.map_external_status`, `foundations.solver_status.audit_status_strings`.
+- Source: the list is that of document 01 of the mathematical-infrastructure specification; the mapping rule is derived here (ADR-0432).
+
+### EQ-EVALCACHE-001 — Evaluation cache key
+
+An entry is stored under `(kind, bytes(x), bytes(d))` inside an environment `E = (model_version, draw_id, fidelity, mesh, units, backend)`, where `bytes` is the little-endian IEEE-754 binary64 encoding. A lookup at the environment `E'` is served only if `E' = E`; any change of `E` empties the cache. Counters: `lookups = hits + misses`; `calls` counts callback invocations, and one call may fill several kinds.
+
+- Domain: a callback that is a deterministic function of `(x, d, E)` and of nothing else; finite `x` and `d` (an integer entry must be exactly representable as a float, otherwise it is refused); hashable environment fields that are not `NaN`. Environment fields are compared with type and sign awareness (`1`, `True` and `1.0` differ, and so do `0.0` and `-0.0`).
+- Meaning: equal bytes mean equal doubles with equal signs of zero, so a hit returns what the callback returned for a point with the same bytes; a result with a non-finite entry, a failed call and a malformed joint result are not stored.
+- Code: `numerics.evaluation_cache.EvaluationContext`, `numerics.evaluation_cache.EvaluationKey`, `numerics.evaluation_cache.point_bytes`.
+- Source: derived here (ADR-0432).
+
+### EQ-DERIVCAP-001 — Adjoint test of a JVP/VJP pair and symmetry test of an HVP
+
+For a provider with products `a = J v` and `b = J' w` at one point, `e = |<w, a> - <b, v>| / (||a|| ||w|| + ||v|| ||b||)` (zero if the denominator is zero); the pair passes when `e <= tol`. For an HVP the same rule with `a = H v`, `b = H u` and the inner products `<u, a>`, `<b, v>` tests symmetry. The vectors are normalised to unit 2-norm first (the test is bilinear), a zero vector is refused, and a non-finite inner product or scale is reported as `nonfinite`; a zero scale passes only when both products are exactly zero.
+
+- Domain: finite products at a point; a pair with `J v = 0` and `J' w = 0` carries no information.
+- Meaning: if `J` is the true Jacobian the two inner products are equal, so a gap larger than rounding exposes a wrong transpose for the pairs tested; one pair can pass by accident. The test checks the pair, not the pair against the model: a JVP and a VJP that both come from the same wrong Jacobian pass. For `A = [[1, 2, 0], [0, -1, 3]]`, `v = (1, 2, 3)`, `w = (2, -1)` both inner products equal 3 (before normalisation); with `A` misread as a `3 x 2` matrix in the transpose they are 3 and -15.
+- Code: `numerics.derivative_capabilities.dot_test`, `numerics.derivative_capabilities.symmetry_test`, `numerics.derivative_capabilities.ProductProvider`.
+- Source: the scale is that of `linalg.adjoint_test` (EQ-LINALG-OP-001); the capability rules are derived here (ADR-0432).
+
+### EQ-OPT-IPSPARSE-001 — Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route
+
+The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; Jc, 0]`, `H = W + Jg' Sigma Jg`, `Sigma = diag(nu / s)` (bound rows contribute `Sigma_j` to the diagonal of `H`). A sparse LDL' in a static ordering exists for a quasi-definite matrix, which needs a negative definite trailing block, so the factored matrix is `K = T - gamma diag(0, I)` with `gamma > 0`. `K` is quasi-definite exactly when `H + delta I` is positive definite (certified by its own Cholesky factor), so the inertia of the regularized `K` (not of `T`, which has it only if `Jc` has full row rank) is `(n, m, 0)`; without equality rows `K = H + delta I` and the Cholesky factor proves the inertia. The step solves `T z = r`: with the residual `e_0 = r - T z_0`, `z_0 = K^-1 r`, and `T = K + gamma diag(0, I)`, the iteration `z_{k+1} = z_k + K^-1 (r - T z_k)` has error `(I - K^-1 T) = -gamma K^-1 diag(0, I)` per step, of the order of `gamma / lambda_min(S)` on the dual part, `S` the Schur complement `Jc (H + delta I)^-1 Jc'` (when `Jc` has full row rank; an order-of-magnitude statement, not a bound); a step is kept only if the maximum-norm residual decreases (at most three). If `H + delta I` is not certified positive definite, `delta` is raised and every attempt is recorded. Positive definiteness on `null(Jc)` alone does not suffice for the quasi-definite form, so the shift can exceed the one a dense inertia test needs. The matrix-free route applies `T` as an operator and solves it by MINRES with the block diagonal split preconditioner `blockdiag(diag(H)^-1/2, diag(gamma I + Jc diag(H)^-1 Jc')^-1/2)` (diagonal entries of `H` at or below `1e-8` of the largest are replaced by the largest, or by one if all vanish); the residual is taken against `T` and the step is refined against it, which also removes the bias of `gamma > 0` on this route; the inertia is unknown, so the route is defined only for convex problems: `W` positive semidefinite (`f` convex, convex inequality rows, `nu >= 0`) and affine equality rows, which makes `H` positive semidefinite. The curvature `dx' W dx` of each step is tested against `-1e-8 ||dx|| ||W dx||`.
+
+- Domain: `Sigma > 0` at every iterate; the sparse route needs the entries of every Hessian part and Jacobian; the matrix-free route needs `convex=True` and affine equality rows; the step is used only if the relative residual of the system WITHOUT `gamma` (`T z = r`, after at most three refinement steps, each kept only if the residual decreases) is within `linear_residual_tolerance` on both routes; otherwise the solve is recorded as not converged and the run stops with `stagnation` (a rank-deficient or inconsistent `Jc` is the usual cause; the step would solve only the regularized system). The matrix-free route can stagnate on problems with general inequality rows beyond about `n = 40` (ADR-0439).
+- Meaning: the stopping decision is that of EQ-OPT-NLP-001 on the original multipliers; `delta` (inertia correction) and `gamma` (static regularization, removed by refinement) are recorded for every solve.
+- Code: `optimization.interior_point_sparse.minimize_interior_point_sparse`, `optimization.interior_point_sparse.StepSolveRecord`.
+- Source: derived here (ADR-0439); the quasi-definite factorization is EQ-LINALG-SPCHOL-004 and the inertia correction is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).

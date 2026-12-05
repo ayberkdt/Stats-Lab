@@ -49,6 +49,13 @@ Main entry points:
         singular KKT matrix as ``singular``; ``finite_difference_study``
         compares with re-solves on a step grid and ``BilevelObjective``
         differentiates only converged inner solves.
+    ``nlp_solution_map``: builds the solution derivative of a nonlinear
+        program from a ``ParametricNLP`` (the problem at ``theta`` and the
+        parameter derivatives) and the ``NLPResult`` of a solver, and
+        refuses an unconverged, mis-signed, weakly active or non-finite
+        result with a named reason (experimental; ADR-0429). ``jvp_many``
+        and ``vjp_many`` reuse one factorization and ``resolve_check``
+        compares with cold-start re-solves.
     ``rk4_state_sensitivity``: the same fixed-step RK4 with the exact
         derivative of the discrete step map (state sensitivity to the
         parameters) carried along.
@@ -126,6 +133,21 @@ from .autodiff import (
     value_gradient_and_hessian,
 )
 from .de_transforms import exp_sinh, sinh_sinh, tanh_sinh_interval
+from .derivative_capabilities import (
+    CAPABILITIES,
+    SECOND_APPROXIMATED,
+    SECOND_EXACT,
+    SECOND_UNAVAILABLE,
+    CapabilityCheck,
+    CapabilityError,
+    ProductEvaluation,
+    ProductPairCheck,
+    ProductProvider,
+    autodiff_provider,
+    dot_test,
+    finite_difference_provider,
+    symmetry_test,
+)
 from .derivative_products import (
     DerivativeProduct,
     jacobian_vector_product,
@@ -134,6 +156,15 @@ from .derivative_products import (
     value_and_vjp,
 )
 from .double_exponential import DEQuadrature, tanh_sinh
+from .evaluation_cache import (
+    CacheStatistics,
+    EvaluationContext,
+    EvaluationKey,
+    EvaluationRecord,
+    StaleEvaluationError,
+    ThreadOwnershipError,
+    point_bytes,
+)
 from .gauss_kronrod import gauss_kronrod
 from .gradient_oracle import GRADIENT_OPTIONS, GradientEvaluator
 from .gradient_provider import (
@@ -168,6 +199,30 @@ from .implicit_derivatives import (
 from .integration import integrate
 from .integration_result import IntegrationResult
 from .networks import ACTIVATIONS, MLP
+from .nlp_solution_adapter import (
+    NLP_KKT_THRESHOLD,
+    NLP_MARGIN_TOLERANCE,
+    NLP_SIGN_TOLERANCE,
+    AdapterCounts,
+    BatchedAdjoints,
+    BatchedTangents,
+    NLPBlockLike,
+    NLPGateReport,
+    NLPGoal,
+    NLPProblemLike,
+    NLPResultLike,
+    NLPSolutionAdjoint,
+    NLPSolutionMap,
+    NLPSolutionTangent,
+    ParameterDerivativeCheck,
+    ParametricNLP,
+    PrimalJacobian,
+    ResolveCheck,
+    ScaledKKTRecord,
+    check_parameter_derivatives,
+    nlp_solution_map,
+    resolve_check,
+)
 from .ode import (
     EVENT_LOCATIONS,
     METHOD_ORDERS,
@@ -397,4 +452,46 @@ __all__ = [
     "classify_active_set",
     "finite_difference_study",
     "kkt_solution_map",
+    "NLP_KKT_THRESHOLD",
+    "NLP_MARGIN_TOLERANCE",
+    "NLP_SIGN_TOLERANCE",
+    "AdapterCounts",
+    "BatchedAdjoints",
+    "BatchedTangents",
+    "NLPBlockLike",
+    "NLPGateReport",
+    "NLPGoal",
+    "NLPProblemLike",
+    "NLPResultLike",
+    "NLPSolutionAdjoint",
+    "NLPSolutionMap",
+    "NLPSolutionTangent",
+    "ParameterDerivativeCheck",
+    "ParametricNLP",
+    "PrimalJacobian",
+    "ResolveCheck",
+    "ScaledKKTRecord",
+    "check_parameter_derivatives",
+    "nlp_solution_map",
+    "resolve_check",
+    "CAPABILITIES",
+    "SECOND_APPROXIMATED",
+    "SECOND_EXACT",
+    "SECOND_UNAVAILABLE",
+    "CapabilityCheck",
+    "CapabilityError",
+    "ProductEvaluation",
+    "ProductPairCheck",
+    "ProductProvider",
+    "autodiff_provider",
+    "dot_test",
+    "finite_difference_provider",
+    "symmetry_test",
+    "CacheStatistics",
+    "EvaluationContext",
+    "EvaluationKey",
+    "EvaluationRecord",
+    "StaleEvaluationError",
+    "ThreadOwnershipError",
+    "point_bytes",
 ]

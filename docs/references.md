@@ -9369,3 +9369,39 @@ positive rule in arbitrary dimension as open).
 Cited as prior work on positive-weight quadrature for orbit uncertainty
 propagation; the directional rule of [EQ-MEAS-FUS-156] is not
 taken from it.
+
+## REF-JOHNSON-ZHANG-2013
+
+Rie Johnson and Tong Zhang. "Accelerating Stochastic Gradient Descent using
+Predictive Variance Reduction." In *Advances in Neural Information Processing
+Systems 26 (NIPS 2013)*. Read: the 9-page NIPS paper (a local copy of the
+conference version), Sections 2 and 3: the update (7) and its unbiasedness, the
+procedure of Figure 1 (options I and II, p. 4), the cost remark of Section 2 (`2m + n` gradients per stage) and
+Theorem 1 with its hypotheses (p. 3, convex smooth components, strongly convex
+average, option II only, the condition `alpha < 1`). The proof and the
+experiments were not checked. The unconstrained problem only; no projection.
+
+## REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014
+
+Aaron Defazio, Francis Bach and Simon Lacoste-Julien. "SAGA: A Fast Incremental
+Gradient Method With Support for Non-Strongly Convex Composite Objectives."
+*Advances in Neural Information Processing Systems 27 (NIPS 2014)*;
+[arXiv:1407.0202](https://arxiv.org/abs/1407.0202). Read: arXiv version v3
+(16 December 2014), Sections 1 to 3 (algorithm, equations (1) and (2), the
+remark on strong convexity on average and the non-strongly convex rate on
+p. 2, unbiasedness in Section 3), Section 5 (Lemma 1, Theorem 1, Corollary 1)
+and the statement of Theorem 2 (Appendix C); the proofs of Theorems 1 and 2
+were not checked line by line and the experiments were not read.
+
+## REF-CHOI-PAIGE-SAUNDERS-2011
+
+Sou-Cheng T. Choi, Christopher C. Paige and Michael A. Saunders. "MINRES-QLP:
+A Krylov Subspace Method for Indefinite or Singular Symmetric Systems." *SIAM
+Journal on Scientific Computing* 33 (4), 1810-1836, 2011,
+DOI: [10.1137/100787921](https://doi.org/10.1137/100787921). Read: the arXiv
+preprint arXiv:1003.4042 (sections 1 to 8: the Lanczos process, MINRES, the QLP
+decomposition, sections 5.1 to 5.5, Theorem 5.1, the norm and condition
+estimates of section 6 with Table 6.1, the preconditioned Algorithm 1 of
+section 7.1.3 and the preconditioning discussion of sections 7.2 and 7.3), not
+the journal version; equation, table and algorithm numbers cited here follow the
+preprint. Cited for the MINRES-QLP recurrences and the minimum-length property.

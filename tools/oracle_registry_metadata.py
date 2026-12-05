@@ -42,8 +42,16 @@ RARE_CONSUMER = "tests/test_rare_event_bounds_two_phase.py"
 
 #: Stored JSON files that are intentionally not oracles, with the reason.
 UNREGISTERED_DATA_FILES: dict[str, str] = {
+    "benchmarks/results/case_b2_elastic_bar.json": (
+        "study record; the test recomputes it from its own rows and uses exact "
+        "rational oracles, not this file, as expected values"
+    ),
     "benchmarks/results/batch_gaussian.json": (
         "performance record; no test uses it as an expected value"
+    ),
+    "benchmarks/results/case_b1_inverse_diffusion.json": (
+        "benchmark record (ADR-0433); the test checks its structure and internal "
+        "consistency, not values as expected results"
     ),
     "benchmarks/results/dense_perf.json": (
         "performance record; no test uses it as an expected value"
@@ -59,6 +67,16 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     ),
     "benchmarks/results/orbital_directional_cubature.json": (
         "benchmark record (ADR-0395); no test uses it as an expected value"
+    ),
+    "benchmarks/results/case_b3_dynamic_calibration.json": (
+        "integrated case record (ADR-0435); the test checks its format and gates, "
+        "not its numbers as expected values"
+    ),
+    "benchmarks/results/case_b4_budgeted_design.json": (
+        "study record (ADR-0436); its test recomputes the closed forms and the "
+        "scenario digests and checks quoted findings against the file; only one "
+        "stored decision is compared as an expected value (a rerun of one "
+        "replicate), so the file is not an oracle"
     ),
     "benchmarks/results/measurement-quick.json": (
         "benchmark record; no test uses it as an expected value"

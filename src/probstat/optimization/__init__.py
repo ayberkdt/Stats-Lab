@@ -64,6 +64,8 @@ One module per solver family (ADR-0096):
 - ``stochastic``: ``adam_minimize``;
 - ``sgd``: ``sgd_minimize`` (projected SGD, momentum, Polyak-Ruppert averaging;
   experimental);
+- ``variance_reduced``: ``svrg_minimize`` and ``saga_minimize`` (finite-sum
+  variance reduction with an optional box; experimental);
 - ``saa``: scenario provider with seed lineage, fixed-batch and replicated
   sample-average approximation (experimental);
 - ``bounds``: ``BoxTransform``;
@@ -100,6 +102,13 @@ from .finite_differences import (
     forward_gradient,
 )
 from .interior_point import minimize_interior_point
+from .interior_point_sparse import (
+    SparseConstraintBlock,
+    SparseInteriorPointResult,
+    SparseNonlinearProblem,
+    StepSolveRecord,
+    minimize_interior_point_sparse,
+)
 from .lbfgs import LBFGSResult, minimize_lbfgs, two_loop_direction
 from .manifold_spd import SymmetricPositiveDefinite
 from .manifolds import (
@@ -212,6 +221,7 @@ from .sgd import (
     box_gradient_mapping,
     sgd_minimize,
 )
+from .sqp import SQPRecord, SQPResult, minimize_sqp
 from .stochastic import AdamResult, adam_minimize
 from .trust_region import (
     SteihaugResult,
@@ -219,6 +229,13 @@ from .trust_region import (
     TrustRegionResult,
     steihaug_cg,
     trust_region_newton_cg,
+)
+from .variance_reduced import (
+    VarianceReducedResult,
+    saga_minimize,
+    sample_ids,
+    svrg_minimize,
+    uniform_component_objective,
 )
 
 __all__ = [
@@ -308,6 +325,14 @@ __all__ = [
     "NonlinearProblem",
     "check_problem_derivatives",
     "minimize_interior_point",
+    "SQPRecord",
+    "SQPResult",
+    "minimize_sqp",
+    "minimize_interior_point_sparse",
+    "SparseConstraintBlock",
+    "SparseInteriorPointResult",
+    "SparseNonlinearProblem",
+    "StepSolveRecord",
     "nlp_kkt_residual",
     "EqualityQPResult",
     "KKTResidual",
@@ -338,4 +363,9 @@ __all__ = [
     "sgd_minimize",
     "solve_saa",
     "streaming_objective",
+    "VarianceReducedResult",
+    "saga_minimize",
+    "sample_ids",
+    "svrg_minimize",
+    "uniform_component_objective",
 ]

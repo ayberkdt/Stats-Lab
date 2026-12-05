@@ -3227,6 +3227,122 @@ the mathematics re-derived.
   fixtures: 57 `pass`, 1 `partial` (MI-17) and 0 `not implemented`), a section per package of the wave and the findings
   in existing code.
 
+### Added (mathematical infrastructure, wave 3, ADR-0428 to ADR-0439)
+
+- **Sequential quadratic programming** (`probstat.optimization.sqp`,
+  experimental, ADR-0428): `minimize_sqp` for a `NonlinearProblem` (`f`, `c = 0`,
+  `g <= 0`, bounds; one Lagrangian sign convention), built on `solve_convex_qp`.
+  Damped BFGS of the Lagrangian Hessian by default, or the exact Hessian
+  convexified by a recorded shift; an l1 merit function with an adaptive penalty
+  and an Armijo line search on the slope model; an elastic subproblem when the
+  linearization is inconsistent (never a certificate of infeasibility: only the
+  exact Farkas vector of linear constraints certifies); an optional second-order
+  correction; rejection of trials outside the domain with the last valid state
+  kept; termination only on the KKT residual. `SQPResult` carries the KKT
+  record, accepted and rejected iterations, QP statuses and counts, elastic
+  phases, Hessian shifts and the penalty history. Equation records
+  EQ-OPT-SQP-001 to EQ-OPT-SQP-003.
+- **Adapter from a nonlinear-program result to the solution map**
+  (`probstat.numerics.nlp_solution_adapter`, experimental, ADR-0429):
+  `nlp_solution_map` builds the solution derivative of a nonlinear program from a
+  `ParametricNLP` and an `NLPResult`, refusing unconverged, mis-signed, weakly
+  active (also unresolved), non-finite and Hessian-less results with named
+  reasons. It takes one `margin_tolerance` for both margins. `jvp_many`,
+  `vjp_many` and `primal_jacobian` reuse one factorization, with solve counts
+  apart from evaluations. `check_parameter_derivatives` and `resolve_check`
+  (cold-start re-solves with an active-set check) validate the callbacks and the
+  derivative. Equation records EQ-IMPL-NLP-001 to EQ-IMPL-NLP-003.
+- **MINRES-QLP** (`probstat.linalg.minres_qlp`, experimental, ADR-0430):
+  `minres_qlp` and `MinresQlpResult` for symmetric, possibly singular or
+  indefinite systems (Choi, Paige and Saunders). It returns the minimum-length
+  solution of a compatible system and the minimum-length least-squares solution
+  of an incompatible one, with `||A r||`, norm and condition estimates, an
+  optional SPD preconditioner, and every success re-checked against the true
+  residual. The Lanczos process is not reorthogonalized. Equation record
+  EQ-LINALG-QLP-001; bibliography key REF-CHOI-PAIGE-SAUNDERS-2011.
+- **Nonsymmetric sparse LU** (`probstat.linalg.sparse_lu`, experimental,
+  ADR-0431): `sparse_lu_factor` computes a left-looking sparse LU `P A Q = L U` of
+  a nonsymmetric `CSRMatrix` or `CSCMatrix` with threshold partial pivoting and a
+  column ordering (natural, reverse Cuthill-McKee or minimum degree on the pattern
+  of `A'A` or `A + A'`). `solve`, `solve_transpose` and `solve_many` reuse one
+  factorization. Fill, operation counts, pivot growth and the smallest pivot ratio
+  are reported. A singular matrix is refused with the failing column and its kind
+  (structural or numerical), never shifted. `structural_rank` gives the size of a
+  maximum matching of the pattern. The optional, lazily imported SciPy functions
+  `to_scipy_csr`, `from_scipy_sparse`, `scipy_splu_solve` and `scipy_available`
+  document their copy, dtype and duplicate policies; SciPy is a comparator, never
+  the oracle. Equation records EQ-LINALG-SPLU-001 to EQ-LINALG-SPLU-003.
+- **Status vocabulary, evaluation cache and derivative capabilities**
+  (`probstat.foundations.solver_status`, `probstat.numerics.evaluation_cache`,
+  `probstat.numerics.derivative_capabilities`, experimental, ADR-0432): the
+  fourteen common solver statuses as constants with `is_success`,
+  `is_certified`, `map_external_status` (an unlisted external name maps to
+  `unsupported`, never to success) and `audit_status_strings`, a read-only scan of
+  the source for the status literals that result classes use.
+  `EvaluationContext` caches values and products at exact points under a key of
+  model version, draw, fidelity, mesh, units and backend. It counts lookups,
+  hits, misses and actual calls apart, a key change invalidates, stale use
+  raises, a non-finite result is never stored, and a context refuses use from
+  another thread. `ProductProvider` declares value, gradient, JVP, VJP and HVP
+  capabilities and an `exact`, `approximated` or `unavailable` second-derivative
+  label, with named refusals, `dot_test`, `symmetry_test`, `autodiff_provider` and
+  `finite_difference_provider`. Equation records EQ-STATUS-001, EQ-EVALCACHE-001
+  and EQ-DERIVCAP-001.
+- **Integrated cases B1 to B4** (`benchmarks/case_b1_inverse_diffusion.py`,
+  `case_b2_elastic_bar.py`, `case_b3_dynamic_calibration.py` and
+  `case_b4_budgeted_design.py`, with stored reports under `benchmarks/results/`,
+  fast tests and notes under `docs/research/integrated-cases/`, ADR-0433 to
+  ADR-0436). They are studies, not library APIs. B1: inverse estimation of a
+  distributed diffusion coefficient with a fine-mesh truth, three MAP routes, a
+  Taylor test, prior selection on validation data, goal posterior variances,
+  sensor layouts and memory. B2: constrained design of a serial elastic bar with
+  an exact rational KKT solution, interior-point and QP-model checks,
+  sparse-assembled gradient and Hessian products up to `n = 10^4`, and a
+  deterministic, mean and CVaR comparison on an independent test sample with a
+  weak-duality bound. B3: calibration of a damped oscillator with an exact Kalman
+  score against the RK4 adjoint, a Laplace approximation checked against an exact
+  Gaussian posterior and a grid quadrature, and D, A and goal-oriented sensor
+  design judged on held-out data. B4: uncertainty-aware thermal design with
+  deterministic, sample-average mean, CVaR and chance objectives against closed
+  forms, an independent holdout, sensitivity to the distribution and the
+  ambiguity radius, and a confidence-sequence study of verification effort.
+- **Variance-reduced stochastic gradient** (`probstat.optimization.variance_reduced`,
+  experimental, ADR-0437): `svrg_minimize` (snapshot option I or option II of
+  Johnson and Zhang), `saga_minimize` (Defazio, Bach and Lacoste-Julien) with an
+  optional box projection, exact cost accounting, `O(d)` memory for the full pass
+  of SVRG and `(n + 1) d` floats for SAGA. A non-finite component is counted and
+  never skipped, and the last iterate with a finite evaluation is returned. Sample
+  identifiers are addressable by `sample_ids`. `uniform_component_objective`
+  adapts a finite sum to `sgd_minimize` at an equal evaluation budget. No
+  convergence theorem is asserted. Equation records EQ-OPT-VR-001 and
+  EQ-OPT-VR-002; bibliography keys REF-JOHNSON-ZHANG-2013 and
+  REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014.
+- **Prior preconditioners and attached backward error**
+  (`probstat.linalg.covariance_preconditioner`, experimental, ADR-0438): prior
+  preconditioning of a Gauss-Newton Hessian `J'R^-1 J + C^-1` from the library's
+  covariance objects, as the left preconditioner `P = C` (`prior_preconditioner`)
+  or the symmetric split `L' H L` (`split_prior_preconditioning`;
+  `prior_preconditioned_misfit` is `I + L'J'R^-1 J L` without `C^-1`), with
+  `solve_prior_preconditioned`. A prior that is only positive semidefinite is
+  refused. `attach_backward_error` returns a Krylov result unchanged together with
+  the normwise backward error of its solution on the original system; the solvers
+  are not modified. Equation records EQ-LINALG-COVPRE-001 and
+  EQ-LINALG-COVPRE-002.
+- **Interior point on sparse and matrix-free linear algebra**
+  (`probstat.optimization.interior_point_sparse`, experimental, ADR-0439):
+  `minimize_interior_point_sparse` on `SparseNonlinearProblem` (CSR Jacobians,
+  sparse or operator Hessians). Route `"sparse_ldl"` solves the reduced KKT system
+  by the quasi-definite sparse `LDL'` of ADR-0427 with proved inertia, a recorded
+  primal shift and a refined static dual regularization. Route `"matrix_free"`
+  uses `solve_saddle_point_minres` with a block preconditioner, for problems
+  declared convex. It has the same KKT record and status rules as
+  `minimize_interior_point`, and `SparseInteriorPointResult` extends `NLPResult`.
+  Equation record EQ-OPT-IPSPARSE-001.
+- Guide sections 20 to 28 of `docs/foundations/mathematical-infrastructure.md`
+  (learning-path step C8) and the progress ledger
+  `docs/research/math-infrastructure-progress.md`, with a section per package of
+  the wave, the requirement rows and the findings in existing code.
+
 ### Fixed (engineering infrastructure)
 
 - `design.search_calibration_allocation` enumerated `floor(budget / cost)`
@@ -3415,6 +3531,18 @@ the mathematics re-derived.
   now warns with the dropped indices, `strict=True` refuses, and `window_report`
   returns the used and dropped indices; the value on a window without `nan` is
   unchanged (ADR-0426).
+
+### Fixed (mathematical infrastructure, wave 3)
+
+- `numerics.solution_derivatives.kkt_solution_map` refused a regular point whose
+  multipliers and gradient are at the level of rounding noise. The relative
+  stationarity ratio `|r|_inf / max(|terms|, |grad|)` was a ratio of two noise
+  quantities: it refused a tiny inactive inequality multiplier (`min (x - p)^2`,
+  `x <= 1`, `p = 0.4`, multiplier `1.7e-12`) and a tiny equality multiplier of a
+  regular point (`lambda = 2 (p - 0.4)` at `p = 0.4` and `0.4 + 1e-9`). The ratio
+  is now evaluated only when its scale exceeds `1e-8`; below that the field is
+  `None` and the Newton-correction test decides. The existing tests pass
+  unchanged (ADR-0429, section 6).
 
 ### Changed (engineering infrastructure)
 
