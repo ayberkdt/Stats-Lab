@@ -17,10 +17,12 @@ module's own record against the independent one.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import random
 import unittest
 from fractions import Fraction
+from unittest import mock
 
 import math_infra_oracles as oracles
 from test_interior_point import (
@@ -46,7 +48,7 @@ from probstat.optimization import (
     minimize_sqp,
     nlp_kkt_residual,
 )
-from probstat.optimization.sqp import _bfgs_update
+from probstat.optimization.sqp import _bfgs_update, _is_positive_definite
 
 F = Fraction
 TOL = 1e-8
@@ -263,7 +265,8 @@ class FixtureTests(unittest.TestCase):
             self.assertIsNone(r.certificate)
             self.assertFalse(r.converged)
             self.assertGreater(r.infeasibility, 0.9)
-            self.assertIn("not a statement about the nonlinear problem", r.message)
+            self.assertIn("not a proof", r.message)
+            self.assertIn("no certificate", r.message)
 
     def test_mi28_singular_jacobian_is_reported(self) -> None:
         """MI-28: x -> 0, the active Jacobian 2x vanishes; LICQ reported failing."""
@@ -300,7 +303,11 @@ class FixtureTests(unittest.TestCase):
         self.assertGreaterEqual(s.rejected_steps, 1)
         self.assertGreaterEqual(s.counts.failures, 1)
         self.assertAlmostEqual(s.x[0], 0.2, delta=1e-8)
-        self.assertTrue(all(rec.merit_trial > 0 or rec.accepted for rec in s.history))
+        self.assertTrue(s.x[0] > 0.0)
+        self.assertTrue(any(rec.trials >= 2 for rec in s.history))
+        self.assertTrue(
+            all(math.isfinite(rec.merit_trial) for rec in s.history if rec.accepted)
+        )
 
     def test_mi30_weakly_active_bound_and_redundant_rows(self) -> None:
         """MI-30: duplicated equality, weak bound; the solution is (0, 1), nu_lo 0."""
@@ -334,7 +341,7 @@ class IndependentSolverTests(unittest.TestCase):
     """Agreement with the interior-point method and with exact enumeration."""
 
     def test_agreement_with_the_interior_point_method(self) -> None:
-        """Solution, multipliers and KKT residual agree within 2e-5 (convex cases)."""
+        """Solution and multipliers agree within 5e-8 (measured maximum 1.1e-8)."""
         cases = (
             (mi23(), (0.0,)),
             (mi24(), (3.0, -2.0)),
@@ -348,16 +355,16 @@ class IndependentSolverTests(unittest.TestCase):
                 sq = minimize_sqp(problem, x0, hessian=hessian)
                 self.assertEqual(sq.status, "converged")
                 for a, b in zip(sq.x, ip.x, strict=True):
-                    self.assertAlmostEqual(a, b, delta=2e-5)
+                    self.assertAlmostEqual(a, b, delta=5e-8)
                 for a, b in zip(
                     sq.inequality_multipliers + sq.equality_multipliers,
                     ip.inequality_multipliers + ip.equality_multipliers,
                     strict=True,
                 ):
-                    self.assertAlmostEqual(a, b, delta=2e-5)
-                self.assertAlmostEqual(sq.value, ip.value, delta=2e-5)
+                    self.assertAlmostEqual(a, b, delta=5e-8)
+                self.assertAlmostEqual(sq.value, ip.value, delta=5e-8)
                 self.assertLessEqual(sq.kkt.max_unscaled, TOL)
-                self.assertLessEqual(ip.kkt.max_unscaled, 2e-5)
+                self.assertLessEqual(ip.kkt.max_unscaled, 5e-8)
 
     def test_random_convex_qps_against_exact_enumeration(self) -> None:
         """Twenty QPs: x, nu and the objective equal the exact KKT point."""
@@ -374,18 +381,18 @@ class IndependentSolverTests(unittest.TestCase):
                 self.assertAlmostEqual(r.value, float(objective), delta=1e-6, msg=seed)
 
     def test_agreement_with_the_interior_point_method_on_random_qps(self) -> None:
-        """Five QPs: the two solvers agree within 1e-5 in x and nu."""
+        """Five QPs: the two solvers agree within 5e-8 in x and nu."""
         for seed in range(5):
             problem = qp_problem(*random_qp(seed))
             ip = minimize_interior_point(problem, (2.0, -3.0, 1.5))
             sq = minimize_sqp(problem, (2.0, -3.0, 1.5))
             self.assertEqual((ip.status, sq.status), ("converged", "converged"))
             for a, b in zip(sq.x, ip.x, strict=True):
-                self.assertAlmostEqual(a, b, delta=1e-5, msg=seed)
+                self.assertAlmostEqual(a, b, delta=5e-8, msg=seed)
             for a, b in zip(
                 sq.inequality_multipliers, ip.inequality_multipliers, strict=True
             ):
-                self.assertAlmostEqual(a, b, delta=1e-5, msg=seed)
+                self.assertAlmostEqual(a, b, delta=5e-8, msg=seed)
 
     def test_nonconvex_problems_from_seeded_starts(self) -> None:
         """X y = 1: every seeded start reaches (1, 1) or (-1, -1) with lambda = -2."""
@@ -824,6 +831,204 @@ class FailureSemanticsTests(unittest.TestCase):
         s = minimize_sqp(mi25(), (3.0, 3.0), kkt_residual="scaled")
         self.assertEqual(s.status, "converged")
         self.assertLessEqual(s.kkt.max_scaled, TOL)
+
+
+def circle_sum() -> NonlinearProblem:
+    """Min x1 + x2 subject to x1^2 + x2^2 = 2: (-1, -1), lambda = 1/2.
+
+    ``1 + 2 lambda x = 0`` at ``x = -1`` gives ``lambda = 1/2``.
+    """
+    return NonlinearProblem(
+        2,
+        lambda x: x[0] + x[1],
+        lambda x: (1.0, 1.0),
+        hessian=lambda x: ((0.0, 0.0), (0.0, 0.0)),
+        equality=ConstraintBlock(
+            "equality",
+            1,
+            lambda x: (x[0] ** 2 + x[1] ** 2 - 2.0,),
+            jacobian=lambda x: ((2.0 * x[0], 2.0 * x[1]),),
+            hessian=lambda x, w: ((2.0 * w[0], 0.0), (0.0, 2.0 * w[0])),
+        ),
+    )
+
+
+def linear_on_parabola() -> NonlinearProblem:
+    """Min x subject to x^2 - 1 = 0: x = -1, lambda = 1/2 (1 + 2 lambda x = 0)."""
+    return NonlinearProblem(
+        1,
+        lambda x: x[0],
+        lambda x: (1.0,),
+        hessian=lambda x: ((0.0,),),
+        equality=ConstraintBlock(
+            "equality",
+            1,
+            lambda x: (x[0] ** 2 - 1.0,),
+            jacobian=lambda x: ((2.0 * x[0],),),
+            hessian=lambda x, w: ((2.0 * w[0],),),
+        ),
+    )
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Elastic QP with a singular Hessian, BFGS guard, labels, hand-computed step."""
+
+    def test_elastic_qp_with_a_singular_exact_hessian_is_regularized(self) -> None:
+        """x0 = 0: W = 0 and the linearization is inconsistent; not suspected.
+
+        ``min p + rho_e (u + v)`` with ``-u + v = 1`` is unbounded (the
+        direction ``d = -1`` has ``B d = 0``, ``Jc d = 0`` and a negative slope);
+        the retry with a recorded shift gives a step and the run converges to
+        the solution ``x = -1``, ``lambda = 1/2`` of the FEASIBLE problem.
+        """
+        r = minimize_sqp(linear_on_parabola(), (0.0,), hessian="exact")
+        self.assertEqual(r.status, "converged")
+        self.assertAlmostEqual(r.x[0], -1.0, delta=1e-7)
+        self.assertAlmostEqual(r.equality_multipliers[0], 0.5, delta=1e-7)
+        statuses = dict(r.qp_statuses)
+        self.assertGreaterEqual(statuses.get("unbounded_certified", 0), 1)
+        self.assertEqual(r.qp_regularization_shifts[0][0], 1)
+        self.assertGreater(r.qp_regularization_shifts[0][1], 0.0)
+        self.assertEqual(r.history[0].qp_shift, r.qp_regularization_shifts[0][1])
+        self.assertTrue(r.history[0].elastic)
+        self.assertIn("regularization shift", r.message)
+        exact_kkt_ok(
+            r,
+            (1.0,),
+            ((2 * r.x[0],),),
+            (r.x[0] ** 2 - 1,),
+            (),
+            (),
+        )
+        b = minimize_sqp(linear_on_parabola(), (0.0,))
+        self.assertEqual(b.status, "converged")
+        self.assertEqual(b.qp_regularization_shifts, ())
+
+    def test_bfgs_matrix_guard_resets_a_degenerate_matrix(self) -> None:
+        """The reviewer's case: damped updates with s'y < 0 drive lambda_min to 0.
+
+        Without the guard the run ends in ``max_iterations`` after about 180
+        recorded shifts; with it the matrix is reset, the reset is counted,
+        and the run converges to (-1, -1), lambda = 1/2.
+        """
+        r = minimize_sqp(circle_sum(), (-0.2, -0.1))
+        self.assertEqual(r.status, "converged")
+        self.assertGreaterEqual(r.bfgs_guard_resets, 1)
+        self.assertEqual(r.hessian_shifts, ())
+        self.assertLessEqual(len(r.qp_regularization_shifts), 3)
+        self.assertAlmostEqual(r.x[0], -1.0, delta=1e-6)
+        self.assertAlmostEqual(r.x[1], -1.0, delta=1e-6)
+        self.assertAlmostEqual(r.equality_multipliers[0], 0.5, delta=1e-6)
+        self.assertTrue(_is_positive_definite(r.last_hessian))
+        self.assertFalse(_is_positive_definite(((1.0, 1.0), (1.0, 1.0))))
+        self.assertFalse(_is_positive_definite(((1.0, 0.0), (0.0, -1.0))))
+        self.assertTrue(_is_positive_definite(((2.0, 1.0), (1.0, 2.0))))
+
+    def test_recovery_shifts_are_not_called_convexification(self) -> None:
+        """A positive semidefinite exact Hessian (W = 0) with an unbounded QP."""
+        r = minimize_sqp(circle_sum(), (-0.2, -0.1), hessian="exact")
+        self.assertEqual(r.status, "converged")
+        self.assertEqual(r.hessian_shifts, ())
+        self.assertEqual(r.max_hessian_shift, 0.0)
+        self.assertGreaterEqual(len(r.qp_regularization_shifts), 1)
+        self.assertNotIn("CONVEXIFIED", r.message)
+        self.assertIn("regularization shift", r.message)
+        self.assertTrue(all(rec.hessian_shift == 0.0 for rec in r.history))
+        self.assertTrue(any(rec.qp_shift > 0.0 for rec in r.history))
+
+    def test_one_step_against_hand_computed_slope_penalty_and_correction(self) -> None:
+        """Min (x-3)^2 + (y-2)^2, x^2 + y^2 <= 5, x <= 3/2, from (1, 1), exact W.
+
+        By hand: f = 5, grad = (-4, -2), g = -3 and x - 3/2 = -1/2 inactive, W
+        = 2 I (nu = 0). The QP step is p = (1/2, 1) with the bound active:
+        stationarity in x, -4 + 2 (1/2) + nu_up = 0, gives nu_up = 3; the
+        slope is grad'p = -2 - 2 = -4; theta = theta_lin = 0; the penalty is
+        rho = 1.1 * 3 = 3.3; phi0 = 5. The full step (3/2, 2) has g = 5/4 > 0
+        and phi = 9/4 + 3.3 * 5/4 = 6.375 > 5, so it is rejected. The
+        correction asks Jg d <= Jg p - g(x + p) = (1 + 2) - 5/4 = 7/4 for the
+        row (1, 2) and d_x <= 3/2; its solution d = (1/2, 3/8) lies on both
+        rows, and phi = 9/4 + (5/8)^2 = 2.640625 (g = 1.5^2 + 1.375^2 - 5 < 0).
+        """
+        problem = NonlinearProblem(
+            2,
+            lambda x: (x[0] - 3.0) ** 2 + (x[1] - 2.0) ** 2,
+            lambda x: (2.0 * (x[0] - 3.0), 2.0 * (x[1] - 2.0)),
+            hessian=lambda x: ((2.0, 0.0), (0.0, 2.0)),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (x[0] ** 2 + x[1] ** 2 - 5.0,),
+                jacobian=lambda x: ((2.0 * x[0], 2.0 * x[1]),),
+                hessian=lambda x, w: ((2.0 * w[0], 0.0), (0.0, 2.0 * w[0])),
+            ),
+            upper=(1.5, math.inf),
+        )
+        r = minimize_sqp(problem, (1.0, 1.0), hessian="exact", max_iterations=1)
+        rec = r.history[0]
+        self.assertAlmostEqual(rec.merit, 5.0, delta=1e-12)
+        self.assertAlmostEqual(rec.merit_slope, -4.0, delta=1e-9)
+        self.assertAlmostEqual(rec.penalty, 3.3, delta=1e-9)
+        self.assertAlmostEqual(rec.step_norm, 1.0, delta=1e-9)
+        self.assertTrue(rec.second_order)
+        self.assertAlmostEqual(rec.merit_trial, 2.640625, delta=1e-9)
+        self.assertEqual(r.rejected_steps, 1)
+        self.assertAlmostEqual(r.x[0], 1.5, delta=1e-9)
+        self.assertAlmostEqual(r.x[1], 1.375, delta=1e-9)
+        # The merit of the rejected full step, independently: 6.375 > 5 - 4e-4.
+        self.assertGreater((1.5 - 3) ** 2 + 0.0 + 3.3 * (1.5**2 + 2**2 - 5), 5.0)
+
+    def test_violation_stationary_but_not_minimal_keeps_the_original_status(
+        self,
+    ) -> None:
+        """A failed QP is a breakdown; the label is kept and said."""
+        real = __import__("probstat.optimization.sqp", fromlist=["x"]).solve_convex_qp
+
+        def failing(*args, **kwargs):
+            return dataclasses.replace(
+                real(*args, **kwargs), status="breakdown", x=None, converged=False
+            )
+
+        with mock.patch("probstat.optimization.sqp.solve_convex_qp", failing):
+            r = minimize_sqp(mi25(), (3.0, 3.0))
+        self.assertEqual(r.status, "breakdown")
+        self.assertFalse(r.converged)
+        self.assertEqual(r.stop_reason, "breakdown")
+        self.assertIn("could not be solved", r.message)
+        self.assertEqual(r.x, (3.0, 3.0))
+        self.assertEqual(r.history[0].qp_status, "breakdown")
+
+    def test_suspected_infeasible_names_the_evidence_and_the_original_status(
+        self,
+    ) -> None:
+        """x^2 + 1 <= 0: the original status stays in the message."""
+        problem = NonlinearProblem(
+            1,
+            lambda x: x[0],
+            lambda x: (1.0,),
+            hessian=lambda x: ((0.0,),),
+            inequality=ConstraintBlock(
+                "inequality",
+                1,
+                lambda x: (x[0] ** 2 + 1.0,),
+                jacobian=lambda x: ((2.0 * x[0],),),
+                hessian=lambda x, w: ((2.0 * w[0],),),
+            ),
+        )
+        r = minimize_sqp(problem, (1.0,))
+        self.assertEqual(r.status, "suspected_infeasible")
+        self.assertIn("no probed direction decreases it", r.message)
+        self.assertIn("not a proof", r.message)
+        # Original statuses are named (stagnation or max_iterations).
+        self.assertTrue(
+            r.message.startswith(("stagnation", "max_iterations", "breakdown"))
+        )
+
+    def test_option_validation(self) -> None:
+        """activity_tolerance and licq_tolerance are validated."""
+        for name in ("activity_tolerance", "licq_tolerance"):
+            for bad in (-1.0, math.nan, 0.0, math.inf):
+                with self.assertRaises(ValueError, msg=(name, bad)):
+                    minimize_sqp(mi25(), (0.0, 0.5), **{name: bad})
 
 
 if __name__ == "__main__":

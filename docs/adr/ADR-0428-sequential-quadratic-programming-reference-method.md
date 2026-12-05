@@ -32,14 +32,20 @@ exact Farkas search of linear constraints and the active-set diagnostics.
 2. **Hessian** (EQ-OPT-SQP-002): `hessian="bfgs"` (default) is a Powell-damped
    BFGS approximation of the Hessian of the Lagrangian with
    `y = grad_x L(x_+, lambda_+, nu_+) - grad_x L(x, lambda_+, nu_+)` (same
-   multipliers), so the matrix stays positive definite (`s'r >= 0.2 s'Bs`);
-   the first update rescales the identity. `hessian="exact"` uses
+   multipliers); in exact arithmetic the damping keeps the matrix positive
+   definite (`s'r >= 0.2 s'Bs`), and in floating point a guard tests positive
+   definiteness after each update and resets a failing matrix to a scaled
+   identity (`bfgs_guard_resets` counts the resets); the first update rescales
+   the identity. `hessian="exact"` uses
    `NonlinearProblem.lagrangian_hessian` (constraint curvature included) and
    refuses (`unsupported`) a problem without all Hessian callbacks; when the
    matrix has an eigenvalue below `-1e-9` of its size it adds `tau I` with
    `tau = -lambda_min + 1e-3 max(1, ||W||_max)`; the shift is recorded per
    iteration, in `hessian_shifts`, `max_hessian_shift` and the message of a
-   converged run ("CONVEXIFIED ... not the exact one"). The criterion is
+   converged run ("CONVEXIFIED ... not the exact one"). Shifts added only to
+   recover an unbounded or failed elastic QP (BFGS runs, or a positive
+   semidefinite exact Hessian) are NOT convexification: they are recorded
+   separately (`qp_regularization_shifts`, `SQPRecord.qp_shift`). The criterion is
    positive semidefiniteness of the whole matrix because the QP solver needs
    it; it is conservative (a matrix that is positive definite on the null space
    of the active rows is also shifted).
@@ -55,7 +61,11 @@ exact Farkas search of linear constraints and the active-set diagnostics.
    like a failed merit test and the last valid state is kept.
 4. **Elastic subproblem.** When the QP status is `infeasible_certified` or
    `suspected_infeasible` the iteration solves the elastic QP in `(p, u, v, w)`
-   with penalty `max(rho, elastic_penalty)` (always feasible and bounded; its
+   with penalty `max(rho, elastic_penalty)` (always feasible; bounded when the
+   Hessian is positive definite, but unbounded when it is singular and a
+   direction of zero curvature has a negative slope with all rows satisfied,
+   e.g. `min x` s.t. `x^2 - 1 = 0` from `x = 0` with an exact Hessian; the
+   iteration then retries with increasing recorded shifts; its
    multipliers saturate at that penalty, so the multiplier rule of the penalty
    is not applied to it). Elastic iterations and runs are reported
    (`elastic_iterations`, `elastic_phases`, the record flag and penalty). A
@@ -120,11 +130,13 @@ problem and the hyperbola `x y = 1`.
   made. No convergence theorem is claimed for the combination of damping,
   elastic mode and correction as coded.
 - Measured behaviour (commands below): MI-23, MI-24, MI-29, MI-30 converge in
-  one to two accepted steps; MI-25 in 6 to 7; MI-26 in 5; MI-28 in 14 (the
+  one to two accepted steps; MI-25 in 6 to 7; MI-26 in 5 to 6 (1 from the roots, measured for starts -3 to 3 and both options); MI-28 in 14 (the
   returned `x` is `6.1e-5`: `c = x^2 = 3.7e-9` meets the tolerance, LICQ fails
   and the message says so). Agreement with `minimize_interior_point`: solution
-  and multipliers within `2e-5` on MI-23, 24, 25, 29 and on five random QPs (the
-  interior-point method is the less accurate of the two there, about `1e-6`).
+  and multipliers within `5e-8` (measured maximum `1.1e-8`) on MI-23, 24, 25,
+  29 and on five random QPs; the interior-point method is the less accurate of
+  the two (its distance from the exact solution is `1.3e-9` on MI-23 and
+  MI-25 and `5.0e-9` on MI-29, against `<= 1e-15` for SQP).
   The seeded hyperbola starts (8 starts of one seeded stream, both options) all converge. The
   inconsistent-linearization case uses one elastic iteration and then 1 more
   accepted step; the elastic penalty is `10`.
@@ -138,8 +150,11 @@ problem and the hyperbola `x y = 1`.
   the rest of the run. Elastic mode with a penalty that is too small can make
   slow progress toward feasibility; the penalty rule then raises it.
 - The exact-Hessian option shifts a matrix that is positive definite on the
-  null space of the active rows too (conservative); on the hyperbola the shifts
-  reach `1.7e3` in one start.
+  null space of the active rows too (conservative); on the hyperbola the largest
+  shift is `0` to `3.1` over the eight seeded starts (`random.Random(1)`,
+  uniform in `[-6, 6]^2`), `23` from `(0.1, 0.1)` and `8.2e3` from `(-6, 6)`
+  and `(6, -6)`, where the exact-Hessian run ends in `stagnation` (recorded,
+  not investigated).
 - The BFGS option needs no Hessian callbacks; it learns curvature only in the
   directions of the steps taken.
 - Not included: trust-region or filter globalization, restoration of the

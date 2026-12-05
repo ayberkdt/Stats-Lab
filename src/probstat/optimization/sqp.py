@@ -21,8 +21,11 @@ One iteration at ``(x, lambda, nu)``:
    lambda_+, nu_+) - grad_x L(x, lambda_+, nu_+)`` (the SAME multipliers at both
    points) and Powell's damping replaces ``y`` by ``r = theta y + (1 - theta)
    B s`` with ``theta = 1`` when ``s'y >= 0.2 s'Bs`` and ``theta = 0.8 s'Bs /
-   (s'Bs - s'y)`` otherwise, so that ``s'r >= 0.2 s'Bs > 0`` and ``B`` stays
-   positive definite [EQ-OPT-SQP-002]. The first update rescales ``B = I`` by
+   (s'Bs - s'y)`` otherwise, so that ``s'r >= 0.2 s'Bs > 0`` and, in exact
+   arithmetic, ``B`` stays positive definite; in floating point it is checked
+   after every update (``lambda_min > 1e-10 lambda_max``) and reset to the
+   identity, with a count, when the check fails [EQ-OPT-SQP-002]. The first
+   update rescales ``B = I`` by
    ``r's / s's``. With ``hessian="exact"`` the exact Hessian of the Lagrangian
    (``NonlinearProblem.lagrangian_hessian``, including the curvature of the
    constraints) at the current multipliers is used; when it has an eigenvalue
@@ -35,7 +38,9 @@ One iteration at ``(x, lambda, nu)``:
    constraints are satisfiable), the iteration switches to the ELASTIC
    subproblem ``min grad f' p + 1/2 p'Bp + rho_e (sum u + sum v + sum w)``
    with ``c + Jc p = u - v``, ``g + Jg p <= w``, ``u, v, w >= 0``, which is
-   always feasible and bounded; the elastic iterations are counted and listed
+   always feasible, and bounded below when ``B`` is positive definite (with a
+   singular exact ``B`` it can be unbounded: the subproblem is then retried with
+   a recorded regularization shift); the elastic iterations are counted and listed
    in the result [EQ-OPT-SQP-001]. A QP-infeasible status is NEVER a statement
    about the nonlinear problem: only the exact Farkas vector of
    :class:`InfeasibilityCertificate` for constraints declared ``linear`` gives
@@ -105,8 +110,10 @@ References:
     [EQ-OPT-SQP-001], [EQ-OPT-SQP-002], [EQ-OPT-SQP-003], [EQ-OPT-NLP-001],
     [EQ-OPT-NLP-004], [EQ-OPT-QP-002], [REF-NOCEDAL-WRIGHT-2006]. Sequential
     quadratic programming, Powell's damped BFGS update (Powell 1978), the l1
-    merit function (Han 1977), the elastic subproblem and the second-order
-    correction (Maratos 1978) are classical; none was read for this work (the
+    merit function (Han 1977), and the elastic subproblem are classical, and so is
+    the second-order correction against the Maratos effect (the effect is named after Maratos 1978; the
+    origin of the correction is not claimed here);
+    none was read for this work (the
     chapter on sequential quadratic programming of [REF-NOCEDAL-WRIGHT-2006]
     is the general reference, not read).
 
@@ -182,8 +189,13 @@ class SQPRecord:
         qp_iterations: Active-set iterations of this iteration's QPs.
         elastic: Whether the elastic subproblem was used.
         elastic_penalty: ``rho_e`` of the elastic QP (``nan`` if not used).
-        hessian_shift: Convexification shift ``tau`` added to the Hessian (zero
-            for BFGS and for a positive semidefinite exact Hessian).
+        hessian_shift: Convexification shift ``tau`` added to an exact Hessian
+            that is not positive semidefinite (zero for BFGS and for a
+            positive semidefinite exact Hessian; a shift that only recovers
+            a failed subproblem is ``qp_shift``).
+        qp_shift: Regularization shift added after a subproblem failed
+            (unbounded or refused) with the matrix as it was; zero otherwise.
+            Not a convexification and not the exact Hessian.
         damped: Whether the BFGS update after this iteration used damping.
         step_norm: ``||p||_inf`` of the QP step.
         step_length: Accepted step length ``alpha`` (``1`` for a corrected
@@ -216,6 +228,7 @@ class SQPRecord:
     trials: int
     second_order: bool
     accepted: bool
+    qp_shift: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -267,6 +280,12 @@ class SQPResult(OptimizationResult):
         bfgs_skipped: Updates skipped (nonpositive curvature of ``B``).
         bfgs_resets: Resets of ``B`` to the identity after a failed line
             search.
+        bfgs_guard_resets: Resets of ``B`` to the identity because the updated
+            matrix failed the positive-definiteness check.
+        qp_regularization_shifts: ``(iteration, tau)`` of every shift that
+            recovered a failed subproblem (also in BFGS runs and for a
+            positive semidefinite exact Hessian); distinct from
+            ``hessian_shifts``.
         last_hessian: The matrix of the last subproblem (``B``, or the exact
             Hessian plus its shift; ``()`` if none was formed).
         penalty_history: ``(iteration, rho)`` at the start and at each increase.
@@ -309,6 +328,8 @@ class SQPResult(OptimizationResult):
     bfgs_damped: int = 0
     bfgs_skipped: int = 0
     bfgs_resets: int = 0
+    bfgs_guard_resets: int = 0
+    qp_regularization_shifts: tuple[tuple[int, float], ...] = ()
     last_hessian: Matrix = ()
     penalty_history: tuple[tuple[int, float], ...] = ()
     final_penalty: float = math.nan
@@ -415,6 +436,7 @@ class _Head:
     elastic_penalty: float
     hessian_shift: float
     step_norm: float
+    qp_shift: float
 
     def record(
         self,
@@ -451,6 +473,7 @@ class _Head:
             trials,
             second_order,
             accepted,
+            self.qp_shift,
         )
 
 
@@ -521,6 +544,70 @@ def _convexify(w: Matrix) -> tuple[Matrix, float]:
         return sym, 0.0
     tau = -low + 1e-3 * size
     return _shifted(sym, tau), tau
+
+
+def _is_positive_definite(b: Matrix) -> bool:
+    """Return whether ``lambda_min(B) > 1e-10 lambda_max(B) > 0`` (finite).
+
+    References:
+        [EQ-OPT-SQP-002]. No named equation is evaluated.
+
+    """
+    if not all(math.isfinite(v) for row in b for v in row):
+        return False
+    try:
+        values = symmetric_eigen(b)[0]
+    except ValueError:
+        return False
+    return values[-1] > 0.0 and values[0] > 1e-10 * values[-1]
+
+
+def _no_probe_decreases(
+    counted: CountedProblem, x: Vector, te: Vector, ti: Vector
+) -> bool:
+    """Return whether no probed step decreases the scaled violation at ``x``.
+
+    The value is ``1/2 ||(T c, [T g]_+)||^2``; the probes are ``+-h e_j`` and
+    ``+-h (1, ..., 1) / sqrt(n)`` with ``h = 1e-3 (1 + ||x||_inf)``. A probe
+    outside the domain is skipped. ``True`` is evidence that ``x`` is not a
+    maximum or saddle of the violation along those directions, not a proof of
+    a local minimum.
+
+    References:
+        [EQ-OPT-SQP-001]. No named equation is evaluated.
+
+    """
+    n = len(x)
+
+    def value(point: Vector) -> float:
+        """Return the scaled violation.
+
+        References:
+            [EQ-OPT-SQP-001]. No named equation is evaluated.
+
+        """
+        c = tuple(
+            t * v for t, v in zip(te, counted.equality_values(point), strict=True)
+        )
+        g = tuple(
+            t * max(v, 0.0)
+            for t, v in zip(ti, counted.inequality_values(point), strict=True)
+        )
+        return 0.5 * math.fsum(v * v for v in (*c, *g))
+
+    base = value(x)
+    h = 1e-3 * (1.0 + _norm_inf(x))
+    directions = [tuple(1.0 if i == j else 0.0 for i in range(n)) for j in range(n)]
+    directions.append(tuple(1.0 / math.sqrt(n) for _ in range(n)))
+    for d in directions:
+        for sign in (1.0, -1.0):
+            trial = tuple(a + sign * h * b for a, b in zip(x, d, strict=True))
+            try:
+                if value(trial) < base * (1.0 - 1e-9):
+                    return False
+            except NLPEvaluationError:
+                continue
+    return True
 
 
 def _bfgs_update(b: Matrix, s: Vector, y: Vector) -> tuple[Matrix, bool, bool]:
@@ -646,8 +733,10 @@ def _solve_elastic(
     Variables ``(p, u, v, w)``: ``min grad'p + 1/2 p'Hp + penalty (sum u + sum v
     + sum w)`` with ``Jc p - u + v = -c``, ``Jg p - w <= -g`` and ``u, v, w >=
     0``. The start ``p = 0``, ``u = [c]_+``, ``v = [-c]_+``, ``w = [g]_+`` is
-    feasible, so the problem is always feasible; it is bounded below because
-    ``H`` is positive semidefinite and the slack costs are positive.
+    feasible, so the problem is always feasible. It is bounded below when ``H`` is
+    positive definite; for a singular ``H`` a direction ``d`` with ``H d = 0``,
+    ``Jc d = 0``, ``Jg d <= 0`` and ``grad'd < 0`` makes it unbounded (the caller
+    retries with a shift).
 
     References:
         [EQ-OPT-SQP-001]. No named equation is evaluated.
@@ -812,6 +901,8 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         ("initial_penalty", initial_penalty),
         ("elastic_penalty", elastic_penalty),
         ("qp_tolerance", qp_tolerance),
+        ("activity_tolerance", activity_tolerance),
+        ("licq_tolerance", licq_tolerance),
     ):
         if not (math.isfinite(value) and value > 0.0):
             raise ValueError(f"{name} must be positive and finite")
@@ -946,6 +1037,8 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
     first_update = True
     bfgs_updates = bfgs_damped = bfgs_skipped = bfgs_resets = 0
     shifts: list[tuple[int, float]] = []
+    qp_shifts: list[tuple[int, float]] = []
+    guard_resets = 0
     elastic_runs: list[list[int]] = []
     elastic_count = 0
     soc_tried = soc_accepted = 0
@@ -1041,32 +1134,47 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
             ):
                 elastic = True
                 rho_e = max(rho, elastic_penalty)
-                eq = _solve_elastic(
-                    log,
-                    h_mat,
-                    state.grad,
-                    state.jc,
-                    state.c,
-                    state.jg,
-                    state.g,
-                    rho_e,
-                    qp_tolerance,
-                )
-                qp_status = eq.status
-                if eq.status == "converged" and eq.x is not None:
-                    assert eq.equality_multipliers is not None
-                    assert eq.inequality_multipliers is not None
-                    step = _Step(
-                        eq.x[:n],
-                        eq.equality_multipliers,
-                        eq.inequality_multipliers[:p],
-                        "converged",
-                        True,
-                        rho_e,
-                        eq.iterations + eq.phase_one_iterations,
+                tau_extra = 0.0
+                for attempt in range(4):
+                    # A singular Hessian can leave the elastic QP unbounded
+                    # (a descent direction with B d = 0, Jc d = 0, Jg d <= 0):
+                    # retry with a recorded regularization shift.
+                    tau_extra = (
+                        0.0 if attempt == 0 else 1e-4 * 100.0 ** (attempt - 1) * hsize
                     )
-            if shift > 0.0 or tau_extra > 0.0:
-                shifts.append((iteration, shift + tau_extra))
+                    h_el = h_mat if attempt == 0 else _shifted(h_mat, tau_extra)
+                    eq = _solve_elastic(
+                        log,
+                        h_el,
+                        state.grad,
+                        state.jc,
+                        state.c,
+                        state.jg,
+                        state.g,
+                        rho_e,
+                        qp_tolerance,
+                    )
+                    qp_status = eq.status
+                    if eq.status == "converged" and eq.x is not None:
+                        assert eq.equality_multipliers is not None
+                        assert eq.inequality_multipliers is not None
+                        step = _Step(
+                            eq.x[:n],
+                            eq.equality_multipliers,
+                            eq.inequality_multipliers[:p],
+                            "converged",
+                            True,
+                            rho_e,
+                            eq.iterations + eq.phase_one_iterations,
+                        )
+                        h_mat = h_el
+                        break
+                    if eq.status not in (*_QP_FAILED, "unbounded_certified"):
+                        break
+            if shift > 0.0:
+                shifts.append((iteration, shift))
+            if tau_extra > 0.0:
+                qp_shifts.append((iteration, tau_extra))
             last_h = h_mat
             qp_iters = log.iterations - qp_before
             if step is None:
@@ -1084,13 +1192,14 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                         qp_iters,
                         elastic,
                         rho_e,
-                        shift + tau_extra,
+                        shift,
                         False,
                         math.nan,
                         0.0,
                         0,
                         False,
                         False,
+                        tau_extra,
                     )
                 )
                 status, reason = (
@@ -1145,8 +1254,9 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                 qp_iters,
                 elastic,
                 rho_e,
-                shift + tau_extra,
+                shift,
                 p_norm,
+                tau_extra,
             )
 
             if tiny:
@@ -1314,6 +1424,12 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                 else:
                     bfgs_updates += 1
                     bfgs_damped += int(damped_used)
+                if not _is_positive_definite(b_mat):
+                    # Rounding can destroy the positive definiteness that the
+                    # damping guarantees in exact arithmetic: restart.
+                    b_mat = _identity(n)
+                    first_update = True
+                    guard_resets += 1
             history.append(
                 head.record(alpha_eff, trials, phi_acc, used_soc, damped_used, True)
             )
@@ -1347,14 +1463,22 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                 stationary = _violation_is_stationary(
                     counted, state.x, te, ti, max(start_norms, default=1.0)
                 )
+                minimizer = stationary and _no_probe_decreases(counted, state.x, te, ti)
             except (NLPEvaluationError, BudgetExhaustedError):
-                stationary = False
-            if stationary:
-                status = "suspected_infeasible"
+                stationary = minimizer = False
+            if minimizer:
                 reason = (
-                    "a local minimizer of the violation with positive value was "
-                    "found; no certificate (a QP-infeasible linearization is "
-                    "not a statement about the nonlinear problem)"
+                    f"{status} ({reason}); the violation is stationary at a "
+                    "positive value and no probed direction decreases it "
+                    "(evidence of a local minimizer, not a proof); no "
+                    "certificate"
+                )
+                status = "suspected_infeasible"
+            elif stationary:
+                reason += (
+                    "; the violation has a stationary point at a positive value "
+                    "here, but a probed direction decreases it (not a local "
+                    "minimizer): infeasibility is not suspected"
                 )
     upper = [0.0] * n
     lower = [0.0] * n
@@ -1376,8 +1500,8 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         labels,
         activity_tolerance,
         licq_tolerance,
-        len(shifts),
-        max_shift,
+        len({i for i, _ in (*shifts, *qp_shifts)}),
+        max((t for _, t in (*shifts, *qp_shifts)), default=0.0),
         0.0,
         spread,
     )
@@ -1391,6 +1515,11 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
             reason += (
                 "; the subproblem used a CONVEXIFIED Hessian in some iterations "
                 "(shifts recorded), not the exact one"
+            )
+        if qp_shifts:
+            reason += (
+                "; the subproblem needed a regularization shift in some "
+                "iterations (qp_regularization_shifts)"
             )
     elif last_elastic and status in ("max_iterations", "stagnation"):
         reason += "; the last iteration used the elastic subproblem"
@@ -1427,6 +1556,8 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
         bfgs_damped=bfgs_damped,
         bfgs_skipped=bfgs_skipped,
         bfgs_resets=bfgs_resets,
+        bfgs_guard_resets=guard_resets,
+        qp_regularization_shifts=tuple(qp_shifts),
         last_hessian=last_h,
         penalty_history=tuple(penalty_history),
         final_penalty=rho,
