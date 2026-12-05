@@ -20,8 +20,9 @@ data:
   required whenever a digest is cited); :func:`check_preregistration`
   refuses a report whose digest is missing, whose record is not supplied,
   whose record has changed, or whose record was registered after
-  ``run_started_at``. The order is always checked when a digest is cited:
-  there is no path that skips it.
+  ``run_started_at``, or whose computable sample size rule (see below) gives
+  another size than the one the record declares. The order is always checked
+  when a digest is cited: there is no path that skips it.
 - :func:`campaign_report_from_stored`: an adapter that builds the report
   from the stored JSON of a study under ``benchmarks/results/`` without
   touching the study code. The four integrated cases B1 to B4 store their
@@ -33,6 +34,14 @@ data:
   normalized (``"1.0"`` stays ``"1.0"``). A stored top-level key outside the
   schema is never dropped: ``environment`` goes to ``provenance`` and any
   other key to ``extra``.
+
+A sample size rule can be carried as data (``parameters["sample_size_computation"]``):
+a normal-theory half-width rule for a mean, an exact Clopper-Pearson rule
+for a proportion and the zero-failure rule; :func:`evaluate_sample_size_rule`
+computes the size and :func:`check_preregistration` compares it with the
+declared one. Changing the rule changes the digest. The rules are computed
+here, not imported, because this module sits below the packages that hold
+the distribution code (ADR-0460).
 
 The record states what was reported. It does not decide that a result is
 correct, and a digest proves only that a text is unchanged, not that it was
@@ -50,11 +59,14 @@ References:
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from fractions import Fraction
 from pathlib import Path
+from statistics import NormalDist
 from typing import Any
 
 from uncertis.core.evidence_records import canonical_json, sha256_digest
@@ -63,6 +75,7 @@ __all__ = [
     "CAMPAIGN_REPORT_KIND",
     "CAMPAIGN_REPORT_REQUIRED_SECTIONS",
     "CAMPAIGN_REPORT_VERSION",
+    "SAMPLE_SIZE_RULE_KEY",
     "CampaignReport",
     "CampaignReportError",
     "Preregistration",
@@ -70,6 +83,7 @@ __all__ = [
     "PreregistrationError",
     "campaign_report_from_stored",
     "check_preregistration",
+    "evaluate_sample_size_rule",
     "load_stored_campaign_report",
     "validate_campaign_report",
 ]
@@ -221,6 +235,400 @@ def _moment(value: str, name: str) -> datetime:
     return moment
 
 
+SAMPLE_SIZE_RULE_KEY = "sample_size_computation"
+"""Key of ``Preregistration.parameters`` that holds a computable rule."""
+
+_RULE_KINDS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
+    "mean_half_width": (frozenset({"sigma", "half_width", "level"}), frozenset()),
+    "proportion_clopper_pearson": (
+        frozenset({"half_width", "level", "sides", "planning"}),
+        frozenset({"max_n"}),
+    ),
+    "zero_failure": (frozenset({"confidence", "violation_level"}), frozenset()),
+}
+_DEFAULT_MAX_N = 5000
+_LOG_FACTORIAL: list[float] = [0.0]
+
+
+def _rule_real(spec: Mapping[str, Any], name: str, *, low: float, high: float) -> float:
+    """Return a real field of a rule, strictly inside ``(low, high)``.
+
+    Args:
+        spec: The rule.
+        name: Field name.
+        low: Exclusive lower limit (``0`` for a positive number).
+        high: Exclusive upper limit (``inf`` for no limit).
+
+    Returns:
+        The value as a float.
+
+    Raises:
+        CampaignReportError: If the field is missing, not a real number, or
+            outside the interval.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    value = spec.get(name)
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not low < value < high
+    ):
+        raise CampaignReportError(
+            f"{SAMPLE_SIZE_RULE_KEY}.{name} must be a number in ({low}, {high})"
+        )
+    return float(value)
+
+
+def _validate_sample_size_rule(rule: object) -> dict[str, Any]:
+    """Check the structure of a computable sample size rule.
+
+    The rule is a mapping with ``kind``, the declared size ``n`` and the
+    inputs of its kind (see :func:`evaluate_sample_size_rule`). Nothing is
+    evaluated here, so a record can be built cheaply; evaluation happens in
+    :func:`check_preregistration`.
+
+    Args:
+        rule: The candidate rule.
+
+    Returns:
+        A plain copy of the rule.
+
+    Raises:
+        CampaignReportError: If the kind is unknown, a field is missing,
+            unknown or out of range, or ``n`` is not a positive integer.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    if not isinstance(rule, Mapping):
+        raise CampaignReportError(f"{SAMPLE_SIZE_RULE_KEY} must be a mapping")
+    spec: dict[str, Any] = _plain(rule, SAMPLE_SIZE_RULE_KEY)
+    kind = spec.get("kind")
+    if kind not in _RULE_KINDS:
+        raise CampaignReportError(
+            f"{SAMPLE_SIZE_RULE_KEY}.kind must be one of {sorted(_RULE_KINDS)}"
+        )
+    required, optional = _RULE_KINDS[kind]
+    declared = spec.get("n")
+    if isinstance(declared, bool) or not isinstance(declared, int) or declared < 1:
+        raise CampaignReportError(
+            f"{SAMPLE_SIZE_RULE_KEY}.n must be a positive integer"
+        )
+    unknown = set(spec) - required - optional - {"kind", "n"}
+    if unknown:
+        raise CampaignReportError(
+            f"{SAMPLE_SIZE_RULE_KEY} has unknown fields {sorted(unknown)}"
+        )
+    missing = required - set(spec)
+    if missing:
+        raise CampaignReportError(
+            f"{SAMPLE_SIZE_RULE_KEY} lacks fields {sorted(missing)}"
+        )
+    inf = float("inf")
+    if kind == "mean_half_width":
+        _rule_real(spec, "sigma", low=0.0, high=inf)
+        _rule_real(spec, "half_width", low=0.0, high=inf)
+        _rule_real(spec, "level", low=0.0, high=1.0)
+    elif kind == "zero_failure":
+        _rule_real(spec, "confidence", low=0.0, high=1.0)
+        _rule_real(spec, "violation_level", low=0.0, high=1.0)
+    else:
+        _rule_real(spec, "half_width", low=0.0, high=1.0)
+        _rule_real(spec, "level", low=0.0, high=1.0)
+        if spec["sides"] not in (1, 2) or isinstance(spec["sides"], bool):
+            raise CampaignReportError(f"{SAMPLE_SIZE_RULE_KEY}.sides must be 1 or 2")
+        planning = spec["planning"]
+        if planning != "worst":
+            if (
+                isinstance(planning, bool)
+                or not isinstance(planning, (int, float))
+                or not 0.0 <= planning <= 1.0
+            ):
+                raise CampaignReportError(
+                    f"{SAMPLE_SIZE_RULE_KEY}.planning must be 'worst' or a "
+                    "proportion in [0, 1]"
+                )
+        if "max_n" in spec:
+            cap = spec["max_n"]
+            if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
+                raise CampaignReportError(
+                    f"{SAMPLE_SIZE_RULE_KEY}.max_n must be a positive integer"
+                )
+    return spec
+
+
+def _log_factorial(n: int) -> list[float]:
+    """Return the table of ``log(k!)`` for ``k = 0..n`` (cached, grown on demand).
+
+    Args:
+        n: Largest argument needed.
+
+    Returns:
+        The shared table; it may be longer than ``n + 1``.
+
+    References:
+        [EQ-INF-CI-CP-002]. No new equation.
+
+    """
+    table = _LOG_FACTORIAL
+    while len(table) <= n:
+        table.append(table[-1] + math.log(len(table)))
+    return table
+
+
+def _binomial_cdf(n: int, k: int, p: float) -> float:
+    """Return ``P(X <= k)`` for ``X ~ Binomial(n, p)`` by direct summation.
+
+    The shorter side of the distribution is summed (the complement is used
+    when ``k`` is above ``n / 2``), with the terms formed in log space.
+
+    Args:
+        n: Number of trials.
+        k: Count.
+        p: Success probability in ``[0, 1]``.
+
+    Returns:
+        The cumulative probability.
+
+    References:
+        [EQ-INF-CI-CP-002]. No new equation.
+
+    """
+    if k < 0:
+        return 0.0
+    if k >= n or p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 0.0
+    table = _log_factorial(n)
+    log_p = math.log(p)
+    log_q = math.log1p(-p)
+
+    def term(j: int) -> float:
+        """Return ``P(X = j)``.
+
+        References:
+            [EQ-INF-CI-CP-002]. No new equation.
+
+        """
+        return math.exp(
+            table[n] - table[j] - table[n - j] + j * log_p + (n - j) * log_q
+        )
+
+    if k <= n // 2:
+        return min(1.0, math.fsum(term(j) for j in range(k + 1)))
+    return max(0.0, 1.0 - math.fsum(term(j) for j in range(k + 1, n + 1)))
+
+
+def _proportion_rule_met(
+    n: int, x: int, level: float, sides: int, half_width: float
+) -> bool:
+    """Return whether the Clopper-Pearson limits at ``x`` of ``n`` meet ``h``.
+
+    With the upper limit ``U`` solving ``P(X <= x; U) = a`` and the lower
+    limit ``L`` solving ``P(X >= x; L) = a`` (``a`` is ``1 - level`` for one
+    side and ``(1 - level) / 2`` for two), the margins are ``U - x/n`` and
+    ``x/n - L``. Because ``P(X <= x; p)`` decreases in ``p`` and
+    ``P(X >= x; p)`` increases, ``U <= x/n + h`` holds exactly when
+    ``P(X <= x; x/n + h) <= a`` and ``L >= x/n - h`` exactly when
+    ``P(X >= x; x/n - h) <= a``: no root is searched.
+
+    Args:
+        n: Number of trials.
+        x: Number of successes.
+        level: Confidence level.
+        sides: ``1`` (the upper margin only) or ``2`` (both margins).
+        half_width: The target ``h``.
+
+    Returns:
+        Whether every margin is at most ``h``.
+
+    References:
+        [EQ-INF-CI-CP-002]. Derived here (ADR-0460).
+
+    """
+    tail = (1.0 - level) / (2.0 if sides == 2 else 1.0)
+    if x < n:
+        upper = x / n + half_width
+        if upper < 1.0 and _binomial_cdf(n, x, upper) > tail:
+            return False
+    if sides == 2 and x >= 1:
+        lower = x / n - half_width
+        if lower > 0.0 and 1.0 - _binomial_cdf(n, x - 1, lower) > tail:
+            return False
+    return True
+
+
+def _proportion_size(spec: Mapping[str, Any]) -> int:
+    """Return the smallest ``n`` whose Clopper-Pearson margins meet the target.
+
+    Args:
+        spec: A validated ``proportion_clopper_pearson`` rule.
+
+    Returns:
+        The smallest ``n`` (searched from 1 upward; the margin is not
+        monotone in ``n``, so this is the first size that meets the target,
+        not the start of a run of sizes that all do).
+
+    Raises:
+        CampaignReportError: If no ``n`` up to ``max_n`` meets the target.
+
+    References:
+        [EQ-INF-CI-CP-001], [EQ-INF-CI-CP-002]. Derived here (ADR-0460).
+
+    """
+    level = float(spec["level"])
+    sides = int(spec["sides"])
+    half_width = float(spec["half_width"])
+    planning = spec["planning"]
+    cap = int(spec.get("max_n", _DEFAULT_MAX_N))
+    for n in range(1, cap + 1):
+        if planning == "worst":
+            # Both margins swap under x -> n - x, so two sides need half the
+            # counts; the middle counts fail first, so they are tried first.
+            counts = range(n + 1) if sides == 1 else range(n // 2 + 1)
+            order = sorted(counts, key=lambda x: abs(2 * x - n))
+        else:
+            order = [min(n, math.floor(n * float(planning) + 0.5))]
+        if all(_proportion_rule_met(n, x, level, sides, half_width) for x in order):
+            return n
+    raise CampaignReportError(f"no size up to max_n = {cap} meets the proportion rule")
+
+
+def _zero_failure_size(spec: Mapping[str, Any]) -> int:
+    """Return the smallest ``n`` with ``(1 - p)^n <= 1 - confidence``.
+
+    ``n = ceil(ln(alpha) / ln(1 - p))`` with ``alpha = 1 - confidence``,
+    evaluated with ``log1p`` and then checked against both neighbours. Within
+    a relative ``1e-9`` of a tie and for ``n <= 4096`` the inequality is
+    decided in exact rational arithmetic on the two floats.
+
+    Args:
+        spec: A validated ``zero_failure`` rule.
+
+    Returns:
+        The smallest positive integer.
+
+    References:
+        [EQ-INF-CI-ZERO-001].
+
+    """
+    confidence = float(spec["confidence"])
+    p = float(spec["violation_level"])
+    log_alpha = math.log1p(-confidence)
+    log_survival = math.log1p(-p)
+    exact_survival = Fraction(1) - Fraction(p)
+    exact_alpha = Fraction(1) - Fraction(confidence)
+
+    def meets(n: int) -> bool:
+        """Return whether ``n`` failure-free trials reach the level.
+
+        References:
+            [EQ-INF-CI-ZERO-001]. No new equation.
+
+        """
+        product = n * log_survival
+        if n <= 4096 and abs(product - log_alpha) <= 1e-9 * abs(log_alpha):
+            return exact_survival**n <= exact_alpha
+        return product <= log_alpha
+
+    n = max(1, math.ceil(log_alpha / log_survival))
+    while n > 1 and meets(n - 1):
+        n -= 1
+    while not meets(n):
+        n += 1
+    return n
+
+
+def _mean_size(spec: Mapping[str, Any]) -> int:
+    """Return the smallest ``n`` with ``z sigma / sqrt(n) <= h``.
+
+    Args:
+        spec: A validated ``mean_half_width`` rule.
+
+    Returns:
+        The smallest positive integer, ``ceil((z sigma / h)^2)`` with
+        ``z`` the ``1 - (1 - level) / 2`` normal quantile, checked against
+        both neighbours.
+
+    References:
+        [EQ-INF-POWER-003]. Derived here (ADR-0460).
+
+    """
+    sigma = float(spec["sigma"])
+    half_width = float(spec["half_width"])
+    z = NormalDist().inv_cdf(1.0 - (1.0 - float(spec["level"])) / 2.0)
+
+    def meets(n: int) -> bool:
+        """Return whether ``n`` observations reach the half-width.
+
+        References:
+            [EQ-INF-POWER-003]. No new equation.
+
+        """
+        return z * sigma / math.sqrt(n) <= half_width
+
+    n = max(1, math.ceil((z * sigma / half_width) ** 2))
+    while n > 1 and meets(n - 1):
+        n -= 1
+    while not meets(n):
+        n += 1
+    return n
+
+
+def evaluate_sample_size_rule(rule: Mapping[str, Any]) -> int:
+    """Return the sample size a computable rule determines.
+
+    The rule is plain data with ``kind``, the declared size ``n`` (not used
+    here) and the inputs of its kind:
+
+    - ``"mean_half_width"``: ``sigma`` (the planning standard deviation),
+      ``half_width`` and ``level`` (two-sided). The size is the smallest
+      ``n`` with ``z sigma / sqrt(n) <= half_width`` for the normal quantile
+      ``z`` of ``1 - (1 - level) / 2`` (normal theory, known planning sigma:
+      no Student-t correction).
+    - ``"proportion_clopper_pearson"``: ``half_width``, ``level``, ``sides``
+      (1 or 2), ``planning`` (``"worst"`` or a proportion) and optionally
+      ``max_n`` (default 5000). The size is the smallest ``n`` for which the
+      exact Clopper-Pearson limits satisfy ``U - x/n <= half_width`` (one
+      side) or also ``x/n - L <= half_width`` (two sides, each at the
+      tail ``(1 - level) / 2``). With ``planning = "worst"`` this holds for
+      every count ``x`` in ``0..n``; with a proportion ``p`` it holds at
+      ``x = floor(n p + 1/2)``. The check is made on exact binomial tails
+      (no beta quantile is searched).
+    - ``"zero_failure"``: ``confidence`` and ``violation_level``; the smallest
+      ``n`` with ``(1 - violation_level)^n <= 1 - confidence``, that is
+      ``n >= ln(1 - confidence) / ln(1 - violation_level)``. It equals the
+      ``proportion_clopper_pearson`` size with ``sides = 1`` and
+      ``planning = 0`` whose half-width is ``violation_level``.
+
+    Args:
+        rule: The rule, as stored in ``parameters[SAMPLE_SIZE_RULE_KEY]``.
+
+    Returns:
+        The smallest sample size that meets the rule.
+
+    Raises:
+        CampaignReportError: If the rule is malformed or, for the
+            proportion rule, no size up to ``max_n`` meets it.
+
+    References:
+        [EQ-INF-POWER-003], [EQ-INF-CI-CP-002], [EQ-INF-CI-ZERO-001]. The
+        mean and proportion rules are derived here (ADR-0460).
+
+    """
+    spec = _validate_sample_size_rule(rule)
+    if spec["kind"] == "mean_half_width":
+        return _mean_size(spec)
+    if spec["kind"] == "zero_failure":
+        return _zero_failure_size(spec)
+    return _proportion_size(spec)
+
+
 @dataclass(frozen=True)
 class Preregistration:
     """What a statistical target commits to before the run.
@@ -233,7 +641,11 @@ class Preregistration:
     miscoverage level (``"level"``, a number strictly between 0 and 1) that
     document 12 section 7 requires to be fixed before validation; the sample
     size and replication counts are named in ``sample_size_rule`` and may be
-    repeated in ``parameters``, but their values are not checked.
+    repeated in ``parameters``, but their values are not checked, with one
+    exception: when ``parameters`` holds a computable rule under
+    ``SAMPLE_SIZE_RULE_KEY`` (see :func:`evaluate_sample_size_rule`), its
+    structure is checked here and :func:`check_preregistration` re-evaluates
+    it. The rule is part of ``parameters`` and so of the digest.
 
     Attributes:
         prereg_id: Identifier of the record.
@@ -309,6 +721,10 @@ class Preregistration:
             raise CampaignReportError(
                 "parameters must carry 'level', a number strictly between 0 and 1"
             )
+        if SAMPLE_SIZE_RULE_KEY in params:
+            params[SAMPLE_SIZE_RULE_KEY] = _validate_sample_size_rule(
+                params[SAMPLE_SIZE_RULE_KEY]
+            )
         object.__setattr__(self, "parameters", params)
 
     def as_dict(self) -> dict[str, Any]:
@@ -349,6 +765,25 @@ class Preregistration:
 
         """
         return sha256_digest(self.canonical_json())
+
+    def computed_sample_size(self) -> int | None:
+        """Return the size the computable rule determines, if there is one.
+
+        Returns:
+            The size from :func:`evaluate_sample_size_rule`, or ``None`` when
+            the record carries no computable rule.
+
+        Raises:
+            CampaignReportError: If the proportion rule is not met by any size
+                up to its ``max_n``.
+
+        References:
+            [EQ-INF-POWER-003], [EQ-INF-CI-CP-002], [EQ-INF-CI-ZERO-001].
+            Derived here (ADR-0460).
+
+        """
+        rule = self.parameters.get(SAMPLE_SIZE_RULE_KEY)
+        return None if rule is None else evaluate_sample_size_rule(rule)
 
     @classmethod
     def from_json(cls, text: str) -> Preregistration:
@@ -822,6 +1257,9 @@ class PreregistrationCheck:
             ``run_started_at``. It is true whenever a digest was verified
             (the comparison cannot be skipped) and false when the report
             cites no preregistration.
+        sample_size: The size the computable rule of the record determines and
+            that equals the declared one, or ``None`` when the record carries
+            no computable rule.
 
     References:
         [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -831,6 +1269,7 @@ class PreregistrationCheck:
     required: bool
     digest: str
     time_order_checked: bool = False
+    sample_size: int | None = None
 
 
 def check_preregistration(
@@ -857,7 +1296,9 @@ def check_preregistration(
         PreregistrationError: If the report claims a target or cites a digest
             and the digest is missing, the record is not supplied, the digest
             of the record differs from the cited one, ``run_started_at`` is
-            missing, or the record was registered after ``run_started_at``.
+            missing, the record was registered after ``run_started_at``, or
+            its computable sample size rule gives a size other than the one
+            it declares (or cannot be evaluated).
 
     References:
         [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical equation is
@@ -894,10 +1335,25 @@ def check_preregistration(
         raise PreregistrationError(
             "the preregistration was registered after the run started"
         )
+    computed: int | None = None
+    if SAMPLE_SIZE_RULE_KEY in record.parameters:
+        try:
+            computed = record.computed_sample_size()
+        except CampaignReportError as error:
+            raise PreregistrationError(
+                f"the sample size rule cannot be evaluated: {error}"
+            ) from error
+        declared = record.parameters[SAMPLE_SIZE_RULE_KEY]["n"]
+        if computed != declared:
+            raise PreregistrationError(
+                f"the sample size rule gives n = {computed} but the record "
+                f"declares n = {declared}"
+            )
     return PreregistrationCheck(
         required=report.claims_statistical_target,
         digest=actual,
         time_order_checked=True,
+        sample_size=computed,
     )
 
 

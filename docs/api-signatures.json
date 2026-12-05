@@ -56,7 +56,7 @@
    "ObservationSimulator": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "PACKAGE_STABILITY": {"kind": "constant", "stability": "stable", "type": "mappingproxy"},
    "Preregistration": {"kind": "class", "signature": "(prereg_id, hypothesis, estimator, sample_size_rule, stopping_rule, decision_rule, registered_at, parameters=<_HAS_DEFAULT_FACTORY_CLASS>)", "stability": "experimental"},
-   "PreregistrationCheck": {"kind": "class", "signature": "(required, digest, time_order_checked=False)", "stability": "experimental"},
+   "PreregistrationCheck": {"kind": "class", "signature": "(required, digest, time_order_checked=False, sample_size=None)", "stability": "experimental"},
    "PreregistrationError": {"kind": "class", "signature": "unavailable", "stability": "experimental"},
    "ProbabilityDensity": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "ProbabilityMassFunction": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
@@ -69,6 +69,7 @@
    "RestrictableObservation": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "ResultEvidence": {"kind": "class", "signature": "(result_id, method, semantic_kind, assumptions=(), valid_scope='', status='converged', diagnostics=<_HAS_DEFAULT_FACTORY_CLASS>, model_evaluations=0, cost=0.0, numerical_error=None, data_ids=(), data_hash='', seed_lineage=(), algorithm_version='', references=(), warnings=())", "stability": "stable"},
    "RssSnapshot": {"kind": "class", "signature": "(current_bytes, peak_bytes, method)", "stability": "experimental"},
+   "SAMPLE_SIZE_RULE_KEY": {"kind": "constant", "stability": "experimental", "type": "str"},
    "SINGULAR": {"kind": "constant", "stability": "experimental", "type": "str"},
    "SI_PREFIXES": {"kind": "constant", "stability": "stable", "type": "dict"},
    "STAGNATION": {"kind": "constant", "stability": "experimental", "type": "str"},
@@ -116,6 +117,7 @@
    "derive_seed": {"kind": "function", "signature": "(root, *path)", "stability": "stable"},
    "difference_unit": {"kind": "function", "signature": "(source)", "stability": "stable"},
    "elapsed_seconds": {"kind": "function", "signature": "(later, earlier)", "stability": "stable"},
+   "evaluate_sample_size_rule": {"kind": "function", "signature": "(rule)", "stability": "experimental"},
    "is_admissible": {"kind": "function", "signature": "(scale, original, transformed, *, rtol=1e-12)", "stability": "stable"},
    "is_certified": {"kind": "function", "signature": "(status)", "stability": "experimental"},
    "is_status": {"kind": "function", "signature": "(name)", "stability": "experimental"},
@@ -7027,6 +7029,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6950,
+ "public_names": 6952,
  "schema": 1
 }
