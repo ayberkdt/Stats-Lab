@@ -24,6 +24,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/MaterialsBounds.lean`, `ReliabilityCantelli.lean` | 0396 | Reuss ≤ Voigt, interval bounds; Weibull weakest-link size effect; Cantelli and `P_f ≤ 1/(1 + β²)` |
 | `StatsLabFormal/OrbitMeanMotion.lean`, `EntryBallistic.lean` | 0396 | mean-motion derivative, convexity and Jensen bias; vis-viva derivatives; Kepler equation; Allen–Eggers peak deceleration independent of `β`, peak shift, heat-flux peak (note: `docs/research/formal-engineering-theorems/README.md`) |
 | `StatsLabFormal/ChebotarevUncertainty.lean` | 0397 | Chebotarev: every square minor of the prime-order Fourier matrix is non-zero; Tao's `\|supp f\| + \|supp f̂\| ≥ p + 1` and its sharpness, also for the unitary DFT of `SparseRecovery` (note §8) |
+| `StatsLabFormal/SuccessRun.lean`, `GumPropagation.lean`, `GaussianLimitState.lean`, `RobustAffineSupport.lean`, `ImportanceSampling.lean` | 0474 | success-run size and binomial monotonicity; GUM law of propagation for linear models; `P_f = Φ(-β)` for linear limit states, Gaussian chance constraint, Hasofer–Lind distance; robust worst cases over ellipsoid and box; importance-sampling weight, unbiasedness, Kahn–Marshall bound, zero-variance proposal (check: `scripts/check_engineering_foundations.py`) |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking
@@ -44,6 +45,7 @@ Numerical cross-checks against the library (from the repository root):
 PYTHONPATH=src python formal/scripts/check_cubature_family.py
 PYTHONPATH=src python formal/scripts/check_wishart_identity.py
 PYTHONPATH=src python formal/scripts/check_engineering_theorems.py
+PYTHONPATH=src python formal/scripts/check_engineering_foundations.py
 python formal/scripts/positive_cubature_lp.py --dim 3 --degree 9 --brute
 python formal/scripts/check_symmetric_minimal.py
 python formal/scripts/check_minimal_classification.py
