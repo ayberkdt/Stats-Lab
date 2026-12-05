@@ -51,6 +51,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from .covariance_like import CovarianceFactorView
 from .covariance_operators import DenseCovariance, is_covariance_factor
 from .dense import Vector
 from .krylov import (
@@ -96,7 +97,22 @@ def _dimension_of(prior: object) -> int:
     return dimension
 
 
-def _require_definite_prior(prior: object, role: str) -> None:
+def _unwrap(prior: object) -> object:
+    """Return the library factor wrapped by a ``CovarianceFactorView``.
+
+    Any other object is returned as it is, so a view is used with its own
+    factor and is not densified.
+
+    References:
+        [EQ-LINALG-COVPRE-001]. No mathematical equation is evaluated.
+
+    """
+    return prior.factor if isinstance(prior, CovarianceFactorView) else prior
+
+
+def _require_definite_prior(
+    prior: object, role: str, *, what: str = "prior", inverse: str = "C^-1"
+) -> None:
     """Refuse a prior that is not known to be positive definite.
 
     A library covariance factor is positive definite by construction. A
@@ -105,6 +121,10 @@ def _require_definite_prior(prior: object, role: str) -> None:
     Args:
         prior: The candidate prior covariance.
         role: Short text for the error message (the form that needs it).
+        what: Name of the covariance in the message (``"prior"`` or
+            ``"noise"``).
+        inverse: The inverse the covariance must have (``"C^-1"`` or
+            ``"R^-1"``).
 
     Raises:
         TypeError: If the object has no ``apply`` and no
@@ -115,18 +135,20 @@ def _require_definite_prior(prior: object, role: str) -> None:
         [EQ-LINALG-COVPRE-001]. No mathematical equation is evaluated.
 
     """
+    prior = _unwrap(prior)
     if is_covariance_factor(prior):
         return
     flag = getattr(prior, "is_positive_definite", None)
     if flag is None or not hasattr(prior, "apply"):
         raise TypeError(
-            f"{role}: prior must be a library covariance factor or a "
+            f"{role}: {what} must be a library covariance factor or a "
             "covariance-like object with apply and is_positive_definite"
         )
     if not bool(flag):
         raise ValueError(
-            f"{role}: the prior covariance is only positive semidefinite; "
-            "H = J'R^-1 J + C^-1 needs C^-1, and no regularization is applied"
+            f"{role}: the {what} covariance is only positive semidefinite; "
+            f"H = J'R^-1 J + C^-1 needs {inverse}, and no regularization is "
+            "applied"
         )
 
 
@@ -148,6 +170,7 @@ def _split_factor(prior: object) -> tuple[Any, str]:
 
     """
     _require_definite_prior(prior, "split form")
+    prior = _unwrap(prior)
     if is_covariance_factor(prior):
         return prior, "factor"
     to_dense = getattr(prior, "to_dense", None)
@@ -453,7 +476,7 @@ class PriorPreconditionedMisfit(OperatorBase):
         rows, columns = base.shape
         if rows < 1 or columns < 1:
             raise ValueError("jacobian must have positive dimensions")
-        _require_definite_prior(noise, "noise covariance")
+        _require_definite_prior(noise, "noise covariance", what="noise", inverse="R^-1")
         if not hasattr(noise, "solve"):
             raise TypeError("noise covariance must provide solve")
         if _dimension_of(noise) != rows:
@@ -484,13 +507,14 @@ class PriorPreconditionedMisfit(OperatorBase):
 
     @property
     def max_distinct_eigenvalues(self) -> int:
-        """Return ``min(m, n) + 1``, an upper bound on the distinct eigenvalues.
+        """Return ``min(min(m, n) + 1, n)``, a bound on the distinct eigenvalues.
 
         ``I + K`` with ``K = L' J' R^-1 J L`` positive semidefinite of rank
-        ``rank(K) <= min(m, n)`` has the eigenvalue ``1`` and at most
-        ``rank(K)`` others, so conjugate gradients, which stops after as many
-        steps as the matrix has distinct eigenvalues (counting only those in
-        the start residual), needs at most this many steps in exact
+        ``rank(K) <= min(m, n)`` has at most ``rank(K) + 1`` distinct
+        eigenvalues (``1`` and the ``rank(K)`` others; ``1`` is absent when
+        ``rank(K) = n``) and of course at most ``n``. Conjugate gradients
+        stops after as many steps as the start residual has distinct
+        eigenvalue components, so it needs at most this many steps in exact
         arithmetic. In floating point the bound holds only approximately.
 
         References:
@@ -499,7 +523,7 @@ class PriorPreconditionedMisfit(OperatorBase):
 
         """
         rows, columns = self.jacobian.shape
-        return min(rows, columns) + 1
+        return min(min(rows, columns) + 1, columns)
 
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``y + L'(J'(R^-1 (J (L y))))``.
@@ -566,9 +590,19 @@ class KrylovResultWithBackwardError:
         backward_error: :class:`~probstat.linalg.BackwardErrorEstimate` of
             ``result.solution`` (or of the given solution).
         recursive_residual_gap: ``|result.residual_norm - ||b - A x||| /
-            max(||b - A x||, ||b||)``: how far the solver's own residual
-            figure is from the recomputed one (``0`` when ``b = 0`` and both
-            residuals vanish).
+            max(||b - A x||, ||b||)``, the distance of the solver's own
+            residual figure from the recomputed one, when ``solution`` was NOT
+            given (``0`` when ``b = 0`` and both residuals vanish). It is
+            ``None`` when a ``solution`` was given: the solver's residual then
+            belongs to another (transformed) system and the comparison would
+            not measure drift.
+        least_squares_caveat: ``True`` when the result comes from a
+            least-squares method (``cgls``, ``lsqr``, ``lsmr``), has a damping,
+            or the operator is not square. ``eta`` is then the backward error
+            of ``A x = b`` taken as a consistent system; it is NOT a
+            least-squares backward error (the exact least-squares solution of
+            an inconsistent system has a large ``eta``), and ``accepts`` is
+            not a convergence judgement for it.
 
     References:
         [EQ-LINALG-COVPRE-002], [EQ-LINALG-PMR-002].
@@ -577,7 +611,8 @@ class KrylovResultWithBackwardError:
 
     result: KrylovResult
     backward_error: BackwardErrorEstimate
-    recursive_residual_gap: float
+    recursive_residual_gap: float | None
+    least_squares_caveat: bool
 
     @property
     def eta(self) -> float:
@@ -657,8 +692,12 @@ def attach_backward_error(
         operator: The ORIGINAL operator ``A`` of the system ``A x = b``.
         data: ``b``.
         result: A result of :func:`~probstat.linalg.conjugate_gradient`,
-            :func:`~probstat.linalg.minres`, ``lsqr`` or any other
-            :class:`~probstat.linalg.KrylovResult`.
+            :func:`~probstat.linalg.minres` or any other
+            :class:`~probstat.linalg.KrylovResult` of a solve of ``A x = b``.
+            For ``cgls``, ``lsqr``, ``lsmr`` or a damped run, ``eta`` is the
+            backward error of ``A x = b`` as a consistent system, not a
+            least-squares backward error; the returned
+            ``least_squares_caveat`` is then ``True``.
         solution: The solution to judge; defaults to ``result.solution``. Pass
             it when the solver worked on a transformed system (for example the
             split form) and ``x`` was recovered by the caller.
@@ -695,12 +734,20 @@ def attach_backward_error(
         seed=seed,
     )
     scale = max(estimate.residual_norm, estimate.data_norm)
-    gap = (
-        0.0
-        if scale == 0.0
-        else abs(result.residual_norm - estimate.residual_norm) / scale
+    gap: float | None
+    if solution is not None:
+        gap = None
+    elif scale == 0.0:
+        gap = 0.0
+    else:
+        gap = abs(result.residual_norm - estimate.residual_norm) / scale
+    rows, columns = operator.shape
+    caveat = (
+        result.method in ("cgls", "lsqr", "lsmr")
+        or result.damping != 0.0
+        or rows != columns
     )
-    return KrylovResultWithBackwardError(result, estimate, gap)
+    return KrylovResultWithBackwardError(result, estimate, gap, caveat)
 
 
 @dataclass(frozen=True, slots=True)
@@ -803,6 +850,10 @@ def solve_prior_preconditioned(
     """
     if form not in _FORMS:
         raise ValueError(f"form must be one of {_FORMS}, got {form!r}")
+    if original_tolerance is not None and not (
+        math.isfinite(original_tolerance) and original_tolerance >= 0.0
+    ):
+        raise ValueError("original_tolerance must be finite and non-negative")
     base = require_operator(hessian, name="hessian")
     if form == "left":
         counted = CountingOperator(base)
@@ -839,8 +890,6 @@ def solve_prior_preconditioned(
     )
     ok: bool | None = None
     if original_tolerance is not None:
-        if not (math.isfinite(original_tolerance) and original_tolerance >= 0.0):
-            raise ValueError("original_tolerance must be finite and non-negative")
         ok = relative <= original_tolerance
     return PriorPreconditionedSolve(
         solution=tuple(solution),

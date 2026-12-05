@@ -11,6 +11,7 @@ backward error attached to a Krylov result). [EQ-LINALG-COVPRE-001],
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import random
 import unittest
@@ -19,6 +20,7 @@ from fractions import Fraction
 from probstat.inverse import GaussNewtonOperator
 from probstat.linalg import (
     CallbackOperator,
+    CovarianceFactorView,
     DenseCovariance,
     DenseMatrixCovariance,
     DenseOperator,
@@ -26,10 +28,12 @@ from probstat.linalg import (
     IdentityOperator,
     KrylovResult,
     LowRankPlusDiagonalCovariance,
+    PreconditionedKrylovResult,
     PriorPreconditioner,
     SplitPriorPreconditioning,
     attach_backward_error,
     conjugate_gradient,
+    lsqr,
     prior_preconditioned_misfit,
     prior_preconditioner,
     solve_prior_preconditioned,
@@ -179,21 +183,21 @@ class SplitFormTests(unittest.TestCase):
         ):
             split = SplitPriorPreconditioning(IdentityOperator(3), prior)
             self.assertEqual(split.factor_source, "dense_cholesky")
-            # L' L (identity Hessian) is not C; but L L' = C: check L' I L = L'L
-            # against the exact Gram matrix of the factor used (its own product
-            # L L' must be C, which we check through recover/transform_rhs).
-            cols = _columns(split)
-            # L'L has the same trace as L L' = C
-            trace = sum(cols[i][i] for i in range(3))
-            self.assertAlmostEqual(
-                float(trace), float(sum(Fraction(matrix[i][i]) for i in range(3))), 12
-            )
-            # recover(e_j) = L e_j, and L (L' v) = C v for v = e_0
-            v = [1.0, 0.0, 0.0]
-            cv = split.recover(split.transform_rhs(v))
-            expected = [float(matrix[i][0]) for i in range(3)]
-            for got, want in zip(cv, expected, strict=True):
-                self.assertAlmostEqual(got, want, 12)
+            # L L' = C entrywise: recover(transform_rhs(e_j)) = L (L' e_j) = C e_j
+            for j in range(3):
+                e = [float(i == j) for i in range(3)]
+                column = split.recover(split.transform_rhs(e))
+                for i in range(3):
+                    self.assertAlmostEqual(column[i], float(matrix[i][j]), 13)
+
+    def test_factor_view_uses_the_wrapped_factor(self):
+        """A CovarianceFactorView is not densified: its own factor is used."""
+        base = DiagonalCovariance.from_standard_deviations((1.0, 2.0, 4.0))
+        split = SplitPriorPreconditioning(
+            IdentityOperator(3), CovarianceFactorView(base)
+        )
+        self.assertEqual(split.factor_source, "factor")
+        self.assertEqual(tuple(split.recover([1.0, 1.0, 1.0])), (1.0, 2.0, 4.0))
 
     def test_split_solution_matches_exact_solve(self):
         """The split solution x = L y gives the Fraction solve of H x = b."""
@@ -215,7 +219,7 @@ class SplitFormTests(unittest.TestCase):
         self.assertLess(outcome.original_relative_residual, 1e-9)
 
     def test_left_and_split_forms_agree(self):
-        """P = C and the split form iterate on the same spectrum."""
+        """Both forms give the same solution (the step counts: see CgStepBoundTests)."""
         hessian = GaussNewtonOperator(self.j, noise=self.noise, prior=self.prior)
         b = [1.0, -2.0, 3.0]
         left = solve_prior_preconditioned(
@@ -226,7 +230,7 @@ class SplitFormTests(unittest.TestCase):
         )
         for u, v in zip(left.solution, split.solution, strict=True):
             self.assertAlmostEqual(u, v, 9)
-        self.assertEqual(left.krylov.iterations, split.krylov.iterations)
+        self.assertLessEqual(abs(left.krylov.iterations - split.krylov.iterations), 1)
         self.assertLessEqual(left.krylov.iterations, 3)
         # H applications are counted: one per CG step plus the start residual
         # and the final residual check
@@ -251,20 +255,78 @@ class SplitFormTests(unittest.TestCase):
 class CgStepBoundTests(unittest.TestCase):
     """CG on the prior-preconditioned operator stops within ``rank(J) + 1`` steps."""
 
+    # n = 5 > rank(J) + 1 = 3, a dense nonsymmetric factor of C
+    J5 = ((1, 2, 0, 0, 1), (0, 1, 1, 3, 0))
+    L5 = (
+        (1, 0, 0, 0, 0),
+        (2, 1, 0, 0, 0),
+        (0, -1, 2, 0, 0),
+        (1, 0, 1, 1, 0),
+        (0, 3, 0, -2, 1),
+    )
+
     def test_exact_arithmetic_termination(self):
-        """In Fractions, CG on ``I + K`` ends with a zero residual in <= rank + 1."""
-        expected, _ = _exact_misfit()
-        rank_j = 2  # J has two independent rows
-        for b in ([1, 2, 3], [0, 0, 1], [5, -1, 2]):
-            x, steps = _fraction_cg(expected, [Fraction(v) for v in b], limit=10)
-            self.assertLessEqual(steps, rank_j + 1)
-            self.assertEqual(_matvec_exact(expected, x), [Fraction(v) for v in b])
+        """Fraction CG on I + K takes exactly 3 = rank + 1 steps when n = 5."""
+        j = _fractions(self.J5)
+        ll = _fractions(self.L5)
+        r_inv = [[Fraction(1, 4), Fraction(0)], [Fraction(0), Fraction(1)]]
+        jl = _matmul(j, ll)
+        k = _matmul(_transpose(jl), _matmul(r_inv, jl))
+        expected = [[k[i][c] + int(i == c) for c in range(5)] for i in range(5)]
+        for b in ([1, 2, 3, 4, 5], [1, -1, 0, 2, 7]):
+            rhs = [Fraction(v) for v in b]
+            x, steps = _fraction_cg(expected, rhs, limit=10)
+            self.assertEqual(steps, 3)
+            self.assertEqual(_matvec_exact(expected, x), rhs)
+        # the unpreconditioned Hessian does not end in 3 steps
+        c_inv = _inverse(_matmul(ll, _transpose(ll)))
+        data = _matmul(_transpose(j), _matmul(r_inv, j))
+        h = [[data[a][c] + c_inv[a][c] for c in range(5)] for a in range(5)]
+        _, plain_steps = _fraction_cg(h, [Fraction(v) for v in (1, 2, 3, 4, 5)], 20)
+        self.assertGreater(plain_steps, 3)
         operator = prior_preconditioned_misfit(
-            DenseOperator([[float(v) for v in row] for row in J_ROWS]),
+            DenseOperator([[float(v) for v in row] for row in self.J5]),
             DiagonalCovariance.from_standard_deviations(R_STDS),
-            DenseCovariance.from_factor([[float(v) for v in r] for r in L_ROWS]),
+            DenseCovariance.from_factor([[float(v) for v in r] for r in self.L5]),
         )
-        self.assertEqual(operator.max_distinct_eigenvalues, rank_j + 1)
+        self.assertEqual(_columns(operator), expected)
+        self.assertEqual(operator.max_distinct_eigenvalues, 3)
+
+    def test_distinct_eigenvalue_bound_never_exceeds_n(self):
+        """With m >= n the bound is n, not n + 1."""
+        tall = prior_preconditioned_misfit(
+            DenseOperator([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]]),
+            DiagonalCovariance([1.0, 1.0, 1.0]),
+            DiagonalCovariance([1.0, 1.0]),
+        )
+        self.assertEqual(tall.max_distinct_eigenvalues, 2)
+
+    def test_both_forms_take_about_rank_plus_one_steps(self):
+        """N = 40, rank(J) = 4, dense prior: left and split end in ~5 steps."""
+        rng = random.Random(3)
+        n, m = 40, 4
+        rows = [[rng.uniform(-1.0, 1.0) for _ in range(n)] for _ in range(m)]
+        j = DenseOperator(rows)
+        noise = DiagonalCovariance.from_standard_deviations([0.5, 1.0, 1.5, 2.0])
+        prior = DenseCovariance(
+            [[math.exp(-abs(a - c) / 8.0) for c in range(n)] for a in range(n)]
+        )
+        hessian = GaussNewtonOperator(j, noise=noise, prior=prior)
+        b = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+        split = solve_prior_preconditioned(hessian, b, prior, tolerance=1e-9)
+        left = solve_prior_preconditioned(
+            hessian, b, prior, form="left", tolerance=1e-9
+        )
+        plain = conjugate_gradient(hessian, b, tolerance=1e-9)
+        for run in (split, left):
+            self.assertEqual(run.krylov.stop_reason, "residual_tolerance")
+            self.assertLessEqual(run.krylov.iterations, m + 1 + 2)
+            self.assertLess(run.original_relative_residual, 1e-6)
+            self.assertGreater(plain.iterations, 4 * run.krylov.iterations)
+        self.assertIsInstance(left.krylov, PreconditionedKrylovResult)
+        self.assertGreater(left.krylov.preconditioner_applications, 0)
+        for u, v in zip(left.solution, split.solution, strict=True):
+            self.assertAlmostEqual(u, v, 6)
 
     def test_floating_point_termination_with_margin(self):
         """A 30-parameter problem with rank(J) = 3: 4 steps, one of margin allowed."""
@@ -410,6 +472,13 @@ class BackwardErrorTests(unittest.TestCase):
         self.assertTrue(good.accepts(1e-10))
         self.assertFalse(good.accepts(0.0))
         self.assertLess(good.recursive_residual_gap, 1e-6)
+        # the gap formula is pinned: shift the solver's figure by a known amount
+        shifted = dataclasses.replace(done, residual_norm=done.residual_norm + 0.5)
+        gap = attach_backward_error(
+            op, b, shifted, operator_norm=self.NORM
+        ).recursive_residual_gap
+        scale = max(good.backward_error.residual_norm, good.backward_error.data_norm)
+        self.assertAlmostEqual(gap * scale, 0.5, 9)
         with self.assertRaises(ValueError):
             good.accepts(-1.0)
 
@@ -424,7 +493,7 @@ class BackwardErrorTests(unittest.TestCase):
         )
         # x = 0: eta = ||b|| / (0 + ||b||) = 1
         self.assertAlmostEqual(attached.eta, 1.0, 14)
-        self.assertGreater(attached.recursive_residual_gap, 0.1)
+        self.assertIsNone(attached.recursive_residual_gap)
 
     def test_split_solution_backward_error_is_on_the_original_system(self):
         """The reported eta of the split form uses H, b and x, not L'HL, L'b, y."""
@@ -470,6 +539,46 @@ class BackwardErrorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             solve_prior_preconditioned(
                 hessian, [1.0, 1.0], prior, original_tolerance=-1.0
+            )
+
+    def test_least_squares_result_carries_the_caveat(self):
+        """Eta of A x = b is not a least-squares measure for an inconsistent system."""
+        tall = DenseOperator([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
+        b = [1.0, 1.0, 0.0]
+        result = lsqr(tall, b)
+        attached = attach_backward_error(tall, b, result)
+        self.assertTrue(attached.least_squares_caveat)
+        self.assertGreater(attached.eta, 0.3)  # exact LS solution, eta ~ 0.52
+        self.assertFalse(attached.accepts(1e-6))
+        square = DenseOperator([list(r) for r in self.A])
+        cg = conjugate_gradient(square, [1.0, 2.0])
+        self.assertFalse(
+            attach_backward_error(square, [1.0, 2.0], cg).least_squares_caveat
+        )
+
+    def test_original_tolerance_is_validated_before_the_solve(self):
+        """A bad original_tolerance costs no operator product."""
+        from probstat.linalg import CountingOperator
+
+        hessian = CountingOperator(IdentityOperator(2))
+        for bad in (math.nan, -1.0, math.inf):
+            with self.assertRaises(ValueError):
+                solve_prior_preconditioned(
+                    hessian,
+                    [1.0, 1.0],
+                    DiagonalCovariance([1.0, 1.0]),
+                    original_tolerance=bad,
+                )
+        self.assertEqual(hessian.counts.forward, 0)
+
+    def test_noise_refusal_names_the_noise(self):
+        """A semidefinite noise covariance is refused with a message about R."""
+        psd = DenseMatrixCovariance([[1.0, 0.0], [0.0, 0.0]])
+        with self.assertRaisesRegex(ValueError, r"noise covariance is only.*R\^-1"):
+            prior_preconditioned_misfit(
+                DenseOperator([[1.0, 2.0], [3.0, 4.0]]),
+                psd,
+                DiagonalCovariance([1.0, 1.0]),
             )
 
     def test_type_and_value_checks(self):

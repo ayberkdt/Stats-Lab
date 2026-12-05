@@ -2895,7 +2895,7 @@
    "IndefiniteSolve": {"kind": "class", "signature": "(solution, inertia, residual_norm, backward_error, refinement_steps, factorization)", "stability": "experimental"},
    "JacobiPreconditioner": {"kind": "class", "signature": "(diagonal)", "stability": "experimental"},
    "KrylovResult": {"kind": "class", "signature": "(solution, iterations, stop_reason, converged, residual_norm, augmented_residual_norm, normal_residual_norm, solution_norm, true_residual_norm, operator_norm_estimate, condition_estimate, residual_history, normal_residual_history, counts, damping, method)", "stability": "stable"},
-   "KrylovResultWithBackwardError": {"kind": "class", "signature": "(result, backward_error, recursive_residual_gap)", "stability": "experimental"},
+   "KrylovResultWithBackwardError": {"kind": "class", "signature": "(result, backward_error, recursive_residual_gap, least_squares_caveat)", "stability": "experimental"},
    "LanczosResult": {"kind": "class", "signature": "(eigenvalues, eigenvectors, residual_norms, steps, breakdown, counts)", "stability": "stable"},
    "LinearOperator": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "LogDetEstimate": {"kind": "class", "signature": "(estimate, standard_error, probes, steps, samples, truncation_indicator, half_steps, half_step_estimate, min_ritz_value, steps_used, counts)", "stability": "experimental"},
