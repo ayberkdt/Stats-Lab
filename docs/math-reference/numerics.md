@@ -1291,7 +1291,10 @@ most `alpha |K^-1|_2^3 |R_theta d|_2`, and it is linear in `alpha` as
   dependent active rows, a singular reduced Hessian). It is not the derivative
   of the solution map, it can be wrong (a singular `K` with `R_theta d = 0`
   gives zero), and it is never reported as certified. The pair satisfies the
-  dot identity of [EQ-IMPL-KKT-004] exactly.
+  dot identity of [EQ-IMPL-KKT-004] exactly. Both solves are computed as
+  least-squares problems on the stacked matrix `[K; sqrt(alpha) I]` (Householder
+  QR; the tangent for `K`, the adjoint through `K'` since
+  `K (K'K + alpha I)^-1 = (K K' + alpha I)^-1 K`), so `K'K` is not formed.
 - Code: `numerics.solution_derivatives.regularized_kkt_solution_map`,
   `numerics.solution_derivatives.RegularizedKKTMap`,
   `numerics.solution_derivatives.BilevelObjective.approximate`.
@@ -1304,8 +1307,9 @@ most `alpha |K^-1|_2^3 |R_theta d|_2`, and it is linear in `alpha` as
 
 Tangent `K dz = -R_theta d` and adjoint `K a = Q_z` solved by MINRES on the
 operator `K = [[H, A'], [A, 0]]`, accepted only if the blockwise residual,
-recomputed from `H`, `Jc`, `JA` separately, is at most the tolerance relative
-to the largest block scale. Probe: Lanczos steps on `K^2` give the Ritz
+recomputed from `H`, `Jc`, `JA` separately, is at most the tolerance for every
+block relative to that block's own scale (terms plus right-hand side, and
+`|J|_inf |x|_inf` for a constraint block). Probe: Lanczos steps on `K^2` give the Ritz
 vectors `v` (largest) and `u` (smallest eigenvalue of `K^2`);
 `sigma_max_lower = |K v| / |v|`, `sigma_min_upper = |K u| / |u|`,
 `cond_lower = sigma_max_lower / sigma_min_upper`.
@@ -1316,16 +1320,17 @@ vectors `v` (largest) and `u` (smallest eigenvalue of `K^2`);
   that produced `u`; so the ratio is a lower bound of `cond_2(K)` in exact
   arithmetic and a vector `u` with `|K u| / |u| <= tau sigma_max_lower` is a
   witness that `K` is numerically singular. Failing to find a witness does
-  not prove nonsingularity (the Lanczos probe converges slowly when the
-  smallest singular value is small against the spread of the spectrum), and
-  the inertia (the second-order condition) is not available.
+  not prove nonsingularity (the depth the probe needs depends on the spectral
+  gap above the null value of `K^2`; measured: about 100 steps at order 332,
+  200 to 250 up to order 3302), and the inertia (the second-order condition)
+  is not available. The certificate reports `nonsingularity` as "not
+  established", never as established.
 - Code: `numerics.solution_derivatives.operator_kkt_solution_map`,
   `numerics.solution_derivatives.OperatorSolutionMap`,
   `numerics.solution_derivatives.OperatorDerivativeCertificate`.
 - Source: derived here (ADR-0449, the two inequalities above are the
   definitions of the extreme singular values); the Lanczos method is classical
-  and was not read in this work ([REF-LANCZOS-1950]).
-  - [REF-LANCZOS-1950](../references.md#ref-lanczos-1950): Cornelius Lanczos. "An Iteration Method for the Solution of the Eigenvalue Problem of Linear Differential and Integral Operators." *Journal of Research of the National Bureau of Standards* 45(4), 255-282, 1950. Cited for the symmetric Lanczos tridiagonalization. Metadata checked against Crossref (2026-11-26; Crossref lists the first page only). DOI: [10.6028/jres.045.026](https://doi.org/10.6028/jres.045.026).
+  and was not read in this work.
 - Registry: [EQ-IMPL-KKT-009](../equation-registry.md#eq-impl-kkt-009--operator-route-krylov-solves-singularity-witness-and-condition-lower-bound)
 
 ## `probstat.numerics.special`

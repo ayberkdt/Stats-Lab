@@ -118,13 +118,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
-from probstat.linalg.dense import lu_solve, symmetric_eigen
+from probstat.linalg.dense import lu_solve
 from probstat.linalg.kkt import (
     NumericallySingularError,
     SymmetricIndefiniteFactorization,
     assemble_kkt_matrix,
     symmetric_indefinite_factorization,
 )
+from probstat.linalg.krylov import lanczos_eigenpairs
 from probstat.linalg.minres import minres
 from probstat.linalg.operators import (
     ComposedOperator,
@@ -135,6 +136,7 @@ from probstat.linalg.operators import (
     VStackOperator,
     require_operator,
 )
+from probstat.linalg.qr import householder_qr
 from probstat.linalg.sparse import CSCMatrix, CSRMatrix
 
 Vector = tuple[float, ...]
@@ -160,6 +162,8 @@ __all__ = [
     "KKT_RECORD_TOLERANCE",
     "KKT_SOLUTION_FLOOR",
     "OPERATOR_CONDITION_METHOD",
+    "OPERATOR_NOT_ESTABLISHED",
+    "OPERATOR_SINGULAR_WITNESS",
     "OPERATOR_SOLUTION_TOLERANCE",
     "REGULARIZED_LABEL",
     "SOLUTION_DERIVATIVE_TOLERANCE",
@@ -2613,6 +2617,13 @@ class BilevelObjective:
         record is attached where it exists, so the difference is reported and not
         hidden. The ordinary call is unchanged and never regularizes.
 
+        Where the certified route refuses, the gradient can be plainly wrong
+        with nothing in the result showing it: on the quartic MI-34, whose
+        parameter derivative of the residual vanishes at the solution, the
+        regularized derivative is 0 against the true derivative 1, with
+        ``solve_status="converged"``. ``solve_status`` reports only that the
+        regularized linear system was solved.
+
         Args:
             theta: Parameters.
             regularization: Ridge parameter ``alpha > 0``.
@@ -2894,8 +2905,10 @@ class RegularizedDerivativeCertificate:
         "an approximation: the unregularized derivative may not exist",
         "weakly active rows are assigned to one side by the stated policy",
         "no second-order, rank or complementarity certificate is attached",
-        "the error against the exact derivative, where it exists, is of the "
-        "order of alpha times a power of |K^-1|, not an error bound",
+        "for a nonsingular K the error against the exact derivative is at most "
+        "alpha |K^-1|_2^3 |R_theta d|_2, a bound that is not evaluated here "
+        "(|K^-1| is not computed); where the exact derivative does not exist "
+        "nothing bounds the error, and it can be O(1)",
     )
 
     def __post_init__(self) -> None:
@@ -2998,30 +3011,31 @@ class RegularizedAdjoint:
         return False
 
 
-def _gram(k: Matrix, alpha: float) -> Matrix:
-    """Return ``K'K + alpha I`` with compensated sums.
+def _stacked_ridge(matrix: Matrix, alpha: float) -> Matrix:
+    """Return ``[M; sqrt(alpha) I]``, the stacked matrix of the ridge problem.
+
+    ``min |M y - b|^2 + alpha |y|^2`` is the least-squares problem of this
+    ``2N x N`` matrix against ``(b, 0)``; its Householder QR solves it without
+    forming ``M'M + alpha I``, whose condition number is the square of that of
+    the stacked matrix.
 
     Args:
-        k: Square matrix as rows.
+        matrix: Square matrix ``M`` as rows.
         alpha: Ridge parameter.
 
     Returns:
-        The symmetric positive definite normal matrix.
+        The stacked matrix.
 
     References:
         [EQ-IMPL-KKT-008].
 
     """
-    cols = _transpose(k)
-    size = len(k)
-    return tuple(
-        tuple(
-            math.fsum(a * b for a, b in zip(cols[i], cols[j], strict=True))
-            + (alpha if i == j else 0.0)
-            for j in range(size)
-        )
-        for i in range(size)
+    size = len(matrix)
+    root = math.sqrt(alpha)
+    ridge = tuple(
+        tuple(root if i == j else 0.0 for j in range(size)) for i in range(size)
     )
+    return (*(tuple(row) for row in matrix), *ridge)
 
 
 class RegularizedKKTMap:
@@ -3036,7 +3050,12 @@ class RegularizedKKTMap:
     singular (dependent active rows, a zero reduced Hessian, a weakly active
     row treated as active), and as ``alpha -> 0`` on a nonsingular ``K`` the
     result tends to ``-K^-1 R_theta d`` with an error at most ``alpha
-    |K^-1|_2^3 |R_theta d|_2`` [EQ-IMPL-KKT-008]. Nothing here is certified.
+    |K^-1|_2^3 |R_theta d|_2`` [EQ-IMPL-KKT-008]. Both solves are least-squares
+    problems on the stacked matrix ``[K; sqrt(alpha) I]`` (Householder QR); the
+    normal matrix is not formed, so its squared condition number is not paid.
+    Nothing here is certified, and where the certified route refuses the
+    result can be wrong by O(1) with nothing in it showing so: on the quartic
+    MI-34 it returns 0 against the true derivative 1.
 
     References:
         [EQ-IMPL-KKT-008].
@@ -3074,10 +3093,8 @@ class RegularizedKKTMap:
         self.tolerance = tolerance
         self.regularization = certificate.regularization
         self.solves = 0
-        self._normal: Matrix | None = None
+        self._factors: dict[str, Any] = {}
         self._last_residual: float | None = None
-        if matrices is not None:
-            self._normal = _gram(matrices[0], certificate.regularization)
 
     @property
     def solve_status(self) -> str:
@@ -3149,29 +3166,55 @@ class RegularizedKKTMap:
         """
         return replace(self.certificate, solve_status=status, reason=reason)
 
-    def _normal_solve(self, rhs: Vector) -> tuple[Vector | None, str, str]:
-        """Solve ``(K'K + alpha I) y = rhs`` and test the residual.
+    def _ridge_solve(self, side: str, rhs: Vector) -> tuple[Vector | None, str, str]:
+        """Solve ``min |M y - rhs|^2 + alpha |y|^2`` by QR and test the residual.
+
+        ``M`` is ``K`` for the tangent and ``K'`` for the adjoint: the
+        tangent is ``-(K'K + alpha I)^-1 K' r``, the minimizer for ``M = K``
+        and ``rhs = -r``; the adjoint ``K (K'K + alpha I)^-1 q`` equals
+        ``(K K' + alpha I)^-1 K q``, the minimizer for ``M = K'`` and
+        ``rhs = q``. The normal matrix ``M'M + alpha I`` is never formed.
 
         Args:
+            side: ``"tangent"`` or ``"adjoint"``.
             rhs: Right-hand side.
 
         Returns:
             ``(y, status, reason)``; ``y`` is ``None`` unless the scaled
-            residual is within the tolerance.
+            normal-equation residual is within the tolerance.
 
         References:
             [EQ-IMPL-KKT-008].
 
         """
-        assert self._normal is not None
+        assert self._matrices is not None
+        k = self._matrices[0]
+        matrix = k if side == "tangent" else _transpose(k)
+        alpha = self.regularization
         self.solves += 1
+        factor = self._factors.get(side)
+        if factor is None:
+            try:
+                factor = householder_qr(
+                    _stacked_ridge(matrix, alpha), rank_tolerance=1e-300
+                )
+            except ValueError as error:
+                return None, "singular", f"the ridge factorization failed: {error}"
+            self._factors[side] = factor
+        if factor.rank_deficient:
+            return None, "singular", "the stacked ridge matrix is rank deficient"
         try:
-            y = tuple(lu_solve(self._normal, rhs))
+            y = tuple(factor.solve((*rhs, *((0.0,) * len(rhs)))))
         except ValueError as error:
-            return None, "singular", f"the regularized normal matrix failed: {error}"
-        residual = [u - v for u, v in zip(_matvec(self._normal, y), rhs, strict=True)]
-        scale = _matrix_norm_inf(self._normal) * _norm_inf(y) + _norm_inf(rhs)
-        self._last_residual = _scaled(_norm_inf(residual), scale)
+            return None, "singular", f"the ridge solve failed: {error}"
+        misfit = [u - v for u, v in zip(_matvec(matrix, y), rhs, strict=True)]
+        normal = [
+            u + alpha * v for u, v in zip(_rmatvec(matrix, misfit), y, strict=True)
+        ]
+        norm_m = _matrix_norm_inf(matrix)
+        scale = norm_m * (norm_m * _norm_inf(y) + _norm_inf(rhs))
+        scale += alpha * _norm_inf(y)
+        self._last_residual = _scaled(_norm_inf(normal), scale)
         if not self._last_residual <= self.tolerance:
             return (
                 None,
@@ -3195,12 +3238,12 @@ class RegularizedKKTMap:
 
         """
         assert self._matrices is not None
-        k, r_theta = self._matrices
-        rhs = _rmatvec(k, _matvec(r_theta, d))
-        y, status, reason = self._normal_solve(rhs)
+        r_theta = self._matrices[1]
+        rhs = tuple(-v for v in _matvec(r_theta, d))
+        y, status, reason = self._ridge_solve("tangent", rhs)
         if y is None:
             return None, status, reason
-        return tuple(-v for v in y), status, reason
+        return y, status, reason
 
     def _adjoint_gradient(
         self, qz: Vector, qt: Vector
@@ -3219,11 +3262,10 @@ class RegularizedKKTMap:
 
         """
         assert self._matrices is not None
-        k, r_theta = self._matrices
-        y, status, reason = self._normal_solve(qz)
-        if y is None:
+        r_theta = self._matrices[1]
+        a, status, reason = self._ridge_solve("adjoint", qz)
+        if a is None:
             return None, status, reason
-        a = _matvec(k, y)
         rt_a = _rmatvec(r_theta, a)
         return tuple(q - r for q, r in zip(qt, rt_a, strict=True)), status, reason
 
@@ -3428,6 +3470,98 @@ class RegularizedKKTMap:
         )
 
 
+def _regularized_record_test(
+    problem: ParametricKKTProblem,
+    x: Vector,
+    theta: Vector,
+    lam: Vector,
+    nu_eff: Vector,
+    active: tuple[int, ...],
+    k: Matrix,
+    jc: Matrix,
+    jg: Matrix,
+    alpha: float,
+    options: dict[str, Any],
+) -> str:
+    """Test that a record the certified route did not test is close to a solution.
+
+    The residual ``R = (grad_x L, c, g_A)`` of the record is corrected by the
+    regularized Newton step ``delta = (K'K + alpha I)^-1 K' R`` (solved by the
+    stacked least-squares problem, as in the map). For a KKT point ``R`` is at
+    rounding level; for a record that is not stationary (a gradient that no
+    multiplier cancels, also on a singular ``K``) ``delta`` is large. The
+    primal part is compared with ``kkt_tolerance`` times the size of ``x`` and
+    the multiplier part with ``kkt_tolerance`` times the size of the
+    multipliers (both floored by ``solution_floor``).
+
+    Args:
+        problem: The callables.
+        x: Primal point.
+        theta: Parameters.
+        lam: Equality multipliers.
+        nu_eff: Inequality multipliers of the rows used (others zero).
+        active: Rows used as active constraints.
+        k: The KKT matrix of those rows.
+        jc: Equality Jacobian.
+        jg: Inequality Jacobian.
+        alpha: Ridge parameter.
+        options: Tolerances of the call.
+
+    Returns:
+        Empty if the record passes, else the reason of the refusal.
+
+    Raises:
+        _Refusal: On malformed or non-finite callback output.
+
+    References:
+        [EQ-IMPL-KKT-007], [EQ-IMPL-KKT-008].
+
+    """
+    n, m, q = len(x), len(lam), len(nu_eff)
+    grad = _callback_vector("gradient", problem.gradient(x, theta), n)
+    c_val: Vector = ()
+    g_val: Vector = ()
+    if m:
+        assert problem.equality
+        c_val = _callback_vector("equality", problem.equality(x, theta), m)
+    if q:
+        assert problem.inequality
+        g_val = _callback_vector("inequality", problem.inequality(x, theta), q)
+    jc_t = _rmatvec(jc, lam) if m else (0.0,) * n
+    jg_t = _rmatvec(jg, nu_eff) if q else (0.0,) * n
+    rhs = (
+        *(grad[i] + jc_t[i] + jg_t[i] for i in range(n)),
+        *c_val,
+        *(g_val[r] for r in active),
+    )
+    factor = householder_qr(_stacked_ridge(_transpose(k), alpha), rank_tolerance=1e-300)
+    if factor.rank_deficient:
+        return "the ridge factorization of the record test is rank deficient"
+    # delta = argmin |K' delta - rhs|^2 + alpha |delta|^2 = (KK' + aI)^-1 K rhs,
+    # the regularized Newton step of the (symmetric) KKT matrix.
+    delta = factor.solve((*rhs, *((0.0,) * len(rhs))))
+    floor = options["solution_floor"]
+    kkt_tol = options["kkt_tolerance"]
+    primal = _norm_inf(delta[:n])
+    primal_limit = kkt_tol * max(_norm_inf(x), floor)
+    if not primal <= primal_limit:
+        return (
+            f"the regularized Newton correction of the record has primal size "
+            f"{primal:.3e}, above {primal_limit:.3e} = kkt_tolerance times the "
+            "size of x: the record is not close to a solution of the KKT "
+            "system, and regularization cannot repair that"
+        )
+    duals = _norm_inf(delta[n:])
+    dual_limit = kkt_tol * max(_norm_inf((*lam, *nu_eff)), floor)
+    if not duals <= dual_limit:
+        return (
+            f"the regularized Newton correction of the record has multiplier "
+            f"size {duals:.3e}, above {dual_limit:.3e} = kkt_tolerance times the "
+            "size of the multipliers: the record is not a KKT point"
+        )
+    return ""
+
+
 def regularized_kkt_solution_map(
     problem: ParametricKKTProblem,
     point: KKTPoint,
@@ -3450,9 +3584,20 @@ def regularized_kkt_solution_map(
     the rows could be classified: the certified route may have refused it as
     ``"singular"`` (``K`` singular), ``"nondifferentiable"`` (weakly active
     rows, assigned by ``weak_rows``) or ``"unsupported"`` for the second-order
-    test only. A record that is not a KKT point, is not close to a solution
-    (Newton-correction test), or has malformed or non-finite data is refused
-    with the status of the certified route: regularization cannot repair it.
+    test only. Where the certified route stopped before its own
+    Newton-correction test, this function runs a regularized one
+    (``(K'K + alpha I)^-1 K' R`` for the residual ``R`` of the record) and
+    refuses with ``"unsupported"`` a record that is not stationary or not close
+    to a solution, also on a singular ``K`` or with no constraint term; a
+    record with malformed or non-finite data is refused with the status of the
+    certified route. The regularized system is solved by Householder QR of the
+    stacked matrix ``[K; sqrt(alpha) I]``, never through ``K'K``.
+
+    Where the certified route refuses, the result can be wrong by an amount of
+    the order of the derivative itself with nothing in the result showing it:
+    on the quartic MI-34, whose parameter derivative of the residual vanishes
+    at the solution, it returns 0 against the true derivative 1, with
+    ``solve_status="converged"``.
 
     Args:
         problem: The callables.
@@ -3570,6 +3715,21 @@ def regularized_kkt_solution_map(
     ja = tuple(jg[i] for i in active)
     k = _block_kkt(hess, jc, ja)
     r_theta = (*mixed, *c_theta, *(g_theta[i] for i in active))
+    if exact.status != _CONVERGED:
+        # The certified route stopped before its Newton-correction test (it
+        # runs only on a converged status), and the scaled stationarity test
+        # is absent when no constraint term is nonzero. Run the closeness test
+        # here, with the regularized correction.
+        try:
+            refusal_reason = _regularized_record_test(
+                problem, x, theta, lam, nu_eff, active, k, jc, jg, alpha, options
+            )
+        except _Refusal as refusal:
+            refused = replace(base, solve_status=refusal.status, reason=refusal.reason)
+            return RegularizedKKTMap(refused, sizes, (), None, None, tol)
+        if refusal_reason:
+            refused = replace(base, solve_status="unsupported", reason=refusal_reason)
+            return RegularizedKKTMap(refused, sizes, (), None, None, tol)
     ready = replace(
         base,
         active=active,
@@ -3593,6 +3753,8 @@ def regularized_kkt_solution_map(
 
 OPERATOR_SOLUTION_TOLERANCE = 1e-8
 OPERATOR_SINGULAR_TOLERANCE = 1e-10
+OPERATOR_NOT_ESTABLISHED = "not established"
+OPERATOR_SINGULAR_WITNESS = "witness of singularity"
 OPERATOR_CONDITION_METHOD = (
     "2-norm lower bound in exact arithmetic: |K v|/|v| for the Lanczos Ritz "
     "vector of the largest eigenvalue of K^2 (a lower bound of sigma_max) over "
@@ -3706,13 +3868,21 @@ def operator_problem_from_dense(problem: ParametricKKTProblem) -> OperatorKKTPro
 class OperatorDerivativeCertificate(SolutionDerivativeCertificate):
     """Certificate of the operator route, with the Krylov evidence.
 
-    It extends :class:`SolutionDerivativeCertificate` (same ``status`` rule:
-    ``"converged"`` only for a derivative whose tangent or adjoint residual,
-    recomputed blockwise from the unsolved operators, is within the
-    tolerance). ``inertia`` and ``second_order_sufficient`` are ``None``: the
-    inertia of an operator is not available. ``condition_estimate`` is a lower
-    bound of ``cond_2(K)`` from products only; see
-    :data:`OPERATOR_CONDITION_METHOD`.
+    It extends :class:`SolutionDerivativeCertificate` but does NOT inherit the
+    meaning of its ``status``. Here ``"converged"`` means only that the record
+    passed its tests and that the solves passed their residual test, with the
+    residual recomputed normwise from the unsolved operators; it does not mean
+    a certified derivative. Nonsingularity of ``K`` and the second-order
+    condition are assumed, not shown: ``nonsingularity`` is never
+    ``"established"``, it is :data:`OPERATOR_NOT_ESTABLISHED` or, when a vector
+    proves ``K`` singular, :data:`OPERATOR_SINGULAR_WITNESS`. In particular,
+    ``"converged"`` with an exactly singular ``K`` is possible whenever the
+    probe misses the null vector (the default depth misses it on a duplicated
+    active row of a large system), and then the multiplier part of the
+    derivative is one member of a family. ``inertia`` and
+    ``second_order_sufficient`` are ``None``: the inertia of an operator is not
+    available. ``condition_estimate`` is a lower bound of ``cond_2(K)`` from
+    products only; see :data:`OPERATOR_CONDITION_METHOD`.
 
     Attributes:
         krylov_method: ``"minres"``.
@@ -3727,8 +3897,13 @@ class OperatorDerivativeCertificate(SolutionDerivativeCertificate):
         singular_witness: ``True`` if ``sigma_min_upper <= singular_tolerance
             sigma_max_lower``: ``K`` is numerically singular, certified by a
             vector, whatever the solves did; ``None`` if the probe was skipped.
+        nonsingularity: :data:`OPERATOR_SINGULAR_WITNESS` if a vector proves
+            ``K`` singular, else :data:`OPERATOR_NOT_ESTABLISHED` (there is no
+            value meaning "established").
+        probe_steps_run: Lanczos steps of the probe actually run (``None`` if
+            the probe was skipped).
         rank_upper_bound: ``N - 1`` if a singular witness was found, else
-            ``N`` (an upper bound only; no lower bound on the rank is given).
+            ``None``: without a witness no bound on the rank is claimed.
         scale_source: Where the row scales of the record test came from.
 
     References:
@@ -3744,6 +3919,8 @@ class OperatorDerivativeCertificate(SolutionDerivativeCertificate):
     sigma_max_lower: float | None = None
     sigma_min_upper: float | None = None
     singular_witness: bool | None = None
+    nonsingularity: str = OPERATOR_NOT_ESTABLISHED
+    probe_steps_run: int | None = None
     rank_upper_bound: int | None = None
     scale_source: str = ""
 
@@ -4030,9 +4207,12 @@ class OperatorSolutionMap:
 
         The product is formed block by block (``H x``, ``Jc' lambda``, ``JA'
         nu``, ``Jc x``, ``JA x``), not through the stacked operator that
-        MINRES used. The residual is normwise: the largest block residual
-        (infinity norm) over the largest block scale, a block scale being the
-        sum of the infinity norms of its terms and of its right-hand side.
+        MINRES used. The residual is blockwise: each block residual (infinity
+        norm) is divided by its own scale, the sum of the infinity norms of its
+        terms and of its right-hand side (for a constraint block plus
+        ``|J|_inf |x|_inf``, the backward-error scale of ``J x``, when the row
+        norms of ``J`` are known), and the largest quotient is returned. A
+        constraint block is therefore not hidden by a large stationarity block.
 
         Args:
             z: Candidate ``(x, lambda, nu_A)``.
@@ -4058,8 +4238,9 @@ class OperatorSolutionMap:
             terms.append(parts["ja"].rmatvec(nu))
             self.check_products += 1
         top = [math.fsum(values) for values in zip(*terms, strict=True)]
-        worst = _norm_inf([t - r for t, r in zip(top, rhs[:n], strict=True)])
-        scale = math.fsum(_norm_inf(t) for t in terms) + _norm_inf(rhs[:n])
+        top_residual = _norm_inf([t - r for t, r in zip(top, rhs[:n], strict=True)])
+        top_scale = math.fsum(_norm_inf(t) for t in terms) + _norm_inf(rhs[:n])
+        worst = _scaled(top_residual, top_scale)
         for key, count, start, stop in (
             ("jc", m, n, n + m),
             ("ja", a, n + m, n + m + a),
@@ -4069,11 +4250,12 @@ class OperatorSolutionMap:
             jx = parts[key].matvec(x)
             self.check_products += 1
             block = rhs[start:stop]
-            worst = max(
-                worst, _norm_inf([u - v for u, v in zip(jx, block, strict=True)])
+            residual = _norm_inf([u - v for u, v in zip(jx, block, strict=True)])
+            scale = (
+                _norm_inf(jx) + _norm_inf(block) + parts[key + "_norm"] * _norm_inf(x)
             )
-            scale = max(scale, _norm_inf(jx) + _norm_inf(block))
-        return _scaled(worst, scale)
+            worst = max(worst, _scaled(residual, scale))
+        return worst
 
     def _checked_solve(
         self, rhs: Vector
@@ -4371,71 +4553,41 @@ def _two_norm(values: Sequence[float]) -> float:
 
 
 def _extreme_singular_probe(
-    kkt: Any, steps: int, rng: random.Random
-) -> tuple[float, float]:
-    """Return ``(sigma_max_lower, sigma_min_upper)`` of a symmetric operator.
+    kkt: Any, steps: int, seed: int
+) -> tuple[float, float, int]:
+    """Return ``(sigma_max_lower, sigma_min_upper, steps_run)`` of a symmetric ``K``.
 
-    ``steps`` Lanczos steps on ``K^2`` (two products per step, plain
-    three-term recurrence without reorthogonalization) give a tridiagonal
-    matrix whose extreme eigenpairs define two Ritz vectors; the bounds are
-    ``|K y| / |y|`` for each, computed by one fresh product, so they hold
-    whatever the accuracy of the recurrence: ``|K y| / |y| <= |K|_2`` and
-    ``|K y| / |y| >= sigma_min(K)`` for every vector ``y``.
+    :func:`probstat.linalg.lanczos_eigenpairs` runs on ``K^2`` (the null
+    eigenvalue of a singular ``K`` is the smallest of ``K^2``, at the edge of
+    its spectrum, where Lanczos converges first). Its largest and smallest Ritz
+    vectors ``y`` give the bounds ``|K y| / |y|``, each by one fresh product,
+    so they hold whatever the accuracy of the Lanczos run:
+    ``|K y| / |y| <= |K|_2`` and ``|K y| / |y| >= sigma_min(K)`` for every
+    vector ``y``.
 
     Args:
         kkt: Symmetric operator ``K``.
-        steps: Number of Lanczos steps (at least one).
-        rng: Random generator of the start vector.
+        steps: Number of Lanczos steps (at least one; capped at the order).
+        seed: Seed of the start vector.
 
     Returns:
-        The lower bound of ``|K|_2`` and the upper bound of ``sigma_min(K)``;
-        the first is at least the second.
+        The lower bound of ``|K|_2``, the upper bound of ``sigma_min(K)`` and
+        the number of Lanczos steps actually run.
 
     Raises:
         ValueError: If a product is not finite.
 
     References:
-        [EQ-IMPL-KKT-009], [REF-LANCZOS-1950].
+        [EQ-IMPL-KKT-009], [EQ-LINALG-KRY-002].
 
     """
     size = kkt.shape[0]
-    basis = [_unit_random(size, rng)]
-    alphas: list[float] = []
-    betas: list[float] = []
-    previous = [0.0] * size
-    beta = 0.0
-    for j in range(steps):
-        q = basis[j]
-        w = list(kkt.matvec(kkt.matvec(q)))
-        alpha = _dot(w, q)
-        alphas.append(alpha)
-        w = [
-            wi - alpha * qi - beta * pi
-            for wi, qi, pi in zip(w, q, previous, strict=True)
-        ]
-        beta = _two_norm(w)
-        if j == steps - 1 or not beta > 1e-12 * max(abs(alpha), beta, 1e-300):
-            break
-        betas.append(beta)
-        previous = q
-        basis.append([t / beta for t in w])
-    k = len(alphas)
-    tri = [[0.0] * k for _ in range(k)]
-    for i in range(k):
-        tri[i][i] = alphas[i]
-        if i + 1 < k:
-            tri[i][i + 1] = tri[i + 1][i] = betas[i]
-    _values, vectors = symmetric_eigen(tuple(tuple(row) for row in tri))
+    run = lanczos_eigenpairs(ComposedOperator([kkt, kkt]), min(steps, size), seed=seed)
     bounds = []
-    for column in (0, k - 1):
-        y = [
-            math.fsum(vectors[i][column] * basis[i][t] for i in range(k))
-            for t in range(size)
-        ]
+    for y in (run.eigenvectors[0], run.eigenvectors[-1]):
         ny = _two_norm(y)
-        bounds.append(_two_norm(kkt.matvec(y)) / ny if ny > 0.0 else 0.0)
-    sigma_min = min(bounds)
-    return max(bounds), sigma_min
+        bounds.append(_two_norm(kkt.matvec(list(y))) / ny if ny > 0.0 else 0.0)
+    return max(bounds), min(bounds), run.steps
 
 
 def operator_kkt_solution_map(
@@ -4483,13 +4635,25 @@ def operator_kkt_solution_map(
       map is refused as ``"singular"``. The ratio ``sigma_max_lower /
       sigma_min_upper`` is a lower bound of ``cond_2(K)`` in exact
       arithmetic; it is an estimate in floating point and never an upper
-      bound. The probe converges slowly when the smallest singular value is
-      small but not tiny against the spread of the spectrum: a null vector of
-      a system of order ``10^4`` was not found in 30 steps (ADR-0449), so the
-      absence of a witness proves nothing; raise ``probe_steps``.
-    * Every solve is accepted only if its residual, recomputed blockwise from
-      the unsolved operators, is within ``tolerance``; MINRES's stop label
-      alone is never trusted.
+      bound. The depth the probe needs depends on the spectral gap above the
+      null value of ``K^2`` (measured, ADR-0449: a duplicated row needed about
+      100 steps at order 332 and about 200 to 250 up to order 3302), not on
+      the order itself, and the default 30 steps misses it there. The certificate
+      therefore never says that ``K`` is nonsingular: ``nonsingularity`` is
+      ``"not established"`` unless a witness was found, ``rank_upper_bound`` is
+      ``None`` without a witness, and ``status == "converged"`` means only that
+      the record and the solves passed their tests (see
+      :class:`OperatorDerivativeCertificate`). With an exactly singular ``K``
+      that the probe missed, the derivative returned is the minimum-norm
+      solution of a consistent system: the multiplier derivatives of dependent
+      rows are then one member of a family. A condition lower bound above
+      about ``1/sqrt(eps)`` is strong evidence of near singularity; pass
+      ``max_condition`` to refuse on it.
+    * Every solve is accepted only if its residual, recomputed from the unsolved
+      operators block by block, each block against its own scale, is within
+      ``tolerance``; MINRES's stop label alone is never trusted. It is a
+      backward-error test: an absolute error that is small against ``|J| |x|``
+      can pass.
 
     Args:
         problem: The operator callables.
@@ -4808,6 +4972,8 @@ def operator_kkt_solution_map(
         "hess": hess,
         "jc": jc if m else None,
         "ja": ja,
+        "jc_norm": max(eq_one, default=0.0) if eq_one is not None and m else 0.0,
+        "ja_norm": max(ineq_one, default=0.0) if ineq_one is not None and a else 0.0,
         "kkt": _KKTOperator(hess, jc if m else None, ja),
         "rtheta": VStackOperator(r_blocks),
     }
@@ -4826,7 +4992,8 @@ def operator_kkt_solution_map(
         derivative_source=OPERATOR_DERIVATIVE_SOURCE,
         assumptions=_OPERATOR_ASSUMPTIONS,
         preconditioned=preconditioner is not None,
-        rank_upper_bound=size,
+        nonsingularity=OPERATOR_NOT_ESTABLISHED,
+        rank_upper_bound=None,
     )
     solution_map = OperatorSolutionMap(
         _CONVERGED, "", cert, classification, sizes, parts, settings
@@ -4834,8 +5001,8 @@ def operator_kkt_solution_map(
     # --- probe for a witness of singularity and a condition lower bound -----
     if probe_steps > 0:
         try:
-            sigma_max, sigma_min = _extreme_singular_probe(
-                solution_map._counted or parts["kkt"], probe_steps, rng
+            sigma_max, sigma_min, steps_run = _extreme_singular_probe(
+                solution_map._counted or parts["kkt"], probe_steps, seed
             )
         except ValueError as error:
             return refuse(
@@ -4853,7 +5020,11 @@ def operator_kkt_solution_map(
             sigma_max_lower=sigma_max,
             sigma_min_upper=sigma_min,
             singular_witness=witness,
-            rank_upper_bound=size - 1 if witness else size,
+            nonsingularity=(
+                OPERATOR_SINGULAR_WITNESS if witness else OPERATOR_NOT_ESTABLISHED
+            ),
+            probe_steps_run=steps_run,
+            rank_upper_bound=size - 1 if witness else None,
             condition_estimate=condition,
             condition_method=OPERATOR_CONDITION_METHOD,
         )

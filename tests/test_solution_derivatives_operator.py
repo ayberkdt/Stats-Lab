@@ -21,7 +21,9 @@ from __future__ import annotations
 import math
 import types
 import unittest
+from contextlib import contextmanager
 from fractions import Fraction
+from unittest import mock
 
 import math_infra_oracles as oracles
 from linalg_helpers import no_dense_guard
@@ -42,6 +44,8 @@ from probstat.linalg import (
     sparse_poisson_1d,
 )
 from probstat.numerics import (
+    OPERATOR_NOT_ESTABLISHED,
+    OPERATOR_SINGULAR_WITNESS,
     REGULARIZED_LABEL,
     ApproximateBilevelResult,
     BilevelObjective,
@@ -58,8 +62,31 @@ from probstat.numerics import (
     operator_problem_from_dense,
     regularized_kkt_solution_map,
 )
+from probstat.numerics import solution_derivatives as sd
 
 Q = Fraction
+
+
+@contextmanager
+def no_dense_assembly():
+    """Make every dense KKT entry point of the module raise if it is called.
+
+    ``no_dense_guard`` sees only ``materialize``; the module never calls it. The
+    dense assembler ``_block_kkt``, the dense LU, the dense QR and the stacked
+    ridge builder are the ways a dense ``K`` could be formed or factored here;
+    a call of any of them inside the block fails the test.
+    """
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("a dense KKT routine was called on the operator route")
+
+    with (
+        mock.patch.object(sd, "_block_kkt", forbidden),
+        mock.patch.object(sd, "lu_solve", forbidden),
+        mock.patch.object(sd, "householder_qr", forbidden),
+        mock.patch.object(sd, "_stacked_ridge", forbidden),
+    ):
+        yield
 
 
 def inf_norm(values):
@@ -145,6 +172,43 @@ class RegularizedRateTests(unittest.TestCase):
             tangent = rmap.jvp((1.0,))
             self.assertAlmostEqual(tangent.exact_difference, errors[j], delta=1e-10)
             self.assertEqual(len(tangent.exact_dz), 3)
+
+    def test_ill_conditioned_k_is_solved_without_squaring_the_condition(self):
+        """cond(K) = 1e7 with alpha = 1e-16: error 1e-8 relative to exact fractions.
+
+        ``K = R diag(1, 1e-7) R'`` with a rotation of tangent 3/4. Forming
+        ``K'K + alpha I`` and solving it by LU gave a relative error of 1e-3
+        against the exact Tikhonov solution (reviewer measurement); the stacked
+        QR does not square the condition number.
+        """
+        c, s = Fraction(4, 5), Fraction(3, 5)
+        eps = Fraction(1, 10**7)
+        d = (Fraction(1), eps)
+        rot = ((c, -s), (s, c))
+        exact_k = [
+            [sum(rot[i][t] * d[t] * rot[j][t] for t in range(2)) for j in range(2)]
+            for i in range(2)
+        ]
+        kf = tuple(tuple(float(v) for v in row) for row in exact_k)
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (
+                kf[0][0] * x[0] + kf[0][1] * x[1] - th[0],
+                kf[1][0] * x[0] + kf[1][1] * x[1],
+            ),
+            lagrangian_hessian=lambda x, lam, nu, th: kf,
+            lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,), (0.0,)),
+        )
+        for alpha in (1e-8, 1e-16):
+            reg = regularized_kkt_solution_map(
+                problem, KKTPoint((0.0, 0.0), (0.0,)), regularization=alpha
+            )
+            self.assertEqual(reg.solve_status, "converged", reg.reason)
+            got = reg.jvp((1.0,)).dz
+            k_used = [[Q(v) for v in row] for row in kf]
+            want = exact_tikhonov(k_used, (Q(-1), Q(0)), Q(alpha))
+            scale = max(abs(float(w)) for w in want)
+            error = max(abs(g - float(w)) for g, w in zip(got, want, strict=True))
+            self.assertLessEqual(error / scale, 1e-8, alpha)
 
     def test_ridge_scalar_closed_form(self):
         """MI-31: dx_alpha/dtheta = K/(K^2 + alpha) with K = 1 + lambda."""
@@ -256,6 +320,73 @@ class RegularizedNeverCertifiedTests(unittest.TestCase):
             bound_problem(), bound_point(1.0), regularization=1e-6
         )
         self.assertEqual(good.vjp((float("nan"),)).solve_status, "nonfinite")
+
+
+def flat_problem():
+    """Return ``f = (x1 + x2 - theta)^2 / 2``: ``H`` is singular everywhere."""
+    return ParametricKKTProblem(
+        gradient=lambda x, th: (x[0] + x[1] - th[0], x[0] + x[1] - th[0]),
+        lagrangian_hessian=lambda x, lam, nu, th: ((1.0, 1.0), (1.0, 1.0)),
+        lagrangian_mixed=lambda x, lam, nu, th: ((-1.0,), (-1.0,)),
+    )
+
+
+class RegularizedNonKKTRecordTests(unittest.TestCase):
+    """Records that are not KKT points are refused when the Newton test is skipped.
+
+    The certified route stops before its Newton-correction test and, with no
+    constraint term, has no scaled stationarity test (reviewer cases).
+    """
+
+    def test_bound_problem_non_stationary_weak_row(self):
+        """MI-33 at x = 0, nu = 0, theta = 5: the gradient is -5, not stationary."""
+        point = KKTPoint((0.0,), (5.0,), (), (0.0,))
+        self.assertEqual(
+            kkt_solution_map(bound_problem(), point).status, "nondifferentiable"
+        )
+        for policy in ("active", "inactive"):
+            with self.subTest(policy=policy):
+                reg = regularized_kkt_solution_map(
+                    bound_problem(), point, regularization=1e-8, weak_rows=policy
+                )
+                self.assertEqual(reg.solve_status, "unsupported", reg.reason)
+                self.assertIsNone(reg.jvp((1.0,)).dz)
+
+    def test_bilevel_approximate_refuses_the_same_record(self):
+        """BilevelObjective.approximate on that record is refused, no gradient."""
+        objective = BilevelObjective(
+            lambda th: InnerSolution(
+                KKTPoint((0.0,), th, (), (0.0,)), True, "converged"
+            ),
+            bound_problem(),
+            lambda p: p.x[0],
+            lambda p: ((1.0,), (), (0.0,), (0.0,)),
+        )
+        result = objective.approximate((5.0,), regularization=1e-8)
+        self.assertEqual(result.solve_status, "unsupported", result.reason)
+        self.assertIsNone(result.gradient)
+        self.assertFalse(result.certified)
+
+    def test_singular_hessian_non_solution(self):
+        """A singular Hessian with gradient (0.5, 0.5): x1 + x2 = 2.5, not 2."""
+        point = KKTPoint((1.0, 1.5), (2.0,))
+        self.assertEqual(kkt_solution_map(flat_problem(), point).status, "singular")
+        reg = regularized_kkt_solution_map(flat_problem(), point, regularization=1e-6)
+        self.assertEqual(reg.solve_status, "unsupported", reg.reason)
+
+    def test_true_solutions_of_the_same_problems_are_still_differentiated(self):
+        """The closeness test does not refuse genuine degenerate solutions."""
+        on_set = regularized_kkt_solution_map(
+            flat_problem(), KKTPoint((1.0, 1.0), (2.0,)), regularization=1e-6
+        )
+        self.assertEqual(on_set.solve_status, "converged", on_set.reason)
+        # Minimum-norm direction of x1 + x2 = theta: (1/2, 1/2).
+        dz = on_set.jvp((1.0,)).dz
+        self.assertLessEqual(abs(dz[0] - 0.5) + abs(dz[1] - 0.5), 1e-4)
+        kink = regularized_kkt_solution_map(
+            bound_problem(), KKTPoint((0.0,), (0.0,), (), (0.0,)), regularization=1e-8
+        )
+        self.assertEqual(kink.solve_status, "converged", kink.reason)
 
 
 class RegularizedDegenerateTests(unittest.TestCase):
@@ -531,7 +662,12 @@ class OperatorParityTests(unittest.TestCase):
         self.assertGreaterEqual(cert.sigma_min_upper, 1.0 - 1e-12)
         self.assertLessEqual(cert.condition_estimate, 2.0 + 1e-9)
         self.assertGreaterEqual(cert.condition_estimate, 1.0)
-        self.assertEqual(cert.rank_upper_bound, 3)
+        # No witness: nonsingularity is not established and no rank bound is
+        # claimed (the certificate has no value meaning "established").
+        self.assertIsNone(cert.rank_upper_bound)
+        self.assertEqual(cert.nonsingularity, OPERATOR_NOT_ESTABLISHED)
+        # K^2 has two distinct eigenvalues (1 and 4): the Krylov space stops at 2.
+        self.assertEqual(cert.probe_steps_run, 2)
         # Adjoint and the dot identity.
         adjoint = oper.vjp((1.0, 0.0), (1.0,))
         want = dense.vjp((1.0, 0.0), (1.0,))
@@ -616,6 +752,7 @@ class OperatorParityTests(unittest.TestCase):
         cert = oper.certificate
         self.assertTrue(cert.singular_witness)
         self.assertEqual(cert.rank_upper_bound, 3)  # N = 4
+        self.assertEqual(cert.nonsingularity, OPERATOR_SINGULAR_WITNESS)
         self.assertLessEqual(cert.sigma_min_upper, 1e-10 * cert.sigma_max_lower)
         self.assertIsNone(oper.jvp((1.0,)).dz)
         self.assertIsNone(oper.vjp((1.0, 0.0)).gradient)
@@ -751,6 +888,94 @@ class OperatorSolveHonestyTests(unittest.TestCase):
         tangent = oper.jvp((1.0,))
         self.assertEqual(tangent.status, "breakdown")
         self.assertIsNone(tangent.dx)
+
+    @staticmethod
+    def shifted_map(problem, point, shift):
+        """Return an operator map whose Krylov results are shifted by ``shift``."""
+        oper = operator_kkt_solution_map(
+            operator_problem_from_dense(problem), point, probe_steps=0
+        )
+        real = oper._krylov
+
+        def liar(rhs, *, auxiliary=False):
+            res, status, reason = real(rhs, auxiliary=auxiliary)
+            wrong = [v + dv for v, dv in zip(res.solution, shift, strict=True)]
+            fake = types.SimpleNamespace(solution=wrong, iterations=res.iterations)
+            return fake, status, reason
+
+        honest = oper.jvp((1.0,))
+        oper._krylov = liar
+        return oper, honest
+
+    def test_constraint_block_is_judged_on_its_own_scale(self):
+        """A 2e-6 constraint error under a 1e6 stationarity term is refused.
+
+        ``H = 1e6 I`` and ``Jc = (1, 1)``: the stationarity rows carry terms of
+        size 1e6 (the multiplier derivative), the constraint row of size 1.
+        A shift ``(-1e-6, -1e-6, +1)`` of ``(dx, dlambda)`` leaves the
+        stationarity rows intact and puts 2e-6 into the constraint row. Against
+        the largest block scale (normwise) that is 2e-12 and was accepted; on
+        its own scale it is about 1e-6, above the tolerance 1e-8.
+        """
+        big = 1e6
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (big * x[0], big * x[1]),
+            lagrangian_hessian=lambda x, lam, nu, th: ((big, 0.0), (0.0, big)),
+            lagrangian_mixed=lambda x, lam, nu, th: ((0.0,), (0.0,)),
+            equality=lambda x, th: (x[0] + x[1] - th[0],),
+            equality_jacobian=lambda x, th: ((1.0, 1.0),),
+            equality_theta=lambda x, th: ((-1.0,),),
+        )
+        point = KKTPoint((1.0, 1.0), (2.0,), (-big,))
+        oper, honest = self.shifted_map(problem, point, (-1e-6, -1e-6, 1.0))
+        self.assertEqual(honest.status, "converged", honest.reason)
+        self.assertLessEqual(abs(honest.dx[0] + honest.dx[1] - 1.0), 1e-8)
+        tangent = oper.jvp((1.0,))
+        self.assertEqual(tangent.status, "breakdown", tangent.reason)
+        self.assertIsNone(tangent.dx)
+        self.assertGreater(tangent.certificate.tangent_residual, 1e-8)
+
+    def test_a_small_error_in_a_huge_solution_is_accepted_as_a_documented_limit(self):
+        """The test is a backward-error test: 0.008 in a 5e5-sized solution passes.
+
+        MI-32 geometry with a stationarity parameter term of size 1e6: the
+        solution entries are about 5e5, so ``|J|_inf |x|_inf`` is 5e5 and a
+        constraint-row error of 0.008 is a relative backward error of about 1.6e-8,
+        below the tolerance 1e-7 used here. The quantity ``d(x1 + x2)`` then
+        has an absolute error of 0.008 against its true value 1 (reviewer
+        case): a backward-stable solve cannot be better than this.
+        """
+        big = 1e6
+        problem = ParametricKKTProblem(
+            gradient=lambda x, th: (x[0] - big * th[0], x[1] + big * th[0]),
+            lagrangian_hessian=lambda x, lam, nu, th: ((1.0, 0.0), (0.0, 1.0)),
+            lagrangian_mixed=lambda x, lam, nu, th: ((-big, 0.0), (big, 0.0)),
+            equality=lambda x, th: (x[0] + x[1] - th[1],),
+            equality_jacobian=lambda x, th: ((1.0, 1.0),),
+            equality_theta=lambda x, th: ((0.0, -1.0),),
+        )
+        point = KKTPoint((1.0, 1.0), (0.0, 2.0), (-1.0,))
+        oper = operator_kkt_solution_map(
+            operator_problem_from_dense(problem),
+            point,
+            probe_steps=0,
+            tolerance=1e-7,
+        )
+        real = oper._krylov
+
+        def liar(rhs, *, auxiliary=False):
+            res, status, reason = real(rhs, auxiliary=auxiliary)
+            wrong = list(res.solution)
+            wrong[0] -= 0.004
+            wrong[1] -= 0.004
+            wrong[2] += 0.004
+            fake = types.SimpleNamespace(solution=wrong, iterations=res.iterations)
+            return fake, status, reason
+
+        oper._krylov = liar
+        tangent = oper.jvp((1.0, 1.0))
+        self.assertEqual(tangent.status, "converged", tangent.reason)
+        self.assertGreater(abs(tangent.dx[0] + tangent.dx[1] - 1.0), 5e-3)
 
     def test_iteration_cap_is_a_refusal(self):
         """max_iterations=3 cannot solve a 40-unknown system: no derivative."""
@@ -970,7 +1195,7 @@ class OperatorLargeSystemTests(unittest.TestCase):
 
     def test_tangent_and_adjoint_agree_with_the_sparse_cholesky_reference(self):
         """At order 10^4: dx, dlambda, dnu, goal gradient within 1e-7; no dense."""
-        with no_dense_guard() as guard:
+        with no_dense_guard() as guard, no_dense_assembly():
             oper = operator_kkt_solution_map(self.problem, self.point)
             self.assertEqual(oper.status, "converged", oper.reason)
             d = (0.7, -0.4)
@@ -1006,27 +1231,30 @@ class OperatorLargeSystemTests(unittest.TestCase):
         self.assertEqual(len(cert.active), len(self.S))
         self.assertLessEqual(cert.tangent_residual, 1e-8)
         self.assertEqual(cert.scale_source, "row norms of the Jacobians")
-        # Condition: K has no singular value near zero; the lower bound is a
-        # modest number and the witness did not fire.
+        # The witness did not fire. The condition value is only a lower bound:
+        # it is recorded as a sanity check for this construction, not as
+        # evidence that K has no small singular value.
         self.assertFalse(cert.singular_witness)
+        self.assertEqual(cert.nonsingularity, OPERATOR_NOT_ESTABLISHED)
         self.assertLess(cert.condition_estimate, 1e4)
         self.assertGreater(cert.krylov_iterations, 0)
 
 
 class OperatorDependentRowsTests(OperatorLargeSystemTests):
-    """The same construction at ``n = 60``: a duplicated active row is detected.
+    """A duplicated active bound row at order 332 (``N = 300``): K is singular.
 
-    The Lanczos probe is exact once ``probe_steps`` reaches the order of ``K``
-    (here 68 with one duplicated row); on a system of order ``10^4`` the
-    default 30 steps do not expose a null vector (ADR-0449 records the
-    measured numbers), so the detection is shown at this size and the limit is
-    documented, not hidden.
+    The probe is an upper bound of ``sigma_min`` built from Ritz vectors; at the
+    default 30 steps it misses the null vector here, and the route then returns
+    ``"converged"`` with ``nonsingularity == "not established"``. The tests pin
+    that miss and the depth that finds it (measured: ``sigma_min_upper`` 0.066
+    after 30 steps, 3e-5 after 60, 6e-11 after 100). The needed depth depends
+    on the spectral gap above the null value of ``K^2``, not on the order.
     """
 
-    N = 60
+    N = 300
 
-    def test_dependent_active_rows_are_a_singularity_witness(self):
-        """Two copies of one active row make K singular: witness, rank bound N - 1."""
+    def duplicated(self):
+        """Return ``(problem, point, order)`` with one active row stated twice."""
         n = self.N
         rows = self.rows + [self.rows[0]]
         jg = from_triplets((len(rows), n), [(r, i, -1.0) for r, i in enumerate(rows)])
@@ -1051,21 +1279,164 @@ class OperatorDependentRowsTests(OperatorLargeSystemTests):
         nu = list(self.nu_rows) + [self.nu_rows[0] / 2.0]
         nu[0] = nu[0] / 2.0
         point = KKTPoint(tuple(self.x), self.theta, (self.lam,), tuple(nu))
-        with no_dense_guard() as guard:
-            oper = operator_kkt_solution_map(problem, point, probe_steps=80)
+        return problem, point, n + 1 + len(self.S) + 1
+
+    def test_default_depth_misses_a_singular_k_and_says_so(self):
+        """At 30 steps the singular K is not found: converged, but not established."""
+        problem, point, _ = self.duplicated()
+        with no_dense_guard() as guard, no_dense_assembly():
+            oper = operator_kkt_solution_map(problem, point)
+        self.assertEqual(guard.refused, [])
+        cert = oper.certificate
+        self.assertEqual(oper.status, "converged", oper.reason)
+        self.assertFalse(cert.singular_witness)
+        self.assertEqual(cert.nonsingularity, OPERATOR_NOT_ESTABLISHED)
+        self.assertIsNone(cert.rank_upper_bound)
+        self.assertEqual(cert.probe_steps_run, 30)
+        self.assertGreater(cert.sigma_min_upper, 1e-3 * cert.sigma_max_lower)
+        # The miss is real: K is singular. The two copies share the multiplier,
+        # so only the sum of their derivatives is determined.
+        tangent = oper.jvp((1.0, 0.0))
+        self.assertEqual(tangent.status, "converged")
+        dx, _, dnu = self.reference_tangent((1.0, 0.0))
+        self.assertLessEqual(
+            inf_norm([p - q for p, q in zip(tangent.dx, dx, strict=True)]), 1e-6
+        )
+        self.assertLessEqual(abs(tangent.dnu[0] + tangent.dnu[-1] - dnu[0]), 1e-6)
+
+    def test_a_deeper_probe_finds_the_null_vector(self):
+        """With 100 steps the witness fires and the route refuses as singular."""
+        problem, point, size = self.duplicated()
+        with no_dense_guard() as guard, no_dense_assembly():
+            oper = operator_kkt_solution_map(problem, point, probe_steps=100)
         self.assertEqual(guard.refused, [])
         self.assertEqual(oper.status, "singular", oper.reason)
         cert = oper.certificate
         self.assertTrue(cert.singular_witness)
-        size = n + 1 + len(self.S) + 1
+        self.assertEqual(cert.nonsingularity, OPERATOR_SINGULAR_WITNESS)
         self.assertEqual(cert.rank_upper_bound, size - 1)
+        self.assertEqual(cert.probe_steps_run, 100)
+        self.assertLess(cert.probe_steps_run, size)
         self.assertLessEqual(cert.sigma_min_upper, 1e-10 * cert.sigma_max_lower)
         self.assertIsNone(oper.jvp((1.0, 0.0)).dz)
-        self.assertIsNone(oper.vjp([1.0] * n).gradient)
-        # The same problem is regular without the duplicate: no witness.
-        regular = operator_kkt_solution_map(self.problem, self.point, probe_steps=80)
+        self.assertIsNone(oper.vjp([1.0] * self.N).gradient)
+
+    def test_the_same_construction_without_the_copy_has_no_witness(self):
+        """The regular problem is converged at the same depth."""
+        regular = operator_kkt_solution_map(self.problem, self.point, probe_steps=100)
         self.assertEqual(regular.status, "converged", regular.reason)
         self.assertFalse(regular.certificate.singular_witness)
+
+
+class OperatorDependentRowsExactRegimeTests(OperatorDependentRowsTests):
+    """The same at ``N = 60`` (order 68): 100 steps exhaust the Krylov space.
+
+    Here the probe runs 68 steps (capped at the order) and is exact in exact
+    arithmetic; this is the regime of the original test, shown separately from
+    the ``steps << order`` regimes of the neighbouring classes.
+    """
+
+    N = 60
+
+    def test_a_deeper_probe_finds_the_null_vector(self):
+        """The capped probe (68 steps for order 68) finds the witness."""
+        problem, point, size = self.duplicated()
+        oper = operator_kkt_solution_map(problem, point, probe_steps=100)
+        self.assertEqual(oper.status, "singular", oper.reason)
+        self.assertEqual(oper.certificate.probe_steps_run, size)
+        self.assertEqual(oper.certificate.rank_upper_bound, size - 1)
+
+
+class OperatorProbeDepthTests(unittest.TestCase):
+    """The witness with ``steps`` far below the order, and the probe bounds."""
+
+    def clustered(self, copies):
+        """Return a problem ``min |x|^2/2, sum(x) = theta`` stated ``copies`` times.
+
+        ``K = [[I, J'], [J, 0]]`` with ``J`` the all-ones rows has five or fewer
+        distinct values of ``K^2`` (order 1000 + copies), so a handful of
+        Lanczos steps is exact: the depth needed is far below the order.
+        """
+        n = 1000
+        hess = from_triplets((n, n), [(i, i, 1.0) for i in range(n)])
+        mixed = from_triplets((n, 1), [(0, 0, 0.0)])
+        jc = from_triplets(
+            (copies, n), [(r, i, 1.0) for r in range(copies) for i in range(n)]
+        )
+        c_theta = from_triplets((copies, 1), [(r, 0, -1.0) for r in range(copies)])
+        problem = OperatorKKTProblem(
+            gradient=lambda x, th: tuple(x),
+            lagrangian_hessian=lambda x, lam, nu, th: hess,
+            lagrangian_mixed=lambda x, lam, nu, th: mixed,
+            equality=lambda x, th: (math.fsum(x) - th[0],) * copies,
+            equality_jacobian=lambda x, th: jc,
+            equality_theta=lambda x, th: c_theta,
+        )
+        theta = 2.0
+        point = KKTPoint((theta / n,) * n, (theta,), (-theta / (n * copies),) * copies)
+        return problem, point, n + copies
+
+    def test_witness_with_steps_far_below_the_order(self):
+        """Order 1002, 20 Lanczos steps: the duplicated row is a witness."""
+        problem, point, size = self.clustered(2)
+        with no_dense_guard() as guard, no_dense_assembly():
+            oper = operator_kkt_solution_map(problem, point, probe_steps=20)
+        self.assertEqual(guard.refused, [])
+        self.assertEqual(oper.status, "singular", oper.reason)
+        cert = oper.certificate
+        self.assertTrue(cert.singular_witness)
+        self.assertEqual(cert.rank_upper_bound, size - 1)
+        # The Krylov space of K^2 here has dimension 4: the run stops early.
+        self.assertLessEqual(cert.probe_steps_run, 20)
+        self.assertLess(cert.probe_steps_run, size // 10)
+        self.assertLessEqual(cert.sigma_min_upper, 1e-10 * cert.sigma_max_lower)
+
+    def test_single_row_has_no_witness_at_the_same_depth(self):
+        """One copy of the row: K nonsingular, no witness, nothing established."""
+        problem, point, size = self.clustered(1)
+        oper = operator_kkt_solution_map(problem, point, probe_steps=20)
+        self.assertEqual(oper.status, "converged", oper.reason)
+        cert = oper.certificate
+        self.assertFalse(cert.singular_witness)
+        self.assertEqual(cert.nonsingularity, OPERATOR_NOT_ESTABLISHED)
+        self.assertIsNone(cert.rank_upper_bound)
+        # dx = theta/n each stays: d(sum x)/d theta = 1 (exact, closed form).
+        self.assertLessEqual(abs(sum(oper.jvp((1.0,)).dx) - 1.0), 1e-7)
+
+    def test_probe_bounds_hold_against_an_exact_spectrum_of_order_40(self):
+        """sigma_max_lower <= sigma_max and sigma_min_upper >= sigma_min, every depth.
+
+        ``K = P diag(s) P`` with the reflector ``P = I - 2 u u'`` (``|u| = 1``)
+        has eigenvalues ``s_i`` (signs alternate) and singular values ``|s_i|``
+        exactly; at full depth the bounds become tight.
+        """
+        size = 40
+        values = [(-1.0) ** i * (0.25 + 0.1 * i) for i in range(size)]
+        u = [math.sin(1.0 + i) for i in range(size)]
+        norm = math.sqrt(sum(t * t for t in u))
+        u = [t / norm for t in u]
+
+        def reflect(v):
+            dot = sum(a * b for a, b in zip(u, v, strict=True))
+            return [a - 2.0 * dot * b for a, b in zip(v, u, strict=True)]
+
+        rows = []
+        for j in range(size):
+            column = reflect([float(i == j) for i in range(size)])
+            column = reflect([s * c for s, c in zip(values, column, strict=True)])
+            rows.append(column)
+        operator = DenseOperator(tuple(tuple(r) for r in rows))
+        sigma = sorted(abs(v) for v in values)
+        for seed in (0, 1, 7):
+            for steps in (1, 5, 10, 25, 40):
+                upper, lower, run = sd._extreme_singular_probe(operator, steps, seed)
+                label = (seed, steps)
+                self.assertEqual(run, steps, label)
+                self.assertLessEqual(upper, sigma[-1] * (1 + 1e-12), label)
+                self.assertGreaterEqual(lower, sigma[0] * (1 - 1e-12), label)
+                self.assertGreaterEqual(upper, lower, label)
+            self.assertLessEqual(upper - sigma[-1], 1e-9)
+            self.assertLessEqual(lower - sigma[0], 1e-9)
 
 
 if __name__ == "__main__":
