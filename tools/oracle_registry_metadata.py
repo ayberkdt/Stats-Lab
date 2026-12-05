@@ -71,6 +71,7 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/case_b3_dynamic_calibration.json": (
         "integrated case record (ADR-0435); the test checks its format and gates, "
         "not its numbers as expected values"
+    ),
     "benchmarks/results/case_b4_budgeted_design.json": (
         "study record (ADR-0436); its test recomputes the closed forms and the "
         "scenario digests and checks quoted findings against the file; only one "
