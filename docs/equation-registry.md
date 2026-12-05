@@ -24464,6 +24464,46 @@ spectral norm of `A`.
   `linalg.KrylovResult.status`, `linalg.KrylovResult.stopped_by_callback`.
 - Source: classical, not read. Experimental.
 
+### EQ-LINALG-QLP-001 — MINRES-QLP for a symmetric, possibly singular system
+
+With the Lanczos relation `A V_k = V_(k+1) T_(k+1,k)` of [EQ-LINALG-KRY-012],
+the QR step `Q_k T_k = [R_k; 0]` is followed by right reflections `R_k P_k =
+L_k` (`L_k` lower tridiagonal, `P_k` a product of `2 x 2` reflections
+`P_(k-2,k) P_(k-1,k)` applied after each left reflection). The estimate is
+`x_k = V_k P_k u_k = W_k u_k` with `L_k u_k = t_k`, `t_k = Q_k beta_1 e_1`
+(first `k` entries). The last three columns of `W_k` and the entries
+`mu_(k-2), mu_(k-1), mu_k` of `u_k` are updated by the short recurrences of
+Algorithm 1, lines 8 to 36, of the paper; the entry `mu_k` is set to zero, in
+every iteration, when the last diagonal of `L_k` is negligible (`|gamma_k^(4)|
+<= singular_tolerance max(A_k, rho_k)`), and the run then ends: in exact
+arithmetic `|gamma_k^(4)| >= sigma_min(T_(k+1,k)) > 0` before the Lanczos
+process ends, so a negligible pivot means termination (`T_k` singular).
+The residual norm is `phi_k = |s_k| phi_(k-1)` and `||A r_(k-1)|| = phi_(k-1)
+||[gamma_k, delta_(k+1)]||`; the estimates are `||A||` by (6.2) and `cond` by
+(6.3) of the paper.
+
+- Domain: `A` symmetric (probed, not certified), possibly singular or
+  indefinite; any `b` (compatible or not); `x_0 = 0`. With an SPD
+  preconditioner `M^-1` the recurrences run on `M^(-1/2) A M^(-1/2)`: a
+  compatible system is solved but the solution is not the Euclidean
+  minimum-length one (paper, section 7.2).
+- Meaning: in exact arithmetic `x_k` equals the MINRES iterate for `k` below
+  the Lanczos termination index `ell`, and `x_ell` is the minimum-length
+  solution of a compatible system and the minimum-length least-squares
+  solution of an incompatible one (Theorem 5.1 of the paper). In floating
+  point the termination and the zero decision are thresholds
+  (`singular_tolerance`, a library choice) and the code reports `rank_deficient`
+  (the decision of the last iteration), `lanczos_terminated` and the true
+  residual and `||A r||` computed from the operator. The acceptance of a
+  rank-deficient end by `||A r|| <= (10 tol + 64 eps) ||A|| (||A|| ||x|| +
+  ||b||)` is a library choice, not from the paper. The printed line 33 (`w_(k-2)^(3)`) is replaced by `w_(k-2)^(4)` of
+  equation (5.8) and the condition `k > 2` of line 29 is not applied (ADR-0430).
+- Code: `linalg.minres_qlp`, `linalg.MinresQlpResult`.
+- Source: [REF-CHOI-PAIGE-SAUNDERS-2011], arXiv preprint (Algorithm 1, Table 6.1,
+  equations (5.1) to (5.9), (6.2), (6.3), Theorem 5.1), implemented from the
+  printed algorithm and checked against exact `Fraction` pseudo-inverse
+  solutions; the paper's code was not read. Experimental.
+
 ### EQ-LINALG-ILU-001 — Incomplete LU factorization with zero fill, ILU(0)
 
 For a square `A` with a stored diagonal and a pattern `P` (the stored positions
