@@ -17,6 +17,14 @@ import StatsLabFormal.PositiveRuleD2
 import StatsLabFormal.PositiveRuleD3
 import StatsLabFormal.PositiveRuleSymmetric
 import StatsLabFormal.PositiveRuleSymmetricOptimal
+import StatsLabFormal.KalmanUpdate
+import StatsLabFormal.KalmanScalarRiccati
+import StatsLabFormal.SamplingTrig
+import StatsLabFormal.SparseRecovery
+import StatsLabFormal.MaterialsBounds
+import StatsLabFormal.ReliabilityCantelli
+import StatsLabFormal.OrbitMeanMotion
+import StatsLabFormal.EntryBallistic
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -57,3 +65,51 @@ import StatsLabFormal.PositiveRuleSymmetricOptimal
 #print axioms StatsLab.Cubature.Stroud53.sum_weight
 #print axioms StatsLab.Cubature.Stroud53.weight_pos
 #print axioms StatsLab.Cubature.Stroud53.signPermClosed
+#print axioms StatsLab.Kalman.joseph_posSemidef
+#print axioms StatsLab.Kalman.joseph_eq_completed_square
+#print axioms StatsLab.Kalman.gain_optimal
+#print axioms StatsLab.Kalman.trace_gain_le
+#print axioms StatsLab.Kalman.joseph_gain
+#print axioms StatsLab.Kalman.update_decreases
+#print axioms StatsLab.KalmanScalar.posterior_inv
+#print axioms StatsLab.KalmanScalar.steady_unique
+#print axioms StatsLab.KalmanScalar.riccati_iterate_dist
+#print axioms StatsLab.KalmanScalar.tendsto_steady
+#print axioms StatsLab.Sampling.trigPoly_eq_zero
+#print axioms StatsLab.Sampling.trigPoly_eq_of_uniform
+#print axioms StatsLab.Sampling.trigPoly_uniform_sharp
+#print axioms StatsLab.Sampling.cos_alias
+#print axioms StatsLab.Sampling.cos_fold
+#print axioms StatsLab.Sparse.uncertainty
+#print axioms StatsLab.Sparse.uncertainty_sum
+#print axioms StatsLab.Sparse.dft_isometry
+#print axioms StatsLab.Sparse.donoho_stark
+#print axioms StatsLab.Sparse.sparse_unique
+#print axioms StatsLab.Sparse.kernel_eq_zero_of_coherence
+#print axioms StatsLab.Sparse.sparse_unique_of_coherence
+#print axioms StatsLab.Materials.reuss_le_voigt
+#print axioms StatsLab.Materials.two_phase_gap
+#print axioms StatsLab.Materials.bounds_of_interval
+#print axioms StatsLab.Materials.survival_series
+#print axioms StatsLab.Materials.survival_scale
+#print axioms StatsLab.Materials.survival_strengthQuantile
+#print axioms StatsLab.Materials.strengthQuantile_ratio
+#print axioms StatsLab.Reliability.cantelli
+#print axioms StatsLab.Reliability.failure_le_of_reliability_index
+#print axioms StatsLab.Orbit.hasDerivAt_meanMotion
+#print axioms StatsLab.Orbit.meanMotion_convexOn
+#print axioms StatsLab.Orbit.meanMotion_tangent_le
+#print axioms StatsLab.Orbit.meanMotion_jensen
+#print axioms StatsLab.Orbit.hasDerivAt_sma_radius
+#print axioms StatsLab.Orbit.hasDerivAt_sma_speed
+#print axioms StatsLab.Orbit.kepler_existsUnique
+#print axioms StatsLab.Orbit.kepler_abs_sub_le
+#print axioms StatsLab.Orbit.kepler_inverse_lipschitz
+#print axioms StatsLab.Entry.hasDerivAt_velocity
+#print axioms StatsLab.Entry.decel_le
+#print axioms StatsLab.Entry.decel_peak
+#print axioms StatsLab.Entry.velocity_peak
+#print axioms StatsLab.Entry.decel_eq_peak_iff
+#print axioms StatsLab.Entry.peakAltitude_sub
+#print axioms StatsLab.Entry.heatFlux_le
+#print axioms StatsLab.Entry.heatFlux_peak

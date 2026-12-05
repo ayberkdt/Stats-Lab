@@ -11,3 +11,11 @@ import StatsLabFormal.PositiveRuleD2
 import StatsLabFormal.PositiveRuleD3
 import StatsLabFormal.PositiveRuleSymmetric
 import StatsLabFormal.PositiveRuleSymmetricOptimal
+import StatsLabFormal.KalmanUpdate
+import StatsLabFormal.KalmanScalarRiccati
+import StatsLabFormal.SamplingTrig
+import StatsLabFormal.SparseRecovery
+import StatsLabFormal.MaterialsBounds
+import StatsLabFormal.ReliabilityCantelli
+import StatsLabFormal.OrbitMeanMotion
+import StatsLabFormal.EntryBallistic
