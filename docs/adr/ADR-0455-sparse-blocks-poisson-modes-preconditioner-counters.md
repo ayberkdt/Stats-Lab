@@ -45,12 +45,13 @@ Three rows of the mathematical-infrastructure ledger were `partial`:
    already returned `"spd"` for the two classes by type; the attribute makes
    them uniform with the other preconditioners.
 4. Counting convention, as for the other preconditioners: every application is
-   counted, including a diagnostic one. `minres` and `minres_qlp` probe the
-   symmetry of the preconditioner (two `matvec` calls, `symmetry_tolerance`
-   not `None`) outside their own `preconditioner_applications`; so the
-   counter equals `result.preconditioner_applications` plus 2 for them and
-   equals it exactly with `symmetry_tolerance=None`. `conjugate_gradient`,
-   `gmres` and the `preconditioned_*` wrappers agree exactly.
+   counted, including a diagnostic one. `minres`, `minres_qlp` and
+   `preconditioned_minres` probe the symmetry of the preconditioner (two
+   `matvec` calls, when `symmetry_tolerance` is not `None` and `n > 1`)
+   outside their own `preconditioner_applications`; so the counter equals
+   `result.preconditioner_applications` plus 2 for them and equals it exactly
+   with `symmetry_tolerance=None` or `n = 1`. `conjugate_gradient`, `gmres`,
+   `preconditioned_cg` and `preconditioned_gmres` agree exactly.
 
 ## Consequences
 

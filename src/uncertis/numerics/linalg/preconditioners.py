@@ -20,8 +20,13 @@ All three follow the conventions of
 ``applications`` counts the forward applications ``matvec`` and
 ``transpose_applications`` the transposed ones ``rmatvec`` made so far (also
 those made by a Krylov solver that takes the operator as ``preconditioner``;
-the solvers call the operator through ``matvec``, so a solver run adds exactly
-its own ``preconditioner_applications``), and ``setup_cost`` is the
+the solvers call the operator through ``matvec``, so a run of
+``conjugate_gradient``, ``gmres`` or ``preconditioned_cg`` /
+``preconditioned_gmres`` adds exactly its own ``preconditioner_applications``.
+``minres``, ``minres_qlp`` and ``preconditioned_minres`` add two more when
+``symmetry_tolerance`` is not ``None`` and ``n > 1``, the applications of the
+symmetry probe, which the solver does not put in its own count), and
+``setup_cost`` is the
 :class:`PreconditionerSetupCost`. The counters start at zero, are never reset
 by the library, and do not change any value an application returns.
 
@@ -55,6 +60,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -344,10 +350,7 @@ class IdentityPreconditioner(OperatorBase):
             [EQ-LINALG-KRY-011]. No equation is evaluated here.
 
         """
-        if isinstance(size, bool) or not isinstance(size, int):
-            raise TypeError("size must be an integer")
-        if size < 1:
-            raise ValueError("size must be at least 1")
+        integer_at_least(size, "size", 1)
         super().__init__(size, size, name="identity preconditioner")
         self.declared_property = "spd"
         self.setup_cost = PreconditionerSetupCost(

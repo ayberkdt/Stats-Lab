@@ -338,6 +338,39 @@ class PlainJacobi(OperatorBase):
         return self._forward(vector)
 
 
+class PlainIdentity(OperatorBase):
+    """Reference ``r`` without counters, written for the comparison."""
+
+    __slots__ = ()
+
+    def __init__(self, n):
+        """Store the size."""
+        super().__init__(n, n, name="plain identity")
+
+    def _forward(self, vector):
+        return tuple(vector)
+
+    def _transpose(self, vector):
+        return tuple(vector)
+
+
+class HiddenCounters(OperatorBase):
+    """Apply another operator through ``matvec`` and expose no counters."""
+
+    __slots__ = ("inner",)
+
+    def __init__(self, inner):
+        """Wrap the operator."""
+        super().__init__(inner.shape[0], inner.shape[1], name="hidden counters")
+        self.inner = inner
+
+    def _forward(self, vector):
+        return tuple(self.inner.matvec(vector))
+
+    def _transpose(self, vector):
+        return tuple(self.inner.rmatvec(vector))
+
+
 def spd_system(n: int = 12):
     """Return a sparse SPD matrix with a varying diagonal, its diagonal and rhs."""
     entries = []
@@ -486,13 +519,6 @@ class PreconditionerCounterTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 identity_preconditioner(bad)  # type: ignore[arg-type]
 
-    def solve_all(self, make, solver, **extra):
-        """Run one solver with a counted preconditioner and a plain one."""
-        matrix, diag, rhs = spd_system(12)
-        counted = make(matrix, diag)
-        result = solver(matrix, rhs, counted, **extra)
-        return counted, result
-
     def test_solvers_count_every_application(self):
         """Each Krylov solver's own count equals the preconditioner's counter."""
         matrix, diag, rhs = spd_system(12)
@@ -539,23 +565,45 @@ class PreconditionerCounterTests(unittest.TestCase):
             self.assertEqual(pre.transpose_applications, 0)
 
     def test_counting_changes_nothing(self):
-        """Solution, iteration count and stop reason equal those of a plain operator."""
+        """Solution, iteration count and stop reason equal an uncounted one."""
         matrix, diag, rhs = spd_system(12)
-        plain = PlainJacobi(diag)
-        for name, solve in {
+        pairs = {
+            "jacobi": (
+                lambda: PlainJacobi(diag),
+                lambda: jacobi_preconditioner(diag),
+            ),
+            "block": (
+                lambda: HiddenCounters(
+                    block_jacobi_preconditioner(block_data(matrix, (3, 4, 5)))
+                ),
+                lambda: block_jacobi_preconditioner(block_data(matrix, (3, 4, 5))),
+            ),
+            "identity": (
+                lambda: PlainIdentity(12),
+                lambda: identity_preconditioner(12),
+            ),
+        }
+        solvers = {
             "cg": lambda p: conjugate_gradient(matrix, rhs, preconditioner=p),
             "minres": lambda p: minres(matrix, rhs, preconditioner=p),
+            "minres_qlp": lambda p: minres_qlp(matrix, rhs, preconditioner=p),
             "gmres": lambda p: gmres(matrix, rhs, preconditioner=p),
-        }.items():
-            with self.subTest(solver=name):
-                ref = solve(plain)
-                got = solve(jacobi_preconditioner(diag))
-                self.assertEqual(tuple(got.solution), tuple(ref.solution))
-                self.assertEqual(got.iterations, ref.iterations)
-                self.assertEqual(got.stop_reason, ref.stop_reason)
-                self.assertEqual(
-                    got.preconditioner_applications, ref.preconditioner_applications
-                )
+        }
+        for kind, (make_plain, make_counted) in pairs.items():
+            for name, solve in solvers.items():
+                with self.subTest(preconditioner=kind, solver=name):
+                    plain = make_plain()
+                    self.assertFalse(hasattr(plain, "applications"))
+                    ref = solve(plain)
+                    got = solve(make_counted())
+                    self.assertTrue(ref.converged)
+                    self.assertEqual(tuple(got.solution), tuple(ref.solution))
+                    self.assertEqual(got.iterations, ref.iterations)
+                    self.assertEqual(got.stop_reason, ref.stop_reason)
+                    self.assertEqual(
+                        got.preconditioner_applications,
+                        ref.preconditioner_applications,
+                    )
 
     def test_identity_matches_unpreconditioned_solve(self):
         """The identity preconditioner reproduces plain CG (same iterates)."""
