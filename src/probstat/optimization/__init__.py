@@ -64,6 +64,8 @@ One module per solver family (ADR-0096):
 - ``stochastic``: ``adam_minimize``;
 - ``sgd``: ``sgd_minimize`` (projected SGD, momentum, Polyak-Ruppert averaging;
   experimental);
+- ``variance_reduced``: ``svrg_minimize`` and ``saga_minimize`` (finite-sum
+  variance reduction with an optional box; experimental);
 - ``saa``: scenario provider with seed lineage, fixed-batch and replicated
   sample-average approximation (experimental);
 - ``bounds``: ``BoxTransform``;
@@ -220,6 +222,13 @@ from .trust_region import (
     steihaug_cg,
     trust_region_newton_cg,
 )
+from .variance_reduced import (
+    VarianceReducedResult,
+    saga_minimize,
+    sample_ids,
+    svrg_minimize,
+    uniform_component_objective,
+)
 
 __all__ = [
     "OperatorLMIteration",
@@ -338,4 +347,9 @@ __all__ = [
     "sgd_minimize",
     "solve_saa",
     "streaming_objective",
+    "VarianceReducedResult",
+    "saga_minimize",
+    "sample_ids",
+    "svrg_minimize",
+    "uniform_component_objective",
 ]

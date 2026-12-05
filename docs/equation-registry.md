@@ -14097,6 +14097,43 @@ for `1/2 < p <= 1`.
 - Code: `optimization.box_gradient_mapping`.
 - Source: derived here; classical, not read.
 
+### EQ-OPT-VR-001 — SVRG step with a snapshot full gradient
+
+Epoch snapshot `w`, `mu = (1/n) sum_i grad f_i(w)`; inner step with an index `i_t`
+uniform on `{0, ..., n-1}`: `x <- P(x - eta (grad f_{i_t}(x) - grad f_{i_t}(w) + mu))`.
+
+- Domain: `f = (1/n) sum f_i` with differentiable components; `eta > 0`; `P` the
+  Euclidean projection onto a box (identity without bounds).
+- Meaning: given `x` and `w`, the direction has conditional mean `grad f(x)` because
+  `E[grad f_i(w)] = mu` (derived here), so the step is an unbiased gradient step whose
+  variance shrinks as `x` and `w` approach a minimizer. Cost per epoch with `m` inner
+  steps: `n + 2 m` component gradients; memory `O(d)`. The convergence statement (a
+  geometric decrease of the expected objective gap per epoch for smooth convex
+  components, a strongly convex average, a small step and `m` of the order of the
+  condition number) is recalled from the literature and not verified against the
+  source here; the code and its tests assert no rate beyond an empirical envelope.
+  The projected form is the proximal step for a box indicator (classical, not read).
+- Code: `optimization.svrg_minimize`.
+- Source: Johnson and Zhang (NIPS 2013): classical, not read; unbiasedness derived here.
+
+### EQ-OPT-VR-002 — SAGA step with a gradient table
+
+Table `phi_i` (initially `grad f_i(x0)`), mean `a = (1/n) sum phi_i`; step with an index
+`j`, `g = grad f_j(x)`: `x <- P(x - gamma (g - phi_j + a))`, then `a <- a + (g - phi_j)/n`
+and `phi_j <- g`.
+
+- Domain: as for [EQ-OPT-VR-001]; `gamma > 0`.
+- Meaning: the direction is unbiased for `grad f(x)` because `phi_j` is independent of
+  the draw of `j` given the table and `E[phi_j] = a` (derived here). The update keeps
+  `a` equal to the mean of the table (invariant checked by the code and its tests
+  through `table_mean_drift`). One component gradient per step, `(n + 1) d` floats of
+  memory, `n` gradients to build the table. The geometric rate for the squared
+  distance to the solution (smooth convex components, strongly convex average, step of
+  the order `1/(mu n + L)`) is recalled and not verified against the source.
+- Code: `optimization.saga_minimize`.
+- Source: Defazio, Bach and Lacoste-Julien (NIPS 2014): classical, not read;
+  unbiasedness derived here.
+
 ### EQ-OPT-SAA-001 — Sample-average objective with a declared failure rule
 
 `F_N(x) = (sum_{i in U} w_i f(x, xi_i)) / (sum_{i in U} w_i)` and
