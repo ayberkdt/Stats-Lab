@@ -550,6 +550,8 @@ Dependency-free optimization, root finding, and numerical differentiation.
 | `RootResult` | class | Outcome of a bracketing scalar root search. |
 | `SAAResult` | class | *experimental.* Outcome of :func:`solve_saa` on one fixed batch. |
 | `SAAValidationReport` | class | *experimental.* Replicated SAA with a holdout evaluation (see :func:`replicated_saa`). |
+| `saga_minimize` | function | *experimental.* Minimize ``(1/n) sum_i f_i`` by SAGA with an optional box projection. |
+| `sample_ids` | function | *experimental.* Return ``count`` sample identifiers of one epoch from position ``start``. |
 | `SampleAverageObjective` | class | *experimental.* The fixed-sample objective ``F_N`` with counters and a failure rule. |
 | `SampleFailureError` | class | *experimental.* A scenario failed under the ``"refuse"`` policy, or none was usable. |
 | `Scenario` | class | *experimental.* One immutable scenario of a batch. |
@@ -572,12 +574,15 @@ Dependency-free optimization, root finding, and numerical differentiation.
 | `StepSolveRecord` | class | *experimental.* The linear solve of one Newton iteration. |
 | `Stiefel` | class | *experimental.* The Stiefel manifold ``St(n, p) = {X : X'X = I_p}`` of ``n x p`` matrices. |
 | `streaming_objective` | function | *experimental.* Return a stochastic objective that draws fresh scenarios at every call. |
+| `svrg_minimize` | function | *experimental.* Minimize ``(1/n) sum_i f_i`` by SVRG with an optional box projection. |
 | `SymmetricPositiveDefinite` | class | *experimental.* ``SPD(n)`` with the affine-invariant metric ``tr(P^-1 U P^-1 V)``. |
 | `TransportManifold` | class | *experimental.* A manifold that also provides a vector transport. |
 | `trust_region_newton_cg` | function | Minimize a smooth function by trust-region Newton-CG (Steihaug). |
 | `TrustRegionIteration` | class | One attempt of :func:`trust_region_newton_cg`. |
 | `TrustRegionResult` | class | Result of :func:`trust_region_newton_cg`. |
 | `two_loop_direction` | function | *experimental.* Apply the limited-memory inverse-Hessian approximation to ``vector``. |
+| `uniform_component_objective` | function | *experimental.* Return a one-sample stochastic objective over the components. |
+| `VarianceReducedResult` | class | *experimental.* Outcome of :func:`svrg_minimize` or :func:`saga_minimize`. |
 | `verify_infeasibility_certificate` | function | *experimental.* Check a Farkas vector in exact rational arithmetic. |
 | `verify_recession_direction` | function | *experimental.* Check a recession direction of a convex QP in exact rational arithmetic. |
 
