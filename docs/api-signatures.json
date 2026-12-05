@@ -2881,6 +2881,9 @@
    "zero_count_upper_limit": {"kind": "function", "signature": "(exposure, confidence=0.95)", "stability": "provisional"}
   },
   "probstat.linalg": {
+   "AMGLevel": {"kind": "class", "signature": "(level, size, nnz, strong_entries, coarse_size, prolongator_nnz, omega, spectral_bound, unsmoothed_rows, galerkin_multiply_adds)", "stability": "experimental"},
+   "AMGPreconditioner": {"kind": "class", "signature": "(data, matrices, prolongators, levels, cost, coarse_lower, sweeps, theta, smoothed, symmetrized)", "stability": "experimental"},
+   "AMGSetupCost": {"kind": "class", "signature": "(stored_entries, multiply_adds, divisions, square_roots, attempts, apply_multiply_adds, index_probes, levels, operator_complexity, grid_complexity)", "stability": "experimental"},
    "AdjointTestResult": {"kind": "class", "signature": "(forward_inner, transpose_inner, relative_error, passed, tolerance)", "stability": "stable"},
    "BackwardErrorEstimate": {"kind": "class", "signature": "(eta, residual_norm, operator_norm, operator_norm_source, solution_norm, data_norm, counts)", "stability": "stable"},
    "BarStiffness": {"kind": "class", "signature": "(matrix, free_nodes, fixed_nodes, rigid_modes)", "stability": "experimental"},
@@ -2970,6 +2973,8 @@
    "ZeroOperator": {"kind": "class", "signature": "(rows, columns)", "stability": "stable"},
    "add": {"kind": "function", "signature": "(left, right, *, scale=1.0)", "stability": "stable"},
    "adjoint_test": {"kind": "function", "signature": "(operator, x, y, *, tolerance=1e-12)", "stability": "stable"},
+   "amg_aggregate": {"kind": "function", "signature": "(matrix, strong=None, *, threshold=0.08)", "stability": "experimental"},
+   "amg_strength_of_connection": {"kind": "function", "signature": "(matrix, threshold=0.08)", "stability": "experimental"},
    "analyze_equality_constraints": {"kind": "function", "signature": "(jacobian, rhs, *, rank_tolerance=None, consistency_tolerance=1e-09, certificate_tolerance=None)", "stability": "experimental"},
    "apply": {"kind": "function", "signature": "(operator, vector)", "stability": "stable"},
    "apply_transpose": {"kind": "function", "signature": "(operator, vector)", "stability": "stable"},
@@ -3043,6 +3048,7 @@
    "scipy_splu_solve": {"kind": "function", "signature": "(matrix, rhs, *, transpose=False)", "stability": "experimental"},
    "set_backend": {"kind": "function", "signature": "(backend)", "stability": "stable"},
    "singular_value_decomposition": {"kind": "function", "signature": "(matrix, *, tolerance=1e-15, max_sweeps=60)", "stability": "stable"},
+   "smoothed_aggregation_amg": {"kind": "function", "signature": "(matrix, *, strength_threshold=0.08, sweeps=1, max_coarse_size=100, max_levels=25, smooth_prolongator=True, omega=None, symmetry_tolerance=0.0, drop_tolerance=1e-14)", "stability": "experimental"},
    "solve_lower": {"kind": "function", "signature": "(lower, right_hand_side)", "stability": "stable"},
    "solve_prior_preconditioned": {"kind": "function", "signature": "(hessian, data, prior, *, form='split', initial=None, tolerance=1e-10, max_iterations=None, verify_residual=False, original_tolerance=None, operator_norm=None, seed=0)", "stability": "experimental"},
    "solve_saddle_point_minres": {"kind": "function", "signature": "(saddle, rhs_primal, rhs_dual, *, half_preconditioner=None, tolerance=1e-10, residual_tolerance=1e-08, max_iterations=None)", "stability": "experimental"},
@@ -6945,6 +6951,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 6868,
+ "public_names": 6874,
  "schema": 1
 }
