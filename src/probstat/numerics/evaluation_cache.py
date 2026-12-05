@@ -11,7 +11,7 @@ inside one :class:`EvaluationKey` of *environment* fields: model version, draw
 identifier, fidelity, mesh, units and backend. The point is compared by its
 exact IEEE-754 bytes: ``0.0`` and ``-0.0`` are different points and a point
 that differs in the last bit is a different point; no tolerance is applied, so
-a hit returns exactly what the callback returned for exactly that input.
+a hit returns what the callback returned for a point with the same bytes.
 
 What the context refuses to do is as important as what it stores:
 
@@ -41,8 +41,10 @@ Assumptions:
     such input into the key.
 
 Common pitfalls:
-    - Mutable results are copied to tuples of floats on the way in and out, so
-      a caller cannot corrupt an entry; the cost is a copy per hit.
+    - Results are stored as tuples of floats (immutable), so a caller cannot
+      corrupt an entry; a hit returns the stored tuple itself.
+    - An integer point entry must be exactly representable as a float (a
+      larger integer is refused), because the key is built from the float.
     - A count of ``misses`` is not a count of model evaluations: use
       ``calls``.
     - A key field must be hashable and must not be a float ``NaN`` (``NaN``
@@ -93,6 +95,35 @@ class ThreadOwnershipError(RuntimeError):
     """
 
 
+def _canon(value: object) -> object:
+    """Return a canonical form that tells apart type and sign of zero.
+
+    ``1``, ``True`` and ``1.0`` have different forms, and so have ``0.0`` and
+    ``-0.0`` (floats are compared by their bytes); tuples and frozensets are
+    canonicalized element by element.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    if value is None:
+        return ("none",)
+    if isinstance(value, bool):
+        return ("bool", value)
+    if isinstance(value, int):
+        return ("int", value)
+    if isinstance(value, float):
+        return ("float", struct.pack("<d", value))
+    if isinstance(value, str | bytes):
+        return (type(value).__name__, value)
+    if isinstance(value, tuple):
+        return ("tuple", tuple(_canon(item) for item in value))
+    if isinstance(value, frozenset):
+        return ("frozenset", frozenset(_canon(item) for item in value))
+    kind = type(value)
+    return ("object", kind.__module__, kind.__qualname__, value)
+
+
 def _field(value: object, name: str) -> object:
     """Validate one environment field: hashable and not a float NaN.
 
@@ -109,12 +140,16 @@ def _field(value: object, name: str) -> object:
     return value
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False)
 class EvaluationKey:
     """The environment under which a cached evaluation is valid.
 
     Every field defaults to ``None`` ("not applicable"). Two keys are equal
-    exactly when all six fields are equal.
+    exactly when all six fields are equal **with type and sign awareness**:
+    ``1``, ``True`` and ``1.0`` are different versions, and so are ``0.0`` and
+    ``-0.0`` (floats are compared by their bytes). Tuples and frozensets are
+    compared element by element in the same way; any other object by its type
+    and its own equality.
 
     Attributes:
         model_version: Version of the model (a string, an integer or a hash).
@@ -157,6 +192,45 @@ class EvaluationKey:
         ):
             _field(getattr(self, name), name)
 
+    def _canonical(self) -> tuple[object, ...]:
+        """Return the canonical tuple of the six fields.
+
+        References:
+            [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+        """
+        return tuple(
+            _canon(getattr(self, name))
+            for name in (
+                "model_version",
+                "draw_id",
+                "fidelity",
+                "mesh",
+                "units",
+                "backend",
+            )
+        )
+
+    def __eq__(self, other: object) -> bool:
+        """Compare two keys with type and sign awareness.
+
+        References:
+            [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+        """
+        if not isinstance(other, EvaluationKey):
+            return NotImplemented
+        return self._canonical() == other._canonical()
+
+    def __hash__(self) -> int:
+        """Hash the canonical form.
+
+        References:
+            [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+        """
+        return hash(self._canonical())
+
 
 def point_bytes(values: Sequence[float]) -> bytes:
     """Return the exact little-endian IEEE-754 bytes of a finite point.
@@ -170,7 +244,9 @@ def point_bytes(values: Sequence[float]) -> bytes:
 
     Raises:
         TypeError: If ``values`` is not a sequence of real numbers.
-        ValueError: If an entry is not finite.
+        ValueError: If an entry is not finite, or is an integer that a
+            ``float`` cannot represent exactly (``2**53 + 1`` and larger odd
+            integers would collide with their neighbours).
 
     References:
         [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
@@ -182,9 +258,17 @@ def point_bytes(values: Sequence[float]) -> bytes:
     for index, item in enumerate(values):
         if isinstance(item, bool) or not isinstance(item, int | float):
             raise TypeError(f"point[{index}] must be a real number")
-        number = float(item)
+        try:
+            number = float(item)
+        except OverflowError as error:
+            raise ValueError(f"point[{index}] is too large for a float") from error
         if not math.isfinite(number):
             raise ValueError(f"point[{index}] must be finite")
+        if isinstance(item, int) and int(number) != item:
+            raise ValueError(
+                f"point[{index}] is an integer that a float cannot represent "
+                "exactly; pass a float"
+            )
         floats.append(number)
     return struct.pack(f"<{len(floats)}d", *floats)
 
@@ -305,7 +389,7 @@ class EvaluationContext:
         self._key = key if key is not None else EvaluationKey()
         self._max_entries = max_entries
         self._entries: dict[tuple[str, bytes, bytes], tuple[float, ...]] = {}
-        self._owner = threading.get_ident()
+        self._owner = threading.current_thread()
         self._counts = {
             "lookups": 0,
             "hits": 0,
@@ -325,7 +409,7 @@ class EvaluationContext:
             [REF-PYTHON-EXCEPTIONS]. No mathematical equation is evaluated.
 
         """
-        if threading.get_ident() != self._owner:
+        if threading.current_thread() is not self._owner:
             raise ThreadOwnershipError(
                 "this EvaluationContext belongs to another thread; "
                 "make one per thread with spawn()"
@@ -560,10 +644,19 @@ class EvaluationContext:
             except BaseException:
                 self._counts["failures"] += 1
                 raise
-            for name in missing:
-                if name not in produced:
-                    raise ValueError(f"the callback returned no result for {name!r}")
-                values = _as_tuple(produced[name])
+            converted: dict[str, tuple[float, ...]] = {}
+            try:
+                for name in missing:
+                    if name not in produced:
+                        raise ValueError(
+                            f"the callback returned no result for {name!r}"
+                        )
+                    converted[name] = _as_tuple(produced[name])
+            except (TypeError, ValueError, OverflowError):
+                # nothing is stored when any requested kind is malformed
+                self._counts["failures"] += 1
+                raise
+            for name, values in converted.items():
                 if all(math.isfinite(v) for v in values):
                     self._store((name, p_bytes, d_bytes), values)
                     out[name] = EvaluationRecord(

@@ -137,24 +137,27 @@ class DotTestTests(unittest.TestCase):
         )
         self.assertEqual(exact, 3)
         check = dot_test(p, X, X, Y)
-        self.assertEqual(
-            (check.kind, check.status, check.left, check.right),
-            ("adjoint", "converged", 3.0, 3.0),
-        )
+        self.assertEqual((check.kind, check.status), ("adjoint", "converged"))
+        # the test normalises v and w: the inner products of the unit vectors
+        unit = 3.0 / (math.sqrt(14.0) * math.sqrt(5.0))
+        self.assertAlmostEqual(check.left, unit, places=15)
+        self.assertAlmostEqual(check.right, unit, places=15)
         self.assertTrue(check.passed)
-        self.assertEqual(check.relative_error, 0.0)
+        self.assertLess(check.relative_error, 1e-15)
 
     def test_mi05_wrong_transpose_is_detected(self) -> None:
         """The misread storage gives A'y = (0, 0, -5): inner products 3 and -15."""
         wrong = linear(vjp=a_vjp_wrong)
         self.assertEqual(wrong.vjp(X, Y).values, (0.0, 0.0, -5.0))
         check = dot_test(wrong, X, X, Y)
-        self.assertEqual((check.left, check.right), (3.0, -15.0))
+        unit = math.sqrt(14.0) * math.sqrt(5.0)  # |x| |y|
+        self.assertAlmostEqual(check.left, 3.0 / unit, places=15)
+        self.assertAlmostEqual(check.right, -15.0 / unit, places=15)
         self.assertEqual(check.status, "breakdown")
         self.assertFalse(check.passed)
-        # |3 - (-15)| / (||Ax|| ||y|| + ||x|| ||A'y||) from the exact norms
-        scale = math.hypot(5, 7) * math.hypot(2, 1) + math.hypot(1, 2, 3) * 5.0
-        self.assertAlmostEqual(check.relative_error, 18.0 / scale, places=14)
+        # unit vectors: scale = ||A x||/|x| + ||A'y||/|y| from the exact norms
+        scale = math.sqrt(74.0) / math.sqrt(14.0) + 5.0 / math.sqrt(5.0)
+        self.assertAlmostEqual(check.relative_error, (18.0 / unit) / scale, places=14)
         # seeded random pairs also reject it, and accept the right one
         for seed in range(5):
             self.assertFalse(dot_test(wrong, X, seed=seed).passed)
@@ -184,6 +187,138 @@ class DotTestTests(unittest.TestCase):
         """A provider without a VJP is refused by name, not tested halfway."""
         with self.assertRaises(CapabilityError):
             dot_test(linear(vjp=None), X)
+
+
+class DegenerateVectorTests(unittest.TestCase):
+    """The dot test and the symmetry test never pass vacuously."""
+
+    def test_tiny_vectors_still_detect_the_wrong_transpose(self) -> None:
+        """Scaled by 1e-170 the products underflow; normalisation keeps the test."""
+        wrong = linear(vjp=a_vjp_wrong)
+        tiny_x = tuple(1e-170 * c for c in X)
+        tiny_y = tuple(1e-170 * c for c in Y)
+        self.assertEqual(dot_test(wrong, X, tiny_x, tiny_y).status, "breakdown")
+        self.assertEqual(dot_test(linear(), X, tiny_x, tiny_y).status, "converged")
+
+    def test_zero_vectors_are_refused(self) -> None:
+        """A zero direction or cotangent is an input error."""
+        wrong = linear(vjp=a_vjp_wrong)
+        with self.assertRaises(ValueError):
+            dot_test(wrong, X, (0.0, 0.0, 0.0), Y)
+        with self.assertRaises(ValueError):
+            dot_test(wrong, X, X, (0.0, 0.0))
+        hess = ProductProvider(2, hvp=lambda x, v: list(v), second_derivative="exact")
+        with self.assertRaises(ValueError):
+            symmetry_test(hess, (0.0, 0.0), (0.0, 0.0), (1.0, 0.0))
+
+    def test_huge_but_finite_scale_still_discriminates(self) -> None:
+        """J = diag(1e300, 1): a doubled first entry in the VJP is detected."""
+
+        def provider(factor: float) -> ProductProvider:
+            return ProductProvider(
+                2,
+                2,
+                jvp=lambda x, v: [1e300 * v[0], v[1]],
+                vjp=lambda x, w: [factor * 1e300 * w[0], w[1]],
+            )
+
+        args = ((0.0, 0.0), (1.0, 1.0), (1.0, 1.0))
+        self.assertEqual(dot_test(provider(1.0), *args).status, "converged")
+        self.assertEqual(dot_test(provider(2.0), *args).status, "breakdown")
+
+    def test_nonfinite_scale_is_reported_as_nonfinite(self) -> None:
+        """Finite products whose scale overflows give status nonfinite."""
+        provider = ProductProvider(
+            1,
+            1,
+            jvp=lambda x, v: [1.7e308 * v[0]],
+            vjp=lambda x, w: [1.7e308 * w[0]],
+        )
+        result = dot_test(provider, (0.0,), (1.0,), (1.0,))
+        self.assertEqual(result.status, "nonfinite")
+        self.assertFalse(result.passed)
+        self.assertIsNone(result.scale)
+
+    def test_skew_hessian_is_caught_at_every_scale(self) -> None:
+        """The skew matrix fails at unit scale and at 1e-170."""
+        skew = ((4.0, 1.0), (-1.0, 3.0))
+        bad = ProductProvider(
+            2,
+            hvp=lambda x, v: [
+                sum(skew[i][j] * v[j] for j in range(2)) for i in range(2)
+            ],
+            second_derivative="exact",
+        )
+        for factor in (1.0, 1e-170, 1e170):
+            u = (1.0 * factor, 2.0 * factor)
+            v = (3.0 * factor, -1.0 * factor)
+            self.assertEqual(symmetry_test(bad, (0.0, 0.0), u, v).status, "breakdown")
+
+
+class SharedContextTests(unittest.TestCase):
+    """Providers on one context never serve each other's products."""
+
+    def test_wrong_transpose_is_not_masked_by_a_cached_right_one(self) -> None:
+        """MI-01 provider then MI-05 provider on one context, default names."""
+        ctx = EvaluationContext()
+        good = linear(context=ctx)
+        bad = linear(vjp=a_vjp_wrong, context=ctx)
+        self.assertEqual(dot_test(good, X, X, Y).status, "converged")
+        self.assertEqual(dot_test(bad, X, X, Y).status, "breakdown")
+        self.assertEqual(bad.call_counts["vjp"], 1)
+
+    def test_two_finite_difference_providers_with_different_steps(self) -> None:
+        """Steps 1e-2 and 1e-6 give different JVPs, not the cached first one."""
+
+        def model(x: tuple[float, ...]) -> list[float]:
+            return [math.sin(3.0 * x[0]) + x[0] ** 4]
+
+        ctx = EvaluationContext()
+        coarse = finite_difference_provider(
+            model, 1, 1, products=("jvp",), step=1e-2, context=ctx
+        )
+        fine = finite_difference_provider(
+            model, 1, 1, products=("jvp",), step=1e-6, context=ctx
+        )
+        a = coarse.jvp((1.0,), (1.0,))
+        b = fine.jvp((1.0,), (1.0,))
+        self.assertFalse(b.from_cache)
+        self.assertNotEqual(a.values, b.values)
+        exact = 3.0 * math.cos(3.0) + 4.0
+        assert a.values is not None and b.values is not None
+        self.assertLess(abs(b.values[0] - exact), abs(a.values[0] - exact))
+
+
+class LabelTests(unittest.TestCase):
+    """Source and second-derivative labels are declared, not guessed."""
+
+    def test_finite_difference_hvp_cannot_be_exact(self) -> None:
+        """An HVP whose source is finite differences refuses the label exact."""
+        hv = lambda x, v: list(v)  # noqa: E731
+        with self.assertRaises(ValueError):
+            ProductProvider(
+                2,
+                hvp=hv,
+                sources={"hvp": "finite_difference"},
+                second_derivative="exact",
+            )
+        ok = ProductProvider(
+            2,
+            hvp=hv,
+            sources={"hvp": "finite_difference"},
+            second_derivative="approximated",
+        )
+        self.assertEqual(ok.sources["hvp"], "finite_difference")
+
+    def test_unlabelled_callbacks_are_declared_by_caller(self) -> None:
+        """No entry in sources means declared_by_caller, never analytic."""
+        p = ProductProvider(2, gradient=lambda x: [0.0, 0.0])
+        self.assertEqual(p.sources, {"gradient": "declared_by_caller"})
+
+    def test_sources_for_missing_callbacks_are_refused(self) -> None:
+        """A source entry without a callback is an error."""
+        with self.assertRaises(ValueError):
+            ProductProvider(2, value=lambda x: 0.0, sources={"jvp": "analytic"})
 
 
 class AutodiffFixtureTests(unittest.TestCase):

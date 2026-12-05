@@ -206,6 +206,63 @@ class FailureTests(unittest.TestCase):
             ctx.evaluate_joint(("a", "a"), (1.0,), lambda: {"a": 1.0})
 
 
+class JointValidationTests(unittest.TestCase):
+    """evaluate_joint validates every kind before it stores any."""
+
+    def test_missing_kind_stores_nothing_and_counts_a_failure(self) -> None:
+        """A result without the second kind leaves the cache empty."""
+        ctx = EvaluationContext()
+        with self.assertRaises(ValueError):
+            ctx.evaluate_joint(("a", "b"), (1.0,), lambda: {"a": 1.0})
+        stats = ctx.statistics()
+        self.assertEqual((stats.entries, stats.stores, stats.failures), (0, 0, 1))
+        self.assertEqual(stats.calls, 1)
+
+    def test_non_numeric_kind_stores_nothing(self) -> None:
+        """A text result for the second kind leaves the cache empty."""
+        ctx = EvaluationContext()
+        with self.assertRaises(TypeError):
+            ctx.evaluate_joint(("a", "b"), (1.0,), lambda: {"a": 1.0, "b": "x"})
+        stats = ctx.statistics()
+        self.assertEqual((stats.entries, stats.stores, stats.failures), (0, 0, 1))
+
+
+class ExactKeyTests(unittest.TestCase):
+    """Points and key fields are compared exactly."""
+
+    def test_large_integers_are_not_merged(self) -> None:
+        """2**53 + 1 is refused instead of colliding with 2**53."""
+        self.assertEqual(point_bytes((2**53,)), point_bytes((float(2**53),)))
+        with self.assertRaises(ValueError):
+            point_bytes((2**53 + 1,))
+        with self.assertRaises(ValueError):
+            point_bytes((10**400,))
+        ctx = EvaluationContext()
+        with self.assertRaises(ValueError):
+            ctx.evaluate("value", (2**53 + 1,), Counter(1.0))
+
+    def test_key_fields_tell_apart_type_and_sign_of_zero(self) -> None:
+        """1, True and 1.0 differ; 0.0 and -0.0 differ; equal values match."""
+        one, true, flt = (EvaluationKey(model_version=v) for v in (1, True, 1.0))
+        self.assertNotEqual(one, true)
+        self.assertNotEqual(one, flt)
+        self.assertNotEqual(true, flt)
+        self.assertNotEqual(EvaluationKey(fidelity=0.0), EvaluationKey(fidelity=-0.0))
+        self.assertEqual(EvaluationKey(mesh=(1, "a")), EvaluationKey(mesh=(1, "a")))
+        self.assertNotEqual(EvaluationKey(mesh=(1,)), EvaluationKey(mesh=(1.0,)))
+        self.assertEqual(
+            hash(EvaluationKey(model_version=3)), hash(EvaluationKey(model_version=3))
+        )
+        ctx = EvaluationContext(EvaluationKey(model_version=1))
+        f = Counter(1.0)
+        ctx.evaluate("value", (1.0,), f)
+        for version in (True, 1.0):
+            self.assertTrue(ctx.update_key(model_version=version))
+            ctx.evaluate("value", (1.0,), f)
+            ctx.update_key(model_version=1)
+        self.assertEqual(f.n, 3)
+
+
 class ThreadTests(unittest.TestCase):
     """No mutable state is shared across threads."""
 
@@ -232,6 +289,7 @@ class ThreadTests(unittest.TestCase):
         thread.start()
         thread.join()
         self.assertTrue(outcome["refused"])
+        self.assertIs(main._owner, threading.current_thread())
         self.assertEqual(outcome["calls"], 1)
         stats = outcome["stats"]
         self.assertEqual((stats.hits, stats.misses, stats.calls), (4, 1, 1))  # type: ignore[attr-defined]

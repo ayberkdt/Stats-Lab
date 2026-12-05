@@ -30,7 +30,11 @@ product explicitly, and the resulting provider labels its sources
 
 :func:`dot_test` checks a JVP/VJP pair: ``<w, J v> = <J' w, v>`` for a point,
 a direction ``v`` and a cotangent ``w``, scaled by ``||J v|| ||w|| + ||v||
-||J' w||`` [EQ-LINALG-OP-001]. A VJP built with a wrong transpose fails it.
+||J' w||`` [EQ-LINALG-OP-001]. The vectors are normalised to unit length
+first (the test is bilinear), a zero vector is refused, and a non-finite
+quantity is reported as ``"nonfinite"``, never as a pass. A VJP built with a
+wrong transpose fails the test for the pairs the test is run on; it can pass by
+accident for one pair, and it cannot detect a pair that is consistently wrong.
 :func:`symmetry_test` does the same for an HVP: ``<u, H v> = <H u, v>``.
 
 Every product call returns a :class:`ProductEvaluation` with a common status
@@ -51,8 +55,9 @@ Assumptions:
 Common pitfalls:
     - ``second_derivative="exact"`` is a declaration of the caller, not a
       check; an autodiff provider's HVP is exact for the program that was run.
-    - Providers that share one context must have distinct names (the name is
-      part of the cache kind).
+    - Every provider has its own cache kind (its name plus a unique serial), so
+      providers that share a context never see each other's entries; two
+      providers on one context therefore do not share a value either.
     - ``finite_difference_provider`` costs ``2 n`` evaluations per VJP or
       gradient and ``2`` per JVP; its accuracy is limited by the step.
 
@@ -67,6 +72,7 @@ References:
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from collections.abc import Callable, Mapping, Sequence
@@ -121,7 +127,14 @@ _SECOND_LABELS = (SECOND_EXACT, SECOND_APPROXIMATED, SECOND_UNAVAILABLE)
 SOURCE_ANALYTIC = "analytic"
 SOURCE_AUTODIFF = "autodiff"
 SOURCE_FINITE_DIFFERENCE = "finite_difference"
-_SOURCES = (SOURCE_ANALYTIC, SOURCE_AUTODIFF, SOURCE_FINITE_DIFFERENCE)
+SOURCE_DECLARED = "declared_by_caller"
+_SOURCES = (
+    SOURCE_ANALYTIC,
+    SOURCE_AUTODIFF,
+    SOURCE_FINITE_DIFFERENCE,
+    SOURCE_DECLARED,
+)
+_SERIAL = itertools.count(1)
 
 REASON_NOT_DECLARED = "not_declared"
 REASON_NEEDS_SCALAR = "needs_scalar_function"
@@ -298,20 +311,23 @@ class ProductProvider:
         vjp: Optional VJP callback.
         hvp: Optional HVP callback.
         sources: Optional ``{capability: source}`` with sources from
-            ``"analytic"``, ``"autodiff"``, ``"finite_difference"``; default
-            ``"analytic"`` for every supplied callback.
+            ``"analytic"``, ``"autodiff"``, ``"finite_difference"``; a callback
+            without an entry is labelled ``"declared_by_caller"`` (the library
+            does not guess whether it is analytic). An entry for a capability
+            without a callback is refused.
         second_derivative: ``"exact"`` or ``"approximated"`` (required when
             ``hvp`` is given); ``"unavailable"`` (the only allowed label when
             it is not).
         context: Optional :class:`~probstat.numerics.EvaluationContext` that
             caches every call at its exact point.
-        name: Prefix of the cache kinds; distinct for providers that share a
-            context.
+        name: Prefix of the cache kinds. Each provider also gets a unique
+            serial number, so names need not be distinct.
 
     Raises:
         ValueError: For an inconsistent declaration (a gradient or HVP on a
             vector model, a missing or contradictory second-derivative label,
-            an unknown source or capability).
+            a finite-difference HVP declared ``"exact"``, an unknown source or
+            capability, or a source for a capability without a callback).
 
     References:
         [REF-GRIEWANK-WALTHER-2008, Chapters 3 and 5]. No mathematical
@@ -368,7 +384,17 @@ class ProductProvider:
         for capability, source in given.items():
             if source not in _SOURCES:
                 raise ValueError(f"unknown source {source!r} for {capability}")
-        self._sources = {k: given.get(k, SOURCE_ANALYTIC) for k in self._callbacks}
+            if capability not in self._callbacks:
+                raise ValueError(f"a source is given for {capability} but no callback")
+        self._sources = {k: given.get(k, SOURCE_DECLARED) for k in self._callbacks}
+        if (
+            self._sources.get(HVP) == SOURCE_FINITE_DIFFERENCE
+            and second_derivative == SECOND_EXACT
+        ):
+            raise ValueError(
+                "an hvp from finite differences cannot be declared "
+                "second_derivative='exact'"
+            )
         if HVP in self._callbacks:
             if second_derivative not in (SECOND_EXACT, SECOND_APPROXIMATED):
                 raise ValueError(
@@ -386,7 +412,7 @@ class ProductProvider:
         if context is not None and not isinstance(context, EvaluationContext):
             raise TypeError("context must be an EvaluationContext")
         self._context = context
-        self._name = str(name)
+        self._name = f"{name}#{next(_SERIAL)}"
         self._calls = {k: 0 for k in CAPABILITIES}
 
     @property
@@ -720,6 +746,59 @@ def _check_tolerance(tolerance: float) -> float:
     return float(tolerance)
 
 
+def _unit(vector: Sequence[float], name: str) -> tuple[float, ...]:
+    """Scale a vector to unit 2-norm without overflow or underflow.
+
+    Raises:
+        ValueError: If the vector is zero.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    peak = max((abs(item) for item in vector), default=0.0)
+    if peak == 0.0:
+        raise ValueError(f"{name} must not be the zero vector")
+    scaled = [item / peak for item in vector]
+    norm = math.hypot(*scaled)
+    return tuple(item / norm for item in scaled)
+
+
+def _pair_check(
+    kind: str,
+    left_vector: Sequence[float],
+    left_product: Sequence[float],
+    right_product: Sequence[float],
+    right_vector: Sequence[float],
+    tol: float,
+) -> ProductPairCheck:
+    """Compare ``<p, a>`` with ``<b, q>`` for unit vectors ``p`` and ``q``.
+
+    The scale is ``||a|| ||p|| + ||q|| ||b||``. A non-finite inner product or
+    scale gives ``"nonfinite"``; a zero scale passes only when both products
+    are exactly zero.
+
+    References:
+        [EQ-LINALG-OP-001]. No mathematical equation is evaluated here.
+
+    """
+    left = _inner(left_vector, left_product)
+    right = _inner(right_product, right_vector)
+    scale = math.hypot(*left_product) * math.hypot(*left_vector) + math.hypot(
+        *right_vector
+    ) * math.hypot(*right_product)
+    if not (math.isfinite(left) and math.isfinite(right) and math.isfinite(scale)):
+        return ProductPairCheck(kind, NONFINITE, None, None, None, None, tol)
+    if scale == 0.0:
+        zero = all(item == 0.0 for item in (*left_product, *right_product))
+        return ProductPairCheck(
+            kind, CONVERGED if zero else BREAKDOWN, left, right, 0.0, scale, tol
+        )
+    error = abs(left - right) / scale
+    status = CONVERGED if error <= tol else BREAKDOWN
+    return ProductPairCheck(kind, status, left, right, error, scale, tol)
+
+
 def dot_test(
     provider: ProductProvider,
     x: Sequence[float],
@@ -735,7 +814,10 @@ def dot_test(
     ``<b, v>``. The relative error is divided by ``||a|| ||w|| + ||v|| ||b||``,
     the size of the rounding error of the two inner products
     [EQ-LINALG-OP-001]. A missing direction or cotangent is drawn from a
-    seeded generator (entries uniform on ``[-1, 1)``).
+    seeded generator (entries uniform on ``[-1, 1)``). The vectors are
+    normalised to unit 2-norm before the products are taken (the test is
+    bilinear), so ``left`` and ``right`` of the result are the inner products
+    for the unit vectors; a zero vector is refused.
 
     Args:
         provider: A provider that declares ``"jvp"`` and ``"vjp"``.
@@ -752,7 +834,7 @@ def dot_test(
 
     Raises:
         CapabilityError: If the JVP or the VJP is not declared.
-        ValueError: For a bad vector length or tolerance.
+        ValueError: For a bad vector length or tolerance, or a zero vector.
 
     References:
         [EQ-LINALG-OP-001].
@@ -761,15 +843,17 @@ def dot_test(
     tol = _check_tolerance(tolerance)
     provider.require(JVP, VJP)
     rng = random.Random(seed)
-    v = (
+    v = _unit(
         _random_vector(rng, provider.dimension)
         if direction is None
-        else _floats(direction, provider.dimension, "direction")
+        else _floats(direction, provider.dimension, "direction"),
+        "direction",
     )
-    w = (
+    w = _unit(
         _random_vector(rng, provider.outputs)
         if cotangent is None
-        else _floats(cotangent, provider.outputs, "cotangent")
+        else _floats(cotangent, provider.outputs, "cotangent"),
+        "cotangent",
     )
     forward = provider.jvp(x, v)
     backward = provider.vjp(x, w)
@@ -778,14 +862,8 @@ def dot_test(
             return ProductPairCheck(
                 "adjoint", product.status, None, None, None, None, tol
             )
-    jv, jtw = forward.values, backward.values
-    assert jv is not None and jtw is not None
-    left = _inner(w, jv)
-    right = _inner(jtw, v)
-    scale = math.hypot(*jv) * math.hypot(*w) + math.hypot(*v) * math.hypot(*jtw)
-    error = abs(left - right) / scale if scale > 0.0 else 0.0
-    status = CONVERGED if error <= tol else BREAKDOWN
-    return ProductPairCheck("adjoint", status, left, right, error, scale, tol)
+    assert forward.values is not None and backward.values is not None
+    return _pair_check("adjoint", w, forward.values, backward.values, v, tol)
 
 
 def symmetry_test(
@@ -800,7 +878,9 @@ def symmetry_test(
     """Check that the HVP of a provider is symmetric at ``x``.
 
     Compares ``<u, H v>`` with ``<H u, v>``, scaled by ``||H v|| ||u|| +
-    ||v|| ||H u||`` (the same rule as :func:`dot_test` with ``J = J' = H``).
+    ||v|| ||H u||`` (the same rule as :func:`dot_test` with ``J = J' = H``,
+    including the normalisation of ``u`` and ``v`` and the refusal of a zero
+    vector).
 
     Args:
         provider: A provider that declares ``"hvp"``.
@@ -823,15 +903,17 @@ def symmetry_test(
     tol = _check_tolerance(tolerance)
     provider.require(HVP)
     rng = random.Random(seed)
-    uu = (
+    uu = _unit(
         _random_vector(rng, provider.dimension)
         if u is None
-        else _floats(u, provider.dimension, "u")
+        else _floats(u, provider.dimension, "u"),
+        "u",
     )
-    vv = (
+    vv = _unit(
         _random_vector(rng, provider.dimension)
         if v is None
-        else _floats(v, provider.dimension, "v")
+        else _floats(v, provider.dimension, "v"),
+        "v",
     )
     hv = provider.hvp(x, vv)
     hu = provider.hvp(x, uu)
@@ -841,14 +923,7 @@ def symmetry_test(
                 "symmetry", product.status, None, None, None, None, tol
             )
     assert hv.values is not None and hu.values is not None
-    left = _inner(uu, hv.values)
-    right = _inner(hu.values, vv)
-    scale = math.hypot(*hv.values) * math.hypot(*uu) + math.hypot(*vv) * math.hypot(
-        *hu.values
-    )
-    error = abs(left - right) / scale if scale > 0.0 else 0.0
-    status = CONVERGED if error <= tol else BREAKDOWN
-    return ProductPairCheck("symmetry", status, left, right, error, scale, tol)
+    return _pair_check("symmetry", uu, hv.values, hu.values, vv, tol)
 
 
 _DEFAULT_STEP = 6.0554544523933395e-06  # eps ** (1/3), the central-difference step

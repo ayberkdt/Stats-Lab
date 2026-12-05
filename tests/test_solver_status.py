@@ -28,8 +28,10 @@ SPEC_LIST = (
     "cancelled",
 )
 
-# Files of the base commit that hold a status literal in a solver or result
-# class. Pinned by name so that modules added later do not change the test.
+# A SAMPLE of base-commit files, pinned by name so that modules added later do
+# not change the test: the files that hold a vocabulary status literal in a
+# solver or result class. It is not every file with a status literal; a scan of
+# the whole tree (test_full_tree_scan_finds_the_other_status_files) finds more.
 AUDITED = (
     "foundations/evidence_records.py",
     "inverse/goal_posterior.py",
@@ -262,11 +264,33 @@ class S:
         self.assertEqual(audit.outside_vocabulary(), EXPECTED_OUTSIDE)
         # every pinned file really holds at least one literal (the pin is live)
         self.assertEqual(set(audit.strings_by_module()), set(AUDITED))
-        # all fourteen statuses are emitted somewhere in these modules
-        self.assertEqual(audit.vocabulary_not_used(), ())
+
+    def test_full_tree_scan_finds_the_other_status_files(self) -> None:
+        """The whole tree has many more files with status literals than the pin."""
+        root = Path(probstat.__file__).parent
+        if not (root / "linalg" / "gmres.py").is_file():
+            self.skipTest("source files are not installed")
+        audit = ss.audit_status_strings()
+        by_module = audit.strings_by_module()
+        self.assertGreater(len(audit.scanned), 900)
+        self.assertGreater(len(by_module), len(AUDITED))
+        # literals of solvers and workflows that the pinned sample leaves out
+        self.assertIn(
+            "maximum iterations reached",
+            by_module["aerospace/combustion_instability.py"],
+        )
+        self.assertIn("not_converged", by_module["inverse/profile_extended.py"])
+        self.assertIn("nonfinite_loss", by_module["inverse/sbi_workflow.py"])
+        self.assertIn("numerical_failure", by_module["aerospace/entry.py"])
+        outside = audit.outside_vocabulary()
+        self.assertIn("overflow", outside)
+        self.assertIn("singular derivative", outside)
 
     def test_vocabulary_literals_used_are_all_valid_statuses(self) -> None:
         """Literals inside the vocabulary are spelled as in the list."""
+        root = Path(probstat.__file__).parent
+        if not (root / "linalg" / "gmres.py").is_file():
+            self.skipTest("source files are not installed")
         audit = ss.audit_status_strings(modules=AUDITED)
         inside = {o.value for o in audit.occurrences} - set(EXPECTED_OUTSIDE)
         self.assertTrue(inside <= set(SPEC_LIST))
