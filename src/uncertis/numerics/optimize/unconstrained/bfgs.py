@@ -58,6 +58,7 @@ def _bfgs_core(
     max_iterations: int,
     scales: Vector,
     resolution: Callable[[Vector, float], float] | None = None,
+    value_noise: Callable[[Vector, float], float] | None = None,
 ) -> tuple[Vector, float, Vector, int, bool, str]:
     """Run BFGS with a strong-Wolfe line search in unconstrained coordinates.
 
@@ -73,6 +74,10 @@ def _bfgs_core(
         resolution: Optional estimate of the rounding error of the gradient
             norm at a point with a given value (finite-difference gradients);
             a gradient norm below it is accepted and reported as such.
+        value_noise: Optional absolute rounding error of the objective at a
+            point with a given value, stated by the caller. It is read only
+            when the run can make no further step, and a predicted decrease
+            below it is accepted and reported as such.
 
     Returns:
         Final point, value, gradient, iterations, convergence flag, message.
@@ -124,6 +129,19 @@ def _bfgs_core(
                     f"decrease {predicted:.3g} is below {floor:.3g} (gradient "
                     f"norm {g_norm:.3g})",
                 )
+            stated = _stated_noise(value_noise, x, value)
+            if not first_update and predicted <= stated:
+                return (
+                    x,
+                    value,
+                    g,
+                    iteration,
+                    True,
+                    f"converged to the stated resolution of f: the predicted "
+                    f"decrease {predicted:.3g} is below the stated rounding "
+                    f"error {stated:.3g} of the objective (gradient norm "
+                    f"{g_norm:.3g})",
+                )
             return (
                 x,
                 value,
@@ -136,6 +154,10 @@ def _bfgs_core(
                 "too noisy at this scale)",
             )
         alpha, candidate, candidate_value, new_g = search
+        # The decrease the quadratic model promised for this step, and
+        # whether that model had seen curvature yet (read by the step test).
+        predicted = -0.5 * slope
+        modelled = not first_update
         s = tuple(a - b for a, b in zip(candidate, x, strict=True))
         y = tuple(a - b for a, b in zip(new_g, g, strict=True))
         sy = dot(s, y)
@@ -162,6 +184,19 @@ def _bfgs_core(
         if relative_step <= step_tolerance:
             relative_gradient = _relative_gradient(g, x, value, scales)
             if relative_gradient > _RELATIVE_GRADIENT_TOLERANCE:
+                stated = _stated_noise(value_noise, x, value)
+                if modelled and predicted <= stated:
+                    return (
+                        x,
+                        value,
+                        g,
+                        iteration + 1,
+                        True,
+                        "relative step tolerance met, and the decrease "
+                        f"{predicted:.3g} predicted for that step is below the "
+                        f"stated rounding error {stated:.3g} of the objective "
+                        f"(gradient norm {norm(g):.3g})",
+                    )
                 return (
                     x,
                     value,
@@ -184,6 +219,27 @@ def _bfgs_core(
                 f"relative step tolerance met (gradient norm {norm(g):.3g})",
             )
     return x, value, g, max_iterations, False, "iteration limit reached"
+
+
+def _stated_noise(
+    value_noise: Callable[[Vector, float], float] | None, x: Vector, value: float
+) -> float:
+    """Return the caller's rounding error of the objective at ``x``, or ``-1``.
+
+    ``-1`` (no statement) can never exceed a predicted decrease, which is
+    not negative. A statement that is not a non-negative finite number is an
+    error of the caller.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 8.1]. No equation is evaluated.
+
+    """
+    if value_noise is None:
+        return -1.0
+    stated = float(value_noise(x, value))
+    if not (math.isfinite(stated) and stated >= 0.0):
+        raise ValueError("objective_noise must be a non-negative finite number")
+    return stated
 
 
 def _relative_gradient(g: Vector, x: Vector, value: float, scales: Vector) -> float:
@@ -439,6 +495,7 @@ def minimize_bfgs(
     step_tolerance: float | None = None,
     bounds: Bounds | None = None,
     typical_scale: float | Sequence[float] | None = None,
+    objective_noise: float | Callable[[Vector, float], float] | None = None,
 ) -> OptimizationResult:
     """Minimize a smooth function by BFGS with a strong-Wolfe line search.
 
@@ -464,6 +521,19 @@ def minimize_bfgs(
       ``16 eps |f|`` (the decrease cannot be represented); otherwise the run
       has stalled and ``converged=False``, as for the iteration limit.
 
+    ``objective_noise`` states an absolute rounding error of ``f`` that the
+    optimizer cannot know, for example that of a log-determinant of an
+    ill-conditioned matrix. It changes no iterate. It is read only at the
+    two exits above that cannot take a further step (a step below the step
+    tolerance with a relative gradient above ``eps^(1/3)``, and a line
+    search that finds no decrease): the run is then ``converged=True`` when
+    the decrease ``-g'p/2`` predicted by the quasi-Newton model is at most
+    the stated error, and the message gives both numbers. The model must
+    have received at least one curvature update, so an objective that is
+    unbounded below is not accepted. A stated error that is too large
+    accepts points that are not stationary: it is the caller's statement,
+    and it is not checked.
+
     The first iteration scales the identity inverse Hessian by
     ``s'y / y'y`` before the first update (Nocedal and Wright, eq. 6.20).
     Without an analytic gradient, central differences with the typical scale
@@ -488,13 +558,17 @@ def minimize_bfgs(
         typical_scale: Typical magnitude of each coordinate, used by the step
             test and the finite-difference steps. The default is ``|x0_i|``
             (or ``1`` where ``x0_i = 0``).
+        objective_noise: Optional absolute rounding error of the objective:
+            a non-negative number, or a function of the point and its value
+            that returns one. See the stopping rules.
 
     Returns:
         Minimization result with evaluation accounting.
 
     Raises:
         ValueError: If ``x0`` is empty, outside the bounds, or the objective
-            is not finite at the start.
+            is not finite at the start; if ``objective_noise`` is, or
+            returns, a negative or non-finite number.
 
     Equation:
         [EQ-OPT-BFGS-001], [EQ-OPT-BFGS-002], [EQ-OPT-WOLFE-001],
@@ -598,6 +672,35 @@ def minimize_bfgs(
         magnitude = _EPS * max(abs(value), 1e-300)
         return math.sqrt(math.fsum((magnitude / h) ** 2 for h in steps))
 
+    stated_noise: Callable[[Vector, float], float] | None = None
+    if callable(objective_noise):
+        noise_function = objective_noise
+
+        def stated_noise(z: Vector, value: float) -> float:
+            """Return the caller's rounding error at optimizer coordinates.
+
+            References:
+                [REF-NOCEDAL-WRIGHT-2006, Section 8.1]. No equation is
+                evaluated.
+
+            """
+            return float(noise_function(outer_point(z), value))
+
+    elif objective_noise is not None:
+        constant = require_finite_real(objective_noise, name="objective_noise")
+        if constant < 0.0:
+            raise ValueError("objective_noise must be a non-negative finite number")
+
+        def stated_noise(z: Vector, value: float) -> float:
+            """Return the caller's constant rounding error.
+
+            References:
+                [REF-NOCEDAL-WRIGHT-2006, Section 8.1]. No equation is
+                evaluated.
+
+            """
+            return constant
+
     begin = start if transform is None else transform.to_inner(start)
     if transform is None:
         step_scales = scales
@@ -612,6 +715,7 @@ def minimize_bfgs(
         max_iterations=max_iterations,
         scales=step_scales,
         resolution=None if gradient is not None else fd_resolution,
+        value_noise=stated_noise,
     )
     return OptimizationResult(
         outer_point(z), value, norm(g), iterations, counter[0], converged, message

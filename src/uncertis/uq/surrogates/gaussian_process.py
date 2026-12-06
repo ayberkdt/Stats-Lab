@@ -1616,6 +1616,22 @@ def fit_gaussian_process(
             for g, p, (low, high) in zip(gradient, phi, bounds, strict=True)
         )
 
+    def stated_noise(phi: Vector, value: float) -> float:
+        """Return the rounding noise of the objective at ``phi``.
+
+        Used only with regularization: the bounds and the nugget floor then
+        bound the condition number of the kernel matrix, so the estimate is
+        a usable resolution of the objective. Without them it can exceed the
+        range of the objective and would certify nothing.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013, Section 2.6]. No equation is evaluated.
+
+        """
+        return _objective_noise(
+            x, to_theta(phi), dimension, estimate_noise, jitter, tau, kernel, value
+        )
+
     best: tuple[float, Vector, bool] | None = None
     candidates: list[tuple[float, Vector, bool]] = []
     initial_jitter = jitter
@@ -1630,6 +1646,9 @@ def fit_gaussian_process(
                         gradient=negative_gradient,
                         gradient_tolerance=1e-6 if regularization is None else 1e-5,
                         max_iterations=200,
+                        objective_noise=(
+                            None if regularization is None else stated_noise
+                        ),
                     )
                     candidate = (result.value, result.x, result.converged)
                 else:

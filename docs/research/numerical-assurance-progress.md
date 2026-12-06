@@ -105,6 +105,17 @@ re-run independently of the probe that reported it. Evidence files are the
 | C24 | BFGS with a `1e12` additive constant and an analytic gradient stops at gradient `1.28e-3` | P2 | No: converged at the minimum in the re-run | None | `UNREPRODUCED` |
 | C25 | LSQR `condition_limit` stop reported as converged; L-BFGS and SQP false failures on rescaled objectives; interior-point error on `1e-8 f`; noise statistics of `fit_linear_model` on exactly consistent data | P1 to P2 | Not re-run | To be reproduced before any change | `open` |
 
+### Follow-up (ADR-0492)
+
+The stricter tests of ADR-0479 exposed three results that the old tests
+let through. Each was reproduced before the change.
+
+| ID | Finding | Severity | Reproduced | Disposition | Status |
+|---|---|---|---|---|---|
+| C26 | `solve_convex_qp` keeps the slack of a row that was only near the start: step wrong by up to `6e-10` on a bound `4e-10` away, reported as `stagnation` | P1 | Yes, against exact rational solutions | Only a slack at the row's own rounding starts in the working set | `fixed` |
+| C27 | Regularized `fit_gaussian_process` reports `converged=False` on Linux at a point that is stationary to the rounding noise of the objective | P2 | Yes, in a Linux container | `minimize_bfgs(objective_noise=...)`, stated by the fit | `fixed` |
+| C28 | A guide example quotes four decimals of a Bayesian optimization result that the budget resolves to three | P3 | Yes, Windows and Linux | Example shows the resolved digits | `fixed` |
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the

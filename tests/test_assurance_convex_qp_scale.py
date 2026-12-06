@@ -265,5 +265,83 @@ class SeparableBoxWithMixedScales(unittest.TestCase):
             self.assertGreaterEqual(converged, least * total)
 
 
+class RowJustInsideTheStart(unittest.TestCase):
+    """A bound a few ``1e-10`` from the start, beside a right-hand side of one.
+
+    The start ``x = 0`` is feasible, and the slack of the near bound is far
+    below the feasibility tolerance times the largest right-hand side. A row
+    placed in the working set at the start keeps its slack to the end, so the
+    near bound must be reached by a step and not assumed active: otherwise
+    the answer is the start, which is wrong by the whole size of the step.
+    """
+
+    def test_one_variable_reaches_the_near_bound(self) -> None:
+        """``min x^2/2 - x`` with ``x <= d`` and ``-x <= 1`` gives ``x = d``.
+
+        The unconstrained minimiser is 1, so the bound ``x <= d`` is active:
+        ``x = d`` and ``nu_1 = 1 - d``, ``nu_2 = 0``.
+        """
+        for d in (4e-10, 1e-12, 3e-15, 1e-30, 1e-200):
+            with self.subTest(d=d):
+                h, q = [[1.0]], [-1.0]
+                g, b = [[1.0], [-1.0]], [d, 1.0]
+                r = solve_convex_qp(h, q, None, None, g, b)
+                self.assertEqual(r.status, "converged")
+                assert r.x is not None and r.inequality_multipliers is not None
+                self.assertLessEqual(abs(r.x[0] - d), 4.0 * EPS * d)
+                self.assertLessEqual(abs(r.inequality_multipliers[0] - 1.0), 1e-9)
+                self.assertEqual(r.inequality_multipliers[1], 0.0)
+                self.assertEqual(
+                    kkt_failures(h, q, g, b, r.x, r.inequality_multipliers), []
+                )
+
+    def test_two_variables_with_a_coupling_term(self) -> None:
+        """The step along the near bound is found, not left at the start.
+
+        ``min x1^2 + x1 x2 + x2^2 - x1 + c x2`` with ``x1 <= d`` and
+        ``-x1 - x2 <= 1``, where ``c = 1e-9``: with ``x1 = d`` active,
+        stationarity in ``x2`` gives ``x2 = -(d + c)/2``, and stationarity in
+        ``x1`` gives ``nu_1 = 1 - 2 d - x2``. The largest right-hand side is
+        1, so the steps are computed at that scale and ``x`` is compared at
+        a few rounding units of 1, not of ``d``; assuming the bound active
+        at the start left an error of ``d`` itself.
+        """
+        c = 1e-9
+        for d in (4e-10, 2e-13):
+            with self.subTest(d=d):
+                h = [[2.0, 1.0], [1.0, 2.0]]
+                q = [-1.0, c]
+                g, b = [[1.0, 0.0], [-1.0, -1.0]], [d, 1.0]
+                r = solve_convex_qp(h, q, None, None, g, b)
+                self.assertEqual(r.status, "converged")
+                assert r.x is not None and r.inequality_multipliers is not None
+                x2 = -0.5 * (d + c)
+                self.assertLessEqual(abs(r.x[0] - d), 8.0 * EPS)
+                self.assertLessEqual(abs(r.x[1] - x2), 8.0 * EPS)
+                self.assertLessEqual(
+                    abs(r.inequality_multipliers[0] - (1.0 - 2.0 * d - x2)), 1e-12
+                )
+                self.assertEqual(r.inequality_multipliers[1], 0.0)
+                self.assertLessEqual(r.kkt.scaled_complementarity, 1e-8)
+
+    def test_slack_at_rounding_level_is_still_taken_as_active(self) -> None:
+        """A start one unit in the last place inside the row needs no step.
+
+        ``min |x|^2/2 - 2 x1 - 2 x2`` with ``x1 + x2 <= b`` from
+        ``(0.7, 0.3)``: the minimiser is ``(b/2, b/2)``. With ``b = 1 + eps``
+        the row is active from the start and nothing is added; with
+        ``b = 1 + 1000 eps`` the row is reached by a step and added once.
+        """
+        h, q = [[1.0, 0.0], [0.0, 1.0]], [-2.0, -2.0]
+        for b, additions in ((1.0 + EPS, 0), (1.0 + 1000.0 * EPS, 1)):
+            with self.subTest(b=b):
+                r = solve_convex_qp(h, q, None, None, [[1.0, 1.0]], [b], x0=[0.7, 0.3])
+                self.assertEqual(r.status, "converged")
+                assert r.x is not None
+                self.assertEqual(r.additions, additions)
+                self.assertLessEqual(abs(r.x[0] + r.x[1] - b), 8.0 * EPS)
+                self.assertLessEqual(abs(r.x[0] - r.x[1]), 8.0 * EPS)
+
+
 if __name__ == "__main__":
     unittest.main()
