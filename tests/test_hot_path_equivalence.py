@@ -1182,8 +1182,11 @@ class DenseKernelEquivalenceTests(EquivalenceCase):
         self.assertSame(cholesky, _ref_cholesky, singular)
         self.assertSame(cholesky, _ref_cholesky, ((math.nan, 0.0), (0.0, 1.0)))
         self.assertSame(cholesky, _ref_cholesky, ((1.0, 0.0), (0.0, math.inf)))
-        self.assertSame(cholesky, _ref_cholesky, ((1.0, 0.0), (0.0,)))
-        self.assertSame(cholesky, _ref_cholesky, ((4.0, 1.0, 9.0), (1.0, 3.0, 9.0)))
+        # A ragged or non-square argument was an ``IndexError`` or the factor
+        # of the leading block at the reference revision; it is refused now.
+        for malformed in (((1.0, 0.0), (0.0,)), ((4.0, 1.0, 9.0), (1.0, 3.0, 9.0))):
+            with self.assertRaisesRegex(ValueError, "matrix must be square"):
+                cholesky(malformed)
         self.assertSame(cholesky, _ref_cholesky, ())
         self.assertSame(cholesky, _ref_cholesky, ((-1.0,),))
         self.assertSame(cholesky, _ref_cholesky, ((0.0,),))
@@ -1244,14 +1247,18 @@ class DenseKernelEquivalenceTests(EquivalenceCase):
         )
         short_upper = ((1.0, 2.0, 3.0), (0.0, 1.0), (0.0, 0.0, 1.0))
         self.assertSame(solve_upper, _ref_solve_upper, short_upper, (1.0, 1.0, 1.0))
-        self.assertSame(
-            solve_lower, _ref_solve_lower, ((1.0,), (1.0, 2.0)), (1.0, 2.0, 3.0)
-        )
-        self.assertSame(solve_lower, _ref_solve_lower, ((1.0, 0.0), (1.0, 2.0)), (1.0,))
+        # A right-hand side of the wrong length was an ``IndexError`` or a
+        # truncated solution at the reference revision; it is refused now.
+        wrong_length = "right_hand_side must have length 2"
+        with self.assertRaisesRegex(ValueError, wrong_length):
+            solve_lower(((1.0,), (1.0, 2.0)), (1.0, 2.0, 3.0))
+        with self.assertRaisesRegex(ValueError, wrong_length):
+            solve_lower(((1.0, 0.0), (1.0, 2.0)), (1.0,))
         self.assertSame(solve_lower, _ref_solve_lower, ((2.0,), (1.0,)), (1.0, 2.0))
         negative = ((-2.0, 0.0), (1.0, -3.0))
         self.assertSame(solve_lower, _ref_solve_lower, negative, (1.0, 1.0))
-        self.assertSame(solve_upper, _ref_solve_upper, ((1.0, 2.0), (0.0, 1.0)), (1.0,))
+        with self.assertRaisesRegex(ValueError, wrong_length):
+            solve_upper(((1.0, 2.0), (0.0, 1.0)), (1.0,))
 
     def test_inverse_spd_and_its_guarded_fast_path(self) -> None:
         """The structure-exploiting inverse equals the unit-vector solves exactly."""
@@ -1272,12 +1279,15 @@ class DenseKernelEquivalenceTests(EquivalenceCase):
             "nan entry": ((1.0, 0.0), (math.nan, 1.0)),
             "ragged": ((1.0, 0.0), (1.0,)),
             "upper entries ignored": ((2.0, 5.0), (1.0, 3.0)),
-            "wide": ((2.0, 0.0, 0.0), (1.0, 3.0, 0.0)),
             "empty": (),
         }
         for label, factor in factors.items():
             with self.subTest(label):
                 self.assertSame(inverse_from_factor, _ref_inverse_from_cholesky, factor)
+        # A factor with more columns than rows gave the inverse of its leading
+        # block at the reference revision; the back substitution refuses it now.
+        with self.assertRaises(ValueError):
+            inverse_from_factor(((2.0, 0.0, 0.0), (1.0, 3.0, 0.0)))
 
     def test_lu_family(self) -> None:
         """LU solves and determinants agree, singular and ill-sized cases included."""

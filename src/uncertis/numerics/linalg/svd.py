@@ -166,6 +166,8 @@ class SingularValueDecomposition:
                     for u_row in u_kept
                 )
             )
+        if not all(math.isfinite(value) for row in result for value in row):
+            raise ValueError("pseudo-inverse entry exceeds the floating-point range")
         return tuple(result)
 
     def reconstruct(self) -> Matrix:
@@ -379,6 +381,24 @@ def _tall_svd(
     )
 
 
+def _scale_exponent(matrix: Matrix) -> int:
+    """Return ``e`` so that ``2^-e`` times the matrix has largest entry in [1/2, 1).
+
+    Args:
+        matrix: Finite matrix.
+
+    Returns:
+        The binary exponent of the largest absolute entry; ``0`` for the zero
+        matrix, which is left unscaled.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 8.6]. No equation is evaluated.
+
+    """
+    largest = max(abs(value) for row in matrix for value in row)
+    return math.frexp(largest)[1] if largest > 0.0 else 0
+
+
 def singular_value_decomposition(
     matrix: Matrix,
     *,
@@ -395,6 +415,12 @@ def singular_value_decomposition(
     ``|a_p'a_q| <= tolerance ||a_p|| ||a_q||`` for every pair. A wide matrix is
     decomposed through its transpose.
 
+    The matrix is first multiplied by the power of two that brings its largest
+    entry into ``[1/2, 1)`` and the singular values are multiplied back, so
+    the squared column norms of the iteration neither underflow nor overflow.
+    The scaling is exact: ``U`` and ``V`` are unchanged and ``S(2^k A)`` equals
+    ``2^k S(A)`` bit for bit.
+
     Args:
         matrix: Finite ``m x n`` matrix.
         tolerance: Relative orthogonality tolerance in ``(0, 1)``.
@@ -408,7 +434,8 @@ def singular_value_decomposition(
     Raises:
         TypeError: If an entry is not real.
         ValueError: If the matrix is empty, ragged, or non-finite, an
-            argument is invalid, or the sweeps do not converge.
+            argument is invalid, a singular value exceeds the largest finite
+            double, or the sweeps do not converge.
 
     Equation:
         [EQ-LINALG-SVD-001].
@@ -425,16 +452,31 @@ def singular_value_decomposition(
         raise TypeError("max_sweeps must be an integer")
     if max_sweeps < 1:
         raise ValueError("max_sweeps must be positive")
+    exponent = _scale_exponent(checked)
+    if exponent:
+        checked = tuple(
+            tuple(math.ldexp(value, -exponent) for value in row) for row in checked
+        )
     rows, columns = len(checked), len(checked[0])
     if rows >= columns:
-        return _tall_svd(checked, tol, max_sweeps)
-    transposed = tuple(zip(*checked, strict=True))
-    result = _tall_svd(transposed, tol, max_sweeps)
+        result = _tall_svd(checked, tol, max_sweeps)
+    else:
+        transposed = tuple(zip(*checked, strict=True))
+        flipped = _tall_svd(transposed, tol, max_sweeps)
+        result = SingularValueDecomposition(
+            u=flipped.v,
+            singular_values=flipped.singular_values,
+            v=flipped.u,
+            sweeps=flipped.sweeps,
+        )
+    if not exponent:
+        return result
+    try:
+        values = tuple(math.ldexp(value, exponent) for value in result.singular_values)
+    except OverflowError:
+        raise ValueError("a singular value exceeds the largest finite double") from None
     return SingularValueDecomposition(
-        u=result.v,
-        singular_values=result.singular_values,
-        v=result.u,
-        sweeps=result.sweeps,
+        u=result.u, singular_values=values, v=result.v, sweeps=result.sweeps
     )
 
 

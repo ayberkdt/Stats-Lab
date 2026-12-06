@@ -4652,7 +4652,7 @@
    "ReusableCholeskyFactorization": {"kind": "class", "signature": "(*args, **kwargs)", "stability": "stable"},
    "SSORPreconditioner": {"kind": "class", "signature": "(lower, upper, diagonal, omega, declared, cost)", "stability": "experimental"},
    "SaddlePointOperator": {"kind": "class", "signature": "(hessian, jacobian, *, primal_shift=0.0, dual_shift=0.0)", "stability": "experimental"},
-   "SaddleSolveResult": {"kind": "class", "signature": "(solution, multipliers, status, converged, stop_reason, residual_norm, relative_residual, preconditioned, krylov, saddle_counts)", "stability": "experimental"},
+   "SaddleSolveResult": {"kind": "class", "signature": "(solution, multipliers, status, converged, stop_reason, residual_norm, relative_residual, preconditioned, krylov, saddle_counts, stationarity_residual=0.0, feasibility_residual=0.0)", "stability": "experimental"},
    "ScaledIdentityCovariance": {"kind": "class", "signature": "(dimension, variance=1.0)", "stability": "stable"},
    "ScaledOperator": {"kind": "class", "signature": "(base, factor)", "stability": "stable"},
    "ScaledResidual": {"kind": "class", "signature": "(norm, residual_norm, matrix_norm, solution_norm, rhs_norm, backward_error)", "stability": "stable"},

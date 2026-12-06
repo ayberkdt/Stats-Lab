@@ -14,6 +14,58 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (core numerical audit, ADR-0479)
+
+- `numerics.optimize.solve_convex_qp` returned `converged` with a wrong
+  point when the linear term was large (`x = 0` for `min x^2/2 - 2e9 x`,
+  `x <= 1`) or when variables of very different size shared a problem. The
+  start band no longer contains the minimiser length, and the acceptance
+  test takes each row against the size of its own terms. A point it cannot
+  certify is returned as `stagnation`. An error of a component below about
+  `8 eps max(||x||, ||q|| / ||H||)` is not resolved.
+- `numerics.linalg.solve_saddle_point_minres` reported `converged` when one
+  residual block hid the other (a constraint row of size `1e12`). Each
+  block is now checked against its own scale; a failing block gives
+  `stagnation` with stop reason `stationarity_residual` or
+  `feasibility_residual`. `SaddleSolveResult` reports both residuals.
+- `numerics.optimize.minimize_bfgs` and `minimize_nelder_mead` reported
+  convergence on an objective with no minimum (`f(x) = x`). BFGS accepts
+  the relative-step stop only with a relative gradient of at most
+  `eps^(1/3)`; Nelder-Mead stops with `converged=False` when the simplex
+  leaves `max(1, |x0|) / eps`.
+- `numerics.linalg.cholesky_semidefinite` and `symmetrize` used floors with
+  an absolute part of one. A matrix of small scale lost its off-diagonal
+  factor entries, and an indefinite or asymmetric one was accepted (so was
+  `DenseMatrixCovariance([[1e-12, 0], [0, -1e-12]])`). The floors are now
+  relative to the largest entry, and a non-finite entry is refused.
+- `core._scalar.log_beta` cancelled for a large argument (`-32.0` for
+  `(1e15, 1)`, exact `-34.5388`; `0.0` for `(1e300, 1)`). It now combines
+  the Stirling forms analytically: worst error `1.6e-15` on 4,907 pairs
+  from `1e-300` to `1e300`.
+- `stats.descriptive`: `variance`, `covariance`, `z_scores` and
+  `pearson_correlation` subtracted a rounded mean (`variance` of `1e15 + i`
+  gave `8.265625` for `8.25`); `standard_deviation` returned `0.0` for data
+  of size `1e-170` and raised at `1e160`; `median([-1e308, 1e308])` was
+  `inf`; `mean([1e308, 1e308])` raised; `WeightedRunningMoments` depended
+  on the scale of the weights. All are corrected. `variance` still
+  underflows or raises when the variance itself is not representable.
+- `inverse.forward.non_gaussian_laws`: `log(exp(a) - exp(b))` raised for
+  nearly equal arguments and lost digits near them.
+- `numerics.linalg.singular_value_decomposition` returned zero or infinite
+  singular values for matrices below `1e-154` or above `1e154`. The matrix
+  is scaled by a power of two first.
+- The derivative of `admath.tanh` lost all digits by `x = 20` and the
+  gradient of `admath.atan2` failed below `1e-154`, in forward and reverse
+  mode.
+- `numerics.residual_implicit_tangent` and `residual_implicit_adjoint`
+  certified a state whose small component was far from its root beside a
+  large one. The Newton correction is now tested component by component;
+  a residual at its rounding level keeps the former test, so a root with a
+  zero component is accepted.
+- `cholesky`, `cholesky_semidefinite` and `symmetric_eigen` refuse a
+  non-square argument; `solve_lower` and `solve_upper` refuse a right-hand
+  side of the wrong length (a short one was solved as a smaller system).
+
 ### Changed (least-squares trial budget, ADR-0478 addendum)
 
 - `numerics.optimize.least_squares` now defaults to `max_iterations=1000`.

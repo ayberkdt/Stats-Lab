@@ -24,8 +24,73 @@ def fsum_mean(values: Sequence[float]) -> float:
     return math.fsum(values) / len(values)
 
 
+# Below this larger argument the three-term log-gamma formula is used; from it
+# on the Stirling-series difference is. Chosen by a sweep against an
+# arbitrary-precision reference.
+_LOG_BETA_STIRLING_MIN = 8.0
+
+_LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
+
+
+def _stirling_remainder(value: float) -> float:
+    """Return ``lgamma(z) - ((z - 1/2) ln z - z + ln(2 pi) / 2)`` for ``z >= 8``.
+
+    The asymptotic series ``1/(12 z) - 1/(360 z^3) + 1/(1260 z^5) - ...`` is
+    summed through ``z^-15`` (truncation error below ``1e-16`` at ``z = 8``)
+    by Horner's rule in ``1 / z^2``, which neither overflows nor loses the
+    limit ``0`` at an infinite argument.
+
+    Args:
+        value: Argument ``z`` of at least eight, possibly infinite.
+
+    Returns:
+        The Stirling remainder, a positive number below ``1 / 120``.
+
+    References:
+        [REF-DIDONATO-MORRIS-1992], [REF-NIST-DLMF-GAMMA, Section 5.11].
+
+    """
+    inverse = 1.0 / value
+    square = inverse * inverse
+    series = 1.0 / 12.0 - square * (
+        1.0 / 360.0
+        - square
+        * (
+            1.0 / 1260.0
+            - square
+            * (
+                1.0 / 1680.0
+                - square
+                * (
+                    1.0 / 1188.0
+                    - square
+                    * (
+                        691.0 / 360360.0
+                        - square * (1.0 / 156.0 - square * 3617.0 / 122400.0)
+                    )
+                )
+            )
+        )
+    )
+    return inverse * series
+
+
 def log_beta(a: float, b: float) -> float:
     """Return ``ln B(a, b)``.
+
+    With ``x = max(a, b)`` and ``y = min(a, b)``: below ``x = 8`` the value is
+    ``lgamma(a) + lgamma(b) - lgamma(a + b)``. From there on the log-gamma
+    values are replaced by their Stirling form
+    ``lgamma(z) = (z - 1/2) ln z - z + ln(2 pi) / 2 + c(z)`` and the three
+    large terms are combined analytically, so that no two huge numbers are
+    subtracted. For ``y < 8`` the result is
+    ``lgamma(y) + y - y ln(x + y) + (x - 1/2) ln(x / (x + y)) + c(x) - c(x + y)``
+    and for ``y >= 8``, with ``r = y / x``,
+    ``y (ln r - log1p(r)) - x log1p(r) + (log1p(r) - ln y) / 2
+    + ln(2 pi) / 2 + c(x) + c(y) - c(x + y)``,
+    in which every large term is negative. Arguments up to the float limit
+    are accepted. Arguments that are not finite and positive take the plain
+    three-term formula (and its errors).
 
     Args:
         a: First shape.
@@ -35,10 +100,37 @@ def log_beta(a: float, b: float) -> float:
         The log of the beta function.
 
     References:
-        [REF-JKB-1995, Chapter 25].
+        [REF-JKB-1995, Chapter 25], [REF-DIDONATO-MORRIS-1992] (the
+        ``algdiv`` and ``bcorr`` evaluation), [REF-NIST-DLMF-GAMMA,
+        Section 5.11].
 
     """
-    return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+    if not (0.0 < a < math.inf and 0.0 < b < math.inf):
+        return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+    large, small = (a, b) if a >= b else (b, a)
+    if large < _LOG_BETA_STIRLING_MIN:
+        return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+    ratio = small / large
+    if small < _LOG_BETA_STIRLING_MIN:
+        total = large + small
+        return (
+            math.lgamma(small)
+            + small
+            - small * math.log(total)
+            - (large - 0.5) * math.log1p(ratio)
+            + _stirling_remainder(large)
+            - _stirling_remainder(total)
+        )
+    log_one_plus = math.log1p(ratio)
+    return (
+        small * (math.log(ratio) - log_one_plus)
+        - large * log_one_plus
+        + 0.5 * (log_one_plus - math.log(small))
+        + _LOG_SQRT_TWO_PI
+        + _stirling_remainder(large)
+        + _stirling_remainder(small)
+        - _stirling_remainder(large + small)
+    )
 
 
 def logistic(value: float) -> float:
@@ -113,6 +205,11 @@ def softplus(value: float) -> float:
 def sorted_quantile(sorted_values: Sequence[float], probability: float) -> float:
     """Return the type-7 sample quantile of sorted values.
 
+    The probability is not validated: the caller passes a value in ``[0, 1]``.
+    Neighbouring values whose difference overflows are interpolated as
+    ``(1 - f) lo + f hi``, so finite inputs always give a finite result; a
+    zero fraction returns the lower neighbour exactly.
+
     References:
         [EQ-INV-APP-COSMO-013].
 
@@ -120,9 +217,15 @@ def sorted_quantile(sorted_values: Sequence[float], probability: float) -> float
     position = probability * (len(sorted_values) - 1)
     low = math.floor(position)
     high = min(low + 1, len(sorted_values) - 1)
-    return sorted_values[low] + (position - low) * (
-        sorted_values[high] - sorted_values[low]
-    )
+    fraction = position - low
+    lower = sorted_values[low]
+    if fraction == 0.0:
+        return lower
+    upper = sorted_values[high]
+    spread = upper - lower
+    if math.isinf(spread) and math.isfinite(lower) and math.isfinite(upper):
+        return (1.0 - fraction) * lower + fraction * upper
+    return lower + fraction * spread
 
 
 def zero_failure_size(confidence: float, violation_level: float) -> int:

@@ -6,9 +6,13 @@ import math
 from collections.abc import Sequence
 
 from uncertis.numerics.linalg import Vector, as_vector, norm
-from uncertis.numerics.optimize._common import ScalarFunction
+from uncertis.numerics.optimize._common import _EPS, ScalarFunction
 from uncertis.numerics.optimize.results import OptimizationResult
 from uncertis.numerics.optimize.unconstrained.bounds import Bounds, BoxTransform
+
+# Beyond 1/eps times the start scale a coordinate no longer resolves unit
+# steps, so the relative simplex tests carry no information there.
+_DIVERGENCE_FACTOR = 1.0 / _EPS
 
 
 def minimize_nelder_mead(
@@ -25,6 +29,12 @@ def minimize_nelder_mead(
     With ``bounds`` the simplex moves in the unconstrained coordinates of
     :class:`BoxTransform`, so every evaluated point lies inside the box; the
     returned ``x`` is mapped back to the original coordinates.
+
+    Divergence. A simplex with a non-finite coordinate, or whose best vertex
+    has a coordinate larger than ``max(1, max_i |x0_i|) / eps``, ends the run
+    with ``converged=False`` and a message that the simplex diverged (the
+    objective appears unbounded below); the simplex tolerance is never
+    accepted there. Non-finite objective values remain ``+inf`` barriers.
 
     Args:
         function: Scalar objective; non-finite values are treated as ``+inf``.
@@ -94,11 +104,26 @@ def minimize_nelder_mead(
         vertex[index] += initial_step * max(1.0, abs(start[index]))
         simplex.append(tuple(vertex))
     values = [f(vertex) for vertex in simplex]
+    divergence_bound = _DIVERGENCE_FACTOR * max(1.0, max(abs(c) for c in start))
     iterations = 0
     while evaluations < max_evaluations:
         order = sorted(range(size + 1), key=lambda i: values[i])
         simplex = [simplex[i] for i in order]
         values = [values[i] for i in order]
+        if not all(math.isfinite(c) for v in simplex for c in v) or (
+            max(abs(c) for c in simplex[0]) > divergence_bound
+        ):
+            return OptimizationResult(
+                simplex[0],
+                values[0],
+                math.nan,
+                iterations,
+                evaluations,
+                False,
+                "simplex diverged: a vertex is non-finite or has left the range "
+                f"{divergence_bound:.3g} in which the relative tests are "
+                "meaningful (the objective appears unbounded below)",
+            )
         if abs(values[-1] - values[0]) <= tolerance * max(1.0, abs(values[0])):
             spread = max(
                 norm(tuple(a - b for a, b in zip(v, simplex[0], strict=True)))

@@ -1365,10 +1365,16 @@ class SaddleSolveResult:
         status: ``"converged"``, ``"max_iterations"``, ``"breakdown"`` or
             ``"stagnation"``.
         converged: ``True`` only for ``"converged"``: MINRES stopped on its
-            test AND the unscaled residual of the original system is within
-            ``residual_tolerance``.
-        stop_reason: The MINRES stop reason, or ``"unscaled_residual"`` when
-            MINRES stopped but the original residual is too large.
+            test, the unscaled residual of the original system is within
+            ``residual_tolerance`` AND each residual block is within
+            ``residual_tolerance`` of its own scale (see
+            :func:`solve_saddle_point_minres`).
+        stop_reason: The MINRES stop reason, ``"unscaled_residual"`` when
+            MINRES stopped but the original residual is too large, or
+            ``"stationarity_residual"`` / ``"feasibility_residual"`` when the
+            stacked residual is small but that block is not (a badly scaled
+            constraint row or objective block; scale the rows, or use the
+            dense :func:`solve_symmetric_indefinite`, which equilibrates).
         residual_norm: ``||rhs - K (x, y)||_2`` of the ORIGINAL system
             (plain operator product and subtraction, one extra product).
         relative_residual: ``residual_norm / ||rhs||_2`` (zero for a zero
@@ -1378,6 +1384,10 @@ class SaddleSolveResult:
             are those of the TRANSFORMED system when preconditioned).
         saddle_counts: Applications of ``K`` itself (including the final
             residual).
+        stationarity_residual: ``||f - (H + delta I) x - A'y|| / s`` with
+            ``s = max(||f||, ||(H + delta I) x||, ||A'y||)``.
+        feasibility_residual: ``||g - A x + gamma y|| / s`` with
+            ``s = max(||g||, ||A x||, gamma ||y||)``.
 
     References:
         [EQ-LINALG-KKT-005].
@@ -1394,6 +1404,48 @@ class SaddleSolveResult:
     preconditioned: bool
     krylov: KrylovResult
     saddle_counts: OperatorCounts
+    stationarity_residual: float = 0.0
+    feasibility_residual: float = 0.0
+
+
+def _saddle_block_residuals(
+    saddle: SaddlePointOperator,
+    solution: Sequence[float],
+    rhs: Sequence[float],
+    residual: Sequence[float],
+) -> tuple[float, float]:
+    """Return the relative stationarity and feasibility residual blocks.
+
+    Args:
+        saddle: The operator ``K``.
+        solution: The iterate ``(x, y)``.
+        rhs: The right-hand side ``(f, g)``.
+        residual: ``rhs - K (x, y)`` of the original system.
+
+    Returns:
+        ``(||r_x|| / max(||f||, ||(H + delta I) x||, ||A'y||),
+        ||r_y|| / max(||g||, ||A x||, gamma ||y||))``; a block whose scale is
+        zero gives ``0`` for a zero residual and ``inf`` otherwise.
+
+    References:
+        [EQ-LINALG-KKT-005].
+
+    """
+    n = saddle.primal_dimension
+    x, y = solution[:n], solution[n:]
+    hx = saddle._h.matvec(x)
+    delta = saddle.primal_shift
+    shifted = math.hypot(*(h + delta * xi for h, xi in zip(hx, x, strict=True)))
+    aty = math.hypot(*saddle._a.rmatvec(y)) if y else 0.0
+    ax = math.hypot(*saddle._a.matvec(x)) if y else 0.0
+    gamma_y = saddle.dual_shift * math.hypot(*y)
+    stat_scale = max(math.hypot(*rhs[:n]), shifted, aty)
+    feas_scale = max(math.hypot(*rhs[n:]), ax, gamma_y)
+    out = []
+    for block, scale in ((residual[:n], stat_scale), (residual[n:], feas_scale)):
+        size = math.hypot(*block)
+        out.append(size / scale if scale > 0.0 else (0.0 if size == 0.0 else math.inf))
+    return out[0], out[1]
 
 
 def solve_saddle_point_minres(
@@ -1416,6 +1468,18 @@ def solve_saddle_point_minres(
     Without ``T`` the system is solved as it stands. The residual that decides
     ``converged`` is the UNSCALED one of the original system, so a
     preconditioner cannot hide a large residual in the original norm.
+
+    The stacked 2-norm alone can be dominated by one block (a constraint row
+    of size 1e12 hides a wrong stationarity block), so ``converged`` also
+    needs each block separately: the stationarity residual
+    ``||f - (H + delta I) x - A'y||`` within ``residual_tolerance`` of
+    ``max(||f||, ||(H + delta I) x||, ||A'y||)`` and the feasibility residual
+    ``||g - A x + gamma y||`` within ``residual_tolerance`` of
+    ``max(||g||, ||A x||, gamma ||y||)``. A failing block gives status
+    ``"stagnation"`` with stop reason ``"stationarity_residual"`` or
+    ``"feasibility_residual"``. The check costs one extra application each of
+    ``H``, ``A`` and ``A'`` and changes no iterate. Rows of a matrix-free
+    ``A`` are not available, so no row equilibration is done here.
 
     Args:
         saddle: The operator ``K``.
@@ -1477,7 +1541,14 @@ def solve_saddle_point_minres(
     residual_norm = math.hypot(*residual)
     rhs_norm = math.hypot(*rhs)
     relative = residual_norm / rhs_norm if rhs_norm > 0.0 else 0.0
-    if result.converged and relative <= accept:
+    stationarity, feasibility = _saddle_block_residuals(
+        saddle, solution, rhs, residual
+    )
+    if result.converged and relative <= accept and stationarity > accept:
+        status, reason = "stagnation", "stationarity_residual"
+    elif result.converged and relative <= accept and feasibility > accept:
+        status, reason = "stagnation", "feasibility_residual"
+    elif result.converged and relative <= accept:
         status, reason = "converged", result.stop_reason
     elif result.converged:
         status, reason = "stagnation", "unscaled_residual"
@@ -1498,4 +1569,6 @@ def solve_saddle_point_minres(
         preconditioned=half_preconditioner is not None,
         krylov=result,
         saddle_counts=counted.counts,
+        stationarity_residual=stationarity,
+        feasibility_residual=feasibility,
     )

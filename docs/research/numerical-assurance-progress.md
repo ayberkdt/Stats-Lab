@@ -70,6 +70,41 @@ routines that inherit the behaviour.
 | D08 to D11 | External-validation findings on modelling studies | research | Not library defects by themselves | Held with the evaluation records outside the repository | `deferred` |
 | D12 | Evaluation-infrastructure findings | process | Not library code | Held with the evaluation records | `deferred` |
 
+## Core audit findings (wave B, ADR-0479)
+
+Probes of the core routines at scales other than one. "Reproduced" means
+re-run independently of the probe that reported it. Evidence files are the
+`tests/test_assurance_*.py` modules named in ADR-0479; each fails on
+`f5a3923d` and passes after the change.
+
+| ID | Finding | Severity | Reproduced | Disposition | Status |
+|---|---|---|---|---|---|
+| C01 | `solve_convex_qp` returns `converged` at `x = 0` for `min x^2/2 + q x`, `x <= 1`, `q = -2e9` | P0 | Yes | Start band without the minimiser length; row-wise acceptance | `fixed` |
+| C02 | Same solver, variables of mixed size: 26 of 400 seeded box problems (nine decades of `q`) converged to a wrong point, 145 of 400 at thirteen | P0 | Yes (found by the review of C01) | Row-wise acceptance; 3 and 12 remain, all inside the stated rounding floor | `fixed`, floor open |
+| C03 | `solve_saddle_point_minres` converged with stationarity residual 2.39 behind a `1e12` constraint row | P1 | Yes | Block residuals gate `converged`; no equilibration | `declared` |
+| C04 | `minimize_bfgs` and `minimize_nelder_mead` converge on `f(x) = x` | P1 | Yes | Relative-gradient gate; divergence bound | `fixed` |
+| C05 | `cholesky_semidefinite` and `symmetrize` absolute floors; tiny indefinite covariance accepted | P1 | Yes | Relative floors | `fixed` |
+| C06 | `log_beta(1e15, 1) = -32.0`, `log_beta(1e300, 1) = 0.0` | P1 | Yes | Stirling difference | `fixed` |
+| C07 | `variance` with a rounded mean; `standard_deviation` 0 or overflow at extreme scale; `median` and `mean` overflow | P1 | Yes | Corrected two-pass sums, power-of-two scaling | `fixed` |
+| C08 | `WeightedRunningMoments` depends on the weight scale | P1 | Yes | Power-of-two reference for the weight sums | `fixed`, saved state open |
+| C09 | `log(exp(a) - exp(b))` in `non_gaussian_laws` raises or loses digits | P1 | Yes | Shared routine with `expm1` | `fixed` |
+| C10 | SVD and pseudo-inverse below `1e-154` and above `1e154` | P2 | Yes | Power-of-two scaling | `fixed` |
+| C11 | `tanh` derivative loses digits; `atan2` gradient fails at small radius | P2 | Yes | `sech^2` from `exp(-2|x|)`; `hypot` form | `fixed` |
+| C12 | Implicit tangent certified at mixed scales with an unconverged small component | P2 | Yes | Componentwise gate with a rounding-level exception | `fixed` |
+| C13 | Short right-hand side truncated by `solve_lower`; 2 x 3 argument factorised by `cholesky`, `symmetric_eigen` | P3 | Yes | Refused | `fixed` |
+| C14 | `brent_root(tan, 1, 2)` reports a root at the pole | P2 | Yes | Not changed: callers pass step functions on purpose | `open` |
+| C15 | `minres_qlp` status `converged` on an inconsistent system (least-squares solution) | P2 | Yes | Status vocabulary to be decided | `open` |
+| C16 | BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start | P2 | Yes | Needs a scale-free first-order test; behaviour change for callers | `open` |
+| C17 | Nested forward `derivative` of the same variable returns 4.0 for 6.0 | P2 | Yes | Perturbation tagging; design work | `open` |
+| C18 | `normal_cdf` relative error `1.2e-13` at `z = -30` | P2 | Yes | Wave C (special functions) | `open` |
+| C19 | `RunningMoments` returns nan or inf at `1.7e308` and `1e160` | P2 | Yes | Same scaling as C08 | `open` |
+| C20 | `logsumexp([inf, 0])` is nan, `logsumexp([-inf, nan])` is `-inf` | P3 | Yes | NaN policy to be stated | `open` |
+| C21 | `is_admissible` absolute floor | P2 | Yes | As C05 | `open` |
+| C22 | `dot_unchecked` documented as correctly rounded; returns 0.0 where the exact value is `2^-60` | P3 | Yes | Documentation | `open` |
+| C23 | Forward Hessian of `x**y` at `(1e-160, 1)` is `-inf`/nan (reverse is correct) | P3 | Yes | Wave C | `open` |
+| C24 | BFGS with a `1e12` additive constant and an analytic gradient stops at gradient `1.28e-3` | P2 | No: converged at the minimum in the re-run | None | `UNREPRODUCED` |
+| C25 | LSQR `condition_limit` stop reported as converged; L-BFGS and SQP false failures on rescaled objectives; interior-point error on `1e-8 f`; noise statistics of `fit_linear_model` on exactly consistent data | P1 to P2 | Not re-run | To be reproduced before any change | `open` |
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the
@@ -215,6 +250,27 @@ independent check and its review point.
 | NA-B4 | B | Registered oracles for optimization and quadrature | `python tools/generate_oracle_registry.py --write` | one fixture each | Producers import no uncertis code | Registry review |
 
 ## Open observations
+
+- **Convex QP floor (C02).** A component of `x` wrong by less than about
+  `8 eps max(||x||, ||q|| / ||H||)` is accepted. On the seeded box problems
+  with thirteen decades of `|q|` that is 12 of 400: for example a bound
+  `0.0074` missed by `4.7e-4` beside a variable of `2.6e12`. The active-set
+  steps work at the length of the whole problem; resolving such a component
+  needs a scaling of the variables, not a stricter test.
+- **Convex QP stagnation.** On the same problems 9 of 400 end in
+  `stagnation` at six decades and 47 at thirteen. They are honest refusals,
+  not wrong answers, but a separable problem has a closed form and should
+  be solved.
+- **Saddle point without equilibration (C03).** A badly scaled constraint
+  row is declared (`stagnation`), not solved. The dense
+  `solve_symmetric_indefinite` equilibrates.
+- **Saved weighted moments (C08).** `WeightedRunningMoments.to_state` writes
+  the squared-weight total in the units of the weights. For weights near
+  `1e-170` that total underflows to zero, and the restored accumulator
+  cannot give the effective sample size. The format is unchanged.
+- **Other quantile types.** Types other than 7 and 1 keep
+  `lower + fraction (upper - lower)`, which overflows for `[-1e308, 1e308]`.
+  `core._scalar.sorted_quantile` does not validate its probability.
 
 - **Runaway parameters (NA-B5).** For
   `y = b1 (x^2 + x b2) / (x^2 + x b3 + b4)` on eleven points with

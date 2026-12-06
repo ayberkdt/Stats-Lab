@@ -594,7 +594,13 @@ class InequalityKKTResidual:
 
     The scales are ``max`` of the natural magnitudes of the terms (at least
     one when all vanish), so a tolerance is meaningful across units
-    [EQ-OPT-QP-002].
+    [EQ-OPT-QP-002]. The three scaled residuals of the stationarity and of
+    the two kinds of rows are taken row by row: each row is divided by the
+    size of its own terms, after a rounding allowance of eight ulps of the
+    largest scale of the problem, so that a variable or a row of small
+    numbers is not judged against a large one. An error in a component of
+    ``x`` below that allowance (about ``8 eps max(||x||, ||q|| / ||H||)``)
+    is not resolved.
 
     Attributes:
         stationarity: ``||H x + q + A_eq'lambda + A_in'nu||``.
@@ -607,10 +613,21 @@ class InequalityKKTResidual:
         equality_scale: ``max(||A_eq|| ||x||, ||b_eq||)``.
         inequality_scale: ``max(||A_in|| ||x||, ||b_in||)``.
         dual_scale: ``||nu||``.
-        complementarity_scale: ``||nu|| * inequality_scale``.
-        scaled_stationarity: ``stationarity / stationarity_scale``.
-        scaled_equality: ``equality_violation / equality_scale``.
-        scaled_inequality: ``inequality_violation / inequality_scale``.
+        complementarity_scale: ``max_i |nu_i| max(|g_i| |x|, |g_i x|,
+            |b_i|)`` (``||nu|| * inequality_scale`` when that vanishes).
+            The complementarity products subtract ``|nu_i|`` times the
+            rounding floor ``8 eps max(||x||, length)`` before dividing.
+        scaled_stationarity: Largest row value of ``max(0, |r_i| - 8 eps
+            stationarity_scale) / t_i``, where ``r_i`` is row ``i`` of the
+            stationarity vector and ``t_i = max(sum_j |H_ij x_j|, |q_i|,
+            sum_k |A_eq,ki lambda_k|, sum_k |A_in,ki nu_k|)`` is the size of
+            its own terms (``stationarity_scale`` when they vanish).
+        scaled_equality: Largest row value of ``max(0, |A_eq x - b_eq|_i -
+            8 eps (max(||x||, length) + equality_scale)) / max(sum_j
+            |A_eq,ij x_j|, |b_eq,i|)``.
+        scaled_inequality: Largest row value of ``max(0, (A_in x - b_in)_i -
+            8 eps (max(||x||, length) + inequality_scale)) / max(sum_j
+            |A_in,ij x_j|, |b_in,i|)``.
         scaled_dual_sign: ``dual_sign_violation / dual_scale``.
         scaled_complementarity: ``complementarity / complementarity_scale``.
         objective: ``1/2 x'Hx + q'x``.
@@ -713,10 +730,63 @@ def _kkt(
         )
         or 1.0
     )
-    e_scale = max(e_norm * max(x_norm, length), _inf(ex), _inf(be)) or 1.0
-    g_scale = max(g_norm * max(x_norm, length), _inf(gx), _inf(bg)) or 1.0
+    # The primal scales are those of the row data alone. The reference length
+    # (which contains ``||q|| / ||H||`` and so grows with the linear term)
+    # enters only as the rounding floor of the primal residuals: a point
+    # reached by steps of that length carries an absolute error of a few
+    # ulps of it, and a residual below that floor is rounding, not violation.
+    floor = 8.0 * _EPS * max(x_norm, length)
+    e_scale = max(e_norm * x_norm, _inf(ex), _inf(be)) or e_norm * length or 1.0
+    g_scale = max(g_norm * x_norm, _inf(gx), _inf(bg)) or g_norm * length or 1.0
     d_scale = nu_norm or 1.0
-    c_scale = (nu_norm * g_scale) or 1.0
+    # Each product ``nu_i * slack_i`` is compared with ``nu_i`` times the size
+    # of its own row terms, so a large multiplier cannot hide behind a scale
+    # that is inflated by the reference length.
+    row_terms = tuple(
+        max(
+            sum(abs(a * b) for a, b in zip(row, x, strict=True)),
+            abs(gv),
+            abs(bv),
+        )
+        for row, gv, bv in zip(g, gx, bg, strict=True)
+    )
+    c_scale = max((abs(v) * t for v, t in zip(nu, row_terms, strict=True)), default=0.0)
+    c_scale = c_scale or (nu_norm * g_scale) or 1.0
+    comp_excess = max(
+        (max(0.0, abs(v * s) - abs(v) * floor) for v, s in zip(nu, slack, strict=True)),
+        default=0.0,
+    )
+    # Each row is judged against the size of its own terms, after the
+    # rounding of the whole problem (a few ulps of the largest scale) is
+    # taken off: a row of small numbers cannot hide behind a large one.
+    s_floor = 8.0 * _EPS * s_scale
+    row_stationarity = 0.0
+    for i, value in enumerate(stationarity_vector):
+        terms = (
+            max(
+                sum(abs(a * b) for a, b in zip(h[i], x, strict=True)),
+                abs(q[i]),
+                sum(abs(row[i] * v) for row, v in zip(e, lam, strict=True)),
+                sum(abs(row[i] * v) for row, v in zip(g, nu, strict=True)),
+            )
+            or s_scale
+        )
+        row_stationarity = max(row_stationarity, max(0.0, abs(value) - s_floor) / terms)
+    e_floor = floor + 8.0 * _EPS * e_scale
+    row_equality = 0.0
+    for row, value, bv in zip(e, eq_residual, be, strict=True):
+        terms = max(sum(abs(a * b) for a, b in zip(row, x, strict=True)), abs(bv))
+        row_equality = max(
+            row_equality, max(0.0, abs(value) - e_floor) / (terms or e_scale)
+        )
+    g_floor = floor + 8.0 * _EPS * g_scale
+    row_inequality = max(
+        (
+            max(0.0, s - g_floor) / (terms or g_scale)
+            for s, terms in zip(slack, row_terms, strict=True)
+        ),
+        default=0.0,
+    )
     objective = 0.5 * _dot(x, hx) + _dot(q, x)
     lagrangian = objective + _dot(lam, eq_residual) + _dot(nu, slack)
     return InequalityKKTResidual(
@@ -730,11 +800,11 @@ def _kkt(
         inequality_scale=g_scale,
         dual_scale=d_scale,
         complementarity_scale=c_scale,
-        scaled_stationarity=stationarity / s_scale,
-        scaled_equality=equality / e_scale,
-        scaled_inequality=inequality / g_scale,
+        scaled_stationarity=row_stationarity,
+        scaled_equality=row_equality,
+        scaled_inequality=row_inequality,
         scaled_dual_sign=dual_sign / d_scale,
-        scaled_complementarity=complementarity / c_scale,
+        scaled_complementarity=comp_excess / c_scale,
         objective=objective,
         lagrangian=lagrangian,
     )
@@ -1736,13 +1806,14 @@ def solve_convex_qp(
     # Length scale of the problem (no absolute floor): the size of the
     # unconstrained minimizer ``||q|| / ||H||``, of the right-hand sides and
     # of the start. All feasibility and step tests are relative to it.
+    # ``constraint_length`` leaves out the minimizer: it decides which rows
+    # contain the start, and a large linear term must not widen that band.
+    constraint_length = max(_inf(g_rhs), _inf(e_rhs), _inf(start))
     cfg = replace(
         cfg,
         length=max(
             cfg.q_norm / h_norm if h_norm > 0.0 else 0.0,
-            _inf(g_rhs),
-            _inf(e_rhs),
-            _inf(start),
+            constraint_length,
         ),
     )
 
@@ -1873,7 +1944,10 @@ def solve_convex_qp(
     current: list[Vector] = list(e_rows)
     for k in range(len(g_rows)):
         slack = g_rhs[k] - _dot(g_rows[k], x_start)
-        if abs(slack) <= ftol(k, x_start) and _independent_of(current, g_rows[k]):
+        band = cfg.feasibility_tolerance * max(
+            constraint_length or cfg.length, _inf(x_start)
+        )
+        if abs(slack) <= band and _independent_of(current, g_rows[k]):
             work0.append(k)
             current.append(g_rows[k])
     outcome = _run(h, q, e_rows, g_rows, g_rhs, x_start, work0, cfg)
