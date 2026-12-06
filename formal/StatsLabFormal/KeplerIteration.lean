@@ -6,6 +6,9 @@ Fixed-point and Newton iterations for Kepler's equation, with a priori error bou
 import StatsLabFormal.OrbitMeanMotion
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Solving Kepler's equation `E - e sin E = M`
@@ -29,7 +32,7 @@ Sources: Danby, *Fundamentals of Celestial Mechanics*, 2nd ed. 1988, §6.6; Colw
 *Solving Kepler's Equation over Three Centuries*, 1993. Read status: citation only.
 -/
 
-open Real Set
+open Real Set Filter Topology
 
 namespace StatsLab.Kepler
 
@@ -139,5 +142,157 @@ theorem newton_error {e : ℝ} (he0 : 0 ≤ e) (he1 : e < 1) {M Es : ℝ} (hs : 
           (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hcc he0) (abs_nonneg _))
           (by linarith) hD
     _ = e / (1 - e) * |E - Es| ^ 2 := by ring
+
+/-! ### Sharp Newton constant and convergence from `E₀ = M` -/
+
+/-- One-sided second-order Taylor bound for `sin`, for `|s| ≤ 1`. -/
+lemma sin_taylor_aux {s : ℝ} (hs : |s| ≤ 1) (a x : ℝ) :
+    s * (sin x - sin a - cos a * (x - a)) ≤ (x - a) ^ 2 / 2 := by
+  have hg : ∀ y, HasDerivAt (fun y => (y - a) * (y - a) / 2 - s * (sin y - sin a - cos a * (y - a)))
+      ((y - a) - s * (cos y - cos a)) y := by
+    intro y
+    have h1 := (((hasDerivAt_id' y).sub_const a).fun_mul ((hasDerivAt_id' y).sub_const a)).div_const 2
+    have h2 := (((hasDerivAt_sin y).sub_const (sin a)).fun_sub
+      (((hasDerivAt_id' y).sub_const a).const_mul (cos a))).const_mul s
+    exact (h1.fun_sub h2).congr_deriv (by ring)
+  have hcos : ∀ y, |s * (cos y - cos a)| ≤ |y - a| := fun y => by
+    rw [abs_mul]
+    calc |s| * |cos y - cos a| ≤ 1 * |y - a| :=
+          mul_le_mul hs (abs_cos_sub_cos_le y a) (abs_nonneg _) zero_le_one
+      _ = |y - a| := one_mul _
+  have hcont : Continuous
+      (fun y => (y - a) * (y - a) / 2 - s * (sin y - sin a - cos a * (y - a))) :=
+    continuous_iff_continuousAt.2 fun y => (hg y).continuousAt
+  suffices h : 0 ≤ (x - a) * (x - a) / 2 - s * (sin x - sin a - cos a * (x - a)) by
+    rw [sq]; linarith
+  rcases le_total a x with hax | hxa
+  · have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a) hcont.continuousOn
+      (fun y _ => (hg y).hasDerivWithinAt) (fun y hy => by
+        rw [interior_Ici] at hy
+        have h1 := le_abs_self (s * (cos y - cos a))
+        have h2 := hcos y
+        rw [abs_of_pos (sub_pos.2 hy)] at h2
+        linarith)
+    have h3 := hmono (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hax) hax
+    simp only [sub_self, mul_zero, zero_div] at h3
+    exact h3
+  · have hanti := antitoneOn_of_hasDerivWithinAt_nonpos (convex_Iic a) hcont.continuousOn
+      (fun y _ => (hg y).hasDerivWithinAt) (fun y hy => by
+        rw [interior_Iic] at hy
+        have h1 := neg_abs_le (s * (cos y - cos a))
+        have h2 := hcos y
+        rw [abs_of_neg (sub_neg.2 hy)] at h2
+        linarith)
+    have h3 := hanti (Set.mem_Iic.2 hxa) (Set.mem_Iic.2 le_rfl) hxa
+    simp only [sub_self, mul_zero, zero_div] at h3
+    exact h3
+
+/-- `|sin x - sin a - cos a (x - a)| ≤ (x - a)² / 2`. -/
+theorem abs_sin_taylor_le (a x : ℝ) :
+    |sin x - sin a - cos a * (x - a)| ≤ (x - a) ^ 2 / 2 := by
+  rw [abs_le]
+  constructor
+  · have := sin_taylor_aux (s := -1) (by rw [abs_neg, abs_one]) a x
+    linarith
+  · have := sin_taylor_aux (s := 1) (by rw [abs_one]) a x
+    linarith
+
+/-- **Sharp Newton step:** `|N(E) - E*| ≤ e / (2(1 - e)) · |E - E*|²`, the constant
+`max|f''| / (2 min|f'|)` of the Taylor argument. -/
+theorem newton_error_sharp {e : ℝ} (he0 : 0 ≤ e) (he1 : e < 1) {M Es : ℝ}
+    (hs : kepler e Es = M) (E : ℝ) :
+    |newton e M E - Es| ≤ e / (2 * (1 - e)) * |E - Es| ^ 2 := by
+  have hcos : e * cos E ≤ e := mul_le_of_le_one_right he0 (cos_le_one E)
+  have hD : 1 - e ≤ 1 - e * cos E := by linarith
+  have hDpos : 0 < 1 - e * cos E := by linarith
+  have hinv : (1 - e * cos E) * (1 - e * cos E)⁻¹ = 1 := mul_inv_cancel₀ hDpos.ne'
+  have key : newton e M E - Es
+      = -e * (sin Es - sin E - cos E * (Es - E)) / (1 - e * cos E) := by
+    rw [newton, ← hs, eq_div_iff hDpos.ne']
+    simp only [kepler]
+    linear_combination (-(E - e * sin E - (Es - e * sin Es))) * hinv
+  rw [key, abs_div, abs_mul, abs_neg, abs_of_nonneg he0, abs_of_pos hDpos]
+  have ht := abs_sin_taylor_le E Es
+  calc e * |sin Es - sin E - cos E * (Es - E)| / (1 - e * cos E)
+      ≤ e * ((Es - E) ^ 2 / 2) / (1 - e) :=
+        div_le_div₀ (mul_nonneg he0 (by positivity)) (mul_le_mul_of_nonneg_left ht he0)
+          (by linarith) hD
+    _ = e / (2 * (1 - e)) * |E - Es| ^ 2 := by rw [sq_abs, mul_comm 2 (1 - e), ← div_div]; ring
+
+/-- A sequence with `d_{k+1} ≤ c d_k²` satisfies `c d_k ≤ (c d_0)^{2^k}`. -/
+theorem quadratic_iterate {c : ℝ} (hc : 0 ≤ c) (d : ℕ → ℝ) (hd : ∀ k, 0 ≤ d k)
+    (hstep : ∀ k, d (k + 1) ≤ c * d k ^ 2) (k : ℕ) : c * d k ≤ (c * d 0) ^ 2 ^ k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    calc c * d (k + 1) ≤ c * (c * d k ^ 2) := mul_le_mul_of_nonneg_left (hstep k) hc
+      _ = (c * d k) ^ 2 := by ring
+      _ ≤ ((c * d 0) ^ 2 ^ k) ^ 2 := pow_le_pow_left₀ (mul_nonneg hc (hd k)) ih 2
+      _ = (c * d 0) ^ 2 ^ (k + 1) := by rw [← pow_mul, pow_succ]
+
+/-- **Newton iterates from any start:** with `c = e / (2(1 - e))`,
+`c |Nᵏ(E₀) - E*| ≤ (c |E₀ - E*|)^{2^k}`; quadratic convergence once `|E₀ - E*| < 1/c`. -/
+theorem newton_iterate_error {e : ℝ} (he0 : 0 ≤ e) (he1 : e < 1) {M Es : ℝ}
+    (hs : kepler e Es = M) (E₀ : ℝ) (k : ℕ) :
+    e / (2 * (1 - e)) * |(newton e M)^[k] E₀ - Es|
+      ≤ (e / (2 * (1 - e)) * |E₀ - Es|) ^ 2 ^ k := by
+  have hc : 0 ≤ e / (2 * (1 - e)) := div_nonneg he0 (by linarith)
+  exact quadratic_iterate hc (fun k => |(newton e M)^[k] E₀ - Es|) (fun k => abs_nonneg _)
+    (fun k => by
+      rw [Function.iterate_succ_apply']
+      exact newton_error_sharp he0 he1 hs _) k
+
+/-- **Started at `E₀ = M`:** `c |Nᵏ(M) - E*| ≤ (e² / (2(1 - e)))^{2^k}`. -/
+theorem newton_error_from_M {e : ℝ} (he0 : 0 ≤ e) (he1 : e < 1) {M Es : ℝ}
+    (hs : kepler e Es = M) (k : ℕ) :
+    e / (2 * (1 - e)) * |(newton e M)^[k] M - Es| ≤ (e ^ 2 / (2 * (1 - e))) ^ 2 ^ k := by
+  have h0 : |M - Es| ≤ e := by
+    rw [← hs, abs_sub_comm]
+    exact kepler_abs_sub_le he0 Es
+  have hc : 0 ≤ e / (2 * (1 - e)) := div_nonneg he0 (by linarith)
+  calc e / (2 * (1 - e)) * |(newton e M)^[k] M - Es|
+      ≤ (e / (2 * (1 - e)) * |M - Es|) ^ 2 ^ k := newton_iterate_error he0 he1 hs M k
+    _ ≤ (e ^ 2 / (2 * (1 - e))) ^ 2 ^ k := by
+      apply pow_le_pow_left₀ (mul_nonneg hc (abs_nonneg _))
+      calc e / (2 * (1 - e)) * |M - Es| ≤ e / (2 * (1 - e)) * e :=
+            mul_le_mul_of_nonneg_left h0 hc
+        _ = e ^ 2 / (2 * (1 - e)) := by ring
+
+/-- The ratio `e² / (2(1 - e))` is below one exactly when `e < √3 - 1 ≈ 0.732`. -/
+theorem newton_ratio_lt_one {e : ℝ} (he0 : 0 ≤ e) (he : e < √3 - 1) :
+    e ^ 2 / (2 * (1 - e)) < 1 := by
+  have h3 : (e + 1) ^ 2 < √3 ^ 2 := pow_lt_pow_left₀ (by linarith) (by linarith) two_ne_zero
+  rw [sq_sqrt (by norm_num)] at h3
+  have h1 : e < 1 := by nlinarith
+  rw [div_lt_one (by linarith)]
+  nlinarith
+
+/-- **Newton's method from `E₀ = M` converges for every `M` when `0 < e < √3 - 1`.** -/
+theorem newton_tendsto_from_M {e : ℝ} (he0 : 0 < e) (he : e < √3 - 1) {M Es : ℝ}
+    (hs : kepler e Es = M) : Tendsto (fun k => (newton e M)^[k] M) atTop (𝓝 Es) := by
+  have hq1 := newton_ratio_lt_one he0.le he
+  have he1 : e < 1 := by
+    have h3 : √3 < 2 := by
+      rw [sqrt_lt' (by norm_num)]
+      norm_num
+    linarith
+  have hq0 : 0 ≤ e ^ 2 / (2 * (1 - e)) := div_nonneg (sq_nonneg e) (by linarith)
+  have hc : 0 < e / (2 * (1 - e)) := div_pos he0 (by linarith)
+  have hk : ∀ k : ℕ, k ≤ 2 ^ k := fun k => by
+    induction k with
+    | zero => simp
+    | succ n ih =>
+      have : 0 < 2 ^ n := by positivity
+      rw [pow_succ]
+      omega
+  have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).div_const (e / (2 * (1 - e)))
+  rw [zero_div] at hlim
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero (fun k => norm_nonneg _) (fun k => ?_) hlim
+  rw [Real.norm_eq_abs, le_div_iff₀ hc]
+  calc |(newton e M)^[k] M - Es| * (e / (2 * (1 - e)))
+      = e / (2 * (1 - e)) * |(newton e M)^[k] M - Es| := mul_comm _ _
+    _ ≤ (e ^ 2 / (2 * (1 - e))) ^ 2 ^ k := newton_error_from_M he0.le he1 hs k
+    _ ≤ (e ^ 2 / (2 * (1 - e))) ^ k := pow_le_pow_of_le_one hq0 hq1.le (hk k)
 
 end StatsLab.Kepler
