@@ -23,7 +23,9 @@ the mathematics re-derived.
   near-circular orbits; its relative error reached 1 at `e = 2e-8`. The new
   error is about `1e-16 / e` (5.0e-9 at `e = 2e-8`). The identity is proved
   in Lean (ADR-0475). The unreachable "negative radicand" `ValueError` is
-  gone.
+  gone. The bound flag is the sign of `E` and `apogee_radius` follows it
+  (`inf` unless bound), so the two agree within rounding of the escape speed,
+  where the eccentricity can round to 1.
 
 ### Removed (the probstat name, ADR-0464)
 

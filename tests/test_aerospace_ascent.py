@@ -520,6 +520,49 @@ class OrbitTests(unittest.TestCase):
                     got = orbital_elements(r - EARTH_RADIUS, speed, gamma).eccentricity
                     self.assertLess(abs(got - ecc), 1e-12 * max(1.0, ecc))
 
+    def test_bound_flag_and_apogee_agree_at_escape(self) -> None:
+        """Within rounding of the escape speed ``bound`` and a finite apogee agree.
+
+        The eccentricity of such a state rounds to 1 (or to just below 1 on an
+        unbound state); the sign of ``E`` decides, and the apogee follows it.
+        A bound state has ``r_a >= r_p``.
+        """
+        # States found by a scan of random states within 1e-15 of the escape
+        # speed: the hypot form of the eccentricity alone gave ``e >= 1`` on
+        # a bound state (``bound`` and a finite apogee disagreed).
+        found = (
+            (2014882.7579549425, 9745.963105015595, 1.1571790234381594),
+            (4210595.6576025635, 8676.84608937176, -1.1240668729681782),
+            (831852.060014975, 10515.176887169362, -1.1110835151061782),
+            (2943666.9853745885, 9247.703616650511, 0.8944383311763959),
+            (2932549.2888057902, 9253.223214568774, -1.1957313343661171),
+            (478839.7538151327, 10782.452338654066, 0.44356083872347374),
+        )
+        for altitude, speed, gamma in found:
+            with self.subTest(altitude=altitude, gamma=gamma):
+                el = orbital_elements(altitude, speed, gamma)
+                self.assertEqual(el.bound, el.specific_energy < 0.0)
+                self.assertEqual(el.bound, math.isfinite(el.apogee_radius))
+                if el.bound:
+                    self.assertGreaterEqual(el.apogee_radius, el.perigee_radius)
+        for altitude in (2.0e5, 7.5e5, 3.0e6):
+            radius = EARTH_RADIUS + altitude
+            escape = math.sqrt(2.0 * EARTH_MU / radius)
+            for gamma in (0.0, 0.3, -0.9):
+                for exponent in range(9, 17):
+                    for sign in (-1.0, 1.0):
+                        speed = escape * (1.0 + sign * 10.0 ** (-exponent))
+                        with self.subTest(
+                            altitude=altitude, gamma=gamma, exponent=exponent, s=sign
+                        ):
+                            el = orbital_elements(altitude, speed, gamma)
+                            self.assertEqual(el.bound, el.specific_energy < 0.0)
+                            self.assertEqual(el.bound, math.isfinite(el.apogee_radius))
+                            if el.bound:
+                                self.assertGreaterEqual(
+                                    el.apogee_radius, el.perigee_radius
+                                )
+
     def test_coast_validation(self) -> None:
         """Invalid coast arguments are rejected."""
         with self.assertRaises(ValueError):

@@ -15,7 +15,8 @@ pass. From the repository root:
    ``1 + 2 E H^2/mu^2`` equals the sum of squares ``(1 - k cos^2 g)^2 +
    (k cos g sin g)^2`` with ``k = r v^2/mu`` (``radicand_eq``),
    ``r_p <= r <= r_a`` (``periapsis_le``, ``le_apoapsis``) and ``r_p + r_a = 2a``
-   (``periapsis_add_apoapsis``, ``sma_eq``). On near-circular orbits, where
+   (``periapsis_add_apoapsis``, ``sma_eq``), ``bound`` agrees with a finite
+   apogee near the escape speed (``ecc_lt_one_iff``). On near-circular orbits, where
    ``sqrt(1 + 2 E H^2/mu^2)`` cancels, the library's eccentricity must be as
    accurate against 60-digit arithmetic as the sum-of-squares form (the library
    evaluates that form since ADR-0476).
@@ -161,6 +162,21 @@ def elements() -> None:
         "periapsis_add_apoapsis",
         worst_sum < 1e-12,
         f"max |r_p + r_a - 2a|/a {worst_sum:.1e}",
+    )
+
+    escape_bad = 0
+    for _ in range(20000):
+        h = rng.uniform(1e5, 5e6)
+        r = EARTH_RADIUS + h
+        v = math.sqrt(2.0 * EARTH_MU / r) * (
+            1.0 + rng.choice((-1.0, 1.0)) * 10.0 ** rng.uniform(-16.0, -9.0)
+        )
+        el = orbital_elements(h, v, rng.uniform(-1.2, 1.2))
+        escape_bad += el.bound != math.isfinite(el.apogee_radius)
+    check(
+        "ecc_lt_one_iff (bound flag vs finite apogee)",
+        escape_bad == 0,
+        f"{escape_bad} of 20000 states within 1e-9 of the escape speed disagree",
     )
 
     try:

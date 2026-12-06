@@ -115,6 +115,8 @@ pitch-over kick (`gamma' = 0` before it), `m' = -mdot`, with
   orbits: its relative error reaches 1 near `e = 1e-8`, against about
   `1e-16 / e` for the `hypot` form. The identity is proved in Lean
   (`formal/StatsLabFormal/TwoBodyConservation.lean`, `radicand_eq`).
+  The bound flag is the sign of `E`, and `r_a` follows it: `r_a = inf` unless
+  `E < 0`, and on a bound state whose `e` rounds to 1, `r_a = a (1 + e)`.
 
 - Domain: `v > 0`, `H != 0`; `r_a = inf` and `E >= 0` mean an unbound
   orbit. Perigee and apogee altitudes are `r_p - R_E` and `r_a - R_E`

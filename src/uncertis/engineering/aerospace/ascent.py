@@ -775,7 +775,7 @@ class OrbitalElements:
             on a hyperbola.
         eccentricity: ``e = sqrt(1 + 2 E h^2 / mu^2)``.
         perigee_radius: ``r_p = p / (1 + e)`` (m), ``p = h^2/mu``.
-        apogee_radius: ``r_a = p / (1 - e)`` (m); ``inf`` when ``e >= 1``.
+        apogee_radius: ``r_a = p / (1 - e)`` (m); ``inf`` unless ``E < 0``.
         perigee_altitude: ``r_p - R_E`` (m); negative when the orbit
             intersects the planet.
         apogee_altitude: ``r_a - R_E`` (m); ``inf`` when unbound.
@@ -833,7 +833,7 @@ def orbital_elements(
     With ``r = R_E + h``, ``E = v^2/2 - mu/r``, ``H = r v cos(gamma)``,
     ``p = H^2/mu`` and ``q = r v^2/mu``:
     ``e = hypot(1 - q cos^2(gamma), q cos(gamma) sin(gamma))``,
-    ``r_p = p/(1+e)``, ``r_a = p/(1-e)`` (``inf`` if ``e >= 1``) and
+    ``r_p = p/(1+e)``, ``r_a = p/(1-e)`` (``inf`` unless ``E < 0``) and
     ``a = -mu/(2E)``. The eccentricity is the length of the eccentricity
     vector; it equals ``sqrt(1 + 2 E H^2/mu^2)``, but that form subtracts
     nearly equal numbers on a near-circular orbit and loses half the digits
@@ -878,7 +878,16 @@ def orbital_elements(
     ecc = math.hypot(1.0 - q * cos_g * cos_g, q * cos_g * sin_g)
     r_p = parameter / (1.0 + ecc)
     bound = energy < 0.0
-    r_a = parameter / (1.0 - ecc) if ecc < 1.0 else math.inf
+    # The sign of E decides bound or unbound; r_a follows it. Within about
+    # 1e-15 of the escape speed the eccentricity above can round to 1 on a
+    # bound state (or just below 1 on an unbound one), so ``e < 1`` alone could
+    # contradict ``bound``. On a bound state r_a = a (1 + e) = 2a at e = 1.
+    if not bound:
+        r_a = math.inf
+    elif ecc < 1.0:
+        r_a = parameter / (1.0 - ecc)
+    else:
+        r_a = -EARTH_MU * (1.0 + ecc) / (2.0 * energy)
     a = -EARTH_MU / (2.0 * energy) if energy != 0.0 else math.inf
     return OrbitalElements(
         energy,

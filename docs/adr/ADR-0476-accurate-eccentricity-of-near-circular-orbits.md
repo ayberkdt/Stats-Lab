@@ -57,3 +57,25 @@ root: the remaining error of `e` is about one ulp of `q`, a relative error near
   parabola (`e` near 1, `E` near 0); that is a property of the problem, not of
   the formula, and is not addressed here.
 - No public name, argument or return type changes.
+
+## Addendum: bound flag and apogee near the escape speed
+
+Checking `r_p`, `r_a` and the bound decision near `e = 1` against 60-digit
+arithmetic (inputs taken as the exact floating-point values, speeds
+`v_esc (1 +- 1e-2 ... 1e-14)`) showed:
+
+- `e` is accurate (relative error about `1e-16`); `r_p = p/(1+e)` has no
+  cancellation. The relative error of `r_a = p/(1-e)` is about `1e-16/(1-e)`,
+  the same as that of `a = -mu/(2E)` and of the alternative `r_a = a (1+e)`
+  (both limited by the rounding of `E`), so no other formula is more accurate
+  and none replaces it.
+- The square-root form had the sign of `E` built into `e`, so `e < 1` and
+  `E < 0` agreed. The `hypot` form does not: among 200,000 random states
+  within `1e-9` of the escape speed, 384 (all within about `1e-15`) had a
+  bound state with `e` rounded to 1, so `bound` was true and `r_a` was
+  `inf`; the same scan finds no such state with the square-root form.
+- Decision: `bound = E < 0` decides, and `r_a` follows it (`inf` unless
+  bound). On a bound state with `e >= 1` after rounding, `r_a = a (1 + e)`
+  (about `2a`); otherwise `r_a = p/(1-e)` as before. Values for every state
+  away from that rounding band are unchanged. The test
+  `test_bound_flag_and_apogee_agree_at_escape` fails on the previous code.
