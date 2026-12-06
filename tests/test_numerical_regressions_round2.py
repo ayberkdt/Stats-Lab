@@ -27,6 +27,7 @@ from uncertis.stats.distributions import (
 )
 from uncertis.stats.distributions._special import regularized_beta, regularized_gamma_p
 from uncertis.stats.inference import (
+    InputRoundingWarning,
     bootstrap_confidence_interval,
     kolmogorov_smirnov_test,
     noncentral_t_cdf,
@@ -584,7 +585,11 @@ class OffsetCentringTests(unittest.TestCase):
         within_b = sum((v - mean_b) ** 2 for v in b)
         exact_f = between / ((within_a + within_b) / 4)
         self.assertEqual(exact_f, Fraction(8, 5))
-        self.assertAlmostEqual(one_way_anova(first, second).statistic, 1.6, delta=1e-14)
+        # The values are dyadic and exact, but a float cannot say so: the
+        # input-rounding diagnostic of ADR-0478 warns for this offset.
+        with self.assertWarns(InputRoundingWarning):
+            anova = one_way_anova(first, second)
+        self.assertAlmostEqual(anova.statistic, 1.6, delta=1e-14)
         exact_t = float(mean_a - mean_b) / math.sqrt(
             float((within_a / 2) / 3 + (within_b / 2) / 3)
         )

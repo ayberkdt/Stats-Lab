@@ -128,7 +128,7 @@ print(tuple(round(math.sqrt(covariance[i][i]), 4) for i in range(2)))
 ```
 
 ```text
-(2.5193, 0.8071) True relative reduction or step tolerance met
+(2.5193, 0.8071) True relative reduction tolerance met
 cost=1.663e-03
 (0.0163, 0.009)
 ```

@@ -82,6 +82,7 @@ from uncertis.numerics.linalg.covariance_operators import (
     is_covariance_factor,
 )
 from uncertis.stats.distributions import Normal, Poisson
+from uncertis.stats.distributions._continuous import log_diff_exp as _log_diff_exp
 from uncertis.stats.distributions._special import log_gamma_ratio
 
 __all__ = [
@@ -146,20 +147,6 @@ def _positive(value: float, name: str) -> float:
     if number <= 0.0:
         raise ValueError(f"{name} must be strictly positive")
     return number
-
-
-def _log_diff_exp(upper: float, lower: float) -> float:
-    """Return ``log(exp(upper) - exp(lower))`` for ``upper >= lower``.
-
-    References:
-        [EQ-INV-OLX-003].
-
-    """
-    if lower == -math.inf:
-        return upper
-    if upper <= lower:
-        return -math.inf
-    return upper + math.log1p(-math.exp(lower - upper))
 
 
 def _symmetric_matrix(

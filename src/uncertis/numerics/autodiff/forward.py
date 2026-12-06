@@ -945,6 +945,30 @@ def _split(
     return value, None
 
 
+def _atan2_slopes(
+    y: float | Dual, x: float | Dual
+) -> tuple[float | Dual, float | Dual]:
+    """Return ``(x / r^2, -y / r^2)``, the partials of ``atan2(y, x)``.
+
+    The squared radius ``x^2 + y^2`` underflows below about ``1e-154`` and
+    overflows above about ``1e154``. Inside ``(1e-280, 1e280)`` it is
+    formed directly; outside, the quotients are ``(x / r) / r`` with
+    ``r = hypot(x, y)``, which has no such limit.
+
+    Raises:
+        ZeroDivisionError: At the origin.
+
+    References:
+        [EQ-AD-DUAL-001], [REF-PYTHON-MATH].
+
+    """
+    squared = x * x + y * y
+    if 1e-280 < abs(cast(float, _primal(squared))) < 1e280:
+        return x / squared, -y / squared
+    radius = _hypot(x, y)
+    return (x / radius) / radius, (-y / radius) / radius
+
+
 def _atan2(y: float | Dual, x: float | Dual) -> float | Dual:
     """Return ``atan2(y, x)``; gradient ``(x, -y) / (x^2 + y^2)``.
 
@@ -961,16 +985,14 @@ def _atan2(y: float | Dual, x: float | Dual) -> float | Dual:
     y_value, y_tangent = _split(y, order)
     x_value, x_tangent = _split(x, order)
     value = _atan2(y_value, x_value)
-    radius = x_value * x_value + y_value * y_value
+    d_y, d_x = _atan2_slopes(y_value, x_value)
     template = y_tangent if y_tangent is not None else x_tangent
     assert template is not None
     tangent = [0.0 * t for t in template]
     if y_tangent is not None:
-        factor = x_value / radius
-        tangent = [s + factor * t for s, t in zip(tangent, y_tangent, strict=True)]
+        tangent = [s + d_y * t for s, t in zip(tangent, y_tangent, strict=True)]
     if x_tangent is not None:
-        factor = -y_value / radius
-        tangent = [s + factor * t for s, t in zip(tangent, x_tangent, strict=True)]
+        tangent = [s + d_x * t for s, t in zip(tangent, x_tangent, strict=True)]
     return _new(value, tuple(tangent), order)
 
 
@@ -1002,8 +1024,29 @@ def _cosh(x: float | Dual) -> float | Dual:
     return math.cosh(x)
 
 
+def _sech_squared(x: float | Dual) -> float | Dual:
+    """Return ``sech(x)^2 = 1 - tanh(x)^2`` without cancellation or overflow.
+
+    For ``|x| > 1`` ``sech(x)^2 = 4 e / (1 + e)^2`` with ``e = exp(-2 |x|)``
+    keeps full relative precision (``1 - tanh(x)^2`` loses all of it as
+    ``tanh(x)`` approaches one); for ``|x| <= 1`` the difference loses less
+    than two bits and is kept. Both work on duals, so higher derivatives
+    are propagated.
+
+    References:
+        [EQ-AD-DUAL-001], [REF-PYTHON-MATH].
+
+    """
+    if abs(cast(float, _primal(x))) <= 1.0:
+        value = _tanh(x)
+        return 1.0 - value * value
+    magnitude = x if x > 0 else -x
+    e = _exp(-2.0 * magnitude)
+    return 4.0 * e / ((1.0 + e) * (1.0 + e))
+
+
 def _tanh(x: float | Dual) -> float | Dual:
-    """Return ``tanh(x)``; derivative ``1 - tanh(x)^2``.
+    """Return ``tanh(x)``; derivative ``sech(x)^2``.
 
     References:
         [EQ-AD-DUAL-001], [REF-PYTHON-MATH].
@@ -1011,7 +1054,7 @@ def _tanh(x: float | Dual) -> float | Dual:
     """
     if isinstance(x, Dual):
         value = _tanh(x.value)
-        return _new(value, _scaled(x.tangent, 1.0 - value * value), x.order)
+        return _new(value, _scaled(x.tangent, _sech_squared(x.value)), x.order)
     if isinstance(x, _TapeOperand):
         return x._admath("tanh", (x,))
     return math.tanh(x)

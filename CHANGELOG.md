@@ -14,6 +14,140 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (core numerical audit, ADR-0479)
+
+- `numerics.optimize.solve_convex_qp` returned `converged` with a wrong
+  point when the linear term was large (`x = 0` for `min x^2/2 - 2e9 x`,
+  `x <= 1`) or when variables of very different size shared a problem. The
+  start band no longer contains the minimiser length, and the acceptance
+  test takes each row against the size of its own terms. A point it cannot
+  certify is returned as `stagnation`. An error of a component below about
+  `8 eps max(||x||, ||q|| / ||H||)` is not resolved.
+- `numerics.linalg.solve_saddle_point_minres` reported `converged` when one
+  residual block hid the other (a constraint row of size `1e12`). Each
+  block is now checked against its own scale; a failing block gives
+  `stagnation` with stop reason `stationarity_residual` or
+  `feasibility_residual`. `SaddleSolveResult` reports both residuals.
+- `numerics.optimize.minimize_bfgs` and `minimize_nelder_mead` reported
+  convergence on an objective with no minimum (`f(x) = x`). BFGS accepts
+  the relative-step stop only with a relative gradient of at most
+  `eps^(1/3)`; Nelder-Mead stops with `converged=False` when the simplex
+  leaves `max(1, |x0|) / eps`.
+- `numerics.linalg.cholesky_semidefinite` and `symmetrize` used floors with
+  an absolute part of one. A matrix of small scale lost its off-diagonal
+  factor entries, and an indefinite or asymmetric one was accepted (so was
+  `DenseMatrixCovariance([[1e-12, 0], [0, -1e-12]])`). The floors are now
+  relative to the largest entry, and a non-finite entry is refused.
+- `core._scalar.log_beta` cancelled for a large argument (`-32.0` for
+  `(1e15, 1)`, exact `-34.5388`; `0.0` for `(1e300, 1)`). It now combines
+  the Stirling forms analytically: worst error `1.6e-15` on 4,907 pairs
+  from `1e-300` to `1e300`.
+- `stats.descriptive`: `variance`, `covariance`, `z_scores` and
+  `pearson_correlation` subtracted a rounded mean (`variance` of `1e15 + i`
+  gave `8.265625` for `8.25`); `standard_deviation` returned `0.0` for data
+  of size `1e-170` and raised at `1e160`; `median([-1e308, 1e308])` was
+  `inf`; `mean([1e308, 1e308])` raised; `WeightedRunningMoments` depended
+  on the scale of the weights. All are corrected. `variance` still
+  underflows or raises when the variance itself is not representable.
+- `inverse.forward.non_gaussian_laws`: `log(exp(a) - exp(b))` raised for
+  nearly equal arguments and lost digits near them.
+- `numerics.linalg.singular_value_decomposition` returned zero or infinite
+  singular values for matrices below `1e-154` or above `1e154`. The matrix
+  is scaled by a power of two first.
+- The derivative of `admath.tanh` lost all digits by `x = 20` and the
+  gradient of `admath.atan2` failed below `1e-154`, in forward and reverse
+  mode.
+- `numerics.residual_implicit_tangent` and `residual_implicit_adjoint`
+  certified a state whose small component was far from its root beside a
+  large one. The Newton correction is now tested component by component;
+  a residual at its rounding level keeps the former test, so a root with a
+  zero component is accepted.
+- `cholesky`, `cholesky_semidefinite` and `symmetric_eigen` refuse a
+  non-square argument; `solve_lower` and `solve_upper` refuse a right-hand
+  side of the wrong length (a short one was solved as a smaller system).
+
+### Changed (least-squares trial budget, ADR-0478 addendum)
+
+- `numerics.optimize.least_squares` now defaults to `max_iterations=1000`.
+  The limit counts trial steps since ADR-0478, so 200 was a smaller budget
+  than the 200 accepted steps before it. On the 54 NIST nonlinear solves the
+  new default passes 53 with 6,132 residual and Jacobian evaluations in
+  total; the previous solver passed 46 with 8,288. A solve that never
+  converges runs up to five times longer before it stops.
+- At the limit the message reads `iteration limit reached after N trial
+  steps` and gives the largest cosine between `r` and a Jacobian column
+  with the level a minimum needs.
+- Routines that pass their own `max_iterations` to `least_squares` keep
+  their defaults.
+
+### Added (NIST reference check, ADR-0478)
+
+- `tools/nist_strd_check.py` checks the library against the NIST
+  Statistical Reference Datasets in a directory you supply (linear, nonlinear,
+  ANOVA and univariate sets). Every case gets a status (`PASS`, `FAIL` with
+  its kind, `NOT_RUN`). The exit code is 1 on a silent nonlinear failure or a
+  crash. The data are public and are not stored in the repository. The
+  solver settings default to the library's; `--start-scale` passes the
+  starting values as `typical_scale` to the central differences.
+
+### Fixed (certified-reference defects, ADR-0478)
+
+- `numerics.optimize.least_squares` is now Moré's trust-region
+  Levenberg-Marquardt. The step is solved through the QR factorization of
+  `J`. The damping scale is the running maximum of the column norms.
+  - A residual that overflows at a trial point is a rejected step. Before,
+    the solve crashed, as on NIST BoxBOD and MGH17.
+  - `converged=True` requires the largest cosine between `r` and a Jacobian
+    column to be at most `10 sqrt(tol)`, or within ten times the rounding
+    noise of `r`, which is measured with two extra residual evaluations. A
+    stall, which used to pass as convergence (NIST ENSO with 3.9 digits), is
+    now a declared failure.
+  - The gradient stopping test asks for exact orthogonality. A cosine below
+    `tol` could come from one heavily weighted row away from the minimum.
+  - A parameter that no longer affects the residual is reported with
+    `converged=False`, as a plateau or a degenerate minimum.
+  - Without `jacobian`, a claimed convergence is checked against a
+    Richardson-extrapolated difference Jacobian. When the two Gauss-Newton
+    steps differ by more than `sqrt(tol)` of `x` (scaled), the solve is
+    reported as not converged. NIST Kirby2 used to "converge" here with 2.6
+    correct digits.
+  - A new keyword, `typical_scale`, sets the finite-difference scale of
+    parameters far below one.
+  - On the 27 NIST nonlinear problems from both starts, with defaults: 48 of
+    54 solves are correct and 6 are declared failures. Before: 46 correct,
+    one silent failure and two crashes. With `tol 1e-15` and 1000 trials,
+    53 of 54 are correct.
+  - `tolerance` must lie in `(0, 1)`. `iterations` counts trial steps, and
+    `max_iterations` bounds them, rejected ones included.
+- `numerics.optimize.gauss_newton_covariance` forms `R^-1 R^-T` from a QR
+  factor of `J` instead of inverting `J'J`. At the certified Bennett5
+  solution the standard errors go from 7.4 to about 10.3 correct digits; on
+  the other NIST problems the change is below the effect of evaluating the
+  residuals. A numerically rank-deficient `J`, fewer residuals than
+  parameters, a non-finite `J` and a variance outside binary64 are refused,
+  each with its own reason.
+- `stats.inference.one_way_anova` accepts `Decimal` (and `Fraction`) data and
+  subtracts the centre exactly before rounding to float.
+  - Wide integers stay exact on this path.
+  - Decimal exponents beyond binary64 are refused, and so are exact data
+    whose centred values leave the normal binary64 range.
+  - Decimal data with 13 constant leading digits (NIST SmLs09) reach 15
+    digits.
+  - Float input gives the same results. Its limit, about four digits there,
+    comes from binary64 rounding of the data. A new `InputRoundingWarning`
+    says so when half a unit in the last place of the observations could
+    change the sums of squares by more than `1e-6` relative, and states the
+    digits that are then guaranteed. Integer-valued data never warn.
+- `engineering.aerospace.entry_reconstruction.EntryReconstructionSetup` gains
+  `planet_radius` and `gravitational_parameter`, with Earth defaults. The
+  truth, the filter and the batch inversion all use them. Before, the
+  equations of motion always used Earth's constants.
+- `measurement.estimation.directional_cubature_transform` refuses
+  `line_points=1`. One point carries no variance along the direction, so the
+  covariance was wrong even for a linear map.
+- The `central_jacobian` docstring states the failure mode of its default
+  step on coordinates much smaller than one.
+
 ### Fixed (near-circular eccentricity, ADR-0476)
 
 - `engineering.aerospace.ascent.orbital_elements` computes the eccentricity

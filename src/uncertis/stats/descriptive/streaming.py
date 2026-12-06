@@ -1252,13 +1252,64 @@ _WEIGHTED_FIELDS = (
     "excluded",
 )
 
+_WEIGHT_KEEP_LIMIT = 256
+_WEIGHT_REBASE_LIMIT = 400
+
+
+def _weight_base_exponent(weight: float) -> int:
+    """Return the power-of-two exponent that normalises a weight scale.
+
+    Weights of ordinary size (binary exponent within ``+-256``) need no
+    rescaling and give ``0``; larger or smaller magnitudes give their own
+    exponent, so that squares and sums of squares of the rescaled weights
+    cannot overflow or underflow.
+
+    Args:
+        weight: Positive finite weight (or a non-finite value, giving ``0``).
+
+    Returns:
+        The exponent ``e`` such that stored weights are ``w / 2**e``.
+
+    References:
+        [REF-WEST-1979]. No equation is evaluated.
+
+    """
+    exponent = math.frexp(weight)[1]
+    return exponent if abs(exponent) > _WEIGHT_KEEP_LIMIT else 0
+
+
+def _rescale(value: float, shift: int) -> float:
+    """Return ``value * 2**shift``, saturating to a signed infinity.
+
+    Args:
+        value: Float to scale.
+        shift: Binary exponent offset.
+
+    Returns:
+        The scaled value; overflow gives ``+-inf`` and underflow rounds as
+        IEEE arithmetic does.
+
+    References:
+        [REF-WEST-1979]. No equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, shift)
+    except OverflowError:
+        return math.inf if value > 0.0 else -math.inf
+
 
 class WeightedRunningMoments:
     """Mergeable one-pass weighted mean and variance (West's algorithm).
 
     Stores the weight total ``W = sum w_i``, the squared-weight total
     ``V = sum w_i^2``, the weighted mean, and
-    ``S = sum w_i (x_i - mean)^2`` [EQ-STAT-STREAM-004].
+    ``S = sum w_i (x_i - mean)^2`` [EQ-STAT-STREAM-004]. Weights of extreme
+    magnitude are kept internally divided by a power of two, so the mean,
+    every variance convention except ``"frequency"`` (whose denominator
+    ``W - 1`` has absolute units), and the effective sample size do not
+    depend on a common factor of the weights; the public totals and
+    :meth:`to_state` report the weights in the units supplied.
 
     Non-finite values or weights are refused by default
     (``nonfinite="raise"``). With ``nonfinite="count"`` a pair with a NaN or
@@ -1281,6 +1332,7 @@ class WeightedRunningMoments:
         "_shift",
         "_weight",
         "_weight_sq",
+        "_wexp",
         "_mean",
         "_s",
         "_policy",
@@ -1313,6 +1365,7 @@ class WeightedRunningMoments:
         self._shift = 0.0
         self._weight = 0.0
         self._weight_sq = 0.0
+        self._wexp = 0
         self._mean = 0.0
         self._s = 0.0
         for value, weight in pairs:
@@ -1358,6 +1411,10 @@ class WeightedRunningMoments:
             return
         if self._weight == 0.0:
             self._shift = x
+            self._wexp = _weight_base_exponent(w)
+        elif math.frexp(w)[1] - self._wexp > _WEIGHT_REBASE_LIMIT:
+            self._rebase(_weight_base_exponent(w))
+        w = math.ldexp(w, -self._wexp)
         old_weight = self._weight
         new_weight = old_weight + w
         delta = (x - self._shift) - self._mean
@@ -1366,6 +1423,25 @@ class WeightedRunningMoments:
         self._s += old_weight * delta * r
         self._weight = new_weight
         self._weight_sq += w * w
+
+    def _rebase(self, exponent: int) -> None:
+        """Re-express the stored weight sums relative to ``2**exponent``.
+
+        Terms that become negligible against the new scale underflow, which
+        is the correct limit of their contribution.
+
+        Args:
+            exponent: New power-of-two reference for the weights.
+
+        References:
+            [REF-WEST-1979]. No equation is evaluated.
+
+        """
+        shift = self._wexp - exponent
+        self._weight = _rescale(self._weight, shift)
+        self._weight_sq = _rescale(self._weight_sq, 2 * shift)
+        self._s = _rescale(self._s, shift)
+        self._wexp = exponent
 
     def merge(self, other: WeightedRunningMoments) -> WeightedRunningMoments:
         """Return the accumulator of the concatenated weighted data.
@@ -1405,19 +1481,31 @@ class WeightedRunningMoments:
             result._shift = source._shift
             result._weight = source._weight
             result._weight_sq = source._weight_sq
+            result._wexp = source._wexp
             result._mean = source._mean
             result._s = source._s
             result._count = self._count + other._count
             return result
-        w_a, w_b = self._weight, other._weight
+        exponent = max(self._wexp, other._wexp)
+        shift_a = self._wexp - exponent
+        shift_b = other._wexp - exponent
+        w_a = _rescale(self._weight, shift_a)
+        w_b = _rescale(other._weight, shift_b)
         total = w_a + w_b
         delta = ((other._shift - self._shift) + other._mean) - self._mean
         result._count = self._count + other._count
         result._shift = self._shift
+        result._wexp = exponent
         result._weight = total
-        result._weight_sq = self._weight_sq + other._weight_sq
+        result._weight_sq = _rescale(self._weight_sq, 2 * shift_a) + _rescale(
+            other._weight_sq, 2 * shift_b
+        )
         result._mean = self._mean + delta * w_b / total
-        result._s = self._s + other._s + delta * delta * w_a * w_b / total
+        result._s = (
+            _rescale(self._s, shift_a)
+            + _rescale(other._s, shift_b)
+            + delta * delta * w_a * w_b / total
+        )
         return result
 
     @property
@@ -1500,7 +1588,7 @@ class WeightedRunningMoments:
             [EQ-STAT-STREAM-009]. No equation is evaluated.
 
         """
-        _restore_slots(self, state)
+        _restore_slots(self, state, {**_POLICY_DEFAULTS, "_wexp": 0})
 
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
@@ -1520,7 +1608,7 @@ class WeightedRunningMoments:
             return f"WeightedRunningMoments(count={self._count}{tail})"
         return (
             f"WeightedRunningMoments(count={self._count}, "
-            f"total_weight={self._weight!r}, mean={self.mean!r}{tail})"
+            f"total_weight={self.total_weight!r}, mean={self.mean!r}{tail})"
         )
 
     def to_state(self) -> dict[str, object]:
@@ -1530,7 +1618,10 @@ class WeightedRunningMoments:
             Mapping with ``schema_version``, ``type``, ``nonfinite_policy``,
             ``count``, ``shift``, ``total_weight``, ``total_squared_weight``,
             ``mean``, ``s`` and ``excluded``; floats are exact hexadecimal
-            strings.
+            strings. The weight sums are reported in the units of the pushed
+            weights; a squared-weight total below the float range is stored as
+            zero, so a state of such data restores the mean and the
+            population variance but not the squared-weight statistics.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -1545,10 +1636,12 @@ class WeightedRunningMoments:
             "nonfinite_policy": self._policy,
             "count": self._count,
             "shift": encode_float(self._shift),
-            "total_weight": encode_float(self._weight),
-            "total_squared_weight": encode_float(self._weight_sq),
+            "total_weight": encode_float(self.total_weight),
+            "total_squared_weight": encode_float(
+                _rescale(self._weight_sq, 2 * self._wexp)
+            ),
             "mean": encode_float(self._mean),
-            "s": encode_float(self._s),
+            "s": encode_float(_rescale(self._s, self._wexp)),
             "excluded": _excluded_state(self._excluded),
         }
 
@@ -1629,10 +1722,11 @@ class WeightedRunningMoments:
         result = cls(nonfinite=policy)
         result._count = count
         result._shift = shift
-        result._weight = weight
-        result._weight_sq = weight_sq
+        result._wexp = _weight_base_exponent(weight) if weight > 0.0 else 0
+        result._weight = _rescale(weight, -result._wexp)
+        result._weight_sq = _rescale(weight_sq, -2 * result._wexp)
         result._mean = mean
-        result._s = s
+        result._s = _rescale(s, -result._wexp)
         result._excluded = excluded
         return result
 
@@ -1641,13 +1735,14 @@ class WeightedRunningMoments:
         """Return ``W = sum w_i``.
 
         Returns:
-            Non-negative weight total.
+            Non-negative weight total in the units of the pushed weights;
+            ``inf`` if it exceeds the float range.
 
         References:
             [REF-WEST-1979], [EQ-STAT-STREAM-004].
 
         """
-        return self._weight
+        return _rescale(self._weight, self._wexp)
 
     @property
     def effective_sample_size(self) -> float:
@@ -1698,6 +1793,10 @@ class WeightedRunningMoments:
         as repeat counts and divides by ``W - 1``; ``"reliability"`` treats
         weights as relative precisions and divides by ``W - sum w^2 / W``,
         which is unbiased for independent values with a common variance.
+        Population and reliability variances, like the mean and the effective
+        sample size, are unchanged by a common factor of the weights;
+        ``"frequency"`` is not, because its denominator ``W - 1`` is in
+        absolute units.
 
         Args:
             kind: ``"population"``, ``"frequency"``, or ``"reliability"``.
@@ -1720,7 +1819,7 @@ class WeightedRunningMoments:
         if kind == "population":
             denominator = self._weight
         elif kind == "frequency":
-            denominator = self._weight - 1.0
+            denominator = self._weight - _rescale(1.0, -self._wexp)
         elif kind == "reliability":
             denominator = self._weight - self._weight_sq / self._weight
         else:

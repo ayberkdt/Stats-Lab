@@ -37,6 +37,9 @@ from uncertis.numerics.optimize.unconstrained.bounds import Bounds, BoxTransform
 
 # Dennis & Schnabel's suggested relative step tolerance eps^(2/3).
 _DEFAULT_STEP_TOLERANCE = _EPS ** (2.0 / 3.0)
+# A small step certifies convergence only if the relative gradient is below
+# Dennis & Schnabel's suggested gradient tolerance eps^(1/3).
+_RELATIVE_GRADIENT_TOLERANCE = _EPS ** (1.0 / 3.0)
 _WOLFE_C1 = 1e-4
 _WOLFE_C2 = 0.9
 _MAX_LINE_SEARCH = 60
@@ -157,6 +160,21 @@ def _bfgs_core(
         if verdict is not None:
             return x, value, g, iteration + 1, True, verdict
         if relative_step <= step_tolerance:
+            relative_gradient = _relative_gradient(g, x, value, scales)
+            if relative_gradient > _RELATIVE_GRADIENT_TOLERANCE:
+                return (
+                    x,
+                    value,
+                    g,
+                    iteration + 1,
+                    False,
+                    "relative step tolerance met but the relative gradient is "
+                    f"{relative_gradient:.3g} (above "
+                    f"{_RELATIVE_GRADIENT_TOLERANCE:.3g}), so the iterates are "
+                    "still moving along a descent direction (the objective may be "
+                    "unbounded below or the problem badly scaled; gradient norm "
+                    f"{norm(g):.3g})",
+                )
             return (
                 x,
                 value,
@@ -166,6 +184,22 @@ def _bfgs_core(
                 f"relative step tolerance met (gradient norm {norm(g):.3g})",
             )
     return x, value, g, max_iterations, False, "iteration limit reached"
+
+
+def _relative_gradient(g: Vector, x: Vector, value: float, scales: Vector) -> float:
+    """Return the scale-free relative gradient of Dennis and Schnabel.
+
+    ``max_i |g_i| max(|x_i|, typ_i) / max(|f|, 1)``, with the typical value of
+    ``f`` taken as one.
+
+    References:
+        [REF-DENNIS-SCHNABEL-1996, Section 7.2].
+
+    """
+    return max(
+        abs(gi) * max(abs(xi), scale)
+        for gi, xi, scale in zip(g, x, scales, strict=True)
+    ) / max(abs(value), 1.0)
 
 
 def _gradient_verdict(
@@ -419,7 +453,12 @@ def minimize_bfgs(
       verified;
     * a relative step ``max_i |s_i| / max(|x_i|, typ_i) <= step_tolerance``
       (default ``eps^(2/3)``, Dennis and Schnabel) after an accepted step
-      also gives ``converged=True``, with the gradient norm in the message;
+      also gives ``converged=True``, with the gradient norm in the message,
+      provided the relative gradient ``max_i |g_i| max(|x_i|, typ_i) /
+      max(|f|, 1)`` is at most ``eps^(1/3)`` (Dennis and Schnabel); otherwise
+      the iterates are still moving along a descent direction and the run is
+      ``converged=False`` (the objective may be unbounded below or badly
+      scaled);
     * a line search that finds no decrease gives ``converged=True`` only
       when the predicted quasi-Newton decrease ``-g'p/2`` is below
       ``16 eps |f|`` (the decrease cannot be represented); otherwise the run

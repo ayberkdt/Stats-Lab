@@ -32,12 +32,19 @@ Certification
     recomputed from the original ``A``, ``F_u`` and ``F_theta`` (not from the
     matrix that was solved), have a scaled residual of at most the
     tolerance, and (iv) for the residual form the primal point is converged:
-    the Newton correction ``|F_u^-1 F(u, theta)|_inf`` is at most
-    ``tolerance * max(|u|_inf, u_floor)``. That test does not change when
-    ``F`` is multiplied by a constant; ``u_floor`` (default ``1e-12``) is the
-    unit of ``u`` below which a root is treated as zero, so pass a value
-    suited to your units when the root is near zero. For the linear form the
-    primal solve is computed here, and its backward error is gated by (ii).
+    the Newton correction ``du = F_u^-1 F(u, theta)`` satisfies
+    ``|du_i| <= tolerance * max(|u_i|, u_floor)`` for every component, so a
+    small component is checked against its own size and not against the
+    largest one. Where every ``|F_k|`` is within eight ulps of
+    ``(|F_u| |u|)_k`` the residual is at its rounding level and the
+    correction is compared with ``tolerance * max(|u|_inf, u_floor)``
+    instead, so an exactly zero component of a converged root is accepted.
+    That test does not change when ``F`` is multiplied by a
+    constant or a row or column of the system is rescaled; ``u_floor``
+    (default ``1e-12``) is the unit of ``u`` below which a root is treated
+    as zero, so pass a value suited to your units when a root is near zero.
+    For the linear form the primal solve is computed here, and its backward
+    error is gated by (ii).
     A singular system raises :class:`SingularSystemError`; an unconverged
     residual-form point raises :class:`PrimalNotConvergedError` unless the
     caller passes ``allow_uncertified=True``, which returns the result with
@@ -83,6 +90,7 @@ References:
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -100,6 +108,8 @@ Matrix = tuple[Vector, ...]
 IMPLICIT_TOLERANCE = 1e-10
 IMPLICIT_RESIDUAL_TOLERANCE = 1e-8
 IMPLICIT_U_FLOOR = 1e-12
+_EPS = sys.float_info.epsilon
+_ROUNDING_ULPS = 8.0
 
 __all__ = [
     "IMPLICIT_RESIDUAL_TOLERANCE",
@@ -164,7 +174,9 @@ class ImplicitCertificate:
             ``F(u, theta) = 0``.
         primal_residual_norm: ``|b - A u|_inf`` or ``|F(u, theta)|_inf``.
         primal_residual: Primal measure compared with ``tolerance``: for the
-            residual form ``|F_u^-1 F|_inf / max(|u|_inf, u_floor)``, for
+            residual form ``max_i |(F_u^-1 F)_i| / max(|u_i|, u_floor)``
+            (``|F_u^-1 F|_inf / max(|u|_inf, u_floor)`` when ``F`` is at
+            its rounding level), for
             the linear form the scaled backward error of the primal solve.
         adjoint_residual: Scaled ``|M' lambda - q_u|_inf`` for an adjoint
             result, ``None`` for a tangent result.
@@ -547,7 +559,7 @@ def _primal_gate(
         return False
     raise PrimalNotConvergedError(
         f"the Newton correction of the primal point for {label} is "
-        f"{scaled:.3e} relative to max(|u|, u_floor), above the tolerance "
+        f"{scaled:.3e} relative to max(|u_i|, u_floor), above the tolerance "
         f"{tolerance:.3e}; the derivative is not certified. For a root near "
         "zero pass a u_floor in the units of u"
     )
@@ -966,8 +978,14 @@ def _residual_gate(
     """Measure the Newton correction of the primal point and decide.
 
     The correction ``delta = F_u^-1 F(u, theta)`` does not change when ``F``
-    is multiplied by a constant. It is compared with
-    ``tol * max(|u|_inf, u_floor)``.
+    is multiplied by a constant. Each component is compared with its own
+    reference, ``|delta_i| <= tol * max(|u_i|, u_floor)``, so a component
+    far from its root is not hidden by a large one. The exception is a
+    point where every ``|F_k|`` is at most eight ulps of ``(|F_u| |u|)_k``,
+    the size of the terms of that row: ``F`` cannot be evaluated more
+    accurately there, the correction is rounding, and it is compared with
+    ``tol * max(|u|_inf, u_floor)``, so a root with a zero component is
+    accepted.
 
     Args:
         value: ``F(u, theta)``.
@@ -975,7 +993,8 @@ def _residual_gate(
         u: Solution.
         linear: Solver that counts the extra solve.
         tol: Accepted relative correction.
-        u_floor: Smallest magnitude of ``u`` used as the reference.
+        u_floor: Smallest magnitude of a component of ``u`` used as the
+            reference.
         allow_uncertified: Return an uncertified flag instead of raising.
 
     Returns:
@@ -989,7 +1008,21 @@ def _residual_gate(
 
     """
     delta = linear.solve(f_u, value)
-    relative = _norm_vector(delta) / max(_norm_vector(u), u_floor)
+    magnitudes = tuple(abs(a) for a in u)
+    at_rounding_level = all(
+        abs(f)
+        <= _ROUNDING_ULPS
+        * _EPS
+        * math.fsum(abs(c) * a for c, a in zip(row, magnitudes, strict=True))
+        for f, row in zip(value, f_u, strict=True)
+    )
+    if at_rounding_level:
+        relative = _norm_vector(delta) / max(_norm_vector(u), u_floor)
+    else:
+        relative = max(
+            (abs(d) / max(a, u_floor) for d, a in zip(delta, magnitudes, strict=True)),
+            default=0.0,
+        )
     return (
         _norm_vector(value),
         relative,
@@ -1029,9 +1062,9 @@ def residual_implicit_tangent(
         allow_uncertified: If true, a primal point that fails the test
             returns the result with ``certificate.certified == False``
             instead of raising.
-        u_floor: Smallest magnitude of ``u`` used as the reference of the
-            Newton-correction test ``|F_u^-1 F|_inf <= tolerance *
-            max(|u|_inf, u_floor)``.
+        u_floor: Smallest magnitude of a component of ``u`` used as the
+            reference of the componentwise Newton-correction test
+            ``|(F_u^-1 F)_i| <= tolerance * max(|u_i|, u_floor)``.
 
     Returns:
         Solution, tangent and certificate with two linear solves (the
@@ -1123,9 +1156,9 @@ def residual_implicit_adjoint(
         allow_uncertified: If true, a primal point that fails the test
             returns the result with ``certificate.certified == False``
             instead of raising.
-        u_floor: Smallest magnitude of ``u`` used as the reference of the
-            Newton-correction test ``|F_u^-1 F|_inf <= tolerance *
-            max(|u|_inf, u_floor)``.
+        u_floor: Smallest magnitude of a component of ``u`` used as the
+            reference of the componentwise Newton-correction test
+            ``|(F_u^-1 F)_i| <= tolerance * max(|u_i|, u_floor)``.
 
     Returns:
         Solution, goal value, adjoint, gradient and certificate with two

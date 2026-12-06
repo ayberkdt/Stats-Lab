@@ -30,8 +30,9 @@ Assumptions:
 
 Common pitfalls:
     - Hitting an iteration limit returns a result with
-      ``converged=False`` (message ``"iteration limit reached"``) instead
-      of raising; check ``result.converged`` before using ``result.x``.
+      ``converged=False`` (a message starting ``"iteration limit
+      reached"``) instead of raising; check ``result.converged`` before
+      using ``result.x``.
     - ``LeastSquaresResult.cost`` is ``0.5 ||r||^2``, half the residual sum
       of squares; ``gauss_newton_covariance`` estimates the noise variance
       as ``2 cost / (m - n)`` unless ``noise_variance`` is given, and

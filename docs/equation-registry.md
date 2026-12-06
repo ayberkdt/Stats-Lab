@@ -2458,12 +2458,37 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 
 ### EQ-OPT-LM-001 — Levenberg-Marquardt step
 
-`(J'J + lambda diag(J'J)) delta = -J'r`; accept when the cost
-`0.5||r||^2` decreases, then shrink `lambda`, otherwise enlarge it.
+`p(lambda)` minimizes `||J p + r||^2 + lambda ||D p||^2`, with
+`D_ii = max_k ||J_i(x_k)||`, the running maximum of the column norms over
+the iterates. The step is the Gauss-Newton step when `||D p(0)|| <= 1.1 Delta`;
+otherwise `lambda` solves `||D p(lambda)|| = Delta` to `0.1 Delta`, with
+`lambda >= sqrt(eps)` when `J` is rank deficient. The step is accepted when
+`rho = ared / pred >= 1e-4`, with `ared = 1 - ||r(x + p)||^2 / ||r||^2` and
+`pred = (||J p||^2 + 2 lambda ||D p||^2) / ||r||^2`. `Delta` starts at
+`100 ||D x0||` (`100 ||D||` when `x0 = 0`), is reduced to `||D p||` after the
+first trial if that is shorter, is cut for `rho <= 1/4`, and is
+set to `2 ||D p||` when `rho >= 3/4` or `lambda = 0`. The solve stops when
+`|ared|` and `pred` are at most `tol` (not when the radius cut a step with
+`rho >= 3/4`), when `Delta <= tol ||D x||`, or when `r` is exactly orthogonal
+to every column of `J`.
 
-- Domain: residual vector with at least as many components as parameters.
+- Domain: residual vector with at least as many components as parameters;
+  `0 < tol < 1`.
 - Meaning: interpolates between Gauss-Newton and scaled gradient descent for
-  nonlinear least squares and calibration.
+  nonlinear least squares and calibration. A stop counts as convergence only
+  when the largest cosine `|J_i'r| / (||J_i|| ||r||)` is at most
+  `10 sqrt(tol)` or at most `10 nu / ||r||`, where `nu` is the rounding noise
+  of `r` measured by moving `x` four units in the last place. By
+  Cauchy-Schwarz, at a minimum the cosine is at most the square root of the
+  Gauss-Newton `pred`. A stop with a larger cosine is a stall, reported as a
+  failure. A parameter whose column fell to `eps D_ii`, and which moved by its
+  own size changes `r` by less than `eps ||r||`, is reported as unidentified
+  (a plateau), not as a minimum. At a degenerate minimum the cosine test
+  fails. With a difference Jacobian `J(h)`, the Richardson Jacobian
+  `J_R = (4 J(h/2) - J(h)) / 3` gives a Gauss-Newton step `p_R` beside the
+  step `p_h` from `J(h)`; with `D_R` the column norms of `J_R`, if
+  `||D_R (p_R - p_h)|| > sqrt(tol) ||D_R x||`, the Jacobian error moves the
+  solution and the stop is a failure (ADR-0478).
 - Code: `numerics.optimize.least_squares`.
 - Source: [REF-MORE-1978] and [REF-NOCEDAL-WRIGHT-2006, Section 10.3].
 
@@ -2475,6 +2500,10 @@ variance.
 - Domain: local linearity near the optimum, homoscedastic independent
   residuals, and full-rank `J`.
 - Meaning: first-order parameter uncertainty of nonlinear least squares.
+  The inverse is evaluated as `R^-1 R^-T` from `J = QR`, which avoids
+  squaring the condition number in `J'J`; a diagonal of `R` at most
+  `10 n eps` times its column norm is a rank-deficient `J` and is refused
+  (ADR-0478).
 - Code: `numerics.optimize.gauss_newton_covariance`.
 - Source: [REF-SEBER-WILD-2003, Section 2.1].
 
@@ -4991,6 +5020,24 @@ half-unit continuity correction; rank-biserial `(W+ - W-)/(W+ + W-)`.
   variance.
 - Code: `stats.inference.one_way_anova`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 11].
+
+### EQ-INF-ANOVA-002 — Input-rounding sensitivity of the sums of squares
+
+With `delta_ij <= u |x_ij|` (`u = 2^-53`; zero for an integer `|x_ij| <= 2^53`),
+`|dSS_W| <= 2 sum_i sum_j |x_ij - x_bar_i| delta_ij` and
+`|dSS_B| <= 2 sum_i |x_bar_i - x_bar| sum_j delta_ij` to first order. The
+diagnostic is `max(|dSS_W| / SS_W, |dSS_B| / SS_B)`, screened first by the
+Cauchy-Schwarz bound `2 u max|x| sqrt(N / SS)`.
+
+- Domain: the observations of [EQ-INF-ANOVA-001] as binary64 values.
+- Meaning: the change of the sums of squares when every observation moves by
+  up to half a unit in its last place, the rounding of decimal data. The
+  terms in the group-mean errors vanish because deviations sum to zero
+  within each group and the weighted group deviations sum to zero. On the
+  NIST StRD ANOVA sets the guaranteed digits were 1.1 to 1.7 below the
+  digits actually kept. `one_way_anova` warns above `1e-6` (ADR-0478).
+- Code: `stats.inference.one_way_anova`.
+- Source: [REF-CHAN-GOLUB-LEVEQUE-1983].
 
 ### EQ-INF-BOOT-001 — Nonparametric bootstrap bias and standard error
 

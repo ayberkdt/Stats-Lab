@@ -135,7 +135,7 @@ def orbital_cubature_transform(
         covariance: Initial covariance, 6 x 6, positive semidefinite.
         mu: Gravitational parameter, in the units of the state (default
             398600.4418 km^3/s^2).
-        line_points: Gauss-Hermite points along the drift direction, 1 to 100.
+        line_points: Gauss-Hermite points along the drift direction, 2 to 100.
         complement_degree: Degree three, five or seven of the positive rule on
             the five-dimensional complement, which has 10, 42 or 83 points;
             the total is ``line_points`` times that (150 by default).

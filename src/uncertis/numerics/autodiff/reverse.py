@@ -71,6 +71,7 @@ from uncertis.numerics.autodiff.forward import (
     _asin,
     _atan,
     _atan2,
+    _atan2_slopes,
     _cos,
     _cosh,
     _digamma,
@@ -89,6 +90,7 @@ from uncertis.numerics.autodiff.forward import (
     _point,
     _primal,
     _real_pow,
+    _sech_squared,
     _seeds,
     _sin,
     _sinh,
@@ -921,14 +923,14 @@ def _rule_cosh(x: ReverseVariable) -> ReverseVariable:
 
 
 def _rule_tanh(x: ReverseVariable) -> ReverseVariable:
-    """Record ``tanh(x)``; partial ``1 - tanh(x)^2``.
+    """Record ``tanh(x)``; partial ``sech(x)^2``.
 
     References:
         [EQ-AD-REVERSE-001], [REF-PYTHON-MATH].
 
     """
     value = _tanh(x.value)
-    return x._unary(value, 1.0 - value * value)
+    return x._unary(value, _sech_squared(x.value))
 
 
 def _rule_erf(x: ReverseVariable) -> ReverseVariable:
@@ -1067,10 +1069,10 @@ def _record_atan2(y: object, x: object) -> ReverseVariable:
 
     """
     tape, (y_value, x_value), variables = _split_operands((y, x))
-    radius = x_value * x_value + y_value * y_value
+    radius = _hypot(x_value, y_value)
     if _primal(radius) == 0.0:
         raise _not_differentiable("atan2", radius)
-    slopes = (x_value / radius, -y_value / radius)
+    slopes = _atan2_slopes(y_value, x_value)
     parents = tuple(index for _, index in variables)
     partials = tuple(slopes[position] for position, _ in variables)
     return tape.push(_atan2(y_value, x_value), parents, partials)

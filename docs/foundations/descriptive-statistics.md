@@ -106,12 +106,18 @@ beside the coefficient.
 
 ## Numerical note
 
-The implementation uses `math.fsum` and a centered two-pass variance. This is
-more stable than the algebraically equivalent one-pass expression
-`mean(x^2) - mean(x)^2`, which can suffer catastrophic cancellation when values
-are large and tightly clustered.
+The implementation uses `math.fsum` and a centered two-pass variance with the
+correction of Chan, Golub and LeVeque: `sum((x - m)^2) - (sum(x - m))^2 / n`
+removes the error of the rounded mean `m`. This is more stable than the
+algebraically equivalent one-pass expression `mean(x^2) - mean(x)^2`, which
+can suffer catastrophic cancellation when values are large and tightly
+clustered. Deviations are divided by a power of two before squaring, so
+`standard_deviation`, `z_scores` and `pearson_correlation` work for data of
+any magnitude; `variance` underflows or raises only when the variance itself
+is outside the float range (ADR-0479).
 
-References: [REF-NIST-EDA], [REF-WASSERMAN-2004, Chapter 7].
+References: [REF-NIST-EDA], [REF-WASSERMAN-2004, Chapter 7],
+[REF-CHAN-GOLUB-LEVEQUE-1983].
 
 ## Streaming (one-pass) summaries
 
@@ -198,7 +204,7 @@ print(f"mean(x^2) - mean(x)^2 < 0: {naive < 0} (true variance {float(m2):.3f})")
 relative error      variance  skewness
 RunningMoments      3.3e-16   2.9e-16
 7 merged chunks     9.8e-17   4.2e-16
-two-pass            2.4e-15   8.8e-08
+two-pass            1.3e-16   8.8e-08
 unshifted Welford   2.0e-08
 mean(x^2) - mean(x)^2 < 0: True (true variance 0.956)
 ```

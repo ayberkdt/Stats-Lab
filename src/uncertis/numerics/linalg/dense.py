@@ -8,7 +8,7 @@ hidden jitter. Accumulations use :func:`math.fsum` to limit cancellation.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Sized
 from dataclasses import dataclass
 from operator import mul
 
@@ -99,7 +99,10 @@ def symmetrize(
     Args:
         values: Square finite matrix.
         name: Field name used in error messages.
-        relative_tolerance: Allowed relative mirror mismatch.
+        relative_tolerance: Allowed mirror mismatch ``|a_ij - a_ji|`` as a
+            fraction of the largest entry magnitude, so the decision does not
+            depend on the scale of the matrix; exactly mirrored (for example
+            zero) pairs always pass.
 
     Returns:
         ``(A + A') / 2`` after confirming ``A`` is symmetric to tolerance.
@@ -112,12 +115,12 @@ def symmetrize(
 
     """
     matrix = as_matrix(values, name=name, square=True)
+    tolerance = relative_tolerance * max(abs(value) for row in matrix for value in row)
     rows: list[Vector] = []
     for row_index, row in enumerate(matrix):
         result: list[float] = []
         for column_index, value in enumerate(row):
             mirror = matrix[column_index][row_index]
-            tolerance = relative_tolerance * max(1.0, abs(value), abs(mirror))
             if abs(value - mirror) > tolerance:
                 raise ValueError(f"{name} must be symmetric")
             result.append(0.5 * (value + mirror))
@@ -532,6 +535,47 @@ def scaled_residual(
     )
 
 
+def _require_square_rows(matrix: Matrix, size: int, name: str) -> None:
+    """Refuse a matrix with a row whose length differs from the row count.
+
+    Only the row lengths are read (``O(n)``); entries are not inspected.
+
+    Args:
+        matrix: Candidate square matrix as a sequence of row sequences.
+        size: Number of rows of ``matrix``.
+        name: Argument name used in the message.
+
+    Raises:
+        ValueError: If some row does not have ``size`` entries.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 4.2]. No equation is evaluated.
+
+    """
+    for row in matrix:
+        if len(row) != size:
+            raise ValueError(f"{name} must be square")
+
+
+def _require_vector_length(vector: Sized, size: int, name: str) -> None:
+    """Refuse a right-hand side whose length differs from the system size.
+
+    Args:
+        vector: Right-hand side.
+        size: Order of the system.
+        name: Argument name used in the message.
+
+    Raises:
+        ValueError: If ``len(vector) != size``.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.1]. No equation is evaluated.
+
+    """
+    if len(vector) != size:
+        raise ValueError(f"{name} must have length {size}")
+
+
 def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matrix:
     """Return the lower Cholesky factor of a positive-definite matrix.
 
@@ -551,8 +595,8 @@ def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matr
         Lower triangular ``L`` with positive diagonal and ``A = L L'``.
 
     Raises:
-        ValueError: If the matrix is not positive definite, or is
-            asymmetric beyond a requested ``symmetry_tolerance``.
+        ValueError: If the matrix is not square, is not positive definite, or
+            is asymmetric beyond a requested ``symmetry_tolerance``.
 
     Equation:
         [EQ-LINALG-001], [EQ-LINALG-FACT-002].
@@ -561,9 +605,10 @@ def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matr
         [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
     """
+    size = len(matrix)
+    _require_square_rows(matrix, size, "matrix")
     if symmetry_tolerance is not None:
         check_symmetric(matrix, symmetry_tolerance)
-    size = len(matrix)
     # Row ``r`` of the factor is built as a list of its ``r + 1`` leading
     # entries; ``map`` stops at the shorter operand, so each inner product
     # runs over exactly the ``column`` entries computed so far.
@@ -589,8 +634,12 @@ def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matr
 def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix:
     """Return a lower square root of a positive-semidefinite matrix.
 
-    Pivots smaller than ``tolerance`` times the largest entry are treated as
-    exact zeros; a materially negative pivot is rejected.
+    The floors are relative to the largest entry magnitude ``m``: a factor
+    pivot not above ``tolerance * sqrt(m)`` is treated as an exact zero (the
+    factor scales like the square root of the matrix), and a remainder more
+    negative than ``-tolerance * m`` is rejected. A matrix scaled by a power
+    of four therefore gives the factor scaled by the matching power of two
+    exactly, and the all-zero matrix gives the zero factor.
 
     Args:
         matrix: Finite symmetric square matrix.
@@ -600,7 +649,8 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
         Lower triangular ``L`` with ``A = L L'`` to rounding.
 
     Raises:
-        ValueError: If the matrix is not positive semidefinite.
+        ValueError: If the matrix is not square, has a non-finite entry, or is
+            not positive semidefinite.
 
     Equation:
         [EQ-LINALG-001].
@@ -610,8 +660,16 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
 
     """
     size = len(matrix)
+    _require_square_rows(matrix, size, "matrix")
+    if not all(math.isfinite(value) for row in matrix for value in row):
+        raise ValueError("matrix must be finite")
     largest = max(max(abs(value) for value in row) for row in matrix)
-    threshold = tolerance * max(1.0, largest)
+    if largest == 0.0:
+        return tuple((0.0,) * size for _ in range(size))
+    threshold = tolerance * largest
+    # Factor entries scale like the square root of the matrix entries, so the
+    # floor on a factor pivot is ``tolerance * sqrt(largest)``.
+    pivot_floor = tolerance * math.sqrt(largest)
     rows: list[list[float]] = []
     for row in range(size):
         source = matrix[row]
@@ -619,7 +677,7 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
         for column in range(row):
             other = rows[column]
             remainder = source[column] - math.fsum(map(mul, current, other))
-            if other[column] > threshold:
+            if other[column] > pivot_floor:
                 current.append(remainder / other[column])
             elif abs(remainder) > threshold:
                 raise ValueError("matrix must be positive semidefinite")
@@ -647,7 +705,8 @@ def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
         Solution vector.
 
     Raises:
-        ValueError: If a diagonal entry is zero.
+        ValueError: If the right-hand side does not have one entry per row
+            of the matrix, or a diagonal entry is zero.
 
     Equation:
         [EQ-LINALG-002].
@@ -656,6 +715,8 @@ def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
         [REF-GOLUB-VANLOAN-2013, Section 3.1].
 
     """
+    size = len(lower)
+    _require_vector_length(right_hand_side, size, "right_hand_side")
     solution: list[float] = []
     for row, target in enumerate(right_hand_side):
         lower_row = lower[row]
@@ -680,7 +741,8 @@ def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
         Solution vector.
 
     Raises:
-        ValueError: If a diagonal entry is zero.
+        ValueError: If the right-hand side does not have one entry per row
+            of the matrix, or a diagonal entry is zero.
 
     Equation:
         [EQ-LINALG-003].
@@ -689,7 +751,8 @@ def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
         [REF-GOLUB-VANLOAN-2013, Section 3.1].
 
     """
-    size = len(right_hand_side)
+    size = len(upper)
+    _require_vector_length(right_hand_side, size, "right_hand_side")
     solution = [0.0] * size
     for row in range(size - 1, -1, -1):
         upper_row = upper[row]
@@ -1149,7 +1212,8 @@ def symmetric_eigen(
         corresponding orthonormal eigenvectors.
 
     Raises:
-        ValueError: If convergence is not reached within ``max_sweeps``.
+        ValueError: If the matrix is not square or has a non-finite entry, or
+            if convergence is not reached within ``max_sweeps``.
 
     Equation:
         [EQ-LINALG-005].
@@ -1159,6 +1223,9 @@ def symmetric_eigen(
 
     """
     size = len(matrix)
+    _require_square_rows(matrix, size, "matrix")
+    if not all(math.isfinite(value) for row in matrix for value in row):
+        raise ValueError("matrix must be finite")
     a = [list(row) for row in matrix]
     v = [[1.0 if i == j else 0.0 for j in range(size)] for i in range(size)]
     scale = math.sqrt(math.fsum(value * value for row in a for value in row))
