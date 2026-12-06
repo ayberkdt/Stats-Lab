@@ -14,6 +14,14 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (NIST reference check, ADR-0478)
+
+- `tools/nist_strd_check.py` checks the library against the NIST
+  Statistical Reference Datasets in a directory you supply (linear, nonlinear,
+  ANOVA and univariate sets). Every case gets a status (`PASS`, `FAIL` with
+  its kind, `NOT_RUN`). The exit code is 1 on a silent nonlinear failure or a
+  crash. The data are public and are not stored in the repository.
+
 ### Fixed (certified-reference defects, ADR-0478)
 
 - `numerics.optimize.least_squares` is now Moré's trust-region

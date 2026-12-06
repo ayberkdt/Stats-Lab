@@ -75,7 +75,8 @@ routines that inherit the behaviour.
 These are a new run, with the procedure stated here, not a replay of the
 external round. Correct digits are the log relative error (LRE) against the
 certified value, capped at 15. Below, "before" is `42ff8b88` and "after" is
-the working tree of ADR-0478.
+the working tree of ADR-0478. `python tools/nist_strd_check.py <dir>`
+reproduces the "after" rows from the public data files.
 
 **Nonlinear, 27 problems from both starts (54 solves).**
 - Models are typed from the files' model lines.
@@ -173,7 +174,7 @@ independent check and its review point.
 |---|---|---|---|---|---|---|
 | NA-A1 | A | D01 to D07 fixes (ADR-0478) | `python -m pytest tests/test_numerical_regressions_round3.py`; `python tools/ci_test_report.py` | one full suite run per change set | Covering tests fail on `42ff8b88` and pass here. Full suite green. No silent failure on the 58 NIST files. | Independent numerical review before commit |
 | NA-A2 | A | Runtime diagnostic for float ANOVA input with a large common offset (D01 remainder) | new test against exact rational results | one module | Warns or reports digits when the offset-to-spread ratio implies fewer than six digits. No change to results. | Contract review (public behaviour) |
-| NA-B1 | B | NIST StRD check as a tool that reads a user-supplied data directory | `python tools/nist_strd_check.py <dir>` (to be written) | under 30 min per run | Reproduces the tables above. Data are never committed. | Maintainer decides whether to register it as an oracle fixture |
+| NA-B1 | B | NIST StRD check as a tool that reads a user-supplied data directory (done) | `python tools/nist_strd_check.py <dir>` | 11 s for all 96 cases on the development machine | Reproduces the tables above: 48/6/0/0 nonlinear at the defaults, 44/10/0/0 with `--difference`, 53/1/0/0 with `--tolerance 1e-15 --max-iterations 1000`. Data are never committed. `tests/test_nist_strd_check.py` uses synthetic files. | Maintainer decides whether to register it as an oracle fixture |
 | NA-B2 | B | Finite-difference step with an error estimate (CORE-04, D04 remainder) | exact symbolic partials on rational, exponential and near-pole cases | one module plus consumers | A bounded step policy with a reported error estimate. Every derivative consumer re-run. | Design review before code |
 | NA-B3 | B | Raise the default iteration budget, or report progress at the limit | NIST nonlinear check | as NA-B1 | MGH09, MGH10 and MGH17 start 1 and Bennett5 solved, or declared with progress | Equal-budget comparison with the previous solver |
 | NA-B4 | B | Registered oracles for optimization and quadrature | `python tools/generate_oracle_registry.py --write` | one fixture each | Producers import no uncertis code | Registry review |

@@ -300,3 +300,21 @@ The findings, the full certified-reference tables and the open remainders
 (a runtime diagnostic for float ANOVA input, an adaptive finite-difference
 step, the default trial budget) are tracked in
 `docs/research/numerical-assurance-progress.md`.
+
+## Addendum: reproducible reference check
+
+`tools/nist_strd_check.py` repeats the certified-reference check on a
+directory of NIST data files that the user supplies. The files are public
+and stay outside the repository. The tool:
+- runs the 11 linear, 27 nonlinear (both starts), 11 ANOVA (float and
+  `Decimal`) and 9 univariate sets;
+- uses symbolic Jacobians when `sympy` is installed, otherwise the solver's
+  central differences, and reports which;
+- gives each case a status, `PASS`, `FAIL` with its kind (`declared`,
+  `silent`, `accuracy`, `crash`) or `NOT_RUN`, with acceptance at 6 digits
+  (4 for nonlinear);
+- exits with 1 on a silent nonlinear failure or a crash.
+
+On the development machine it reproduced the tables above in 11 seconds.
+`tests/test_nist_strd_check.py` exercises it on synthetic files whose
+certified values are exact.
