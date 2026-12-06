@@ -12,7 +12,9 @@ Each case gets one of the programme's statuses (ADR-0478):
 - ``FAIL``: fewer digits, with a kind. For nonlinear regression the kind is
   ``declared`` (the solver reported non-convergence) or ``silent`` (it
   reported convergence). The other routines have no convergence flag; their
-  kind is ``accuracy``. ``crash`` means an unexpected exception.
+  kind is ``accuracy``, or ``declared`` when ``one_way_anova`` warned that
+  the result depends on the rounding of the input. ``crash`` means an
+  unexpected exception.
 - ``NOT_RUN``: the data file is missing.
 
 Correct digits are the log relative error ``-log10(|a - c| / |c|)``, capped at
@@ -22,7 +24,8 @@ nonlinear regression, as in the reference datasets' usual scoring. The
 nonlinear models are typed from the files' model lines. With ``sympy``
 installed their Jacobians are symbolic derivatives, which do not depend on the
 library; without it, or with ``--difference``, ``least_squares`` uses its own
-central differences and the report says so.
+central differences and the report says so. ``--start-scale`` then passes the
+magnitude of each starting value as ``typical_scale``.
 
 This is a regression check against public reference values, not a
 certification.
@@ -31,10 +34,12 @@ certification.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import math
 import re
 import sys
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal
@@ -49,7 +54,11 @@ from uncertis.numerics.optimize import (  # noqa: E402
     least_squares,
 )
 from uncertis.stats.descriptive import mean, standard_deviation  # noqa: E402
-from uncertis.stats.inference import fit_linear_model, one_way_anova  # noqa: E402
+from uncertis.stats.inference import (  # noqa: E402
+    InputRoundingWarning,
+    fit_linear_model,
+    one_way_anova,
+)
 from uncertis.stats.timeseries import acf  # noqa: E402
 
 CAP = 15.0
@@ -209,19 +218,23 @@ def check_anova(name: str, path: Path, exact: bool) -> Case:
         groups.setdefault(label, []).append(convert(value))
     case = f"{name} ({'Decimal' if exact else 'float'})"
     try:
-        result = one_way_anova(*groups.values())
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            result = one_way_anova(*groups.values())
     except Exception as error:  # noqa: BLE001 - reported as a crash
         return Case("anova", case, "FAIL", "crash", None, {"error": repr(error)})
-    found = {
+    found: dict[str, object] = {
         "ss_between": digits(result.ss_between, between),
         "ss_within": digits(result.ss_within, within),
         "F": digits(result.statistic, statistic),
     }
-    worst = min(found.values())
+    worst = min(v for v in found.values() if isinstance(v, float))
+    warned = [str(w.message) for w in caught if w.category is InputRoundingWarning]
+    if warned:
+        found["warning"] = warned[0]
     status = "PASS" if worst >= ACCEPT["anova"] else "FAIL"
-    return Case(
-        "anova", case, status, "" if status == "PASS" else "accuracy", worst, found
-    )
+    kind = "" if status == "PASS" else ("declared" if warned else "accuracy")
+    return Case("anova", case, status, kind, worst, found)
 
 
 def check_univariate(name: str, path: Path) -> Case:
@@ -293,8 +306,13 @@ def check_nonlinear(
     tolerance: float,
     max_iterations: int,
     difference: bool,
+    start_scale: bool = False,
 ) -> list[Case]:
-    """Solve a nonlinear problem from both starting values."""
+    """Solve a nonlinear problem from both starting values.
+
+    With ``start_scale`` the central differences take the magnitude of each
+    starting value as the parameter's typical scale.
+    """
     lines = path.read_text().splitlines()
     starts, certified, errors = [], [], []
     for line in lines:
@@ -328,13 +346,19 @@ def check_nonlinear(
     for k in (0, 1):
         case = f"{name} start {k + 1}"
         details: dict[str, object] = {"jacobian": jacobian_source}
+        start = [s[k] for s in starts]
+        scale = None
+        if start_scale and jacobian is None:
+            scale = [abs(value) for value in start]
+            details["jacobian"] = "central differences, typical_scale=|start|"
         try:
             result = least_squares(
                 residual,
-                [s[k] for s in starts],
+                start,
                 jacobian=jacobian,
                 tolerance=tolerance,
                 max_iterations=max_iterations,
+                typical_scale=scale,
             )
         except Exception as error:  # noqa: BLE001 - reported as a crash
             details["error"] = repr(error)
@@ -357,7 +381,12 @@ def check_nonlinear(
 
 
 def run(
-    root: Path, *, tolerance: float, max_iterations: int, difference: bool
+    root: Path,
+    *,
+    tolerance: float,
+    max_iterations: int,
+    difference: bool,
+    start_scale: bool = False,
 ) -> list[Case]:
     """Check every known data set found under ``root``."""
     files = find_files(root)
@@ -381,6 +410,7 @@ def run(
                 tolerance=tolerance,
                 max_iterations=max_iterations,
                 difference=difference,
+                start_scale=start_scale,
             )
         )
     for name in ANOVA_SETS:
@@ -435,12 +465,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("data", type=Path, help="directory holding the .dat files")
-    parser.add_argument("--tolerance", type=float, default=1e-10)
-    parser.add_argument("--max-iterations", type=int, default=200)
+    library = inspect.signature(least_squares).parameters
+    parser.add_argument(
+        "--tolerance",
+        type=float,
+        default=library["tolerance"].default,
+        help="least_squares tolerance (default: the library's, %(default)s)",
+    )
+    parser.add_argument(
+        "--max-iterations",
+        type=int,
+        default=library["max_iterations"].default,
+        help="least_squares trial limit (default: the library's, %(default)s)",
+    )
     parser.add_argument(
         "--difference",
         action="store_true",
         help="use central differences for the nonlinear Jacobians",
+    )
+    parser.add_argument(
+        "--start-scale",
+        action="store_true",
+        help="with central differences, pass typical_scale=|starting value|",
     )
     parser.add_argument("--json", type=Path, help="write every case to this file")
     args = parser.parse_args(argv)
@@ -451,6 +497,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         tolerance=args.tolerance,
         max_iterations=args.max_iterations,
         difference=args.difference,
+        start_scale=args.start_scale,
     )
     print(summary(cases))
     if args.json:

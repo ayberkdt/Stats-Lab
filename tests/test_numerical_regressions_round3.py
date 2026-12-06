@@ -8,7 +8,9 @@ fine-step Runge-Kutta integration written out in this file (ADR-0478).
 from __future__ import annotations
 
 import math
+import re
 import unittest
+import warnings
 from decimal import Decimal
 from fractions import Fraction
 
@@ -26,7 +28,7 @@ from uncertis.numerics.optimize import (
     least_squares,
 )
 from uncertis.numerics.optimize.results import LeastSquaresResult
-from uncertis.stats.inference import one_way_anova
+from uncertis.stats.inference import InputRoundingWarning, one_way_anova
 
 # Deterministic pseudo-noise in [-0.5, 0.5): fractional parts of k * golden ratio.
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
@@ -82,9 +84,40 @@ class AnovaExactCentringTests(unittest.TestCase):
         # routine itself must match exact arithmetic on the doubles it got.
         floats = [[float(v) for v in g] for g in self.decimal_groups]
         ssb, ssw = _exact_anova([[Fraction(v) for v in g] for g in floats])
-        result = one_way_anova(*floats)
+        with self.assertWarns(InputRoundingWarning):
+            result = one_way_anova(*floats)
         self.assertAlmostEqual(result.ss_between / float(ssb), 1.0, delta=1e-12)
         self.assertAlmostEqual(result.ss_within / float(ssw), 1.0, delta=1e-12)
+
+    def test_float_offset_warning_bounds_the_digits_kept(self) -> None:
+        """The warning's digit count is a lower bound on the digits kept."""
+        floats = [[float(v) for v in g] for g in self.decimal_groups]
+        with self.assertWarns(InputRoundingWarning) as caught:
+            result = one_way_anova(*floats)
+        stated = float(
+            re.search(r"keep only ([0-9.]+) correct", str(caught.warning))[1]
+        )
+        kept = min(
+            -math.log10(abs(result.ss_between - float(self.ssb)) / float(self.ssb)),
+            -math.log10(abs(result.ss_within - float(self.ssw)) / float(self.ssw)),
+        )
+        self.assertLessEqual(stated, kept)
+        self.assertGreater(stated, kept - 3.0)
+
+    def test_exact_integer_and_ordinary_data_do_not_warn(self) -> None:
+        """No warning when rounding cannot cost six digits."""
+        big = 10**12
+        cases = {
+            "decimal": self.decimal_groups,
+            "python integers": [[big + 1, big + 2, big + 4], [big + 7, big + 9]],
+            "integer floats": [[1e12 + 1, 1e12 + 2, 1e12 + 4], [1e12 + 7, 1e12 + 9]],
+            "ordinary": [[0.4, 0.3, 0.5], [0.3, 0.2, 0.45]],
+            "offset 1e6": [[1e6 + 0.4, 1e6 + 0.3, 1e6 + 0.5], [1e6 + 0.3, 1e6 + 0.2]],
+        }
+        for label, groups in cases.items():
+            with self.subTest(label), warnings.catch_warnings():
+                warnings.simplefilter("error", InputRoundingWarning)
+                one_way_anova(*groups)
 
     def test_invalid_exact_values_are_refused(self) -> None:
         """Invalid exact values are refused."""
@@ -139,6 +172,64 @@ class LevenbergMarquardtTests(unittest.TestCase):
         result = least_squares(residual, [0.5])
         self.assertTrue(result.converged)
         self.assertAlmostEqual(result.x[0], 3.0, delta=1e-9)
+
+    def test_far_start_of_a_rational_model_fits_the_default_budget(self) -> None:
+        """The default trial budget reaches a minimum 300 trials away."""
+        # y = b1 (x^2 + x b2) / (x^2 + x b3 + b4) on the Kowalik-Osborne
+        # abscissae, with deterministic noise. From a start a hundred times
+        # too large the trust region needs about 300 trials; 200 are not
+        # enough, and the limit must then say how far the point is.
+        xs = [4.0, 2.0, 1.0, 0.5, 0.25, 1 / 6, 0.125, 0.1, 1 / 12, 1 / 14, 0.0625]
+
+        def model(b, x):
+            return b[0] * (x * x + x * b[1]) / (x * x + x * b[2] + b[3])
+
+        def gradient(b, x):
+            top, bottom = x * x + x * b[1], x * x + x * b[2] + b[3]
+            return (
+                top / bottom,
+                b[0] * x / bottom,
+                -b[0] * top * x / bottom**2,
+                -b[0] * top / bottom**2,
+            )
+
+        ys = [
+            model((0.2, 0.3, 0.1, 0.1), x) + 0.005 * math.sin(2.3 * k + 0.4)
+            for k, x in enumerate(xs)
+        ]
+
+        def residual(b):
+            return [y - model(b, x) for x, y in zip(xs, ys, strict=True)]
+
+        def jacobian(b):
+            return [[-g for g in gradient(b, x)] for x in xs]
+
+        far = least_squares(residual, [25.0, 39.0, 41.5, 39.0], jacobian=jacobian)
+        near = least_squares(residual, [10.0, 10.0, 10.0, 10.0], jacobian=jacobian)
+        self.assertTrue(far.converged, far.message)
+        self.assertTrue(near.converged, near.message)
+        self.assertGreater(far.iterations, 200)
+        for a, b in zip(far.x, near.x, strict=True):
+            self.assertAlmostEqual(a / b, 1.0, delta=1e-5)
+        # First-order condition, computed here from the analytic gradient.
+        r = residual(far.x)
+        rnorm = math.hypot(*r)
+        for i in range(4):
+            column = [gradient(far.x, x)[i] for x in xs]
+            cosine = abs(math.fsum(c * v for c, v in zip(column, r, strict=True)))
+            self.assertLess(cosine / (math.hypot(*column) * rnorm), 1e-4)
+
+        short = least_squares(
+            residual, [25.0, 39.0, 41.5, 39.0], jacobian=jacobian, max_iterations=200
+        )
+        self.assertFalse(short.converged)
+        self.assertEqual(short.iterations, 200)
+        self.assertRegex(
+            short.message,
+            r"^iteration limit reached after 200 trial steps; the largest cosine "
+            r"between r and a Jacobian column is \d\.\de[-+]\d\d, and a minimum "
+            r"needs at most 1\.0e-04$",
+        )
 
     @staticmethod
     def _peak(b, x):

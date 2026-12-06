@@ -5021,6 +5021,24 @@ half-unit continuity correction; rank-biserial `(W+ - W-)/(W+ + W-)`.
 - Code: `stats.inference.one_way_anova`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 11].
 
+### EQ-INF-ANOVA-002 — Input-rounding sensitivity of the sums of squares
+
+With `delta_ij <= u |x_ij|` (`u = 2^-53`; zero for an integer `|x_ij| <= 2^53`),
+`|dSS_W| <= 2 sum_i sum_j |x_ij - x_bar_i| delta_ij` and
+`|dSS_B| <= 2 sum_i |x_bar_i - x_bar| sum_j delta_ij` to first order. The
+diagnostic is `max(|dSS_W| / SS_W, |dSS_B| / SS_B)`, screened first by the
+Cauchy-Schwarz bound `2 u max|x| sqrt(N / SS)`.
+
+- Domain: the observations of [EQ-INF-ANOVA-001] as binary64 values.
+- Meaning: the change of the sums of squares when every observation moves by
+  up to half a unit in its last place, the rounding of decimal data. The
+  terms in the group-mean errors vanish because deviations sum to zero
+  within each group and the weighted group deviations sum to zero. On the
+  NIST StRD ANOVA sets the guaranteed digits were 1.1 to 1.7 below the
+  digits actually kept. `one_way_anova` warns above `1e-6` (ADR-0478).
+- Code: `stats.inference.one_way_anova`.
+- Source: [REF-CHAN-GOLUB-LEVEQUE-1983].
+
 ### EQ-INF-BOOT-001 — Nonparametric bootstrap bias and standard error
 
 Resample `x*_b` of size `n` with replacement, `theta*_b = s(x*_b)`;

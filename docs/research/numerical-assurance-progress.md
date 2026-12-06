@@ -60,7 +60,7 @@ routines that inherit the behaviour.
 
 | ID | Finding | Severity | Reproduced at `42ff8b88` | Resolution and evidence | Status |
 |---|---|---|---|---|---|
-| D01 | `one_way_anova` returns 3.91 correct digits on SmLs09 without a warning | P0 | Yes, 3.91 / 4.26 digits for the two sums of squares. Exact rational arithmetic on the same binary64 inputs gives the same digits, so the loss is input rounding, not the algorithm. | `Decimal` and `Fraction` input is centred exactly: 14.5 to 15 digits on all 11 ANOVA sets. The float limit is documented (ADR-0478). `tests/test_numerical_regressions_round3.py::AnovaExactCentringTests`. | `partial`: float input with a large common offset still gives no runtime diagnostic |
+| D01 | `one_way_anova` returns 3.91 correct digits on SmLs09 without a warning | P0 | Yes, 3.91 / 4.26 digits for the two sums of squares. Exact rational arithmetic on the same binary64 inputs gives the same digits, so the loss is input rounding, not the algorithm. | `Decimal` and `Fraction` input is centred exactly: 14.5 to 15 digits on all 11 ANOVA sets. The float limit is documented, and `InputRoundingWarning` reports it at run time with a guaranteed digit count (ADR-0478 addendum). On the NIST sets it fires on SmLs07 to 09 (float) only. `tests/test_numerical_regressions_round3.py::AnovaExactCentringTests`. | `verified` |
 | D02 | Nonlinear least squares fails from the first start of BoxBOD and Eckerle4 | P1 | Yes. BoxBOD and MGH17 crash with `OverflowError`; Eckerle4 hits the iteration limit. | Trust-region Levenberg-Marquardt. Eckerle4 is solved. BoxBOD start 1 is a declared plateau failure (the model is constant there). `LevenbergMarquardtTests`. | `verified` |
 | D03 | Minima reported as not converged | P1 | Yes ("damping exceeded" at minima). | Convergence is decided by the trust-region tests. A stop is accepted only if the largest cosine between `r` and a Jacobian column is at most `10 sqrt(tol)` or within ten times the measured rounding noise of `r`. With `tol 1e-15` and 1000 trials the only declared failure among the 54 NIST solves is BoxBOD start 1, a plateau. Degenerate minima are declared failures with that reason (ADR-0478). | `verified` |
 | D04 | `central_jacobian` with typical scale 1 is wrong for coefficients near `1e-7` | P1 | Yes. Without analytic Jacobians, Kirby2 "converged" from both starts with 2.6 digits and Hahn1 from the first start with none (silent failures). | A claimed convergence without `jacobian` is checked with a Richardson-extrapolated difference Jacobian; Kirby2 and Hahn1 are now declared failures by default. The new `least_squares(typical_scale=...)` keyword solves both starts of both problems. No automatic scale is chosen. `test_inaccurate_difference_jacobian_is_not_reported_as_a_minimum`. | `partial`: an adaptive step policy with an error estimate (programme CORE-04) is open |
@@ -86,18 +86,49 @@ reproduces the "after" rows from the public data files.
 
 | Settings | Code | PASS | FAIL, declared | FAIL, silent | Crash |
 |---|---|---|---|---|---|
-| defaults (`tol 1e-10`, `max_iterations=200`) | before | 46 | 5 | 1 | 2 |
-| defaults | after | 48 | 6 | 0 | 0 |
+| `tol 1e-10`, `max_iterations=200` (the defaults before) | before | 46 | 5 | 1 | 2 |
+| `tol 1e-10`, `max_iterations=200` | after | 48 | 6 | 0 | 0 |
+| `tol 1e-10`, `max_iterations=1000` (the defaults now) | after | 53 | 1 | 0 | 0 |
 | `tol 1e-15`, `max_iterations=1000` | before | 34 | 18 | 0 | 2 |
 | `tol 1e-15`, `max_iterations=1000` | after | 53 | 1 | 0 | 0 |
 
 Before, `max_iterations` bounded accepted steps only; after, it bounds every
 trial step. The budgets are therefore not equal.
 
-- **Iteration limit.** After the change, five of the six default-setting
-  failures stop at 200 trials.
-- **Regression.** MGH09 start 1 passed before (4.8 digits) and now fails
-  declared at the default limit.
+- **Iteration limit.** With 200 trials, five of the six failures stop at
+  the limit. MGH09 start 1 passed before (4.8 digits) and fails there.
+- **Trial budget.** The default is now 1000 trials (ADR-0478 addendum), from
+  the equal-budget measurement below. At the limit the message gives the
+  largest cosine between `r` and a Jacobian column and the level a minimum
+  needs.
+
+**Cost of the 54 analytic-Jacobian solves at `tol 1e-10`** (residual plus
+Jacobian evaluations, counted by the solver).
+
+| Code | Limit | PASS | Total | Median | Largest |
+|---|---|---|---|---|---|
+| before | 200 accepted steps | 46 | 8,288 | 21.5 | 602 |
+| before | 1000 accepted steps | 49 | 15,404 | 21.5 | 3,002 |
+| after | 200 trials | 48 | 3,745 | 19.5 | 396 |
+| after | 1000 trials | 53 | 6,132 | 19.5 | 1,507 |
+
+- The two crashes of the previous code count as zero evaluations.
+- On the 45 solves that pass under both codes at 200, the totals are 4,720
+  before and 1,505 after.
+- MGH09 start 1 is the one solve that costs more: 509 evaluations before,
+  902 after (510 trials). MINPACK through SciPy 1.14.1 (`method="lm"`, its
+  defaults) takes 740 there.
+- A solve that never converges now stops after at most 1000 trials. The
+  largest observed cost was 1,507 evaluations, against 602 before.
+
+**SciPy 1.14.1 at its own defaults** (`ftol = xtol = gtol = 1e-8`,
+`max_nfev = 100 n`), same models and Jacobians. This is a parity run with
+different stopping rules, not an equal-configuration comparison.
+
+| Method | PASS | Converged below 4 digits | Declared | Crash |
+|---|---|---|---|---|
+| `lm` (MINPACK) | 47 | 2 (ENSO, 3.1 and 3.3) | 2 (Bennett5) | 3 (`OverflowError`: MGH17, BoxBOD and MGH10 start 1) |
+| `trf` | 48 | 4 (ENSO 2.9 and 3.1, MGH09 3.9 and 3.8) | 1 (Bennett5 start 1) | 1 (MGH17 start 1) |
 - **Standard errors.** With `tol 1e-15`, standard errors agree with an
   independent NumPy QR computation to 0.1 digit on all 53 correct solves.
   They reach at least 6.4 digits except on Lanczos1 (about 3). Lanczos1 has
@@ -109,9 +140,11 @@ trial step. The budgets are therefore not equal.
 
 | Settings | Scale | Code | PASS | FAIL, declared | FAIL, silent | Crash |
 |---|---|---|---|---|---|---|
-| defaults | default | before | 42 | 6 | 4 | 2 |
-| defaults | default | after | 44 | 10 | 0 | 0 |
-| defaults | `typical_scale=\|x0\|` | after | 48 | 6 | 0 | 0 |
+| `tol 1e-10`, `max_iterations=200` | default | before | 42 | 6 | 4 | 2 |
+| `tol 1e-10`, `max_iterations=200` | default | after | 44 | 10 | 0 | 0 |
+| `tol 1e-10`, `max_iterations=200` | `typical_scale=\|x0\|` | after | 48 | 6 | 0 | 0 |
+| `tol 1e-10`, `max_iterations=1000` (the defaults now) | default | after | 49 | 5 | 0 | 0 |
+| `tol 1e-10`, `max_iterations=1000` | `typical_scale=\|x0\|` | after | 53 | 1 | 0 | 0 |
 | `tol 1e-15`, `max_iterations=1000` | default | before | 30 | 20 | 2 | 2 |
 | `tol 1e-15`, `max_iterations=1000` | default | after | 41 | 13 | 0 | 0 |
 | `tol 1e-15`, `max_iterations=1000` | `typical_scale=\|x0\|` | after | 51 | 3 | 0 | 0 |
@@ -137,7 +170,8 @@ trial step. The budgets are therefore not equal.
 
 **ANOVA, 11 problems.**
 - Float input: 15 digits on SmLs01 to 03, 13 to 14 on SiRstv, 9.9 to 10.9
-  on SmLs04 to 06 and AtmWtAg, and 3.9 to 4.4 on SmLs07 to 09.
+  on SmLs04 to 06 and AtmWtAg, and 3.9 to 4.4 on SmLs07 to 09. Those three
+  now carry `InputRoundingWarning`, so the tool reports them as declared.
 - `Decimal` input: 14.5 to 15 digits everywhere.
 
 **Univariate, 9 problems** (mean, standard deviation, lag-1
@@ -163,7 +197,7 @@ in the area.
 | ODE, events (`numerics.ode`) | 7 | 15 | 511 | AF-08 (fixed-step RK4 sensitivities) | No adaptive-step or stiff-domain oracle. |
 | Quadrature (`numerics.quadrature`) | 7 | 52 | 1,412 | none registered | No independent fixture. |
 | Special functions, distributions | 53 | 337 | 8,624 | TAIL-DIST-01, TAIL-QUANT-01, TAIL-DITHER-01, RPARITY-01 | Arbitrary-precision tail values for 19 families. |
-| `stats.inference` | 90 | 410 | 10,610 | AF-12, CALIB-MM-01, CALIB-SC-01, CALIB-SEQ-01, RPARITY-01 | D01 float path gives no runtime diagnostic. |
+| `stats.inference` | 90 | 410 | 10,610 | AF-12, CALIB-MM-01, CALIB-SC-01, CALIB-SEQ-01, RPARITY-01 | D01 float path warns (`InputRoundingWarning`); other routines with offset-sensitive sums are not yet audited. |
 
 ## Wave plan (gate A, step 4)
 
@@ -173,8 +207,23 @@ independent check and its review point.
 | ID | Wave | Work | Command | Budget | Acceptance | Review |
 |---|---|---|---|---|---|---|
 | NA-A1 | A | D01 to D07 fixes (ADR-0478) | `python -m pytest tests/test_numerical_regressions_round3.py`; `python tools/ci_test_report.py` | one full suite run per change set | Covering tests fail on `42ff8b88` and pass here. Full suite green. No silent failure on the 58 NIST files. | Independent numerical review before commit |
-| NA-A2 | A | Runtime diagnostic for float ANOVA input with a large common offset (D01 remainder) | new test against exact rational results | one module | Warns or reports digits when the offset-to-spread ratio implies fewer than six digits. No change to results. | Contract review (public behaviour) |
-| NA-B1 | B | NIST StRD check as a tool that reads a user-supplied data directory (done) | `python tools/nist_strd_check.py <dir>` | 11 s for all 96 cases on the development machine | Reproduces the tables above: 48/6/0/0 nonlinear at the defaults, 44/10/0/0 with `--difference`, 53/1/0/0 with `--tolerance 1e-15 --max-iterations 1000`. Data are never committed. `tests/test_nist_strd_check.py` uses synthetic files. | Maintainer decides whether to register it as an oracle fixture |
+| NA-A2 | A | Runtime diagnostic for float ANOVA input with a large common offset (D01 remainder) (done) | `tests/test_numerical_regressions_round3.py::AnovaExactCentringTests` | one module | `InputRoundingWarning` when fewer than six digits are guaranteed; results unchanged; no measurable cost on `1e6` values. | Contract review (public behaviour): a new exported warning class |
+| NA-B1 | B | NIST StRD check as a tool that reads a user-supplied data directory (done) | `python tools/nist_strd_check.py <dir>` | 11 s for all 96 cases on the development machine | Reproduces the "after" rows above. Its defaults are the library's: 53/1/0/0 nonlinear, 49/5/0/0 with `--difference`, 53/1/0/0 with `--difference --start-scale`, and the 200-trial rows with `--max-iterations 200`. Data are never committed. `tests/test_nist_strd_check.py` uses synthetic files. | Maintainer decides whether to register it as an oracle fixture |
 | NA-B2 | B | Finite-difference step with an error estimate (CORE-04, D04 remainder) | exact symbolic partials on rational, exponential and near-pole cases | one module plus consumers | A bounded step policy with a reported error estimate. Every derivative consumer re-run. | Design review before code |
-| NA-B3 | B | Raise the default iteration budget, or report progress at the limit | NIST nonlinear check | as NA-B1 | MGH09, MGH10 and MGH17 start 1 and Bennett5 solved, or declared with progress | Equal-budget comparison with the previous solver |
+| NA-B3 | B | Default trial budget of 1000 and a first-order measure in the limit message (done) | `python tools/nist_strd_check.py <dir>`; `tests/test_numerical_regressions_round3.py::LevenbergMarquardtTests::test_far_start_of_a_rational_model_fits_the_default_budget` | as NA-B1 | MGH09, MGH10 and MGH17 start 1 and Bennett5 solved at the defaults (53 of 54). Total cost below the previous default's. | Equal-budget table above. The wrappers that pass their own `max_iterations=200` keep it, now counted in trials. |
+| NA-B5 | B | Runaway parameters reported as a minimum | synthetic rational model whose cost has an infimum at infinity | one module | A solve whose parameters grow without bound while the cosines fall is declared, or the limitation is documented with a measured example | Design review: no test separates a far minimum from an infimum by first-order data alone |
 | NA-B4 | B | Registered oracles for optimization and quadrature | `python tools/generate_oracle_registry.py --write` | one fixture each | Producers import no uncertis code | Registry review |
+
+## Open observations
+
+- **Runaway parameters (NA-B5).** For
+  `y = b1 (x^2 + x b2) / (x^2 + x b3 + b4)` on eleven points with
+  noise-free data from `b = (0.19, 0.19, 0.12, 0.14)`, the start
+  `(2.5, 3.9, 4.15, 3.9)` ends with `converged=True` at
+  `b = (2.6e8, -12.9, -1.1e10, -7.1e9)` and a residual sum of squares of
+  `6.5e-4`, where the minimum is zero. Three parameters grow together along
+  a direction in which the model tends to a limit, so the cost has an
+  infimum that no finite point attains, and the cosines fall below the
+  first-order level. Other starts reach the minimum. This is not specific
+  to this solver, and it is not detected.
+

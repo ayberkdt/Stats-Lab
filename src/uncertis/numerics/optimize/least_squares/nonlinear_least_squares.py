@@ -39,7 +39,7 @@ def least_squares(
     *,
     jacobian: Callable[[Vector], Sequence[Sequence[float]]] | None = None,
     tolerance: float = 1e-10,
-    max_iterations: int = 200,
+    max_iterations: int = 1000,
     typical_scale: float | Sequence[float] | None = None,
 ) -> LeastSquaresResult:
     """Minimize ``0.5 ||r(x)||^2`` by More's trust-region Levenberg-Marquardt.
@@ -87,7 +87,10 @@ def least_squares(
         tolerance: Relative tolerance in ``(0, 1)`` for the reduction and
             step tests; its square root bounds the first-order and
             difference-Jacobian checks.
-        max_iterations: Maximum trial steps, accepted or rejected.
+        max_iterations: Maximum trial steps, accepted or rejected. At the
+            limit the result has ``converged=False`` and its message gives
+            the first-order measure reached, which tells a run that is
+            still descending from one that is far from a minimum.
         typical_scale: Typical magnitude of each parameter for the finite
             differences (default ``1``, see :func:`central_jacobian`). Pass the
             expected size of coefficients far below one, such as the ``1e-7``
@@ -320,7 +323,14 @@ def least_squares(
         )
         while True:
             if trials >= max_iterations:
-                return finish(False, "iteration limit reached")
+                cosine = _largest_cosine(j, residuals, fnorm)
+                return finish(
+                    False,
+                    f"iteration limit reached after {trials} trial steps; the "
+                    "largest cosine between r and a Jacobian column is "
+                    f"{cosine:.1e}, and a minimum needs at most "
+                    f"{10.0 * math.sqrt(tolerance):.1e}",
+                )
             first = trials == 0
             trials += 1
             step, parameter = _trust_region_step(

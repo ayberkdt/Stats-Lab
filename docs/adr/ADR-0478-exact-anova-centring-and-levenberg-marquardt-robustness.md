@@ -318,3 +318,70 @@ and stay outside the repository. The tool:
 On the development machine it reproduced the tables above in 11 seconds.
 `tests/test_nist_strd_check.py` exercises it on synthetic files whose
 certified values are exact.
+
+## Addendum: run-time diagnostic for float ANOVA input
+
+Float input still gets the results of the exact arithmetic on its binary64
+values, and no float routine can recover digits lost when decimal data were
+rounded. The loss is now reported. `one_way_anova` bounds, to first order,
+the relative change of `SS_B` and `SS_W` when every observation moves by up
+to half a unit in its last place ([EQ-INF-ANOVA-002]). An integer of
+magnitude at most `2^53` counts as exact. Above `1e-6`, fewer than six digits
+are guaranteed, and the routine emits `InputRoundingWarning` (a new
+`UserWarning` exported from `uncertis.stats.inference`). The message gives
+the bound, the guaranteed digits and the remedy (`Decimal` or `Fraction`
+input). Results are unchanged.
+
+- **NIST sets.** It fires on SmLs07, SmLs08 and SmLs09 as floats, and on no
+  other set and no `Decimal` input. The stated digits (2.6) were 1.3 to 1.4
+  below those kept (3.9 to 4.0, the smaller sum of squares); on the other
+  sets the bound was 1.1 to 1.7 digits below.
+- **Exact dyadic data.** Values such as `1e9 + k / 1024` are exact, but a
+  float cannot say so, and they warn. The message is conditional ("data
+  rounded from decimal values may keep only ...").
+- **Cost.** A quick Cauchy-Schwarz bound, `2 u max|x| sqrt(N / SS)`, decides
+  first. The per-value pass runs only when it exceeds the level. For `1e6`
+  values, the time stayed within measurement noise.
+
+## Addendum: default trial budget and the message at the limit
+
+The main record left one regression: `max_iterations` now bounds trial
+steps, and at the unchanged default of 200 that is a smaller budget than 200
+accepted steps were. MGH09 from its first start passed before and failed
+after.
+
+**Decision.** The default becomes 1000 trials. At the limit the message is
+`iteration limit reached after N trial steps; the largest cosine between r
+and a Jacobian column is C, and a minimum needs at most 10 sqrt(tolerance)`.
+The cosine tells a run that is close to a minimum from one that is far.
+
+**Evidence.** Residual plus Jacobian evaluations over the 54 NIST nonlinear
+solves, analytic Jacobians, `tol 1e-10`:
+
+| Code | Limit | Solved | Total | Largest |
+|---|---|---|---|---|
+| before | 200 accepted steps | 46 | 8,288 | 602 |
+| before | 1000 accepted steps | 49 | 15,404 | 3,002 |
+| after | 200 trials | 48 | 3,745 | 396 |
+| after | 1000 trials | 53 | 6,132 | 1,507 |
+
+- With 1000 trials the solver uses fewer evaluations in total than the
+  previous one did at its default, and solves seven more problems.
+- MGH09 start 1 needs 510 trials (902 evaluations, against 509 before and
+  740 for MINPACK through SciPy 1.14.1). MGH17 start 1 needs 494, MGH10
+  start 1 279, and Bennett5 759 and 205. The value 1000 is the limit of the
+  second protocol of this record, fixed before these runs.
+- The remaining failure, BoxBOD start 1, stops after three trials as a
+  plateau.
+
+**Cost.** A solve that cannot converge and does not stall now runs up to
+1000 trials. Callers who need the old bound pass `max_iterations`.
+
+**Not changed.** The library's wrappers that pass `max_iterations=200` of
+their own keep it. Since ADR-0478 that is 200 trials, not 200 accepted
+steps; their tests pass unchanged.
+
+**Tool.** `tools/nist_strd_check.py` now takes its solver settings from the
+library's defaults and reports a float ANOVA case that warned as
+`declared`. `--start-scale` passes the starting values as `typical_scale`.
+

@@ -14,13 +14,29 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Changed (least-squares trial budget, ADR-0478 addendum)
+
+- `numerics.optimize.least_squares` now defaults to `max_iterations=1000`.
+  The limit counts trial steps since ADR-0478, so 200 was a smaller budget
+  than the 200 accepted steps before it. On the 54 NIST nonlinear solves the
+  new default passes 53 with 6,132 residual and Jacobian evaluations in
+  total; the previous solver passed 46 with 8,288. A solve that never
+  converges runs up to five times longer before it stops.
+- At the limit the message reads `iteration limit reached after N trial
+  steps` and gives the largest cosine between `r` and a Jacobian column
+  with the level a minimum needs.
+- Routines that pass their own `max_iterations` to `least_squares` keep
+  their defaults.
+
 ### Added (NIST reference check, ADR-0478)
 
 - `tools/nist_strd_check.py` checks the library against the NIST
   Statistical Reference Datasets in a directory you supply (linear, nonlinear,
   ANOVA and univariate sets). Every case gets a status (`PASS`, `FAIL` with
   its kind, `NOT_RUN`). The exit code is 1 on a silent nonlinear failure or a
-  crash. The data are public and are not stored in the repository.
+  crash. The data are public and are not stored in the repository. The
+  solver settings default to the library's; `--start-scale` passes the
+  starting values as `typical_scale` to the central differences.
 
 ### Fixed (certified-reference defects, ADR-0478)
 
@@ -65,8 +81,11 @@ the mathematics re-derived.
     whose centred values leave the normal binary64 range.
   - Decimal data with 13 constant leading digits (NIST SmLs09) reach 15
     digits.
-  - Float input is unchanged. Its limit, about four digits there, comes from
-    binary64 rounding of the data.
+  - Float input gives the same results. Its limit, about four digits there,
+    comes from binary64 rounding of the data. A new `InputRoundingWarning`
+    says so when half a unit in the last place of the observations could
+    change the sums of squares by more than `1e-6` relative, and states the
+    digits that are then guaranteed. Integer-valued data never warn.
 - `engineering.aerospace.entry_reconstruction.EntryReconstructionSetup` gains
   `planet_radius` and `gravitational_parameter`, with Earth defaults. The
   truth, the filter and the batch inversion all use them. Before, the

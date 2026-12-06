@@ -589,6 +589,22 @@ def tost_equivalence_test(
     )
 
 
+class InputRoundingWarning(UserWarning):
+    """Warn that results depend on the binary64 rounding of the observations.
+
+    Raised when perturbing every observation by half a unit in its last place
+    could change a result by more than ``1e-6`` relative. Data that were
+    rounded from decimal values (a large common offset with a small spread)
+    then keep fewer correct digits than binary64 suggests. Passing the
+    observations as :class:`~decimal.Decimal` or :class:`~fractions.Fraction`
+    removes the offset exactly.
+
+    References:
+        [REF-CHAN-GOLUB-LEVEQUE-1983].
+
+    """
+
+
 class SmallExpectedCountWarning(UserWarning):
     """Warn that chi-square approximations rest on small expected counts.
 
@@ -1157,6 +1173,9 @@ class AnovaResult:
 # Largest decimal exponent magnitude accepted for exact input. Binary64 spans
 # about 1e-308 to 1e308; a far larger exponent only costs time in Fraction.
 _DECIMAL_EXPONENT_LIMIT = 340
+# Relative input-rounding sensitivity above which one_way_anova warns:
+# fewer than six digits are then guaranteed for decimal data.
+_ROUNDING_WARNING_LEVEL = 1e-6
 
 
 def _centre_exact_groups(
@@ -1245,6 +1264,75 @@ def _centre_exact_groups(
     return centred
 
 
+def _rounding_sensitivity(
+    raw: Sequence[Sequence[float]],
+    centred: Sequence[Sequence[float]],
+    group_means: Sequence[float],
+    grand_mean: float,
+    ss_between: float,
+    ss_within: float,
+) -> float:
+    """Bound the relative change of the sums of squares from input rounding.
+
+    Each observation ``x`` may carry a representation error up to
+    ``u |x|`` with ``u = 2^-53``; an integer of magnitude at most ``2^53``
+    is exact. To first order ``|dSS_W| <= 2 sum |x_ij - x_bar_i| u |x_ij|``
+    and ``|dSS_B| <= 2 sum_i |x_bar_i - x_bar| sum_j u |x_ij|``. The larger
+    relative bound is returned (zero when a sum of squares is zero). By
+    Cauchy-Schwarz both are at most ``2 u max|x| sqrt(N / SS)``; when that
+    quick bound is already at most the warning level it is returned instead,
+    which avoids a pass over the data with a per-value test.
+
+    Equation:
+        [EQ-INF-ANOVA-002].
+
+    References:
+        [REF-CHAN-GOLUB-LEVEQUE-1983].
+
+    """
+    unit = 2.0**-53
+
+    def error(value: float) -> float:
+        """Return the largest representation error of one observation.
+
+        References:
+            [REF-CHAN-GOLUB-LEVEQUE-1983]. No equation is evaluated.
+
+        """
+        if value.is_integer() and abs(value) <= 2.0**53:
+            return 0.0
+        return unit * abs(value)
+
+    largest = max(max(max(values), -min(values)) for values in raw)
+    count = sum(len(values) for values in raw)
+    smallest = min(value for value in (ss_within, ss_between) if value > 0.0)
+    quick = 2.0 * unit * largest * math.sqrt(count / smallest)
+    if quick <= _ROUNDING_WARNING_LEVEL:
+        return quick
+    within = 0.0
+    between = 0.0
+    if ss_within > 0.0:
+        within = (
+            2.0
+            * math.fsum(
+                abs(value - mean) * error(original)
+                for sample, values, mean in zip(centred, raw, group_means, strict=True)
+                for value, original in zip(sample, values, strict=True)
+            )
+            / ss_within
+        )
+    if ss_between > 0.0:
+        between = (
+            2.0
+            * math.fsum(
+                abs(mean - grand_mean) * math.fsum(map(error, values))
+                for values, mean in zip(raw, group_means, strict=True)
+            )
+            / ss_between
+        )
+    return max(within, between)
+
+
 def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     """Test equality of several normal means with a one-way ANOVA F test.
 
@@ -1275,8 +1363,14 @@ def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
         ValueError: If fewer than two groups, an empty group, too few
             observations, or zero within-group variation is supplied.
 
+    Warns:
+        InputRoundingWarning: If half a unit in the last place of the
+            observations could change the sums of squares by more than
+            ``1e-6`` relative, as for decimal data with a large common
+            offset. The results are unchanged.
+
     Equation:
-        [EQ-INF-ANOVA-001], [EQ-INF-DIST-F-001].
+        [EQ-INF-ANOVA-001], [EQ-INF-ANOVA-002], [EQ-INF-DIST-F-001].
 
     References:
         [REF-CASELLA-BERGER-2002, Chapter 11].
@@ -1295,6 +1389,7 @@ def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     # Sums of squares are shift invariant; centring on one observation keeps
     # group and grand means free of ulp(offset) rounding for offset data.
     centre = samples[0][0]
+    raw = samples
     samples = tuple(tuple(value - centre for value in sample) for sample in samples)
     grand_mean = math.fsum(math.fsum(sample) for sample in samples) / total_n
     group_means = [statistics.fmean(sample) for sample in samples]
@@ -1309,6 +1404,20 @@ def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     )
     if ss_within == 0.0:
         raise ValueError("within-group variation is zero; F is undefined")
+    sensitivity = _rounding_sensitivity(
+        raw, samples, group_means, grand_mean, ss_between, ss_within
+    )
+    if sensitivity > _ROUNDING_WARNING_LEVEL:
+        warnings.warn(
+            "the sums of squares depend on the binary64 rounding of the "
+            "observations: half a unit in the last place of each can change "
+            f"them by up to {sensitivity:.1e} relative, so data rounded from "
+            "decimal values may keep only "
+            f"{max(0.0, -math.log10(sensitivity)):.1f} correct digits; pass "
+            "Decimal or Fraction observations to remove the offset exactly",
+            InputRoundingWarning,
+            stacklevel=2,
+        )
     df_between, df_within = k - 1, total_n - k
     statistic = (ss_between / df_between) / (ss_within / df_within)
     return AnovaResult(
