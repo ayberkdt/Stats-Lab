@@ -27,9 +27,21 @@ solver of its own; the statements serve any propagator that adds one).
   `|E - E*|` of `E`.
 * `newton_error`: one Newton step `N(E) = E - (E - e sin E - M)/(1 - e cos E)` satisfies
   `|N(E) - E*| ≤ e/(1 - e) · |E - E*|²` for `0 ≤ e < 1`, from any starting point.
+* `abs_sin_taylor_le`: `|sin x - sin a - cos a (x - a)| ≤ (x - a)²/2`, and from it
+  `newton_error_sharp`: the constant improves to `e/(2(1 - e))` (`max|f''| / (2 min|f'|)`).
+* `quadratic_iterate`, `newton_iterate_error`: with `c = e/(2(1 - e))`,
+  `c |Nᵏ(E₀) - E*| ≤ (c |E₀ - E*|)^{2^k}`.
+* `newton_error_from_M`, `newton_ratio_lt_one`, `newton_tendsto_from_M`: started at
+  `E₀ = M` (so `|E₀ - E*| ≤ e`), `c |Nᵏ(M) - E*| ≤ (e²/(2(1 - e)))^{2^k}`, and the ratio is
+  below one exactly when `e < √3 - 1 ≈ 0.732`; then Newton's method converges from `M` for
+  every mean anomaly. Avendaño, Martín-Molina, Ortigas-Galindo (2014, Theorem 2.4) prove
+  the stronger Smale `α`-criterion for `E₀ = M` when `e ≤ 1/2` (and on further regions);
+  the bound here is weaker per step but covers `e < √3 - 1` for all `M`.
 
 Sources: Danby, *Fundamentals of Celestial Mechanics*, 2nd ed. 1988, §6.6; Colwell,
-*Solving Kepler's Equation over Three Centuries*, 1993. Read status: citation only.
+*Solving Kepler's Equation over Three Centuries*, 1993; Charles and Tatum, Celest. Mech.
+Dyn. Astron. 69 (1997) 357–372; Avendaño et al., arXiv:1401.4681 (Theorem 2.4 read).
+Read status: citation only, except where marked.
 -/
 
 open Real Set Filter Topology

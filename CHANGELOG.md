@@ -2570,6 +2570,38 @@ the mathematics re-derived.
   importance sampling was found in a limited search, and no novelty is
   claimed.
 
+### Added (Lean proofs for orbital mechanics, rocketry and rigid bodies, ADR-0475)
+
+- Six Lean files in `formal/StatsLabFormal/` prove, with no `sorry`
+  (no library API change):
+  - `RocketEquation`: the Tsiolkovsky equation; the closed-form speed and
+    altitude of `vertical_burn_closed_form` as the unique solution of the
+    thrust equation, with burnout speed `Delta v - g t_b`; the per-stage bound
+    `-(1 - eps) v_e ln p`, optimality of the equal split, and the increase of
+    `n` equal stages to the infinite-stage limit; the Oberth effect;
+  - `TwoBodyConservation`: conservation of angular momentum, energy and the
+    Laplace-Runge-Lenz vector, `|A|^2 = mu^2 + 2 E |h|^2`, and for
+    `orbital_elements` the radicand as a sum of squares, `r_p <= r <= r_a`,
+    `r_p + r_a = 2a` and `e < 1` exactly when `E < 0`;
+  - `SmaGradient`: the Cartesian gradient returned by
+    `semi_major_axis_gradient` (left open by ADR-0396);
+  - `KeplerIteration`: error bounds for the fixed-point iteration and for
+    Newton's method on Kepler's equation, with the constant `e/(2(1 - e))`,
+    and convergence of Newton's method from `E0 = M` for `e < sqrt 3 - 1`;
+  - `VirialKepler`: the virial identity and its time average;
+  - `RigidBodyEuler`: the three invariants of the torque-free Euler equations,
+    stability about the extreme axes, and an exact separatrix solution showing
+    that rotation about the intermediate axis is unstable.
+- `formal/scripts/check_orbital_mechanics.py` checks the statements against
+  the library functions (16 checks). It also shows that `orbital_elements`
+  loses accuracy for near-circular orbits (relative error 5.3e-5 at
+  `e = 2e-6`, 1.0 at `e = 2e-8`), where the sum-of-squares form keeps 6e-11
+  and 5e-9. This is recorded as a follow-up and not changed.
+- Conservation in the two-body problem is already formalised elsewhere in
+  Lean; no formalisation of the other results was found in a limited search.
+  The `sqrt 3 - 1` threshold was not found in the sources read, and no
+  novelty is claimed.
+
 ### Added (attribution of the J2 excess in directional orbit cubature, ADR-0399)
 
 - §6.1 of `docs/research/orbital-cubature-error-bounds/README.md` explains
