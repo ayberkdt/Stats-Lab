@@ -831,9 +831,15 @@ def orbital_elements(
     """Osculating orbit of a planar state (altitude, speed, flight-path angle).
 
     With ``r = R_E + h``, ``E = v^2/2 - mu/r``, ``H = r v cos(gamma)``,
-    ``p = H^2/mu``: ``e = sqrt(1 + 2 E H^2/mu^2)``, ``r_p = p/(1+e)``,
-    ``r_a = p/(1-e)`` (``inf`` if ``e >= 1``) and ``a = -mu/(2E)``. For a
-    state with ``H = 0`` (radial) the orbit is degenerate and is rejected.
+    ``p = H^2/mu`` and ``q = r v^2/mu``:
+    ``e = hypot(1 - q cos^2(gamma), q cos(gamma) sin(gamma))``,
+    ``r_p = p/(1+e)``, ``r_a = p/(1-e)`` (``inf`` if ``e >= 1``) and
+    ``a = -mu/(2E)``. The eccentricity is the length of the eccentricity
+    vector; it equals ``sqrt(1 + 2 E H^2/mu^2)``, but that form subtracts
+    nearly equal numbers on a near-circular orbit and loses half the digits
+    (relative error 1 at ``e`` near ``1e-8``), while this one keeps the error
+    near one ulp of ``q``. For a state with ``H = 0`` (radial) the orbit is
+    degenerate and is rejected.
 
     Args:
         altitude: Altitude above the spherical Earth (m).
@@ -864,10 +870,12 @@ def orbital_elements(
     if abs(momentum) < 1e-9 * radius * v:
         raise ValueError("angular momentum vanishes: radial trajectory")
     parameter = momentum * momentum / EARTH_MU
-    radicand = 1.0 + 2.0 * energy * momentum * momentum / EARTH_MU**2
-    if radicand < -1e-12:
-        raise ValueError("inconsistent state: negative eccentricity radicand")
-    ecc = math.sqrt(max(radicand, 0.0))  # roundoff guard only (checked above)
+    # Eccentricity vector in the radial/transverse frame: no cancellation
+    # under the square root (proof of the identity: formal/StatsLabFormal/
+    # TwoBodyConservation.lean, ``radicand_eq``).
+    q = radius * v * v / EARTH_MU
+    cos_g, sin_g = math.cos(gamma), math.sin(gamma)
+    ecc = math.hypot(1.0 - q * cos_g * cos_g, q * cos_g * sin_g)
     r_p = parameter / (1.0 + ecc)
     bound = energy < 0.0
     r_a = parameter / (1.0 - ecc) if ecc < 1.0 else math.inf

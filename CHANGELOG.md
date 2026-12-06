@@ -14,6 +14,17 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (near-circular eccentricity, ADR-0476)
+
+- `engineering.aerospace.ascent.orbital_elements` computes the eccentricity
+  as the length of the eccentricity vector,
+  `hypot(1 - q cos^2 gamma, q cos gamma sin gamma)` with `q = r v^2/mu`,
+  instead of `sqrt(1 + 2 E H^2/mu^2)`. The old form cancelled on
+  near-circular orbits; its relative error reached 1 at `e = 2e-8`. The new
+  error is about `1e-16 / e` (5.0e-9 at `e = 2e-8`). The identity is proved
+  in Lean (ADR-0475). The unreachable "negative radicand" `ValueError` is
+  gone.
+
 ### Removed (the probstat name, ADR-0464)
 
 - The deprecated `probstat` import alias (`src/probstat`) and its path table

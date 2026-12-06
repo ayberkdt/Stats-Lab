@@ -15,10 +15,10 @@ pass. From the repository root:
    ``1 + 2 E H^2/mu^2`` equals the sum of squares ``(1 - k cos^2 g)^2 +
    (k cos g sin g)^2`` with ``k = r v^2/mu`` (``radicand_eq``),
    ``r_p <= r <= r_a`` (``periapsis_le``, ``le_apoapsis``) and ``r_p + r_a = 2a``
-   (``periapsis_add_apoapsis``, ``sma_eq``). Information lines compare, against
-   60-digit arithmetic, the relative error of the library's
-   ``sqrt(1 + 2 E H^2/mu^2)`` and of the sum-of-squares form on near-circular
-   orbits, where the first cancels.
+   (``periapsis_add_apoapsis``, ``sma_eq``). On near-circular orbits, where
+   ``sqrt(1 + 2 E H^2/mu^2)`` cancels, the library's eccentricity must be as
+   accurate against 60-digit arithmetic as the sum-of-squares form (the library
+   evaluates that form since ADR-0476).
 3. ``SmaGradient``: ``semi_major_axis_gradient`` agrees with central differences of
    ``a = 1/(2/r - v.v/mu)`` (``hasDerivAt_sma_position``, ``hasDerivAt_sma_velocity``).
 4. ``KeplerIteration``: on a grid, one Newton step obeys
@@ -189,10 +189,11 @@ def elements() -> None:
             )
             worst_lib = max(worst_lib, float(abs(el.eccentricity - exact) / exact))
             worst_hyp = max(worst_hyp, float(abs(hyp - exact) / exact))
-        print(
-            f"INFO  e near {2 * delta:.0e}: relative error of the library form"
-            f" {worst_lib:.1e},"
-            f" of the sum-of-squares form {worst_hyp:.1e}"
+        check(
+            f"orbital_elements near-circular (e near {2 * delta:.0e})",
+            worst_lib <= 4.0 * worst_hyp + 1e-15,
+            f"relative error of the library {worst_lib:.1e},"
+            f" of the sum-of-squares form {worst_hyp:.1e}",
         )
 
 

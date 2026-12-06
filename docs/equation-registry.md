@@ -30489,10 +30489,15 @@ pitch-over kick (`gamma' = 0` before it), `m' = -mdot`, with
 
 ### EQ-AERO-ASC-005 — Osculating orbit of a planar state and insertion window
 
-`E = v^2/2 - mu/r`, `H = r v cos(gamma)`, `p = H^2/mu`,
-`e = sqrt(1 + 2 E H^2 / mu^2)`, `r_p = p/(1+e)`, `r_a = p/(1-e)`,
-`a = -mu/(2E)`.
+`E = v^2/2 - mu/r`, `H = r v cos(gamma)`, `p = H^2/mu`, `q = r v^2/mu`,
+`e = sqrt(1 + 2 E H^2 / mu^2) = hypot(1 - q cos^2(gamma), q cos(gamma) sin(gamma))`,
+`r_p = p/(1+e)`, `r_a = p/(1-e)`, `a = -mu/(2E)`.
 
+- Evaluation: the code uses the `hypot` form (the length of the
+  eccentricity vector). The square-root form cancels on near-circular
+  orbits: its relative error reaches 1 near `e = 1e-8`, against about
+  `1e-16 / e` for the `hypot` form. The identity is proved in Lean
+  (`formal/StatsLabFormal/TwoBodyConservation.lean`, `radicand_eq`).
 - Domain: `v > 0`, `H != 0`; `r_a = inf` and `E >= 0` mean an unbound
   orbit. Perigee and apogee altitudes are `r_p - R_E` and `r_a - R_E`
   (negative perigee altitude: the osculating orbit intersects the planet).

@@ -13,6 +13,7 @@ import math
 import os
 import unittest
 from collections.abc import Mapping
+from fractions import Fraction
 
 from uncertis.engineering.aerospace.ascent import (
     EARTH_MU,
@@ -457,6 +458,67 @@ class OrbitTests(unittest.TestCase):
         self.assertAlmostEqual(v_end, speed, delta=1e-3)
         self.assertAlmostEqual(g_end, gamma, delta=1e-6)
         self.assertAlmostEqual(angle, 2.0 * math.pi, delta=1e-6)
+
+    def test_eccentricity_accurate_near_circular(self) -> None:
+        """The eccentricity keeps its digits down to e = 1e-8 and at e = 0.
+
+        Reference: the exact eccentricity of the floating-point state, from
+        ``1 + 2 E H^2/mu^2`` in rational arithmetic and an integer square root.
+        At an apse (gamma = 0) the reference needs no trigonometric value, so it
+        is exact for the inputs. The square-root formula previously used had an
+        absolute error near ``1e-8`` here (relative error 1 at e = 1e-8).
+        """
+
+        def exact_ecc(altitude: float, speed: float) -> float:
+            r = Fraction(EARTH_RADIUS + altitude)
+            v2 = Fraction(speed) ** 2
+            mu = Fraction(EARTH_MU)
+            energy = v2 / 2 - mu / r
+            radicand = 1 + 2 * energy * r * r * v2 / (mu * mu)
+            scale = 10**40
+            root = math.isqrt(radicand.numerator * scale**2 // radicand.denominator)
+            return root / scale
+
+        r_p = EARTH_RADIUS + 300e3
+        for ecc in (1e-2, 1e-4, 1e-6, 1e-8):
+            # Perigee and apogee states of the same orbit (gamma = 0).
+            states = (
+                (300e3, math.sqrt(EARTH_MU * (1.0 + ecc) / r_p)),
+                (
+                    r_p * (1.0 + ecc) / (1.0 - ecc) - EARTH_RADIUS,
+                    math.sqrt(
+                        EARTH_MU * (1.0 - ecc) * (1.0 - ecc) / (r_p * (1.0 + ecc))
+                    ),
+                ),
+            )
+            for altitude, speed in states:
+                with self.subTest(ecc=ecc, altitude=altitude):
+                    got = orbital_elements(altitude, speed, 0.0).eccentricity
+                    ref = exact_ecc(altitude, speed)
+                    self.assertLess(abs(got - ref), 2e-15)
+                    self.assertLess(abs(got - ecc), 1e-12)
+        # Circular speed: the exact eccentricity of the rounded state is tiny.
+        speed = math.sqrt(EARTH_MU / r_p)
+        got = orbital_elements(300e3, speed, 0.0).eccentricity
+        self.assertLess(abs(got - exact_ecc(300e3, speed)), 2e-15)
+        self.assertLess(got, 1e-15)
+
+    def test_eccentricity_off_apse_and_unbound(self) -> None:
+        """Away from an apse, near the parabola and on a hyperbola e matches theory."""
+        r_p = EARTH_RADIUS + 300e3
+        for ecc in (1e-6, 0.2, 0.999999, 1.0 + 1e-6, 1.5):
+            p = r_p * (1.0 + ecc)
+            for nu in (0.7, 2.0):
+                if ecc > 1.0 and 1.0 + ecc * math.cos(nu) <= 0.0:
+                    continue
+                r = p / (1.0 + ecc * math.cos(nu))
+                speed = math.sqrt(
+                    EARTH_MU / p * (1.0 + 2.0 * ecc * math.cos(nu) + ecc * ecc)
+                )
+                gamma = math.atan2(ecc * math.sin(nu), 1.0 + ecc * math.cos(nu))
+                with self.subTest(ecc=ecc, nu=nu):
+                    got = orbital_elements(r - EARTH_RADIUS, speed, gamma).eccentricity
+                    self.assertLess(abs(got - ecc), 1e-12 * max(1.0, ecc))
 
     def test_coast_validation(self) -> None:
         """Invalid coast arguments are rejected."""
