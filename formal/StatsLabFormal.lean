@@ -25,3 +25,9 @@ import StatsLabFormal.GumPropagation
 import StatsLabFormal.GaussianLimitState
 import StatsLabFormal.RobustAffineSupport
 import StatsLabFormal.ImportanceSampling
+import StatsLabFormal.RocketEquation
+import StatsLabFormal.TwoBodyConservation
+import StatsLabFormal.RigidBodyEuler
+import StatsLabFormal.KeplerIteration
+import StatsLabFormal.SmaGradient
+import StatsLabFormal.VirialKepler

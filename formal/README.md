@@ -25,6 +25,7 @@ numerical check: `docs/research/formal-verification/README.md`.
 | `StatsLabFormal/OrbitMeanMotion.lean`, `EntryBallistic.lean` | 0396 | mean-motion derivative, convexity and Jensen bias; vis-viva derivatives; Kepler equation; Allen–Eggers peak deceleration independent of `β`, peak shift, heat-flux peak (note: `docs/research/formal-engineering-theorems/README.md`) |
 | `StatsLabFormal/ChebotarevUncertainty.lean` | 0397 | Chebotarev: every square minor of the prime-order Fourier matrix is non-zero; Tao's `\|supp f\| + \|supp f̂\| ≥ p + 1` and its sharpness, also for the unitary DFT of `SparseRecovery` (note §8) |
 | `StatsLabFormal/SuccessRun.lean`, `GumPropagation.lean`, `GaussianLimitState.lean`, `RobustAffineSupport.lean`, `ImportanceSampling.lean` | 0474 | success-run size and binomial monotonicity; GUM law of propagation for linear models; `P_f = Φ(-β)` for linear limit states, Gaussian chance constraint, Hasofer–Lind distance; robust worst cases over ellipsoid and box; importance-sampling weight, unbiasedness, Kahn–Marshall bound, zero-variance proposal (check: `scripts/check_engineering_foundations.py`) |
+| `StatsLabFormal/RocketEquation.lean`, `TwoBodyConservation.lean`, `RigidBodyEuler.lean`, `KeplerIteration.lean`, `SmaGradient.lean`, `VirialKepler.lean` | 0475 | Tsiolkovsky, vertical burn, staging bound and infinite-stage limit, Oberth; two-body conservation laws, Laplace–Runge–Lenz identities, planar elements; Cartesian semi-major-axis gradient; Kepler fixed-point and Newton error bounds, Newton from `E₀ = M` for `e < √3 − 1`; virial identity; Euler's rigid-body invariants and the intermediate-axis separatrix (check: `scripts/check_orbital_mechanics.py`) |
 | `AxiomAudit.lean` | — | `#print axioms` of the main theorems |
 
 ## Checking
@@ -46,6 +47,7 @@ PYTHONPATH=src python formal/scripts/check_cubature_family.py
 PYTHONPATH=src python formal/scripts/check_wishart_identity.py
 PYTHONPATH=src python formal/scripts/check_engineering_theorems.py
 PYTHONPATH=src python formal/scripts/check_engineering_foundations.py
+PYTHONPATH=src python formal/scripts/check_orbital_mechanics.py
 python formal/scripts/positive_cubature_lp.py --dim 3 --degree 9 --brute
 python formal/scripts/check_symmetric_minimal.py
 python formal/scripts/check_minimal_classification.py
