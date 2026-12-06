@@ -362,18 +362,23 @@ def directional_cubature_transform(
         covariance: Positive-semidefinite covariance ``P``.
         gradient: Gradient ``g``, in state coordinates, of the scalar quantity
             that drives the nonlinearity of ``f``; only its direction matters.
-        line_points: Gauss-Hermite points along the direction, 1 to 100.
+        line_points: Gauss-Hermite points along the direction, 2 to 100.
+            One point is the node ``u'z = 0`` and carries no variance along
+            ``u``, so covariances would be wrong even for a linear map; it is
+            refused here (the rule itself still allows it for expectations).
         complement_degree: Degree three, five or seven of the complement rule.
 
     Returns:
         The image mean, the image covariance (positive semidefinite), the
         cross-covariance and the number of evaluations. On a linear map the
-        moments are ``A m``, ``A P A'`` and ``P A'``.
+        moments are ``A m``, ``A P A'`` and ``P A'`` (exact because the rule
+        integrates every polynomial of total degree two).
 
     Raises:
         ValueError: If shapes disagree, a value is not finite, ``P`` is not
             positive semidefinite, ``L' g`` is zero, the orders are out of
-            range, or ``f`` returns vectors of unequal length.
+            range, ``line_points`` is 1, or ``f`` returns vectors of unequal
+            length.
 
     Equation:
         [EQ-MEAS-FUS-156].
@@ -382,6 +387,12 @@ def directional_cubature_transform(
         [EQ-MEAS-FUS-156], [EQ-MEAS-FUS-155]; derived here.
 
     """
+    _check_orders(line_points, complement_degree)
+    if line_points < 2:
+        raise ValueError(
+            "line_points must be at least 2 for moments: one Gauss-Hermite point "
+            "carries no variance along the direction"
+        )
     m, p = _checked(mean, covariance)
     g = _vector(gradient, "gradient")
     if len(g) != len(m):

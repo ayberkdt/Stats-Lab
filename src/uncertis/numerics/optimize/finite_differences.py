@@ -449,7 +449,14 @@ def central_jacobian(
 ) -> tuple[Matrix, int]:
     """Approximate the Jacobian of a vector function by central differences.
 
-    Steps and the one-sided fallback follow :func:`central_gradient`.
+    Steps and the one-sided fallback follow :func:`central_gradient`: the step
+    is ``eps^(1/3) max(|x_i|, typ_i)`` with ``typ_i = 1`` by default (the
+    Dennis-Schnabel rule; SciPy uses the same ``max(1, |x_i|)`` floor). A
+    coordinate much smaller than one, such as a ``1e-7`` coefficient of a
+    rational model, therefore gets an absolute step near ``6e-6``, many times
+    its own size, and the difference can be wrong in every digit. Pass
+    ``typical_scale`` (the expected size of each coordinate) for such
+    coordinates; :func:`least_squares` forwards its own ``typical_scale``.
 
     Args:
         function: Vector-valued function of a vector.

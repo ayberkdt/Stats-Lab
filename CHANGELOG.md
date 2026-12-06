@@ -14,6 +14,61 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Fixed (certified-reference defects, ADR-0478)
+
+- `numerics.optimize.least_squares` is now Moré's trust-region
+  Levenberg-Marquardt. The step is solved through the QR factorization of
+  `J`. The damping scale is the running maximum of the column norms.
+  - A residual that overflows at a trial point is a rejected step. Before,
+    the solve crashed, as on NIST BoxBOD and MGH17.
+  - `converged=True` requires the largest cosine between `r` and a Jacobian
+    column to be at most `10 sqrt(tol)`, or within ten times the rounding
+    noise of `r`, which is measured with two extra residual evaluations. A
+    stall, which used to pass as convergence (NIST ENSO with 3.9 digits), is
+    now a declared failure.
+  - The gradient stopping test asks for exact orthogonality. A cosine below
+    `tol` could come from one heavily weighted row away from the minimum.
+  - A parameter that no longer affects the residual is reported with
+    `converged=False`, as a plateau or a degenerate minimum.
+  - Without `jacobian`, a claimed convergence is checked against a
+    Richardson-extrapolated difference Jacobian. When the two Gauss-Newton
+    steps differ by more than `sqrt(tol)` of `x` (scaled), the solve is
+    reported as not converged. NIST Kirby2 used to "converge" here with 2.6
+    correct digits.
+  - A new keyword, `typical_scale`, sets the finite-difference scale of
+    parameters far below one.
+  - On the 27 NIST nonlinear problems from both starts, with defaults: 48 of
+    54 solves are correct and 6 are declared failures. Before: 46 correct,
+    one silent failure and two crashes. With `tol 1e-15` and 1000 trials,
+    53 of 54 are correct.
+  - `tolerance` must lie in `(0, 1)`. `iterations` counts trial steps, and
+    `max_iterations` bounds them, rejected ones included.
+- `numerics.optimize.gauss_newton_covariance` forms `R^-1 R^-T` from a QR
+  factor of `J` instead of inverting `J'J`. At the certified Bennett5
+  solution the standard errors go from 7.4 to about 10.3 correct digits; on
+  the other NIST problems the change is below the effect of evaluating the
+  residuals. A numerically rank-deficient `J`, fewer residuals than
+  parameters, a non-finite `J` and a variance outside binary64 are refused,
+  each with its own reason.
+- `stats.inference.one_way_anova` accepts `Decimal` (and `Fraction`) data and
+  subtracts the centre exactly before rounding to float.
+  - Wide integers stay exact on this path.
+  - Decimal exponents beyond binary64 are refused, and so are exact data
+    whose centred values leave the normal binary64 range.
+  - Decimal data with 13 constant leading digits (NIST SmLs09) reach 15
+    digits.
+  - Float input is unchanged. Its limit, about four digits there, comes from
+    binary64 rounding of the data.
+- `engineering.aerospace.entry_reconstruction.EntryReconstructionSetup` gains
+  `planet_radius` and `gravitational_parameter`, with Earth defaults. The
+  truth, the filter and the batch inversion all use them. Before, the
+  equations of motion always used Earth's constants.
+- `measurement.estimation.directional_cubature_transform` refuses
+  `line_points=1`. One point carries no variance along the direction, so the
+  covariance was wrong even for a linear map.
+- The `central_jacobian` docstring states the failure mode of its default
+  step on coordinates much smaller than one.
+
 ### Fixed (near-circular eccentricity, ADR-0476)
 
 - `engineering.aerospace.ascent.orbital_elements` computes the eccentricity

@@ -9,11 +9,13 @@ module builds a small, fully synthetic version of that problem and solves it
 twice, so the two answers can be checked against each other and against the
 known truth.
 
-Physical model (SI; planar point mass on a spherical, non-rotating Earth; the
-same equations of motion as :mod:`uncertis.engineering.aerospace.entry`):
+Physical model (SI; planar point mass on a spherical, non-rotating planet,
+Earth by default (``EntryReconstructionSetup.planet_radius`` and
+``gravitational_parameter`` select another body); the same equations of motion
+as :mod:`uncertis.engineering.aerospace.entry`):
 
 ``h' = V sin(gamma)``, ``V' = -rho V^2 / (2 beta) - g sin(gamma)``,
-``gamma' = (V / r - g / V) cos(gamma)`` with ``r = R_E + h``, ``g = mu / r^2``
+``gamma' = (V / r - g / V) cos(gamma)`` with ``r = R + h``, ``g = mu / r^2``
 and a drag-only vehicle (``L/D = 0``). The density is a known base profile
 times an unknown smooth multiplicative correction,
 ``rho(h) = rho_base(h) exp(c(h))``, so ``c`` is the *log-density correction*
@@ -176,6 +178,12 @@ class EntryReconstructionSetup:
             ``(h [m], V [m/s], gamma [rad])``.
         filter_process_noise: Per-step standard deviation of small model-error
             noise on ``(h [m], V [m/s], gamma [rad])`` in the filter.
+        planet_radius: Radius ``R`` of the spherical planet in m (default
+            Earth's equatorial radius). The planet does not rotate and the
+            motion stays in one plane; pair a non-Earth radius with a matching
+            ``base_atmosphere``.
+        gravitational_parameter: ``mu = G M`` of the planet in m^3/s^2
+            (default Earth's).
 
     Raises:
         TypeError: If a field has the wrong type.
@@ -213,6 +221,8 @@ class EntryReconstructionSetup:
     anchor_sigma: float = 0.05
     initial_state_sd: tuple[float, float, float] = (1.0, 0.1, 1e-5)
     filter_process_noise: tuple[float, float, float] = (0.2, 0.02, 2e-6)
+    planet_radius: float = EARTH_RADIUS
+    gravitational_parameter: float = EARTH_MU
 
     def __post_init__(self) -> None:
         """Validate the scenario.
@@ -244,6 +254,8 @@ class EntryReconstructionSetup:
             "density_log_sd",
             "correlation_length",
             "anchor_sigma",
+            "planet_radius",
+            "gravitational_parameter",
         ):
             _positive(getattr(self, name), name)
         _positive_int(self.substeps, "substeps")
@@ -337,8 +349,23 @@ def _corrected_density(
     return base(altitude) * math.exp(correction(altitude))
 
 
+def _planet(setup: EntryReconstructionSetup) -> tuple[float, float]:
+    """Return ``(R, mu)`` of the scenario's planet.
+
+    References:
+        [EQ-AERO-RECON-001]. No equation is evaluated.
+
+    """
+    return setup.planet_radius, setup.gravitational_parameter
+
+
 def _derivative(
-    h: float, v: float, g: float, density: Callable[[float], float], i2b: float
+    h: float,
+    v: float,
+    g: float,
+    density: Callable[[float], float],
+    i2b: float,
+    planet: tuple[float, float],
 ) -> tuple[float, float, float]:
     """Return ``(h', V', gamma')`` of the drag-only planar entry.
 
@@ -348,6 +375,7 @@ def _derivative(
         g: Flight-path angle in rad.
         density: Density function in kg/m^3.
         i2b: ``1 / (2 beta)`` in m^2/kg.
+        planet: ``(R, mu)``: planet radius in m and ``G M`` in m^3/s^2.
 
     Returns:
         The state derivative.
@@ -359,8 +387,9 @@ def _derivative(
         [REF-ALLEN-EGGERS-1958].
 
     """
-    r = EARTH_RADIUS + h
-    grav = EARTH_MU / (r * r)
+    radius, mu = planet
+    r = radius + h
+    grav = mu / (r * r)
     drag = density(h) * v * v * i2b
     return (
         v * math.sin(g),
@@ -377,6 +406,7 @@ def _advance(
     substeps: int,
     density: Callable[[float], float],
     i2b: float,
+    planet: tuple[float, float],
 ) -> tuple[float, float, float] | None:
     """Advance the state by ``substeps`` classical RK4 steps.
 
@@ -388,6 +418,7 @@ def _advance(
         substeps: Number of sub-steps.
         density: Density function.
         i2b: ``1 / (2 beta)``.
+        planet: ``(R, mu)`` of the planet.
 
     Returns:
         The new ``(h, V, gamma)``, or ``None`` if the state left the valid
@@ -401,13 +432,14 @@ def _advance(
 
     """
     for _ in range(substeps):
-        k1 = _derivative(h, v, g, density, i2b)
+        k1 = _derivative(h, v, g, density, i2b, planet)
         k2 = _derivative(
             h + 0.5 * step * k1[0],
             v + 0.5 * step * k1[1],
             g + 0.5 * step * k1[2],
             density,
             i2b,
+            planet,
         )
         k3 = _derivative(
             h + 0.5 * step * k2[0],
@@ -415,9 +447,10 @@ def _advance(
             g + 0.5 * step * k2[2],
             density,
             i2b,
+            planet,
         )
         k4 = _derivative(
-            h + step * k3[0], v + step * k3[1], g + step * k3[2], density, i2b
+            h + step * k3[0], v + step * k3[1], g + step * k3[2], density, i2b, planet
         )
         h += step / 6.0 * (k1[0] + 2.0 * k2[0] + 2.0 * k3[0] + k4[0])
         v += step / 6.0 * (k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1])
@@ -458,7 +491,7 @@ def _history(
     hs, vs, gs = [h], [v], [g]
     acc = [density(h) * v * v * i2b]
     for _ in range(setup.samples):
-        state = _advance(h, v, g, dt / substeps, substeps, density, i2b)
+        state = _advance(h, v, g, dt / substeps, substeps, density, i2b, _planet(setup))
         if state is None:
             return None
         h, v, g = state
@@ -838,7 +871,14 @@ def _filter_transition(
     i2b = 0.5 * math.exp(-(math.log(setup.ballistic_coefficient) + state[3]))
     density = partial(_scaled_density, base=base, factor=math.exp(state[4]))
     new = _advance(
-        h, v, g, setup.sample_interval / setup.substeps, setup.substeps, density, i2b
+        h,
+        v,
+        g,
+        setup.sample_interval / setup.substeps,
+        setup.substeps,
+        density,
+        i2b,
+        _planet(setup),
     )
     if new is None:
         raise ValueError("the filter trajectory left the valid domain")

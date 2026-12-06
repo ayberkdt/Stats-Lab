@@ -325,6 +325,16 @@ class DirectionalTransformTests(unittest.TestCase):
         )
         self.assertGreaterEqual(det, -1e-14)
 
+    def test_two_line_points_reproduce_a_linear_map_exactly(self) -> None:
+        """With m = 2 the identity map returns the input mean and covariance."""
+        r = directional_cubature_transform(
+            lambda x: list(x), self.mean, self.cov, self.grad, line_points=2
+        )
+        for i, row in enumerate(self.cov):
+            self.assertAlmostEqual(r.mean[i], self.mean[i], delta=1e-13)
+            for j, value in enumerate(row):
+                self.assertAlmostEqual(r.covariance[i][j], value, delta=1e-13)
+
     def test_validation(self) -> None:
         """Invalid arguments raise ``ValueError``."""
 
@@ -342,6 +352,10 @@ class DirectionalTransformTests(unittest.TestCase):
             directional_cubature_transform(f, m, p, g, line_points=0)
         with self.assertRaises(ValueError):
             directional_cubature_transform(f, m, p, g, line_points=True)
+        # One Gauss-Hermite point along u is the node 0: no variance along u,
+        # so the image covariance of even the identity map would be wrong.
+        with self.assertRaisesRegex(ValueError, "at least 2"):
+            directional_cubature_transform(f, m, p, g, line_points=1)
         with self.assertRaises(ValueError):
             directional_cubature_transform(f, m, p, g, complement_degree=4)
         with self.assertRaises(ValueError):

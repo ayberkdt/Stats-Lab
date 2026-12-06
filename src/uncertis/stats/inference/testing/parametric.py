@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import math
 import statistics
+import sys
 import warnings
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from numbers import Real
+from decimal import Decimal
+from fractions import Fraction
+from numbers import Integral, Real
 
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import clamp_probability
@@ -1151,6 +1154,97 @@ class AnovaResult:
         object.__setattr__(self, "p_value", _check_p_value(self.p_value))
 
 
+# Largest decimal exponent magnitude accepted for exact input. Binary64 spans
+# about 1e-308 to 1e308; a far larger exponent only costs time in Fraction.
+_DECIMAL_EXPONENT_LIMIT = 340
+
+
+def _centre_exact_groups(
+    groups: Sequence[Iterable[object]],
+) -> tuple[Iterable[object], ...]:
+    """Subtract the first observation exactly when the data carry exact values.
+
+    Float data pass through unchanged. If any observation is a ``Decimal`` or
+    ``Fraction``, every observation is shifted by the first one in rational
+    arithmetic, so a common offset is removed before rounding to binary64.
+
+    Raises:
+        TypeError: If an observation is neither real nor ``Decimal``.
+        ValueError: If an observation is not finite, a ``Decimal`` has a
+            decimal exponent beyond ``+-340``, or an observation minus the
+            first lies outside the normal binary64 range.
+
+    References:
+        [REF-CASELLA-BERGER-2002, Chapter 11] (sums of squares are shift
+        invariant). No equation is evaluated.
+
+    """
+    # Numeric arrays cannot hold exact values and lists can be scanned in
+    # place; neither is copied when no value is exact.
+    exact_types = (Decimal, Fraction)
+    if all(
+        isinstance(g, (list, tuple))
+        or getattr(getattr(g, "dtype", None), "kind", "O") in "biuf"
+        for g in groups
+    ) and not any(
+        isinstance(value, exact_types)
+        for g in groups
+        if isinstance(g, (list, tuple))
+        for value in g
+    ):
+        return tuple(groups)
+    materialised = tuple(tuple(group) for group in groups)
+    values = [value for group in materialised for value in group]
+    if not any(isinstance(value, (Decimal, Fraction)) for value in values):
+        return materialised
+
+    def exact(value: object, name: str) -> Fraction:
+        """Return one observation as an exact rational number.
+
+        References:
+            [REF-CASELLA-BERGER-2002, Chapter 11]. No equation is evaluated.
+
+        """
+        if isinstance(value, bool) or not isinstance(value, (Real, Decimal)):
+            raise TypeError(f"{name} must be a real number")
+        if isinstance(value, Decimal):
+            if not value.is_finite():
+                raise ValueError(f"{name} must be finite")
+            # Refuse before building the Fraction: an exponent such as 1e-99999
+            # makes an enormous denominator, and 1e400 overflows binary64.
+            if value and abs(value.adjusted()) > _DECIMAL_EXPONENT_LIMIT:
+                raise ValueError(f"{name} lies outside the binary64 range")
+            return Fraction(value)
+        if isinstance(value, Integral):
+            # Integers wider than 2^53 (Python or NumPy) stay exact.
+            return Fraction(int(value))
+        number = float(value) if not isinstance(value, Fraction) else value
+        if isinstance(number, float) and not math.isfinite(number):
+            raise ValueError(f"{name} must be finite")
+        return Fraction(number)
+
+    centre = exact(values[0], "groups[0][0]") if values else Fraction(0)
+    centred = tuple(
+        tuple(
+            exact(value, f"groups[{gi}][{vi}]") - centre
+            for vi, value in enumerate(group)
+        )
+        for gi, group in enumerate(materialised)
+    )
+    # Only the centred values must fit binary64: none may overflow, and none
+    # that is nonzero may fall below the normal range.
+    for group in centred:
+        for difference in group:
+            if difference and not 2.2250738585072014e-308 <= abs(difference) <= (
+                Fraction(sys.float_info.max)
+            ):
+                raise ValueError(
+                    "an observation minus the first lies outside the normal "
+                    "binary64 range"
+                )
+    return centred
+
+
 def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     """Test equality of several normal means with a one-way ANOVA F test.
 
@@ -1159,8 +1253,18 @@ def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     are shift invariant), so a large common offset such as ``1e9`` no longer
     costs relative accuracy in ``F``.
 
+    Centring float data cannot recover digits that were lost when the data
+    were rounded to binary64: ``1000000000000.4`` is stored with an error of
+    ``2.4e-5`` (at most ``6.1e-5``, half a unit in the last place, near
+    ``1e12``), which limits sums of squares of decimal data with 13
+    constant leading digits to about four correct digits. Pass such data as
+    :class:`~decimal.Decimal` (or :class:`~fractions.Fraction`): the centre is
+    then subtracted exactly before conversion to float, and the certified
+    values are recovered to full double precision.
+
     Args:
         *groups: At least two non-empty samples with ``N > k`` in total.
+            Observations may be real numbers or finite ``Decimal`` values.
 
     Returns:
         F statistic with ``(k - 1, N - k)`` degrees of freedom, p-value from
@@ -1180,7 +1284,7 @@ def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     """
     samples = tuple(
         coerce_finite_sample(group, name=f"groups[{index}]")
-        for index, group in enumerate(groups)
+        for index, group in enumerate(_centre_exact_groups(groups))
     )
     k = len(samples)
     if k < 2:
@@ -1191,9 +1295,7 @@ def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     # Sums of squares are shift invariant; centring on one observation keeps
     # group and grand means free of ulp(offset) rounding for offset data.
     centre = samples[0][0]
-    samples = tuple(
-        tuple(value - centre for value in sample) for sample in samples
-    )
+    samples = tuple(tuple(value - centre for value in sample) for sample in samples)
     grand_mean = math.fsum(math.fsum(sample) for sample in samples) / total_n
     group_means = [statistics.fmean(sample) for sample in samples]
     ss_between = math.fsum(

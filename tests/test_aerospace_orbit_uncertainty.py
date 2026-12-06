@@ -269,6 +269,10 @@ class OrbitalCubatureTests(unittest.TestCase):
             orbital_cubature_transform(lambda x: x, state[:5], cov)
         with self.assertRaises(ValueError):
             orbital_cubature_transform(lambda x: x, (7000.0, 0, 0, 0, 12.0, 0), cov)
+        # One line point would return a wrong covariance (no variance along
+        # the drift direction); the transform refuses it.
+        with self.assertRaisesRegex(ValueError, "at least 2"):
+            orbital_cubature_transform(lambda x: x, state, cov, line_points=1)
 
     def test_identity_propagation_returns_the_input_moments(self) -> None:
         """With ``propagate`` the identity, the moments are the input ones."""
