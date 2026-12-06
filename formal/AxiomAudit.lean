@@ -31,6 +31,12 @@ import StatsLabFormal.GumPropagation
 import StatsLabFormal.GaussianLimitState
 import StatsLabFormal.RobustAffineSupport
 import StatsLabFormal.ImportanceSampling
+import StatsLabFormal.RocketEquation
+import StatsLabFormal.TwoBodyConservation
+import StatsLabFormal.RigidBodyEuler
+import StatsLabFormal.KeplerIteration
+import StatsLabFormal.SmaGradient
+import StatsLabFormal.VirialKepler
 
 #print axioms StatsLab.Cubature.plane21_exact
 #print axioms StatsLab.Cubature.T6.exact
@@ -177,3 +183,68 @@ import StatsLabFormal.ImportanceSampling
 #print axioms StatsLab.ImportanceSampling.optProposal_support
 #print axioms StatsLab.ImportanceSampling.optProposal_second_moment
 #print axioms StatsLab.ImportanceSampling.optProposal_zero_variance
+#print axioms StatsLab.Rocket.tsiolkovsky
+#print axioms StatsLab.Rocket.deltaV_add
+#print axioms StatsLab.Rocket.massRatio_eq
+#print axioms StatsLab.Rocket.burnSpeed_thrust
+#print axioms StatsLab.Rocket.burnSpeed_unique
+#print axioms StatsLab.Rocket.burnAltitude_unique
+#print axioms StatsLab.Rocket.burnSpeed_burnout
+#print axioms StatsLab.Rocket.stageDeltaV_le
+#print axioms StatsLab.Rocket.sum_stageDeltaV_le
+#print axioms StatsLab.Rocket.stageLog_convexOn
+#print axioms StatsLab.Rocket.stageLog_jensen
+#print axioms StatsLab.Rocket.equal_split_optimal
+#print axioms StatsLab.Rocket.equalStaging_mono
+#print axioms StatsLab.Rocket.tendsto_equalStaging
+#print axioms StatsLab.Rocket.energy_gain
+#print axioms StatsLab.Rocket.oberth
+#print axioms StatsLab.TwoBody.angMom_conserved
+#print axioms StatsLab.TwoBody.energy_conserved
+#print axioms StatsLab.TwoBody.lrl_conserved
+#print axioms StatsLab.TwoBody.dot_lrl
+#print axioms StatsLab.TwoBody.lrl_sq
+#print axioms StatsLab.TwoBody.periapsis_le_radius
+#print axioms StatsLab.TwoBody.radius_le_apoapsis
+#print axioms StatsLab.TwoBody.radius_le_of_energy_neg
+#print axioms StatsLab.TwoBody.radicand_eq
+#print axioms StatsLab.TwoBody.radicand_nonneg
+#print axioms StatsLab.TwoBody.ecc_sq
+#print axioms StatsLab.TwoBody.periapsis_root
+#print axioms StatsLab.TwoBody.apoapsis_root
+#print axioms StatsLab.TwoBody.semiLatus_eq
+#print axioms StatsLab.TwoBody.periapsis_le
+#print axioms StatsLab.TwoBody.le_apoapsis
+#print axioms StatsLab.TwoBody.periapsis_add_apoapsis
+#print axioms StatsLab.TwoBody.sma_eq
+#print axioms StatsLab.TwoBody.ecc_lt_one_iff
+#print axioms StatsLab.TwoBody.escape_iff
+#print axioms StatsLab.RigidBody.energy_conserved
+#print axioms StatsLab.RigidBody.momentum_conserved
+#print axioms StatsLab.RigidBody.transverse_conserved
+#print axioms StatsLab.RigidBody.extreme_axis_bound
+#print axioms StatsLab.RigidBody.linear_rate_pos_iff
+#print axioms StatsLab.RigidBody.separatrix_solution
+#print axioms StatsLab.RigidBody.separatrix_constants
+#print axioms StatsLab.RigidBody.separatrix_near_spin
+#print axioms StatsLab.RigidBody.intermediate_axis_unstable
+#print axioms StatsLab.Kepler.keplerMap_lipschitz
+#print axioms StatsLab.Kepler.iterate_error
+#print axioms StatsLab.Kepler.iterate_error_from_M
+#print axioms StatsLab.Kepler.kepler_lipschitz
+#print axioms StatsLab.Kepler.kepler_mean_value
+#print axioms StatsLab.Kepler.newton_error
+#print axioms StatsLab.Kepler.abs_sin_taylor_le
+#print axioms StatsLab.Kepler.newton_error_sharp
+#print axioms StatsLab.Kepler.quadratic_iterate
+#print axioms StatsLab.Kepler.newton_iterate_error
+#print axioms StatsLab.Kepler.newton_error_from_M
+#print axioms StatsLab.Kepler.newton_ratio_lt_one
+#print axioms StatsLab.Kepler.newton_tendsto_from_M
+#print axioms StatsLab.Orbit.hasDerivAt_sma_position
+#print axioms StatsLab.Orbit.hasDerivAt_sma_velocity
+#print axioms StatsLab.Virial.virial_deriv
+#print axioms StatsLab.Virial.virial_deriv_kepler
+#print axioms StatsLab.Virial.virial_integral
+#print axioms StatsLab.Virial.virial_average_le
+#print axioms StatsLab.Virial.virial_periodic
