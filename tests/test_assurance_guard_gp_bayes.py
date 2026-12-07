@@ -25,6 +25,7 @@ import mpmath
 from uncertis.uq.surrogates.gp_bayes import (
     BayesianGPRegression,
     fit_bayesian_gp,
+    fit_laplace_gp_classifier,
     fit_student_t_process,
     student_t_process_log_marginal_likelihood,
     validate_emulator_moments,
@@ -366,6 +367,76 @@ class EmulatorMomentsInputTests(unittest.TestCase):
                     self.OBSERVED, self.MEAN, ((1.0, 0.5), (0.5 + gap, 1.0))
                 )
                 self.assertAlmostEqual(result.mahalanobis, 4.0 / 3.0, delta=1e-9)
+
+
+class ClassifierStartTests(unittest.TestCase):
+    """``optimize=True`` must accept every positive starting point."""
+
+    LABELS = [0, 0, 0, 1, 1, 1, 1]
+    LOG_BOX = 5.0
+
+    def test_starts_outside_the_search_box_are_clipped(self) -> None:
+        """Starts beyond ``exp(+-5)`` fit; the optimum is no worse than the box edge.
+
+        The search never leaves ``|log| <= 5`` and returns the best point it
+        evaluated, so its Laplace log marginal likelihood is at least that of
+        the same model fixed at the clipped start, computed here without
+        optimization.
+        """
+        edge = math.exp(self.LOG_BOX)
+        cases = (
+            {"length_scales": (1e5,)},
+            {"signal_variance": 1e10},
+            {"length_scales": (1e-5,)},
+            {"signal_variance": 1e-10},
+            {"length_scales": (1e5,), "signal_variance": 1e-10},
+        )
+        for case in cases:
+            with self.subTest(**case):
+                fit = fit_laplace_gp_classifier(
+                    POINTS, self.LABELS, optimize=True, **case
+                )
+                self.assertTrue(fit.converged)
+                scale = case.get("length_scales", (1.0,))[0]
+                variance = case.get("signal_variance", 1.0)
+                start = fit_laplace_gp_classifier(
+                    POINTS,
+                    self.LABELS,
+                    length_scales=(min(max(scale, 1 / edge), edge),),
+                    signal_variance=min(max(variance, 1 / edge), edge),
+                )
+                self.assertGreaterEqual(
+                    fit.log_marginal_likelihood,
+                    start.log_marginal_likelihood - 1e-9,
+                )
+                self.assertLessEqual(fit.length_scales[0], edge * (1 + 1e-12))
+                self.assertGreaterEqual(fit.length_scales[0], (1 - 1e-12) / edge)
+                self.assertLessEqual(fit.signal_variance, edge * (1 + 1e-12))
+                self.assertGreaterEqual(fit.signal_variance, (1 - 1e-12) / edge)
+
+    def test_starts_inside_the_box_are_unchanged(self) -> None:
+        """A start inside the box is used as given: explicit equals the default."""
+        default = fit_laplace_gp_classifier(POINTS, self.LABELS, optimize=True)
+        explicit = fit_laplace_gp_classifier(
+            POINTS,
+            self.LABELS,
+            optimize=True,
+            length_scales=(1.0,),
+            signal_variance=1.0,
+        )
+        self.assertEqual(default.length_scales, explicit.length_scales)
+        self.assertEqual(default.signal_variance, explicit.signal_variance)
+
+    def test_non_positive_starts_still_name_the_argument(self) -> None:
+        """Zero and negative starts are refused with the argument name."""
+        with self.assertRaisesRegex(ValueError, "length_scales"):
+            fit_laplace_gp_classifier(
+                POINTS, self.LABELS, optimize=True, length_scales=(0.0,)
+            )
+        with self.assertRaisesRegex(ValueError, "signal_variance"):
+            fit_laplace_gp_classifier(
+                POINTS, self.LABELS, optimize=True, signal_variance=-1.0
+            )
 
 
 if __name__ == "__main__":

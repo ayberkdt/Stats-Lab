@@ -103,6 +103,7 @@ _SQRT2 = math.sqrt(2.0)
 _NORMAL = Normal(0.0, 1.0)
 _NU_GRID = (2.5, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 25.0, 50.0, 100.0, 1e3, 1e6)
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
+_LOG_BOX = 5.0
 
 
 # ---------------------------------------------------------------------------
@@ -1951,7 +1952,10 @@ def fit_laplace_gp_classifier(
     Algorithm 3.1 (the logistic log-likelihood is concave in ``f``, so the
     Newton step is well defined). With ``optimize=True`` the log length scales
     and log signal variance maximize the Laplace marginal likelihood
-    [EQ-SUR-GPB-007] by Nelder-Mead inside ``|log| <= 5``.
+    [EQ-SUR-GPB-007] by Nelder-Mead inside ``|log| <= 5``. A starting
+    ``length_scales`` or ``signal_variance`` outside ``[exp(-5), exp(5)]``
+    (about ``0.0067`` to ``148``) is moved to the nearest edge of that box
+    before the search; the returned values always lie inside it.
 
     Args:
         points: Training inputs.
@@ -1959,8 +1963,10 @@ def fit_laplace_gp_classifier(
             classes must occur.
         kernel: Kernel name.
         length_scales: Length scales (one per input); default ``1`` each, or
-            the starting point when ``optimize`` is true.
-        signal_variance: Signal variance (starting value when optimizing).
+            the starting point when ``optimize`` is true (clipped into
+            ``[exp(-5), exp(5)]``).
+        signal_variance: Signal variance (starting value when optimizing,
+            clipped into ``[exp(-5), exp(5)]``).
         optimize: Maximize the approximate marginal likelihood.
         nugget: Explicit diagonal variance of the kernel matrix.
         tolerance: Newton stop on the change of the objective.
@@ -2005,7 +2011,10 @@ def fit_laplace_gp_classifier(
     signs = [2.0 * c - 1.0 for c in codes]
 
     if optimize:
-        start = (*(math.log(s) for s in scales), math.log(signal_variance))
+        start = tuple(
+            min(max(math.log(v), -_LOG_BOX), _LOG_BOX)
+            for v in (*scales, signal_variance)
+        )
         objective = _ClassifierObjective(
             kernel, x, signs, dimension, nugget, tolerance, max_iterations
         )
@@ -2015,7 +2024,7 @@ def fit_laplace_gp_classifier(
             initial_step=0.3,
             tolerance=1e-8,
             max_evaluations=600,
-            bounds=((-5.0, 5.0),) * (dimension + 1),
+            bounds=((-_LOG_BOX, _LOG_BOX),) * (dimension + 1),
         )
         scales = tuple(math.exp(v) for v in result.x[:dimension])
         signal_variance = math.exp(result.x[dimension])
