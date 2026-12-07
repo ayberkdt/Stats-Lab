@@ -607,8 +607,9 @@ class MaximumEntropy(ContinuousDistribution):
             The expectation.
 
         Raises:
-            ValueError: If the function returns a non-finite value where the
-                density is positive.
+            ValueError: If the function returns a non-finite value, raises
+                ``OverflowError``, or has an expectation that overflows
+                double precision, where the density is positive.
 
         Equation:
             [EQ-DIST-MAXENT-001].
@@ -631,7 +632,13 @@ class MaximumEntropy(ContinuousDistribution):
             x, _ = self._map.x_and_jacobian(t)
             return function(x) * weight
 
-        return _panel_integral(integrand, self._edges)[0]
+        try:
+            return _panel_integral(integrand, self._edges)[0]
+        except _OutOfRange:
+            raise ValueError(
+                "the function passed to expect is not finite (or overflows, "
+                "or its expectation overflows) where the density is positive"
+            ) from None
 
     @property
     def mean(self) -> float:

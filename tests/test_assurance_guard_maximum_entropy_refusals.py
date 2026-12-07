@@ -29,8 +29,6 @@ import unittest
 
 from uncertis.stats.distributions.derived.maximum_entropy import (
     MaximumEntropy,
-    _OutOfRange,
-    _panel_integral,
     maximum_entropy,
 )
 
@@ -155,34 +153,45 @@ class OutOfRangeMagnitudeTest(unittest.TestCase):
                 self.assertAlmostEqual(law.cdf(mean), 1.0 - math.exp(-1.0), places=8)
 
 
-class PanelIntegralOverflowTest(unittest.TestCase):
-    """The final quadrature reports its own overflow instead of a library message."""
+class ExpectRefusalTest(unittest.TestCase):
+    """``expect`` refuses a function it cannot integrate with a ValueError."""
 
-    def test_finite_integrand_whose_integral_overflows(self) -> None:
-        """A constant 1.7e308 on [0, 100] is finite everywhere, its integral is not."""
-        with self.assertRaises(_OutOfRange):
-            _panel_integral(lambda t: 1.7e308, (0.0, 50.0, 100.0))
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Fit the exponential law with mean 1 on the half line."""
+        cls.law = maximum_entropy(0, math.inf, mean=1.0)
 
-    def test_integrand_that_raises_overflow(self) -> None:
-        """An integrand raising OverflowError is reported as out of range."""
+    def assert_refused(self, function: object) -> None:
+        """Require a ValueError that names the function passed to expect."""
+        assert callable(function)
+        with self.assertRaises(ValueError) as caught:
+            self.law.expect(function)
+        text = str(caught.exception)
+        self.assertIn("function passed to expect", text)
+        self.assertIn("not finite", text)
 
-        def integrand(t: float) -> float:
-            """Return ``exp(1000 t)``, which raises OverflowError for ``t > 0.71``."""
-            return math.exp(1000.0 * t)
+    def test_infinite_function(self) -> None:
+        """A function returning infinity where the density is positive."""
+        self.assert_refused(lambda x: math.inf)
 
-        with self.assertRaises(_OutOfRange):
-            _panel_integral(integrand, (0.0, 1.0))
+    def test_nan_function(self) -> None:
+        """A function returning NaN where the density is positive."""
+        self.assert_refused(lambda x: math.nan)
 
-    def test_integrand_returning_infinity(self) -> None:
-        """An infinite integrand value is reported as out of range."""
-        with self.assertRaises(_OutOfRange):
-            _panel_integral(lambda t: math.inf, (0.0, 1.0))
+    def test_overflowing_function(self) -> None:
+        """A function raising OverflowError at large ``x``."""
+        self.assert_refused(lambda x: math.exp(1e3 * (x + 1.0)))
 
-    def test_well_scaled_integrand_is_integrated(self) -> None:
-        """Neighbour: the integral of ``t`` over [0, 2] is 2, from the closed form."""
-        total, _, pieces = _panel_integral(lambda t: t, (0.0, 1.0, 2.0))
-        self.assertAlmostEqual(total, 2.0, places=12)
-        self.assertEqual(len(pieces), 2)
+    def test_function_whose_expectation_overflows(self) -> None:
+        """A function of size 1e308: finite values, but the quadrature overflows."""
+        self.assert_refused(lambda x: 1e308)
+
+    def test_finite_functions_give_the_closed_form(self) -> None:
+        """For the exponential law with mean 1: E[X] = 1, E[X^2] = 2, E[1] = 1."""
+        for function, expected in ((lambda x: x, 1.0), (lambda x: x * x, 2.0)):
+            with self.subTest(expected=expected):
+                self.assertAlmostEqual(self.law.expect(function), expected, places=8)
+        self.assertAlmostEqual(self.law.expect(lambda x: 1.0), 1.0, places=12)
 
 
 if __name__ == "__main__":
