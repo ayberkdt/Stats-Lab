@@ -69,6 +69,8 @@ _CRITERIA = ("d", "a", "goal")
 _SYMMETRY_TOLERANCE = 1e-10
 _RANK_FACTOR = 1e-12
 _ESTIMABLE_TOLERANCE = 1e-9
+_JACOBI_TOLERANCE = 1e-15
+_JACOBI_SWEEPS = 60
 
 
 # ---------------------------------------------------------------------------
@@ -208,8 +210,10 @@ class LinearDesignCriteria:
             (``None`` in classical mode).
         information_matrix: Fisher matrix ``F = A' R^-1 A`` of the selection
             (state coordinates; zero for an empty selection).
-        rank: Numerical rank of ``F`` (eigenvalues above ``1e-12`` times the
-            largest, scaled by the dimension).
+        rank: Numerical rank of ``F`` decided on the information matrix scaled
+            to unit diagonal, ``D^-1/2 F D^-1/2`` (eigenvalues above ``1e-12 n``
+            times the largest), so that it does not depend on the units of the
+            parameters or on the scale of the rows.
         rank_deficient: ``rank < n``. In Bayesian mode the criteria stay
             finite (the prior supplies the missing directions); in classical
             mode they are degenerate.
@@ -271,6 +275,124 @@ def _whiten_rows(
         solve_lower(lower, tuple(row[j] for row in rows)) for j in range(len(rows[0]))
     )
     return transpose(columns)
+
+
+def _column_jacobi(columns: Sequence[Sequence[float]]) -> tuple[Vector, Matrix]:
+    """Return ``eig(A'A)`` and its eigenvectors by one-sided Jacobi rotations on ``A``.
+
+    The columns of ``A`` are rotated pairwise until they are mutually
+    orthogonal; the squared column norms are the eigenvalues of ``A'A``, and the
+    accumulated rotations are its eigenvectors. The stopping test is the cosine
+    of the angle between two columns, so it does not depend on the scale of any
+    column and the smallest eigenvalues keep a small relative error even when
+    the columns differ by many orders of magnitude (EQ-DES-LIN-005).
+
+    Args:
+        columns: ``n`` columns of the whitened observation matrix, equal lengths.
+
+    Returns:
+        The eigenvalues in ascending order and the matrix whose columns are the
+        corresponding orthonormal eigenvectors.
+
+    Raises:
+        ValueError: If the rotations do not converge.
+
+    References:
+        [EQ-DES-LIN-005], [REF-GOLUB-VANLOAN-2013, Section 8.6].
+
+    """
+    n = len(columns)
+    a = [list(c) for c in columns]
+    v = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    for _ in range(_JACOBI_SWEEPS):
+        rotated = False
+        for p in range(n - 1):
+            for q in range(p + 1, n):
+                alpha = math.fsum(x * x for x in a[p])
+                beta = math.fsum(x * x for x in a[q])
+                gamma = math.fsum(x * y for x, y in zip(a[p], a[q], strict=True))
+                if gamma == 0.0 or alpha == 0.0 or beta == 0.0:
+                    continue
+                if abs(gamma) <= _JACOBI_TOLERANCE * math.sqrt(alpha) * math.sqrt(beta):
+                    continue
+                rotated = True
+                zeta = (beta - alpha) / (2.0 * gamma)
+                if abs(zeta) > 1e150:
+                    t = 0.5 / zeta
+                else:
+                    root = math.sqrt(1.0 + zeta * zeta)
+                    t = math.copysign(1.0, zeta) / (abs(zeta) + root)
+                c = 1.0 / math.sqrt(1.0 + t * t)
+                s = c * t
+                for vec in (a, v):
+                    cp, cq = vec[p], vec[q]
+                    vec[p] = [c * x - s * y for x, y in zip(cp, cq, strict=True)]
+                    vec[q] = [s * x + c * y for x, y in zip(cp, cq, strict=True)]
+        if not rotated:
+            break
+    else:
+        raise ValueError("one-sided Jacobi iteration did not converge")
+    values = [math.fsum(x * x for x in col) for col in a]
+    order = sorted(range(n), key=lambda j: values[j])
+    vectors = tuple(tuple(v[j][i] for j in order) for i in range(n))
+    return tuple(values[j] for j in order), vectors
+
+
+def _unit_free_rank(columns: Sequence[Sequence[float]]) -> int:
+    """Return the numerical rank of ``A'A`` after scaling its diagonal to one.
+
+    Each column of the whitened matrix is divided by its norm, which is the
+    transformation ``D^-1/2 F D^-1/2`` of the information matrix; the rank is
+    the number of eigenvalues above ``1e-12 n`` times the largest one. A
+    change of the units of a parameter multiplies a column and does not change
+    the answer (EQ-DES-LIN-005).
+
+    Args:
+        columns: ``n`` columns of the whitened observation matrix.
+
+    Returns:
+        The rank, between ``0`` and ``n``.
+
+    References:
+        [EQ-DES-LIN-005], [REF-GOLUB-VANLOAN-2013, Section 8.6].
+
+    """
+    unit = []
+    for col in columns:
+        norm = math.sqrt(math.fsum(x * x for x in col))
+        unit.append([x / norm for x in col] if norm > 0.0 else list(col))
+    eigenvalues, _ = _column_jacobi(unit)
+    top = max(eigenvalues[-1], 0.0)
+    threshold = _RANK_FACTOR * len(columns) * top
+    return sum(1 for value in eigenvalues if value > threshold)
+
+
+def _scale_back(value: float, exponent: int, name: str, *, strict: bool) -> float:
+    """Return ``value * 2^exponent`` or refuse an unrepresentable result.
+
+    Args:
+        value: Finite number.
+        exponent: Binary exponent.
+        name: Quantity, used in the message.
+        strict: Whether a nonzero value that underflows to zero is refused.
+
+    Returns:
+        The scaled value.
+
+    Raises:
+        ValueError: If the result leaves the double range.
+
+    References:
+        [EQ-DES-LIN-005]. No mathematical equation is evaluated.
+
+    """
+    try:
+        result = math.ldexp(value, exponent)
+    except OverflowError:
+        raise ValueError(f"{name} exceeds the largest finite double") from None
+    if strict and value != 0.0 and result == 0.0:
+        raise ValueError(f"{name} underflows the double range")
+    return result
 
 
 def _noise_of_selection(
@@ -365,20 +487,44 @@ def linear_design_criteria(
     q = _goal_matrix(goal, n)
     sigma = None if prior_covariance is None else _check_prior(prior_covariance, n)
     chosen = tuple(rows[i] for i in indices)
+    exponent = 0
     if chosen:
         whitened = _whiten_rows(chosen, variances, covariance)
-        fisher = matmul(transpose(whitened), whitened)
+        largest = max(abs(value) for row in whitened for value in row)
+        if largest > 0.0:
+            exponent = math.frexp(largest)[1]
+        # F = 2^(2 exponent) F_s with F_s formed from rows of ordinary size.
+        scaled_rows = tuple(
+            tuple(math.ldexp(value, -exponent) for value in row) for row in whitened
+        )
+        columns = tuple(tuple(row[j] for row in scaled_rows) for j in range(n))
+        fisher_scaled = matmul(transpose(scaled_rows), scaled_rows)
+        fisher = tuple(
+            tuple(
+                _scale_back(
+                    value,
+                    2 * exponent,
+                    "an entry of the information matrix",
+                    strict=True,
+                )
+                for value in row
+            )
+            for row in fisher_scaled
+        )
+        eigenvalues, vectors = _column_jacobi(columns)
+        rank = _unit_free_rank(columns)
     else:
         whitened = ()
         fisher = tuple((0.0,) * n for _ in range(n))
-    eigenvalues, vectors = symmetric_eigen(fisher)
-    top = max(eigenvalues[-1], 0.0)
-    threshold = _RANK_FACTOR * n * top
-    null_columns = [j for j, value in enumerate(eigenvalues) if value <= threshold]
-    rank = n - len(null_columns)
+        eigenvalues = (0.0,) * n
+        vectors = tuple(
+            tuple(1.0 if i == j else 0.0 for j in range(n)) for i in range(n)
+        )
+        rank = 0
+    null_columns = list(range(n - rank))
     nullspace = tuple(tuple(vectors[i][j] for i in range(n)) for j in null_columns)
     if sigma is None:
-        return _classical(fisher, eigenvalues, vectors, rank, nullspace, q, threshold)
+        return _classical(fisher, eigenvalues, vectors, rank, nullspace, q, exponent)
     lower = cholesky(sigma)
     if chosen:
         mapped = matmul(whitened, lower)
@@ -420,9 +566,20 @@ def _classical(
     rank: int,
     nullspace: tuple[Vector, ...],
     q: Matrix | None,
-    threshold: float,
+    exponent: int,
 ) -> LinearDesignCriteria:
     """Return the classical (prior-free) criteria from the spectrum of ``F``.
+
+    ``eigenvalues`` are those of ``F_s = 2^(-2 exponent) F`` in ascending order
+    and ``rank`` is the unit-free rank, so the null directions are the first
+    ``n - rank`` eigenvectors. The criteria are evaluated on ``F_s`` and
+    transformed back exactly: ``trace(F^-1)`` is multiplied by
+    ``2^(-2 exponent)`` and ``log det F`` gains ``2 exponent log 2`` per
+    eigenvalue.
+
+    Raises:
+        ValueError: If a criterion of a full-rank design leaves the double
+            range.
 
     References:
         [EQ-DES-LIN-005], [REF-CHALONER-VERDINELLI-1995].
@@ -430,18 +587,41 @@ def _classical(
     """
     n = len(fisher)
     deficient = rank < n
-    positive = [j for j, value in enumerate(eigenvalues) if value > threshold]
+    positive = list(range(n - rank, n))
+    shift = 2 * exponent
     if deficient:
         a_value = math.inf
         d_value = -math.inf
         max_cov = math.inf
     else:
-        a_value = math.fsum(1.0 / eigenvalues[j] for j in positive)
-        d_value = math.fsum(math.log(eigenvalues[j]) for j in positive)
-        max_cov = 1.0 / eigenvalues[0]
+        a_value = _scale_back(
+            math.fsum(1.0 / eigenvalues[j] for j in positive),
+            -shift,
+            "the A-optimal criterion trace(F^-1)",
+            strict=True,
+        )
+        d_value = math.fsum(
+            math.log(eigenvalues[j]) + shift * math.log(2.0) for j in positive
+        )
+        max_cov = _scale_back(
+            1.0 / eigenvalues[0],
+            -shift,
+            "the largest covariance eigenvalue",
+            strict=True,
+        )
+    e_value = _scale_back(
+        eigenvalues[0],
+        shift,
+        "the smallest information eigenvalue",
+        strict=not deficient,
+    )
     goal_variance: float | None = None
     if q is not None:
         goal_variance = _classical_goal(q, eigenvalues, vectors, positive, deficient)
+        if math.isfinite(goal_variance):
+            goal_variance = _scale_back(
+                goal_variance, -shift, "the goal variance", strict=True
+            )
     return LinearDesignCriteria(
         mode="classical",
         posterior_covariance=None,
@@ -452,7 +632,7 @@ def _classical(
         a_optimal=a_value,
         d_optimal=d_value,
         expected_information_gain=None,
-        e_information_eigenvalue=eigenvalues[0],
+        e_information_eigenvalue=e_value,
         max_covariance_eigenvalue=max_cov,
         goal_variance=goal_variance,
     )

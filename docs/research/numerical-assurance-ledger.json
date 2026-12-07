@@ -1,0 +1,1523 @@
+{
+ "schema": 1,
+ "numbered_records": {
+  "ADR-0481": 12,
+  "ADR-0482": 10,
+  "ADR-0484": 6,
+  "ADR-0485": 8,
+  "ADR-0486": 8,
+  "ADR-0487": 4,
+  "ADR-0488": 6,
+  "ADR-0489": 14,
+  "ADR-0490": 6,
+  "ADR-0491": 1,
+  "ADR-0494": 9
+ },
+ "findings": [
+  {
+   "id": "D01",
+   "record": "ADR-0478",
+   "severity": "P0",
+   "status": "verified",
+   "title": "`one_way_anova` returns 3.91 correct digits on SmLs09 without a warning",
+   "tests": [
+    "tests/test_numerical_regressions_round3.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D02",
+   "record": "ADR-0478",
+   "severity": "P1",
+   "status": "verified",
+   "title": "Nonlinear least squares fails from the first start of BoxBOD and Eckerle4",
+   "tests": [
+    "tests/test_numerical_regressions_round3.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D03",
+   "record": "ADR-0478",
+   "severity": "P1",
+   "status": "verified",
+   "title": "Minima reported as not converged",
+   "tests": [
+    "tests/test_numerical_regressions_round3.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D04",
+   "record": "ADR-0478",
+   "severity": "P1",
+   "status": "verified",
+   "title": "`central_jacobian` with typical scale 1 is wrong for coefficients near `1e-7`",
+   "tests": [
+    "tests/test_numerical_regressions_round3.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D05",
+   "record": "ADR-0478",
+   "severity": "P1",
+   "status": "verified",
+   "title": "Covariance loses digits through the normal equations",
+   "tests": [
+    "tests/test_numerical_regressions_round3.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D06",
+   "record": "ADR-0476",
+   "severity": "P0",
+   "status": "verified",
+   "title": "Eccentricity of near-circular orbits loses digits to cancellation",
+   "tests": [
+    "tests/test_aerospace_ascent.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D07",
+   "record": "ADR-0478",
+   "severity": "P1",
+   "status": "verified",
+   "title": "`directional_cubature_transform(line_points=1)` gives a wrong covariance",
+   "tests": [
+    "tests/test_numerical_regressions_round3.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "D08",
+   "record": null,
+   "severity": "research",
+   "status": "deferred",
+   "title": "External-validation findings on modelling studies",
+   "tests": [],
+   "note": "Held with the evaluation records outside the repository."
+  },
+  {
+   "id": "D09",
+   "record": null,
+   "severity": "research",
+   "status": "deferred",
+   "title": "External-validation findings on modelling studies",
+   "tests": [],
+   "note": "Held with the evaluation records outside the repository."
+  },
+  {
+   "id": "D10",
+   "record": null,
+   "severity": "research",
+   "status": "deferred",
+   "title": "External-validation findings on modelling studies",
+   "tests": [],
+   "note": "Held with the evaluation records outside the repository."
+  },
+  {
+   "id": "D11",
+   "record": null,
+   "severity": "research",
+   "status": "deferred",
+   "title": "External-validation findings on modelling studies",
+   "tests": [],
+   "note": "Held with the evaluation records outside the repository."
+  },
+  {
+   "id": "D12",
+   "record": null,
+   "severity": "process",
+   "status": "deferred",
+   "title": "Evaluation-infrastructure findings",
+   "tests": [],
+   "note": "Held with the evaluation records outside the repository."
+  },
+  {
+   "id": "C01",
+   "record": "ADR-0479",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`solve_convex_qp` returns `converged` at `x = 0` for `min x^2/2 + q x`, `x <= 1`, `q = -2e9`",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C02",
+   "record": "ADR-0479",
+   "severity": "P0",
+   "status": "partial",
+   "title": "Same solver, variables of mixed size: 26 of 400 seeded box problems (nine decades of `q`) converged to a wrong point, 145 of 400 at thirteen",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": "floor open"
+  },
+  {
+   "id": "C03",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "declared",
+   "title": "`solve_saddle_point_minres` converged with stationarity residual 2.39 behind a `1e12` constraint row",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C04",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`minimize_bfgs` and `minimize_nelder_mead` converge on `f(x) = x`",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C05",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`cholesky_semidefinite` and `symmetrize` absolute floors; tiny indefinite covariance accepted",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C06",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`log_beta(1e15, 1) = -32.0`, `log_beta(1e300, 1) = 0.0`",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C07",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`variance` with a rounded mean; `standard_deviation` 0 or overflow at extreme scale; `median` and `mean` overflow",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C08",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`WeightedRunningMoments` depends on the weight scale",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C09",
+   "record": "ADR-0479",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`log(exp(a) - exp(b))` in `non_gaussian_laws` raises or loses digits",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "SVD and pseudo-inverse below `1e-154` and above `1e154`",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`tanh` derivative loses digits; `atan2` gradient fails at small radius",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Implicit tangent certified at mixed scales with an unconverged small component",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "record": "ADR-0479",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Short right-hand side truncated by `solve_lower`; 2 x 3 argument factorised by `cholesky`, `symmetric_eigen`",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py",
+    "tests/test_assurance_saddle_point_residual.py",
+    "tests/test_assurance_unbounded_objectives.py",
+    "tests/test_assurance_dense_scale.py",
+    "tests/test_assurance_scalar_kernels.py",
+    "tests/test_assurance_descriptive_scale.py",
+    "tests/test_assurance_autodiff_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "open",
+   "title": "`brent_root(tan, 1, 2)` reports a root at the pole",
+   "tests": [],
+   "note": "Not changed: callers pass step functions on purpose"
+  },
+  {
+   "id": "C15",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "open",
+   "title": "`minres_qlp` status `converged` on an inconsistent system (least-squares solution)",
+   "tests": [],
+   "note": "Status vocabulary to be decided"
+  },
+  {
+   "id": "C16",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "open",
+   "title": "BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start",
+   "tests": [],
+   "note": "Needs a scale-free first-order test; behaviour change for callers. The same test in three more optimizers is item 8 of ADR-0494"
+  },
+  {
+   "id": "C17",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "open",
+   "title": "Nested forward `derivative` of the same variable returns 4.0 for 6.0",
+   "tests": [],
+   "note": "Perturbation tagging; design work"
+  },
+  {
+   "id": "C20",
+   "record": "ADR-0479",
+   "severity": "P3",
+   "status": "open",
+   "title": "`logsumexp([inf, 0])` is nan, `logsumexp([-inf, nan])` is `-inf`",
+   "tests": [],
+   "note": "NaN policy to be stated"
+  },
+  {
+   "id": "C23",
+   "record": "ADR-0479",
+   "severity": "P3",
+   "status": "open",
+   "title": "Forward Hessian of `x**y` at `(1e-160, 1)` is `-inf`/nan (reverse is correct)",
+   "tests": [],
+   "note": "Wave C"
+  },
+  {
+   "id": "C24",
+   "record": "ADR-0479",
+   "severity": "P2",
+   "status": "unreproduced",
+   "title": "BFGS with a `1e12` additive constant and an analytic gradient stops at gradient `1.28e-3`",
+   "tests": [],
+   "note": "None"
+  },
+  {
+   "id": "ADR-0481.1",
+   "record": "ADR-0481",
+   "severity": "P0",
+   "status": "declared",
+   "title": "Adaptive quadrature and a peak between the nodes",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": "A run whose samples are all zero is reported as not converged; a peak narrower than the node spacing cannot be detected in general."
+  },
+  {
+   "id": "ADR-0481.2",
+   "record": "ADR-0481",
+   "severity": "P1",
+   "status": "declared",
+   "title": "Very long finite intervals",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": "The integral over a very long finite interval is reported as not converged, not computed."
+  },
+  {
+   "id": "ADR-0481.3",
+   "record": "ADR-0481",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`method=\"auto\"` preferring a meaningless value",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.4",
+   "record": "ADR-0481",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Gauss-Hermite weights",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.5",
+   "record": "ADR-0481",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`numerics.linalg.symmetric_eigen` at extreme scale",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.6",
+   "record": "ADR-0481",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`fit_smoothing_spline` on exactly linear data",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.7",
+   "record": "ADR-0481",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Private Gauss-Legendre builders",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.8",
+   "record": "ADR-0481",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`parseval_residual` at extreme scale",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.9",
+   "record": "ADR-0481",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`integrate_to_event` skipping an event",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.10",
+   "record": "ADR-0481",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Time that does not advance",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0481.11",
+   "record": "ADR-0481",
+   "severity": "P2",
+   "status": "declared",
+   "title": "Adaptive tolerances",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": "Components that never exceed atol are listed in unresolved_components; their accuracy is not improved."
+  },
+  {
+   "id": "ADR-0481.12",
+   "record": "ADR-0481",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Adaptive error handling",
+   "tests": [
+    "tests/test_assurance_quadrature_support.py",
+    "tests/test_assurance_gauss_rules.py",
+    "tests/test_assurance_eigen_scale.py",
+    "tests/test_assurance_smoothing_spline.py",
+    "tests/test_assurance_ode_events.py",
+    "tests/test_assurance_ode_adaptive.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.1",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`regularized_gamma_q` at a small shape",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.2",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`regularized_beta_pair`, the small member of the pair",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.3",
+   "record": "ADR-0482",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`regularized_beta_pair` with both shapes large",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.4",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Discrete log mass at large counts",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.5",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Survival and distribution functions built on them",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.6",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Log tails of `GeneralizedExtremeValue`, `TruncatedNormal` and `Mixture`",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.7",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`Truncated` on a narrow window far in the tail",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": "A window whose base mass underflows to zero is still refused."
+  },
+  {
+   "id": "ADR-0482.8",
+   "record": "ADR-0482",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`Pareto` just above the scale",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.9",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Quantiles at the ends of the double grid",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0482.10",
+   "record": "ADR-0482",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`FisherF.log_pdf` at very small and very large arguments",
+   "tests": [
+    "tests/test_assurance_incomplete_gamma_beta.py",
+    "tests/test_assurance_discrete_pmf.py",
+    "tests/test_assurance_log_tails.py",
+    "tests/test_assurance_quantile_endpoints.py",
+    "tests/test_assurance_f_density_ends.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0484.1",
+   "record": "ADR-0484",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`welch_satterthwaite` and `UncertaintyBudget.effective_degrees_of_freedom` outside the ordinary scale",
+   "tests": [
+    "tests/test_assurance_gum_scale.py",
+    "tests/test_assurance_sobol_estimators.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0484.2",
+   "record": "ADR-0484",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`propagate_gum` accepted a matrix that is not a covariance matrix",
+   "tests": [
+    "tests/test_assurance_gum_scale.py",
+    "tests/test_assurance_sobol_estimators.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0484.3",
+   "record": "ADR-0484",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`monte_carlo_budget` at extreme output scale",
+   "tests": [
+    "tests/test_assurance_gum_scale.py",
+    "tests/test_assurance_sobol_estimators.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0484.4",
+   "record": "ADR-0484",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The finite-difference options of `propagate_gum` step a whole standard uncertainty",
+   "tests": [
+    "tests/test_assurance_gum_scale.py",
+    "tests/test_assurance_sobol_estimators.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0484.5",
+   "record": "ADR-0484",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Sobol estimators that depend on the output mean or scale",
+   "tests": [
+    "tests/test_assurance_gum_scale.py",
+    "tests/test_assurance_sobol_estimators.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0484.6",
+   "record": "ADR-0484",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "No statement of sampling error",
+   "tests": [
+    "tests/test_assurance_gum_scale.py",
+    "tests/test_assurance_sobol_estimators.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.1",
+   "record": "ADR-0485",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`fit_linear_model`, `fit_simple_linear_regression` and `fit_glm` at an extreme response scale",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": "Fits outside response scales 1e-150 to 1e150 are refused."
+  },
+  {
+   "id": "ADR-0485.2",
+   "record": "ADR-0485",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The same fits with a large offset in the response",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.3",
+   "record": "ADR-0485",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`fit_glm` failure message",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.4",
+   "record": "ADR-0485",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`one_sample_t_test` with a large offset",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.5",
+   "record": "ADR-0485",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The t tests at an extreme data scale",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.6",
+   "record": "ADR-0485",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Confidence levels near one",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.7",
+   "record": "ADR-0485",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`student_t_sf`, `student_t_two_sided_p` and `f_sf` far in the tail (P1) and at small arguments",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0485.8",
+   "record": "ADR-0485",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`beta_binomial_pmf` at large counts or shapes",
+   "tests": [
+    "tests/test_assurance_regression_scale.py",
+    "tests/test_assurance_t_tests.py",
+    "tests/test_assurance_sampling_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0486.1",
+   "record": "ADR-0486",
+   "severity": "P1",
+   "status": "declared",
+   "title": "`kalman_filter` with a very large prior covariance",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": "A very diffuse prior is warned about; the loss arises in the prediction and is not removed."
+  },
+  {
+   "id": "ADR-0486.2",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`kalman_filter` with a very small noise variance",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0486.3",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`rts_smoother` refused a valid problem",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0486.4",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "declared",
+   "title": "`bootstrap_particle_filter` with a precise sensor",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": "Particle degeneracy is reported; the filter is not made robust."
+  },
+  {
+   "id": "ADR-0486.5",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`truncated_svd` beyond the numerical rank",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0486.6",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`normal_inverse_gamma_update` far from the origin",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0486.7",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The beta-binomial log mass cancelled",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0486.8",
+   "record": "ADR-0486",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`linear_gaussian_posterior(method=\"parameter_space\")`",
+   "tests": [
+    "tests/test_assurance_kalman_conditioning.py",
+    "tests/test_assurance_inverse_bayes.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0487.1",
+   "record": "ADR-0487",
+   "severity": "P1",
+   "status": "declared",
+   "title": "`form_hlrf` converging at a saddle point of the distance",
+   "tests": [
+    "tests/test_assurance_reliability_checks.py"
+   ],
+   "note": "A stationary point that is not a minimum of the distance returns converged=False; no other design point is searched."
+  },
+  {
+   "id": "ADR-0487.2",
+   "record": "ADR-0487",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`bivariate_normal_cdf` and `series_system_bounds` in the far tail",
+   "tests": [
+    "tests/test_assurance_reliability_checks.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0487.3",
+   "record": "ADR-0487",
+   "severity": "P2",
+   "status": "declared",
+   "title": "Sampling estimators with no observed failure",
+   "tests": [
+    "tests/test_assurance_reliability_checks.py"
+   ],
+   "note": "A run without an observed failure warns and reports an upper bound."
+  },
+  {
+   "id": "ADR-0487.4",
+   "record": "ADR-0487",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "An overflow in the first form of the repaired tail evaluation",
+   "tests": [
+    "tests/test_assurance_reliability_checks.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0488.1",
+   "record": "ADR-0488",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The evaluation cache key used Python equality",
+   "tests": [
+    "tests/test_assurance_workflow_integrity.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0488.2",
+   "record": "ADR-0488",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The cache key had no identity of the forward map",
+   "tests": [
+    "tests/test_assurance_workflow_integrity.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0488.3",
+   "record": "ADR-0488",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Seeds and integer keys of 64 bits or more aliased smaller ones",
+   "tests": [
+    "tests/test_assurance_workflow_integrity.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0488.4",
+   "record": "ADR-0488",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A paired precision comparison hid the repetitions it lost",
+   "tests": [
+    "tests/test_assurance_workflow_integrity.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0488.5",
+   "record": "ADR-0488",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Record loaders ignored unknown fields",
+   "tests": [
+    "tests/test_assurance_workflow_integrity.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0488.6",
+   "record": "ADR-0488",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "An integer that a double cannot hold was rounded silently",
+   "tests": [
+    "tests/test_assurance_workflow_integrity.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.1",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`degrees_of_equivalence` when one laboratory dominates",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.2",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`Quaternion.normalized` and `inverse` at extreme scale",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.3",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`linear_design_criteria` depends on the units",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.4",
+   "record": "ADR-0489",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`welch_psd` at extreme amplitude",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.5",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`calibration_inverse_interval` at extreme response scale",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.6",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`york_line` stops on an absolute test in the slope",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.7",
+   "record": "ADR-0489",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "An offset in the references costs digits",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.8",
+   "record": "ADR-0489",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`gls_line` with a reference covariance is not unit free",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.9",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Scalar conformance probabilities and decisions lose every risk below `1e-16`",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.10",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "partial",
+   "title": "Region risks in the tail",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": "Only boxes are computed on the side of the tail. A general polyhedron is unchanged: the half-plane x + y <= 10 still returns 6.77e-14 for 7.69e-13."
+  },
+  {
+   "id": "ADR-0489.11",
+   "record": "ADR-0489",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`inspection_outcomes` cells",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.12",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`lot_global_risks`",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.13",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`global_conformity_risks`",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0489.14",
+   "record": "ADR-0489",
+   "severity": "P1",
+   "status": "partial",
+   "title": "`ellipsoid_global_risks`",
+   "tests": [
+    "tests/test_assurance_measurement_scale.py",
+    "tests/test_assurance_conformity_tails.py",
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_calibration_scale.py"
+   ],
+   "note": "A case whose acceptance region is five times the tolerance region is not computed: it exhausts max_evaluations, returns converged=False and the values of the fixed-node rule, among them a negative producer's risk. The angular error is not part of converged."
+  },
+  {
+   "id": "ADR-0490.1",
+   "record": "ADR-0490",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "Planar collision probability at extreme length scale",
+   "tests": [
+    "tests/test_assurance_aerospace_checks.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0490.2",
+   "record": "ADR-0490",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`coast_arc` with a large step",
+   "tests": [
+    "tests/test_assurance_aerospace_checks.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0490.3",
+   "record": "ADR-0490",
+   "severity": "P2",
+   "status": "declared",
+   "title": "`simulate_solid_motor` with a heavily over-expanded nozzle",
+   "tests": [
+    "tests/test_assurance_aerospace_checks.py"
+   ],
+   "note": "The ideal-nozzle thrust outside its validity is flagged with a warning, not replaced by a separated-flow model."
+  },
+  {
+   "id": "ADR-0490.4",
+   "record": "ADR-0490",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "The error estimate of `collision_probability(method=\"exact\")`",
+   "tests": [
+    "tests/test_assurance_aerospace_checks.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0490.5",
+   "record": "ADR-0490",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Small arguments",
+   "tests": [
+    "tests/test_assurance_aerospace_checks.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0490.6",
+   "record": "ADR-0490",
+   "severity": "P3",
+   "status": "declared",
+   "title": "`simulate_entry(atmosphere=\"us76\")` above 86 km",
+   "tests": [
+    "tests/test_assurance_aerospace_checks.py"
+   ],
+   "note": "The use of the atmosphere above its tabulated range is recorded in the result."
+  },
+  {
+   "id": "ADR-0491.1",
+   "record": "ADR-0491",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`minimize_nelder_mead` reported convergence in a valley that has no minimiser",
+   "tests": [
+    "tests/test_assurance_nelder_mead.py"
+   ],
+   "note": "A quadratic with condition number 1e8 now runs to the evaluation limit and is reported as not converged."
+  },
+  {
+   "id": "ADR-0494.1",
+   "record": "ADR-0494",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`normal_cdf` lost three digits in the lower tail",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0494.2",
+   "record": "ADR-0494",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`is_admissible` accepted a wrong map when the values were small",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0494.3",
+   "record": "ADR-0494",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`dot_unchecked` was documented as correctly rounded",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0494.4",
+   "record": "ADR-0494",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`RunningMoments` overflowed and underflowed in its central sums",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0494.5",
+   "record": "ADR-0494",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A saved `WeightedRunningMoments` did not restore at extreme weight scales",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0494.6",
+   "record": "ADR-0494",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`fit_linear_model` reported statistics of rounding noise on exactly consistent data",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0494.7",
+   "record": "ADR-0494",
+   "severity": "P2",
+   "status": "declared",
+   "title": "`lsqr` stops at `condition_limit` with `converged=True`",
+   "tests": [
+    "tests/test_assurance_core_remainder.py",
+    "tests/test_streaming_state.py"
+   ],
+   "note": "converged stays True at the condition limit; status is 'singular' and succeeded is False."
+  },
+  {
+   "id": "ADR-0494.8",
+   "record": "ADR-0494",
+   "severity": "P1",
+   "status": "open",
+   "title": "Four optimizers report convergence at the start when the objective is small",
+   "tests": [],
+   "note": "minimize_lbfgs, minimize_bfgs, minimize_sqp and minimize_interior_point use absolute stopping tests; an objective multiplied by 1e-12 is reported as converged at the start. A scale-free default changes every existing call and is not decided."
+  },
+  {
+   "id": "ADR-0494.9",
+   "record": "ADR-0494",
+   "severity": "P2",
+   "status": "open",
+   "title": "Two optimizers report a failure at a correct point when the objective is large",
+   "tests": [],
+   "note": "minimize_sqp and, in one case, minimize_bfgs report a failure at a correct point when the objective is multiplied by 1e8 or 1e12."
+  }
+ ]
+}

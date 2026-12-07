@@ -4,6 +4,17 @@
   "metadata": "tools/oracle_registry_metadata.py",
   "digest_note": "sha256_lf is the SHA-256 of the file with CRLF replaced by LF, equal on every platform; raw-byte digests are not stored because a Windows checkout changes them.",
   "axis_rule": "E1: exact_rational, metamorphic; E2: arbitrary_precision, published_reference; E3: external_library; E4: statistical only with replicates. A * marks an axis that is shown only by an optional check (skipped when the library is absent). No other axis (E0, E5, E6) is claimed.",
+  "grade_rule": "A: exact_rational (exact arithmetic on the stated inputs); B: arbitrary_precision (an independent high-precision value; how the producer checks its own convergence is in its independence note); C: published_reference; D: external_library (parity with another implementation); E: metamorphic (an invariant, no accuracy by itself). A statistical tag carries no grade. The grade follows the type tag and is not a review of the producer. A * marks a grade shown only by an optional check.",
+  "grade_counts": {
+    "A": 14,
+    "B": 12,
+    "C": 0,
+    "D": 1,
+    "E": 3,
+    "with_A_B_or_C": 21,
+    "with_D_or_E_only": 1,
+    "without_accuracy_grade": 5
+  },
   "entries": [
     {
       "id": "AF-01",
@@ -37,6 +48,11 @@
         "E1",
         "E2",
         "E3*"
+      ],
+      "evidence_grades": [
+        "A",
+        "B",
+        "D*"
       ],
       "producer": {
         "file": "tests/engineering_oracles.py",
@@ -123,6 +139,10 @@
         "E1",
         "E2"
       ],
+      "evidence_grades": [
+        "A",
+        "B"
+      ],
       "producer": {
         "file": "tests/engineering_oracles.py",
         "function": "af_02",
@@ -204,6 +224,10 @@
       "evidence_axes": [
         "E1",
         "E2"
+      ],
+      "evidence_grades": [
+        "A",
+        "B"
       ],
       "producer": {
         "file": "tests/engineering_oracles.py",
@@ -293,6 +317,10 @@
       "evidence_axes": [
         "E1"
       ],
+      "evidence_grades": [
+        "A",
+        "E"
+      ],
       "producer": {
         "file": "tests/test_derivative_products.py",
         "function": null,
@@ -363,6 +391,11 @@
         "E1",
         "E2",
         "E3*"
+      ],
+      "evidence_grades": [
+        "A",
+        "B",
+        "D*"
       ],
       "producer": {
         "file": "tests/engineering_oracles.py",
@@ -459,6 +492,10 @@
       "evidence_axes": [
         "E1"
       ],
+      "evidence_grades": [
+        "A",
+        "E"
+      ],
       "producer": {
         "file": "tests/engineering_oracles.py",
         "function": "af_06",
@@ -522,6 +559,9 @@
       "evidence_axes": [
         "E1"
       ],
+      "evidence_grades": [
+        "A"
+      ],
       "producer": {
         "file": "tests/test_implicit_derivatives.py",
         "function": null,
@@ -577,6 +617,9 @@
       ],
       "evidence_axes": [
         "E1"
+      ],
+      "evidence_grades": [
+        "A"
       ],
       "producer": {
         "file": "tests/test_ode_event_sensitivity.py",
@@ -641,6 +684,9 @@
       "evidence_axes": [
         "E1"
       ],
+      "evidence_grades": [
+        "A"
+      ],
       "producer": {
         "file": "tests/engineering_oracles.py",
         "function": "af_09",
@@ -703,6 +749,10 @@
       "evidence_axes": [
         "E1",
         "E2"
+      ],
+      "evidence_grades": [
+        "A",
+        "B"
       ],
       "producer": {
         "file": "tests/engineering_oracles.py",
@@ -787,6 +837,10 @@
         "E1",
         "E2"
       ],
+      "evidence_grades": [
+        "B",
+        "E"
+      ],
       "producer": {
         "file": "tests/engineering_oracles.py",
         "function": "af_11",
@@ -851,6 +905,9 @@
       ],
       "evidence_axes": [
         "E1"
+      ],
+      "evidence_grades": [
+        "A"
       ],
       "producer": {
         "file": "tests/test_rare_event_bounds_two_phase.py",
@@ -924,6 +981,9 @@
       "evidence_axes": [
         "E1",
         "E4"
+      ],
+      "evidence_grades": [
+        "A"
       ],
       "producer": {
         "file": "tests/test_rare_event_bounds_two_phase.py",
@@ -1012,6 +1072,9 @@
       "evidence_axes": [
         "E1"
       ],
+      "evidence_grades": [
+        "A"
+      ],
       "producer": {
         "file": "tests/engineering_oracles.py",
         "function": "af_14",
@@ -1080,6 +1143,9 @@
       "evidence_axes": [
         "E1"
       ],
+      "evidence_grades": [
+        "A"
+      ],
       "producer": {
         "file": "tests/engineering_oracles.py",
         "function": "af_15",
@@ -1132,6 +1198,9 @@
       ],
       "evidence_axes": [
         "E2"
+      ],
+      "evidence_grades": [
+        "B"
       ],
       "producer": {
         "file": "tools/oracles/generate_distribution_tail_oracles.py",
@@ -1205,6 +1274,9 @@
       "evidence_axes": [
         "E2"
       ],
+      "evidence_grades": [
+        "B"
+      ],
       "producer": {
         "file": "tools/oracles/generate_quantized_tail_oracles.py",
         "function": null,
@@ -1272,6 +1344,9 @@
       ],
       "evidence_axes": [
         "E2"
+      ],
+      "evidence_grades": [
+        "B"
       ],
       "producer": {
         "file": "tools/oracles/generate_dithered_tail_oracles.py",
@@ -1347,6 +1422,9 @@
       "evidence_axes": [
         "E2"
       ],
+      "evidence_grades": [
+        "B"
+      ],
       "producer": {
         "file": "tools/oracles/generate_batch_gaussian_oracles.py",
         "function": null,
@@ -1409,6 +1487,9 @@
       ],
       "evidence_axes": [
         "E3"
+      ],
+      "evidence_grades": [
+        "D"
       ],
       "producer": {
         "file": "tools/r_oracles/parity.R",
@@ -1488,6 +1569,7 @@
       "evidence_axes": [
         "E4"
       ],
+      "evidence_grades": [],
       "producer": {
         "file": "benchmarks/stochastic_calibration.py",
         "function": null,
@@ -1576,6 +1658,7 @@
       "evidence_axes": [
         "E4"
       ],
+      "evidence_grades": [],
       "producer": {
         "file": "benchmarks/sequential_stopping.py",
         "function": null,
@@ -1649,6 +1732,7 @@
       "evidence_axes": [
         "E4"
       ],
+      "evidence_grades": [],
       "producer": {
         "file": "benchmarks/trace_logdet.py",
         "function": null,
@@ -1721,6 +1805,7 @@
       "evidence_axes": [
         "E4"
       ],
+      "evidence_grades": [],
       "producer": {
         "file": "benchmarks/mcmc_mlmc_calibration.py",
         "function": null,
@@ -1806,6 +1891,7 @@
       "evidence_axes": [
         "E4"
       ],
+      "evidence_grades": [],
       "producer": {
         "file": "benchmarks/adaptive_importance_calibration.py",
         "function": null,
@@ -1875,6 +1961,144 @@
       "adr": "ADR-0380",
       "regenerate": "python benchmarks/adaptive_importance_calibration.py --partition validation --workers 8; development summary: python benchmarks/adaptive_importance_calibration.py --partition development --scale 0.25 --workers 8",
       "source_read_level": "not recorded"
+    },
+    {
+      "id": "QUAD-REF-01",
+      "kind": "stored-data",
+      "estimand": "Definite integrals over finite, half-infinite and infinite ranges (smooth, oscillatory, endpoint-singular, peaked, kinked, wide, tiny, huge and shifted cases) with closed-form values, by each integration method",
+      "oracle_type": "arbitrary_precision",
+      "oracle_types": [
+        {
+          "type": "arbitrary_precision",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E2"
+      ],
+      "evidence_grades": [
+        "B"
+      ],
+      "producer": {
+        "file": "tools/oracles/generate_quadrature_oracles.py",
+        "function": null,
+        "language": "python",
+        "imports_uncertis": false,
+        "allowed_third_party": [
+          "mpmath"
+        ],
+        "independence": "Imports mpmath and no uncertis. Values are antiderivatives evaluated at two precisions, each cross-checked by mpmath's own quadrature at 60 digits (at least 30 digits agree); the integrand identifiers are mapped to functions separately in the producer and in the consumer.",
+        "found_imports_uncertis": false,
+        "found_third_party_imports": [
+          "mpmath"
+        ],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_quadrature_reference_parity.py",
+          "token": "quadrature_oracles.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "tests/data/quadrature_oracles.json",
+          "role": "records",
+          "sha256_lf": "0649d307f27508cf42cd8a927662d794118cdb4fba372d59e82762d69a051a51",
+          "bytes_lf": 12469,
+          "counts": {
+            "records": 52
+          },
+          "recorded_environment": {
+            "generator_version": "1",
+            "mpmath": "1.3.0",
+            "python": "3.12.1"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "error bound",
+          "value": "a converged result is within 10 times the largest of its error estimate, the relative tolerance and 8 eps of the reference (ERROR_FACTOR); known shortfalls listed",
+          "file": "tests/test_quadrature_reference_parity.py",
+          "token": "ERROR_FACTOR"
+        }
+      ],
+      "packages": [
+        "numerics"
+      ],
+      "adr": "ADR-0483",
+      "regenerate": "python tools/oracles/generate_quadrature_oracles.py",
+      "source_read_level": "classical closed forms, not read from a source (producer docstring)"
+    },
+    {
+      "id": "OPT-REF-01",
+      "kind": "stored-data",
+      "estimand": "Minimisers and standard errors of six nonlinear regressions with a non-zero residual, closed-form minimisers of four smooth problems and six scalar roots, by least squares, BFGS, L-BFGS, Nelder-Mead and Brent's method",
+      "oracle_type": "arbitrary_precision",
+      "oracle_types": [
+        {
+          "type": "arbitrary_precision",
+          "optional": false
+        }
+      ],
+      "evidence_axes": [
+        "E2"
+      ],
+      "evidence_grades": [
+        "B"
+      ],
+      "producer": {
+        "file": "tools/oracles/generate_optimization_oracles.py",
+        "function": null,
+        "language": "python",
+        "imports_uncertis": false,
+        "allowed_third_party": [
+          "mpmath"
+        ],
+        "independence": "Imports mpmath and no uncertis. Regression minimisers are Newton solutions of the gradient at 60 and 90 digits for the problem defined by the stored doubles, with a gradient-norm and positive-definite Hessian check; minimisers and roots are closed forms or bracketing solves checked at two precisions. The models are written separately in the producer and in the consumer.",
+        "found_imports_uncertis": false,
+        "found_third_party_imports": [
+          "mpmath"
+        ],
+        "found_local_modules": []
+      },
+      "consumers": [
+        {
+          "file": "tests/test_optimization_reference_parity.py",
+          "token": "optimization_oracles.json"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "tests/data/optimization_oracles.json",
+          "role": "records",
+          "sha256_lf": "89619610a60b52ae3e1bda9cf3f14ab631e11b8f51f8dde2b558cde1501b25da",
+          "bytes_lf": 12802,
+          "counts": {
+            "records": 16
+          },
+          "recorded_environment": {
+            "generator_version": "1",
+            "mpmath": "1.3.0",
+            "python": "3.12.1"
+          }
+        }
+      ],
+      "tolerances": [
+        {
+          "kind": "log relative error",
+          "value": "minimum LRE per method (table MINIMUM_LRE; least squares 8 on parameters and 6 on standard errors, roots 12), capped at 15.95; known shortfalls listed",
+          "file": "tests/test_optimization_reference_parity.py",
+          "token": "MINIMUM_LRE"
+        }
+      ],
+      "packages": [
+        "numerics.optimize"
+      ],
+      "adr": "ADR-0483",
+      "regenerate": "python tools/oracles/generate_optimization_oracles.py",
+      "source_read_level": "classical formulas, not read from a source (producer docstring)"
     }
   ],
   "unregistered_data_files": {

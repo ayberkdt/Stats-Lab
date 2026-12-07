@@ -53,6 +53,7 @@ from uncertis.core.validation import (
 from uncertis.stats.descriptive.accumulator_state import (
     ACCUMULATOR_STATE_VERSION,
     StateReader,
+    decode_float,
     encode_float,
 )
 from uncertis.stats.descriptive.order import quantile as _exact_quantile
@@ -536,6 +537,7 @@ class RunningMoments:
     __slots__ = (
         "_count",
         "_shift",
+        "_sexp",
         "_mean",
         "_m2",
         "_m3",
@@ -569,6 +571,7 @@ class RunningMoments:
         self._excluded = NonFiniteCounts()
         self._count = 0
         self._shift = 0.0
+        self._sexp = 0
         self._mean = 0.0
         self._m2 = 0.0
         self._m3 = 0.0
@@ -615,7 +618,13 @@ class RunningMoments:
                     self._max = _larger(x, high)
         n_a = self._count
         n = n_a + 1
-        delta = (x - self._shift) - self._mean
+        offset = x - self._shift
+        if self._sexp or not -_MOMENT_FAST_LIMIT < offset < _MOMENT_FAST_LIMIT:
+            delta = self._scaled_offset(x) - self._mean
+        elif self._m2 == 0.0 and offset != 0.0 and abs(offset) < _MOMENT_SMALL_LIMIT:
+            delta = self._scaled_offset(x) - self._mean
+        else:
+            delta = offset - self._mean
         delta_n = delta / n
         term = delta * delta_n * n_a
         self._m4 += (
@@ -627,6 +636,62 @@ class RunningMoments:
         self._m2 += term
         self._mean += delta_n
         self._count = n
+
+    def _scaled_offset(self, x: float) -> float:
+        """Return ``(x - shift) / 2**sexp``, moving the scale first if needed.
+
+        The central sums are kept divided by powers of two of the spread of
+        the data (``m2`` by ``2**(2 sexp)``, ``m3`` by ``2**(3 sexp)``, ``m4``
+        by ``2**(4 sexp)``), so that data near ``1e160`` or ``1e-160`` neither
+        overflow nor underflow in the second to fourth powers. The exponent is
+        chosen when the first nonzero offset arrives (zero if its binary
+        exponent is within ``+-100``) and moved up when an offset exceeds the
+        current scale by more than ``2**128``; scaling by a power of two is
+        exact, so ordinary data give the same bits as without any scale.
+
+        Args:
+            x: New finite observation.
+
+        Returns:
+            The offset of ``x`` from the first observation in scaled units.
+
+        References:
+            [REF-WEST-1979], [EQ-STAT-STREAM-001]. No equation is evaluated.
+
+        """
+        offset = x - self._shift
+        if math.isfinite(offset):
+            exponent = math.frexp(offset)[1] if offset != 0.0 else self._sexp
+        else:
+            exponent = math.frexp(0.5 * x - 0.5 * self._shift)[1] + 1
+        if offset != 0.0:
+            if self._m2 == 0.0:
+                target = exponent if abs(exponent) > _MOMENT_KEEP_LIMIT else 0
+                if target != self._sexp:
+                    self._rebase(target)
+            elif exponent - self._sexp > _MOMENT_REBASE_LIMIT:
+                self._rebase(exponent)
+        return _scaled_difference(x, self._shift, self._sexp)
+
+    def _rebase(self, exponent: int) -> None:
+        """Re-express the mean offset and central sums at scale ``2**exponent``.
+
+        Terms that become negligible against the new scale underflow, which
+        is the correct limit of their contribution.
+
+        Args:
+            exponent: New binary scale of the offsets.
+
+        References:
+            [REF-WEST-1979]. No equation is evaluated.
+
+        """
+        shift = self._sexp - exponent
+        self._mean = _rescale(self._mean, shift)
+        self._m2 = _rescale(self._m2, 2 * shift)
+        self._m3 = _rescale(self._m3, 3 * shift)
+        self._m4 = _rescale(self._m4, 4 * shift)
+        self._sexp = exponent
 
     def extend(self, values: Iterable[float]) -> None:
         """Add every observation of an iterable, one at a time.
@@ -690,14 +755,45 @@ class RunningMoments:
             return result
         n_a, n_b = self._count, other._count
         n = n_a + n_b
-        other_mean = (other._shift - self._shift) + other._mean
-        delta = other_mean - self._mean
+        gap = other._shift - self._shift
+        exponent = 0
+        if (
+            self._sexp
+            or other._sexp
+            or not -_MOMENT_FAST_LIMIT < gap < _MOMENT_FAST_LIMIT
+            or (
+                self._m2 == 0.0
+                and other._m2 == 0.0
+                and gap != 0.0
+                and abs(gap) < _MOMENT_SMALL_LIMIT
+            )
+        ):
+            exponent = self._merge_exponent(other)
+        if exponent or self._sexp or other._sexp:
+            shift_a, shift_b = self._sexp - exponent, other._sexp - exponent
+            mean_a = _rescale(self._mean, shift_a)
+            m2a = _rescale(self._m2, 2 * shift_a)
+            m2b = _rescale(other._m2, 2 * shift_b)
+            m3a = _rescale(self._m3, 3 * shift_a)
+            m3b = _rescale(other._m3, 3 * shift_b)
+            m4a = _rescale(self._m4, 4 * shift_a)
+            m4b = _rescale(other._m4, 4 * shift_b)
+            delta = (
+                _scaled_difference(other._shift, self._shift, exponent)
+                + _rescale(other._mean, shift_b)
+            ) - mean_a
+        else:
+            mean_a = self._mean
+            m2a, m2b = self._m2, other._m2
+            m3a, m3b = self._m3, other._m3
+            m4a, m4b = self._m4, other._m4
+            other_mean = gap + other._mean
+            delta = other_mean - self._mean
         delta_n = delta / n
-        m2a, m2b = self._m2, other._m2
-        m3a, m3b = self._m3, other._m3
         result._count = n
         result._shift = self._shift
-        result._mean = self._mean + delta_n * n_b
+        result._sexp = exponent
+        result._mean = mean_a + delta_n * n_b
         result._m2 = m2a + m2b + delta * delta_n * n_a * n_b
         result._m3 = (
             m3a
@@ -706,8 +802,8 @@ class RunningMoments:
             + 3.0 * delta_n * (n_a * m2b - n_b * m2a)
         )
         result._m4 = (
-            self._m4
-            + other._m4
+            m4a
+            + m4b
             + delta
             * delta_n
             * delta_n
@@ -728,6 +824,42 @@ class RunningMoments:
             result._max = _larger(self._max, other._max)
         return result
 
+    def _merge_exponent(self, other: RunningMoments) -> int:
+        """Return the binary scale at which two accumulators are combined.
+
+        It is the larger of the scales of the sides that have any spread (a
+        side whose observations are all equal has no scale), moved up to the
+        exponent of the distance of the two first observations when that
+        exceeds the scale by more than ``2**128``; when neither side has
+        spread it is that distance if it is outside the ordinary range, else
+        zero.
+
+        Args:
+            other: Second accumulator, both non-empty.
+
+        Returns:
+            The exponent of the merged accumulator.
+
+        References:
+            [REF-CHAN-GOLUB-LEVEQUE-1983]. No equation is evaluated.
+
+        """
+        gap = other._shift - self._shift
+        if math.isfinite(gap):
+            gap_exponent = math.frexp(gap)[1] if gap != 0.0 else None
+        else:
+            half = 0.5 * other._shift - 0.5 * self._shift
+            gap_exponent = math.frexp(half)[1] + 1
+        spread = [side._sexp for side in (self, other) if side._m2 != 0.0]
+        if not spread:
+            if gap_exponent is None or abs(gap_exponent) <= _MOMENT_KEEP_LIMIT:
+                return 0
+            return gap_exponent
+        exponent = max(spread)
+        if gap_exponent is not None and gap_exponent - exponent > _MOMENT_REBASE_LIMIT:
+            exponent = gap_exponent
+        return exponent
+
     def _copy_from(self, other: RunningMoments) -> None:
         """Copy all state from another accumulator into this one.
 
@@ -740,6 +872,7 @@ class RunningMoments:
         """
         self._count = other._count
         self._shift = other._shift
+        self._sexp = other._sexp
         self._mean = other._mean
         self._m2 = other._m2
         self._m3 = other._m3
@@ -923,6 +1056,8 @@ class RunningMoments:
 
         """
         self._require(1)
+        if self._sexp:
+            return 2.0 * (0.5 * self._shift + _rescale(self._mean, self._sexp - 1))
         return self._shift + self._mean
 
     @property
@@ -932,11 +1067,42 @@ class RunningMoments:
         Returns:
             Non-negative second central sum.
 
+        Raises:
+            ValueError: If the sum exceeds the largest double (the data are
+                finite but their squared deviations are not representable;
+                :meth:`standard_deviation` still is).
+
         References:
             [REF-WELFORD-1962], [EQ-STAT-STREAM-001].
 
         """
-        return max(self._m2, 0.0)
+        return self._unscaled_square(
+            max(self._m2, 0.0), "the sum of squared deviations"
+        )
+
+    def _unscaled_square(self, value: float, what: str) -> float:
+        """Return a scaled second-order quantity in the units of the data.
+
+        Args:
+            value: Quantity in scaled units (``m2`` or ``m2 / (n - ddof)``).
+            what: Name used in the error message.
+
+        Returns:
+            ``value * 2**(2 sexp)``.
+
+        Raises:
+            ValueError: If the result is infinite although ``value`` is not.
+
+        References:
+            [REF-WELFORD-1962]. No equation is evaluated.
+
+        """
+        if not self._sexp:
+            return value
+        result = _rescale(value, 2 * self._sexp)
+        if math.isinf(result) and math.isfinite(value):
+            raise ValueError(f"{what} exceeds the largest double")
+        return result
 
     def variance(self, *, ddof: int = 0) -> float:
         """Return ``M_2 / (n - ddof)`` as in :func:`statistics.variance`.
@@ -960,7 +1126,9 @@ class RunningMoments:
         """
         self._require(1)
         checked = _check_ddof(ddof, self._count)
-        return self.sum_of_squared_deviations / (self._count - checked)
+        return self._unscaled_square(
+            max(self._m2, 0.0) / (self._count - checked), "the variance"
+        )
 
     def standard_deviation(self, *, ddof: int = 0) -> float:
         """Return the square root of :meth:`variance`.
@@ -978,7 +1146,10 @@ class RunningMoments:
             [REF-NIST-EDA, Section 1.3.5.2].
 
         """
-        return math.sqrt(self.variance(ddof=ddof))
+        self._require(1)
+        checked = _check_ddof(ddof, self._count)
+        scaled = math.sqrt(max(self._m2, 0.0) / (self._count - checked))
+        return _rescale(scaled, self._sexp) if self._sexp else scaled
 
     def standard_error(self) -> float:
         """Return the Monte Carlo standard error ``s / sqrt(n)`` with ``ddof=1``.
@@ -997,7 +1168,8 @@ class RunningMoments:
 
         """
         self._require(2)
-        return math.sqrt(self.variance(ddof=1) / self._count)
+        scaled = math.sqrt(max(self._m2, 0.0) / (self._count - 1) / self._count)
+        return _rescale(scaled, self._sexp) if self._sexp else scaled
 
     def relative_standard_error(self) -> float:
         """Return ``standard_error / |mean|`` (infinite when the mean is zero).
@@ -1079,7 +1251,9 @@ class RunningMoments:
             evaluated.
 
         """
-        _restore_slots(self, state, {**_POLICY_DEFAULTS, **_EXTREME_DEFAULTS})
+        _restore_slots(
+            self, state, {**_POLICY_DEFAULTS, **_EXTREME_DEFAULTS, "_sexp": 0}
+        )
 
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
@@ -1107,7 +1281,14 @@ class RunningMoments:
         Returns:
             Mapping with ``schema_version``, ``type``, ``nonfinite_policy``,
             ``count``, ``shift``, ``mean``, ``m2``, ``m3``, ``m4``,
-            ``minimum``, ``maximum`` and ``excluded``.
+            ``minimum``, ``maximum`` and ``excluded``. Data of extreme
+            magnitude (first spread outside ``2**+-100``) are kept divided by a
+            power of two, ``mean``, ``m2``, ``m3`` and ``m4`` are then written
+            in those scaled units and the integer ``scale_exponent`` is added
+            (``m2`` is divided by ``2**(2 scale_exponent)``, ``m3`` by
+            ``2**(3 scale_exponent)``, ``m4`` by ``2**(4 scale_exponent)``,
+            ``mean`` by ``2**scale_exponent``); without the field the exponent
+            is zero, so states written before it existed read as before.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -1116,7 +1297,7 @@ class RunningMoments:
             [EQ-STAT-STREAM-012].
 
         """
-        return {
+        state: dict[str, object] = {
             "schema_version": ACCUMULATOR_STATE_VERSION,
             "type": "RunningMoments",
             "nonfinite_policy": self._policy,
@@ -1130,6 +1311,9 @@ class RunningMoments:
             "maximum": None if self._max is None else encode_float(self._max),
             "excluded": _excluded_state(self._excluded),
         }
+        if self._sexp:
+            state["scale_exponent"] = self._sexp
+        return state
 
     @classmethod
     def from_state(cls, state: object) -> RunningMoments:
@@ -1165,7 +1349,9 @@ class RunningMoments:
             [EQ-STAT-STREAM-012].
 
         """
+        state, extras = _split_optional(state, ("scale_exponent",))
         reader = StateReader(state, _MOMENTS_FIELDS, type_name="RunningMoments")
+        exponent = _optional_exponent(reader, extras, "scale_exponent")
         policy = reader.text("nonfinite_policy", _NONFINITE_POLICIES)
         count = reader.integer("count")
         shift = reader.real("shift")
@@ -1227,10 +1413,20 @@ class RunningMoments:
                             name, f"must be +0.0 after one observation, got {value!r}"
                         )
             if low is not None and high is not None:
-                _check_extreme_pair(reader, count, shift, mean, m2, low, high, "")
+                _check_extreme_pair(
+                    reader,
+                    count,
+                    _rescale(shift, -exponent),
+                    mean,
+                    m2,
+                    _rescale(low, -exponent),
+                    _rescale(high, -exponent),
+                    "",
+                )
         result = cls(nonfinite=policy)
         result._count = count
         result._shift = shift
+        result._sexp = exponent
         result._mean = mean
         result._m2 = m2
         result._m3 = m3
@@ -1250,6 +1446,13 @@ _WEIGHTED_FIELDS = (
     "mean",
     "s",
     "excluded",
+)
+
+_WEIGHT_SCALE_FIELDS = (
+    "weight_exponent",
+    "scaled_total_weight",
+    "scaled_squared_weight",
+    "scaled_s",
 )
 
 _WEIGHT_KEEP_LIMIT = 256
@@ -1276,6 +1479,93 @@ def _weight_base_exponent(weight: float) -> int:
     """
     exponent = math.frexp(weight)[1]
     return exponent if abs(exponent) > _WEIGHT_KEEP_LIMIT else 0
+
+
+_MOMENT_FAST_LIMIT = 2.0**128
+_MOMENT_SMALL_LIMIT = 2.0**-100
+_MOMENT_KEEP_LIMIT = 100
+_MOMENT_REBASE_LIMIT = 128
+_MAX_STATE_EXPONENT = 4400
+
+
+def _scaled_difference(a: float, b: float, exponent: int) -> float:
+    """Return ``(a - b) / 2**exponent`` without overflowing the difference.
+
+    Args:
+        a: Minuend.
+        b: Subtrahend.
+        exponent: Binary scale.
+
+    Returns:
+        The scaled difference; an overflowing ``a - b`` is formed from halves.
+
+    References:
+        [REF-WEST-1979]. No equation is evaluated.
+
+    """
+    difference = a - b
+    if math.isfinite(difference):
+        return _rescale(difference, -exponent)
+    return _rescale(0.5 * a - 0.5 * b, 1 - exponent)
+
+
+def _split_optional(
+    state: object, names: Sequence[str]
+) -> tuple[object, dict[str, object]]:
+    """Separate optional fields from a saved state before the strict read.
+
+    Args:
+        state: The saved state; a non-mapping is returned unchanged.
+        names: Optional field names.
+
+    Returns:
+        The state without those fields, and the fields that were present.
+
+    References:
+        [EQ-STAT-STREAM-012]. No equation is evaluated.
+
+    """
+    if not isinstance(state, Mapping):
+        return state, {}
+    extras = {name: state[name] for name in names if name in state}
+    if not extras:
+        return state, {}
+    return {k: v for k, v in state.items() if k not in extras}, extras
+
+
+def _optional_exponent(
+    reader: StateReader, extras: Mapping[str, object], name: str
+) -> int:
+    """Return an optional integer exponent field, zero when absent.
+
+    Args:
+        reader: Reader used to build the error.
+        extras: Optional fields found by :func:`_split_optional`.
+        name: Field name.
+
+    Returns:
+        The exponent.
+
+    Raises:
+        AccumulatorStateError: If the field is not an integer within
+            ``+-4400``.
+
+    References:
+        [EQ-STAT-STREAM-012]. No equation is evaluated.
+
+    """
+    if name not in extras:
+        return 0
+    value = extras[name]
+    if type(value) is not int:
+        raise reader.refuse(
+            name, f"must be an integer, got {type(value).__name__} {value!r}"
+        )
+    if abs(value) > _MAX_STATE_EXPONENT:
+        raise reader.refuse(
+            name, f"must be within +-{_MAX_STATE_EXPONENT}, got {value}"
+        )
+    return value
 
 
 def _rescale(value: float, shift: int) -> float:
@@ -1619,9 +1909,15 @@ class WeightedRunningMoments:
             ``count``, ``shift``, ``total_weight``, ``total_squared_weight``,
             ``mean``, ``s`` and ``excluded``; floats are exact hexadecimal
             strings. The weight sums are reported in the units of the pushed
-            weights; a squared-weight total below the float range is stored as
-            zero, so a state of such data restores the mean and the
-            population variance but not the squared-weight statistics.
+            weights, which can leave the float range (a squared-weight total of
+            weights near ``1e-170`` is below it, one near ``1e170`` above). When
+            the accumulator keeps its weights divided by a power of two, the
+            state also holds that integer ``weight_exponent`` and the sums as
+            they are kept, ``scaled_total_weight``,
+            ``scaled_squared_weight`` and ``scaled_s``, which restore the
+            accumulator exactly; the four fields are written together or not
+            at all, and a state without them (written before they existed, or
+            with weights of ordinary size) is read as before.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -1630,7 +1926,7 @@ class WeightedRunningMoments:
             [EQ-STAT-STREAM-012].
 
         """
-        return {
+        state: dict[str, object] = {
             "schema_version": ACCUMULATOR_STATE_VERSION,
             "type": "WeightedRunningMoments",
             "nonfinite_policy": self._policy,
@@ -1644,6 +1940,12 @@ class WeightedRunningMoments:
             "s": encode_float(_rescale(self._s, self._wexp)),
             "excluded": _excluded_state(self._excluded),
         }
+        if self._wexp:
+            state["weight_exponent"] = self._wexp
+            state["scaled_total_weight"] = encode_float(self._weight)
+            state["scaled_squared_weight"] = encode_float(self._weight_sq)
+            state["scaled_s"] = encode_float(self._s)
+        return state
 
     @classmethod
     def from_state(cls, state: object) -> WeightedRunningMoments:
@@ -1674,6 +1976,7 @@ class WeightedRunningMoments:
             [EQ-STAT-STREAM-012].
 
         """
+        state, extras = _split_optional(state, _WEIGHT_SCALE_FIELDS)
         reader = StateReader(
             state, _WEIGHTED_FIELDS, type_name="WeightedRunningMoments"
         )
@@ -1687,6 +1990,43 @@ class WeightedRunningMoments:
         excluded = _read_excluded(reader, "excluded")
         if policy == "raise" and excluded.total:
             raise reader.refuse("excluded", "must be zero under the policy 'raise'")
+        exponent = 0
+        if extras:
+            for name in _WEIGHT_SCALE_FIELDS:
+                if name not in extras:
+                    raise reader.refuse(
+                        name, "is required when the other weight-scale fields are"
+                    )
+            exponent = _optional_exponent(reader, extras, "weight_exponent")
+            scaled = (
+                decode_float(
+                    extras["scaled_total_weight"],
+                    name="state['scaled_total_weight']",
+                    allow_nonfinite=True,
+                ),
+                decode_float(
+                    extras["scaled_squared_weight"],
+                    name="state['scaled_squared_weight']",
+                    allow_nonfinite=True,
+                ),
+                decode_float(
+                    extras["scaled_s"],
+                    name="state['scaled_s']",
+                    allow_nonfinite=True,
+                ),
+            )
+            for name, kept, written in zip(
+                ("scaled_total_weight", "scaled_squared_weight", "scaled_s"),
+                scaled,
+                (weight, weight_sq, s),
+                strict=True,
+            ):
+                factor = {"scaled_squared_weight": 2}.get(name, 1)
+                if not _same(_rescale(kept, factor * exponent), written):
+                    raise reader.refuse(
+                        name, f"does not match the unscaled field, got {kept!r}"
+                    )
+            weight, weight_sq, s = scaled
         for name, value in (
             ("total_weight", weight),
             ("total_squared_weight", weight_sq),
@@ -1722,11 +2062,17 @@ class WeightedRunningMoments:
         result = cls(nonfinite=policy)
         result._count = count
         result._shift = shift
-        result._wexp = _weight_base_exponent(weight) if weight > 0.0 else 0
-        result._weight = _rescale(weight, -result._wexp)
-        result._weight_sq = _rescale(weight_sq, -2 * result._wexp)
+        if extras:
+            result._wexp = exponent
+            result._weight = weight
+            result._weight_sq = weight_sq
+            result._s = s
+        else:
+            result._wexp = _weight_base_exponent(weight) if weight > 0.0 else 0
+            result._weight = _rescale(weight, -result._wexp)
+            result._weight_sq = _rescale(weight_sq, -2 * result._wexp)
+            result._s = _rescale(s, -result._wexp)
         result._mean = mean
-        result._s = _rescale(s, -result._wexp)
         result._excluded = excluded
         return result
 

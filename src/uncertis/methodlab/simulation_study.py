@@ -28,6 +28,7 @@ import hashlib
 import json
 import math
 import random
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
@@ -396,6 +397,12 @@ class PrecisionComparison:
         standard_error: Monte Carlo standard error of ``relative_gain``.
         correlation: Correlation of the paired estimates.
         pairs: Number of repetitions in which both methods succeeded.
+        repetitions: Number of repetitions attempted.
+        method_failures: Repetitions in which ``method`` failed.
+        reference_failures: Repetitions in which ``reference`` failed.
+
+    The comparison is conditional on both methods succeeding: when
+    ``pairs < repetitions`` it describes the shared successes only.
 
     References:
         [REF-MORRIS-WHITE-CROWTHER-2019, Table 6] (relative % increase in
@@ -410,6 +417,19 @@ class PrecisionComparison:
     standard_error: float
     correlation: float
     pairs: int
+    repetitions: int
+    method_failures: int
+    reference_failures: int
+
+
+class PairedComparisonWarning(UserWarning):
+    """A paired comparison covers fewer repetitions than were attempted.
+
+    References:
+        [REF-MORRIS-WHITE-CROWTHER-2019] (handling of non-convergence). No
+        equation is evaluated.
+
+    """
 
 
 @dataclass(frozen=True, slots=True)
@@ -470,20 +490,28 @@ class SimulationStudyResult:
             reference: Reference method.
 
         Returns:
-            The comparison over repetitions in which both succeeded.
+            The comparison over repetitions in which both succeeded, with
+            the attempted repetitions and each method's failures.
 
         Raises:
             KeyError: If a label is unknown.
             ValueError: If fewer than three pairs are available or a
                 method has zero empirical variance.
 
+        Warns:
+            PairedComparisonWarning: If some repetitions are lost, because
+                the comparison is then conditional on both methods
+                succeeding.
+
         References:
             [REF-MORRIS-WHITE-CROWTHER-2019, Table 6],
             [EQ-MLAB-ADEMP-007].
 
         """
-        first = self.performance(mechanism, method).estimates
-        second = self.performance(mechanism, reference).estimates
+        method_record = self.performance(mechanism, method)
+        reference_record = self.performance(mechanism, reference)
+        first = method_record.estimates
+        second = reference_record.estimates
         pairs = [
             (a, b)
             for a, b in zip(first, second, strict=True)
@@ -505,8 +533,28 @@ class SimulationStudyResult:
         rho = covariance / math.sqrt(var_a * var_b)
         ratio = var_b / var_a
         error = 2.0 * ratio * math.sqrt(max(1.0 - rho * rho, 0.0) / (count - 1))
+        attempted = len(first)
+        if count < attempted:
+            warnings.warn(
+                f"precision comparison of {method!r} against {reference!r} "
+                f"under {mechanism!r} uses {count} of {attempted} repetitions "
+                f"({method_record.failures} failures of {method!r}, "
+                f"{reference_record.failures} of {reference!r}); it is "
+                "conditional on both methods succeeding",
+                PairedComparisonWarning,
+                stacklevel=2,
+            )
         return PrecisionComparison(
-            mechanism, method, reference, ratio - 1.0, error, rho, count
+            mechanism,
+            method,
+            reference,
+            ratio - 1.0,
+            error,
+            rho,
+            count,
+            attempted,
+            method_record.failures,
+            reference_record.failures,
         )
 
     def render(self) -> str:
@@ -553,6 +601,15 @@ class SimulationStudyResult:
                 "succeeded; the evidence covers the listed mechanisms only.",
             ]
         )
+        if any(record.failures for record in self.performances):
+            lines.extend(
+                [
+                    "",
+                    "Methods with failures: their measures are conditional on "
+                    "success and are not comparable with methods that never "
+                    "failed.",
+                ]
+            )
         return "\n".join(lines)
 
 

@@ -42,6 +42,7 @@ from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.numerics import integrate
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import Beta
+from uncertis.stats.distributions._saddle import _LOG_SQRT_TWO_PI, stirling_error
 
 __all__ = [
     "SampleSizeRow",
@@ -445,6 +446,201 @@ def lognormal_value_of_information(
     return ValueOfInformation(now, evpi, evsi, c, evsi - c, "lognormal-closed-form")
 
 
+_SERIES_BOUND = 0.25
+_SERIES_TERMS = 60
+
+
+def _log1p_excess(x: float) -> float:
+    """Return ``log(1 + x) - x`` for ``x > -1`` without cancellation near zero.
+
+    For ``|x| < 1/4`` the series ``-x^2/2 + x^3/3 - ...`` is summed; beyond
+    that the direct difference loses at most a factor ``1 / x^2 <= 16``.
+
+    Args:
+        x: Real number above ``-1``.
+
+    Returns:
+        ``log1p(x) - x``.
+
+    References:
+        [EQ-MEAS-VOI-005]. Elementary series, no registry equation evaluated.
+
+    """
+    if abs(x) >= _SERIES_BOUND:
+        return math.log1p(x) - x
+    power = x * x
+    total = 0.0
+    for index in range(_SERIES_TERMS):
+        term = power / (index + 2)
+        total += -term if index % 2 == 0 else term
+        if abs(term) < 1e-18 * abs(total):
+            break
+        power *= x
+    return total
+
+
+def _log_shifted(count: int, shift: float) -> float:
+    """Return ``log(count + shift)`` for a non-negative integer and ``shift > 0``.
+
+    The sum is never formed: ``log count + log1p(shift / count)`` keeps the
+    relative accuracy of ``shift`` when it is far below ``count``.
+
+    Args:
+        count: Non-negative integer.
+        shift: Positive float.
+
+    Returns:
+        The logarithm of the sum.
+
+    References:
+        [EQ-MEAS-VOI-005]. Elementary identity, no registry equation evaluated.
+
+    """
+    if count == 0:
+        return math.log(shift)
+    return math.log(count) + math.log1p(shift / count)
+
+
+def _log_beta_binomial_mass(m: int, n: int, a: float, b: float) -> float:
+    """Return ``log BB(m; n, a, b)``, the log beta-binomial mass.
+
+    The mass is ``n! / (m! (n - m)!) * Gamma(m + a) Gamma(n - m + b) /
+    Gamma(n + a + b) * Gamma(a + b) / (Gamma(a) Gamma(b))``. Every factorial
+    and gamma value is written through Stirling's formula
+    ``log Gamma(z) = (z - 1/2) log z - z + log sqrt(2 pi) + delta(z)``. The
+    terms ``-z`` cancel. With ``N = n + a + b``, ``p = (m + a) / N`` and
+    ``h(x) = log1p(x) - x <= 0``, the terms ``z log z`` are minus the sum of
+    two divergences, of the counts and of the shapes from the pooled
+    proportion ``p``:
+    ``m h(-D / (N m)) + (n - m) h(D / (N (n - m))) + a h(D / (N a)) +
+    b h(-D / (N b))``, where ``D = m b - (n - m) a`` is formed exactly in
+    integer arithmetic. The four terms have the same sign, so nothing
+    cancels, whether the counts or the shapes are the larger. The remaining
+    logarithms and the Stirling errors are of moderate size.
+
+    Args:
+        m: Count, ``0 <= m <= n``.
+        n: Number of trials.
+        a: Positive first beta parameter.
+        b: Positive second beta parameter.
+
+    Returns:
+        The log mass, with an absolute error of a few units in the last place
+        of the largest moderate term for counts up to the float range.
+
+    Raises:
+        ValueError: If a count is out of range, a beta parameter is not
+            positive and finite, or the exact cross term ``D`` is not representable.
+
+    Equation:
+        [EQ-NUM-STIRLING-001].
+
+    References:
+        [EQ-MEAS-VOI-005], [REF-LOADER-2000, Equation 4].
+
+    """
+    if not 0 <= m <= n:
+        raise ValueError("m must lie between 0 and n")
+    if not (0.0 < a < math.inf and 0.0 < b < math.inf):
+        raise ValueError("beta parameters must be positive and finite")
+    if n == 0:
+        return 0.0
+    rest = n - m
+    count_n, count_m, count_r = float(n), float(m), float(rest)
+    ab = a + b
+    p_a, q_a = a.as_integer_ratio()
+    p_b, q_b = b.as_integer_ratio()
+    try:
+        cross = (m * p_b * q_a - rest * p_a * q_b) / (q_a * q_b)
+    except OverflowError as error:
+        raise ValueError("beta-binomial parameters are too large") from error
+    log_n = math.log(count_n)
+    log_m = math.log(count_m) if m else 0.0
+    log_r = math.log(count_r) if rest else 0.0
+    log_big_m = _log_shifted(m, a)
+    log_big_n = _log_shifted(rest, b)
+    log_total = _log_shifted(n, ab)
+    log_a, log_b, log_ab = math.log(a), math.log(b), math.log(ab)
+    total = count_n + ab
+    scaled = []
+    for size, cross_sign, log_pair in (
+        (a, 1.0, log_big_m - log_total - log_a + log_ab),
+        (b, -1.0, log_big_n - log_total - log_b + log_ab),
+        (count_m, -1.0, log_big_m - log_total - log_m + log_n),
+        (count_r, 1.0, log_big_n - log_total - log_r + log_n),
+    ):
+        if size == 0.0:
+            # A zero count contributes minus its expected value n p or n (1 - p).
+            scaled.append(-cross_sign * cross / total)
+            continue
+        ratio = cross_sign * cross / (total * size)
+        if ratio > -0.5:
+            scaled.append(size * _log1p_excess(ratio))
+        else:
+            scaled.append(size * (log_pair - ratio))
+    present = (m > 0) + (rest > 0)
+    half_logs = 0.5 * math.fsum(
+        (
+            log_n,
+            -log_m,
+            -log_r,
+            -log_big_m,
+            -log_big_n,
+            log_total,
+            -log_ab,
+            log_a,
+            log_b,
+        )
+    )
+    deltas = [
+        stirling_error(count_n),
+        stirling_error(count_m + a),
+        stirling_error(count_r + b),
+        -stirling_error(total),
+        stirling_error(ab),
+        -stirling_error(a),
+        -stirling_error(b),
+    ]
+    if m:
+        deltas.append(-stirling_error(count_m))
+    if rest:
+        deltas.append(-stirling_error(count_r))
+    return math.fsum(
+        [
+            (1 - present) * _LOG_SQRT_TWO_PI,
+            *deltas,
+            half_logs,
+            *scaled,
+        ]
+    )
+
+
+def _integral_count(value: float, name: str) -> int:
+    """Return ``value`` as an integer count.
+
+    Args:
+        value: Candidate count.
+        name: Argument name for the message.
+
+    Returns:
+        The integer value.
+
+    Raises:
+        ValueError: If ``value`` is not an integer number.
+
+    References:
+        [EQ-MEAS-VOI-005]. No mathematical equation is evaluated.
+
+    """
+    if (
+        isinstance(value, bool)
+        or (isinstance(value, float) and not math.isfinite(value))
+        or int(value) != value
+    ):
+        raise ValueError(f"{name} must be an integer count")
+    return int(value)
+
+
 def beta_binomial_pmf(
     prior_a: float, prior_b: float, sample_size: int, x: int
 ) -> float:
@@ -460,26 +656,26 @@ def beta_binomial_pmf(
         ``C(n, x) B(a + x, b + n - x) / B(a, b)``.
 
     Raises:
-        ValueError: If a shape is not positive or ``x`` is out of range.
+        ValueError: If a shape is not positive, ``x`` or ``sample_size`` is not
+            an integer count, or ``x`` is out of range.
+
+    Equation:
+        [EQ-MEAS-VOI-005].
 
     References:
-        [EQ-MEAS-VOI-005].
+        [EQ-MEAS-VOI-005], [REF-LOADER-2000, Equation 4]. The log mass is
+        evaluated through Stirling's formula, without subtracting log-gamma
+        values.
 
     """
     a = require_finite_real(prior_a, name="prior_a")
     b = require_finite_real(prior_b, name="prior_b")
     if a <= 0.0 or b <= 0.0:
         raise ValueError("prior shapes must be positive")
-    if not 0 <= x <= sample_size:
+    count, total = _integral_count(x, "x"), _integral_count(sample_size, "sample_size")
+    if not 0 <= count <= total:
         raise ValueError("x must lie between 0 and sample_size")
-    log_choose = (
-        math.lgamma(sample_size + 1)
-        - math.lgamma(x + 1)
-        - math.lgamma(sample_size - x + 1)
-    )
-    return math.exp(
-        log_choose + _log_beta(a + x, b + sample_size - x) - _log_beta(a, b)
-    )
+    return math.exp(_log_beta_binomial_mass(count, total, a, b))
 
 
 def _beta_expectation(value: Callable[[float], float], a: float, b: float) -> float:

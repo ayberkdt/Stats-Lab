@@ -14,10 +14,12 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from uncertis.core._scalar import log_beta
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions._special import (
     log1pmx,
     regularized_beta,
+    regularized_beta_pair,
     regularized_gamma_q,
     stirling_error,
 )
@@ -167,6 +169,53 @@ def _positive_df(value: float, name: str) -> float:
     return checked
 
 
+def _beta_at_small_argument(x: float, log_x: float, a: float, b: float) -> float:
+    """Return ``I_x(a, b)`` when ``x`` may be too small to be a normal double.
+
+    For ``x`` below ``2^-60`` the series ``I_x(a, b) = x^a/(a B(a, b))
+    (1 + a (1 - b) x/(a + 1) + ...)`` equals its first term to rounding, and
+    that term is formed from ``log x``, so an ``x`` that underflows still
+    gives the tail (``x^a`` need not underflow when ``a`` is small).
+
+    Equation:
+        [EQ-NUM-BETA-001].
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17].
+
+    """
+    if x >= 2.0**-60:
+        return regularized_beta(x, a, b)
+    exponent = a * log_x - log_beta(a, b) - math.log(a)
+    return math.exp(exponent) if exponent > -745.2 else 0.0
+
+
+def _student_t_beta(t: float, nu: float) -> float:
+    """Return ``I_x(nu/2, 1/2)`` at ``x = nu/(nu + t^2)`` with its complement.
+
+    ``1 - x = t^2/(nu + t^2)`` is formed directly: for ``t^2`` far below
+    ``nu`` the rounded ``x`` no longer carries it (at ``t = 0.01``,
+    ``nu = 40`` the probability lost three digits that way). When ``t^2``
+    overflows, ``x = (sqrt(nu)/|t|)^2`` keeps the tail, which is of order
+    ``|t|^(-nu)`` and need not underflow.
+
+    Equation:
+        [EQ-DIST-T-001], [EQ-NUM-BETA-001].
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17].
+
+    """
+    square = t * t
+    total = nu + square
+    if total == math.inf:
+        ratio = math.sqrt(nu) / abs(t)
+        return _beta_at_small_argument(
+            ratio * ratio, 2.0 * math.log(ratio), 0.5 * nu, 0.5
+        )
+    return regularized_beta_pair(nu / total, square / total, 0.5 * nu, 0.5)
+
+
 def student_t_sf(value: float, degrees_of_freedom: float) -> float:
     """Return the Student-t upper tail ``P(T >= t)`` for ``nu`` degrees of freedom.
 
@@ -193,7 +242,7 @@ def student_t_sf(value: float, degrees_of_freedom: float) -> float:
     nu = _positive_df(degrees_of_freedom, "degrees_of_freedom")
     if t == 0.0:
         return 0.5
-    tail = 0.5 * regularized_beta(nu / (nu + t * t), 0.5 * nu, 0.5)
+    tail = 0.5 * _student_t_beta(t, nu)
     return tail if t > 0.0 else 1.0 - tail
 
 
@@ -222,7 +271,7 @@ def student_t_two_sided_p(value: float, degrees_of_freedom: float) -> float:
     nu = _positive_df(degrees_of_freedom, "degrees_of_freedom")
     if t == 0.0:
         return 1.0
-    return regularized_beta(nu / (nu + t * t), 0.5 * nu, 0.5)
+    return _student_t_beta(t, nu)
 
 
 def chi_square_sf(value: float, degrees_of_freedom: float) -> float:
@@ -280,7 +329,17 @@ def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
     d2 = _positive_df(denominator_df, "denominator_df")
     if f <= 0.0:
         return 1.0
-    return regularized_beta(d2 / (d2 + d1 * f), 0.5 * d2, 0.5 * d1)
+    scaled = d1 * f
+    total = d2 + scaled
+    if total == math.inf:
+        # d1 f overflowed: x = (d2/d1)/f keeps a tail of order f^(-d2/2).
+        return _beta_at_small_argument(
+            (d2 / d1) / f,
+            math.log(d2) - math.log(d1) - math.log(f),
+            0.5 * d2,
+            0.5 * d1,
+        )
+    return regularized_beta_pair(d2 / total, scaled / total, 0.5 * d2, 0.5 * d1)
 
 
 def noncentral_t_cdf(

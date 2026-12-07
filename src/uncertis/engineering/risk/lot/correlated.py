@@ -30,7 +30,16 @@ dimensional problems and equals the product of the single-item results
 
 *Lot risks.* The consumer's risk is ``P(accept) - P(accept and conform)`` and
 the producer's ``P(conform) - P(accept and conform)``. At ``k = 2`` they equal
-:func:`uncertis.engineering.risk.pair_global_risks` [EQ-MEAS-CONF-041].
+:func:`uncertis.engineering.risk.pair_global_risks` [EQ-MEAS-CONF-041]. The
+subtraction is only the definition: its result carries an absolute error of
+about ``1e-13`` from the rectangle rules, so a risk below ``1e-9`` would have
+no correct digit. Each independent block therefore yields its own risk as a
+sum of positive terms (the integral over the event itself for a single item,
+the probabilities of disjoint rectangles for a larger block when the
+difference is small against its minuend), and the lot risk is the sum over the
+blocks of ``(prod_{b' < b} P(A_b')) r_b (prod_{b' > b} P(A_b' and C_b'))``,
+which is the telescoping form of ``prod P(A_b) - prod P(A_b and C_b)``
+[EQ-MEAS-CONF-041].
 
 References:
     [EQ-MEAS-CONF-040], [EQ-MEAS-CONF-041], [REF-JCGM-106-2012,
@@ -47,7 +56,13 @@ from statistics import NormalDist
 
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.nonnormal import _cholesky
-from uncertis.engineering.risk.conformity.scalar import _legendre_rule
+from uncertis.engineering.risk.conformity.scalar import (
+    _DIRECT_FLOOR,
+    _direct_global_risks,
+    _global_risk_parts,
+    _legendre_rule,
+)
+from uncertis.stats.distributions._continuous import log_normal_interval_mass
 
 __all__ = [
     "BoxProbability",
@@ -150,6 +165,7 @@ def _tensor(
     lower: Sequence[float],
     upper: Sequence[float],
     nodes_per_level: int,
+    wide: bool = False,
 ) -> float:
     """Return the box probability by nested Gauss-Legendre quadrature.
 
@@ -158,11 +174,14 @@ def _tensor(
         lower: Lower limits of the centred vector.
         upper: Upper limits of the centred vector.
         nodes_per_level: Gauss-Legendre nodes per outer level.
+        wide: Keep the whole mass of a region far in a tail (see Returns).
 
     Returns:
         ``int phi(z_1) ... phi(z_{d-1}) [Phi(b_d) - Phi(a_d)] dz`` over the
-        conditional limits, each truncated at 7.5 standard deviations, with
-        the last level exact [EQ-MEAS-CONF-040].
+        conditional limits, each truncated at 7.5 standard deviations or,
+        when ``wide`` is true, at 7.5 standard deviations beyond zero or
+        beyond the limit nearer to zero, with the last level exact
+        [EQ-MEAS-CONF-040].
 
     References:
         [EQ-MEAS-CONF-040].
@@ -189,8 +208,15 @@ def _tensor(
             return 0.0
         if i == d - 1:
             return _interval_mass(a, b)
-        a = max(a, -_TRUNCATION)
-        b = min(b, _TRUNCATION)
+        # with ``wide``: the weight exp(-t^2/2) of a limit beyond zero falls by
+        # exp(-28) in the next 7.5 units past the limit, so a region far in a
+        # tail keeps its whole mass in the window instead of being cut at 7.5
+        if wide:
+            a = max(a, -_TRUNCATION if b >= 0.0 else -math.hypot(b, _TRUNCATION))
+            b = min(b, _TRUNCATION if a <= 0.0 else math.hypot(a, _TRUNCATION))
+        else:
+            a = max(a, -_TRUNCATION)
+            b = min(b, _TRUNCATION)
         if not b > a:
             return 0.0
         half = 0.5 * (b - a)
@@ -291,6 +317,100 @@ def _lattice(
     return mean, math.sqrt(var / copies)
 
 
+def _box_probability(
+    mean: Sequence[float],
+    covariance: Sequence[Sequence[float]],
+    lower: Sequence[float],
+    upper: Sequence[float],
+    *,
+    order: int = 64,
+    max_evaluations: int = 400_000,
+    lattice_points: int = 4093,
+    lattice_copies: int = 8,
+    wide: bool = False,
+) -> BoxProbability:
+    """Return ``P(lower <= X <= upper)`` for ``X ~ N(mean, covariance)``.
+
+    By the Cholesky factor ``C`` the event is ``a_i <= sum_{j<=i} c_ij z_j
+    <= b_i`` for independent standard normal ``z``. Integrating level by level
+    gives conditional limits ``a_i' = (a_i - sum_{j<i} c_ij z_j) / c_ii`` and
+    ``P = int_{a_1'}^{b_1'} phi(z_1) int ... [Phi(b_d') - Phi(a_d')] dz``,
+    exact in the last level (derived here, [EQ-MEAS-CONF-040]). When the
+    nested rule with at most ``max_evaluations`` nodes still has at least
+    ten nodes per level it is used, with the error estimated against a rule
+    of three quarters of the nodes; otherwise the shifted lattice rule is
+    used and its error is the standard error of the copies. A dimension one
+    problem is a difference of two distribution functions.
+
+    Args:
+        mean: Mean vector.
+        covariance: Symmetric positive definite covariance.
+        lower: Lower limits (may be ``-inf``).
+        upper: Upper limits (may be ``inf``), above ``lower`` in each
+            coordinate.
+        order: Largest number of nodes per level of the tensor rule (at
+            least 4).
+        max_evaluations: Largest number of nodes of the tensor rule.
+        lattice_points: Points per copy of the lattice rule, 4093 or 16381
+            (the sizes with a stored generator).
+        lattice_copies: Number of shifted copies, at least 2.
+        wide: Window of the outer levels of the tensor rule (see
+            :func:`_tensor`).
+
+    Returns:
+        The probability, its error estimate and the rule used.
+
+    Raises:
+        ValueError: If the sizes disagree, a limit pair is reversed or not
+            a number, the covariance is not positive definite, or a rule
+            parameter is out of range.
+
+    References:
+        [EQ-MEAS-CONF-040].
+
+    """
+    d = len(mean)
+    if d < 1 or len(covariance) != d or len(lower) != d or len(upper) != d:
+        raise ValueError("mean, covariance and limits must have one size")
+    if order < 4 or max_evaluations < 1 or lattice_copies < 2:
+        raise ValueError("rule parameters are out of range")
+    if lattice_points not in _KOROBOV:
+        raise ValueError(f"lattice_points must be one of {sorted(_KOROBOV)}")
+    centred_lo: list[float] = []
+    centred_hi: list[float] = []
+    for i in range(d):
+        m = require_finite_real(mean[i], name="mean")
+        lo, hi = lower[i], upper[i]
+        if math.isnan(lo) or math.isnan(hi) or not lo < hi:
+            raise ValueError("each lower limit must be below its upper limit")
+        centred_lo.append(lo - m)
+        centred_hi.append(hi - m)
+    chol = _cholesky(covariance)
+    if d == 1:
+        s = chol[0][0]
+        value = _interval_mass(centred_lo[0] / s, centred_hi[0] / s)
+        return BoxProbability(value, 0.0, "closed form", 1, 1)
+    levels = d - 1
+    fit = int(max_evaluations ** (1.0 / levels) + 1e-9)
+    nodes = min(order, fit)
+    if nodes >= 10:
+        value = _tensor(chol, centred_lo, centred_hi, nodes, wide)
+        coarse = max(4, round(0.75 * nodes))
+        other = _tensor(chol, centred_lo, centred_hi, coarse, wide)
+        count = nodes**levels + coarse**levels
+        return BoxProbability(value, abs(value - other), "tensor", count, d)
+    value, error = _lattice(
+        chol, centred_lo, centred_hi, lattice_points, lattice_copies
+    )
+    return BoxProbability(
+        min(max(value, 0.0), 1.0),
+        error,
+        "lattice",
+        lattice_points * lattice_copies,
+        d,
+    )
+
+
 def normal_box_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -340,45 +460,15 @@ def normal_box_probability(
         [EQ-MEAS-CONF-040].
 
     """
-    d = len(mean)
-    if d < 1 or len(covariance) != d or len(lower) != d or len(upper) != d:
-        raise ValueError("mean, covariance and limits must have one size")
-    if order < 4 or max_evaluations < 1 or lattice_copies < 2:
-        raise ValueError("rule parameters are out of range")
-    if lattice_points not in _KOROBOV:
-        raise ValueError(f"lattice_points must be one of {sorted(_KOROBOV)}")
-    centred_lo: list[float] = []
-    centred_hi: list[float] = []
-    for i in range(d):
-        m = require_finite_real(mean[i], name="mean")
-        lo, hi = lower[i], upper[i]
-        if math.isnan(lo) or math.isnan(hi) or not lo < hi:
-            raise ValueError("each lower limit must be below its upper limit")
-        centred_lo.append(lo - m)
-        centred_hi.append(hi - m)
-    chol = _cholesky(covariance)
-    if d == 1:
-        s = chol[0][0]
-        value = _interval_mass(centred_lo[0] / s, centred_hi[0] / s)
-        return BoxProbability(value, 0.0, "closed form", 1, 1)
-    levels = d - 1
-    fit = int(max_evaluations ** (1.0 / levels) + 1e-9)
-    nodes = min(order, fit)
-    if nodes >= 10:
-        value = _tensor(chol, centred_lo, centred_hi, nodes)
-        coarse = max(4, round(0.75 * nodes))
-        other = _tensor(chol, centred_lo, centred_hi, coarse)
-        count = nodes**levels + coarse**levels
-        return BoxProbability(value, abs(value - other), "tensor", count, d)
-    value, error = _lattice(
-        chol, centred_lo, centred_hi, lattice_points, lattice_copies
-    )
-    return BoxProbability(
-        min(max(value, 0.0), 1.0),
-        error,
-        "lattice",
-        lattice_points * lattice_copies,
-        d,
+    return _box_probability(
+        mean,
+        covariance,
+        lower,
+        upper,
+        order=order,
+        max_evaluations=max_evaluations,
+        lattice_points=lattice_points,
+        lattice_copies=lattice_copies,
     )
 
 
@@ -581,9 +671,11 @@ class LotGlobalRisks:
         accept_and_all_conforming: ``P(accept lot and all conform)``.
         conditional_consumer_risk: ``consumer_risk / probability_accept``
             (``nan`` when the lot is never accepted).
-        error_estimate: Estimated absolute error of the risks (the sum of the
-            error estimates of the rectangle probabilities involved, each a
-            heuristic and not a bound).
+        error_estimate: Estimated absolute error of the two risks together.
+            For a block of one item it is the error estimate of the
+            quadrature of each risk plus a rounding allowance; for a block of
+            several items it is the sum of the error estimates of the
+            rectangle probabilities involved, a heuristic and not a bound.
         methods: The rule used for each independent block, in block order.
         blocks: Item indices of each independent block.
 
@@ -673,63 +765,303 @@ def _limit_vector(
     return [float(v) for v in value]
 
 
-def lot_global_risks(
-    model: LotModel,
-    *,
-    lower: float | Sequence[float] | None = None,
-    upper: float | Sequence[float] | None = None,
-    accept_lower: float | Sequence[float] | None = None,
-    accept_upper: float | Sequence[float] | None = None,
-    order: int = 64,
-    max_evaluations: int = 400_000,
-    lattice_points: int = 4093,
-    lattice_copies: int = 8,
-) -> LotGlobalRisks:
-    """Return the lot's consumer's and producer's risks for ``k`` items.
+_CANCELLATION = 1e-4
+_LEAVING_FLOOR = 1e-8
+"""Largest risk of a block that is recomputed from disjoint regions.
 
-    The lot is accepted when reading ``i`` lies in ``[A_L_i, A_U_i]`` for every
-    item. With the rectangle probabilities of
-    :func:`normal_box_probability`, ``P(accept)`` is that of ``y`` over the
-    acceptance box, ``P(conform)`` that of ``q`` over the tolerance box and
-    ``P(accept and conform)`` that of ``(q, y)`` over the product of the two,
-    each as a product over the independent blocks of the model. The
-    consumer's risk is ``P(accept) - P(accept and conform)`` and the
-    producer's ``P(conform) - P(accept and conform)`` [EQ-MEAS-CONF-041].
+A difference of two rectangle probabilities has an absolute error of about
+``1e-11`` (the errors of the two terms largely cancel), while a rectangle
+probability computed on its own has a relative error of up to ``1e-3`` when
+the error of the reading is small against the process; on 60 correlated
+pairs the difference is the better of the two above ``1e-8``.
+"""
+_EPS = 2.220446049250313e-16
+
+
+def _product_error(values: Sequence[float], errors: Sequence[float]) -> float:
+    """Return the first-order error of a product of uncertain factors.
+
+    Args:
+        values: The factors.
+        errors: Absolute error estimates of the factors.
+
+    Returns:
+        ``sum_i e_i prod_{j != i} x_j`` formed without a division.
+
+    References:
+        [EQ-MEAS-CONF-041]. No mathematical equation of the registry is
+        evaluated beyond the product rule of the first-order error.
+
+    """
+    n = len(values)
+    prefix = [1.0] * (n + 1)
+    for i in range(n):
+        prefix[i + 1] = prefix[i] * values[i]
+    suffix = 1.0
+    total = 0.0
+    for i in range(n - 1, -1, -1):
+        total += errors[i] * prefix[i] * suffix
+        suffix *= values[i]
+    return total
+
+
+def _block_parts(
+    model: LotModel,
+    idx: Sequence[int],
+    lo: Sequence[float],
+    hi: Sequence[float],
+    alo: Sequence[float],
+    ahi: Sequence[float],
+    options: dict[str, int],
+) -> tuple[tuple[float, ...], tuple[float, ...], str]:
+    """Return the probabilities and risks of one independent block.
+
+    A block of one item is the single-item problem of
+    :func:`uncertis.engineering.risk.global_conformity_risks`: the acceptance
+    and conformance probabilities are closed forms and the accepted-and-
+    conforming probability, the consumer's risk and the producer's risk are
+    integrals of positive integrands. A larger block uses the rectangle
+    probabilities of :func:`normal_box_probability`; its risks are the
+    differences ``P(accept) - P(accept and conform)`` and
+    ``P(conform) - P(accept and conform)`` unless such a difference is below
+    a ten-thousandth of its minuend and below ``1e-8``, where it is replaced
+    by the sum of probabilities of disjoint regions (the first item whose true
+    value, or reading, leaves its interval, on one side), all of positive
+    terms [EQ-MEAS-CONF-041].
+
+    Args:
+        model: The lot model.
+        idx: Item indices of the block.
+        lo: Lower tolerance limits of all items.
+        hi: Upper tolerance limits.
+        alo: Lower acceptance limits.
+        ahi: Upper acceptance limits.
+        options: Keyword options of :func:`normal_box_probability`.
+
+    Returns:
+        The values ``(P(accept), P(conform), P(accept and conform), consumer,
+        producer)``, their error estimates in the same order, and the name of
+        the rule.
+
+    Raises:
+        ValueError: If an integral of the single-item problem cannot be
+            resolved.
+
+    References:
+        [EQ-MEAS-CONF-041], [EQ-MEAS-CONF-040].
+
+    """
+    m = len(idx)
+    t_lo, t_hi = [lo[i] for i in idx], [hi[i] for i in idx]
+    a_lo, a_hi = [alo[i] for i in idx], [ahi[i] for i in idx]
+    mu = [model.process_mean[i] for i in idx]
+    if m == 1:
+        i = idx[0]
+        sp, um = model.process_sd[i], model.error_sd[i]
+        spread = math.hypot(sp, um)
+        plain = _direct_global_risks(mu[0], sp, um, lo[i], hi[i], alo[i], ahi[i])
+        small = min(plain.consumer_risk, plain.producer_risk) < _DIRECT_FLOOR
+        if small:
+            risk_c, risk_p, both, e_c, e_p, e_j = _global_risk_parts(
+                mu[0], sp, um, lo[i], hi[i], alo[i], ahi[i], with_joint=True
+            )
+
+        def mass(left: float, right: float, centre: float, sd: float) -> float:
+            """Return the normal probability of ``[left, right]``.
+
+            References:
+                [EQ-MEAS-CONF-041].
+
+            """
+            return math.exp(
+                log_normal_interval_mass(
+                    -math.inf if math.isinf(left) else (left - centre) / sd,
+                    math.inf if math.isinf(right) else (right - centre) / sd,
+                )
+            )
+
+        accept = mass(alo[i], ahi[i], mu[0], spread)
+        conform = mass(lo[i], hi[i], mu[0], sp)
+        if not small:
+            # both risks are well above the tolerance of the plain integrals
+            risk_c, risk_p = plain.consumer_risk, plain.producer_risk
+            both = accept - risk_c
+            e_c, e_p, e_j = 1e-9 * risk_c, 1e-9 * risk_p, 1e-9 * risk_c
+        floor = 4.0 * _EPS
+        values = (accept, conform, both, risk_c, risk_p)
+        errors = (floor * accept, floor * conform, e_j, e_c, e_p)
+        return values, errors, "adaptive"
+    sq, se = model.covariances(idx)
+    sy = [[sq[i][j] + se[i][j] for j in range(m)] for i in range(m)]
+    acc = _box_probability(mu, sy, a_lo, a_hi, wide=True, **options)
+    conf = _box_probability(mu, sq, t_lo, t_hi, wide=True, **options)
+    # vector (q_1, y_1, q_2, y_2, ...): cov(q_i, q_j) = Sq, cov(q_i, y_j) = Sq,
+    # cov(y_i, y_j) = Sq + Se
+    cov = [[0.0] * (2 * m) for _ in range(2 * m)]
+    for i in range(m):
+        for j in range(m):
+            cov[2 * i][2 * j] = sq[i][j]
+            cov[2 * i][2 * j + 1] = sq[i][j]
+            cov[2 * i + 1][2 * j] = sq[i][j]
+            cov[2 * i + 1][2 * j + 1] = sy[i][j]
+    joint_mean = [v for x in mu for v in (x, x)]
+    joint_lo = [v for i in range(m) for v in (t_lo[i], a_lo[i])]
+    joint_hi = [v for i in range(m) for v in (t_hi[i], a_hi[i])]
+    joint = _box_probability(joint_mean, cov, joint_lo, joint_hi, wide=True, **options)
+    consumer = acc.value - joint.value
+    e_c = acc.error_estimate + joint.error_estimate
+    if consumer < min(_CANCELLATION * acc.value, _LEAVING_FLOOR):
+        consumer, e_c = _leaving_risk(
+            joint_mean, cov, t_lo, t_hi, a_lo, a_hi, True, options
+        )
+    producer = conf.value - joint.value
+    e_p = conf.error_estimate + joint.error_estimate
+    if producer < min(_CANCELLATION * conf.value, _LEAVING_FLOOR):
+        producer, e_p = _leaving_risk(
+            joint_mean, cov, t_lo, t_hi, a_lo, a_hi, False, options
+        )
+    values = (acc.value, conf.value, joint.value, consumer, producer)
+    errors = (
+        acc.error_estimate,
+        conf.error_estimate,
+        joint.error_estimate,
+        e_c,
+        e_p,
+    )
+    return values, errors, joint.method
+
+
+def _leaving_risk(
+    joint_mean: Sequence[float],
+    cov: Sequence[Sequence[float]],
+    t_lo: Sequence[float],
+    t_hi: Sequence[float],
+    a_lo: Sequence[float],
+    a_hi: Sequence[float],
+    consumer: bool,
+    options: dict[str, int],
+) -> tuple[float, float]:
+    """Return a block risk as a sum of disjoint rectangle probabilities.
+
+    The consumer's risk is the probability that every reading is accepted and
+    some true value is out of tolerance. The event is split by the first item
+    whose true value leaves its interval, and by the side on which it leaves:
+    items before it are in tolerance, items after it are unrestricted. The
+    pieces are disjoint rectangles of the ``2m`` vector ``(q_1, y_1, ...)``,
+    so no probability is subtracted. The producer's risk is the same with the
+    roles of the true values and the readings exchanged [EQ-MEAS-CONF-041].
+
+    Args:
+        joint_mean: Mean of the interleaved vector ``(q_1, y_1, ...)``.
+        cov: Its covariance.
+        t_lo: Lower tolerance limits of the block.
+        t_hi: Upper tolerance limits.
+        a_lo: Lower acceptance limits.
+        a_hi: Upper acceptance limits.
+        consumer: ``True`` for the consumer's risk, ``False`` for the
+            producer's.
+        options: Keyword options of :func:`normal_box_probability`.
+
+    Returns:
+        The risk and the sum of the error estimates of the pieces.
+
+    References:
+        [EQ-MEAS-CONF-041], [EQ-MEAS-CONF-040].
+
+    """
+    m = len(t_lo)
+    inner_lo, inner_hi = (t_lo, t_hi) if consumer else (a_lo, a_hi)
+    value = error = 0.0
+    for i in range(m):
+        for side in (-1, 1):
+            edge = inner_lo[i] if side < 0 else inner_hi[i]
+            if math.isinf(edge):
+                continue
+            # coordinates of items before ``i`` stay inside, those after are free
+            lower: list[float] = []
+            upper: list[float] = []
+            for j in range(m):
+                moving = [-math.inf, math.inf]
+                if j < i:
+                    moving = [inner_lo[j], inner_hi[j]]
+                elif j == i:
+                    moving = [-math.inf, edge] if side < 0 else [edge, math.inf]
+                fixed = (a_lo[j], a_hi[j]) if consumer else (t_lo[j], t_hi[j])
+                if consumer:
+                    lower.extend((moving[0], fixed[0]))
+                    upper.extend((moving[1], fixed[1]))
+                else:
+                    lower.extend((fixed[0], moving[0]))
+                    upper.extend((fixed[1], moving[1]))
+            piece = _box_probability(
+                joint_mean, cov, lower, upper, wide=True, **options
+            )
+            value += piece.value
+            error += piece.error_estimate
+    return value, error
+
+
+_PLAIN_FLOOR = 1e-5
+"""Smallest risk for which the difference of two rectangle probabilities is kept.
+
+The difference ``P(accept) - P(accept and conform)`` carries an absolute error
+of about ``1e-13`` (the window of the outer levels and the rounding of the
+probabilities), so the risk is recomputed without a subtraction below this
+value.
+"""
+
+_PLAIN_RATIO = 0.1
+"""Smallest ratio of an error's standard deviation to the process's for the plain rule.
+
+The nested rule of :func:`normal_box_probability` has a fixed number of nodes
+per level and cannot resolve the step of the acceptance probability of a
+reading whose error is small against the process. Against the exact path on
+480 risks of lots of one to four items, and against ``pair_global_risks`` on
+120 risks of correlated pairs, the plain rule is within ``3.1e-9`` relative of
+the risk for risks from ``1e-5`` upwards when every ratio is at least ``0.1``;
+below ``0.05`` it is off by up to ``6e-7`` at ``1e-5`` and ``2e-4`` in all.
+"""
+
+
+def _plain_lot_risks(
+    model: LotModel,
+    lo: Sequence[float],
+    hi: Sequence[float],
+    alo: Sequence[float],
+    ahi: Sequence[float],
+    order: int,
+    max_evaluations: int,
+    lattice_points: int,
+    lattice_copies: int,
+) -> LotGlobalRisks:
+    """Return the lot's risks as differences of rectangle probabilities.
+
+    ``P(accept)``, ``P(conform)`` and ``P(accept and conform)`` are products,
+    over the independent blocks, of the rectangle probabilities of
+    :func:`normal_box_probability`, and the risks are
+    ``P(accept) - P(accept and conform)`` and
+    ``P(conform) - P(accept and conform)`` [EQ-MEAS-CONF-041]. This is fast
+    and accurate for risks that are not small.
 
     Args:
         model: Process and error model.
-        lower: Lower tolerance limit, one for all items, one per item or
-            ``None`` for none.
-        upper: Upper tolerance limit, as ``lower``.
-        accept_lower: Lower acceptance limit; defaults to ``lower``.
-        accept_upper: Upper acceptance limit; defaults to ``upper``.
+        lo: Lower tolerance limit of each item.
+        hi: Upper tolerance limit of each item.
+        alo: Lower acceptance limit of each item.
+        ahi: Upper acceptance limit of each item.
         order: Largest number of nodes per level of the tensor rule.
         max_evaluations: Largest number of nodes of the tensor rule.
-        lattice_points: Points per copy of the lattice rule, 4093 or 16381
-            (the sizes with a stored generator).
+        lattice_points: Points per copy of the lattice rule.
         lattice_copies: Number of shifted copies of the lattice rule.
 
     Returns:
-        The risks, the underlying probabilities, an error estimate and the
+        The risks, the probabilities, a heuristic error estimate and the
         rules used.
-
-    Raises:
-        ValueError: If no tolerance limit is given, a limit pair is reversed
-            or a sequence has the wrong length.
 
     References:
         [EQ-MEAS-CONF-041], [REF-JCGM-106-2012, Section 9.5.2].
 
     """
-    k = model.size
-    if lower is None and upper is None:
-        raise ValueError("at least one tolerance limit is required")
-    lo = _limit_vector(lower, k, -math.inf)
-    hi = _limit_vector(upper, k, math.inf)
-    alo = lo if accept_lower is None else _limit_vector(accept_lower, k, -math.inf)
-    ahi = hi if accept_upper is None else _limit_vector(accept_upper, k, math.inf)
-    if any(not lo[i] < hi[i] or not alo[i] < ahi[i] for i in range(k)):
-        raise ValueError("each lower limit must be below its upper limit")
     p_acc = p_conf = p_joint = 1.0
     parts: list[tuple[float, float, float, float, float, float]] = []
     methods: list[str] = []
@@ -798,6 +1130,162 @@ def lot_global_risks(
         p_joint,
         conditional,
         error,
+        tuple(methods),
+        tuple(tuple(b) for b in blocks),
+    )
+
+
+def lot_global_risks(
+    model: LotModel,
+    *,
+    lower: float | Sequence[float] | None = None,
+    upper: float | Sequence[float] | None = None,
+    accept_lower: float | Sequence[float] | None = None,
+    accept_upper: float | Sequence[float] | None = None,
+    order: int = 64,
+    max_evaluations: int = 400_000,
+    lattice_points: int = 4093,
+    lattice_copies: int = 8,
+) -> LotGlobalRisks:
+    """Return the lot's consumer's and producer's risks for ``k`` items.
+
+    The lot is accepted when reading ``i`` lies in ``[A_L_i, A_U_i]`` for every
+    item. With the rectangle probabilities of
+    :func:`normal_box_probability`, ``P(accept)`` is that of ``y`` over the
+    acceptance box, ``P(conform)`` that of ``q`` over the tolerance box and
+    ``P(accept and conform)`` that of ``(q, y)`` over the product of the two,
+    each as a product over the independent blocks of the model. The
+    consumer's risk is ``P(accept) - P(accept and conform)`` and the
+    producer's ``P(conform) - P(accept and conform)`` [EQ-MEAS-CONF-041].
+    These differences are returned when both are at least ``1e-5`` and the
+    standard deviation of every item's error is at least ``0.1`` of its
+    process's (the range in which the nested rule is within ``3e-9`` relative
+    of the risk on the measured table); below ``1e-13`` the subtraction loses
+    every digit, and a small error against the process is a step that the
+    fixed nodes of the rule do not resolve. Outside that range each block
+    yields its own risks as integrals over the event itself (see
+    :func:`_block_parts`), and the lot risks are the sums
+    ``sum_b (prod_{b' < b} P(A_b')) r_b (prod_{b' > b} P(A_b' and C_b'))`` of
+    products of non-negative numbers, so every risk keeps a relative accuracy
+    of about ``1e-10`` for independent items, however small it is.
+
+    Args:
+        model: Process and error model.
+        lower: Lower tolerance limit, one for all items, one per item or
+            ``None`` for none.
+        upper: Upper tolerance limit, as ``lower``.
+        accept_lower: Lower acceptance limit; defaults to ``lower``.
+        accept_upper: Upper acceptance limit; defaults to ``upper``.
+        order: Largest number of nodes per level of the tensor rule.
+        max_evaluations: Largest number of nodes of the tensor rule.
+        lattice_points: Points per copy of the lattice rule, 4093 or 16381
+            (the sizes with a stored generator).
+        lattice_copies: Number of shifted copies of the lattice rule.
+
+    Returns:
+        The risks, the underlying probabilities, an error estimate (the sum
+        of the estimates for the two risks, relative to each risk about
+        ``1e-10`` for independent items and a heuristic for blocks of
+        several items) and the rules used (``"adaptive"`` for a single-item
+        block, ``"tensor"`` or ``"lattice"`` otherwise).
+
+    Raises:
+        ValueError: If no tolerance limit is given, a limit pair is reversed,
+            a sequence has the wrong length or the integral of a single-item
+            risk cannot be resolved to a relative ``1e-9``.
+
+    References:
+        [EQ-MEAS-CONF-041], [REF-JCGM-106-2012, Section 9.5.2].
+
+    """
+    k = model.size
+    if lower is None and upper is None:
+        raise ValueError("at least one tolerance limit is required")
+    lo = _limit_vector(lower, k, -math.inf)
+    hi = _limit_vector(upper, k, math.inf)
+    alo = lo if accept_lower is None else _limit_vector(accept_lower, k, -math.inf)
+    ahi = hi if accept_upper is None else _limit_vector(accept_upper, k, math.inf)
+    if any(not lo[i] < hi[i] or not alo[i] < ahi[i] for i in range(k)):
+        raise ValueError("each lower limit must be below its upper limit")
+    plain = _plain_lot_risks(
+        model, lo, hi, alo, ahi, order, max_evaluations, lattice_points, lattice_copies
+    )
+    if (
+        min(plain.consumer_risk, plain.producer_risk) >= _PLAIN_FLOOR
+        and min(model.error_sd[i] / model.process_sd[i] for i in range(k))
+        >= _PLAIN_RATIO
+    ):
+        return plain
+    blocks = _blocks(model)
+    options = {
+        "order": order,
+        "max_evaluations": max_evaluations,
+        "lattice_points": lattice_points,
+        "lattice_copies": lattice_copies,
+    }
+    parts: list[tuple[float, ...]] = []
+    part_errors: list[tuple[float, ...]] = []
+    methods: list[str] = []
+    known: dict[tuple[float, ...], tuple[tuple[float, ...], tuple[float, ...], str]]
+    known = {}
+    for idx in blocks:
+        # identical single items (the usual lot) share one set of integrals
+        key = (
+            (
+                model.process_mean[idx[0]],
+                model.process_sd[idx[0]],
+                model.error_sd[idx[0]],
+                lo[idx[0]],
+                hi[idx[0]],
+                alo[idx[0]],
+                ahi[idx[0]],
+            )
+            if len(idx) == 1
+            else None
+        )
+        if key is not None and key in known:
+            values, errors, method = known[key]
+        else:
+            values, errors, method = _block_parts(model, idx, lo, hi, alo, ahi, options)
+            if key is not None:
+                known[key] = (values, errors, method)
+        parts.append(values)
+        part_errors.append(errors)
+        methods.append(method)
+    p_acc = math.prod(p[0] for p in parts)
+    p_conf = math.prod(p[1] for p in parts)
+    p_joint = math.prod(p[2] for p in parts)
+    # With the block probabilities a_b = P(A_b), c_b = P(C_b), j_b = P(A_b and
+    # C_b) and the block risks r_b = P(A_b, not C_b) = a_b - j_b and
+    # s_b = P(C_b, not A_b) = c_b - j_b, the identity
+    # prod a - prod j = sum_b (prod_{b' < b} a_b') r_b (prod_{b' > b} j_b')
+    # (and the same with c and s) writes both risks as sums of products of
+    # non-negative numbers [EQ-MEAS-CONF-041].
+    consumer = producer = error = 0.0
+    for b, (part, errs) in enumerate(zip(parts, part_errors, strict=True)):
+        before_a = [p[0] for p in parts[:b]]
+        before_c = [p[1] for p in parts[:b]]
+        after_j = [p[2] for p in parts[b + 1 :]]
+        e_before_a = [e[0] for e in part_errors[:b]]
+        e_before_c = [e[1] for e in part_errors[:b]]
+        e_after_j = [e[2] for e in part_errors[b + 1 :]]
+        consumer += math.prod(before_a) * part[3] * math.prod(after_j)
+        producer += math.prod(before_c) * part[4] * math.prod(after_j)
+        error += _product_error(
+            [*before_a, part[3], *after_j], [*e_before_a, errs[3], *e_after_j]
+        )
+        error += _product_error(
+            [*before_c, part[4], *after_j], [*e_before_c, errs[4], *e_after_j]
+        )
+    conditional = consumer / p_acc if p_acc > 0.0 else math.nan
+    return LotGlobalRisks(
+        consumer,
+        producer,
+        p_acc,
+        p_conf,
+        p_joint,
+        conditional,
+        error + 4.0 * _EPS * (consumer + producer),
         tuple(methods),
         tuple(tuple(b) for b in blocks),
     )

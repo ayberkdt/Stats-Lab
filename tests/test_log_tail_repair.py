@@ -948,19 +948,29 @@ class LargeParameterTests(unittest.TestCase):
         small = d.GeneralizedPareto(0.0, 1.0, 0.3)
         self.assertAlmostEqual(small.log_cdf(1e-315), math.log(1e-315), delta=1e-12)
 
-    def test_gamma_with_a_tiny_shape_keeps_the_old_value(self) -> None:
-        """The continued fraction does not converge here: ``-inf``, no exception.
+    def test_gamma_with_a_tiny_shape(self) -> None:
+        """A shape of ``1e-300`` has the upper tail ``a E_1(x)``.
 
-        The exact values (``-688.38`` at ``x = 1e-5``) are not reproduced; this
-        is the old behaviour, stated as remaining in ADR-0352.
+        For ``a -> 0`` the regularized upper incomplete gamma function is
+        ``Q(a, x) = a E_1(x) (1 + O(a log x))`` with the exponential integral
+        ``E_1(x) = -gamma - log x - sum_k (-x)^k / (k k!)``. The value was
+        ``-inf`` while the complement was formed from a continued fraction
+        that does not converge here; that defect is repaired in ADR-0482.
 
         References:
-            [EQ-NUM-LOGTAIL-001]. No new equation.
+            [EQ-NUM-LOGTAIL-001], [REF-NIST-DLMF-GAMMA, Section 8.4]. No new
+            equation.
 
         """
         law = d.Gamma(1e-300, 1.0)
-        self.assertEqual(law.log_sf(1e-5), -math.inf)
-        self.assertEqual(law.log_sf(1e-300), -math.inf)
+        euler = 0.5772156649015329
+        for x in (1e-300, 1e-5, 0.5, 3.0):
+            with self.subTest(x=x):
+                series = math.fsum(
+                    (-x) ** k / (k * math.factorial(k)) for k in range(1, 40)
+                )
+                expected = math.log(1e-300) + math.log(-euler - math.log(x) - series)
+                self.assertAlmostEqual(law.log_sf(x), expected, delta=1e-10)
 
     def test_negative_binomial_with_one_success(self) -> None:
         """``r = 1`` is the geometric law shifted: ``log F(k) = log1p(-q^(k+1))``.

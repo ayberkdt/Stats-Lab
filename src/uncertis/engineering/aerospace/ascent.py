@@ -931,7 +931,13 @@ def rocket_equation_delta_v(
     mf = _positive(final_mass, "final_mass")
     if mf > m0:
         raise ValueError("final_mass must not exceed initial_mass")
-    return isp * STANDARD_GRAVITY * math.log(m0 / mf)
+    # ln(m0 / mf) = log1p((m0 - mf) / mf): the difference of two nearby masses
+    # is exact (Sterbenz), whereas the quotient m0 / mf rounds to a multiple of
+    # 2^-52 and loses all relative accuracy of the logarithm when m0 / mf - 1
+    # is near 1e-15.
+    excess = (m0 - mf) / mf
+    logarithm = math.log1p(excess) if excess < 1.0 else math.log(m0 / mf)
+    return isp * STANDARD_GRAVITY * logarithm
 
 
 def vertical_burn_closed_form(
@@ -948,7 +954,12 @@ def vertical_burn_closed_form(
     ``v = v_e ln(m0/m) - g t`` and, with ``x = mdot t / m0``,
     ``h = v_e (m0/mdot) [(1 - x) ln(1 - x) + x] - g t^2 / 2``.
     The first term of ``v`` is the Tsiolkovsky increment; ``g t`` is the
-    gravity loss.
+    gravity loss. The bracket ``B(x) = (1 - x) ln(1 - x) + x`` subtracts two
+    numbers of size ``x`` to leave ``x^2 / 2``, so for ``x < 1/4`` it is summed
+    from its series ``B(x) = sum_(n >= 2) x^n / (n (n - 1))`` (positive terms,
+    added until a term is below ``1e-18`` of the sum; the neglected tail is
+    below ``x / (1 - x)`` times the last term, under ``1e-18`` of the sum); at
+    and above ``1/4`` the closed form loses at most one digit.
 
     Args:
         specific_impulse: ``Isp`` (s).
@@ -983,8 +994,36 @@ def vertical_burn_closed_form(
         raise ValueError("burn_time exhausts the initial mass")
     ve = isp * STANDARD_GRAVITY
     speed = -ve * math.log1p(-x) - g * t
-    altitude = ve * (m0 / mdot) * ((1.0 - x) * math.log1p(-x) + x) - 0.5 * g * t * t
+    altitude = ve * (m0 / mdot) * _burn_altitude_bracket(x) - 0.5 * g * t * t
     return speed, altitude
+
+
+def _burn_altitude_bracket(x: float) -> float:
+    """Return ``(1 - x) ln(1 - x) + x`` for ``0 <= x < 1`` without cancellation.
+
+    Args:
+        x: Burned mass fraction, ``0 <= x < 1``.
+
+    Returns:
+        The bracket, ``x^2 / 2 + x^3 / 6 + ...``; summed from the series for
+        ``x < 1/4`` and from the closed form above.
+
+    References:
+        [EQ-AERO-ASC-006].
+
+    """
+    if x >= 0.25:
+        return (1.0 - x) * math.log1p(-x) + x
+    total = 0.0
+    power = x * x
+    n = 2
+    while True:
+        term = power / (n * (n - 1))
+        total += term
+        if term <= 1.0e-18 * total:
+            return total
+        power *= x
+        n += 1
 
 
 Status = Literal["burnout", "impact", "no_liftoff", "numerical_failure"]
@@ -1521,12 +1560,18 @@ def coast_arc(
     *,
     max_step: float = 1.0,
     uniform_gravity: bool = False,
+    max_energy_drift: float | None = 1.0e-6,
 ) -> tuple[float, float, float, float]:
     """Propagate a ballistic (thrust-free, drag-free) arc with RK4.
 
     Uses the same equations as the powered phases with ``F = D = 0``. Specific
     energy and angular momentum are conserved by the exact flow; their drift
-    measures the integration error.
+    measures the integration error. The fixed-step RK4 has no error control,
+    so the largest relative drift of the specific energy over the steps is
+    checked against ``max_energy_drift`` and a larger drift is refused. The
+    drift is measured against ``|E_0|``, but not against less than a thousandth
+    of ``v_0^2 / 2 + |U_0|`` (``U`` the potential energy), so that an arc near
+    escape energy is not refused for a vanishing denominator.
 
     Args:
         altitude: Initial altitude (m).
@@ -1534,15 +1579,24 @@ def coast_arc(
         flight_path_angle: Initial flight-path angle (rad).
         duration: Coast time (s), ``> 0``.
         max_step: Largest step (s).
-        uniform_gravity: Use ``g0`` at every altitude.
+        uniform_gravity: Use ``g0`` at every altitude (the conserved energy
+            is then ``v^2 / 2 + g0 h``).
+        max_energy_drift: Largest admitted relative drift of the specific
+            energy, positive, or ``None`` for no check. The default ``1e-6``
+            is five orders above the drift of the default 1 s step on an
+            ``e = 0.99`` orbit (``3e-12`` over 20000 s) and about a factor 11
+            above the drift of a 25 s step on an ``e = 0.9`` orbit (``9e-8``);
+            it refuses a 100 s step on the ``e = 0.99`` orbit (``2.7e-4``,
+            450 m of position error).
 
     Returns:
         ``(altitude, speed, flight_path_angle, downrange_angle)`` at the end.
 
     Raises:
         TypeError: If an argument is not a real number.
-        ValueError: If an argument is out of range or the arc fails
-            numerically.
+        ValueError: If an argument is out of range, the arc fails
+            numerically, or the relative energy drift exceeds
+            ``max_energy_drift`` (reduce ``max_step``).
 
     Equation:
         [EQ-AERO-ASC-002].
@@ -1556,6 +1610,11 @@ def coast_arc(
     g0 = require_finite_real(flight_path_angle, name="flight_path_angle")
     t_end = _positive(duration, "duration")
     step = _positive(max_step, "max_step")
+    limit = (
+        None
+        if max_energy_drift is None
+        else _positive(max_energy_drift, "max_energy_drift")
+    )
     rhs = _make_rhs(
         None,
         powered=False,
@@ -1567,7 +1626,35 @@ def coast_arc(
     )
     n = max(1, math.ceil(t_end / step - 1e-12))
     start = [0.0, h0, v0, g0, 1.0, 0.0, 0.0, 0.0]
-    final = integrate_fixed_step(rhs, 0.0, start, step=t_end / n, steps=n).final_state
+    trajectory = integrate_fixed_step(rhs, 0.0, start, step=t_end / n, steps=n)
+    final = trajectory.final_state
+    if limit is not None:
+
+        def energy(state: Sequence[float]) -> float:
+            """Return the specific energy conserved by the chosen gravity.
+
+            References:
+                [EQ-AERO-ASC-005].
+
+            """
+            potential = (
+                STANDARD_GRAVITY * state[_H]
+                if uniform_gravity
+                else -EARTH_MU / (EARTH_RADIUS + state[_H])
+            )
+            return 0.5 * state[_V] * state[_V] + potential
+
+        initial = energy(start)
+        scale = 0.5 * v0 * v0 + abs(initial - 0.5 * v0 * v0)
+        reference = max(abs(initial), 1.0e-3 * scale)
+        drift = max(abs(energy(state) - initial) for state in trajectory.states)
+        if drift / reference > limit:
+            raise ValueError(
+                f"the relative energy drift {drift / reference:.3g} of the "
+                f"coast arc exceeds max_energy_drift {limit:.3g} at "
+                f"max_step {step:g} s (used step {t_end / n:g} s); reduce "
+                "max_step, or pass max_energy_drift=None to skip the check"
+            )
     return final[_H], final[_V], final[_G], final[_TH]
 
 

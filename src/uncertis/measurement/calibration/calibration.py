@@ -87,6 +87,164 @@ def _pairs(
     return xs, zs
 
 
+_ORDINARY_SCALE_LOW = 1e-50
+_ORDINARY_SCALE_HIGH = 1e50
+_SMALLEST_NORMAL = 2.2250738585072014e-308
+_SLOPE_FLOOR = 1e-8
+
+
+def _power_of_two_exponent(values: Sequence[float]) -> int:
+    """Return the binary exponent that brings the peak magnitude to ``[0.5, 1)``.
+
+    The exponent is ``0`` when the peak lies in an ordinary range (``1e-50``
+    to ``1e50``) or when every value is zero, so ordinary data are not
+    rescaled at all. The range leaves room for the fourth powers that the
+    quadratic forms of the routines below reach.
+
+    Args:
+        values: Real numbers of one physical unit.
+
+    Returns:
+        The exponent ``e`` such that ``values * 2**-e`` has peak in
+        ``[0.5, 1)``, or zero.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    peak = max((abs(v) for v in values), default=0.0)
+    if peak == 0.0 or _ORDINARY_SCALE_LOW <= peak <= _ORDINARY_SCALE_HIGH:
+        return 0
+    return math.frexp(peak)[1]
+
+
+def _scale_values(values: Sequence[float], exponent: int) -> tuple[float, ...]:
+    """Multiply by ``2**-exponent``; the rescaling is exact.
+
+    Args:
+        values: Real numbers.
+        exponent: Binary exponent from :func:`_power_of_two_exponent`.
+
+    Returns:
+        The rescaled values (the same numbers when the exponent is zero).
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if exponent == 0:
+        return tuple(values)
+    return tuple(math.ldexp(v, -exponent) for v in values)
+
+
+def _unscale(
+    value: float, exponent: int, name: str, *, location: bool = False
+) -> float:
+    """Return ``value * 2**exponent`` or refuse a result that is not representable.
+
+    Args:
+        value: Quantity computed on rescaled data.
+        exponent: Binary exponent to apply.
+        name: Name of the quantity, used in the error message.
+        location: ``True`` for a position that is added to another one, for
+            which underflow to a small number is harmless.
+
+    Returns:
+        The quantity in the original unit.
+
+    Raises:
+        ValueError: If the result overflows, or (not for a location)
+            underflows to zero or to a subnormal number.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if exponent == 0 or value == 0.0:
+        return value
+    try:
+        out = math.ldexp(value, exponent)
+    except OverflowError:
+        out = math.inf
+    if not math.isfinite(out) or (not location and abs(out) < _SMALLEST_NORMAL):
+        raise ValueError(
+            f"{name} is not representable in double precision at the scale of the data"
+        )
+    return out
+
+
+def _representable(value: float, name: str, *, positive: bool = False) -> float:
+    """Return ``value`` if it is finite (and a normal positive number if asked).
+
+    Args:
+        value: Computed quantity.
+        name: Name used in the error message.
+        positive: Require a positive normal number (a variance).
+
+    Returns:
+        The same value.
+
+    Raises:
+        ValueError: If the value overflowed, or a variance underflowed.
+
+    References:
+        [REF-JCGM-100-2008, Section H.3]. No equation is evaluated.
+
+    """
+    if not math.isfinite(value) or (positive and value < _SMALLEST_NORMAL):
+        raise ValueError(
+            f"{name} is not representable in double precision at the scale of the data"
+        )
+    return value
+
+
+def _offset_split(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
+    """Split values into a correctly rounded mean and the differences from it.
+
+    The differences of nearby doubles are exact, so ``values[i] = c + d[i]``
+    holds exactly when the values lie within a factor of two of their mean;
+    in general each difference is correctly rounded. Working with ``d`` removes
+    an offset common to all values before any square is formed.
+
+    Args:
+        values: Real numbers.
+
+    Returns:
+        ``(c, d)`` with ``c = fsum(values) / n``.
+
+    References:
+        [REF-CANTRELL-2008]. No equation is evaluated.
+
+    """
+    c = math.fsum(values) / len(values)
+    return c, tuple(v - c for v in values)
+
+
+def _centred(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
+    """Return the correctly rounded mean and the deviations from the exact mean.
+
+    The rounded mean ``c`` differs from the exact mean by ``m``, which is
+    evaluated exactly as ``fsum(values - c) / n``; removing ``m`` as well gives
+    deviations that sum to zero up to rounding of the deviations themselves.
+    When ``c`` is the exact mean the deviations are the plain differences
+    ``values - c``.
+
+    Args:
+        values: Real numbers.
+
+    Returns:
+        ``(mean, deviations)`` with ``mean = fsum(values) / n``.
+
+    References:
+        [REF-CANTRELL-2008]. No equation is evaluated.
+
+    """
+    n = len(values)
+    c, d = _offset_split(values)
+    m = math.fsum((*values, *([-c] * n))) / n
+    return c, tuple(v - m for v in d)
+
+
 def _moments(
     xs: Sequence[float], zs: Sequence[float]
 ) -> tuple[float, float, float, float, float]:
@@ -103,12 +261,34 @@ def _moments(
         [REF-CANTRELL-2008]. No mathematical equation is evaluated.
 
     """
-    n = len(xs)
-    mx, mz = math.fsum(xs) / n, math.fsum(zs) / n
-    sxx = math.fsum((v - mx) ** 2 for v in xs)
-    szz = math.fsum((v - mz) ** 2 for v in zs)
-    sxz = math.fsum((a - mx) * (b - mz) for a, b in zip(xs, zs, strict=True))
+    mx, mz, sxx, szz, sxz, _u, _v = _centred_moments(xs, zs)
     return mx, mz, sxx, szz, sxz
+
+
+def _centred_moments(
+    xs: Sequence[float], zs: Sequence[float]
+) -> tuple[float, float, float, float, float, tuple[float, ...], tuple[float, ...]]:
+    """Return means, centred sums and the deviations themselves.
+
+    Args:
+        xs: Reference values.
+        zs: Indications.
+
+    Returns:
+        ``(mean_x, mean_z, Sxx, Szz, Sxz, deviations_x, deviations_z)``; the
+        sums are formed from deviations of the exact means, so an offset of
+        the references does not cost digits.
+
+    References:
+        [REF-CANTRELL-2008]. No mathematical equation is evaluated.
+
+    """
+    mx, u = _centred(xs)
+    mz, v = _centred(zs)
+    sxx = math.fsum(a**2 for a in u)
+    szz = math.fsum(b**2 for b in v)
+    sxz = math.fsum(a * b for a, b in zip(u, v, strict=True))
+    return mx, mz, sxx, szz, sxz, u, v
 
 
 @dataclass(frozen=True)
@@ -204,8 +384,11 @@ class StraightLineFit:
 def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
     """Fit ``z = a x + b`` by ordinary least squares with exact references.
 
-    Centred sums are used instead of the raw normal equations. The
-    covariance uses the residual variance estimate ``s^2 = RSS / (n - 2)``:
+    Centred sums are used instead of the raw normal equations, and the
+    residuals are formed from deviations of the exact means, so a large
+    common offset of the references does not cost digits in the residual sum
+    of squares or the covariance. The covariance uses the residual variance
+    estimate ``s^2 = RSS / (n - 2)``:
     ``var(a) = s^2 / Sxx`` and ``var(b) = s^2 (1/n + mean_x^2 / Sxx)``
     [EQ-MEAS-CAL-001].
 
@@ -225,10 +408,10 @@ def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
     """
     xs, zs = _pairs(x, z)
     n = len(xs)
-    mx, mz, sxx, _szz, sxz = _moments(xs, zs)
+    mx, mz, sxx, _szz, sxz, u, v = _centred_moments(xs, zs)
     a = sxz / sxx
     b = mz - a * mx
-    rss = math.fsum((zi - a * xi - b) ** 2 for xi, zi in zip(xs, zs, strict=True))
+    rss = math.fsum((vi - a * ui) ** 2 for ui, vi in zip(u, v, strict=True))
     s2 = rss / (n - 2)
     va = s2 / sxx
     cov_ab = -mx * va
@@ -305,10 +488,10 @@ def deming_line(
 
     """
     xs, zs = _pairs(x, z)
-    mx, mz, sxx, szz, sxz = _moments(xs, zs)
+    mx, mz, sxx, szz, sxz, u, v = _centred_moments(xs, zs)
     a = deming_slope(sxx, szz, sxz, variance_ratio)
     b = mz - a * mx
-    rss = math.fsum((zi - a * xi - b) ** 2 for xi, zi in zip(xs, zs, strict=True))
+    rss = math.fsum((vi - a * ui) ** 2 for ui, vi in zip(u, v, strict=True))
     return StraightLineFit("deming", a, b, None, "none", rss, len(xs) - 2, n=len(xs))
 
 
@@ -336,6 +519,11 @@ def york_line(
     known variances. Correlations between different points are not
     supported by this per-point method.
 
+    The iteration runs on references and indications centred at their means
+    (an offset costs no digits) and, when either unit lies outside the range
+    ``1e-50`` to ``1e50``, on data rescaled by an exact power of two; the
+    reported quantities are scaled back.
+
     Args:
         x: Reference values.
         z: Indications.
@@ -344,6 +532,9 @@ def york_line(
         correlation: Per-point correlation of the two errors, in ``[-1, 1]``,
             as one number or a sequence.
         tolerance: Relative change of the slope that stops the iteration.
+            The change is measured against ``max(|a|, 1e-8 sd(z) / sd(x))``,
+            so the test does not depend on the units of ``x`` or ``z`` and
+            a slope of exactly zero is judged on the scale of the data.
         max_iterations: Iteration limit.
 
     Returns:
@@ -352,7 +543,9 @@ def york_line(
 
     Raises:
         ValueError: If lengths differ, an uncertainty is negative, a weight
-            is undefined, or a correlation is out of range.
+            is undefined, a correlation is out of range, or a reported
+            quantity is not representable in double precision at the scale of
+            the data.
 
     References:
         [EQ-MEAS-CAL-003], [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004],
@@ -399,17 +592,25 @@ def york_line(
             out.append(1.0 / v)
         return out
 
-    a = ols_line(xs, zs).slope
+    cx, dx = _offset_split(xs)
+    cz, dz = _offset_split(zs)
+    ex = _power_of_two_exponent(dx + ux)
+    ez = _power_of_two_exponent(dz + uz)
+    dx, ux = _scale_values(dx, ex), _scale_values(ux, ex)
+    dz, uz = _scale_values(dz, ez), _scale_values(uz, ez)
+    _mx, _mz, sxx0, szz0, sxz0 = _moments(dx, dz)
+    a = sxz0 / sxx0
+    slope_scale = math.sqrt(szz0 / sxx0)
     converged = False
     iterations = 0
     for step in range(1, max_iterations + 1):
         iterations = step
         w = weights(a)
         sw = math.fsum(w)
-        xbar = math.fsum(wi * xi for wi, xi in zip(w, xs, strict=True)) / sw
-        zbar = math.fsum(wi * zi for wi, zi in zip(w, zs, strict=True)) / sw
-        u = [xi - xbar for xi in xs]
-        v = [zi - zbar for zi in zs]
+        xbar = math.fsum(wi * xi for wi, xi in zip(w, dx, strict=True)) / sw
+        zbar = math.fsum(wi * zi for wi, zi in zip(w, dz, strict=True)) / sw
+        u = [xi - xbar for xi in dx]
+        v = [zi - zbar for zi in dz]
         beta = [
             w[i]
             * (
@@ -422,18 +623,17 @@ def york_line(
         new = math.fsum(w[i] * beta[i] * v[i] for i in range(n)) / math.fsum(
             w[i] * beta[i] * u[i] for i in range(n)
         )
-        done = abs(new - a) <= tolerance * max(1.0, abs(new))
+        done = abs(new - a) <= tolerance * max(abs(new), _SLOPE_FLOOR * slope_scale)
         a = new
         if done:
             converged = True
             break
     w = weights(a)
     sw = math.fsum(w)
-    xbar = math.fsum(wi * xi for wi, xi in zip(w, xs, strict=True)) / sw
-    zbar = math.fsum(wi * zi for wi, zi in zip(w, zs, strict=True)) / sw
-    b = zbar - a * xbar
-    u = [xi - xbar for xi in xs]
-    v = [zi - zbar for zi in zs]
+    xbar = math.fsum(wi * xi for wi, xi in zip(w, dx, strict=True)) / sw
+    zbar = math.fsum(wi * zi for wi, zi in zip(w, dz, strict=True)) / sw
+    u = [xi - xbar for xi in dx]
+    v = [zi - zbar for zi in dz]
     beta = [
         w[i]
         * (
@@ -448,21 +648,42 @@ def york_line(
     va = 1.0 / math.fsum(
         wi * (xi - xm) ** 2 for wi, xi in zip(w, adjusted, strict=True)
     )
-    vb = 1.0 / sw + xm * xm * va
-    cab = -xm * va
-    s = math.fsum(
-        wi * (zi - a * xi - b) ** 2 for wi, xi, zi in zip(w, xs, zs, strict=True)
+    s = math.fsum(wi * (vi - a * ui) ** 2 for wi, ui, vi in zip(w, u, v, strict=True))
+    slope = _unscale(a, ez - ex, "slope")
+    var_slope = _representable(
+        _unscale(va, 2 * (ez - ex), "variance of the slope"),
+        "variance of the slope",
+        positive=True,
     )
+    var_mean = _unscale(1.0 / sw, 2 * ez, "variance of the weighted mean level")
+    xm_total = cx + _unscale(xm, ex, "weighted mean reference", location=True)
+    xbar_total = cx + _unscale(xbar, ex, "weighted mean reference", location=True)
+    zbar_total = cz + _unscale(zbar, ez, "weighted mean indication", location=True)
+    b = _representable(zbar_total - slope * xbar_total, "intercept")
+    vb = _representable(
+        var_mean + xm_total * xm_total * var_slope,
+        "variance of the intercept",
+        positive=True,
+    )
+    cab = _representable(-xm_total * var_slope, "covariance of slope and intercept")
     k = s / (n - 2)
+    scaled = (
+        (var_slope * k, cab * k),
+        (cab * k, vb * k),
+    )
+    if k > 0.0:
+        _representable(scaled[0][0], "scaled variance of the slope", positive=True)
+        _representable(scaled[1][1], "scaled variance of the intercept", positive=True)
+    _representable(scaled[0][1], "scaled covariance of slope and intercept")
     return StraightLineFit(
         "york",
-        a,
+        slope,
         b,
-        ((va, cab), (cab, vb)),
+        ((var_slope, cab), (cab, vb)),
         "york",
         s,
         n - 2,
-        scaled_covariance=((va * k, cab * k), (cab * k, vb * k)),
+        scaled_covariance=scaled,
         iterations=iterations,
         converged=converged,
         n=n,

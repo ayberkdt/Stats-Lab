@@ -241,15 +241,20 @@ class EstimatorConsistencyTests(unittest.TestCase):
                 upper = min(item.upper for item in intervals)
                 self.assertLessEqual(lower, upper, f"{kind}[{index}]")
 
-    def test_shift_invariance_and_sensitivity_to_the_output_mean(self) -> None:
-        """Centred estimators ignore a constant offset; product forms do not."""
+    def test_shift_invariance_of_every_estimator(self) -> None:
+        """Every estimator ignores a constant offset of the output.
+
+        The product forms (``saltelli2002``, ``sobol2007``) are applied to
+        outputs centred on their pooled mean; applied to raw outputs they
+        moved by more than 0.05 for this offset (ADR-0484).
+        """
         a, b = _uniform_matrices(512, 3, 9)
 
         def shifted(x):
             """Return the Ishigami value plus a large constant."""
             return ishigami(*x) + 1.0e4
 
-        for name in ("saltelli2010", "jansen", "martinez", "janon"):
+        for name in SOBOL_ESTIMATORS:
             base = estimate_sobol_indices(lambda x: ishigami(*x), a, b, estimator=name)
             moved = estimate_sobol_indices(shifted, a, b, estimator=name)
             for left, right in zip(
@@ -257,15 +262,7 @@ class EstimatorConsistencyTests(unittest.TestCase):
                 moved.first_order + moved.total_effect,
                 strict=True,
             ):
-                self.assertAlmostEqual(left, right, delta=1e-8)
-        for name in ("saltelli2002", "sobol2007"):
-            base = estimate_sobol_indices(lambda x: ishigami(*x), a, b, estimator=name)
-            moved = estimate_sobol_indices(shifted, a, b, estimator=name)
-            gap = max(
-                abs(left - right)
-                for left, right in zip(base.first_order, moved.first_order, strict=True)
-            )
-            self.assertGreater(gap, 0.05)
+                self.assertAlmostEqual(left, right, delta=1e-8, msg=name)
 
     def test_multi_quantity_matches_single_quantity_per_estimator(self) -> None:
         """``sobol_analysis_all`` reproduces ``sobol_analysis`` for one estimator."""

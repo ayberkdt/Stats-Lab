@@ -23,7 +23,17 @@ The step is fixed on purpose: it is the numerical parameter whose effect a
 convergence study measures, so there is no adaptive error control. Explicit
 methods are only stable for steps below a limit set by the stiffest
 eigenvalue of the Jacobian of ``f`` (``|1 + h lambda| <= 1`` for Euler);
-larger steps diverge rather than lose accuracy gracefully.
+larger steps diverge rather than lose accuracy gracefully. A fixed-step run
+has no error or stability control and reports no error estimate: a step above
+the stability limit of the method for the problem gives a finite but
+meaningless result (explicit Euler on ``y' = -1000 y`` with ``h = 0.01``
+returns about ``1e95`` instead of ``0``), so a result should be confirmed by
+repeating the run with half the step.
+
+:func:`integrate_to_event` also screens each step for an event function that
+dips to zero or below and returns within the step (two crossings closer than
+the step), which a test of the grid values alone cannot see; the screen is a
+sampling test and is described in that function.
 
 :func:`integrate_fixed_step` uses the same steps over a fixed horizon and
 returns the whole grid trajectory. It does nothing but arithmetic on the
@@ -60,6 +70,23 @@ EVENT_LOCATIONS = ("step", "linear", "hermite")
 
 METHOD_ORDERS = {"euler": 1, "heun": 2, "rk4": 4}
 """Classical order of accuracy of each method in :data:`ODE_METHODS`."""
+
+
+class UnresolvedEventError(ValueError):
+    """``g`` dips below zero and returns within one step.
+
+    Raised by :func:`rk4_event_sensitivity` when the interpolated minimum of
+    ``g`` on a step is clearly negative while ``g`` is positive at both ends,
+    and by :func:`integrate_to_event` when the samples of ``g`` on the cubic
+    Hermite interpolant of a step show such a dip: two crossings closer than
+    the step (the first may well be transversal) or a graze that the step
+    cannot resolve. Reducing the step resolves the first case.
+
+    References:
+        [EQ-NUM-ODE-006].
+
+    """
+
 
 Rhs = Callable[[float, Sequence[float]], Sequence[float]]
 Event = Callable[[float, Sequence[float]], float]
@@ -318,6 +345,116 @@ def _locate_on_cubic(
     return t + theta * h, _hermite(theta, h, y, slope, new, new_slope)
 
 
+def _check_advance(t: float, t_new: float, h: float, index: int) -> None:
+    """Refuse a step whose floating-point end time equals its start time.
+
+    Args:
+        t: Grid time of step ``index - 1``.
+        t_new: Grid time ``t_0 + index h`` of step ``index``.
+        h: Step size.
+        index: Number of the step, from 1.
+
+    Raises:
+        ValueError: If ``t_new == t``; the message names ``t`` and the spacing
+            of floating-point numbers there.
+
+    References:
+        [EQ-NUM-ODE-003]. The grid time is compared, no equation is solved.
+
+    """
+    if t_new == t:
+        raise ValueError(
+            f"step {index} does not advance the time: t_0 + {index} h equals the "
+            f"previous grid time t={t!r}, where floating-point numbers are spaced "
+            f"{math.ulp(t)!r} apart and the step is {h!r}; integrate in a shifted "
+            "time (subtract the time origin) so that the step exceeds the spacing"
+        )
+
+
+def _screen_step(
+    event: Event,
+    t: float,
+    h: float,
+    start: tuple[Sequence[float], Sequence[float]],
+    end: tuple[Sequence[float], Sequence[float]],
+    values: tuple[float, float],
+    samples: int,
+) -> None:
+    """Refuse a step on which ``g`` dips to zero or below and returns.
+
+    ``g`` is sampled at ``samples`` equally spaced interior points of the step
+    on the cubic Hermite interpolant of the state; with the two end values
+    this gives ``g_0, ..., g_{m+1}`` at spacing ``1 / (m + 1)`` of the step.
+    When ``g_{m+1} > 0`` the step is refused if an interior value is not
+    positive or if three consecutive values have a positive second difference
+    whose parabola has its vertex strictly inside their span at a negative
+    value. When ``g_{m+1} <= 0`` (the step holds the event) the same two rules
+    are applied to the values before the first non-positive one, and the step
+    is refused if a value after that one is positive again: the crossing that
+    would be located is then not the first.
+
+    Args:
+        event: Event function ``g(t, y)``.
+        t: Start of the step.
+        h: Step size.
+        start: ``(y_n, f(t_n, y_n))``.
+        end: ``(y_{n+1}, f(t_{n+1}, y_{n+1}))``.
+        values: ``(g_n, g_{n+1})`` with ``g_n > 0``.
+        samples: Number ``m >= 1`` of interior points.
+
+    Raises:
+        UnresolvedEventError: If the samples show a dip as described above.
+        ValueError: If ``g`` is not finite at an interior point.
+
+    References:
+        [EQ-NUM-ODE-002], [EQ-NUM-ODE-006],
+        [REF-HAIRER-NORSETT-WANNER-1993, Section II.6].
+
+    """
+    (y, slope), (new, new_slope) = start, end
+    g, g_new = values
+    count = samples + 1
+    seen = [g]
+    for index in range(1, count):
+        theta = index / count
+        time = t + theta * h
+        value = float(event(time, _hermite(theta, h, y, slope, new, new_slope)))
+        if not math.isfinite(value):
+            raise ValueError(f"event function is not finite at t={time!r}")
+        seen.append(value)
+    seen.append(g_new)
+    # Values before the first non-positive one (all of them when g_new > 0).
+    first = next((k for k, v in enumerate(seen) if v <= 0.0), len(seen))
+    low = min(seen)
+    reason = ""
+    if g_new > 0.0 and first < len(seen):
+        reason = f"the interpolated g is {seen[first]!r} <= 0 inside the step"
+    elif g_new <= 0.0 and any(v > 0.0 for v in seen[first:]):
+        reason = (
+            "the interpolated g reaches zero and is positive again before the "
+            "end of the step, so the crossing found is not the first"
+        )
+    else:
+        for k in range(0, min(first, len(seen)) - 2):
+            a, b, c = seen[k], seen[k + 1], seen[k + 2]
+            curvature = c - 2.0 * b + a
+            if curvature > 0.0 and abs((c - a) / (2.0 * curvature)) < 1.0:
+                vertex = b - (c - a) ** 2 / (8.0 * curvature)
+                if vertex < 0.0:
+                    low = min(low, vertex)
+                    reason = (
+                        f"the parabola through three sampled values has a "
+                        f"negative minimum {vertex!r}"
+                    )
+                    break
+    if reason:
+        raise UnresolvedEventError(
+            f"{reason}: on the step [{t!r}, {t + h!r}] the lowest value of g seen "
+            f"is {low!r}; two crossings closer than the step or a graze the step "
+            "cannot resolve; reduce the step"
+        )
+
+
 def integrate_to_event(
     rhs: Rhs,
     initial_state: Sequence[float],
@@ -329,6 +466,7 @@ def integrate_to_event(
     start: float = 0.0,
     max_steps: int = 10_000_000,
     record: bool = False,
+    event_samples: int = 3,
 ) -> EventSolution:
     """Integrate ``y' = f(t, y)`` with a fixed step until ``g(t, y)`` reaches zero.
 
@@ -338,6 +476,29 @@ def integrate_to_event(
     by ``location`` ([EQ-NUM-ODE-002]): the end of that step, the root of the
     linear interpolant of ``g``, or the root of ``g`` on the cubic Hermite
     interpolant of the state.
+
+    A test of ``g`` at the grid points alone misses an event function that
+    dips to zero or below and returns inside one step (two crossings closer
+    than the step), and would report a later crossing as the event. Each step
+    is therefore screened with ``event_samples`` equally spaced interior
+    points: ``g`` is evaluated on the cubic Hermite interpolant of the state
+    built from the values and slopes at both ends of the step (the slope at
+    the new point is the one the next step needs anyway, so the screen adds
+    no right-hand-side evaluation). The step is refused when an interior value
+    is not positive, or when the parabola through three consecutive values
+    (the two end values count) has a negative minimum strictly inside their
+    span. On the step that contains the event the same test is applied up to
+    the first non-positive value, and the step is refused if ``g`` is positive
+    again after it, but only for ``location="hermite"``, which computes the
+    end slope anyway; for ``"step"`` and ``"linear"`` the last step is not
+    screened. The screen is a sampling test: it cannot see a dip narrower than
+    the sample spacing ``h / (event_samples + 1)``, and nothing is guaranteed
+    for such a dip. A fixed-step run has no error or stability control and
+    reports no error estimate; a step above the stability limit of the method
+    for the problem gives a finite but meaningless result (for example a
+    spurious event), so a result should be confirmed by repeating the run
+    with half the step. The time of step ``n`` is ``start + n h`` computed in
+    floating point and must exceed the time of step ``n - 1``.
 
     Args:
         rhs: Right-hand side ``f(t, y)`` returning a vector of the length of
@@ -351,14 +512,21 @@ def integrate_to_event(
         start: Initial time.
         max_steps: Largest number of steps before giving up.
         record: Keep the grid points and the event in ``path``.
+        event_samples: Number of interior points per step at which ``g`` is
+            sampled on the Hermite interpolant (see above); ``0`` switches
+            the screen off.
 
     Returns:
         The event time and state, the work done, and optionally the path.
 
     Raises:
-        ValueError: If the step, method, location, or ``max_steps`` is
-            invalid, the state or a slope is not finite, or the event
-            function is not positive at the start.
+        ValueError: If the step, method, location, ``max_steps`` or
+            ``event_samples`` is invalid, the state, a slope or ``g`` at a
+            sample is not finite, the event function is not positive at the
+            start, or a step does not advance the floating-point time
+            (``start + n h`` equals the previous grid time).
+        UnresolvedEventError: If the screen finds that ``g`` dips to zero or
+            below and returns inside a step.
         RuntimeError: If no event occurs within ``max_steps`` steps.
 
     Equation:
@@ -379,6 +547,14 @@ def integrate_to_event(
         raise ValueError(f"location must be one of {EVENT_LOCATIONS}, got {location!r}")
     if isinstance(max_steps, bool) or not isinstance(max_steps, int) or max_steps < 1:
         raise ValueError(f"max_steps must be a positive integer, got {max_steps!r}")
+    if (
+        isinstance(event_samples, bool)
+        or not isinstance(event_samples, int)
+        or event_samples < 0
+    ):
+        raise ValueError(
+            f"event_samples must be a non-negative integer, got {event_samples!r}"
+        )
     t = float(start)
     if not math.isfinite(t):
         raise ValueError(f"start must be finite, got {start!r}")
@@ -393,11 +569,12 @@ def integrate_to_event(
     evaluations = 1
     path: list[tuple[float, tuple[float, ...]]] = [(t, tuple(y))] if record else []
     for steps in range(1, max_steps + 1):
+        t_new = start + steps * h
+        _check_advance(t, t_new, h, steps)
         new, extra = _advance(rhs, method, t, y, slope, h)
         evaluations += extra
         if not all(map(math.isfinite, new)):
             raise ValueError(f"state is not finite after step {steps}: {new}")
-        t_new = start + steps * h
         g_new = float(event(t_new, new))
         if not math.isfinite(g_new):
             raise ValueError(f"event function is not finite at t={t_new!r}")
@@ -413,6 +590,16 @@ def integrate_to_event(
             else:
                 new_slope = _slope(rhs, t_new, new, size)
                 evaluations += 1
+                if event_samples:
+                    _screen_step(
+                        event,
+                        t,
+                        h,
+                        (y, slope),
+                        (new, new_slope),
+                        (g, g_new),
+                        event_samples,
+                    )
                 time, state = _locate_on_cubic(
                     event, t, h, (y, slope), (new, new_slope), (g, g_new)
                 )
@@ -428,9 +615,19 @@ def integrate_to_event(
                 h,
                 tuple(path),
             )
-        t, y, g = t_new, new, g_new
-        slope = _slope(rhs, t, y, size)
+        new_slope = _slope(rhs, t_new, new, size)
         evaluations += 1
+        if event_samples:
+            _screen_step(
+                event,
+                t,
+                h,
+                (y, slope),
+                (new, new_slope),
+                (g, g_new),
+                event_samples,
+            )
+        t, y, g, slope = t_new, new, g_new, new_slope
     raise RuntimeError(f"no event within {max_steps} steps of size {h!r}")
 
 
@@ -489,6 +686,12 @@ def integrate_fixed_step(
     numbers are checked for finiteness; the right-hand side must also be
     written with arithmetic operators (or ``admath``) for this to work.
 
+    The run has no error or stability control and reports no error estimate:
+    a step above the stability limit of the method for the problem gives a
+    finite but meaningless result (explicit Euler on ``y' = -1000 y`` with
+    ``h = 0.01`` returns about ``1e95``), so a result should be confirmed by
+    repeating the run with half the step.
+
     Args:
         rhs: Right-hand side ``f(t, y)`` returning a vector of the length of
             the state.
@@ -503,8 +706,10 @@ def integrate_fixed_step(
 
     Raises:
         ValueError: If the step, the number of steps, or the method is
-            invalid, the state is empty, a slope has the wrong length, or a
-            real-valued state becomes non-finite.
+            invalid, the state is empty, a slope has the wrong length, a
+            real-valued state becomes non-finite, or a step does not advance
+            the floating-point time (``t0 + n h`` equals the previous grid
+            time).
 
     Equation:
         [EQ-NUM-ODE-001], [EQ-NUM-ODE-003].
@@ -536,12 +741,14 @@ def integrate_fixed_step(
     evaluations = 0
     t = start
     for index in range(1, steps + 1):
+        t_new = start + index * h
+        _check_advance(t, t_new, h, index)
         slope = _slope(rhs, t, y, size)
         y, extra = _advance(rhs, method, t, y, slope, h)
         evaluations += 1 + extra
         if not all(math.isfinite(value) for value in y if _is_real(value)):
             raise ValueError(f"state is not finite after step {index}: {y}")
-        t = start + index * h
+        t = t_new
         times.append(t)
         states.append(tuple(y))
     return FixedStepTrajectory(tuple(times), tuple(states), method, h, evaluations)

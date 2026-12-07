@@ -12,7 +12,12 @@ from uncertis.core.validation import (
     require_non_negative_integer,
     require_probability,
 )
-from uncertis.stats.distributions._autodiff import admath
+from uncertis.stats.distributions._autodiff import (
+    admath,
+    is_variable,
+    primal,
+    transfer_derivatives,
+)
 from uncertis.stats.distributions._base import DiscreteDistribution
 from uncertis.stats.distributions._continuous import safe_log
 from uncertis.stats.distributions._log_tails import (
@@ -20,6 +25,7 @@ from uncertis.stats.distributions._log_tails import (
     log_beta_tail,
     log_unit_pair,
 )
+from uncertis.stats.distributions._saddle import binomial_log_mass
 from uncertis.stats.distributions._special import regularized_beta_pair
 from uncertis.stats.distributions.constraints import NON_NEGATIVE_INTEGER, PROBABILITY
 from uncertis.stats.distributions.support import IntegerSupport
@@ -72,6 +78,14 @@ class Binomial(DiscreteDistribution):
     def log_pmf(self, k: int) -> float:
         """Evaluate the natural logarithm of binomial probability mass.
 
+        For ``0 < k < n`` the value is the saddle-point form
+        ``delta(n) - delta(k) - delta(n - k) - D0(k, n p) - D0(n - k, n q)
+        + log(n / (2 pi k (n - k))) / 2`` with ``k - n p`` formed exactly from
+        the float ``p``; the edges are ``n log(q)`` and ``n log(p)``. No large
+        logarithms are subtracted, so the error stays at a few units in the
+        last place for trial counts up to the float range. Variables carry
+        the derivatives of the ``lgamma`` expression.
+
         Args:
             k: Candidate integer success count.
 
@@ -96,16 +110,30 @@ class Binomial(DiscreteDistribution):
             return 0.0 if k == 0 else -math.inf
         if self.p == 1.0:
             return 0.0 if k == self.n else -math.inf
-        log_coefficient = (
-            admath.lgamma(self.n + 1.0)
-            - admath.lgamma(k + 1.0)
-            - admath.lgamma(self.n - k + 1.0)
-        )
-        return (
-            log_coefficient
-            + k * admath.log(self.p)
-            + (self.n - k) * admath.log1p(-self.p)
-        )
+        numerator, denominator = primal(self.p).as_integer_ratio()
+        accurate = binomial_log_mass(k, self.n, numerator, denominator)
+        if not is_variable(self.p):
+            return accurate
+
+        def closed_form() -> float:
+            """Return the ``lgamma`` form of the log mass for its derivatives.
+
+            References:
+                [REF-ROSS-2019, Section 4.3], [REF-NIST-DLMF-GAMMA, Section 5.2].
+
+            """
+            log_coefficient = (
+                admath.lgamma(self.n + 1.0)
+                - admath.lgamma(k + 1.0)
+                - admath.lgamma(self.n - k + 1.0)
+            )
+            return (
+                log_coefficient
+                + k * admath.log(self.p)
+                + (self.n - k) * admath.log1p(-self.p)
+            )
+
+        return transfer_derivatives(accurate, closed_form)
 
     def pmf(self, k: int) -> float:
         """Evaluate binomial probability mass at integer ``k``.

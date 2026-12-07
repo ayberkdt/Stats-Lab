@@ -9405,3 +9405,14 @@ estimates of section 6 with Table 6.1, the preconditioned Algorithm 1 of
 section 7.1.3 and the preconditioning discussion of sections 7.2 and 7.3), not
 the journal version; equation, table and algorithm numbers cited here follow the
 preprint. Cited for the MINRES-QLP recurrences and the minimum-length property.
+
+## REF-RIDDERS-1982
+
+C. J. F. Ridders. "Accurate computation of F'(x) and F''(x)." *Advances in
+Engineering Software* 4(2), 75-76, 1982.
+DOI: [10.1016/S0141-1195(82)80057-0](https://doi.org/10.1016/S0141-1195(82)80057-0).
+Cited for extrapolating a sequence of central differences with a decreasing
+step and reading the error from the change between successive values.
+Metadata checked against Crossref (2026-12-06). The article itself was not
+consulted: [EQ-OPT-FD-005] is derived from the `h^2` error expansion of
+[EQ-OPT-FD-001], and its acceptance checks are this library's own.

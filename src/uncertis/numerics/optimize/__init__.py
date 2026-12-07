@@ -56,7 +56,9 @@ One module per solver family (ADR-0096), grouped by problem class in
 subpackages (ADR-0452); the names below are relative to this package:
 
 - ``finite_differences``: ``central_gradient``, ``forward_gradient``,
-  ``central_jacobian``, ``central_hessian``;
+  ``central_jacobian``, ``central_hessian``, and
+  ``checked_central_jacobian`` (a Jacobian with a per-entry error estimate
+  and status, returned as ``CheckedJacobian``);
 - ``unconstrained.bfgs``: ``minimize_bfgs`` and its strong-Wolfe line search;
 - ``unconstrained.nelder_mead``: ``minimize_nelder_mead``;
 - ``unconstrained.multistart``: ``multi_start``;
@@ -170,10 +172,17 @@ from uncertis.numerics.optimize.convex.proximal import (
     soft_threshold,
 )
 from uncertis.numerics.optimize.finite_differences import (
+    JACOBIAN_CHECK_STATUSES,
+    CheckedJacobian,
     central_gradient,
     central_hessian,
     central_jacobian,
+    checked_central_jacobian,
     forward_gradient,
+)
+from uncertis.numerics.optimize.least_squares.checked import (
+    CheckedLeastSquares,
+    least_squares_checked,
 )
 from uncertis.numerics.optimize.least_squares.nonlinear_least_squares import (
     gauss_newton_covariance,
@@ -357,9 +366,14 @@ __all__ = [
     "central_gradient",
     "central_hessian",
     "central_jacobian",
+    "checked_central_jacobian",
+    "CheckedJacobian",
+    "CheckedLeastSquares",
+    "JACOBIAN_CHECK_STATUSES",
     "forward_gradient",
     "gauss_newton_covariance",
     "least_squares",
+    "least_squares_checked",
     "minimize_bfgs",
     "minimize_box_projected",
     "minimize_lbfgs",

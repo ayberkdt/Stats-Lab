@@ -14,6 +14,621 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (numerical evidence record, ADR-0493)
+
+- `numerics.NumericalEvidence` and `PrecisionStep`: an immutable record of
+  what a numerical result supports (method, arithmetic, requested tolerance,
+  checked assumptions, status, error kind and value, residual, condition
+  estimate, rank, precision history, fallback). The error kinds are
+  `rigorous_bound`, `estimated`, `empirical` and `not_available`; the
+  statuses are `bounded`, `checked`, `estimated` and `limit_reached`. A
+  record that contradicts itself (a `bounded` status without a rigorous
+  bound, a bound above the tolerance) cannot be constructed.
+- `numerics.solve_linear_checked`,
+  `numerics.optimize.least_squares_checked` and
+  `stats.distributions.normal_upper_tail_checked`, with the modes
+  `standard`, `checked` and `reference`. The linear solve gives a proved
+  bound of the error for the binary64 system as given (exact residual,
+  `||I - R A||_inf < 1`) or says
+  that it has none; the least-squares check reports the first-order
+  conditions, the rank and whether the covariance is usable, and never
+  claims a bound; the normal tail is enclosed in decimal interval
+  arithmetic. The interface is provisional, and no existing function or
+  default changes.
+
+### Added (stored reference values, ADR-0483)
+
+- Two fixtures of stored reference values with their generators:
+  `QUAD-REF-01` (52 integrals, computed with mpmath at 50 digits) and
+  `OPT-REF-01` (16 optimization problems with published or closed-form
+  minimisers). Neither generator imports the library. The parity tests
+  compare every public quadrature rule and optimizer with them, report a
+  shortfall as a named, counted list, and include a negative control: a
+  reference changed by `1e-5` (quadrature) or one per cent (optimization)
+  must be rejected.
+
+### Fixed (core tails, scales, streaming moments and exact fits, ADR-0494)
+
+- `core._scalar.normal_cdf` lost three digits in the lower tail (relative
+  error `1.9e-13`, `1.17e-13` at `z = -30`) because the argument of `erfc`
+  was rounded once. The product `-z / sqrt 2` is now formed with its
+  rounding error and the first-order term is subtracted; the largest
+  relative error over `[-37.5, 8]` is `5.2e-16`.
+- `core.scales.is_admissible` compared with an absolute floor of `rtol` and
+  accepted wrong maps of small values (`(1e-20, 2e-20, 3e-20)` onto
+  `(2e-20, 5e-20, 6e-20)` as a similarity). The comparison is relative, so
+  the answer does not depend on the unit. Values that are zero up to noise
+  (`0` against `1e-12`) are no longer accepted on the absolute and ratio
+  scales.
+- `stats.descriptive.RunningMoments` keeps its central sums in a
+  power-of-two unit. Values near `1e160` gave a variance and a standard
+  deviation of `inf`, values near `1e-160` a standard deviation wrong by
+  `5.6e-6` relative and a `ZeroDivisionError` in the skewness, and `+-max`
+  a mean of `-inf`. The standard deviation, skewness and excess kurtosis
+  are now correct to rounding at these scales. `variance` and
+  `sum_of_squared_deviations` raise `ValueError` when the value exceeds the
+  largest double, where they returned `inf`. The saved state has an
+  optional field `scale_exponent`; earlier states load unchanged. Results
+  on ordinary data are bit-identical.
+- `stats.descriptive.WeightedRunningMoments.to_state` writes four optional
+  fields with the sums as they are kept, so that a state with weights near
+  `1e-170` or `1e170` restores exactly. The restored effective sample size
+  used to raise `ZeroDivisionError` or be `0.0`.
+- `stats.inference.fit_linear_model` on exactly consistent data
+  (`y = 1 + 2 x`) reported `t` values of `4.4e15`, an `F` statistic of
+  `7.1e32` and Cook's distances of `2.31` and `0.59`, all computed from
+  residuals of `4.4e-16`. When the residual sum of squares is at most
+  `(16 eps)^2 sum w y^2`, the residual variance, standard errors and
+  covariance are zero, `t` and `F` are infinite with p-values of zero (a
+  coefficient that is zero to the resolution of the data has `t = 0`,
+  `p = 1`), the standardized and studentized residuals and Cook's
+  distances are `nan`, and the log-likelihood is `inf`.
+- The docstring of `core._dense.dot_unchecked` no longer claims a correctly
+  rounded inner product: the products are rounded, their sum is exact.
+- Recorded and not changed: `lsqr` stopping at `condition_limit` keeps
+  `converged=True` with `status="singular"` and `succeeded=False`;
+  `minimize_lbfgs`, `minimize_bfgs`, `minimize_sqp` and
+  `minimize_interior_point` use absolute stopping tests and report an
+  objective multiplied by `1e-12` as converged at the start.
+
+### Fixed (Nelder-Mead restart test, ADR-0491)
+
+- `numerics.optimize.minimize_nelder_mead` returned `converged=True` on a
+  valley with no minimiser (Beale's function from `(-2, 3)`: `x = -1.65e6`,
+  `f = 0.452`, minimum 0 at `(3, 0.5)`). A met simplex tolerance is now
+  confirmed by restarting from a fresh axis-aligned simplex around the best
+  point; `converged=True` requires that the restart reproduces the objective
+  (within `tolerance`) and the point (within `sqrt(tolerance)`, relative to
+  `max(|x_i|, max(1, |x0_i|))`). At most three restarts are made and all
+  count against `max_evaluations`. A restart that moves the point reports
+  `converged=False` with the displacement; the message states the number of
+  restarts of a confirmed run.
+- A confirmed run costs one extra run per restart (65 to 68 more evaluations
+  on Rosenbrock and Beale, 269 to 522 more on the six-variable convex
+  record, 660 more on the condition-1e8 quadratic from `(0, 0)`). The
+  condition-1e8 quadratic from `(1, -1)` used to return `converged=True`
+  after 258 evaluations and now ends at the 20000-evaluation limit with
+  `converged=False`. The accuracy of a converged result is still of the
+  order of `sqrt(tolerance)`.
+
+### Fixed (aerospace model checks, ADR-0490)
+
+- `engineering.aerospace.collision_probability` and `foster_probability`
+  returned `0` with `converged=True` (`"foster"`, variances above `1e156`),
+  raised `OverflowError` (`"exact"`, `"small-object"`) or raised
+  `ZeroDivisionError` (`"foster"`, `"small-object"`, variances below
+  `1e-200`) at extreme length scale, although the probability does not
+  depend on it. Covariances with a largest variance outside about
+  `1e-60 .. 1e60` m^2 are rescaled with the miss vector and the radius by an
+  exact power of two; every method returns the value of the unit problem
+  (`0.0818923036305940` for miss `2 s`, radius `s`, covariance `s^2 I`).
+  A miss vector or radius that cannot be represented against the covariance
+  scale is a `ValueError`.
+- `collision_probability(method="exact")` reported an `error_estimate` 377
+  times smaller than the true error for a disc of `1e-6` standard
+  deviations. The estimate now also includes the rounding of the chord
+  probabilities.
+- `engineering.aerospace.coast_arc` accepted any step; a 500 s step on an
+  `e = 0.99` orbit lost 18 % of the specific energy without a message. The
+  new keyword-only `max_energy_drift=1e-6` raises `ValueError` when the
+  relative energy drift exceeds it; `None` disables the check.
+- `simulate_solid_motor` returned a negative thrust, impulse and specific
+  impulse with `converged=True` for an over-expanded nozzle. The result has
+  the new field `flow_warnings`, evaluated at the peak chamber pressure
+  (exit pressure below `0.4` of the ambient pressure; negative thrust), and
+  a `NozzleFlowWarning` (defined in `engineering.aerospace.solid_motor`) is
+  issued. The values are not changed and separation is not modelled.
+- `exit_mach_from_area_ratio`, `rocket_equation_delta_v` and
+  `vertical_burn_closed_form` lost relative accuracy near their degenerate
+  points (the Mach excess at an area ratio of `1 + 1e-14` was wrong by up
+  to 180 %). They are evaluated without cancellation, and
+  `AreaMachSolution` has the new field `mach_excess` holding `M - 1`.
+- `simulate_entry(atmosphere="us76")` used the isothermal extension above
+  86 km without saying so. `EntryResult` has the new field
+  `atmosphere_extended`; no value changes.
+
+### Fixed (measurement utilities at extreme scale, ADR-0489)
+
+- `measurement.quality_control.degrees_of_equivalence` formed the variance
+  of each deviation as `v_i - 2 w_i v_i + u(mu)^2`, which cancels when one
+  laboratory dominates: with `u = [u1, 1, 1, 1]` the variance was off by
+  `0.64` at `u1 = 1e-8` and the call raised `ZeroDivisionError` at
+  `u1 = 1e-50`. It now uses `v_i (1 - w_i)` with `1 - w_i` a sum of
+  positive terms (relative error `1.4e-16` or less from `u1 = 1` to
+  `1e-150`). `consensus_value` no longer raises `ZeroDivisionError` when all
+  results are identical (it returns `I^2 = 0`). The maximum-likelihood
+  branch of the new formula has no exact reference of its own.
+- `measurement.frames.Quaternion.normalized`, `inverse`, `norm`,
+  `from_axis_angle` and `from_rotation_vector` returned a direction off by
+  `4.5e-6` at scale `1e-160`, "the zero quaternion" at `1e-200` and
+  `OverflowError` at `1e155`. They now give the correctly rounded
+  `(0.2, 0.4, 0.4, 0.8)` for `(s, 2s, 2s, 4s)` from `s = 1e-320` to
+  `1e300`; ordinary quaternions are bit for bit unchanged. A result outside
+  the double range is a `ValueError`.
+- `measurement.design.optimal.linear_design_criteria` decided its rank
+  against the largest eigenvalue of the information matrix, so a column
+  scale of `1e-6` gave rank 1, `rank_deficient=True` and an infinite
+  A-optimal value for a well posed design, and rows scaled by `1e-150`
+  gave an A-optimal value of `1.59e299` for `4.82e299` with no flag. The
+  rank is now decided on the unit-diagonal information matrix and the
+  criteria come from one-sided Jacobi rotations of the whitened columns,
+  with the rows rescaled by an exact power of two; relative error against
+  exact arithmetic is `2.5e-14` on 160 seeded designs (`8.8e-12` before).
+  The smallest information eigenvalue of a rank-deficient design is now
+  exactly `0.0`.
+- `measurement.signal.welch_psd` raised `OverflowError` for amplitudes of
+  `1e154` and above and returned a bin off by `1.2e-2` at `1e-160`. Samples
+  outside `1e-100` to `1e100` are rescaled by a power of two; a bin or
+  spectrum that is not representable is a `ValueError`, so an amplitude of
+  `1e-160` is now refused. With `detrend="none"` a large offset still
+  costs digits in the non-DC bins; `detrend="mean"` removes it.
+
+### Fixed (calibration lines, ADR-0489)
+
+- `measurement.calibration.calibration_inverse_interval` returned a
+  zero-width interval with `bounded=True` at response scales of `1e-100`
+  and `1e-150`, and `nan` with `bounded=True` at `1e100` and `1e150`. The
+  indications are rescaled by an exact power of two and the references are
+  centred; the interval equals the unit-scale one to `1e-12`. Where the
+  leading coefficient of the Fieller set is not representable (scales of
+  `1e200`, `1e300`, `1e-300` in the cases run) the call raises
+  `ValueError`.
+- `measurement.calibration.york_line` stopped on a test that is absolute in
+  the slope: at response scale `1e-15` it reported `converged=True` after
+  one iteration with a slope off by `1.35e-7`. The test is now relative to
+  `max(|a|, 1e-8 sd(z) / sd(x))`; the slope error is `6.4e-18` at that
+  scale. On ordinary data the iteration count changes (up to 11 more in
+  240 fits) and the intercept by up to `1.3e-5` relative.
+- `ols_line`, `deming_line`, `york_line`, `gls_line` and
+  `calibration_inverse_interval` lost digits when the references carried a
+  common offset (residual sum of squares off by `3.8e-4` at `1e12`,
+  `gls_line` refusing distinct references at `1e9`, `york_line` not
+  converging at `1e12`). They work from deviations of the exact means; the
+  errors are at the level of `1e-15` at offsets of `1e6`, `1e9` and `1e12`.
+- `measurement.calibration.gls_line` with a reference covariance depended
+  on the units of the data: 75 of 240 seeded problems ended with
+  `converged=False` and a slope error up to `7e-2`. The iteration now runs
+  on data divided by exact powers of two; all 240 converge, worst error
+  `1.9e-7` against the exact minimiser.
+- `measurement.calibration.polynomial_calibration` keeps the default
+  `center=0`. When the fit about zero is rank deficient and a fit about the
+  mean of `x` is not, the error names `center` and the mean. The fit about
+  zero still loses digits with the offset (slope off by `1.1e-8` at `1e8`).
+
+### Fixed (conformity risks in the far tail, ADR-0489)
+
+- `engineering.risk.conformance_probability`, `decide_conformity`,
+  `capability_conformance_probability` and `inspection_outcomes` took risks
+  as `1 - p`: `conformance_probability(0, 1, lower=10, upper=10.5)` was
+  `0.0` for `7.58e-24` and an accepting decision reported specific risk
+  `0.0` for `1.52e-23`. Every risk now comes from the complement taken as
+  tail probabilities and is accurate to about `1e-14` relative.
+- `region_specific_risk` (axis-parallel rectangle, uncorrelated posterior),
+  `polyhedron_specific_risk` (box, uncorrelated posterior) and
+  `ellipsoid_specific_risk` return the consumer's risk without cancellation
+  (`3.05e-23` at `L = 10` instead of `1.33e-15`; `1.93e-22` instead of
+  `0.0` for the disc). Risks above `1e-6` of these routines move
+  by the error they carried (up to 2,171,308 units in the last place for
+  box risks); the ellipsoid specific risk of ordinary cases is bit for bit
+  unchanged.
+- Not repaired: a general polyhedron (a face that is not parallel to an
+  axis, or a correlated posterior) and a rectangle under a correlated law
+  still take `1 - P` from an estimate and are wrong in the far tail
+  (a tilted half-plane at `x + y <= 10` gives `6.8e-14` for `7.7e-13`). The
+  new field `risk_resolution` reports the absolute resolution, which is an
+  estimate and was smaller than the true error in three of eight cases run.
+
+### Fixed (global consumer and producer risks, ADR-0489)
+
+- `engineering.risk.lot_global_risks` formed `P(accept) - P(accept and
+  conform)` and returned `1.25e-13` for `5.25e-16` with an `error_estimate`
+  of `2.66e-15` (true error `1.2e-13`). Independent items are now
+  integrated over their own regions with positive terms (relative error
+  `2.1e-15` on that case); the previous path is kept, bit for bit, when
+  both risks are at least `1e-5` and every error standard deviation is at
+  least `0.1` of the process's.
+- `engineering.risk.global_conformity_risks` had an absolute tolerance of
+  `1e-15` and returned a producer's risk of `6.35e-97` for `2.51e-23`. Both
+  risks are integrated from their own peak as log-concave integrands; the
+  previous result is kept, bit for bit, when both risks are at least
+  `1e-7`. An integral that does not reach a relative `1e-9` is a
+  `ValueError`; a risk below the smallest double is returned as `0.0`.
+- `engineering.risk.ellipsoid_global_risks` returned a consumer's risk of
+  `3.743e-12` for `7.612e-12` (disc, `R = 7`) with `converged=True`, and a
+  negative one at `R = 9`. The two risks are integrated over their own
+  regions with upper-tail mixtures; the fixed-node rule is kept, with its
+  values, when `radial_order < 16` or when its integral moves by at most
+  `1e-9` of the smaller risk if the radial nodes are cut by an eighth.
+  The relative error on eight discs down to `9e-19` is `1.7e-12` at most.
+  The angular error is reported but not part of `converged`.
+
+### Added (ADR-0489)
+
+- Field `risk_resolution` on `RegionSpecificRisk`, `PolyhedronSpecificRisk`
+  and `EllipsoidSpecificRisk`; field `radial_error_estimate` on
+  `EllipsoidGlobalRisks`; keyword `max_evaluations` (default 20,000) of
+  `ellipsoid_global_risks`. A call that exceeds it returns the fixed-node
+  values with `converged=False`.
+
+### Changed (ADR-0489)
+
+- The direct integrals cost time: 500 seeded `global_conformity_risks` calls
+  take `27.1 s` for `3.95 s`, 240 seeded `lot_global_risks` calls `225.0 s`
+  for `60.4 s`, and ellipsoid discs that took `0.1` to `2.2 s` take `0.2`
+  to `15.2 s`. A three-component case with one negligible risk (acceptance
+  ellipsoid scaled by five) went from `1.3 s` to `79 s` and returns
+  `converged=False` with the fixed-node values, including a negative
+  producer's risk; before it returned the same value with
+  `converged=True`.
+- `LotGlobalRisks.methods` can contain `"adaptive"` for a single-item block.
+
+### Fixed (study workflow integrity, ADR-0488)
+
+- `uq.EvaluationCache` keyed values by Python equality, so `0.0` and `-0.0`,
+  and `True`, `1` and `1.0`, shared an entry (a model returning `copysign(1,
+  x)` was served `1.0` for `-0.0`). Keys now carry the exact type and the
+  bit pattern of a float; equal values of different types miss. A NaN is
+  never cached.
+- Models with different forward callables that shared one cache served each
+  other's values (`f(x) = x` and `f(x) = -x` both returned `0.7`). The key
+  now carries the forward callable (`EvaluationCache.key(parameters,
+  owner=None)`); a callable that cannot be hashed is not cached. A callable
+  whose captured state changes between calls is still not detected: call
+  `EvaluationCache.clear()` after such a change.
+- `core.derive_seed`, `RandomStream` and `plan_unit_split` reduced seeds and
+  integer keys modulo `2^64`, so `derive_seed(5)` equalled
+  `derive_seed(5 + 2**64)`. Integers of 64 bits or more are now folded limb
+  by limb; every value below `2^64` is unchanged (2778 stored entries
+  identical), and a seed of `2^64` or more gives a different stream than
+  before.
+- `ObservationBatch`, `ResultEvidence`, `DesignCandidate` and
+  `ExperimentCampaign` loaded records with unknown fields, which no digest
+  covers, and raised a bare `KeyError` for a missing field. Unknown and
+  missing fields are now a `ValueError` naming them (a
+  `CampaignIntegrityError` for the campaign and its events).
+- `ObservationBatch` rounded an integer such as `2**53 + 1` to a double
+  silently; an integer that a double cannot hold exactly is now a
+  `ValueError` naming the observation.
+
+### Added (ADR-0488)
+
+- `PrecisionComparison.repetitions`, `method_failures` and
+  `reference_failures` (required fields after `pairs`), and
+  `methodlab.PairedComparisonWarning`, issued by
+  `SimulationStudyResult.compare_precision` when failed repetitions reduce
+  the pairs (the comparison is conditional on both methods succeeding).
+  `render()` adds a note under the performance table when a method has
+  failures. No measure changes.
+
+### Changed (ADR-0488)
+
+- Not changed: `json_safe` writes a NaN as the text `"nan"`; the dictionary
+  form of a stage record has no schema version; the model contract has no
+  channel for non-convergence; `ResultEvidence.status` defaults to
+  `"converged"`.
+
+### Fixed (reliability checks, ADR-0487)
+
+- `engineering.reliability.form_hlrf` reported `converged` at a stationary
+  point of the distance that is not a minimum (`G = 5 - u1 - 0.3 u2^2` from
+  the origin: `beta = 5`, probability `2.87e-7`; the exact probability is
+  `2.21e-4`). With the new default `check_minimum=True` a converged point is
+  tested along an orthonormal basis of the tangent space: a central second
+  difference gives the normal curvature `kappa` (the sign convention of
+  `sorm`), and `1 + beta kappa <= 0` for some direction makes the result
+  `converged=False` with `FORMResult.minimum_check = "refuted"`. The values
+  are `"not_checked"`, `"not_refuted"` and `"refuted"`; `"not_refuted"` does
+  not prove a local minimum, since only diagonal entries are examined. The
+  check costs `2 (n - 1)` evaluations, counted in `evaluations`;
+  `check_minimum=False` restores the previous behaviour.
+- `engineering.reliability.bivariate_normal_cdf` (and
+  `series_system_bounds`, which uses it) had an absolute error of about
+  `1e-15` and, for `|rho| >= 0.925`, dropped terms by an absolute cutoff:
+  `bivariate_normal_cdf(-15, -15, 0.99)` returned `3.67e-51` for
+  `1.048e-51`, and the Ditlevsen bounds of two components with `beta = 15`
+  and correlation 0.99 did not contain the exact union probability. When the
+  scheme value is below `1e-4` (or not finite) the upper tail is now
+  recomputed as `int_h^inf phi(x) Q((k - rho x) / sqrt(1 - rho^2)) dx` by
+  adaptive Gauss-Legendre quadrature of a positive, log-concave integrand;
+  the value is returned as `0.0` where it is below the smallest double.
+  Values at or above `1e-4` are unchanged. The tail path takes about
+  `1e-3` s per call, some fifty times the scheme. The keyword
+  `relative_tail=False` returns the scheme value in every case; the
+  two-sided and non-normal conformity risks and the multi-parameter
+  decision, which add and subtract these values, pass it and keep their
+  earlier results and cost.
+- `engineering.reliability.line_sampling` and
+  `design_point_importance_sampling` with no observed failure returned a
+  standard error of 0 (and, for importance sampling, the interval `[0, 0]`).
+  They now return `standard_error = nan`, the importance-sampling interval
+  `(0, 1)` with a method text that says no failure was observed, and issue
+  the new `NoFailureObservedWarning` (defined in
+  `engineering.reliability.adaptive`). Runs with a failure are unchanged.
+
+### Fixed (filtering and Bayesian updates, ADR-0486)
+
+- `inverse.filtering.kalman_filter` lost the small noise variance when
+  `R_ii / S_ii` was below `2^-53` (`R = 1e-30`: filtered covariance `1.4e-2`
+  off, smoothed `6.3e-2`). The step is now recomputed in information form
+  (`4.7e-16` and `2.1e-15`) and listed in
+  `KalmanFilterResult.information_form_steps`.
+- `inverse.filtering.rts_smoother` refused a valid problem whose predicted
+  covariance is singular (`P_0 = diag(1, 0)`, `Q = 0`). It now solves on the
+  range of the prediction through an eigendecomposition; a negative
+  eigenvalue beyond rounding, or a cross-covariance outside the range, is
+  still a `ValueError`. After a forward pass with degraded steps it does
+  not take that solve: a numerically singular prediction is refused, as
+  before this change, and a backward pass that does run issues one
+  `KalmanConditioningWarning` (for `P_0 = 1e12 I` the smoothed covariance
+  is off by `8.2e-4`, the filtered one by `1.4e-7`).
+- `inverse.linear.truncated_svd` returned solutions for ranks beyond the
+  numerical rank (relative errors of `3.08` and `1.04` for `k = 7, 8` of a
+  condition-`1e20` matrix). A retained singular value at or below
+  `max(m, n) eps sigma_1` is now a `ValueError` stating the numerical rank,
+  as in `tikhonov`.
+- `uq.bayesian.normal_inverse_gamma_update` took the sum of squares about a
+  rounded mean (posterior scale off by up to `2.4e-2` for readings near
+  `1e12` to `1e15`). The deviations are now taken from one centre and agree
+  with exact arithmetic to `1e-16`.
+- The beta-binomial log mass used by the lot-inspection model, and
+  `engineering.risk.decision.beta_binomial_pmf`, cancelled for large counts
+  (absolute error `1.79e-3` at `(1e11, 1e12, 1, 1)`; 204 of 590 evaluated
+  seeded cases outside `max(1e-10, 1e-12 |log mass|)`). It is now formed
+  from four terms of one sign and agrees with 80-digit values on 600 of 600
+  cases (worst `0.026` of the bound). `beta_binomial_pmf` now refuses a
+  count that is not an integer, is a `bool` or is not finite, where it
+  returned a value (`nan` for an infinite `sample_size`).
+
+### Added (ADR-0486)
+
+- `KalmanFilterResult.min_noise_ratio`, `information_form_steps` and
+  `degraded_steps`, and `KalmanConditioningWarning`, issued when a step is
+  estimated to have lost digits (a very diffuse prior followed by a precise
+  sensor). The loss is reported, not removed.
+- `ParticleFilterResult.degenerate_steps` and `ParticleDegeneracyWarning`,
+  issued by `bootstrap_particle_filter` when the effective sample size
+  before resampling is below two (`R = 1e-8`: five of six steps; the
+  log-likelihood is unchanged and meaningless there).
+
+### Changed (ADR-0486)
+
+- Kalman steps with `R_ii / S_ii < 2^-53` return the information-form
+  state and gain; other steps are bit-identical (64 of 65 ordinary runs).
+- The docstring of `linear_gaussian_posterior` states that the
+  `"parameter_space"` method squares the condition number (mean `1.8e-9` and
+  covariance `1.4e-10` off at condition `1e12`, against `2.1e-12` for
+  `"data_space"`).
+- Not changed: the loss from a very diffuse prior (`P_0 = 1e30 I` still has
+  a covariance error of `1.3e-2`; only a warning is added), and the
+  extended and unscented filters have no conditioning record.
+
+### Fixed (regression scale, t tests and sampling tails, ADR-0485)
+
+- `stats.inference.regression.fit_linear_model`,
+  `fit_simple_linear_regression` and `fit_glm` returned zero standard
+  errors, a `R^2` of `nan` or `1.0` and (for `fit_glm`) `converged` true
+  when the response was scaled by `1e-170` or less, were off by up to
+  `2.0e-2` at `1e-160`, and raised `OverflowError` at `1e160` or more. A
+  response outside `1e-100` to `1e100` is now rescaled by a power of two and
+  the results are scaled back, so scales from `1e-150` to `1e150` are
+  correct. Outside that range the fits raise `ValueError` ("not
+  representable in double precision at this response scale"): the refusal is
+  partial coverage, not a result. A response with a large offset
+  (`1e12 + 2 x + e`) is fitted from its deviations; the relative error of
+  the standard errors falls from `9.0e-5` to `4.4e-16` at most, and that of
+  the residual sum of squares from `1.8e-4` to `1.1e-15`. The step-halving
+  failure of `fit_glm` names a rank deficient or very ill conditioned design
+  when the smallest `|R_jj| / ||x_j||` is below `1e-6`.
+- `stats.inference.testing.one_sample_t_test` formed `mean(x) - mu0` after
+  rounding the mean: with an offset of `1e15` the statistic was
+  `0.6367598303280598` for `0.127351966065612` (p value `0.5318789211` for
+  `0.9000000131`). The null now enters the exact sum. The t tests
+  (`one_sample_t_test`, `two_sample_t_test`, `paired_t_test`,
+  `tost_equivalence_test`) rescale their data by a power of two and give the
+  same statistic for data scales from `1e-300` to `1e300`, where they raised
+  "zero variance", `ZeroDivisionError` or `OverflowError`. A sample and a
+  null that differ by more than the double range raise `ValueError`.
+- `normal_mean_confidence_interval`, `wilson_score_interval`,
+  `student_t_mean_confidence_interval` and the intervals of the t tests take
+  the critical value from `(1 - c) / 2`, not from `0.5 + 0.5 c`. For
+  `wilson_score_interval(3, 10)` the lower bound has a relative error of
+  `1.1e-15` at `c = 1 - 1e-6` (`7.4e-12` before) and `1.5e-15` at
+  `c = 1 - 1e-12` (`3.9e-6` before). p values and interval bounds of the t
+  tests change in the last digits (at most `2.1e-13` relative for the p
+  values, `7.6e-13` for the bounds on the seeded data measured).
+- `stats.inference.testing.student_t_sf`, `student_t_two_sided_p` and `f_sf`
+  returned `0.0` where `t^2` overflows or the tail is below the normal range
+  (Cauchy tail at `t = 1e155`; `f_sf(1e307, 100, 0.5)`) and lost the
+  argument at small `t` (relative error `5.4e-2` at `(1e-4, 1e8)`). They now
+  use the complementary pair of the incomplete beta function and the tail
+  series in `log x`: the Cauchy tail has a relative error of `4.6e-14` at
+  `t = 1e300`, and the worst error on a grid of 12 by 9 and 9 by 7 points
+  falls from `4.3e-6` to `6.4e-13` (t) and from `1.6e-7` to `4.1e-15` (F).
+
+### Changed (regression scale, t tests and sampling tails, ADR-0485)
+
+- `engineering.risk.decision.value_of_information.beta_binomial_pmf` raises
+  `ValueError` for a non-integral or boolean `x` or `sample_size`. Its log
+  mass is now formed from four same-sign deviance terms: on 600 seeded
+  cases, 204 of 590 evaluated cases were off by more than `1e-10` absolute
+  (largest `1.9`) and 10 raised; none are now.
+
+### Fixed (uncertainty propagation, ADR-0484)
+
+- `uq.gum.welch_satterthwaite` and
+  `UncertaintyBudget.effective_degrees_of_freedom` returned `inf` (with a
+  coverage factor of `1.96`) for contributions of about `1e-100` and below,
+  a slightly wrong value at `1e-80`, and raised `OverflowError` at `1e100`
+  and above, although the result does not depend on the unit. The
+  contributions are now rescaled by an exact power of two taken from the
+  largest one before any power is formed; ordinary scales are
+  bit-identical. A combined uncertainty that is not a representable double
+  is a `ValueError`.
+- `uq.gum.propagate_gum` accepted a covariance that is not symmetric, not
+  positive semidefinite, or has a non-zero entry in the row of a zero
+  variance, and returned `0.0` for `x0 - x1`. The three cases, and an
+  output variance that is negative beyond rounding, are now a
+  `ValueError`. The test is made on the correlation matrix with a relative
+  tolerance of `1e-12`; perfectly correlated inputs are still accepted.
+- `uq.gum.monte_carlo_budget` raised `OverflowError` at an output scale of
+  `1e77` and above and `ZeroDivisionError` at `1e-100` and below. The
+  deviations are rescaled by an exact power of two outside `2^-200` to
+  `2^200`, so `u(y)` scales and skewness and kurtosis do not change with
+  the unit.
+- `uq.sensitivity.estimate_sobol_indices` with `estimator="saltelli2002"` or
+  `"sobol2007"` returned indices that depend on the output mean (a first
+  index of `1.75e19` for `x0 + 2 x1 + 1e12`, exact `0.2`), and the
+  default and `"martinez"` lost digits or failed at extreme offset or
+  scale (`"martinez"`: `ZeroDivisionError` at an output scale of `1e-150`,
+  zeros at `1e150`). The sums are now formed from outputs centred on the
+  pooled mean, and outputs outside `2^-200` to `2^200` are rescaled by an
+  exact power of two.
+
+### Added (ADR-0484)
+
+- `SobolResult.first_order_standard_errors` and
+  `total_effect_standard_errors`: one delta-method standard error per
+  input for every estimator except `"martinez"` (empty tuples). The errors
+  cover the sampling noise of the design only and omit the `O(1/N)` bias of
+  a ratio; on the Ishigami function (`N = 2000`, 100 seeds) the mean error
+  was within `0.912` to `1.137` of the spread of the index.
+
+### Changed (ADR-0484)
+
+- `"saltelli2002"` and `"sobol2007"` return different values than before for
+  every model, because their sums are centred (on the Ishigami function with
+  500 rows the largest change of an index was `7.1e-2`). The default
+  `"saltelli2010"`, `"jansen"`, `"martinez"` and `"janon"` are bit-identical
+  for outputs within `2^-200` to `2^200` (the default also needs an offset
+  below `2^20` times the spread); the default is more accurate beyond that.
+- `propagate_gum` documents that `derivatives="symmetric"` and `"kragten"`
+  step one whole standard uncertainty and return a secant slope (for `exp`
+  at 0 with `u = 2`: `3.63` and `6.39` for an exact `2.0`); use
+  `"autodiff"`, `order=2` or `monte_carlo_budget` for a non-linear model.
+- Not changed: `welch_satterthwaite_correlated` still forms fourth powers
+  (`inf` at `1e-100`, `OverflowError` at `1e100`);
+  `UncertaintyBudget.combined_variance` overflows above about `1e154`;
+  `"martinez"` and the second-order indices have no standard error.
+
+### Fixed (special functions, discrete laws and log tails, ADR-0482)
+
+- `stats.distributions._special.regularized_gamma_q` lost its relative
+  accuracy for a shape `a <= 0.05` because it formed `1 - P(a, x)`: on 77
+  points the worst relative error was `1.99e5` (`Q(1e-300, 0.5)` returned
+  `0.0` for `5.6e-301`), and `Gamma(1e-300, 1).log_sf(1e-5)` returned `-inf`
+  for `-688.38349`. For `a <= 0.05` and `x < a + 1` the value is now formed
+  without the subtraction; the worst relative error on the same points is
+  `6.2e-14`, outside the changed branch.
+- `regularized_beta_pair` returned the small member of the pair as
+  `1 - reflected` and lost up to all of its digits for a shape near zero (on
+  2,838 values the worst relative error was `5.1e-7`, 208 values were off by
+  more than `1e-12`). It now forms that member directly (a power series for
+  a small second shape): worst `2.3e-13`, no value above `1e-12`. The
+  distribution functions of `Beta` and `FisherF` inherit this. For two large
+  shapes the continued fraction no longer ends in `ArithmeticError`:
+  `Beta(1e10, 1e10).cdf(0.5)`, `Beta(1e11, 5e10).cdf(2/3)`,
+  `FisherF(1e11, 1e11).cdf(1.0)`, `Binomial(10**11, 0.5).cdf(5 * 10**10)`
+  and `NegativeBinomial(10**12, 0.5).cdf(10**12)` return values (a Gauss
+  Legendre integral of the density is the fallback; if it does not settle,
+  `ArithmeticError` is raised as before). A shape sum beyond the float range
+  raises `ValueError` with a message that names the overflow.
+- `Poisson`, `Binomial`, `NegativeBinomial` and `Hypergeometric` `log_pmf`
+  subtracted `lgamma` values of the size of the count, so the absolute error
+  grew with it (Poisson at `k = lambda`: `6.8e-10` at `1e6`, `1.8` at
+  `1e15`). They now use the saddle-point form and keep about `1e-15`
+  absolute error at every count. `NegativeBinomial.sf` no longer passes
+  `1 - p` to the incomplete beta function (relative error `2.2e-5` at
+  `p = 1e-12`, now `7.7e-16`), and `Hypergeometric.cdf` takes its terms from
+  `pmf` and a ratio recurrence (relative error `2.2e-3` at population
+  `1e12`, now `1.6e-16`). Values of `log_pmf` change in the last digits at
+  ordinary counts: on 1,302 values 1,131 changed, by at most `1.8e-10`
+  (hypergeometric at population `1e5`, where the old value was off by
+  `1.8e-10`).
+- `GeneralizedExtremeValue.log_sf` and `log_cdf`, `TruncatedNormal.log_sf`
+  and `log_cdf`, and `Mixture.log_sf` returned `-inf` where the probability
+  underflows but its logarithm does not
+  (`GeneralizedExtremeValue(0, 1, 0.2)` at `1e100`: `-1143.2454`). They
+  return the logarithm, with an error of at most `2.8e-15` on the measured
+  points.
+- `Truncated` on a narrow window far in the tail (standard normal on
+  `[37, 38]`: relative error `7.1e-5` of `sf(37.999999)`) now forms the
+  retained mass in log space; the relative error is `1.6e-14` on the cases
+  measured. `Pareto.cdf` and `sf` just above the scale lost the logarithm
+  (relative error `6.0e-4` at `3.7 (1 + 1e-13)`); they now use `log1p`
+  (`1.8e-17`).
+- `Beta.quantile`, `Beta.isf`, `FisherF.quantile` and `FisherF.isf` at the
+  ends of the double grid returned a double that did not reach the target
+  (`Beta(5, 0.001).quantile(0.1)` gave `0.9999999999999998` where `F` is
+  `0.0334`). They now return the smallest double `x` with `F(x) >= p`. A
+  result can be `1.0` for `Beta` where no double below one reaches the
+  probability, `5e-324` where they returned `0.0`, and `inf` for
+  `FisherF.isf` where no finite double reaches a positive `q`.
+- `FisherF.log_pdf` raised `ValueError`, returned `-inf` for a finite value
+  or a wrong finite value at 32 of 351 grid points between `5e-324` and
+  `1.7e308`. It is correct at all 351 points (worst `5.0e-15`).
+
+### Fixed (quadrature, eigenvalues and ODE steps, ADR-0481)
+
+- `numerics.quadrature`: a run whose samples were all exactly zero was
+  reported as converged with `abs_tol = 0` (a narrow peak between the
+  nodes). `converged` now needs a strictly positive error target, and
+  `IntegrationResult.nonzero_samples` says how many evaluations saw the
+  integrand. No rule can detect a peak narrower than its node spacing; the
+  docstrings say so.
+- `uq.modeling.gauss_hermite` weights had absolute accuracy only (largest
+  relative error `1.1e-5` at order 30 and `0.144` at order 40). The nodes
+  are now polished by Newton's iteration on the orthonormal recurrence and
+  the weights are the Christoffel numbers at the polished nodes.
+- `numerics.linalg.symmetric_eigen` returned `[2, 2] s` for the eigenvalues
+  `[1, 3] s` at `s <= 1e-170` and raised `OverflowError` at `s >= 1e154`;
+  `parseval_residual` overflowed or returned a residual of zero from
+  underflowed energies. Both rescale by an exact power of two. Ordinary
+  matrices are bit-identical.
+- The smoothing spline returns the straight line for data that a line fits
+  to rounding (two effective degrees of freedom, infinite smoothing
+  parameter) and rescales data outside `[2^-100, 2^100]`.
+- `numerics.ode.integrate_to_event` missed an event that began and ended
+  inside one step. The new argument `event_samples` (default 3) evaluates
+  the event function on the step's interpolant and raises
+  `UnresolvedEventError`; `event_samples=0` restores the previous
+  behaviour. `integrate_fixed_step`, `integrate_to_event` and
+  `adaptive_integrate` refuse a step that does not advance the time.
+- `adaptive_integrate` refuses `rtol >= 1`, lists the components that
+  never exceeded `atol` in `AdaptiveSolution.unresolved_components`, and
+  treats an `ArithmeticError` or `ValueError` of the right-hand side in a
+  trial stage as a rejected trial.
+
+### Added (numerical assurance, ADR-0480)
+
+- `numerics.optimize.checked_central_jacobian` returns a central-difference
+  Jacobian with an error estimate and a status (`plateau`, `no_plateau`,
+  `nonsmooth`) for every entry, as a `CheckedJacobian`. It halves the step,
+  extrapolates, discards levels that sampled across a kink or an
+  oscillation, and confirms the value with one quotient at a step that is
+  not a power of two times the others. `central_jacobian` and its defaults
+  are unchanged; the new routine costs at least eight evaluations per
+  coordinate. The estimate is an indicator, not a bound.
+
 ### Fixed (core numerical audit, ADR-0479)
 
 - `numerics.optimize.solve_convex_qp` returned `converged` with a wrong

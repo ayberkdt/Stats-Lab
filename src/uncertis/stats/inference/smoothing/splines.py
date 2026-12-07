@@ -372,10 +372,12 @@ class PSplineFit:
         degree: B-spline degree.
         penalty_order: Difference order of the penalty.
         coefficients: B-spline coefficients ``beta``.
-        smoothing: Smoothing parameter ``lambda``.
+        smoothing: Smoothing parameter ``lambda``; ``math.inf`` for the
+            straight-line limit (see :func:`fit_smoothing_spline`).
         method: ``"gcv"``, ``"reml"``, or ``"fixed"``.
         criterion: GCV score or REML criterion at ``lambda`` (GCV for a
-            fixed ``lambda``).
+            fixed ``lambda``); ``0`` (GCV) or ``-inf`` (REML) in the
+            straight-line limit, where the residual variance is zero.
         edf: Effective degrees of freedom ``tr(H)``.
         scale: Residual variance ``phi = RSS / (n - edf)``.
         fitted: Fitted values at the data.
@@ -958,6 +960,131 @@ class SmoothingSplineFit:
         return _band(self.knots, self.values, errors, level)
 
 
+# Tolerance of the straight-line test, in units of eps^2: the residual sum of
+# squares of the weighted least-squares line must not exceed this multiple of
+# eps^2 times the weighted sum of squares of y about zero (the size of the
+# rounding of the stored responses).
+_LINE_TOLERANCE = 4.0
+
+
+def _straight_line_fit(
+    xs: Vector, ys: Vector, ws: Vector, method: str
+) -> SmoothingSplineFit | None:
+    """Return the straight-line fit when the data lie on a line to rounding.
+
+    Let ``y0`` be the middle of the range of ``y``, ``x0`` the middle of the
+    range of ``x``, and put ``u_i = (y_i - y0)/s_y``, ``v_i = (x_i - x0)/s_x``
+    with ``s_y`` and ``s_x`` the largest absolute values, so that both lie in
+    ``[-1, 1]``. The data are on a line when the weighted least-squares line
+    ``u = a + b v`` has ``sum w_i (u_i - a - b v_i)^2 <= 4 eps^2 sum w_i
+    (u_i + y0/s_y)^2``; the right side is ``4 eps^2`` times the weighted sum
+    of squares of ``y/s_y`` about zero, the size of the rounding with which
+    the responses are stored, so a common offset of ``y`` raises the
+    tolerance exactly as far as it raises the representation error. The test
+    is unchanged by scaling ``x`` or ``y`` and by shifting ``x``, and the
+    centring and scaling keep every square in range; exactly constant data
+    give ``u = 0`` and pass. Then ``RSS = 0`` for every ``lambda`` to
+    rounding, GCV and REML have no minimizer, and the smoothest fit is the
+    line, the limit ``lambda -> infinity``: second derivatives zero, effective
+    degrees of freedom 2, and leverage ``w_i (1/W + (v_i - vbar)^2/S_vv)``.
+
+    Returns:
+        The fit with ``smoothing = inf`` and zero scale, or ``None`` when the
+        data are not on a line (the caller then minimizes the criterion).
+
+    References:
+        [EQ-SMOOTH-007], [EQ-SMOOTH-008], [REF-GREEN-SILVERMAN-1994].
+
+    """
+    y_lo, y_hi = min(ys), max(ys)
+    y0 = 0.5 * y_lo + 0.5 * y_hi
+    x0 = 0.5 * xs[0] + 0.5 * xs[-1]
+    s_y = max(y_hi - y0, y0 - y_lo)
+    s_x = max(xs[-1] - x0, x0 - xs[0])
+    if not (s_x > 0.0 and math.isfinite(s_x)):
+        return None
+    if not math.isfinite(s_y):
+        return None
+    n = len(xs)
+    u = [(y - y0) / s_y if s_y > 0.0 else 0.0 for y in ys]
+    v = [(x - x0) / s_x for x in xs]
+    total = math.fsum(ws)
+    v_bar = math.fsum(w * t for w, t in zip(ws, v, strict=True)) / total
+    u_bar = math.fsum(w * t for w, t in zip(ws, u, strict=True)) / total
+    s_vv = math.fsum(w * (t - v_bar) ** 2 for w, t in zip(ws, v, strict=True))
+    if not s_vv > 0.0:
+        return None
+    s_uv = math.fsum(
+        w * (t - v_bar) * (q - u_bar) for w, t, q in zip(ws, v, u, strict=True)
+    )
+    slope = s_uv / s_vv
+    intercept = u_bar - slope * v_bar
+    rss = math.fsum(
+        w * (q - intercept - slope * t) ** 2 for w, t, q in zip(ws, v, u, strict=True)
+    )
+    offset = y0 / s_y if s_y > 0.0 else 0.0
+    s_uu = math.fsum(w * (q + offset) ** 2 for w, q in zip(ws, u, strict=True))
+    eps = 2.220446049250313e-16
+    if not (math.isfinite(s_uu) and rss <= _LINE_TOLERANCE * eps * eps * s_uu):
+        return None
+    values = tuple(y0 + s_y * (intercept + slope * t) for t in v)
+    leverage = tuple(
+        w * (1.0 / total + (t - v_bar) ** 2 / s_vv) for w, t in zip(ws, v, strict=True)
+    )
+    return SmoothingSplineFit(
+        knots=xs,
+        values=values,
+        second_derivatives=(0.0,) * n,
+        smoothing=math.inf,
+        method=method,
+        criterion=0.0 if method == "gcv" else -math.inf,
+        edf=2.0,
+        scale=0.0,
+        leverage=leverage,
+        weights=ws,
+        profile=(),
+    )
+
+
+# Powers of two outside which ``x`` and ``y`` are rescaled before the fit.
+_SCALE_WINDOW = 100
+
+
+def _power_of_two_exponent(size: float) -> int:
+    """Return the exponent ``e`` that brings ``size`` into ``[1/2, 1)``, or ``0``.
+
+    ``0`` is returned when ``size`` is zero or already within
+    ``[2**-100, 2**100]``, so ordinary data are not rescaled.
+
+    References:
+        [EQ-SMOOTH-007]. No further equation is evaluated.
+
+    """
+    if not size > 0.0:
+        return 0
+    exponent = math.frexp(size)[1]
+    return exponent if abs(exponent) > _SCALE_WINDOW else 0
+
+
+def _scaled_back(value: float, exponent: int, what: str) -> float:
+    """Return ``value * 2**exponent``, refusing results the float range lacks.
+
+    References:
+        [EQ-SMOOTH-007]. No further equation is evaluated.
+
+    """
+    try:
+        result = math.ldexp(value, exponent)
+    except OverflowError:
+        result = math.inf
+    if value != 0.0 and (result == 0.0 or not math.isfinite(result)):
+        raise ValueError(
+            f"{what} is not representable in the units of the data "
+            "(it overflows or underflows the floating-point range)"
+        )
+    return result
+
+
 def fit_smoothing_spline(
     x: Iterable[float],
     y: Iterable[float],
@@ -977,6 +1104,15 @@ def fit_smoothing_spline(
     of the inverse (EQ-SMOOTH-008), so every evaluation is ``O(n)``.
     ``lambda`` is on the scale of the objective above, the convention of
     ``scipy.interpolate.make_smoothing_spline``.
+
+    When ``lambda`` is selected and the weighted least-squares straight line
+    reproduces the data to rounding (including exactly constant data), every
+    ``lambda`` fits the data exactly, both criteria are degenerate, and the
+    smoothest fit is returned: the straight line, with ``smoothing = inf``,
+    ``edf = 2``, ``scale = 0``, zero second derivatives, and a zero-width
+    band. The test is invariant to scaling ``x`` and ``y`` and to shifting
+    ``x``; a shift of ``y`` changes it only through the rounding of the stored
+    responses (see ``_straight_line_fit``).
 
     Args:
         x: Distinct predictor values (any order).
@@ -1012,7 +1148,28 @@ def fit_smoothing_spline(
     ws = tuple(ws[i] for i in order)
     if any(b <= a for a, b in zip(xs, xs[1:], strict=False)):
         raise ValueError("x values must be distinct; average tied responses first")
-    system = _ReinschSystem(xs, ys, ws)
+    if smoothing is None:
+        line = _straight_line_fit(xs, ys, ws, chosen)
+        if line is not None:
+            return line
+    # Exact power-of-two rescaling for extreme magnitudes.  With x -> c x and
+    # y -> t y the same fit has lambda -> c^3 lambda (the integral of g''^2
+    # scales by c^-3), values by t, second derivatives by t c^2, the residual
+    # variance and GCV by t^2, and log det(R + lambda Q'W^-1 Q) - log det R
+    # unchanged; both factors are powers of two, so the rescaling is exact and
+    # is the identity (exponent 0) for ordinary data.
+    ex = _power_of_two_exponent(0.5 * xs[-1] - 0.5 * xs[0])
+    ey = _power_of_two_exponent(max(abs(v) for v in ys))
+    if ex or ey:
+        sx = [math.ldexp(v, -ex) for v in xs]
+        sy = [math.ldexp(v, -ey) for v in ys]
+        if any(b <= a for a, b in zip(sx, sx[1:], strict=False)):
+            raise ValueError(
+                "the knot spacing is too small for the extent of x to be rescaled"
+            )
+        system = _ReinschSystem(tuple(sx), tuple(sy), ws)
+    else:
+        system = _ReinschSystem(xs, ys, ws)
     profile: tuple[tuple[float, float], ...] = ()
     if smoothing is None:
 
@@ -1037,20 +1194,49 @@ def fit_smoothing_spline(
         if not lam > 0.0:
             raise ValueError("smoothing must be positive")
         label = "fixed"
+        if ex:
+            lam = _scaled_back(lam, -3 * ex, "the smoothing in rescaled units")
     fit = system.solve(lam)
     value = system.criterion("gcv" if label == "fixed" else label, lam, fit)
     n = len(xs)
     if not n - fit.edf > 0.0:
         raise ValueError("the fit interpolates the data; increase smoothing")
+    scale = fit.rss / (n - fit.edf)
+    values, second = fit.values, fit.second_derivatives
+    if ex or ey:
+        ln2 = math.log(2.0)
+
+        def shift(criterion: float) -> float:
+            """Return the criterion of the rescaled fit in the units of the data.
+
+            References:
+                [EQ-SMOOTH-004], [EQ-SMOOTH-005]. No further equation is evaluated.
+
+            """
+            if label == "reml":
+                return criterion + (n - 2) * ln2 * (ey - 1.5 * ex)
+            return _scaled_back(criterion, 2 * ey, "the criterion")
+
+        value = shift(value)
+        profile = tuple((r + 3.0 * ex * ln2, shift(c)) for r, c in profile)
+        scale = _scaled_back(scale, 2 * ey, "the residual variance")
+        values = tuple(_scaled_back(v, ey, "a fitted value") for v in values)
+        second = tuple(
+            _scaled_back(v, ey - 2 * ex, "a second derivative") for v in second
+        )
+        if smoothing is None:
+            lam = _scaled_back(lam, 3 * ex, "the smoothing")
+        else:
+            lam = require_finite_real(smoothing, name="smoothing")
     return SmoothingSplineFit(
         knots=xs,
-        values=fit.values,
-        second_derivatives=fit.second_derivatives,
+        values=values,
+        second_derivatives=second,
         smoothing=lam,
         method=label,
         criterion=value,
         edf=fit.edf,
-        scale=fit.rss / (n - fit.edf),
+        scale=scale,
         leverage=fit.leverage,
         weights=ws,
         profile=profile,

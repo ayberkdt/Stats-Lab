@@ -6,7 +6,6 @@ import math
 import statistics
 from collections.abc import Iterable
 from dataclasses import dataclass
-from statistics import NormalDist
 from typing import Literal
 
 from uncertis.core import coerce_finite_sample
@@ -19,7 +18,10 @@ from uncertis.core.validation import (
 )
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions._special import regularized_beta
+from uncertis.stats.distributions.location_scale.normal import Normal
 from uncertis.stats.inference.testing._hypothesis import t_critical
+
+_STANDARD_NORMAL = Normal(0.0, 1.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +115,7 @@ def normal_mean_confidence_interval(
             raise ValueError("known_sigma must be positive")
         method = "normal z interval with known standard deviation"
     center = math.fsum(sample) / len(sample)
-    critical = NormalDist().inv_cdf(0.5 + 0.5 * checked_confidence)
+    critical = _STANDARD_NORMAL.isf(0.5 * (1.0 - checked_confidence))
     half_width = critical * scale / math.sqrt(len(sample))
     return ConfidenceInterval(
         center - half_width,
@@ -158,7 +160,7 @@ def wilson_score_interval(
     if checked_successes > checked_trials:
         raise ValueError("successes must not exceed trials")
     estimate = checked_successes / checked_trials
-    critical = NormalDist().inv_cdf(0.5 + 0.5 * checked_confidence)
+    critical = _STANDARD_NORMAL.isf(0.5 * (1.0 - checked_confidence))
     squared = critical**2
     denominator = 1.0 + squared / checked_trials
     center = (estimate + squared / (2.0 * checked_trials)) / denominator
@@ -223,7 +225,7 @@ def student_t_mean_confidence_interval(
     if scale == 0.0:
         raise ValueError("Student-t interval requires positive variation")
     center = math.fsum(sample) / len(sample)
-    critical = t_critical(0.5 + 0.5 * checked_confidence, len(sample) - 1)
+    critical = -t_critical(0.5 * (1.0 - checked_confidence), len(sample) - 1)
     half_width = critical * scale / math.sqrt(len(sample))
     return ConfidenceInterval(
         center - half_width,

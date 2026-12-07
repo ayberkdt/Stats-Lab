@@ -145,6 +145,7 @@ from uncertis.engineering.reliability.adaptive import (
     CE_MIN_MEAN_NORM,
     CrossEntropyResult,
     LineSamplingResult,
+    NoFailureObservedWarning,
     cross_entropy_importance_sampling,
     line_sampling,
 )
@@ -442,6 +443,7 @@ __all__ = [
     "MovingParticlesCertification",
     "MultiPointFORMResult",
     "MultipleDesignPointsResult",
+    "NoFailureObservedWarning",
     "OPTIMAL_LEVELS_PER_LOG",
     "OPTIMAL_LEVEL_EXPONENT",
     "OPTIMAL_LEVEL_PROBABILITY",

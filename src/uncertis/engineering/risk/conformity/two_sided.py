@@ -41,6 +41,8 @@ from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.scalar import (
+    _conformance_split,
+    _interval_split,
     _legendre_rule,
     global_conformity_risks,
 )
@@ -138,7 +140,7 @@ def capability_conformance_probability(
     cm = require_finite_real(capability_index, name="capability_index")
     if cm <= 0.0:
         raise ValueError("capability_index must be positive")
-    return max(_STANDARD.cdf(4.0 * cm * (1.0 - y)) - _STANDARD.cdf(-4.0 * cm * y), 0.0)
+    return _interval_split(-4.0 * cm * y, 4.0 * cm * (1.0 - y))[0]
 
 
 def central_fraction_for_conformance(
@@ -281,7 +283,10 @@ def inspection_outcomes(
         accept_upper=accept_upper,
     )
     accept_ok = r.probability_accept - r.consumer_risk
-    reject_nc = (1.0 - r.probability_conforming) - r.consumer_risk
+    lo = -math.inf if lower is None else lower
+    hi = math.inf if upper is None else upper
+    nonconforming = _conformance_split(process_mean, process_sd, lo, hi)[1]
+    reject_nc = nonconforming - r.consumer_risk
     rejected = 1.0 - r.probability_accept
     if r.probability_accept <= 0.0 or rejected <= 0.0:
         raise ValueError("a conditional share needs both accepted and rejected items")
@@ -700,7 +705,9 @@ def _expected_loss_after(
             [EQ-MEAS-CONF-013].
 
         """
-        return bivariate_normal_cdf(z, zb, rho) - bivariate_normal_cdf(z, za, rho)
+        return bivariate_normal_cdf(
+            z, zb, rho, relative_tail=False
+        ) - bivariate_normal_cdf(z, za, rho, relative_tail=False)
 
     pc_i = accepted_part(z_up) - accepted_part(z_lo)
     p_i = _STANDARD.cdf(zb) - _STANDARD.cdf(za)
@@ -1080,10 +1087,10 @@ def _rectangle(
     a1, a2 = ((lower[i] - mean[i]) / sd[i] for i in (0, 1))
     b1, b2 = ((upper[i] - mean[i]) / sd[i] for i in (0, 1))
     value = (
-        bivariate_normal_cdf(b1, b2, rho)
-        - bivariate_normal_cdf(a1, b2, rho)
-        - bivariate_normal_cdf(b1, a2, rho)
-        + bivariate_normal_cdf(a1, a2, rho)
+        bivariate_normal_cdf(b1, b2, rho, relative_tail=False)
+        - bivariate_normal_cdf(a1, b2, rho, relative_tail=False)
+        - bivariate_normal_cdf(b1, a2, rho, relative_tail=False)
+        + bivariate_normal_cdf(a1, a2, rho, relative_tail=False)
     )
     return min(max(value, 0.0), 1.0)
 

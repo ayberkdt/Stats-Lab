@@ -879,7 +879,9 @@ def conformity_retest_value(
     rho = s / sdy
     h = (spec.specification_limit - m) / s
     bounds = [-math.inf, *edges, math.inf]
-    below = [bivariate_normal_cdf(h, (c - m) / sdy, rho) for c in bounds]
+    below = [
+        bivariate_normal_cdf(h, (c - m) / sdy, rho, relative_tail=False) for c in bounds
+    ]
     mass = [_STANDARD.cdf((c - m) / sdy) for c in bounds]
     p_low = [b - a for a, b in zip(below[:-1], below[1:], strict=True)]
     p_all = [b - a for a, b in zip(mass[:-1], mass[1:], strict=True)]

@@ -315,15 +315,62 @@ class EvaluationBudgetExceeded(RuntimeError):
     """
 
 
+def _exact_key(value: object) -> Hashable:
+    """Return a hashable stand-in that separates what a model can tell apart.
+
+    Floats are keyed by type and ``float.hex`` (the sign of zero is part of
+    it), complex numbers by their two parts, tuples and frozensets
+    recursively; any other value is keyed by its exact type and itself.
+
+    Args:
+        value: One parameter value.
+
+    Returns:
+        Hashable key element.
+
+    Raises:
+        ValueError: If a float, or a part of a value, is NaN.
+        TypeError: If the value is unhashable.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+    """
+    kind = type(value)
+    if isinstance(value, float):
+        if math.isnan(value):
+            raise ValueError("NaN is never cached")
+        return (kind, float.hex(value))
+    if isinstance(value, complex):
+        return (kind, _exact_key(value.real), _exact_key(value.imag))
+    if isinstance(value, tuple):
+        return (kind, tuple(_exact_key(item) for item in value))
+    if isinstance(value, frozenset):
+        return (kind, frozenset(_exact_key(item) for item in value))
+    hash(value)
+    return (kind, value)
+
+
 class EvaluationCache:
     """Exact-match memoisation of validated forward-model outputs.
 
     Keys are the complete parameter mapping (random inputs and fixed
     parameters) as a sorted tuple of ``(name, value)`` pairs, so a hit
-    requires bit-identical inputs. Calls with an unhashable parameter value
-    are not cached. Only successful runs are stored; a failed run is attempted
-    again on the next request. A cache must only be shared between models with
-    the same deterministic forward map.
+    requires bit-identical inputs: every value carries its exact type and a
+    float its sign and bit pattern, so ``0.0`` and ``-0.0``, and ``True``,
+    ``1`` and ``1.0``, are different entries (equal values of different types
+    simply miss). A model call also carries the forward callable in the key
+    (see :meth:`key`), so models with different callables never serve each
+    other, while model objects wrapping the same callable share entries.
+    Calls with an unhashable parameter value or callable, or with a NaN
+    value, are not cached. Only successful runs are stored; a failed run is
+    attempted again on the next request.
+
+    The identity of the callable is all that distinguishes two forward maps:
+    a callable whose captured state changes between calls (a closure over a
+    mutable object, an instance attribute) cannot be detected, and the cache
+    then serves values computed under the old state. Call :meth:`clear` after
+    changing such state, or use a new cache.
 
     Args:
         max_entries: Optional cap on stored entries; once reached, new results
@@ -356,25 +403,45 @@ class EvaluationCache:
         self._store: dict[Hashable, Mapping[str, float]] = {}
 
     @staticmethod
-    def key(parameters: Mapping[str, object]) -> Hashable | None:
+    def key(
+        parameters: Mapping[str, object], owner: object | None = None
+    ) -> Hashable | None:
         """Return the cache key of a parameter mapping, or ``None``.
+
+        The key lists the parameters sorted by name, independent of the
+        mapping order. Each value is keyed by its exact type and, for a float,
+        by its hexadecimal bit pattern (so the sign of zero counts); tuples
+        and frozensets are keyed element by element in the same way. Values
+        that are equal but of different types, such as ``1`` and ``1.0``,
+        give different keys and simply miss. A NaN anywhere in a value gives
+        no key, so it never hits.
 
         Args:
             parameters: Complete parameter mapping passed to the model.
+            owner: Forward callable the values are computed by. When given,
+                it is part of the key (the cache keeps it alive), so two
+                different callables never share an entry.
 
         Returns:
-            Hashable key, or ``None`` when a value is unhashable.
+            Hashable key, or ``None`` when a value or the owner is
+            unhashable, or a value contains a NaN.
 
         References:
             [REF-SMITH-UQ-2024, Chapter 3]. No equation is evaluated.
 
         """
-        items = tuple(sorted(parameters.items()))
         try:
+            items = tuple(
+                (name, _exact_key(value))
+                for name, value in sorted(parameters.items(), key=lambda kv: kv[0])
+            )
             hash(items)
-        except TypeError:
+            if owner is None:
+                return items
+            hash(owner)
+        except (TypeError, ValueError):
             return None
-        return items
+        return (owner, items)
 
     def get(
         self, key: Hashable | None, required: Iterable[str] = ()

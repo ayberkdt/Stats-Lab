@@ -16,11 +16,20 @@ from uncertis.core.validation import (
     require_non_negative_integer,
     require_probability,
 )
+from uncertis.numerics.quadrature.gauss_kronrod import (
+    G7_WEIGHTS,
+    K15_NODES,
+    K15_WEIGHTS,
+)
 from uncertis.stats.distributions._base import (
     ContinuousDistribution,
     _quantile_integral,
 )
-from uncertis.stats.distributions._continuous import open_unit
+from uncertis.stats.distributions._continuous import (
+    log_diff_exp,
+    open_unit,
+    safe_log,
+)
 from uncertis.stats.distributions.derived._wrapped import (
     _check_law,
     _finite_point,
@@ -28,6 +37,168 @@ from uncertis.stats.distributions.derived._wrapped import (
     _log_pdf,
     _sf,
 )
+
+# A tail difference is formed from the probabilities themselves only while the
+# larger tail is a normal double and the difference keeps at least this
+# fraction of it (so at most about three digits are lost to cancellation).
+_LINEAR_FLOOR = 1e-290
+_CANCELLATION = 1e-3
+# Largest ratio ``(big - small)/big`` for which the interval mass is integrated
+# from the density instead of being read off the two log tails.
+_LOG_HALF = -math.log(2.0)
+_PANEL_DEPTH = 8
+_PANEL_TOLERANCE = 1e-13
+
+
+def _linear_difference_ok(big: float, small: float) -> bool:
+    """Return whether ``big - small`` is accurate when formed from probabilities.
+
+    Args:
+        big: Larger tail probability.
+        small: Smaller tail probability.
+
+    Returns:
+        ``True`` if ``big`` is a normal double and the difference keeps at
+        least ``1e-3`` of it.
+
+    References:
+        [EQ-DIST-TRUNC-001]. No new equation.
+
+    """
+    return big >= _LINEAR_FLOOR and big - small >= _CANCELLATION * big
+
+
+def _log_cdf_of(law: Any, x: float) -> float:
+    """Return ``log F(x)`` from ``law.log_cdf`` or ``log law.cdf``.
+
+    Args:
+        law: Base law.
+        x: Point, possibly infinite.
+
+    Returns:
+        ``log F(x)``.
+
+    References:
+        [EQ-DIST-BASE-006]. No new equation.
+
+    """
+    if x == -math.inf:
+        return -math.inf
+    if x == math.inf:
+        return 0.0
+    method = getattr(law, "log_cdf", None)
+    if method is not None:
+        return float(method(x))
+    return safe_log(float(law.cdf(x)))
+
+
+def _log_sf_of(law: Any, x: float) -> float:
+    """Return ``log S(x)`` from ``law.log_sf`` or ``log`` of its survival function.
+
+    Args:
+        law: Base law.
+        x: Point, possibly infinite.
+
+    Returns:
+        ``log S(x)``.
+
+    References:
+        [EQ-DIST-BASE-006]. No new equation.
+
+    """
+    if x == math.inf:
+        return -math.inf
+    if x == -math.inf:
+        return 0.0
+    method = getattr(law, "log_sf", None)
+    if method is not None:
+        return float(method(x))
+    return safe_log(_sf(law, x))
+
+
+def _log_density_integral(law: Any, lower: float, upper: float) -> float | None:
+    """Return ``log int_lower^upper f`` by adaptive Gauss-Kronrod (7, 15) panels.
+
+    The density is evaluated through its logarithm and scaled by its largest
+    first-panel value, so that a mass far below the smallest double is still
+    represented. A panel is accepted when its Gauss-Kronrod difference is below
+    ``1e-13`` of its value; ``None`` is returned if the panels do not settle
+    within the depth limit or a density value is not finite.
+
+    Args:
+        law: Base law with a (log) density.
+        lower: Finite lower end.
+        upper: Finite upper end, above ``lower``.
+
+    Returns:
+        The log integral, or ``None``.
+
+    References:
+        [REF-PIESSENS-QUADPACK-1983]. No new equation.
+
+    """
+    scale: list[float] = []
+
+    def panel(centre: float, half: float) -> tuple[float, float] | None:
+        """Return the Kronrod value and the Gauss-Kronrod difference of a panel.
+
+        References:
+            [REF-PIESSENS-QUADPACK-1983]. No new equation.
+
+        """
+        points = [centre]
+        for node in K15_NODES[:-1]:
+            points.extend((centre - half * node, centre + half * node))
+        logs = [_log_pdf(law, point) for point in points]
+        if any(math.isnan(v) or v == math.inf for v in logs):
+            return None
+        if not scale:
+            scale.append(max(logs))
+            if scale[0] == -math.inf:
+                return None
+        shift = scale[0]
+        try:
+            values = [math.exp(v - shift) for v in logs]
+        except OverflowError:
+            return None
+        kronrod = K15_WEIGHTS[-1] * values[0]
+        gauss = G7_WEIGHTS[-1] * values[0]
+        for node_index in range(len(K15_NODES) - 1):
+            pair = values[1 + 2 * node_index] + values[2 + 2 * node_index]
+            kronrod += K15_WEIGHTS[node_index] * pair
+            if node_index % 2 == 1:
+                gauss += G7_WEIGHTS[node_index // 2] * pair
+        return half * kronrod, half * abs(kronrod - gauss)
+
+    def refine(centre: float, half: float, depth: int) -> list[float] | None:
+        """Return the accepted panel values on ``[centre - half, centre + half]``.
+
+        References:
+            [REF-PIESSENS-QUADPACK-1983]. No new equation.
+
+        """
+        result = panel(centre, half)
+        if result is None:
+            return None
+        value, error = result
+        if error <= _PANEL_TOLERANCE * abs(value):
+            return [value]
+        if depth >= _PANEL_DEPTH:
+            return None
+        left = refine(centre - 0.5 * half, 0.5 * half, depth + 1)
+        right = refine(centre + 0.5 * half, 0.5 * half, depth + 1)
+        if left is None or right is None:
+            return None
+        return left + right
+
+    half_width = 0.5 * (upper - lower)
+    pieces = refine(lower + half_width, half_width, 0)
+    if pieces is None:
+        return None
+    total = math.fsum(pieces)
+    if not total > 0.0:
+        return None
+    return scale[0] + math.log(total)
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +228,8 @@ class Truncated(ContinuousDistribution):
     _tails: tuple[float, float, float, float] = field(
         init=False, repr=False, compare=False
     )
+    _log_z: float = field(init=False, repr=False, compare=False)
+    _z_direct: bool = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         """Validate the bounds and the retained probability mass.
@@ -86,6 +259,19 @@ class Truncated(ContinuousDistribution):
         object.__setattr__(self, "_tails", tails)
         if not self._mass > 0.0:
             raise ValueError("the truncation interval has zero probability")
+        big, small = (
+            (tails[1], tails[3]) if self._upper_side else (tails[2], tails[0])
+        )
+        direct = _linear_difference_ok(big, small)
+        log_mass = math.log(self._mass)
+        if not direct:
+            # The retained mass is a small difference of tails (or the tails
+            # themselves are tiny): form it from the log tails.
+            deep = self._log_window(low, high)
+            if math.isfinite(deep):
+                log_mass = deep
+        object.__setattr__(self, "_z_direct", direct)
+        object.__setattr__(self, "_log_z", log_mass)
 
     @property
     def _lower_cdf(self) -> float:
@@ -132,6 +318,56 @@ class Truncated(ContinuousDistribution):
             return self._tails[1] - self._tails[3]
         return self._tails[2] - self._tails[0]
 
+    def _log_window(self, lower: float, upper: float) -> float:
+        """Return ``log P(lower < X < upper)`` of the base law without cancellation.
+
+        The difference is taken on the side where the base tail is small
+        (survival functions in the upper half, distribution functions in the
+        lower half) in log space, so a tail below the smallest double is still
+        represented. If the two log tails are close (the window holds less than
+        half of the larger tail) the mass is integrated from the density in
+        log scale instead of subtracting nearly equal logarithms.
+
+        Args:
+            lower: Lower end, possibly ``-inf``.
+            upper: Upper end above ``lower``, possibly ``inf``.
+
+        Returns:
+            Log mass of the window; ``-inf`` if it carries none.
+
+        Equation:
+            [EQ-DIST-TRUNC-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 13], [REF-PIESSENS-QUADPACK-1983].
+
+        """
+        base = self.base
+        if lower == -math.inf:
+            return _log_cdf_of(base, upper)
+        if upper == math.inf:
+            return _log_sf_of(base, lower)
+        if _log_sf_of(base, lower) < _LOG_HALF:
+            big, small = _log_sf_of(base, lower), _log_sf_of(base, upper)
+        else:
+            big, small = _log_cdf_of(base, upper), _log_cdf_of(base, lower)
+        if small == -math.inf:
+            return big
+        if not small < big:
+            return -math.inf
+        difference = log_diff_exp(big, small)
+        if small - big <= _LOG_HALF:
+            return difference
+        integral = _log_density_integral(base, lower, upper)
+        if integral is None:
+            return difference
+        # The two tails differ by the rounding of their logarithms divided by
+        # the retained fraction; a larger gap means the density integral and
+        # the tails describe different laws, and the tails are kept.
+        fraction = -math.expm1(small - big)
+        allowance = 64.0 * 2.0**-52 * max(1.0, abs(big)) / fraction + 1e-12
+        return integral if abs(integral - difference) <= allowance else difference
+
     def _inside(self, x: float) -> float:
         """Validate ``x`` and return it.
 
@@ -155,7 +391,7 @@ class Truncated(ContinuousDistribution):
         point = self._inside(x)
         if point < self.lower or point > self.upper:
             return -math.inf
-        return _log_pdf(self.base, point) - math.log(self._mass)
+        return _log_pdf(self.base, point) - self._log_z
 
     def pdf(self, x: float) -> float:
         """Return ``f(x) / Z`` inside the bounds, ``0`` outside.
@@ -170,6 +406,9 @@ class Truncated(ContinuousDistribution):
         point = self._inside(x)
         if point < self.lower or point > self.upper:
             return 0.0
+        if not self._z_direct:
+            log_density = self.log_pdf(point)
+            return math.exp(log_density) if log_density > -745.2 else 0.0
         return float(self.base.pdf(point)) / self._mass
 
     def cdf(self, x: float) -> float:
@@ -188,10 +427,18 @@ class Truncated(ContinuousDistribution):
         if point >= self.upper:
             return 1.0
         if self._upper_side:
-            value = (self._lower_sf - _sf(self.base, point)) / self._mass
+            tail = _sf(self.base, point)
+            big, small = self._lower_sf, tail
         else:
-            value = (float(self.base.cdf(point)) - self._lower_cdf) / self._mass
-        return min(max(value, 0.0), 1.0)
+            tail = float(self.base.cdf(point))
+            big, small = tail, self._lower_cdf
+        if self._z_direct and _linear_difference_ok(big, small):
+            if self._upper_side:
+                value = (self._lower_sf - tail) / self._mass
+            else:
+                value = (tail - self._lower_cdf) / self._mass
+            return min(max(value, 0.0), 1.0)
+        return self._probability_from_log(self._log_window(self.lower, point))
 
     def sf(self, x: float) -> float:
         """Return ``(F(upper) - F(x)) / Z`` clipped to ``[0, 1]``.
@@ -209,10 +456,83 @@ class Truncated(ContinuousDistribution):
         if point >= self.upper:
             return 0.0
         if self._upper_side:
-            value = (_sf(self.base, point) - self._tails[3]) / self._mass
+            tail = _sf(self.base, point)
+            big, small = tail, self._tails[3]
         else:
-            value = (self._tails[2] - float(self.base.cdf(point))) / self._mass
-        return min(max(value, 0.0), 1.0)
+            tail = float(self.base.cdf(point))
+            big, small = self._tails[2], tail
+        if self._z_direct and _linear_difference_ok(big, small):
+            if self._upper_side:
+                value = (tail - self._tails[3]) / self._mass
+            else:
+                value = (self._tails[2] - tail) / self._mass
+            return min(max(value, 0.0), 1.0)
+        return self._probability_from_log(self._log_window(point, self.upper))
+
+    def _probability_from_log(self, log_window: float) -> float:
+        """Return ``exp(log_window - log Z)`` clipped to ``[0, 1]``.
+
+        Args:
+            log_window: Log base mass of a sub-window of the truncation interval.
+
+        Returns:
+            Conditional probability of the sub-window.
+
+        Equation:
+            [EQ-DIST-TRUNC-001].
+
+        References:
+            [REF-JKB-1994, Chapter 13].
+
+        """
+        value = log_window - self._log_z
+        return min(math.exp(value), 1.0) if value > -745.2 else 0.0
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F_T(x)`` from the log-space window mass.
+
+        Args:
+            x: Finite real point.
+            value: The truncated ``cdf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log F_T(x)``; ``-inf`` at or below the lower bound.
+
+        Equation:
+            [EQ-DIST-TRUNC-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 13].
+
+        """
+        if x <= self.lower:
+            return -math.inf
+        if x >= self.upper:
+            return 0.0
+        return min(self._log_window(self.lower, x) - self._log_z, 0.0)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S_T(x)`` from the log-space window mass.
+
+        Args:
+            x: Finite real point.
+            value: The truncated ``sf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log S_T(x)``; ``-inf`` at or above the upper bound.
+
+        Equation:
+            [EQ-DIST-TRUNC-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 13].
+
+        """
+        if x >= self.upper:
+            return -math.inf
+        if x <= self.lower:
+            return 0.0
+        return min(self._log_window(x, self.upper) - self._log_z, 0.0)
 
     def quantile(self, probability: float) -> float:
         """Return ``Q(F(lower) + p Z)`` (or ``isf(S(lower) - p Z)``), clamped.

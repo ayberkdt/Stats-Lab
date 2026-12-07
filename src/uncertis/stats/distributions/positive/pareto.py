@@ -89,6 +89,40 @@ class Pareto(ContinuousDistribution):
             return -math.inf
         return admath.log(point / self.scale)
 
+    def _log_growth(self, x: float) -> float:
+        """Return ``log(x / x_m)`` without rounding the quotient.
+
+        For ``x_m <= x <= 2 x_m`` the difference ``x - x_m`` is exact
+        (Sterbenz), so ``log1p((x - x_m)/x_m)`` keeps its relative accuracy
+        arbitrarily close to the scale, where ``log(x / x_m)`` rounds the
+        quotient to a unit near one and loses every digit of the small
+        logarithm. Beyond ``2 x_m`` the quotient's relative error is small
+        against the logarithm; if the quotient overflows, the difference
+        ``log x - log x_m`` is used.
+
+        Args:
+            x: Finite real point.
+
+        Returns:
+            ``log(x / x_m)``.
+
+        Equation:
+            [EQ-DIST-PARETO-001].
+
+        References:
+            [REF-JKB-1994, Chapter 20].
+
+        """
+        point = real_argument(x, name="x")
+        if point < self.scale:
+            return -math.inf
+        if point <= 2.0 * self.scale:
+            return admath.log1p((point - self.scale) / self.scale)
+        ratio = point / self.scale
+        if ratio == math.inf:
+            return admath.log(point) - admath.log(self.scale)
+        return admath.log(ratio)
+
     def log_pdf(self, x: float) -> float:
         """Return ``log(alpha / x_m) - (alpha + 1) log(x / x_m)``.
 
@@ -127,8 +161,8 @@ class Pareto(ContinuousDistribution):
             [REF-JKB-1994, Chapter 20].
 
         """
-        ratio = self._log_ratio(x)
-        return 0.0 if ratio == -math.inf else -self.shape * ratio
+        growth = self._log_growth(x)
+        return 0.0 if growth == -math.inf else -self.shape * growth
 
     def sf(self, x: float) -> float:
         """Return ``(x_m / x)^alpha``.
@@ -143,7 +177,7 @@ class Pareto(ContinuousDistribution):
         return math.exp(self.log_sf(x))
 
     def cdf(self, x: float) -> float:
-        """Return ``-expm1(-alpha log(x / x_m))``.
+        """Return ``-expm1(-alpha log(x / x_m))`` using :meth:`_log_growth`.
 
         Equation:
             [EQ-DIST-PARETO-001].

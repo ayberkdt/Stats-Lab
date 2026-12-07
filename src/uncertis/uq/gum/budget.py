@@ -89,6 +89,7 @@ from uncertis.numerics.optimize.finite_differences import (
     central_hessian,
 )
 from uncertis.stats.distributions import Normal, StudentT
+from uncertis.uq.gum.propagation import _power_of_two_exponent
 
 EVALUATION_TYPES = ("A", "B")
 NATURES = ("aleatory", "epistemic")
@@ -1234,10 +1235,53 @@ class UncertaintyBudget:
                 "Welch-Satterthwaite assumes uncorrelated inputs; "
                 "the budget has a correlation matrix"
             )
+        exponent = _power_of_two_exponent([abs(e.contribution) for e in self.entries])
+        if exponent:
+            return self._scaled_effective_dof(exponent)
         u_c = self.combined_standard_uncertainty()
         denominator = math.fsum(
             e.variance_contribution**2 / e.dof
             for e in self.entries
+            if math.isfinite(e.dof)
+        )
+        if u_c == 0.0 or denominator == 0.0:
+            return math.inf
+        return u_c**4 / denominator
+
+    def _scaled_effective_dof(self, exponent: int) -> float:
+        """Return ``nu_eff`` from contributions rescaled by ``2**-exponent``.
+
+        The ratio ``u_c^4 / sum (c_i u_i)^4 / nu_i`` is unchanged by a common
+        factor, and an exact power of two keeps every product exact, so the
+        fourth powers neither overflow nor underflow when the contributions
+        lie far outside the ordinary range.
+
+        Args:
+            exponent: Non-zero exponent from :func:`_power_of_two_exponent`.
+
+        Returns:
+            ``nu_eff`` (possibly ``math.inf``).
+
+        Equation:
+            [EQ-UQ-BUDGET-002].
+
+        References:
+            [REF-JCGM-100-2008, Section G.4.1, Equation G.2b].
+
+        """
+        own = [math.ldexp(e.contribution, -exponent) for e in self.entries]
+        terms = [
+            o
+            * math.fsum(
+                r * other
+                for r, other in zip(self._correlation_row(i), own, strict=True)
+            )
+            for i, o in enumerate(own)
+        ]
+        u_c = math.sqrt(max(0.0, math.fsum(terms)))
+        denominator = math.fsum(
+            (o * o) ** 2 / e.dof
+            for o, e in zip(own, self.entries, strict=True)
             if math.isfinite(e.dof)
         )
         if u_c == 0.0 or denominator == 0.0:
@@ -2122,12 +2166,19 @@ def _summarize(
     symmetric, shortest = _intervals_from_sorted(ordered, p)
     mean = math.fsum(outputs) / m
     deviations = [v - mean for v in outputs]
-    variance = math.fsum(d * d for d in deviations) / (m - 1)
+    # The moments are formed from deviations rescaled by an exact power of two
+    # (zero for ordinary data), so cubes and fourth powers neither overflow
+    # nor underflow and the shape statistics do not depend on the unit.
+    exponent = _power_of_two_exponent([abs(d) for d in deviations])
+    scaled = [math.ldexp(d, -exponent) for d in deviations] if exponent else deviations
+    variance = math.fsum(d * d for d in scaled) / (m - 1)
     u_y = math.sqrt(variance)
-    population = math.fsum(d * d for d in deviations) / m
+    population = math.fsum(d * d for d in scaled) / m
+    if exponent:
+        u_y = math.ldexp(u_y, exponent)
     if population > 0.0:
-        skew = math.fsum(d**3 for d in deviations) / m / population**1.5
-        kurt = math.fsum(d**4 for d in deviations) / m / population**2
+        skew = math.fsum(d**3 for d in scaled) / m / population**1.5
+        kurt = math.fsum(d**4 for d in scaled) / m / population**2
     else:
         skew, kurt = 0.0, 0.0
     return MonteCarloResult(

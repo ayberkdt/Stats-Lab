@@ -75,6 +75,7 @@ _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 # ``math.sqrt`` is correctly rounded, so the constant equals ``math.sqrt(2.0)``
 # evaluated at every call (checked bit for bit in the equivalence tests).
 _SQRT2 = math.sqrt(2.0)
+_EPS = 2.220446049250313e-16
 _FLOAT_ONLY = frozenset((float,))
 _UPPER_CLAMP = 1.0 - 2.0**-53
 
@@ -534,11 +535,78 @@ def standard_normal_quantile(probability: float) -> float:
     return _STANDARD_NORMAL.inv_cdf(probability)
 
 
+def _hermite_orthonormal_values(x: float, degree: int) -> list[float]:
+    """Return ``p_0(x), ..., p_degree(x)`` of the orthonormal Hermite family.
+
+    The recurrence ``p_0 = 1``, ``p_1 = x``,
+    ``p_{k+1} = (x p_k - sqrt(k) p_{k-1}) / sqrt(k + 1)`` is orthonormal for
+    the standard normal weight, and ``p_n'(x) = sqrt(n) p_{n-1}(x)``.
+
+    Args:
+        x: Evaluation point.
+        degree: Highest degree, at least 0.
+
+    Returns:
+        The ``degree + 1`` values.
+
+    Equation:
+        [EQ-MOD-GH-001].
+
+    References:
+        [REF-GOLUB-WELSCH-1969].
+
+    """
+    values = [1.0]
+    if degree == 0:
+        return values
+    values.append(x)
+    for k in range(1, degree):
+        values.append((x * values[k] - math.sqrt(k) * values[k - 1]) / math.sqrt(k + 1))
+    return values
+
+
+def _hermite_polish(x: float, order: int) -> float:
+    """Return the root of ``p_order`` nearest the start ``x`` by Newton steps.
+
+    Args:
+        x: Starting value, an approximate root.
+        order: Degree of the orthonormal polynomial, at least 1.
+
+    Returns:
+        The refined root.
+
+    Raises:
+        ValueError: If Newton's method does not settle within 50 steps.
+
+    Equation:
+        [EQ-MOD-GH-001].
+
+    References:
+        [REF-GOLUB-WELSCH-1969].
+
+    """
+    for _ in range(50):
+        values = _hermite_orthonormal_values(x, order)
+        step = values[order] / (math.sqrt(order) * values[order - 1])
+        x -= step
+        if abs(step) <= 8.0 * _EPS * max(1.0, abs(x)):
+            return x
+    raise ValueError("Gauss-Hermite node refinement did not converge")
+
+
 def gauss_hermite(order: int) -> tuple[Vector, Vector]:
-    """Return probabilists' Gauss-Hermite nodes and weights by Golub-Welsch.
+    """Return probabilists' Gauss-Hermite nodes and weights.
 
     The rule integrates ``E[g(Z)]`` for ``Z ~ N(0, 1)`` exactly when ``g`` is a
-    polynomial of degree at most ``2 order - 1``.
+    polynomial of degree at most ``2 order - 1``. The eigenvalues of the
+    Golub-Welsch Jacobi matrix give starting nodes; each non-negative node is
+    then refined by Newton's method on the orthonormal Hermite polynomial
+    ``p_order`` and its weight is the Christoffel number
+    ``1 / sum_{k < order} p_k(x)^2``, a sum of positive terms that keeps the
+    relative accuracy of the tail weights (the squared first eigenvector
+    components are accurate only in the absolute sense). The negative half is
+    the mirror image, so the rule is exactly symmetric and the middle node of
+    an odd order is exactly zero.
 
     Args:
         order: Number of nodes, between 1 and 80.
@@ -562,10 +630,26 @@ def gauss_hermite(order: int) -> tuple[Vector, Vector]:
         tuple(math.sqrt(max(i, j)) if abs(i - j) == 1 else 0.0 for j in range(order))
         for i in range(order)
     )
-    values, vectors = symmetric_eigen(jacobi)
-    weights = tuple(vectors[0][k] ** 2 for k in range(order))
-    total = math.fsum(weights)
-    return values, tuple(w / total for w in weights)
+    starts, _ = symmetric_eigen(jacobi)
+    half = order // 2
+    upper_nodes: list[float] = []
+    upper_weights: list[float] = []
+    for start in starts[half:]:
+        if order % 2 == 1 and len(upper_nodes) == 0:
+            x = 0.0
+        else:
+            x = _hermite_polish(abs(start), order)
+        values = _hermite_orthonormal_values(x, order - 1)
+        upper_nodes.append(x)
+        upper_weights.append(1.0 / math.fsum(v * v for v in values))
+    if any(b <= a for a, b in zip(upper_nodes, upper_nodes[1:], strict=False)):
+        raise ValueError("Gauss-Hermite nodes are not strictly ascending")
+    lower_nodes = [-x for x in reversed(upper_nodes[order % 2 :])]
+    lower_weights = list(reversed(upper_weights[order % 2 :]))
+    return (
+        tuple(lower_nodes + upper_nodes),
+        tuple(lower_weights + upper_weights),
+    )
 
 
 def _marginal_from_latent(law: Marginal, z: float) -> float:

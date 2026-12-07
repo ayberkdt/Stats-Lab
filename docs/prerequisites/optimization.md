@@ -93,11 +93,16 @@ print(tuple(round(v, 4) for v in simplex.x), simplex.converged, simplex.evaluati
 ```text
 (1.0, 1.0) True 99
 (1.0, 1.0) True 234
-(1.0, 1.0) True 218
+(1.0, 1.0) True 286
 ```
 
 Nelder-Mead [EQ-OPT-NM-001] needs no derivatives but many more evaluations;
 it is the right tool for noisy or non-smooth objectives, not for smooth ones.
+Its count includes one restart: when the simplex has shrunk to the tolerance,
+a fresh simplex is built around the best point and the search is run again,
+and convergence is reported only if the restart returns to the same value and
+the same point. A simplex can shrink to the tolerance on the floor of a flat
+valley far from any minimum, and the restart is what tells the two apart.
 
 ## 3. Levenberg-Marquardt least squares
 

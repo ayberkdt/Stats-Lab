@@ -7,6 +7,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis.core import coerce_finite_sample
+from uncertis.stats.inference.regression.linear_models import (
+    _offset_shift,
+    _response_scale_exponent,
+    _restore_scalar,
+    _restore_vector,
+    _scale_response,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,14 +62,21 @@ def fit_simple_linear_regression(
         predictors: At least three finite real predictor values with variation.
         observations: Finite real responses paired with the predictors.
 
+    A response far from zero relative to its spread is centred by a constant
+    before the sums are formed, and a response of extreme magnitude is rescaled
+    by a power of two; both are exact and leave ordinary fits untouched, so
+    the sums of squares keep full relative accuracy.
+
     Returns:
         Coefficients, residuals, sums of squares, unbiased residual variance,
         and coefficient of determination.
 
     Raises:
         TypeError: If an item is not real.
-        ValueError: If lengths differ, fewer than three pairs are supplied, or
-            all predictors are equal.
+        ValueError: If lengths differ, fewer than three pairs are supplied, all
+            predictors are equal, or a sum of squares or variance is not
+            representable in double precision at the response scale (rescale
+            the response).
 
     Equation:
         [EQ-REG-OLS-001], [EQ-REG-DIAG-001].
@@ -78,6 +92,11 @@ def fit_simple_linear_regression(
     if len(x_values) < 3:
         raise ValueError("linear regression requires at least three pairs")
     x_mean = math.fsum(x_values) / len(x_values)
+    shift = _offset_shift(y_values)
+    if shift != 0.0:
+        y_values = tuple(value - shift for value in y_values)
+    exponent = _response_scale_exponent(y_values)
+    y_values = _scale_response(y_values, exponent)
     y_mean = math.fsum(y_values) / len(y_values)
     centered_sum = math.fsum((value - x_mean) ** 2 for value in x_values)
     if centered_sum == 0.0:
@@ -99,12 +118,19 @@ def fit_simple_linear_regression(
         if total_sum_squares == 0.0
         else 1.0 - residual_sum_squares / total_sum_squares
     )
+    variance = residual_sum_squares / (len(x_values) - 2)
     return LinearRegressionResult(
-        intercept=intercept,
-        slope=slope,
-        residuals=residuals,
-        residual_sum_squares=residual_sum_squares,
-        total_sum_squares=total_sum_squares,
-        residual_variance=residual_sum_squares / (len(x_values) - 2),
+        intercept=_restore_vector((intercept,), exponent, "the intercept")[0] + shift,
+        slope=_restore_vector((slope,), exponent, "the slope")[0],
+        residuals=_restore_vector(residuals, exponent, "residuals"),
+        residual_sum_squares=_restore_scalar(
+            residual_sum_squares, 2 * exponent, "the residual sum of squares"
+        ),
+        total_sum_squares=_restore_scalar(
+            total_sum_squares, 2 * exponent, "the total sum of squares"
+        ),
+        residual_variance=_restore_scalar(
+            variance, 2 * exponent, "the residual variance"
+        ),
         r_squared=r_squared,
     )

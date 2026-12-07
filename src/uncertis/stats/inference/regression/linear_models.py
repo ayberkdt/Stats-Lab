@@ -406,6 +406,140 @@ def _quadratic(gram_inverse: Matrix, row: Vector) -> float:
     )
 
 
+_ORDINARY_RESPONSE_LOW = 1e-100
+_ORDINARY_RESPONSE_HIGH = 1e100
+_OFFSET_SPREAD_RATIO = 1e-6
+_SMALLEST_NORMAL = 2.2250738585072014e-308
+
+
+def _response_scale_exponent(values: Vector) -> int:
+    """Return the binary exponent that brings the response peak to ``[0.5, 1)``.
+
+    The exponent is ``0`` when the largest magnitude lies in an ordinary range
+    (``1e-100`` to ``1e100``), so ordinary fits are not rescaled at all.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    peak = max(abs(value) for value in values)
+    if peak == 0.0 or _ORDINARY_RESPONSE_LOW <= peak <= _ORDINARY_RESPONSE_HIGH:
+        return 0
+    return math.frexp(peak)[1]
+
+
+def _scale_response(values: Vector, exponent: int) -> Vector:
+    """Multiply by ``2**-exponent``; the rescaling is exact.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if exponent == 0:
+        return values
+    return tuple(math.ldexp(value, -exponent) for value in values)
+
+
+def _unrepresentable(quantity: str) -> ValueError:
+    """Return the refusal for a result that doubles cannot hold.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    return ValueError(
+        f"{quantity} is not representable in double precision at this "
+        "response scale; rescale the response (for example to unit magnitude) "
+        "and refit"
+    )
+
+
+def _restore_scalar(value: float, exponent: int, quantity: str) -> float:
+    """Return ``value * 2**exponent`` or refuse if it is not a normal double.
+
+    Used for variance-like quantities where a zero or subnormal result would
+    silently lose all or most significant digits.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if exponent == 0 or value == 0.0 or not math.isfinite(value):
+        return value
+    try:
+        restored = math.ldexp(value, exponent)
+    except OverflowError:
+        raise _unrepresentable(quantity) from None
+    if not math.isfinite(restored) or abs(restored) < _SMALLEST_NORMAL:
+        raise _unrepresentable(quantity)
+    return restored
+
+
+def _restore_vector(values: Sequence[float], exponent: int, quantity: str) -> Vector:
+    """Return ``values * 2**exponent``; refuse overflow or a nonzero entry lost to zero.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if exponent == 0:
+        return tuple(values)
+    out: list[float] = []
+    for value in values:
+        if value == 0.0 or not math.isfinite(value):
+            out.append(value)
+            continue
+        try:
+            restored = math.ldexp(value, exponent)
+        except OverflowError:
+            raise _unrepresentable(quantity) from None
+        if restored == 0.0 or not math.isfinite(restored):
+            raise _unrepresentable(quantity)
+        out.append(restored)
+    return tuple(out)
+
+
+def _constant_column(rows: Matrix) -> int | None:
+    """Return the index of a column with one non-zero value in every row.
+
+    A column of ones is preferred over other constants.
+
+    References:
+        [REF-MONTGOMERY-PECK-VINING-2021, Chapter 3]. No equation is evaluated.
+
+    """
+    best: int | None = None
+    for j in range(len(rows[0])):
+        first = rows[0][j]
+        if first == 0.0 or any(row[j] != first for row in rows):
+            continue
+        if first == 1.0:
+            return j
+        if best is None:
+            best = j
+    return best
+
+
+def _offset_shift(values: Vector) -> float:
+    """Return a constant ``c`` to subtract from a response far from zero.
+
+    ``c`` is the response mean, used only when every value has the same sign
+    and the range is at most ``1e-6`` of ``|c|``; every difference ``y - c`` is
+    then exact (Sterbenz). Otherwise ``0.0``.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    low, high = min(values), max(values)
+    if low <= 0.0 <= high or high == low:
+        return 0.0
+    center = math.fsum(values) / len(values)
+    if (high - low) > _OFFSET_SPREAD_RATIO * abs(center):
+        return 0.0
+    return center
+
+
 # ---------------------------------------------------------------------------
 # Linear-model results
 # ---------------------------------------------------------------------------
@@ -809,6 +943,40 @@ def _safe_ratio_p(estimate: float, error: float, df: int) -> tuple[float, float]
     return math.copysign(math.inf, estimate), 0.0
 
 
+# A residual sum of squares below ``(16 eps)^2 sum w y^2`` is the rounding noise
+# of the QR solve (about ``eps`` times the response norm), not a residual.
+_EXACT_FIT_EPSILONS = 16.0
+_EPSILON = math.ulp(1.0)
+
+
+def _exact_fit_ratio(
+    estimate: float, column_peak: float, response_peak: float
+) -> tuple[float, float]:
+    """Return ``(t, p)`` of a coefficient of an exactly consistent fit.
+
+    With zero residual variance the standard error is zero. A coefficient
+    whose term ``estimate * column_peak`` is below ``16 eps`` times the
+    response peak is zero to the resolution of the data and gets ``(0, 1)``;
+    any other gets ``(+-inf, 0)``. Neither is built from the rounding noise of
+    the solve.
+
+    Args:
+        estimate: Coefficient.
+        column_peak: Largest magnitude of its design column.
+        response_peak: Largest magnitude of the response.
+
+    Returns:
+        The t statistic and its two-sided p value.
+
+    References:
+        [EQ-LM-INF-001], [REF-CASELLA-BERGER-2002, Chapter 5].
+
+    """
+    if abs(estimate) * column_peak <= _EXACT_FIT_EPSILONS * _EPSILON * response_peak:
+        return 0.0, 1.0
+    return math.copysign(math.inf, estimate), 0.0
+
+
 def fit_linear_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -823,6 +991,27 @@ def fit_linear_model(
     ``beta = R^-1 Q' W^(1/2) y`` solves the normal equations
     ``X'WX beta = X'Wy`` and ``(X'WX)^-1 = R^-1 R^-T``. Inference assumes
     independent normal errors with variance ``sigma^2 / w_i``.
+
+    A response of extreme magnitude (peak outside ``1e-100`` to ``1e100``) is
+    fitted after an exact power-of-two rescaling, and a response far from zero
+    relative to its spread (range at most ``1e-6`` of the mean) is fitted after
+    subtracting its mean when the design holds a constant non-zero column; the
+    constant column's coefficient is then corrected by ``c / constant``. Both
+    leave ordinary fits bit-identical. A quantity that doubles cannot hold at
+    the response scale (for example a residual sum of squares of ``1e-341``)
+    refuses the whole fit.
+
+    A response that the design reproduces to rounding (residual sum of
+    squares at most ``(16 eps)^2 sum w y^2``, for example ``y = 2 x + 1`` in
+    binary fractions) has no noise to estimate: the residual sum of squares,
+    residual variance, standard errors and covariance are reported as zero,
+    ``r_squared`` is one, ``f_statistic`` is ``inf`` with ``f_p_value`` zero,
+    and each coefficient has ``t = +-inf`` and ``p = 0``, except a coefficient
+    whose term is below ``16 eps`` times the response peak (zero to the
+    resolution of the data), which has ``t = 0`` and ``p = 1``. The
+    standardized and studentized residuals and Cook's distances are ``nan``
+    there (zero divided by zero) and the log-likelihood is ``inf``. The
+    residuals and coefficients are the computed ones.
 
     Args:
         design: :class:`DesignMatrix` or ``n x p`` rows. An intercept is
@@ -840,7 +1029,9 @@ def fit_linear_model(
     Raises:
         RankDeficientDesignError: If columns are numerically dependent.
         TypeError: If an entry is not real.
-        ValueError: If shapes disagree, ``n <= p``, or weights are invalid.
+        ValueError: If shapes disagree, ``n <= p``, or weights are invalid, or
+            a result is not representable at the response scale (rescale the
+            response).
 
     Equation:
         [EQ-LINALG-009], [EQ-LM-OLS-001], [EQ-LM-INF-001], [EQ-LM-FIT-001],
@@ -858,7 +1049,15 @@ def fit_linear_model(
         raise ValueError("response length must equal the number of design rows")
     if n <= p:
         raise ValueError("linear model needs more observations than coefficients")
+    response_peak = max(abs(value) for value in y)
     w = _positive_weights(weights, n)
+    constant_index = _constant_column(rows)
+    shift = _offset_shift(y) if constant_index is not None else 0.0
+    if shift != 0.0:
+        y = tuple(value - shift for value in y)
+        has_intercept = True
+    exponent = _response_scale_exponent(y)
+    y = _scale_response(y, exponent)
     root_w = tuple(math.sqrt(value) for value in w)
     weighted_rows = tuple(
         tuple(r * value for value in row) for r, row in zip(root_w, rows, strict=True)
@@ -874,12 +1073,35 @@ def fit_linear_model(
     residuals = tuple(value - fit for value, fit in zip(y, fitted, strict=True))
     weighted_residuals = tuple(r * e for r, e in zip(root_w, residuals, strict=True))
     rss = math.fsum(e * e for e in weighted_residuals)
+    exact_fit = rss <= (_EXACT_FIT_EPSILONS * _EPSILON) ** 2 * math.fsum(
+        wi * yi * yi for wi, yi in zip(w, y, strict=True)
+    )
+    if exact_fit:
+        rss = 0.0
     df = n - p
     sigma2 = rss / df
     gram_inverse = factor.gram_inverse()
     covariance = tuple(tuple(sigma2 * value for value in row) for row in gram_inverse)
     errors = tuple(math.sqrt(max(covariance[j][j], 0.0)) for j in range(p))
+    out_beta = _restore_vector(beta, exponent, "coefficients")
     ratios = [_safe_ratio_p(b, e, df) for b, e in zip(beta, errors, strict=True)]
+    if shift != 0.0 and constant_index is not None:
+        shifted = out_beta[constant_index] + shift / rows[0][constant_index]
+        if not math.isfinite(shifted):
+            raise _unrepresentable("the shifted constant coefficient")
+        out_beta = (
+            out_beta[:constant_index] + (shifted,) + out_beta[constant_index + 1 :]
+        )
+        ratios[constant_index] = _safe_ratio_p(
+            math.ldexp(shifted, -exponent), errors[constant_index], df
+        )
+    if exact_fit:
+        ratios = [
+            _exact_fit_ratio(
+                out_beta[j], max(abs(row[j]) for row in rows), response_peak
+            )
+            for j in range(p)
+        ]
     k0 = 1 if has_intercept else 0
     if has_intercept:
         total_weight = math.fsum(w)
@@ -922,27 +1144,45 @@ def fit_linear_model(
         log_likelihood += 0.5 * math.fsum(math.log(value) for value in w)
     else:
         log_likelihood = math.inf
+    if exponent != 0 and math.isfinite(log_likelihood):
+        log_likelihood -= n * exponent * math.log(2.0)
     aic, _, bic = information_criteria(log_likelihood, p + 1, n)
+    out_fitted = _restore_vector(fitted, exponent, "fitted values")
+    if shift != 0.0:
+        out_fitted = tuple(value + shift for value in out_fitted)
+    out_errors = _restore_vector(errors, exponent, "standard errors")
+    out_covariance = tuple(
+        _restore_vector(row, 2 * exponent, "the coefficient covariance")
+        for row in covariance
+    )
+    for j in range(p):
+        _restore_scalar(covariance[j][j], 2 * exponent, "the coefficient variance")
+    out_rss = _restore_scalar(rss, 2 * exponent, "the residual sum of squares")
+    out_tss = _restore_scalar(tss, 2 * exponent, "the total sum of squares")
+    out_sigma2 = _restore_scalar(sigma2, 2 * exponent, "the residual variance")
+    out_sigma = _restore_scalar(
+        math.sqrt(sigma2), exponent, "the residual standard error"
+    )
     return LinearModelResult(
-        coefficients=beta,
-        standard_errors=errors,
+        coefficients=out_beta,
+        standard_errors=out_errors,
         t_values=tuple(t for t, _ in ratios),
         p_values=tuple(pv for _, pv in ratios),
         column_names=names,
-        covariance=covariance,
+        covariance=out_covariance,
         unscaled_covariance=gram_inverse,
-        fitted_values=fitted,
-        residuals=residuals,
+        fitted_values=out_fitted,
+        residuals=_restore_vector(residuals, exponent, "residuals"),
         weights=w,
         design=rows,
         has_intercept=has_intercept,
         n_observations=n,
         n_parameters=p,
         df_residual=df,
-        residual_sum_squares=rss,
-        total_sum_squares=tss,
-        residual_variance=sigma2,
-        residual_standard_error=math.sqrt(sigma2),
+        residual_sum_squares=out_rss,
+        total_sum_squares=out_tss,
+        residual_variance=out_sigma2,
+        residual_standard_error=out_sigma,
         r_squared=r_squared,
         adjusted_r_squared=adjusted,
         f_statistic=f_statistic,

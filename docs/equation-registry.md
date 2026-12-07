@@ -2451,7 +2451,11 @@ With centroid `c` of the best `n` vertices and worst vertex `w`, trial points
 are `c + t(c - w)` for reflection `t=1`, expansion `t=2`, outside/inside
 contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 
-- Domain: any objective; no convergence guarantee in general.
+- Domain: any objective; no convergence guarantee in general. A simplex that
+  has met the tolerance is confirmed by a restart from a fresh axis-aligned
+  simplex around the best point: convergence is reported only when the
+  restart reproduces the value to the tolerance and the point to its square
+  root, after at most three restarts.
 - Meaning: derivative-free minimization for noisy or non-smooth objectives.
 - Code: `numerics.optimize.minimize_nelder_mead`.
 - Source: [REF-NELDER-MEAD-1965].
@@ -3154,7 +3158,12 @@ exactly. Special value: `Phi_2(0, 0; rho) = 1/4 + asin(rho) / (2 pi)`.
 - Domain: real limits (infinite limits handled explicitly), `rho in [-1, 1]`.
 - Meaning: joint failure probability of two linearized components; computed
   with 6, 12, or 20 Gauss-Legendre nodes [EQ-REL-BVN-002] to about `1e-15`
-  absolute error.
+  absolute error. A quadrant probability that this scheme puts below `1e-4`
+  is recomputed as `integral_h^inf phi(x) Q((k - rho x) / sqrt(1 - rho^2)) dx`,
+  an integral of a positive integrand without cancellation, by adaptive
+  Gauss-Legendre quadrature with the maximum of the integrand factored out;
+  the tests assert a relative error of `1e-10` there, down to the smallest
+  double.
 - Code: `engineering.reliability.bivariate_normal_cdf`.
 - Source: [REF-GENZ-2004], [REF-DREZNER-WESOLOWSKY-1990].
 
@@ -12674,6 +12683,32 @@ first order `s (f(x + s h) - f(x)) / h` when `x + 2 s h` also fails.
 - Meaning: gradients next to a domain boundary without leaving the domain.
 - Code: `numerics.optimize.central_gradient`, `numerics.optimize.forward_gradient`.
 - Source: [REF-FORNBERG-1988], [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
+
+### EQ-OPT-FD-005 — Extrapolated central difference with an error estimate
+
+`D_k = [f(x + h_k e_j) - f(x - h_k e_j)] / (2 h_k)`, `h_k = h_0 / 2^k`;
+value `D_k + (D_k - D_(k-1)) / 3`, estimate `|D_k - D_(k-1)| / 3 + r_k`,
+`r_k = 2 eps (max |f| + |x_j| |D_k|) / (2 h_k)`.
+
+- Domain: `f` three times continuously differentiable near `x` for the
+  extrapolation; the truncation term `h^2 f'''/6` of [EQ-OPT-FD-001] then
+  divides by four per halving, so one third of the last change estimates it
+  and removes it. `r_k` models the rounding noise of a backward-stable `f`
+  (`eps |f|` from the result and `eps |x_j| |df/dx_j|` from the rounded
+  argument).
+- Meaning: the level with the smallest estimate is returned with a status:
+  `plateau` when successive changes contract by a factor between 2 and 8 or
+  sit below `r_k`, and the scaled second difference
+  `|f(x+h) - 2 f(x) + f(x-h)| / h` shrinks with `h`; `nonsmooth` when it does
+  not shrink (a kink, a jump, a pole inside the step); `no_plateau`
+  otherwise. A change that grows by more than a factor of 8 discards the
+  coarser levels, the value must agree with every finer `D_k` to within
+  `3 r_k`, and with one quotient at `0.37 h`. The estimate is not a bound: a
+  feature narrower than every step tried is not seen.
+- Code: `numerics.optimize.checked_central_jacobian`,
+  `numerics.optimize.CheckedJacobian`.
+- Source: [REF-RIDDERS-1982], [REF-NOCEDAL-WRIGHT-2006, Section 8.1],
+  [REF-DENNIS-SCHNABEL-1996, Section 5.4].
 
 ### EQ-OPT-WOLFE-001 — Strong Wolfe conditions
 

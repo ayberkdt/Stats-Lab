@@ -24,7 +24,7 @@ from __future__ import annotations
 import math
 import warnings
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import NormalDist
 from typing import Literal
 
@@ -43,6 +43,10 @@ from uncertis.stats.inference.regression.linear_models import (
     _coerce_design,
     _factorize,
     _positive_weights,
+    _response_scale_exponent,
+    _restore_scalar,
+    _restore_vector,
+    _scale_response,
     _validate_level,
 )
 from uncertis.stats.inference.testing.sampling_distributions import (
@@ -616,6 +620,92 @@ def _weighted_factor(
     return _factorize(scaled, names, rank_tolerance)
 
 
+_ILL_CONDITIONED_RATIO = 1e-6
+
+
+def _halving_failure_message(factor: HouseholderQR) -> str:
+    """Return the step-halving refusal, naming a near-singular working design.
+
+    The smallest ratio ``|R_jj| / ||x_j||`` is the quantity the rank test
+    compares with the tolerance; when it is below ``1e-6`` the weighted design
+    is reported as numerically rank deficient or very ill conditioned.
+
+    References:
+        [EQ-LINALG-009], [REF-GOLUB-VANLOAN-2013, Section 5.4].
+
+    """
+    message = "IRLS step halving failed to reduce the deviance"
+    ratios = [
+        abs(factor.r[j][j]) / norm
+        for j, norm in enumerate(factor.column_norms)
+        if norm > 0.0
+    ]
+    if ratios and min(ratios) < _ILL_CONDITIONED_RATIO:
+        message += (
+            "; the weighted design is numerically rank deficient or very ill "
+            f"conditioned at this step (smallest |R_jj|/||x_j|| = {min(ratios):.1e}, "
+            f"rank tolerance {factor.tolerance:g})"
+        )
+    return message
+
+
+def _restore_gaussian_scale(result: GLMResult, exponent: int) -> GLMResult:
+    """Map a Gaussian fit of the ``2**-exponent`` scaled response back to its units.
+
+    Coefficients, errors, means and residuals scale with ``2**exponent``;
+    deviance, Pearson statistic, dispersion and covariance with its square; the
+    Wald ratios, p-values, weights and degrees of freedom do not change. A
+    quantity that doubles cannot hold is refused.
+
+    References:
+        [EQ-GLM-DEV-001], [EQ-GLM-AIC-001], [REF-MCCULLAGH-NELDER-1989, Chapter 2].
+
+    """
+    square = 2 * exponent
+    log_likelihood = result.log_likelihood
+    if math.isfinite(log_likelihood):
+        log_likelihood -= result.n_observations * exponent * math.log(2.0)
+    aic, _, bic = information_criteria(
+        log_likelihood, result.parameter_count, result.n_observations
+    )
+    covariance = tuple(
+        _restore_vector(row, square, "the coefficient covariance")
+        for row in result.covariance
+    )
+    for j, row in enumerate(result.covariance):
+        _restore_scalar(row[j], square, "the coefficient variance")
+    return replace(
+        result,
+        coefficients=_restore_vector(result.coefficients, exponent, "coefficients"),
+        standard_errors=_restore_vector(
+            result.standard_errors, exponent, "standard errors"
+        ),
+        covariance=covariance,
+        fitted_values=_restore_vector(result.fitted_values, exponent, "fitted values"),
+        linear_predictor=_restore_vector(
+            result.linear_predictor, exponent, "the linear predictor"
+        ),
+        offset=_restore_vector(result.offset, exponent, "the offset"),
+        deviance=_restore_scalar(result.deviance, square, "the deviance"),
+        null_deviance=_restore_scalar(
+            result.null_deviance, square, "the null deviance"
+        ),
+        pearson_chi2=_restore_scalar(
+            result.pearson_chi2, square, "the Pearson statistic"
+        ),
+        dispersion=_restore_scalar(result.dispersion, square, "the dispersion"),
+        deviance_residuals=_restore_vector(
+            result.deviance_residuals, exponent, "deviance residuals"
+        ),
+        pearson_residuals=_restore_vector(
+            result.pearson_residuals, exponent, "Pearson residuals"
+        ),
+        log_likelihood=log_likelihood,
+        aic=aic,
+        bic=bic,
+    )
+
+
 def _irls(
     family: GLMFamily,
     rows: Matrix,
@@ -671,7 +761,7 @@ def _irls(
             or new_deviance > deviance + 1e-12 * (abs(deviance) + 1.0)
         ):
             if halvings == 30:
-                raise ValueError("IRLS step halving failed to reduce the deviance")
+                raise ValueError(_halving_failure_message(factor))
             halvings += 1
             candidate = tuple(
                 0.5 * (a + b) for a, b in zip(candidate, beta, strict=True)
@@ -857,8 +947,11 @@ def fit_glm(
         RankDeficientDesignError: If the design is rank deficient.
         SeparationError: If binomial separation is certified and
             ``on_separation="error"``.
-        ValueError: If inputs are invalid, ``n <= p``, or IRLS cannot find a
-            valid step.
+        ValueError: If inputs are invalid, ``n <= p``, IRLS cannot find a
+            valid step (the message says when the weighted design is
+            numerically rank deficient or very ill conditioned), or a Gaussian
+            result is not representable at the response scale (rescale the
+            response).
 
     Warns:
         GLMConvergenceWarning: If the iteration limit is reached.
@@ -896,6 +989,11 @@ def fit_glm(
     offsets = as_vector(offset, name="offset") if offset is not None else (0.0,) * n
     if len(offsets) != n:
         raise ValueError("offset must have one entry per observation")
+    exponent = 0
+    if glm.name == "gaussian":
+        exponent = _response_scale_exponent(y + offsets)
+        y = _scale_response(y, exponent)
+        offsets = _scale_response(offsets, exponent)
     state = _irls(
         glm,
         rows,
@@ -983,7 +1081,7 @@ def fit_glm(
     log_likelihood = _log_likelihood(glm, y, state.mu, w, state.deviance)
     k = p + (1 if estimated else 0)
     aic, _, bic = information_criteria(log_likelihood, k, n)
-    return GLMResult(
+    result = GLMResult(
         family=glm.name,
         link=glm.link_name,
         coefficients=state.beta,
@@ -1019,3 +1117,4 @@ def fit_glm(
         n_observations=n,
         n_parameters=p,
     )
+    return result if exponent == 0 else _restore_gaussian_scale(result, exponent)

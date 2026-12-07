@@ -48,7 +48,10 @@ from functools import cache, cached_property
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real
-from uncertis.engineering.risk.conformity.scalar import _legendre_rule
+from uncertis.engineering.risk.conformity.scalar import (
+    _conformance_split,
+    _legendre_rule,
+)
 
 __all__ = [
     "Ellipse",
@@ -68,6 +71,10 @@ _SQRT_2PI = math.sqrt(2.0 * math.pi)
 _TRUNCATION = 8.0
 _MAX_PANELS = 400
 _WIDTH = 2.5
+# Absolute resolution of a probability from the quadrature of ``_mass``: the
+# omitted mass beyond eight standard deviations (below 1.3e-15) plus rounding.
+_QUADRATURE_RESOLUTION = 2.0e-15
+_EPS = 2.0**-52
 
 Point = tuple[float, float]
 Matrix = tuple[tuple[float, float], tuple[float, float]]
@@ -903,6 +910,13 @@ class RegionSpecificRisk:
         producer_risk: ``P(q in T | y)``, the risk of rejecting it.
         accepted: Whether ``y`` lies in the acceptance region (``None`` when
             none was given).
+        risk_resolution: Absolute error that ``consumer_risk`` may carry. A
+            rectangle under an uncorrelated posterior is evaluated as the
+            complement of a product of side probabilities, accurate in
+            relative terms down to the smallest representable risk; any other
+            region comes from a quadrature whose absolute resolution is about
+            ``2e-15``, and a ``consumer_risk`` not above this value is not
+            resolved.
 
     References:
         [EQ-MEAS-CONF-051].
@@ -915,6 +929,7 @@ class RegionSpecificRisk:
     consumer_risk: float
     producer_risk: float
     accepted: bool | None
+    risk_resolution: float = 0.0
 
 
 def _posterior(
@@ -988,6 +1003,82 @@ def _prepare(
     return pm, pc, _matrix(error_covariance, "error_covariance")
 
 
+def _rectangle_split(
+    region: Region, mean: Point, cov: Matrix
+) -> tuple[float, float] | None:
+    """Return ``(P(inside), P(outside))`` of an axis-parallel rectangle, if exact.
+
+    For a rectangle and an uncorrelated normal law the probability is a
+    product of one-dimensional interval probabilities, and the probability of
+    the complement is ``1 - prod(1 - q_i)`` with the side complements ``q_i``
+    taken from tail probabilities, evaluated as
+    ``-expm1(sum(log1p(-q_i)))`` [EQ-MEAS-CONF-051].
+
+    Args:
+        region: The region.
+        mean: Mean of the normal vector.
+        cov: Positive definite covariance.
+
+    Returns:
+        ``(inside, outside)``, or ``None`` when the region is not an
+        axis-parallel rectangle or the covariance has a non-zero
+        off-diagonal entry.
+
+    References:
+        [EQ-MEAS-CONF-051].
+
+    """
+    if not isinstance(region, ConvexPolygon) or cov[0][1] != 0.0 or cov[1][0] != 0.0:
+        return None
+    vertices = region.vertices
+    xs = sorted({v[0] for v in vertices})
+    ys = sorted({v[1] for v in vertices})
+    if len(vertices) != 4 or len(xs) != 2 or len(ys) != 2:
+        return None
+    if {(x, y) for x in xs for y in ys} != set(vertices):
+        return None
+    inside = 1.0
+    log_keep = 0.0
+    full = False
+    for (lo, hi), m, var in ((xs, mean[0], cov[0][0]), (ys, mean[1], cov[1][1])):
+        side_in, side_out = _conformance_split(m, math.sqrt(var), lo, hi)
+        inside *= side_in
+        if side_out >= 1.0:
+            full = True
+        else:
+            log_keep += math.log1p(-side_out)
+    return inside, (1.0 if full else -math.expm1(log_keep))
+
+
+def _mass_and_complement(
+    region: Region, mean: Point, cov: Matrix, order: int
+) -> tuple[float, float, float]:
+    """Return ``P(X in region)``, ``P(X not in region)`` and its resolution.
+
+    Args:
+        region: Convex region.
+        mean: Mean of ``X``.
+        cov: Positive definite covariance.
+        order: Nodes per panel.
+
+    Returns:
+        The probability, the probability of the complement and the absolute
+        error the complement may carry. An axis-parallel rectangle under an
+        uncorrelated law has the closed form of :func:`_rectangle_split`;
+        otherwise the complement is ``1 - P`` with the resolution of the
+        quadrature.
+
+    References:
+        [EQ-MEAS-CONF-051].
+
+    """
+    split = _rectangle_split(region, mean, cov)
+    if split is not None:
+        return split[0], split[1], 4.0 * _EPS * split[1]
+    p = _mass(region, mean, cov, order, 1)
+    return p, 1.0 - p, _QUADRATURE_RESOLUTION
+
+
 def region_specific_risk(
     reading: Sequence[float],
     tolerance: Region,
@@ -1003,7 +1094,12 @@ def region_specific_risk(
     The posterior of the true value is ``N(K y + b, S)`` with
     ``S = (Sigma_q^-1 + Sigma_e^-1)^-1``; without a prior it is
     ``N(y, Sigma_e)``. The specific consumer's risk is ``1 - P(q in T | y)``
-    and the producer's is ``P(q in T | y)`` [EQ-MEAS-CONF-051].
+    and the producer's is ``P(q in T | y)`` [EQ-MEAS-CONF-051]. For a
+    rectangle and an uncorrelated posterior the consumer's risk is the
+    complement of a product of side probabilities, taken from tail
+    probabilities, so it keeps its relative accuracy far into the tail;
+    otherwise it is ``1 - P`` and ``risk_resolution`` gives its absolute
+    resolution.
 
     Args:
         reading: The reading ``y``.
@@ -1028,14 +1124,15 @@ def region_specific_risk(
     pm, pc, se = _prepare(prior_mean, prior_covariance, error_covariance)
     s, k, b = _posterior(pm, pc, se)
     m = (k[0][0] * y[0] + k[0][1] * y[1] + b[0], k[1][0] * y[0] + k[1][1] * y[1] + b[1])
-    p = _mass(tolerance, m, s, order, 1)
+    p, complement, resolution = _mass_and_complement(tolerance, m, s, order)
     return RegionSpecificRisk(
         m,
         s,
         p,
-        1.0 - p,
+        complement,
         p,
         None if acceptance is None else acceptance.contains(*y),
+        resolution,
     )
 
 

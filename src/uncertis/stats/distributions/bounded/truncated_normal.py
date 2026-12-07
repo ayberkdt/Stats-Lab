@@ -387,6 +387,45 @@ class TruncatedNormal(ContinuousDistribution):
         logarithm = self._log_sf(require_finite_real(x, name="x"))
         return math.exp(logarithm) if logarithm > -745.2 else 0.0
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` from the log-space tails where ``F(x)`` underflows.
+
+        Args:
+            x: Finite real point.
+            value: The family's ``cdf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log F(x)``, formed from the difference of the normal log tails
+            (never from the underflowed probability).
+
+        Equation:
+            [EQ-DIST-TN-002], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 13], [REF-NIST-DLMF, Section 7.9].
+
+        """
+        return self._log_cdf(x)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` from the log-space tails where ``S(x)`` underflows.
+
+        Args:
+            x: Finite real point.
+            value: The family's ``sf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log S(x)``, formed from the difference of the normal log tails.
+
+        Equation:
+            [EQ-DIST-TN-002], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-JKB-1994, Chapter 13], [REF-NIST-DLMF, Section 7.9].
+
+        """
+        return self._log_sf(x)
+
     def _coordinate(self, t: float) -> float:
         """Map an unconstrained coordinate ``t`` into the support.
 

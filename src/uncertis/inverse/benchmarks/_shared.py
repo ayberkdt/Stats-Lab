@@ -10,10 +10,15 @@ from uncertis.numerics.linalg.dense import Vector
 def gauss_legendre(order: int) -> tuple[Vector, Vector]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` (Newton).
 
+    Raises:
+        ValueError: If ``order`` is not an integer of at least one.
+
     References:
         [EQ-INV-APP-GRAV-006]. No equation is evaluated.
 
     """
+    if isinstance(order, bool) or not isinstance(order, int) or order < 1:
+        raise ValueError("order must be an integer of at least 1")
     nodes: list[float] = []
     weights: list[float] = []
     for i in range(order):

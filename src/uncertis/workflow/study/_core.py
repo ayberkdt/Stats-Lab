@@ -56,6 +56,11 @@ class UQStudy(
         cache: ``True`` (a new :class:`~uncertis.uq.EvaluationCache`) or a
             cache shared by every stage, so identical runs are reused across
             stages. Cache hits are reported, never counted as evaluations.
+            An entry is keyed by the exact inputs and by the forward
+            callable of the model. A callable whose captured state
+            changes between stages is not detected, and the study would
+            then reuse values of the earlier state: clear the cache
+            after such a change, or do not share it.
         executor: Optional :class:`concurrent.futures.Executor` used for
             batch evaluation (propagation and fresh samples, and any library
             code that calls ``evaluate_many``). Results do not depend on it.

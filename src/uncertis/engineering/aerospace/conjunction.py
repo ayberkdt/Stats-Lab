@@ -76,6 +76,11 @@ PC_METHODS: tuple[str, ...] = ("exact", "foster", "chan", "small-object")
 
 _MAX_SERIES_TERMS = 2_000_000
 _DEFAULT_FOSTER_START = 16
+_EPSILON = 2.220446049250313e-16
+# Binary exponent of the largest variance outside which the plane data are
+# rescaled by a power of two (variances in about 1e-60 .. 1e60 m^2 are left
+# exactly as given).
+_ORDINARY_VARIANCE_EXPONENT = 200
 
 
 @dataclass(frozen=True, slots=True)
@@ -440,6 +445,67 @@ def _require_conditioned(matrix: tuple[tuple[float, ...], ...]) -> None:
         raise ValueError("covariance is numerically singular")
 
 
+def _length_rescaled(
+    miss: tuple[float, float],
+    cov: tuple[tuple[float, float], tuple[float, float]],
+    radius: float,
+) -> tuple[tuple[float, float], tuple[tuple[float, float], tuple[float, float]], float]:
+    """Return the plane data rescaled by an exact power of two of length.
+
+    ``Pc`` is homogeneous of degree zero in length (the miss vector and the
+    radius scale with ``c``, the covariance with ``c^2``), but the determinant
+    of the covariance overflows near ``1e154`` per variance product and
+    underflows below ``1e-154``. When the largest variance has a binary
+    exponent outside ``[-200, 200]`` all lengths are multiplied by
+    ``2^-k`` (the covariance by ``2^-2k``) with ``k`` chosen so that the
+    largest variance lies in ``[0.5, 2)``; the factor is a power of two, so the
+    mantissas, and hence the probability, are unchanged. Data inside the
+    ordinary range are returned as given.
+
+    Args:
+        miss: Validated miss vector in m.
+        cov: Validated ``2 x 2`` covariance in m^2.
+        radius: Validated hard-body radius in m.
+
+    Returns:
+        The (possibly rescaled) miss vector, covariance and radius.
+
+    Raises:
+        ValueError: If the miss vector or the radius cannot be represented
+            after the rescaling (it is then many orders of magnitude away from
+            the covariance scale and the probability is outside the range of
+            doubles).
+
+    References:
+        [REF-NASA-CARA-HANDBOOK, Appendix N]. Evaluates [EQ-AERO-PC-002].
+
+    """
+    variance = max(abs(cov[0][0]), abs(cov[1][1]))
+    exponent = math.frexp(variance)[1]
+    if -_ORDINARY_VARIANCE_EXPONENT <= exponent <= _ORDINARY_VARIANCE_EXPONENT:
+        return miss, cov, radius
+    shift = -(exponent // 2)
+    try:
+        miss_scaled = (math.ldexp(miss[0], shift), math.ldexp(miss[1], shift))
+        radius_scaled = math.ldexp(radius, shift)
+    except OverflowError as error:
+        raise ValueError(
+            "the miss vector or the hard-body radius overflows against the "
+            "covariance scale; the probability is outside the range of doubles"
+        ) from error
+    if radius_scaled == 0.0:
+        raise ValueError(
+            "the hard-body radius underflows against the covariance scale; the "
+            "probability is below the range of doubles"
+        )
+    twice = 2 * shift
+    cov_scaled = (
+        (math.ldexp(cov[0][0], twice), math.ldexp(cov[0][1], twice)),
+        (math.ldexp(cov[1][0], twice), math.ldexp(cov[1][1], twice)),
+    )
+    return miss_scaled, cov_scaled, radius_scaled
+
+
 def _validated_plane(
     miss_vector: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -678,7 +744,11 @@ def foster_probability(
     differ by at most ``tolerance`` times the value, or ``max_nodes`` is
     reached; the result is then flagged as not converged. The method resolves
     features down to about ``R / n``; it is unreliable when the covariance is
-    much smaller than the disc and the miss is far outside it.
+    much smaller than the disc and the miss is far outside it. The probability
+    is unchanged when all lengths are multiplied by one factor, so a
+    covariance whose variances lie outside about ``1e-60 .. 1e60`` m^2 is
+    first rescaled by an exact power of two (the determinant would otherwise
+    overflow or underflow); data inside that range are used as given.
 
     Args:
         miss_vector: Mean ``(x, y)`` of the relative position in the plane (m).
@@ -694,7 +764,9 @@ def foster_probability(
         TypeError: If an entry is not real or ``max_nodes`` is not an integer.
         ValueError: If shapes are wrong, the covariance is not symmetric
             positive definite, the radius is not positive, ``tolerance`` is
-            outside ``(0, 1)`` or ``max_nodes`` is below 16.
+            outside ``(0, 1)`` or ``max_nodes`` is below 16, or the miss
+            vector or radius is not representable once the lengths are
+            rescaled to the covariance scale (see above).
 
     Equation:
         [EQ-AERO-PC-002].
@@ -705,6 +777,7 @@ def foster_probability(
 
     """
     miss, cov, radius = _validated_plane(miss_vector, covariance, hard_body_radius)
+    miss, cov, radius = _length_rescaled(miss, cov, radius)
     tol = require_finite_real(tolerance, name="tolerance")
     if not 0.0 < tol < 1.0:
         raise ValueError("tolerance must lie in (0, 1)")
@@ -834,6 +907,57 @@ def chan_series_probability(
     )
 
 
+def _chord_rounding_allowance(
+    miss: tuple[float, float],
+    cov: tuple[tuple[float, float], tuple[float, float]],
+    radius: float,
+    probability: float,
+) -> float:
+    """Return the rounding allowance of the chord probabilities of ``"exact"``.
+
+    The quadrature of :func:`~uncertis.stats.multivariate.gaussian_disc_probability`
+    multiplies a density by the chord probability ``Phi(b) - Phi(a)`` across
+    the minor axis, evaluated as ``1 - tail - tail`` near the centre and as a
+    difference of two ``erfc`` tails elsewhere. A chord of width ``2 R / s``
+    (``s`` the minor standard deviation) therefore carries the relative
+    rounding error ``eps max(1, t) / min(1, R / s)``, where ``t`` is the
+    minor-axis offset of the miss in units of ``s``; it grows without bound as
+    the disc shrinks against the covariance and is not seen by the quadrature
+    error estimate, which measures truncation only. The allowance is this
+    relative error times the probability (an estimate, not a bound).
+
+    Args:
+        miss: Miss vector in m.
+        cov: Positive-definite ``2 x 2`` covariance in m^2.
+        radius: Hard-body radius in m.
+        probability: Computed probability.
+
+    Returns:
+        The absolute allowance, zero for a zero probability.
+
+    References:
+        [REF-HIGHAM-2002]. Evaluates [EQ-AERO-PC-002].
+
+    """
+    if probability == 0.0:
+        return 0.0
+    (a, b), (_, d) = cov
+    low = 0.5 * (a + d) - math.hypot(0.5 * (a - d), b)
+    sigma = math.sqrt(low)
+    first = (b, low - a)
+    second = (low - d, b)
+    if abs(first[0]) + abs(first[1]) >= abs(second[0]) + abs(second[1]):
+        axis = first
+    else:
+        axis = second
+    length = math.hypot(*axis)
+    if length > 0.0:
+        offset = abs(axis[0] * miss[0] + axis[1] * miss[1]) / length
+    else:
+        offset = math.hypot(*miss)
+    return _EPSILON * max(1.0, offset / sigma) / min(1.0, radius / sigma) * probability
+
+
 def _plane_probability(
     miss: tuple[float, float],
     cov: tuple[tuple[float, float], tuple[float, float]],
@@ -844,18 +968,24 @@ def _plane_probability(
     """Evaluate ``Pc`` for validated plane data with the chosen method.
 
     Raises:
-        ValueError: For an unknown method or a non-isotropic covariance with
-            ``method="chan"``.
+        ValueError: For an unknown method, a non-isotropic covariance with
+            ``method="chan"``, or data that cannot be represented once the
+            lengths are rescaled to the covariance scale.
 
     References:
         [REF-NASA-CARA-HANDBOOK, Appendix N]. Evaluates [EQ-AERO-PC-002].
 
     """
+    miss, cov, radius = _length_rescaled(miss, cov, radius)
     if method == "exact":
         result = gaussian_disc_probability(miss, cov, radius, tolerance=tolerance)
+        probability = min(1.0, max(0.0, result.probability))
         return ConjunctionProbability(
-            min(1.0, max(0.0, result.probability)),
-            result.error_estimate,
+            probability,
+            max(
+                result.error_estimate,
+                _chord_rounding_allowance(miss, cov, radius, probability),
+            ),
             "exact",
             result.converged,
         )
@@ -901,6 +1031,17 @@ def collision_probability(
     against the covariance length scale; its first neglected term is
     returned as the error estimate).
 
+    The probability is unchanged when the miss vector, the radius and the
+    covariance are rescaled together (lengths by ``c``, the covariance by
+    ``c^2``). A covariance whose largest variance lies outside about
+    ``1e-60 .. 1e60`` m^2 is therefore rescaled by an exact power of two before
+    any method runs, so that every method returns the value of the unit-scale
+    problem; data inside that range are used as given. The error estimate of
+    ``"exact"`` is the larger of the quadrature estimate and a rounding
+    allowance for the chord probabilities, which grows as the disc shrinks
+    against the covariance (a disc of radius ``1e-6`` standard deviations has a
+    relative rounding error near ``1e-11``).
+
     Args:
         geometry: Encounter geometry from :func:`encounter_plane_geometry` or
             :func:`plane_encounter`.
@@ -914,8 +1055,10 @@ def collision_probability(
     Raises:
         TypeError: If ``geometry`` is not an :class:`EncounterGeometry`.
         ValueError: If ``method`` is unknown, ``tolerance`` is outside
-            ``(0, 1)``, or ``"chan"`` is requested for a non-isotropic
-            covariance.
+            ``(0, 1)``, ``"chan"`` is requested for a non-isotropic
+            covariance, or the miss vector or radius is not representable once
+            the lengths are rescaled to the covariance scale (the probability
+            is then outside the range of doubles).
 
     Equation:
         [EQ-AERO-PC-002], [EQ-AERO-PC-003], [EQ-AERO-PC-004].

@@ -15,8 +15,10 @@ semidefinite under rounding and under any (even suboptimal) gain.
 from __future__ import annotations
 
 import math
+import sys
+import warnings
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from uncertis.inverse.filtering.state_space import (
     LinearGaussianStateSpace,
@@ -30,16 +32,66 @@ from uncertis.numerics.linalg import (
     cholesky,
     cholesky_solve,
     identity,
+    inverse_spd,
     matmul,
     matvec,
     sandwich,
     solve_lower,
+    symmetric_eigen,
     transpose,
 )
 
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
+_EPSILON = sys.float_info.epsilon
+# Below this ``R_ii / S_ii`` the sum ``H P H' + R`` can no longer hold ``R``
+# (``S_ii == (H P H')_ii`` in doubles) and the update is recomputed in
+# information form.
+_REFORMULATION_RATIO = 2.0**-53
+# Only steps with a ratio below this are examined for lost digits: a noise
+# variance of a millionth of ``S`` or more leaves the update insensitive to
+# the representation of the predicted covariance.
+_SCREEN_RATIO = 1e-6
+# Estimated relative error of the filtered covariance above which
+# ``KalmanConditioningWarning`` is issued.
+_LOSS_TOLERANCE = 1e-8
+# Eigenvalues of a singular predicted covariance within
+# ``64 n eps lambda_max`` of zero are taken as rounding by the smoother.
+_RANGE_TOLERANCE_FACTOR = 64.0
+# Largest relative part of a smoother cross-covariance outside the range of
+# the predicted covariance that is still taken for rounding.
+_RANGE_RESIDUAL = 1.5e-8
+
 Observation = Sequence[float] | None
+
+
+class KalmanConditioningWarning(UserWarning):
+    """Warn that a measurement update has lost digits of the filtered covariance.
+
+    Raised by :func:`kalman_filter` for a step whose smallest ratio
+    ``R_ii / S_ii`` of a noise variance to the innovation variance
+    ``S = H P^- H' + R`` is below ``1e-6`` and whose estimated relative error
+    ``eps * nu`` exceeds ``1e-8``, or whose ratio is below ``2**-53`` (so that
+    ``S`` cannot hold ``R``) while the information form is unavailable.
+    Here ``nu = max_i P_ii (P^-1)_ii`` measures how close the predicted
+    covariance ``P^-`` is to singular after scaling its diagonal to one: the
+    prediction ``F P F' + Q`` stores entries of the size of its largest
+    variance with relative error ``eps``, so a direction that a precise sensor
+    then reveals, and whose variance is ``1/nu`` of the diagonal, is known to
+    about ``eps * nu`` only. The estimate is a lower bound of the loss of the
+    covariance form and of the information form alike; a diffuse prior
+    (for example ``P_0 = 1e12 I``) followed by a precise sensor is the
+    typical cause. The tolerance ``1e-8`` on ``eps * nu`` was chosen from the
+    model ``F = [[1, 1], [0, 1]]``, ``H = [1, 0]``, ``R = 0.5`` with
+    ``P_0 = p I``: the final filtered covariance is exact to ``1e-11`` up to
+    ``p = 1e7`` (no warning), off by ``2e-10`` at ``p = 1e8`` and by ``1.4e-7``
+    at ``p = 1e12`` (warning), so the estimate errs on the safe side by about
+    two orders of magnitude.
+
+    References:
+        [REF-HIGHAM-2002, Chapter 1], [REF-SIMON-2006, Chapter 6].
+
+    """
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +169,18 @@ class KalmanFilterResult:
         gains: Gain per step or ``None``.
         log_likelihood_terms: ``log p(y_k | y_1:k-1)`` per step (0 if missing).
         method: Filter name such as ``"kalman"`` or ``"extended"``.
+        min_noise_ratio: Smallest ``R_ii / S_ii`` over all observed steps and
+            observation components, where ``S = H P^- H' + R`` is the
+            innovation covariance; ``None`` when no observation was processed
+            or the filter does not track it (extended and unscented
+            filters). Near one the noise dominates; a value near the unit
+            roundoff means ``S`` cannot represent ``R``.
+        information_form_steps: Steps ``k = 1..T`` whose ratio was below
+            ``2**-53`` and whose filtered state and gain were recomputed in
+            information form, ``P^+ = ((P^-)^-1 + H' R^-1 H)^-1``.
+        degraded_steps: Steps ``k = 1..T`` whose filtered covariance is
+            estimated to have lost digits (see
+            :class:`KalmanConditioningWarning`); a warning was issued.
 
     References:
         [REF-SARKKA-2013, Chapters 4 and 12].
@@ -131,6 +195,9 @@ class KalmanFilterResult:
     gains: tuple[Matrix | None, ...]
     log_likelihood_terms: tuple[float, ...]
     method: str
+    min_noise_ratio: float | None = None
+    information_form_steps: tuple[int, ...] = ()
+    degraded_steps: tuple[int, ...] = ()
 
     @property
     def steps(self) -> int:
@@ -452,6 +519,111 @@ def kalman_update(
     )
 
 
+def _noise_ratio(noise: Matrix, innovation_covariance: Matrix) -> float:
+    """Return the smallest ratio ``R_ii / S_ii`` of a noise variance to ``S``.
+
+    Args:
+        noise: Observation noise covariance ``R``.
+        innovation_covariance: Innovation covariance ``S = H P H' + R``.
+
+    Returns:
+        ``min_i R_ii / S_ii``, in ``[0, 1]`` for a positive semidefinite
+        ``H P H'`` up to rounding.
+
+    Equation:
+        [EQ-FILT-KF-002].
+
+    References:
+        [REF-HIGHAM-2002, Chapter 1], [REF-SARKKA-2013, Chapter 4].
+
+    """
+    return min(noise[i][i] / innovation_covariance[i][i] for i in range(len(noise)))
+
+
+def _prediction_information(covariance: Matrix) -> tuple[Matrix | None, float]:
+    """Return ``P^-1`` and the diagonal-scaled closeness to singular of ``P``.
+
+    ``nu = max_i P_ii (P^-1)_ii`` equals the largest ``1 / (1 - R_i^2)`` over
+    the multiple correlations ``R_i`` of one state with the others; it is one
+    for a diagonal matrix of any scale and grows without bound as ``P`` tends
+    to a singular matrix, whatever the units of the states.
+
+    Args:
+        covariance: Predicted covariance ``P``.
+
+    Returns:
+        The inverse and ``nu``, or ``(None, inf)`` when ``P`` is not
+        numerically positive definite.
+
+    Equation:
+        [EQ-LINALG-002].
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 4.2], [REF-HIGHAM-2002, Chapter 9].
+
+    """
+    try:
+        inverse = inverse_spd(covariance)
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return None, math.inf
+    spread = max(covariance[i][i] * inverse[i][i] for i in range(len(covariance)))
+    if not math.isfinite(spread):
+        return None, math.inf
+    return inverse, spread
+
+
+def _information_update(
+    model: LinearGaussianStateSpace,
+    predicted: GaussianState,
+    innovation: Vector,
+    prior_information: Matrix,
+) -> tuple[GaussianState, Matrix] | None:
+    """Condition a prediction on an observation in information form.
+
+    ``P^+ = (P^-1 + H' R^-1 H)^-1``, ``K = P^+ H' R^-1`` and
+    ``m^+ = m + K (y - H m)``. Every term is added, never subtracted, so a
+    noise variance below the rounding of ``H P H'`` costs no digits, whereas
+    the covariance form forms ``S = H P H' + R`` and ``I - K H`` with absolute
+    error ``eps`` where the small posterior entries are of the size of
+    ``R / S``.
+
+    Args:
+        model: Linear-Gaussian model supplying ``H`` and ``R``.
+        predicted: Predicted state ``N(m, P^-)``.
+        innovation: Innovation ``y - H m``.
+        prior_information: ``(P^-)^-1``.
+
+    Returns:
+        The filtered state and the gain, or ``None`` when the noise
+        covariance or the posterior information matrix is not (numerically)
+        positive definite or the result overflows.
+
+    Equation:
+        [EQ-FILT-KF-002].
+
+    References:
+        [REF-SIMON-2006, Chapter 6], [REF-SARKKA-2013, Chapter 4].
+
+    """
+    observation = model.observation_matrix
+    try:
+        noise_information = inverse_spd(model.observation_covariance)
+        information = add(
+            prior_information, sandwich(transpose(observation), noise_information)
+        )
+        covariance = inverse_spd(information)
+    except (ValueError, OverflowError, ZeroDivisionError):
+        return None
+    gain = matmul(matmul(covariance, transpose(observation)), noise_information)
+    correction = matvec(gain, innovation)
+    mean = tuple(a + b for a, b in zip(predicted.mean, correction, strict=True))
+    if not all(math.isfinite(v) for v in mean) or not all(
+        math.isfinite(v) for row in covariance for v in row
+    ):
+        return None
+    return GaussianState(mean, covariance), gain
+
+
 def kalman_filter(
     model: LinearGaussianStateSpace,
     observations: Sequence[Observation],
@@ -463,6 +635,31 @@ def kalman_filter(
     A ``None`` observation is treated as missing: the update is skipped, the
     filtered state equals the prediction, and the likelihood term is zero.
 
+    The update is the Joseph covariance form. Its loss is visible in the
+    smallest ratio ``R_ii / S_ii`` of a noise variance to the innovation
+    variance ``S = H P^- H' + R``, recorded in ``min_noise_ratio``:
+
+    * Below ``2**-53`` the sum ``S`` cannot hold ``R`` and ``1 - K H`` rounds
+      to a wrong value (with ``P_0 = I`` and ``R = 1e-30`` the small
+      filtered variance is 1.4e-2 off). The step is then recomputed in
+      information form, which adds positive terms only (error ``5e-16``
+      in the same example) and is listed in ``information_form_steps``.
+    * A diffuse prior (``P_0 = 1e12 I`` or larger) followed by a precise
+      sensor loses digits before the update, in the prediction
+      ``F P F' + Q``: the entries of size ``1e12`` carry an absolute error of
+      ``1e-4`` while the direction that the sensor reveals has variance of
+      order one, so neither update form recovers them. For a step with a
+      ratio below ``1e-6`` the loss is estimated as ``eps * nu`` with
+      ``nu = max_i P_ii (P^-1)_ii`` (the diagonal-scaled closeness of the
+      predicted covariance to singular); above ``1e-8``, or when the
+      information form is unavailable because the predicted or noise
+      covariance is singular, the step is listed in ``degraded_steps`` and
+      :class:`KalmanConditioningWarning` is issued.
+
+    Steps with a ratio of ``1e-6`` or more take the Joseph form unchanged and
+    are bit-identical to earlier results. For an observation of dimension above
+    one the log-likelihood term is still computed from ``S``.
+
     Args:
         model: Linear-Gaussian model.
         observations: Observations ``y_1, ..., y_T`` (``None`` if missing).
@@ -470,11 +667,16 @@ def kalman_filter(
 
     Returns:
         Filtered and predicted states, innovations, gains, and the
-        innovation-form log marginal likelihood.
+        innovation-form log marginal likelihood, with ``min_noise_ratio``,
+        ``information_form_steps`` and ``degraded_steps`` as the record of
+        the conditioning of the updates.
 
     Raises:
         TypeError: If the model has the wrong type.
         ValueError: If observations are empty or misshapen.
+
+    Warns:
+        KalmanConditioningWarning: If a step is estimated to have lost digits.
 
     Equation:
         [EQ-FILT-BAYES-001], [EQ-FILT-KF-001], [EQ-FILT-KF-002],
@@ -498,7 +700,12 @@ def kalman_filter(
     innovation_covariances: list[Matrix | None] = []
     gains: list[Matrix | None] = []
     terms: list[float] = []
-    for observation, control in zip(data, plan, strict=True):
+    smallest_ratio: float | None = None
+    reformulated: list[int] = []
+    degraded: list[int] = []
+    worst_loss = 0.0
+    worst_ratio = 1.0
+    for step, (observation, control) in enumerate(zip(data, plan, strict=True), 1):
         predicted = kalman_predict(model, state, control)
         cross_covariances.append(
             matmul(state.covariance, transpose(model.transition_matrix))
@@ -512,12 +719,54 @@ def kalman_filter(
             terms.append(0.0)
         else:
             update = kalman_update(model, predicted, observation)
+            ratio = _noise_ratio(
+                model.observation_covariance, update.innovation_covariance
+            )
+            if smallest_ratio is None or ratio < smallest_ratio:
+                smallest_ratio = ratio
+            if ratio < _SCREEN_RATIO:
+                prior_information, spread = _prediction_information(
+                    predicted.covariance
+                )
+                loss = _EPSILON * spread
+                if ratio < _REFORMULATION_RATIO:
+                    alternative = (
+                        None
+                        if prior_information is None
+                        else _information_update(
+                            model, predicted, update.innovation, prior_information
+                        )
+                    )
+                    if alternative is None:
+                        loss = math.inf
+                    else:
+                        reformulated.append(step)
+                        update = replace(
+                            update, state=alternative[0], gain=alternative[1]
+                        )
+                if loss > _LOSS_TOLERANCE and (
+                    math.isfinite(loss) or ratio < _REFORMULATION_RATIO
+                ):
+                    degraded.append(step)
+                    worst_loss = max(worst_loss, loss)
+                    worst_ratio = min(worst_ratio, ratio)
             state = update.state
             innovations.append(update.innovation)
             innovation_covariances.append(update.innovation_covariance)
             gains.append(update.gain)
             terms.append(update.log_likelihood)
         filtered.append(state)
+    if degraded:
+        warnings.warn(
+            f"the filtered covariance at step(s) {degraded} has lost digits: "
+            f"the noise variance is down to {worst_ratio:.3g} of the "
+            "innovation variance and the estimated relative error is "
+            f"{worst_loss:.3g} (a singular predicted or noise covariance "
+            "makes it infinite); a diffuse prior followed by a precise "
+            "sensor needs an exact diffuse initialisation",
+            KalmanConditioningWarning,
+            stacklevel=2,
+        )
     return KalmanFilterResult(
         tuple(filtered),
         tuple(predicted_states),
@@ -527,7 +776,85 @@ def kalman_filter(
         tuple(gains),
         tuple(terms),
         "kalman",
+        smallest_ratio,
+        tuple(reformulated),
+        tuple(degraded),
     )
+
+
+def _range_gain(cross: Matrix, covariance: Matrix, step: int) -> Matrix:
+    """Return ``C P^+`` for a singular positive-semidefinite ``P``.
+
+    ``P = V diag(lambda) V'`` is split at the floor ``64 n eps lambda_max``:
+    eigenvalues above it span the range, those within it are rounding noise
+    of a zero eigenvalue, and the gain is ``C V_r diag(1/lambda_r) V_r'``.
+    The rows of ``C = P_f F'`` lie in that range because
+    ``P = F P_f F' + Q`` with ``Q`` positive semidefinite, so the gain does
+    not depend on the null directions.
+
+    Args:
+        cross: ``n`` by ``n`` cross-covariance ``C``.
+        covariance: Predicted covariance ``P`` of step ``step``.
+        step: One-based step, used in messages.
+
+    Returns:
+        The ``n`` by ``n`` smoother gain.
+
+    Raises:
+        ValueError: If ``P`` has an eigenvalue below ``-64 n eps lambda_max``
+            or is not finite, or a row of ``C`` has a relative part above
+            ``1.5e-8`` outside the range of ``P``.
+
+    Equation:
+        [EQ-FILT-RTS-001].
+
+    References:
+        [REF-SARKKA-2013, Chapter 8], [REF-GOLUB-VANLOAN-2013, Section 5.5].
+
+    """
+    size = len(covariance)
+    try:
+        values, vectors = symmetric_eigen(covariance)
+    except ValueError as error:
+        raise ValueError(
+            f"predicted covariance at step {step} is not positive definite"
+        ) from error
+    top = max(abs(values[0]), abs(values[-1]))
+    floor = _RANGE_TOLERANCE_FACTOR * size * _EPSILON * top
+    if values[0] < -floor:
+        raise ValueError(
+            f"predicted covariance at step {step} is not positive semidefinite: "
+            f"smallest eigenvalue {values[0]:.3g} against largest {top:.3g}"
+        )
+    kept = [j for j, value in enumerate(values) if value > floor]
+    scale = max((abs(v) for row in cross for v in row), default=0.0)
+    gain = []
+    for row in cross:
+        coords = tuple(
+            math.fsum(row[i] * vectors[i][j] for i in range(size)) for j in kept
+        )
+        projected = tuple(
+            math.fsum(vectors[i][j] * c for c, j in zip(coords, kept, strict=True))
+            for i in range(size)
+        )
+        if any(
+            abs(a - b) > _RANGE_RESIDUAL * scale
+            for a, b in zip(row, projected, strict=True)
+        ):
+            raise ValueError(
+                f"the cross-covariance at step {step} has a component outside "
+                "the range of the singular predicted covariance"
+            )
+        weighted = tuple(c / values[j] for c, j in zip(coords, kept, strict=True))
+        gain.append(
+            tuple(
+                math.fsum(
+                    vectors[i][j] * w for w, j in zip(weighted, kept, strict=True)
+                )
+                for i in range(size)
+            )
+        )
+    return tuple(gain)
 
 
 def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
@@ -540,6 +867,21 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
     dynamics. The same recursion smooths extended (Jacobian) and unscented
     (sigma-point cross-covariance) filter outputs.
 
+    A predicted covariance that is singular (a state with no prior variance
+    and no process noise, ``Q = 0`` with a singular ``P_0``) is allowed: the
+    gain needs ``C P^+`` only on the range of the predicted covariance, where
+    the rows of ``C`` lie, and is solved there through an eigendecomposition
+    that treats eigenvalues within ``64 n eps lambda_max`` of zero as zero.
+    A positive-definite predicted covariance takes the Cholesky solve as
+    before.
+
+    The backward pass inherits the loss of the forward pass and can amplify
+    it. When the forward record lists ``degraded_steps``, one
+    ``KalmanConditioningWarning`` says so. A predicted covariance that is
+    numerically singular at or after a degraded step is refused: the
+    singularity can then be an artefact of the lost digits, and the solve on
+    the range would return moments without meaning.
+
     Args:
         result: Forward-pass record from a Gaussian filter.
 
@@ -547,7 +889,12 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
         Smoothed states for ``k = 0..T`` and smoother gains.
 
     Raises:
-        ValueError: If a predicted covariance is not positive definite.
+        ValueError: If a predicted covariance has an eigenvalue below
+            ``-64 n eps lambda_max`` (not positive semidefinite), a
+            cross-covariance has a relative part above ``1.5e-8`` outside the
+            range of a singular predicted covariance, or a predicted
+            covariance is numerically singular at or after a degraded step
+            of the forward pass.
 
     Equation:
         [EQ-FILT-RTS-001].
@@ -557,6 +904,7 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
 
     """
     steps = result.steps
+    degraded = tuple(getattr(result, "degraded_steps", ()))
     smoothed: list[GaussianState] = [result.filtered[-1]]
     gains: list[Matrix] = []
     for k in range(steps - 1, -1, -1):
@@ -567,10 +915,17 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
             gain = gain_from_cross_covariance(
                 result.cross_covariances[k], predicted.covariance
             )
-        except ValueError as error:
-            raise ValueError(
-                f"predicted covariance at step {k + 1} is not positive definite"
-            ) from error
+        except ValueError:
+            earlier = [step for step in degraded if step <= k + 1]
+            if earlier:
+                raise ValueError(
+                    f"the predicted covariance of step {k + 1} is numerically "
+                    f"singular and the forward pass lost digits at step(s) "
+                    f"{earlier}: the singularity cannot be told from that loss, "
+                    "so the smoother gain is not defined; use an exact diffuse "
+                    "initialisation or a proper prior"
+                ) from None
+            gain = _range_gain(result.cross_covariances[k], predicted.covariance, k + 1)
         mean_shift = matvec(
             gain,
             tuple(a - b for a, b in zip(following.mean, predicted.mean, strict=True)),
@@ -582,6 +937,13 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
         )
         smoothed.insert(0, GaussianState(mean, covariance))
         gains.insert(0, gain)
+    if degraded:
+        warnings.warn(
+            f"the forward pass lost digits at step(s) {list(degraded)}; the "
+            "smoothed moments inherit that loss and can amplify it",
+            KalmanConditioningWarning,
+            stacklevel=2,
+        )
     return SmootherResult(tuple(smoothed), tuple(gains))
 
 

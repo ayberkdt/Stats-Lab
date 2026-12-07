@@ -125,13 +125,17 @@ class Quaternion:
         """Return the Euclidean norm of the four components.
 
         Returns:
-            ``sqrt(w^2 + x^2 + y^2 + z^2)``.
+            ``sqrt(w^2 + x^2 + y^2 + z^2)``, formed without squaring a
+            component outside the ordinary range.
+
+        Raises:
+            ValueError: If the norm exceeds the largest finite double.
 
         References:
             [EQ-MEAS-TIME-013].
 
         """
-        return math.sqrt(self.w**2 + self.x**2 + self.y**2 + self.z**2)
+        return _euclidean_norm((self.w, self.x, self.y, self.z), "the quaternion norm")
 
     def normalized(self) -> Quaternion:
         """Return the quaternion divided by its norm.
@@ -140,16 +144,22 @@ class Quaternion:
             A unit quaternion.
 
         Raises:
-            ValueError: If the norm is zero.
+            ValueError: If the quaternion is zero.
 
         References:
             [EQ-MEAS-TIME-013].
 
         """
-        n = self.norm()
-        if n == 0.0:
+        parts = (self.w, self.x, self.y, self.z)
+        if not any(parts):
             raise ValueError("the zero quaternion has no direction")
-        return Quaternion(self.w / n, self.x / n, self.y / n, self.z / n)
+        if _ORDINARY_LOW**2 < sum(c * c for c in parts) < _ORDINARY_HIGH**2:
+            n = self.norm()
+            return Quaternion(self.w / n, self.x / n, self.y / n, self.z / n)
+        scaled, _ = _power_of_two_scaled(parts)
+        n = math.sqrt(math.fsum(c * c for c in scaled))
+        w, x, y, z = (c / n for c in scaled)
+        return Quaternion(w, x, y, z)
 
     def inverse(self) -> Quaternion:
         """Return ``q* / |q|^2``, the inverse in the quaternion algebra.
@@ -164,11 +174,27 @@ class Quaternion:
             [EQ-MEAS-TIME-013].
 
         """
-        n2 = self.norm() ** 2
-        if n2 == 0.0:
+        parts = (self.w, self.x, self.y, self.z)
+        if not any(parts):
             raise ValueError("the zero quaternion has no inverse")
-        c = self.conjugate()
-        return Quaternion(c.w / n2, c.x / n2, c.y / n2, c.z / n2)
+        if _ORDINARY_LOW**2 < sum(c * c for c in parts) < _ORDINARY_HIGH**2:
+            n2 = self.norm() ** 2
+            conj = self.conjugate()
+            return Quaternion(conj.w / n2, conj.x / n2, conj.y / n2, conj.z / n2)
+        scaled, exponent = _power_of_two_scaled(parts)
+        n2 = math.fsum(c * c for c in scaled)
+        values = (scaled[0] / n2, -scaled[1] / n2, -scaled[2] / n2, -scaled[3] / n2)
+        try:
+            result = tuple(math.ldexp(c, -exponent) for c in values)
+        except OverflowError:
+            result = (math.inf,) * 4
+        for got, exact in zip(result, values, strict=True):
+            if not math.isfinite(got) or (exact != 0.0 and got == 0.0):
+                raise ValueError(
+                    "the inverse quaternion is not representable: its components "
+                    "leave the double range"
+                )
+        return Quaternion(result[0], result[1], result[2], result[3])
 
     def require_unit(self, tolerance: float = _UNIT_TOLERANCE) -> None:
         """Refuse a quaternion whose norm differs from one.
@@ -207,12 +233,16 @@ class Quaternion:
 
         """
         vec = _vec3(axis, "axis")
-        length = math.sqrt(sum(c * c for c in vec))
-        if length == 0.0:
+        if not any(vec):
             raise ValueError("the rotation axis must not be zero")
+        length = _euclidean_norm(vec, "the axis length")
         half = 0.5 * require_finite_real(angle, name="angle")
-        s = math.sin(half) / length
-        return cls(math.cos(half), vec[0] * s, vec[1] * s, vec[2] * s)
+        if _ORDINARY_LOW < length < _ORDINARY_HIGH:
+            s = math.sin(half) / length
+            return cls(math.cos(half), vec[0] * s, vec[1] * s, vec[2] * s)
+        s = math.sin(half)
+        ux, uy, uz = (c / length for c in vec)
+        return cls(math.cos(half), ux * s, uy * s, uz * s)
 
     @classmethod
     def from_rotation_vector(cls, rotation_vector: Sequence[float]) -> Quaternion:
@@ -230,9 +260,9 @@ class Quaternion:
 
         """
         vec = _vec3(rotation_vector, "rotation_vector")
-        angle = math.sqrt(sum(c * c for c in vec))
-        if angle == 0.0:
+        if not any(vec):
             return cls(1.0, 0.0, 0.0, 0.0)
+        angle = _euclidean_norm(vec, "the rotation angle")
         return cls.from_axis_angle(vec, angle)
 
     @classmethod
@@ -359,6 +389,67 @@ class Quaternion:
         v = _vec3(vector, "vector")
         p = self * Quaternion(0.0, v[0], v[1], v[2]) * self.conjugate()
         return (p.x, p.y, p.z)
+
+
+_ORDINARY_LOW = 1e-140
+_ORDINARY_HIGH = 1e140
+
+
+def _power_of_two_scaled(values: Sequence[float]) -> tuple[tuple[float, ...], int]:
+    """Return ``values * 2^-e`` with the largest magnitude in ``[1/2, 1)``, and ``e``.
+
+    The scaling by a power of two is exact (no component of an ordinary
+    quaternion loses a bit), so a norm or ratio formed from the scaled
+    components neither underflows nor overflows.
+
+    Args:
+        values: Finite components, not all zero.
+
+    Returns:
+        The scaled components and the binary exponent ``e``.
+
+    References:
+        [EQ-MEAS-TIME-013]. No mathematical equation is evaluated.
+
+    """
+    exponent = math.frexp(max(abs(v) for v in values))[1]
+    return tuple(math.ldexp(v, -exponent) for v in values), exponent
+
+
+def _euclidean_norm(values: Sequence[float], name: str) -> float:
+    """Return ``sqrt(sum v^2)`` without squaring a component out of range.
+
+    Squares are summed directly when the sum lies in the ordinary range, which
+    keeps the value of ordinary data unchanged; otherwise the components are
+    rescaled by an exact power of two first.
+
+    Args:
+        values: Finite components.
+        name: Name of the quantity, used in the message.
+
+    Returns:
+        The Euclidean norm.
+
+    Raises:
+        ValueError: If the norm exceeds the largest finite double.
+
+    References:
+        [EQ-MEAS-TIME-013]. No mathematical equation is evaluated.
+
+    """
+    total = 0.0
+    for v in values:
+        total += v * v
+    if _ORDINARY_LOW**2 < total < _ORDINARY_HIGH**2:
+        return math.sqrt(total)
+    if not any(values):
+        return 0.0
+    scaled, exponent = _power_of_two_scaled(values)
+    root = math.sqrt(math.fsum(c * c for c in scaled))
+    try:
+        return math.ldexp(root, exponent)
+    except OverflowError:
+        raise ValueError(f"{name} exceeds the largest finite double") from None
 
 
 def _vec3(values: Sequence[float], name: str) -> tuple[float, float, float]:

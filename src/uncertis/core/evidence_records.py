@@ -53,6 +53,55 @@ __all__ = [
 ]
 
 RECORD_SCHEMA_VERSION = 1
+
+_RECORD_FIELDS: dict[str, tuple[str, ...]] = {
+    "ObservationBatch": (
+        "kind",
+        "schema_version",
+        "batch_id",
+        "observation_ids",
+        "values",
+        "units",
+        "source_ids",
+        "censored",
+        "covariance",
+        "provenance_ids",
+    ),
+    "DesignCandidate": (
+        "kind",
+        "schema_version",
+        "candidate_id",
+        "factors",
+        "instrument_ids",
+        "calibration_ids",
+        "timing",
+        "independent_units",
+        "resources",
+        "constraints",
+        "cost",
+        "executed",
+    ),
+    "ResultEvidence": (
+        "kind",
+        "schema_version",
+        "result_id",
+        "method",
+        "semantic_kind",
+        "assumptions",
+        "valid_scope",
+        "status",
+        "diagnostics",
+        "model_evaluations",
+        "cost",
+        "numerical_error",
+        "data_ids",
+        "data_hash",
+        "seed_lineage",
+        "algorithm_version",
+        "references",
+        "warnings",
+    ),
+}
 """Schema version written into every canonical record."""
 
 _SYMMETRY_TOLERANCE = 1e-12
@@ -180,6 +229,67 @@ def _check_version(document: Mapping[str, Any], kind: str) -> None:
         )
 
 
+def _check_fields(document: Mapping[str, Any], kind: str) -> None:
+    """Refuse a document with unknown or missing fields.
+
+    The fields outside the canonical record are not covered by its digest, so
+    they are refused rather than ignored; a missing field is named instead of
+    surfacing as a bare ``KeyError``.
+
+    Args:
+        document: Parsed canonical record whose kind and version were checked.
+        kind: Record kind, a key of ``_RECORD_FIELDS``.
+
+    Raises:
+        ValueError: If a field is unknown or missing.
+
+    References:
+        [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
+
+    """
+    expected = set(_RECORD_FIELDS[kind])
+    present = set(document)
+    unknown = sorted(present - expected)
+    if unknown:
+        raise ValueError(f"unknown field(s) {unknown} in {kind} record")
+    missing = [name for name in _RECORD_FIELDS[kind] if name not in present]
+    if missing:
+        raise ValueError(f"missing field(s) {missing} in {kind} record")
+
+
+def _exact_value(value: Any, ids: Sequence[str], index: int) -> float:
+    """Return a finite real value as a float, refusing a rounded integer.
+
+    Args:
+        value: Observation value.
+        ids: Observation identifiers, for the message.
+        index: Position of the value.
+
+    Returns:
+        The value as a float.
+
+    Raises:
+        ValueError: If an integer is not exactly representable as a float, or
+            the value is not a finite real number.
+
+    References:
+        [EQ-MEAS-OBS-004]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(value, int) and not isinstance(value, bool):
+        label = ids[index] if index < len(ids) else index
+        try:
+            exact = float(value) == value
+        except OverflowError:
+            exact = False
+        if not exact:
+            raise ValueError(
+                f"values[{index}] (observation {label!r}) is the integer "
+                f"{value}, which a double cannot hold exactly"
+            )
+    return require_finite_real(value, name="value")
+
+
 def dense_covariance(
     covariance: CovarianceLike | Sequence[Sequence[float]],
 ) -> tuple[tuple[float, ...], ...]:
@@ -254,8 +364,8 @@ class ObservationBatch:
             raise ValueError("observation_ids must be nonempty")
         object.__setattr__(self, "observation_ids", ids)
         values = tuple(
-            None if v is None else require_finite_real(v, name="value")
-            for v in self.values
+            None if v is None else _exact_value(v, self.observation_ids, i)
+            for i, v in enumerate(self.values)
         )
         object.__setattr__(self, "values", values)
         units = _texts(self.units, "units")
@@ -448,7 +558,8 @@ class ObservationBatch:
             The batch.
 
         Raises:
-            ValueError: If the kind or schema version is unknown.
+            ValueError: If the kind or schema version is unknown, or a field
+                is unknown or missing.
 
         References:
             [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -456,6 +567,7 @@ class ObservationBatch:
         """
         doc = json.loads(text)
         _check_version(doc, "ObservationBatch")
+        _check_fields(doc, "ObservationBatch")
         cov = doc["covariance"]
         return cls(
             doc["batch_id"],
@@ -598,7 +710,8 @@ class DesignCandidate:
             The candidate.
 
         Raises:
-            ValueError: If the kind or schema version is unknown.
+            ValueError: If the kind or schema version is unknown, or a field
+                is unknown or missing.
 
         References:
             [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -606,6 +719,7 @@ class DesignCandidate:
         """
         doc = json.loads(text)
         _check_version(doc, "DesignCandidate")
+        _check_fields(doc, "DesignCandidate")
         return cls(
             doc["candidate_id"],
             doc["factors"],
@@ -763,7 +877,8 @@ class ResultEvidence:
             The evidence record.
 
         Raises:
-            ValueError: If the kind or schema version is unknown.
+            ValueError: If the kind or schema version is unknown, or a field
+                is unknown or missing.
 
         References:
             [EQ-MEAS-OBS-005]. No mathematical equation is evaluated.
@@ -771,6 +886,7 @@ class ResultEvidence:
         """
         doc = json.loads(text)
         _check_version(doc, "ResultEvidence")
+        _check_fields(doc, "ResultEvidence")
         return cls(
             doc["result_id"],
             doc["method"],

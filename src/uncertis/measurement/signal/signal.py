@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import cmath
 import math
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -73,6 +74,7 @@ __all__ = [
     "zoh_first_order",
 ]
 
+_SMALLEST_NORMAL = sys.float_info.min
 _EST_NAMES = ("avar", "oavar", "mvar", "hvar", "ohvar", "totvar")
 _SUITE_NAMES = {
     "ADEV": "avar",
@@ -242,16 +244,27 @@ def rfft(x: Sequence[float]) -> tuple[complex, ...]:
     return full[: len(full) // 2 + 1]
 
 
-def parseval_residual(x: Sequence[float]) -> float:
-    """Return ``sum |x_n|^2 - (1/N) sum |X_k|^2`` for a real signal.
+def _parseval_scaled(
+    x: Sequence[float], spectrum: Sequence[complex] | None = None
+) -> tuple[float, float, int]:
+    """Return the Parseval residual and energy of ``x / 2^e`` and the exponent.
 
-    The residual is zero up to rounding for the convention of :func:`dft`.
+    The signal is multiplied by the power of two ``2^-e`` that brings its
+    largest magnitude into ``[1/2, 1)``; this is exact, and the scaled energies
+    can neither underflow nor overflow.
 
     Args:
-        x: Real samples.
+        x: Real samples, finite and non-empty.
+        spectrum: Optional spectrum of ``x`` to test instead of ``dft(x)``,
+            given at the original scale.
 
     Returns:
-        The residual, in the unit of the squared signal.
+        ``(residual, energy, e)`` with ``energy = sum |x_n 2^-e|^2`` and
+        ``residual = energy - (1/N) sum |X_k 2^-e|^2``; the energy and the
+        residual of ``x`` itself are ``2^(2 e)`` times these.
+
+    Raises:
+        ValueError: If ``x`` is empty or non-finite.
 
     Equation:
         [EQ-MEAS-SIG-001].
@@ -261,8 +274,62 @@ def parseval_residual(x: Sequence[float]) -> float:
 
     """
     data = _floats(x, "x")
-    spec = dft(data)
-    return sum(v * v for v in data) - sum(abs(c) ** 2 for c in spec) / len(data)
+    largest = max((abs(v) for v in data), default=0.0)
+    exponent = math.frexp(largest)[1] if largest > 0.0 else 0
+    scaled = [math.ldexp(v, -exponent) for v in data]
+    if spectrum is None:
+        spec = dft(scaled)
+    else:
+        spec = tuple(
+            complex(math.ldexp(c.real, -exponent), math.ldexp(c.imag, -exponent))
+            for c in map(complex, spectrum)
+        )
+    energy = sum(v * v for v in scaled)
+    return energy - sum(abs(c) ** 2 for c in spec) / len(scaled), energy, exponent
+
+
+def parseval_residual(x: Sequence[float]) -> float:
+    """Return ``sum |x_n|^2 - (1/N) sum |X_k|^2`` for a real signal.
+
+    The residual is zero up to rounding for the convention of :func:`dft`.
+    It is evaluated on the signal multiplied by the exact power of two that
+    brings its largest magnitude into ``[1/2, 1)`` and multiplied back, so
+    neither energy underflows or overflows during the computation. The
+    result is absolute, in the unit of the squared signal; a signal whose
+    energy is not a finite normal double is refused because a residual
+    reported in that unit would be rounded to zero (or overflow) whatever the
+    spectrum. A residual below the smallest subnormal is rounded to zero.
+
+    Args:
+        x: Real samples.
+
+    Returns:
+        The residual, in the unit of the squared signal.
+
+    Raises:
+        ValueError: If ``x`` is empty or non-finite, or if its energy
+            ``sum |x_n|^2`` is not representable as a finite normal double.
+
+    Equation:
+        [EQ-MEAS-SIG-001].
+
+    References:
+        [EQ-MEAS-SIG-001].
+
+    """
+    residual, energy, exponent = _parseval_scaled(x)
+    if energy == 0.0:
+        return 0.0
+    try:
+        true_energy = math.ldexp(energy, 2 * exponent)
+    except OverflowError:
+        true_energy = math.inf
+    if not sys.float_info.min <= true_energy < math.inf:
+        raise ValueError(
+            "the signal energy is not representable as a normal double; "
+            "the absolute Parseval residual cannot be reported in its unit"
+        )
+    return math.ldexp(residual, 2 * exponent)
 
 
 # --------------------------------------------------------------- windows
@@ -410,6 +477,15 @@ def welch_psd(
     bins; the estimate is the mean over segments. With one segment, a
     rectangular window and no detrending this is the periodogram.
 
+    Samples whose largest magnitude lies outside ``[1e-100, 1e100]`` are
+    multiplied by an exact power of two before the transform and the density
+    is multiplied back, so the squared bins neither underflow nor overflow;
+    a bin that overflows, or a spectrum whose largest bin is below the
+    smallest normal double, is refused. With ``detrend="none"`` a large
+    constant offset is carried through the rounding of every bin of the
+    transform, so the non-DC bins lose accuracy in proportion to the offset;
+    ``detrend="mean"`` removes it.
+
     Args:
         x: Real samples, uniformly spaced at ``1 / fs`` seconds.
         fs: Sampling frequency, hertz, positive.
@@ -423,7 +499,8 @@ def welch_psd(
 
     Raises:
         ValueError: If a length, overlap, window, ``fs`` or ``detrend`` is
-            invalid.
+            invalid, a bin of the density exceeds the double range, or the
+            largest bin of the density falls below the smallest normal double.
 
     Equation:
         [EQ-MEAS-SIG-003].
@@ -449,6 +526,11 @@ def welch_psd(
     s2 = sum(v * v for v in w)
     if s2 == 0.0:
         raise ValueError("window must not be zero")
+    exponent = 0
+    peak = max((abs(v) for v in data), default=0.0)
+    if peak > 0.0 and not 1e-100 <= peak <= 1e100:
+        exponent = math.frexp(peak)[1]
+        data = [math.ldexp(v, -exponent) for v in data]
     step = length - overlap
     starts = range(0, len(data) - length + 1, step)
     n_bins = length // 2 + 1
@@ -464,9 +546,26 @@ def welch_psd(
     count = len(starts)
     last_interior = (length - 1) // 2
     scale = 1.0 / (rate * s2 * count)
-    density = tuple(
+    unscaled = [
         a * scale * (2.0 if 1 <= k <= last_interior else 1.0) for k, a in enumerate(acc)
-    )
+    ]
+    if exponent:
+        density_list = []
+        for k, value in enumerate(unscaled):
+            try:
+                density_list.append(math.ldexp(value, 2 * exponent))
+            except OverflowError:
+                raise ValueError(
+                    f"the density of bin {k} exceeds the largest finite double"
+                ) from None
+        if max(unscaled) > 0.0 and max(density_list) < _SMALLEST_NORMAL:
+            raise ValueError(
+                "the density is not representable: its largest bin is below the "
+                "smallest normal double at this amplitude"
+            )
+        density = tuple(density_list)
+    else:
+        density = tuple(unscaled)
     freqs = tuple(k * rate / length for k in range(n_bins))
     wc = window_constants(w)
     return SpectralDensity(

@@ -215,6 +215,38 @@ def _summary(readings: Sequence[float]) -> tuple[int, float, float]:
     return n, mean, math.fsum((v - mean) ** 2 for v in values)
 
 
+def _centred_sums(readings: Sequence[float]) -> tuple[int, float, list[float], float]:
+    """Return the count, a centre, the deviations from it and their square sum.
+
+    The deviations ``d_i = x_i - c`` from the rounded mean ``c`` are exact for
+    readings close to each other, and the sum of squares about the exact mean
+    is ``S = sum d_i^2 - (sum d_i)^2 / n``, which removes the error of the
+    rounded centre even for readings far from the origin.
+
+    Args:
+        readings: At least two finite indications.
+
+    Returns:
+        ``(n, c, deviations, S)``.
+
+    Raises:
+        ValueError: If fewer than two readings are given.
+
+    References:
+        [EQ-MEAS-GUM-001]. The sums are those of the Type A evaluation.
+
+    """
+    values = [require_finite_real(v, name="reading") for v in readings]
+    n = len(values)
+    if n < 2:
+        raise ValueError("a Type A evaluation needs at least two readings")
+    centre = math.fsum(values) / n
+    deviations = [v - centre for v in values]
+    total = math.fsum(deviations)
+    ss = math.fsum(d * d for d in deviations) - total * total / n
+    return n, centre, deviations, max(ss, 0.0)
+
+
 def normal_inverse_gamma_update(
     prior: NormalInverseGamma, readings: Sequence[float]
 ) -> NormalInverseGamma:
@@ -224,7 +256,9 @@ def normal_inverse_gamma_update(
     ``kappa' = kappa + n``, ``mean' = (kappa mean + n xbar) / kappa'``,
     ``alpha' = alpha + n / 2`` and
     ``beta' = beta + S / 2 + kappa n (xbar - mean)^2 / (2 kappa')``
-    [EQ-MEAS-GUM-021].
+    [EQ-MEAS-GUM-021]. The sum of squares and the difference ``xbar - mean`` are
+    formed from deviations about one float centre, so readings far from the
+    origin keep the full relative accuracy of the posterior scale.
 
     Args:
         prior: Prior law, possibly the improper reference prior.
@@ -240,13 +274,14 @@ def normal_inverse_gamma_update(
         [EQ-MEAS-GUM-021], [REF-JCGM-101-2008, Section 6.4.9].
 
     """
-    n, xbar, ss = _summary(readings)
+    n, centre, deviations, ss = _centred_sums(readings)
     kappa = prior.kappa + n
-    mean = (prior.kappa * prior.mean + n * xbar) / kappa
+    # xbar - prior.mean from exact differences: c - m0 and the small offset.
+    offset = math.fsum(deviations) / n
+    gap = math.fsum((centre, -prior.mean, offset))
+    mean = (prior.kappa * prior.mean + n * math.fsum((centre, offset))) / kappa
     alpha = prior.alpha + 0.5 * n
-    beta = (
-        prior.beta + 0.5 * ss + 0.5 * prior.kappa * n * (xbar - prior.mean) ** 2 / kappa
-    )
+    beta = prior.beta + 0.5 * ss + 0.5 * prior.kappa * n * gap**2 / kappa
     return NormalInverseGamma(mean, kappa, alpha, beta)
 
 

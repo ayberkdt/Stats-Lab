@@ -109,6 +109,16 @@ class SobolResult:
     estimator did not compute second-order indices (a matrix of zeros would
     wrongly claim "no interaction").
 
+    ``first_order_standard_errors`` and ``total_effect_standard_errors`` hold
+    one delta-method standard error per input (the indices are ratios of two
+    means over the ``N`` design rows). They are empty tuples when the
+    estimator has no direct ratio form (``"martinez"``, a correlation) or the
+    result was built without them. They are first-order errors: a bias of
+    order ``1/N`` is not part of them. For an input without any effect the
+    pick-freeze rows coincide, the error is zero or nearly so, and an
+    estimator with such a bias (``"saltelli2002"``) returns a value of that
+    order rather than zero.
+
     ``sample_size`` is the number of base rows of the design and
     ``evaluations`` the number of forward-model runs actually performed. The
     two differ when an evaluation cache answers some design points: a repeated
@@ -125,6 +135,8 @@ class SobolResult:
     output_variance: float
     sample_size: int
     evaluations: int
+    first_order_standard_errors: tuple[float, ...] = ()
+    total_effect_standard_errors: tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         """Validate dimensions, finite indices, variance, and work metadata.
@@ -161,6 +173,16 @@ class SobolResult:
         # below ``sample_size``; only the design size has a lower bound.
         if sample_size < 2:
             raise ValueError("sample_size must be at least two")
+        first_errors = _error_tuple(
+            self.first_order_standard_errors, dimension, "first_order_standard_errors"
+        )
+        total_errors = _error_tuple(
+            self.total_effect_standard_errors,
+            dimension,
+            "total_effect_standard_errors",
+        )
+        object.__setattr__(self, "first_order_standard_errors", first_errors)
+        object.__setattr__(self, "total_effect_standard_errors", total_errors)
         object.__setattr__(self, "first_order", first)
         object.__setattr__(self, "total_effect", total)
         object.__setattr__(self, "second_order", second)
@@ -286,7 +308,24 @@ def estimate_sobol_indices(
 
     ``V_A`` is the sample variance (denominator ``N - 1``) of ``y_A``, as in
     the R package ``sensitivity``, and is the reported ``output_variance`` of
-    the non-default estimators. Second-order indices apply the estimator's
+    the non-default estimators.
+
+    Every output is first scaled by an exact power of two when its largest
+    magnitude lies outside ``2**+-200`` (so squares and products stay finite),
+    and the ``"saltelli2002"`` and ``"sobol2007"`` sums are formed from outputs
+    centred on the mean of the pooled ``y_A, y_B``: their raw sums carry the
+    output mean times a zero-mean quantity, which loses all accuracy for a
+    large additive offset. The other four estimators already depend only on
+    centred differences and are evaluated on the raw outputs for ordinary data.
+
+    ``first_order_standard_errors`` and ``total_effect_standard_errors`` apply
+    the delta method to each index written as a ratio of two means over the
+    ``N`` rows, ``se = sd(q - R v) / (sqrt(N) mean(v))``, with ``q`` and ``v``
+    the per-row numerator and denominator terms. They are available for every
+    estimator except ``"martinez"`` (a correlation, no direct ratio of means),
+    for which they are empty tuples. They account for sampling noise of the
+    design only, treat the rows as independent, and ignore the ``O(1/N)``
+    bias of the ratio. Second-order indices apply the estimator's
     first-order formula to the pair hybrid and subtract both main effects.
 
     Args:
@@ -297,12 +336,15 @@ def estimate_sobol_indices(
             ``"sobol2007"``, ``"jansen"``, ``"martinez"``, ``"janon"``.
 
     Returns:
-        Unclipped indices, output variance, sample size, and full model-call cost.
+        Unclipped indices, output variance, sample size, full model-call cost,
+        and the delta-method standard errors of the first-order and total
+        indices.
 
     Raises:
         TypeError: If ``model`` is not callable.
         ValueError: If the matrices are invalid, the estimator is unknown, or
-            the output variance is zero.
+            the output variance is zero, or it is not representable as a
+            positive finite double.
 
     Equation:
         [EQ-SENS-ANOVA-001], [EQ-SENS-FIRST-001], [EQ-SENS-SECOND-001],
@@ -327,32 +369,49 @@ def estimate_sobol_indices(
     n, dimension = len(a), len(a[0])
     ya = _evaluate_rows(model, a)
     yb = _evaluate_rows(model, b)
+    shift = _output_shift(ya, yb)
     if estimator != "saltelli2010":
-        return _alternative_sobol(model, a, b, ya, yb, estimator)
+        return _alternative_sobol(model, a, b, ya, yb, estimator, shift)
+    ya = _working_outputs(ya, shift)
+    yb = _working_outputs(yb, shift)
     variance = statistics.pvariance(ya + yb)
     # Centre f_B before the Saltelli product: adding a constant c to the
     # model adds c * mean(f_ABi - f_A) to the raw estimator, whose variance
     # grows like c^2; centring removes that dependence on the output mean.
-    centre = statistics.fmean(ya + yb)
+    centres = _centres(ya + yb)
     if variance == 0.0:
         raise ValueError("Sobol indices require positive output variance")
     # The same products as the original generator expressions, formed by C
     # iterators; ``fsum`` sees identical operands in identical order.
-    centred_b = [v - centre for v in yb]
+    centred_b = _working_outputs(yb, 0, centres)
+    # Per-row terms of the variance in the denominator: the pooled variance
+    # equals the mean of these N terms, so each index is a ratio of two means.
+    denominator = [
+        0.5 * (u * u + w * w)
+        for u, w in zip(_working_outputs(ya, 0, centres), centred_b, strict=True)
+    ]
     first: list[float] = []
     total: list[float] = []
+    first_errors: list[float] = []
+    total_errors: list[float] = []
     for i in range(dimension):
-        values = _evaluate_rows(model, _hybrid_rows(a, b, i))
+        values = _working_outputs(_evaluate_rows(model, _hybrid_rows(a, b, i)), shift)
         differences = list(map(sub, values, ya))
-        first.append(math.fsum(map(mul, centred_b, differences)) / n / variance)
-        total.append(
-            0.5 * math.fsum(map(pow, map(sub, ya, values), repeat(2))) / n / variance
+        products = list(map(mul, centred_b, differences))
+        squares = list(map(pow, map(sub, ya, values), repeat(2)))
+        first.append(math.fsum(products) / n / variance)
+        total.append(0.5 * math.fsum(squares) / n / variance)
+        first_errors.append(_ratio_error(products, denominator, first[-1]))
+        total_errors.append(
+            _ratio_error([0.5 * v for v in squares], denominator, total[-1])
         )
     second = [[0.0] * dimension for _ in range(dimension)]
     pair_evaluations = 0
     for i in range(dimension):
         for j in range(i + 1, dimension):
-            values = _evaluate_rows(model, _pair_rows(a, b, i, j))
+            values = _working_outputs(
+                _evaluate_rows(model, _pair_rows(a, b, i, j)), shift
+            )
             closed = math.fsum(map(mul, centred_b, map(sub, values, ya))) / n / variance
             second[i][j] = second[j][i] = closed - first[i] - first[j]
             pair_evaluations += n
@@ -361,10 +420,219 @@ def estimate_sobol_indices(
         tuple(first),
         tuple(total),
         tuple(tuple(row) for row in second),
-        variance,
+        _unscaled_variance(variance, shift),
         n,
         evaluations,
+        tuple(first_errors),
+        tuple(total_errors),
     )
+
+
+_ORDINARY_EXPONENT = 200
+"""Binary exponents of the output peak up to which no rescaling is applied.
+
+Squares and products of outputs below ``2**200`` in size, summed over any
+realistic number of rows, neither overflow nor underflow in doubles.
+"""
+
+_RECENTRE_RATIO = 2.0**20
+"""Offset-to-spread ratio above which the mean is refined by a residual pass."""
+
+_CENTRED_ESTIMATORS = ("saltelli2002", "sobol2007")
+"""Estimators whose raw sums are not translation invariant in floating point."""
+
+
+def _output_shift(ya: Sequence[float], yb: Sequence[float]) -> int:
+    """Return the binary exponent that brings extreme outputs to unit size.
+
+    Outputs whose largest magnitude lies within ``2**+-200`` need no change
+    (the result is ``0``). Otherwise the exponent ``e`` of the largest
+    magnitude is returned, and the outputs are multiplied by the exact power
+    of two ``2**-e`` before any square or product is formed.
+
+    References:
+        [REF-SALTELLI-2010]. No new equation is introduced.
+
+    """
+    peak = max(max(map(abs, ya)), max(map(abs, yb)))
+    if peak == 0.0:
+        return 0
+    exponent = math.frexp(peak)[1]
+    return exponent if abs(exponent) > _ORDINARY_EXPONENT else 0
+
+
+def _centres(values: Sequence[float]) -> tuple[float, ...]:
+    """Return the centring constants of the pooled outputs: the mean, then a residual.
+
+    The rounded mean ``c`` of data near a large offset is off by up to half a
+    unit in the last place of ``c``, a constant shift of every centred value
+    that re-enters the estimators as ``shift * sum(zero-mean term)``. When
+    ``|c|`` exceeds ``2**20`` times the largest deviation from ``c`` this shift
+    is no longer negligible against the indices, and the (tiny, finely
+    resolved) mean of the centred values is returned as a second constant to
+    subtract. Otherwise only ``c`` is returned, so that results for data of
+    ordinary offset are bit-identical to centring on the mean alone.
+
+    References:
+        [REF-SALTELLI-2010]. No new equation is introduced.
+
+    """
+    centre = statistics.fmean(values)
+    deviations = [v - centre for v in values]
+    if abs(centre) <= _RECENTRE_RATIO * max(map(abs, deviations)):
+        return (centre,)
+    return centre, statistics.fmean(deviations)
+
+
+def _working_outputs(
+    values: Sequence[float], shift: int, centres: tuple[float, ...] = ()
+) -> tuple[float, ...]:
+    """Return outputs scaled by ``2**-shift`` and then centred in turn.
+
+    With ``shift == 0`` and no centres the input is returned unchanged, so the
+    results for ordinary data are bit-identical to the unscaled formulas.
+
+    References:
+        [REF-SALTELLI-2010]. No new equation is introduced.
+
+    """
+    scaled = (
+        tuple(values) if shift == 0 else tuple(math.ldexp(v, -shift) for v in values)
+    )
+    for centre in centres:
+        scaled = tuple(v - centre for v in scaled)
+    return scaled
+
+
+def _unscaled_variance(variance: float, shift: int) -> float:
+    """Return the variance of the original outputs from the scaled variance.
+
+    Raises:
+        ValueError: If the variance is not a positive finite double.
+
+    References:
+        [REF-SALTELLI-2010]. No new equation is introduced.
+
+    """
+    if shift == 0:
+        return variance
+    try:
+        value = math.ldexp(variance, 2 * shift)
+    except OverflowError:
+        value = math.inf
+    if not 0.0 < value < math.inf:
+        raise ValueError(
+            "the output variance is not representable as a positive finite double"
+        )
+    return value
+
+
+def _ratio_error(
+    numerator: Sequence[float], denominator: Sequence[float], ratio: float
+) -> float:
+    """Return the delta-method standard error of a ratio of two row means.
+
+    With per-row terms ``q_r`` and ``v_r`` and ``R = mean(q) / mean(v)``, the
+    first-order expansion gives ``se(R) = sd(q - R v) / (sqrt(N) mean(v))``,
+    where ``sd`` is the sample standard deviation over the ``N`` rows.
+
+    Args:
+        numerator: Row terms of the numerator mean.
+        denominator: Row terms of the denominator mean.
+        ratio: The reported ratio (or ``1 - index`` for complemented forms).
+
+    Returns:
+        The standard error, finite and non-negative.
+
+    References:
+        [REF-SALTELLI-2010], [REF-JANON-ETAL-2014].
+
+    """
+    n = len(numerator)
+    influence = [q - ratio * v for q, v in zip(numerator, denominator, strict=True)]
+    centre = math.fsum(influence) / n
+    spread = math.fsum((u - centre) ** 2 for u in influence) / (n - 1)
+    return math.sqrt(spread / n) / abs(math.fsum(denominator) / n)
+
+
+def _alternative_errors(
+    estimator: str,
+    ya: Sequence[float],
+    yb: Sequence[float],
+    yab: Sequence[Sequence[float]],
+    first: Sequence[float],
+    total: Sequence[float],
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Return delta-method errors of the ratio-form non-default estimators.
+
+    Every estimator except ``"martinez"`` is a ratio of two row means (a pair
+    cross-moment over a variance term); the row terms are::
+
+        saltelli2002  first: y_B y_i - y_A y_B       total: 1 - [y_A y_i - 2 m_A y_A]
+        sobol2007     first: y_B (y_i - y_A)         total: y_A (y_A - y_i)
+        jansen        first: 1 - (y_B - y_i)^2 / 2   total: (y_A - y_i)^2 / 2
+        janon         first: a b                     total: 1 - a b
+
+    over ``(y_A - m_A)^2`` for the first three and over ``(a^2 + b^2) / 2``
+    for ``"janon"`` (``a, b`` the pair centred on its pooled mean). The
+    correlation form of ``"martinez"`` is not a ratio of means and returns
+    empty tuples.
+
+    Returns:
+        First-order and total-effect errors, one per input, or two empty
+        tuples for ``"martinez"``.
+
+    Equation:
+        [EQ-SENS-EST-001], [EQ-SENS-EST-002], [EQ-SENS-EST-003],
+        [EQ-SENS-EST-006].
+
+    References:
+        [REF-SALTELLI-2002], [REF-SOBOL-ETAL-2007], [REF-JANSEN-1999],
+        [REF-JANON-ETAL-2014].
+
+    """
+    if estimator == "martinez":
+        return (), ()
+    n = len(ya)
+    first_errors: list[float] = []
+    total_errors: list[float] = []
+    if estimator == "janon":
+        for column, f_value, t_value in zip(yab, first, total, strict=True):
+            for left, estimate, errors in (
+                (yb, f_value, first_errors),
+                (ya, 1.0 - t_value, total_errors),
+            ):
+                pair_centre = 0.5 * (math.fsum(left) / n + math.fsum(column) / n)
+                a = [v - pair_centre for v in left]
+                c = [v - pair_centre for v in column]
+                errors.append(
+                    _ratio_error(
+                        list(map(mul, a, c)),
+                        [0.5 * (x * x + y * y) for x, y in zip(a, c, strict=True)],
+                        estimate,
+                    )
+                )
+        return tuple(first_errors), tuple(total_errors)
+    mean_a = math.fsum(ya) / n
+    denominator = [(v - mean_a) ** 2 for v in ya]
+    for column, f_value, t_value in zip(yab, first, total, strict=True):
+        if estimator == "saltelli2002":
+            q_first = [b * c - a * b for a, b, c in zip(ya, yb, column, strict=True)]
+            q_total = [
+                a * c - 2.0 * mean_a * a for a, c in zip(ya, column, strict=True)
+            ]
+            r_first, r_total = f_value, 1.0 - t_value
+        elif estimator == "sobol2007":
+            q_first = [b * (c - a) for a, b, c in zip(ya, yb, column, strict=True)]
+            q_total = [a * (a - c) for a, c in zip(ya, column, strict=True)]
+            r_first, r_total = f_value, t_value
+        else:
+            q_first = [0.5 * (b - c) ** 2 for b, c in zip(yb, column, strict=True)]
+            q_total = [0.5 * (a - c) ** 2 for a, c in zip(ya, column, strict=True)]
+            r_first, r_total = 1.0 - f_value, t_value
+        first_errors.append(_ratio_error(q_first, denominator, r_first))
+        total_errors.append(_ratio_error(q_total, denominator, r_total))
+    return tuple(first_errors), tuple(total_errors)
 
 
 def _alternative_sobol(
@@ -374,8 +642,14 @@ def _alternative_sobol(
     ya: tuple[float, ...],
     yb: tuple[float, ...],
     estimator: str,
+    shift: int | None = None,
 ) -> SobolResult:
     """Score a pick-freeze design with a non-default Sobol estimator.
+
+    The ``"saltelli2002"`` and ``"sobol2007"`` sums contain the output mean
+    times a zero-mean quantity, so every output is centred on the mean of the
+    pooled ``y_A, y_B`` first; the other estimators are centred internally and
+    are centred here only when extreme outputs are rescaled.
 
     Args:
         model: Deterministic scalar model.
@@ -384,13 +658,18 @@ def _alternative_sobol(
         ya: Outputs on A.
         yb: Outputs on B.
         estimator: Validated name other than ``"saltelli2010"``.
+        shift: Binary exponent of the output rescaling (``0`` for none);
+            derived from ``ya`` and ``yb`` when omitted.
 
     Returns:
         First, second-order, and total indices with the sample variance of
-        ``ya`` and the full evaluation count.
+        ``ya`` and the full evaluation count, plus delta-method standard
+        errors for every estimator but ``"martinez"``.
 
     Raises:
-        ValueError: If the output variance is zero or a pair is constant.
+        ValueError: If the output variance is zero, a pair is constant, or
+            rescaled outputs span more orders of magnitude than the sums
+            resolve.
 
     Equation:
         [EQ-SENS-SECOND-001], [EQ-SENS-EST-001], [EQ-SENS-EST-002],
@@ -402,12 +681,37 @@ def _alternative_sobol(
 
     """
     n, dimension = len(a), len(a[0])
-    yab = [_evaluate_rows(model, _hybrid_rows(a, b, i)) for i in range(dimension)]
-    first, total, variance = alternative_indices(estimator, ya, yb, yab)
+    if shift is None:
+        shift = _output_shift(ya, yb)
+    centres: tuple[float, ...] = ()
+    if shift != 0 or estimator in _CENTRED_ESTIMATORS:
+        centres = _centres(_working_outputs(ya, shift) + _working_outputs(yb, shift))
+    ya = _working_outputs(ya, shift, centres)
+    yb = _working_outputs(yb, shift, centres)
+    yab = [
+        _working_outputs(_evaluate_rows(model, _hybrid_rows(a, b, i)), shift, centres)
+        for i in range(dimension)
+    ]
+    try:
+        first, total, variance = alternative_indices(estimator, ya, yb, yab)
+    except ValueError as error:
+        if shift == 0:
+            raise
+        # Scaled to the largest output, the others underflowed: they are not
+        # constant, they are below what the sums can resolve.
+        raise ValueError(
+            "the outputs span more orders of magnitude than double arithmetic "
+            f"resolves after scaling to the largest one ({error})"
+        ) from error
+    first_errors, total_errors = _alternative_errors(
+        estimator, ya, yb, yab, first, total
+    )
     second = [[0.0] * dimension for _ in range(dimension)]
     for i in range(dimension):
         for j in range(i + 1, dimension):
-            values = _evaluate_rows(model, _pair_rows(a, b, i, j))
+            values = _working_outputs(
+                _evaluate_rows(model, _pair_rows(a, b, i, j)), shift, centres
+            )
             closed = closed_index(estimator, ya, yb, values, variance)
             second[i][j] = second[j][i] = closed - first[i] - first[j]
     pairs = dimension * (dimension - 1) // 2
@@ -415,9 +719,11 @@ def _alternative_sobol(
         tuple(first),
         tuple(total),
         tuple(tuple(row) for row in second),
-        variance,
+        _unscaled_variance(variance, shift),
         n,
         n * (2 + dimension) + n * pairs,
+        first_errors,
+        total_errors,
     )
 
 
@@ -522,6 +828,23 @@ def _evaluate_rows(
         else:
             append(require_finite_real(value, name="model output"))
     return tuple(result)
+
+
+def _error_tuple(
+    values: Iterable[object], dimension: int, name: str
+) -> tuple[float, ...]:
+    """Return validated standard errors: empty, or one finite value >= 0 per input.
+
+    References:
+        [REF-SALTELLI-2010]. No sensitivity equation is evaluated.
+
+    """
+    checked = _finite_tuple(values, name)
+    if checked and len(checked) != dimension:
+        raise ValueError(f"{name} must be empty or have one value per input")
+    if any(value < 0.0 for value in checked):
+        raise ValueError(f"{name} must be non-negative")
+    return checked
 
 
 def _finite_tuple(values: Iterable[object], name: str) -> tuple[float, ...]:

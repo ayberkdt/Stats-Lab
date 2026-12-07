@@ -159,6 +159,15 @@ def gauss_kronrod(
     and panels ending below ``t = 1e-150`` are not bisected further (the run
     then stops with ``converged=False``).
 
+    ``converged`` also requires the error target
+    ``max(abs_tol, rel_tol |I|)`` to be strictly positive, so with
+    ``abs_tol = 0`` an estimate of exactly zero (an integrand that vanishes
+    at every node) is not converged; with ``abs_tol > 0`` it is, and
+    ``nonzero_samples == 0`` is the evidence to read. A peak narrower than
+    the node spacing cannot be detected by any sampling rule: use
+    ``nonzero_samples``, split the range at known features, or give an
+    absolute tolerance.
+
     Args:
         function: Integrand returning finite reals at every node.
         lower: Lower limit (``-inf`` allowed).
@@ -196,6 +205,7 @@ def gauss_kronrod(
     if panel_limit < 1:
         raise ValueError("limit must be at least 1")
     evaluations = 0
+    nonzero_samples = 0
 
     def value_at(x: float) -> float:
         """Evaluate the user integrand and require a finite real value.
@@ -205,9 +215,12 @@ def gauss_kronrod(
             No equation is evaluated.
 
         """
-        nonlocal evaluations
+        nonlocal evaluations, nonzero_samples
         evaluations += 1
-        return require_finite_real(function(x), name=f"function({x!r})")
+        value = require_finite_real(function(x), name=f"function({x!r})")
+        if value != 0.0:
+            nonzero_samples += 1
+        return value
 
     integrand: Callable[[float], float]
     if math.isfinite(a) and math.isfinite(b):
@@ -279,7 +292,13 @@ def gauss_kronrod(
         heapq.heappush(heap, (-error_2, middle, right, value_2))
     estimate = math.fsum(panel[3] for panel in heap)
     error_estimate = math.fsum(-panel[0] for panel in heap)
-    converged = finished(estimate, error_estimate)
+    # A zero error target (abs_tol = 0 and an estimate of exactly zero) is
+    # met vacuously by a zero error estimate, which is what an integrand that
+    # vanishes at every node produces; it is never reported as converged.
+    converged = (
+        finished(estimate, error_estimate)
+        and max(absolute_target, relative_target * abs(estimate)) > 0.0
+    )
     intervals = tuple(sorted((panel[1], panel[2]) for panel in heap))
     return IntegrationResult(
         value=estimate,
@@ -289,4 +308,5 @@ def gauss_kronrod(
         rule="gauss-kronrod-15",
         intervals=intervals,
         levels=0,
+        nonzero_samples=nonzero_samples,
     )

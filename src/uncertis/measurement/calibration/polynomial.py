@@ -134,6 +134,34 @@ class PolynomialCalibration:
         )
 
 
+def _full_rank_about(
+    xs: Sequence[float], sw: Sequence[float], p: int, centre: float
+) -> bool:
+    """Return whether the scaled design about ``centre`` has full column rank.
+
+    Args:
+        xs: Reference values.
+        sw: Row weights (square roots of the statistical weights).
+        p: Number of coefficients.
+        centre: Centre of the powers.
+
+    Returns:
+        ``True`` if a Householder QR factorization finds full rank.
+
+    References:
+        [EQ-MEAS-CAL-005], [REF-NIST-STRD-LLS].
+
+    """
+    raw = [
+        [(xi - centre) ** k * w for k in range(p)] for xi, w in zip(xs, sw, strict=True)
+    ]
+    norms = [math.sqrt(math.fsum(row[k] ** 2 for row in raw)) for k in range(p)]
+    if any(v == 0.0 for v in norms):
+        return False
+    scaled = [[row[k] / norms[k] for k in range(p)] for row in raw]
+    return bool(householder_qr(tuple(tuple(row) for row in scaled)).full_rank)
+
+
 def polynomial_calibration(
     x: Sequence[float],
     z: Sequence[float],
@@ -150,7 +178,13 @@ def polynomial_calibration(
         z: Indications.
         degree: Polynomial degree (at least 1).
         center: Centre of the powers; the mean of ``x`` removes the
-            correlation of a straight line's coefficients.
+            correlation of a straight line's coefficients. The default of
+            zero returns the coefficients about the origin. When the
+            reference values are far from the centre relative to their spread
+            the columns ``(x - center)^k`` become nearly parallel, the
+            coefficients lose about ``log10(|mean(x) - center| / sd(x))``
+            digits and a larger distance is refused as rank deficient; a fit
+            about the mean of ``x`` is not affected.
         uncertainties: Optional positive standard uncertainties of the
             indications; weights are ``1/u^2``.
         residual_scale: Scale the covariance by the residual variance
@@ -162,7 +196,9 @@ def polynomial_calibration(
 
     Raises:
         ValueError: If there are not more points than coefficients, the
-            design is rank deficient, or an uncertainty is not positive.
+            design is rank deficient (the message names ``center`` when a
+            fit about the mean of ``x`` is not), or an uncertainty is not
+            positive.
 
     References:
         [EQ-MEAS-CAL-005], [REF-JCGM-100-2008, Section H.3], [REF-NIST-STRD-LLS].
@@ -195,6 +231,14 @@ def polynomial_calibration(
     rhs = [zi * w for zi, w in zip(zs, sw, strict=True)]
     qr = householder_qr(tuple(tuple(row) for row in scaled))
     if not qr.full_rank:
+        mean = math.fsum(xs) / n
+        if c0 != mean and _full_rank_about(xs, sw, p, mean):
+            raise ValueError(
+                f"the design is rank deficient about center={c0!r} for this "
+                "degree because the reference values are far from the centre "
+                "relative to their spread; a fit about their mean "
+                f"(center={mean!r}) is full rank, so pass center to fit there"
+            )
         raise ValueError("the design is rank deficient for this degree")
     gamma = qr.solve(tuple(rhs))
     beta = tuple(gamma[k] / norms[k] for k in range(p))

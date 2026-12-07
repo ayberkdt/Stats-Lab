@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 import random
+import struct
 import sys
 from collections.abc import Callable
 
@@ -319,6 +320,138 @@ def solve_tail_quantile(
             return target - log_sf(point)
 
     return to_x(invert_increasing(residual, start, minimum, maximum))
+
+
+def _double_index(value: float) -> int:
+    """Return the order-preserving integer index of a non-negative double.
+
+    Args:
+        value: Finite or infinite non-negative double.
+
+    Returns:
+        The IEEE 754 bit pattern read as an integer; adjacent doubles have
+        adjacent indices and the order of the integers is the order of the
+        doubles.
+
+    References:
+        [REF-BRENT-1973, Chapter 4]. This is a floating-point guard only.
+
+    """
+    return int(struct.unpack("<q", struct.pack("<d", value))[0])
+
+
+def _double_at(index: int) -> float:
+    """Return the non-negative double whose index is ``index``.
+
+    Args:
+        index: Integer produced by :func:`_double_index`.
+
+    Returns:
+        The double with that bit pattern.
+
+    References:
+        [REF-BRENT-1973, Chapter 4]. This is a floating-point guard only.
+
+    """
+    return float(struct.unpack("<d", struct.pack("<q", index))[0])
+
+
+def snap_to_double_grid(
+    point: float,
+    lower_probability: float,
+    upper_probability: float,
+    *,
+    log_cdf: Callable[[float], float],
+    log_sf: Callable[[float], float],
+    small: float,
+    large: float,
+    top: float,
+    beyond: float,
+) -> float:
+    """Return the grid inverse ``min{x : F(x) >= p}`` near an end of the range.
+
+    Where the quantile coordinate saturates (``expit`` rounds to one, ``exp``
+    underflows into the subnormals or overflows), one double step of ``x``
+    changes ``F`` by a finite amount and a smooth-coordinate solver can stop one
+    double short of the answer or on the wrong side of a jump. This routine
+    replaces the solver's point, only when it lies in one of the two end
+    windows ``[0, small)`` or ``[large, inf]``, by the smallest double ``x``
+    with ``F(x) >= p`` (equivalently ``S(x) <= q``), found by bisection on the
+    integer index of the doubles. The comparison uses the smaller of the two
+    tail probabilities in log space, so ``isf(q)`` never goes through ``1 - q``.
+    The bisection range is at most the span of the window, so at most 64 tail
+    evaluations are made, plus the two end checks.
+
+    Args:
+        point: Solver result in ``[0, inf]``.
+        lower_probability: Target ``p = F(x)`` in ``(0, 1)``.
+        upper_probability: Complementary target ``q = S(x)`` in ``(0, 1)``.
+        log_cdf: Log cumulative distribution function on positive doubles.
+        log_sf: Log survival function on positive doubles.
+        small: Smallest double outside the lower window (``F(0) = 0`` is
+            taken as below any positive target, so zero is never returned
+            for a positive target the window can reach).
+        large: Smallest double of the upper window.
+        top: Largest double the support allows (``1.0`` or the largest
+            finite double).
+        beyond: Value returned when even ``top`` does not reach the target
+            (``top`` itself for a closed support, ``inf`` otherwise).
+
+    Returns:
+        ``point`` unchanged outside the windows or when the window does not
+        contain the crossing; otherwise the grid inverse.
+
+    Equation:
+        [EQ-DIST-INV-001], [EQ-DIST-ISF-001].
+
+    References:
+        [REF-BRENT-1973, Chapter 4].
+
+    """
+    if lower_probability <= upper_probability:
+        target = math.log(lower_probability)
+
+        def accepts(x: float) -> bool:
+            """Tell whether ``log F(x) >= log p``.
+
+            References:
+                [EQ-DIST-INV-001], [REF-BRENT-1973].
+
+            """
+            return log_cdf(x) >= target
+
+    else:
+        target = math.log(upper_probability)
+
+        def accepts(x: float) -> bool:
+            """Tell whether ``log S(x) <= log q``.
+
+            References:
+                [EQ-DIST-ISF-001], [REF-BRENT-1973].
+
+            """
+            return log_sf(x) <= target
+
+    if small <= point < large:
+        return point
+    if point < small:
+        low, high = 0.0, small
+        if not accepts(high):
+            return point
+    else:
+        low, high = large, top
+        if accepts(low):
+            return point
+        if not accepts(high):
+            return beyond
+    first, last = _double_index(low), _double_index(high)
+    while last - first > 1:
+        middle = (first + last) // 2
+        if accepts(_double_at(middle)):
+            last = middle
+        else:
+            first = middle
+    return _double_at(last)
 
 
 _LOG_FLOAT_MAX = math.log(sys.float_info.max)

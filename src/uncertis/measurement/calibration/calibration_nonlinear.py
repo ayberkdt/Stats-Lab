@@ -39,13 +39,17 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import NormalDist
 
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
     StraightLineFit,
+    _offset_split,
+    _power_of_two_exponent,
+    _scale_values,
+    _unscale,
     inverse_prediction,
     ols_line,
 )
@@ -822,21 +826,30 @@ def _whitened_line(
     x: Sequence[float],
     z: Sequence[float],
     omega: tuple[tuple[float, ...], ...],
+    shift: float = 0.0,
 ) -> tuple[float, float, float, tuple[tuple[float, float], tuple[float, float]]]:
     """Solve the GLS line for a fixed covariance by orthogonalisation.
 
     The columns ``x`` and ``1`` and the data ``z`` are whitened with the
     Cholesky factor of ``omega`` and the two-column system is solved by
-    modified Gram-Schmidt, which avoids forming normal equations.
+    modified Gram-Schmidt, which avoids forming normal equations. The
+    references may be given as differences ``x - shift`` from a centre, which
+    keeps the two columns apart when the references share a large offset; the
+    intercept and the covariance are then expressed at ``x = 0`` of the
+    original references.
 
     Args:
-        x: Reference values.
+        x: Reference values, or their differences from ``shift``.
         z: Indications.
         omega: Positive-definite covariance of the residuals.
+        shift: Centre that was subtracted from the references (zero when
+            ``x`` is the original references).
 
     Returns:
         ``(slope, intercept, weighted_rss, covariance)`` with the covariance
-        of ``(slope, intercept)`` equal to ``(X' omega^-1 X)^-1``.
+        of ``(slope, intercept)`` equal to ``(X' omega^-1 X)^-1`` for the
+        original references; the intercept is the value of the fitted line at
+        ``x = 0`` of the original references for the given ``z``.
 
     Raises:
         ValueError: If ``omega`` is not positive definite or the whitened
@@ -851,11 +864,13 @@ def _whitened_line(
     c2 = solve_lower(lower, (1.0,) * len(x))
     y = solve_lower(lower, tuple(z))
     r11 = math.sqrt(math.fsum(v * v for v in c1))
+    if r11 == 0.0:
+        raise ValueError("the reference values are not distinct under the covariance")
     q1 = [v / r11 for v in c1]
     r12 = math.fsum(a * b for a, b in zip(q1, c2, strict=True))
     w2 = [b - r12 * a for a, b in zip(q1, c2, strict=True)]
     r22 = math.sqrt(math.fsum(v * v for v in w2))
-    if r22 <= 1e-14 * r11 or r11 == 0.0:
+    if r22 <= 1e-14 * r11:
         raise ValueError("the reference values are not distinct under the covariance")
     q2 = [v / r22 for v in w2]
     t1 = math.fsum(a * b for a, b in zip(q1, y, strict=True))
@@ -867,11 +882,16 @@ def _whitened_line(
     )
     i11, i22 = 1.0 / r11, 1.0 / r22
     i12 = -r12 / (r11 * r22)
-    # (R'R)^-1 = R^-1 R^-T with R^-1 = [[i11, i12], [0, i22]]
+    # (R'R)^-1 = R^-1 R^-T with R^-1 = [[i11, i12], [0, i22]]; the intercept
+    # at x = 0 is b - shift a, whose covariance rows are those of
+    # [[1, 0], [-shift, 1]] R^-1
     va = i11 * i11 + i12 * i12
-    cab = i12 * i22
-    vb = i22 * i22
-    return a, b, rss, ((va, cab), (cab, vb))
+    if shift == 0.0:
+        return a, b, rss, ((va, i12 * i22), (i12 * i22, i22 * i22))
+    row = (-shift * i11, i22 - shift * i12)
+    cab = i11 * row[0] + i12 * row[1]
+    vb = row[0] * row[0] + row[1] * row[1]
+    return a, b - shift * a, rss, ((va, cab), (cab, vb))
 
 
 @dataclass(frozen=True)
@@ -914,7 +934,12 @@ def gls_line(
     [EQ-MEAS-CAL-016]. Without ``Sx`` the problem is linear and ``a, b`` are
     the GLS solution (weighted least squares for a diagonal ``Sz``);
     otherwise ``S`` is minimised over ``(a, b)`` by Levenberg-Marquardt
-    started at that solution. The reported covariance is the effective-variance
+    started at that solution. ``S`` does not depend on the units of ``x`` and
+    ``z``, but the tests of the solver do (a slope of ``1e-9`` beside an
+    intercept of order one is not resolved), so the minimisation runs on
+    ``x`` and ``z`` divided by exact powers of two that bring both to unit
+    size, and the result is scaled back. The reported covariance is the
+    effective-variance
     one, ``(X' Omega^-1 X)^-1`` at the fitted ``Omega``; it ignores the
     dependence of ``Omega`` on ``a`` and is exact when ``Sx = 0``. Cross
     covariance between ``x`` and ``z`` errors is not modelled.
@@ -973,16 +998,35 @@ def gls_line(
             tuple(sz[i][j] + a2 * sx[i][j] for j in range(n)) for i in range(n)
         )
 
-    a, b, rss, cov = _whitened_line(xs, zs, sz)
+    cx, dxs = _offset_split(xs)
+    cz, dzs = _offset_split(zs)
+    a, b, rss, cov = _whitened_line(dxs, dzs, sz, cx)
     iterations = 0
     converged = True
     if correlated:
+        assert sx is not None
+        # Exact powers of two: the scaled problem has the same objective, and
+        # problems that differ by such units map to the same scaled problem.
+        unit_x = math.ldexp(1.0, math.frexp(max(abs(v) for v in dxs))[1])
+        unit_z = math.ldexp(
+            1.0,
+            math.frexp(
+                max(
+                    max(abs(v) for v in dzs),
+                    math.sqrt(max(sz[i][i] for i in range(n))),
+                )
+            )[1],
+        )
+        us = tuple(v / unit_x for v in dxs)
+        vs = tuple(v / unit_z for v in dzs)
+        sz_unit = tuple(tuple(v / unit_z / unit_z for v in row) for row in sz)
+        sx_unit = tuple(tuple(v / unit_x / unit_x for v in row) for row in sx)
 
         def residual(theta: Sequence[float]) -> list[float]:
-            """Return the whitened residuals at ``(a, b)``.
+            """Return the whitened residuals at ``(a, b)`` in the scaled units.
 
             Args:
-                theta: ``(a, b)``.
+                theta: ``(a, b)`` of the scaled problem.
 
             Returns:
                 ``L^-1 (z - a x - b)`` with ``L L' = Sz + a^2 Sx``.
@@ -991,23 +1035,40 @@ def gls_line(
                 [EQ-MEAS-CAL-016].
 
             """
-            lower = cholesky(omega(theta[0]))
+            a2 = theta[0] * theta[0]
+            lower = cholesky(
+                tuple(
+                    tuple(sz_unit[i][j] + a2 * sx_unit[i][j] for j in range(n))
+                    for i in range(n)
+                )
+            )
             return list(
                 solve_lower(
                     lower,
                     tuple(
-                        zi - theta[0] * xi - theta[1]
-                        for xi, zi in zip(xs, zs, strict=True)
+                        vi - theta[0] * ui - theta[1]
+                        for ui, vi in zip(us, vs, strict=True)
                     ),
                 )
             )
 
+        slope_unit = unit_z / unit_x
         result = least_squares(
-            residual, [a, b], tolerance=tolerance, max_iterations=200
+            residual,
+            [a / slope_unit, (b + cx * a) / unit_z],
+            tolerance=tolerance,
+            max_iterations=200,
         )
-        a, b = result.x
+        a = result.x[0] * slope_unit
+        centred_intercept = result.x[1] * unit_z
         iterations, converged = result.iterations, result.converged
-        a, b, rss, cov = (a, b, 2.0 * result.cost, _whitened_line(xs, zs, omega(a))[3])
+        a, b, rss, cov = (
+            a,
+            centred_intercept - cx * a,
+            2.0 * result.cost,
+            _whitened_line(dxs, dzs, omega(a), cx)[3],
+        )
+    b += cz
     om = omega(a)
     k = rss / (n - 2)
     line = StraightLineFit(
@@ -1231,6 +1292,12 @@ def calibration_inverse_interval(
     exact interval and not a promise that every interval covers
     [EQ-MEAS-CAL-017].
 
+    The limits in ``x`` do not depend on the unit of the indications: they
+    are computed on indications rescaled by an exact power of two when those
+    lie outside the range ``1e-50`` to ``1e50``, and on the references
+    centred at their mean, so a large common offset of the references costs no
+    digits.
+
     Args:
         x: Calibration reference values (exact, at least three).
         z: Calibration indications.
@@ -1245,7 +1312,10 @@ def calibration_inverse_interval(
 
     Raises:
         ValueError: If an input is invalid, the fit is exact (``n = 2``
-            equivalent), or the slope is zero.
+            equivalent), the slope is zero, or the leading coefficient of the
+            single-use Fieller set (in squared response units per squared
+            reference unit) is not representable at the scale of the
+            indications.
 
     References:
         [EQ-MEAS-CAL-017], [REF-SCHEFFE-1973],
@@ -1260,19 +1330,26 @@ def calibration_inverse_interval(
         raise TypeError("new_replicates must be an integer")
     if new_replicates < 1:
         raise ValueError("new_replicates must be at least one")
+    # the interval in x does not depend on the unit of the indications: rescale
+    # them by an exact power of two when they lie outside an ordinary range
+    exponent = _power_of_two_exponent((*zs, z0))
+    zs = _scale_values(zs, exponent)
+    z0 = _scale_values((z0,), exponent)[0]
     fit = ols_line(xs, zs)
     n, nu = len(xs), len(xs) - 2
     if fit.slope == 0.0:
         raise ValueError("a zero slope cannot be inverted")
-    xbar = math.fsum(xs) / n
+    # reference values are handled as differences from their rounded mean cx
+    cx, dx = _offset_split(xs)
+    xbar = math.fsum(dx) / n
     ybar = math.fsum(zs) / n
-    sxx = math.fsum((v - xbar) ** 2 for v in xs)
+    sxx = math.fsum((v - xbar) ** 2 for v in dx)
     s2 = fit.objective / nu
     s = math.sqrt(s2)
     a = fit.slope
     m = new_replicates
     xhat = xbar + (z0 - ybar) / a
-    extrapolated = not min(xs) <= xhat <= max(xs)
+    extrapolated = not min(dx) <= xhat <= max(dx)
     if multiple_use is None:
         lv = require_finite_real(level, name="level")
         if not 0.0 < lv < 1.0:
@@ -1281,12 +1358,21 @@ def calibration_inverse_interval(
         fs = fieller_set(z0 - ybar, a, s2 * (1.0 / m + 1.0 / n), s2 / sxx, 0.0, t)
         lower, upper = -math.inf, math.inf
         if fs.shape == "bounded":
-            lower, upper = xbar + fs.bounds[0], xbar + fs.bounds[1]
+            lower, upper = cx + (xbar + fs.bounds[0]), cx + (xbar + fs.bounds[1])
         elif fs.shape == "single_ray":
-            r = xbar + fs.bounds[0]
+            r = cx + (xbar + fs.bounds[0])
             lower, upper = (r, math.inf) if fs.ray_direction > 0 else (-math.inf, r)
+        if exponent != 0:
+            fs = replace(
+                fs,
+                leading_coefficient=_unscale(
+                    fs.leading_coefficient,
+                    2 * exponent,
+                    "the leading coefficient of the Fieller set",
+                ),
+            )
         return CalibrationInterval(
-            xhat,
+            cx + xhat,
             lower,
             upper,
             fs.shape == "bounded",
@@ -1349,9 +1435,11 @@ def calibration_inverse_interval(
                 bounded = False
                 break
             limits.append(brent_root(gap, xhat, hi, tolerance=1e-13).root)
-    lower, upper = (limits[0], limits[1]) if bounded else (-math.inf, math.inf)
+    lower, upper = (
+        (cx + limits[0], cx + limits[1]) if bounded else (-math.inf, math.inf)
+    )
     return CalibrationInterval(
-        xhat,
+        cx + xhat,
         lower,
         upper,
         bounded,

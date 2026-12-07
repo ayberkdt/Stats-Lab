@@ -104,6 +104,10 @@ from uncertis.stats.distributions.extreme.gev import GeneralizedExtremeValue
 from uncertis.stats.distributions.extreme.gpd import GeneralizedPareto
 from uncertis.stats.distributions.extreme.gumbel import Gumbel
 from uncertis.stats.distributions.location_scale.cauchy import Cauchy
+from uncertis.stats.distributions.location_scale.checked_tail import (
+    CheckedTail,
+    normal_upper_tail_checked,
+)
 from uncertis.stats.distributions.location_scale.laplace import Laplace
 from uncertis.stats.distributions.location_scale.logistic import Logistic
 from uncertis.stats.distributions.location_scale.normal import Normal
@@ -150,6 +154,8 @@ __all__ = [
     "Mixture",
     "NegativeBinomial",
     "Normal",
+    "normal_upper_tail_checked",
+    "CheckedTail",
     "Pareto",
     "PERT",
     "Poisson",

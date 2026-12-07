@@ -82,6 +82,8 @@ from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.ascent import (
+    _R0_GEOPOTENTIAL,
+    _TOP_GEOPOTENTIAL,
     EARTH_MU,
     EARTH_RADIUS,
     STANDARD_GRAVITY,
@@ -912,6 +914,15 @@ class EntryResult:
         steps: Number of integration steps of the uniform grid.
         trajectory: ``(t, h, V, gamma, theta)`` grid points when recording was
             requested, else empty.
+        atmosphere_extended: ``True`` when the standard atmosphere
+            (``atmosphere="us76"``) was evaluated at least once above the top
+            of the 1976 model, 86 km geometric altitude (84 852 m
+            geopotential), where this package continues the atmosphere by an
+            extension that is not the 1976 standard (the same condition as
+            ``AtmosphereState.extended``). Every density evaluation counts,
+            including the intermediate stages of a step and the located end
+            point. Always ``False`` for an exponential atmosphere. Appended,
+            default ``False``.
 
     References:
         [EQ-AERO-ENTRY-001], [EQ-AERO-ENTRY-002], [EQ-AERO-ENTRY-011].
@@ -935,6 +946,7 @@ class EntryResult:
     peaks_interior: bool
     steps: int
     trajectory: tuple[tuple[float, float, float, float, float], ...]
+    atmosphere_extended: bool = False
 
 
 def _make_entry_rhs(
@@ -1158,7 +1170,9 @@ def simulate_entry(
         record: Keep the grid points in ``trajectory``.
 
     Returns:
-        The :class:`EntryResult`.
+        The :class:`EntryResult`; its ``atmosphere_extended`` flag is true when
+        the standard atmosphere was evaluated above 86 km, where the isothermal
+        extension of this package, not the 1976 standard, supplies the density.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -1191,7 +1205,30 @@ def simulate_entry(
         raise TypeError("idealised and record must be bool")
     if idealised and vehicle.lift_to_drag != 0.0:
         raise ValueError("idealised straight-line flight requires lift_to_drag = 0")
-    density = _density_function(atmosphere)
+    base_density = _density_function(atmosphere)
+    extension_used = False
+
+    def density(h: float) -> float:
+        """Return the density and record any use of the extension above 86 km.
+
+        Args:
+            h: Altitude in m.
+
+        Returns:
+            The density in kg/m^3.
+
+        References:
+            [EQ-AERO-ENTRY-001], [REF-US-STANDARD-ATMOSPHERE-1976].
+
+        """
+        nonlocal extension_used
+        if (
+            atmosphere == "us76"
+            and _R0_GEOPOTENTIAL * h / (_R0_GEOPOTENTIAL + h) > _TOP_GEOPOTENTIAL
+        ):
+            extension_used = True
+        return base_density(h)
+
     rhs = _make_entry_rhs(
         density,
         beta=vehicle.ballistic_coefficient,
@@ -1328,6 +1365,7 @@ def simulate_entry(
         interior,
         len(grid) - 1,
         trajectory,
+        extension_used,
     )
 
 

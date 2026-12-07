@@ -71,6 +71,16 @@ AXIS_OF_TYPE = {
     "external_library": "E3",
     "statistical": "E4",
 }
+#: Evidence grade of a type tag. A statistical tag has none: a calibration
+#: window says how often an interval covers, not how accurate a value is.
+GRADE_OF_TYPE = {
+    "exact_rational": "A",
+    "arbitrary_precision": "B",
+    "published_reference": "C",
+    "external_library": "D",
+    "metamorphic": "E",
+}
+GRADES = ("A", "B", "C", "D", "E")
 ID_PATTERN = re.compile(r"^[A-Z]+(?:-[A-Z]+)*-\d{2}$")
 AF_PATTERN = re.compile(r"^AF-\d{2}$")
 #: Cheap text filter: only files that can mention an ID are parsed.
@@ -1876,6 +1886,63 @@ def axis_labels(tags: Sequence[Mapping[str, Any]]) -> list[str]:
     return sorted(firm) + [a + "*" for a in sorted(optional - firm)]
 
 
+def grade_labels(tags: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Return the evidence grades with ``*`` appended for optional-only grades.
+
+    Args:
+        tags: Oracle type tags.
+
+    Returns:
+        Labels such as ``["A", "B", "D*"]``; empty for statistical tags alone.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    firm: set[str] = set()
+    optional: set[str] = set()
+    for tag in tags:
+        grade = GRADE_OF_TYPE.get(tag["type"])
+        if grade is None:
+            continue
+        (optional if tag.get("optional") else firm).add(grade)
+    return sorted(firm) + [g + "*" for g in sorted(optional - firm)]
+
+
+def grade_counts(entries: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """Count the entries by each grade they hold without an optional check.
+
+    Args:
+        entries: Built registry entries.
+
+    Returns:
+        The number of entries per grade, the number with at least one of
+        A, B or C, the number with D or E only, and the number with none.
+
+    References:
+        No mathematical equation is evaluated.
+
+    """
+    counts = dict.fromkeys(GRADES, 0)
+    strong = weak_only = none = 0
+    for entry in entries:
+        firm = {g for g in entry["evidence_grades"] if not g.endswith("*")}
+        for grade in firm:
+            counts[grade] += 1
+        if firm & {"A", "B", "C"}:
+            strong += 1
+        elif firm:
+            weak_only += 1
+        else:
+            none += 1
+    return {
+        **counts,
+        "with_A_B_or_C": strong,
+        "with_D_or_E_only": weak_only,
+        "without_accuracy_grade": none,
+    }
+
+
 def build_entry(
     root: Path, entry: Mapping[str, Any], scan: dict[str, Any]
 ) -> dict[str, Any]:
@@ -1932,6 +1999,7 @@ def build_entry(
         "oracle_type": entry["oracle_types"][0]["type"],
         "oracle_types": [dict(t) for t in entry["oracle_types"]],
         "evidence_axes": axis_labels(entry["oracle_types"]),
+        "evidence_grades": grade_labels(entry["oracle_types"]),
         "producer": producer,
         "consumers": consumers,
         "data_files": [data_file_record(root, s) for s in entry["data_files"]],
@@ -1976,6 +2044,17 @@ def build_registry(root: Path = ROOT) -> dict[str, Any]:
             "optional check (skipped when the library is absent). No other "
             "axis (E0, E5, E6) is claimed."
         ),
+        "grade_rule": (
+            "A: exact_rational (exact arithmetic on the stated inputs); "
+            "B: arbitrary_precision (an independent high-precision value; "
+            "how the producer checks its own convergence is in its "
+            "independence note); C: published_reference; D: external_library "
+            "(parity with another implementation); E: metamorphic (an "
+            "invariant, no accuracy by itself). A statistical tag carries no "
+            "grade. The grade follows the type tag and is not a review of the "
+            "producer. A * marks a grade shown only by an optional check."
+        ),
+        "grade_counts": grade_counts(entries),
         "entries": entries,
         "unregistered_data_files": dict(meta.UNREGISTERED_DATA_FILES),
         "measurement_fixtures": build_measurement(root, meta.MEASUREMENT),
@@ -2683,9 +2762,25 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
         "optional check. A single-seed statistical window gives no E4. E0, E5 "
         "and E6 are not claimed for any fixture.",
         "",
-        "| ID | Estimand | Types | Axes | Packages | Producer "
+        "Grades name the kind of reference behind a fixture: A exact "
+        "arithmetic, B an independent high-precision value, C a published "
+        "reference, D parity with another implementation, E an invariant. "
+        "They follow the type tags (`grade_rule` in the registry) and are "
+        "not ordered: an invariant shows no accuracy by itself, and a "
+        "statistical tag has no grade. Fixtures holding each grade without "
+        "an optional check (a fixture can hold several): "
+        + ", ".join(f"{g} {registry['grade_counts'][g]}" for g in GRADES)
+        + f". Of {len(entries)} fixtures, "
+        f"{registry['grade_counts']['with_A_B_or_C']} hold at least one of "
+        f"A, B or C, {registry['grade_counts']['with_D_or_E_only']} hold D or "
+        f"E only and {registry['grade_counts']['without_accuracy_grade']} "
+        "hold none (statistical calibration). No fixture holds C: the "
+        "certified NIST values are checked by `tools/nist_strd_check.py` "
+        "from data files kept outside the repository.",
+        "",
+        "| ID | Estimand | Types | Axes | Grades | Packages | Producer "
         "| Imports uncertis | ADR |",
-        "|---|---|---|---|---|---|---|---|",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for e in entries:
         types = ", ".join(
@@ -2698,7 +2793,8 @@ def render_markdown(registry: Mapping[str, Any]) -> str:
             where += f"::{producer['function']}"
         lines.append(
             f"| {e['id']} | {e['estimand']} | {types} | "
-            f"{' '.join(e['evidence_axes']) or '-'} | {', '.join(e['packages'])} | "
+            f"{' '.join(e['evidence_axes']) or '-'} | "
+            f"{' '.join(e['evidence_grades']) or '-'} | {', '.join(e['packages'])} | "
             f"`{where}` | {producer['found_imports_uncertis']} | {e['adr']} |"
         )
     lines += [

@@ -21,14 +21,25 @@ def dot(left: Sequence[float], right: Sequence[float]) -> float:
 
 
 def dot_unchecked(left: Sequence[float], right: Sequence[float]) -> float:
-    """Return a correctly rounded inner product of two equal-length sequences.
+    """Return the inner product of two equal-length sequences, summed exactly.
+
+    Each product ``left_i right_i`` is rounded to a double first; only the
+    summation of the rounded products is exact (:func:`math.fsum`). The result
+    is therefore not the correctly rounded inner product: with
+    ``u = 2^-53`` its error is bounded by ``u * sum_i |left_i right_i|`` plus
+    the final rounding, i.e. a relative error of about ``u * cond`` with
+    ``cond = sum_i |left_i right_i| / |sum_i left_i right_i|``. When the
+    terms cancel the result can lose every digit, for example
+    ``(1 + 2^-30, 1) . (1 - 2^-30, -1)`` is ``-2^-60`` exactly and ``0.0``
+    here. The sequences are not checked for equal length; the shorter one
+    determines the number of terms.
 
     Args:
         left: First vector.
         right: Second vector.
 
     Returns:
-        ``sum_i left_i right_i`` accumulated by :func:`math.fsum`.
+        ``sum_i fl(left_i right_i)`` accumulated by :func:`math.fsum`.
 
     References:
         [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.

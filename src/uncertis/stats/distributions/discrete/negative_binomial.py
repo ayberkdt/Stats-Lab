@@ -12,7 +12,12 @@ from uncertis.core.validation import (
     require_non_negative_integer,
     require_probability,
 )
-from uncertis.stats.distributions._autodiff import admath
+from uncertis.stats.distributions._autodiff import (
+    admath,
+    is_variable,
+    primal,
+    transfer_derivatives,
+)
 from uncertis.stats.distributions._base import DiscreteDistribution
 from uncertis.stats.distributions._continuous import safe_log
 from uncertis.stats.distributions._log_tails import (
@@ -20,7 +25,11 @@ from uncertis.stats.distributions._log_tails import (
     log_beta_tail,
     log_unit_pair,
 )
-from uncertis.stats.distributions._special import regularized_beta
+from uncertis.stats.distributions._saddle import binomial_log_mass
+from uncertis.stats.distributions._special import (
+    regularized_beta,
+    regularized_beta_pair,
+)
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE, POSITIVE_INTEGER
 from uncertis.stats.distributions.support import IntegerSupport
 
@@ -72,6 +81,13 @@ class NegativeBinomial(DiscreteDistribution):
     def log_pmf(self, k: int) -> float:
         """Evaluate natural log mass at failure count ``k``.
 
+        The mass is ``r / (r + k)`` times the binomial mass of ``r`` successes
+        in ``r + k`` trials, evaluated in the saddle-point form of
+        :meth:`Binomial.log_pmf` (no large logarithms are subtracted, so the
+        error stays at a few units in the last place for counts up to the
+        float range). Variables carry the derivatives of the ``lgamma``
+        expression.
+
         Args:
             k: Candidate failure count before the ``r``-th success.
 
@@ -94,16 +110,32 @@ class NegativeBinomial(DiscreteDistribution):
             return -math.inf
         if self.p == 1.0:
             return 0.0 if k == 0 else -math.inf
-        log_coefficient = (
-            admath.lgamma(k + self.r)
-            - admath.lgamma(k + 1.0)
-            - admath.lgamma(self.r)
+        numerator, denominator = primal(self.p).as_integer_ratio()
+        accurate = math.log(self.r / (self.r + k)) + binomial_log_mass(
+            self.r, self.r + k, numerator, denominator
         )
-        return (
-            log_coefficient
-            + self.r * admath.log(self.p)
-            + k * admath.log1p(-self.p)
-        )
+        if not is_variable(self.p):
+            return accurate
+
+        def closed_form() -> float:
+            """Return the ``lgamma`` form of the log mass for its derivatives.
+
+            References:
+                [REF-ROSS-2019, Section 4.5], [REF-NIST-DLMF-GAMMA, Section 5.2].
+
+            """
+            log_coefficient = (
+                admath.lgamma(k + self.r)
+                - admath.lgamma(k + 1.0)
+                - admath.lgamma(self.r)
+            )
+            return (
+                log_coefficient
+                + self.r * admath.log(self.p)
+                + k * admath.log1p(-self.p)
+            )
+
+        return transfer_derivatives(accurate, closed_form)
 
     def pmf(self, k: int) -> float:
         """Evaluate probability of ``k`` failures before the ``r``-th success.
@@ -157,6 +189,10 @@ class NegativeBinomial(DiscreteDistribution):
     def sf(self, x: float) -> float:
         """Evaluate the direct survival probability ``P(X > x)``.
 
+        ``S(k) = I_(1-p)(k+1, r)``; the argument and its complement ``p`` are
+        both passed to the incomplete beta function, so the small ``p`` is not
+        recovered from a difference with one.
+
         Args:
             x: Finite real evaluation point.
 
@@ -179,7 +215,9 @@ class NegativeBinomial(DiscreteDistribution):
         cutoff = math.floor(point)
         if cutoff < 0:
             return 1.0
-        return regularized_beta(1.0 - self.p, cutoff + 1.0, float(self.r))
+        return regularized_beta_pair(
+            1.0 - self.p, self.p, cutoff + 1.0, float(self.r)
+        )
 
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the incomplete function of the identity below.

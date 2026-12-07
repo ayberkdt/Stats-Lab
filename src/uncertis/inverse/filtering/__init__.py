@@ -160,6 +160,7 @@ from uncertis.inverse.filtering.gaussian_mixture import (
 )
 from uncertis.inverse.filtering.kalman import (
     GaussianState,
+    KalmanConditioningWarning,
     KalmanFilterResult,
     MeasurementUpdate,
     SmootherResult,
@@ -182,6 +183,7 @@ from uncertis.inverse.filtering.parameter_estimation import (
     smoothed_lag_one_covariances,
 )
 from uncertis.inverse.filtering.particle import (
+    ParticleDegeneracyWarning,
     ParticleFilterResult,
     bootstrap_particle_filter,
     effective_sample_size,
@@ -228,6 +230,7 @@ __all__ = [
     "GaussianMixturePropagation",
     "GaussianMixtureState",
     "GaussianState",
+    "KalmanConditioningWarning",
     "KalmanFilterResult",
     "LinearGaussianStateSpace",
     "MeasurementUpdate",
@@ -235,6 +238,7 @@ __all__ = [
     "NeesResult",
     "NisResult",
     "NonlinearStateSpace",
+    "ParticleDegeneracyWarning",
     "ParticleFilterResult",
     "ParticleSmootherResult",
     "PerStep",

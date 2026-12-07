@@ -227,22 +227,83 @@ def _log_area_ratio(g: float, m: float) -> float:
     return -math.log(m) + p * (math.log(2.0 / (g + 1.0)) + math.log(inner))
 
 
-def _log_area_ratio_slope(g: float, m: float) -> float:
-    """Return ``d ln(A/A*) / dM``.
+def _log_minus_linear(z: float) -> float:
+    """Return ``ln(1 + z) - z`` for ``z >= 0`` without cancellation.
 
     Args:
-        g: Ratio of specific heats.
-        m: Mach number.
+        z: Argument, ``>= 0``.
 
     Returns:
-        The derivative, which is positive for ``M > 1``.
+        ``-z^2/2 + z^3/3 - ...``, summed as a series for ``z < 1/4`` (until a
+        term is below ``1e-18`` of the sum) and as ``log1p(z) - z`` above, where
+        the subtraction loses at most one digit.
 
     References:
         [EQ-AERO-LRE-002].
 
     """
+    if z >= 0.25:
+        return math.log1p(z) - z
+    total = 0.0
+    power = z * z
+    k = 2
+    while power > 0.0:
+        term = power / k if k % 2 == 0 else -power / k
+        total -= term
+        if abs(term) <= 1.0e-18 * abs(total):
+            break
+        power *= z
+        k += 1
+    return total
+
+
+def _log_area_ratio_offset(g: float, x: float) -> float:
+    """Return ``ln(A/A*)`` at ``M = 1 + x`` without cancellation near ``x = 0``.
+
+    With ``k = (g - 1)/(g + 1)``, ``u = k x (2 + x)`` and
+    ``p = (g + 1) / (2 (g - 1))`` one has ``p u = x + x^2/2`` and therefore
+    ``ln(A/A*) = p [ln(1 + u) - u] - [ln(1 + x) - x] + x^2/2``, a sum of terms
+    of the size ``x^2`` (``ln(A/A*) = 2 x^2/(g + 1) + O(x^3)``), whereas the
+    textbook form subtracts terms of size ``x`` and loses ``eps / x`` of
+    relative accuracy. For ``x >= 1/2`` the textbook form is used.
+
+    Args:
+        g: Ratio of specific heats, ``> 1``.
+        x: ``M - 1``, ``>= 0``.
+
+    Returns:
+        ``ln(A/A*)``.
+
+    References:
+        [EQ-AERO-LRE-002].
+
+    """
+    if x >= 0.5:
+        return _log_area_ratio(g, 1.0 + x)
     p = (g + 1.0) / (2.0 * (g - 1.0))
-    return -1.0 / m + p * (g - 1.0) * m / (1.0 + 0.5 * (g - 1.0) * m * m)
+    u = (g - 1.0) / (g + 1.0) * x * (2.0 + x)
+    return p * _log_minus_linear(u) - _log_minus_linear(x) + 0.5 * x * x
+
+
+def _log_area_ratio_offset_slope(g: float, x: float) -> float:
+    """Return ``d ln(A/A*) / dM`` at ``M = 1 + x`` without cancellation.
+
+    The derivative ``-1/M + (g + 1) M / (2 + (g - 1) M^2)`` equals
+    ``2 (M^2 - 1) / (M (2 + (g - 1) M^2))`` with ``M^2 - 1 = x (2 + x)``.
+
+    Args:
+        g: Ratio of specific heats, ``> 1``.
+        x: ``M - 1``, ``>= 0``.
+
+    Returns:
+        The derivative, which is positive for ``x > 0``.
+
+    References:
+        [EQ-AERO-LRE-002].
+
+    """
+    m = 1.0 + x
+    return 2.0 * x * (2.0 + x) / (m * (2.0 + (g - 1.0) * m * m))
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,6 +319,9 @@ class AreaMachSolution:
             and bisection was used instead.
         stop_reason: ``"exact"`` (``epsilon = 1``), ``"residual"``,
             ``"bracket"``, or ``"max_iterations"``.
+        mach_excess: ``M_e - 1``, carried separately because ``mach = 1 + x``
+            rounds to a multiple of ``2.2e-16`` and keeps only about ``log10(x
+            / 1e-16)`` digits of a small excess. Appended, default ``0.0``.
 
     References:
         [EQ-AERO-LRE-002], [REF-SUTTON-BIBLARZ-2017].
@@ -270,6 +334,7 @@ class AreaMachSolution:
     residual: float
     bisection_steps: int
     stop_reason: str
+    mach_excess: float = 0.0
 
 
 def exit_mach_from_area_ratio(
@@ -281,17 +346,23 @@ def exit_mach_from_area_ratio(
 ) -> AreaMachSolution:
     """Solve ``A/A*(M) = epsilon`` for the supersonic Mach number.
 
-    The unknown is bracketed (``M = 1`` below, an upper end found by doubling)
-    and ``F(M) = ln(A/A*) - ln(epsilon)``, which is strictly increasing for
-    ``M > 1``, is solved by Newton's method. A Newton step that leaves the
-    bracket is replaced by bisection, so the iteration cannot diverge. The
-    result states whether it converged; it never returns a silent guess.
+    The unknown ``x = M - 1`` is bracketed (``x = 0`` below, an upper end
+    found by doubling ``M``) and ``F(x) = ln(A/A*) - ln(epsilon)``, which is
+    strictly increasing for ``x > 0``, is solved by Newton's method. A Newton
+    step that leaves the bracket is replaced by bisection, so the iteration
+    cannot diverge. The result states whether it converged; it never returns a
+    silent guess. Near the sonic point ``F`` is evaluated from terms of size
+    ``x^2`` (``ln(A/A*) = 2 x^2 / (g + 1)`` there), not as a difference of
+    terms of size ``x``, so that ``M - 1`` keeps its relative accuracy for
+    ``epsilon - 1`` down to ``1e-14`` and below (the returned ``mach`` itself
+    rounds ``1 + x``; the difference is in ``mach_excess``).
 
     Args:
         gamma: Ratio of specific heats, ``> 1``.
         expansion_ratio: Nozzle area ratio ``A_e/A_t >= 1``.
-        tolerance: Absolute tolerance on ``|F|``; also used as a relative
-            bracket width.
+        tolerance: Tolerance on ``|F|``, relative to ``min(1, ln(epsilon))``
+            (absolute for ``epsilon >= e``); also used as a relative bracket
+            width of ``x = M - 1``.
         max_iterations: Iteration cap.
 
     Returns:
@@ -320,39 +391,50 @@ def exit_mach_from_area_ratio(
         raise ValueError("max_iterations must be positive")
     if ratio == 1.0:
         return AreaMachSolution(1.0, True, 0, 0.0, 0, "exact")
-    target = math.log(ratio)
-    low = 1.0
-    high = 2.0
-    while _log_area_ratio(g, high) < target:
+    target = math.log1p(ratio - 1.0)
+    allowed = tol * min(1.0, target)
+    low = 0.0
+    high = 1.0
+    while _log_area_ratio_offset(g, high) < target:
         low = high
-        high *= 2.0
-        if high > 1e8:
+        high = 2.0 * (1.0 + high) - 1.0
+        if 1.0 + high > 1e8:
             raise ValueError("expansion_ratio is too large for the Mach bracket")
-    mach = high
+    excess = high
     bisections = 0
     reason = "max_iterations"
     for step in range(1, max_iterations + 1):
-        residual = _log_area_ratio(g, mach) - target
+        residual = _log_area_ratio_offset(g, excess) - target
         if residual > 0.0:
-            high = mach
+            high = excess
         else:
-            low = mach
-        slope = _log_area_ratio_slope(g, mach)
-        proposal = mach - residual / slope if slope > 0.0 else math.nan
+            low = excess
+        slope = _log_area_ratio_offset_slope(g, excess)
+        proposal = excess - residual / slope if slope > 0.0 else math.nan
         if not low < proposal < high:
             proposal = 0.5 * (low + high)
             bisections += 1
-        mach = proposal
-        residual = _log_area_ratio(g, mach) - target
-        if abs(residual) <= tol:
+        excess = proposal
+        residual = _log_area_ratio_offset(g, excess) - target
+        if abs(residual) <= allowed:
             reason = "residual"
-        elif high - low <= tol * mach:
+        elif high - low <= tol * excess:
             reason = "bracket"
         else:
             continue
-        return AreaMachSolution(mach, True, step, residual, bisections, reason)
-    residual = _log_area_ratio(g, mach) - target
-    return AreaMachSolution(mach, False, max_iterations, residual, bisections, reason)
+        return AreaMachSolution(
+            1.0 + excess, True, step, residual, bisections, reason, excess
+        )
+    residual = _log_area_ratio_offset(g, excess) - target
+    return AreaMachSolution(
+        1.0 + excess,
+        False,
+        max_iterations,
+        residual,
+        bisections,
+        reason,
+        excess,
+    )
 
 
 def exit_pressure_ratio(gamma: float, exit_mach: float) -> float:

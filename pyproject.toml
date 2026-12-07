@@ -51,7 +51,7 @@ Documentation = "https://github.com/ayberkdt/Stats-Lab/tree/main/docs"
 [project.optional-dependencies]
 visualization = ["matplotlib>=3.8"]
 numerics = ["numpy>=1.26"]
-dev = ["pytest>=8.0", "ruff>=0.6,<0.17", "mypy>=1.11,<3"]
+dev = ["pytest>=8.0", "ruff>=0.6,<0.17", "mypy>=1.11,<3", "mpmath>=1.3"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

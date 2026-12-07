@@ -181,6 +181,7 @@ def _double_exponential(
 
     """
     evaluations = 0
+    nonzero_samples = 0
     outer: dict[float, float] = {}
 
     def term(t: float) -> tuple[float, float, float, float, float]:
@@ -190,7 +191,7 @@ def _double_exponential(
             [EQ-NUM-DE-001].
 
         """
-        nonlocal evaluations
+        nonlocal evaluations, nonzero_samples
         x, weight, tolerant, ratio, distance = node_map(t)
         evaluations += 1
         if tolerant:
@@ -205,6 +206,8 @@ def _double_exponential(
                 return 0.0, 0.0, 0.0, ratio, distance
         else:
             value = require_finite_real(function(x), name=f"function({x!r})")
+        if value != 0.0:
+            nonzero_samples += 1
         weighted = weight * value
         if not math.isfinite(weighted):
             if tolerant:
@@ -262,7 +265,10 @@ def _double_exponential(
         previous = total
         levels = level
         if level >= 3 and error <= max(abs_tol, rel_tol * abs(total)):
-            converged = True
+            # A zero error target (abs_tol = 0 and an estimate of exactly
+            # zero) is met vacuously by a run that saw no mass; it is not
+            # reported as converged.
+            converged = max(abs_tol, rel_tol * abs(total)) > 0.0
             break
     return IntegrationResult(
         value=total,
@@ -272,6 +278,7 @@ def _double_exponential(
         rule=rule,
         intervals=(interval,),
         levels=levels,
+        nonzero_samples=nonzero_samples,
     )
 
 
@@ -323,7 +330,13 @@ def tanh_sinh_interval(
 
     The integrand is never evaluated at an end unless a node rounds onto it,
     so integrable end singularities such as ``x^-1/2`` or ``log x`` at
-    ``x = 0`` converge at the double-exponential rate. A singularity at a
+    ``x = 0`` converge at the double-exponential rate. ``converged`` requires
+    a strictly positive error target ``max(abs_tol, rel_tol |value|)``, so
+    with ``abs_tol = 0`` a run whose samples are all exactly zero is not
+    converged (with ``abs_tol > 0`` it is, and ``nonzero_samples == 0`` is
+    the evidence to read); a peak narrower than the node spacing cannot be
+    detected by any sampling rule, so use ``nonzero_samples``, split the
+    range at known features, or give an absolute tolerance. A singularity at a
     non-zero end ``c`` is resolved only down to ``ulp(c)``; substitute so the
     singular end sits at zero, or use :func:`uncertis.numerics.tanh_sinh`,
     which passes the complement ``1 - u`` without cancellation.
@@ -412,7 +425,13 @@ def exp_sinh(
     handled, and run out to ``u = 1e300``, so algebraic decay faster than
     ``1/x`` converges. Slowly decaying oscillatory integrands such as
     ``sin(x)/x`` are not supported (no QAWO-type rule); the level differences
-    then stay large and ``converged`` is ``False``.
+    then stay large and ``converged`` is ``False``. ``converged`` requires a
+    strictly positive error target ``max(abs_tol, rel_tol |value|)``, so with
+    ``abs_tol = 0`` a run whose samples are all exactly zero is not
+    converged (with ``abs_tol > 0`` it is, and ``nonzero_samples == 0`` is
+    the evidence to read); a peak narrower than the node spacing cannot be
+    detected by any sampling rule, so use ``nonzero_samples``, split the
+    range at known features, or give an absolute tolerance.
 
     Args:
         function: Integrand returning finite reals inside the safe range.
@@ -486,7 +505,13 @@ def sinh_sinh(
     ``dx/dt = (pi/2) cosh(t) cosh((pi/2) sinh t)``; nodes reach
     ``|x| ~ 5e299``. The integrand should decay faster than ``1/|x|`` in
     both tails and be smooth on the line (no interior singularity or kink;
-    split the range there instead).
+    split the range there instead). ``converged`` requires a strictly positive
+    error target ``max(abs_tol, rel_tol |value|)``, so with ``abs_tol = 0`` a
+    run whose samples are all exactly zero is not converged (with
+    ``abs_tol > 0`` it is, and ``nonzero_samples == 0`` is the evidence to
+    read); a peak narrower than the node spacing cannot be detected by any
+    sampling rule, so use ``nonzero_samples``, split the range at known
+    features, or give an absolute tolerance.
 
     Args:
         function: Integrand returning finite reals for ``|x| <= 1e15``.

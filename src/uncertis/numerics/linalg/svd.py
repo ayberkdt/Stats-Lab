@@ -25,7 +25,12 @@ from operator import mul, truediv
 
 from uncertis.core._dense import dot_unchecked as _dot
 from uncertis.core.validation import require_finite_real
-from uncertis.numerics.linalg.dense import Matrix, Vector, as_matrix
+from uncertis.numerics.linalg.dense import (
+    Matrix,
+    Vector,
+    _scale_exponent,
+    as_matrix,
+)
 from uncertis.numerics.linalg.qr import householder_qr
 
 DEFAULT_JACOBI_TOLERANCE = 1e-15
@@ -379,24 +384,6 @@ def _tall_svd(
     return SingularValueDecomposition(
         u=u, singular_values=tuple(values), v=v, sweeps=sweeps
     )
-
-
-def _scale_exponent(matrix: Matrix) -> int:
-    """Return ``e`` so that ``2^-e`` times the matrix has largest entry in [1/2, 1).
-
-    Args:
-        matrix: Finite matrix.
-
-    Returns:
-        The binary exponent of the largest absolute entry; ``0`` for the zero
-        matrix, which is left unscaled.
-
-    References:
-        [REF-GOLUB-VANLOAN-2013, Section 8.6]. No equation is evaluated.
-
-    """
-    largest = max(abs(value) for row in matrix for value in row)
-    return math.frexp(largest)[1] if largest > 0.0 else 0
 
 
 def singular_value_decomposition(

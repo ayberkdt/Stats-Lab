@@ -42,6 +42,7 @@ from uncertis.stats.inference.testing.power import cohens_d
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf, f_sf
 
 _RELATIVE_TIE = 1.0 + 1e-7
+_ORDINARY_EXPONENT = 128
 
 
 def _check_p_value(value: float) -> float:
@@ -158,10 +159,66 @@ def welch_satterthwaite_df(
     return (a + b) ** 2 / (a * a / (n1 - 1) + b * b / (n2 - 1))
 
 
+def _scale_exponent(*groups: Sequence[float]) -> int:
+    """Return the power-of-two exponent that brings the data spread near one.
+
+    The spread is the largest distance of an observation from the first one.
+    Variances and their squares need a spread between about ``2^-128`` and
+    ``2^128`` to stay clear of underflow and overflow, so only data outside
+    that range are rescaled; the t statistic, the degrees of freedom and the
+    p-value are invariant under a common scale, and a power of two is exact.
+
+    Args:
+        groups: Samples that are scaled together.
+
+    Returns:
+        ``0`` for data inside the ordinary range, otherwise the binary
+        exponent ``e`` such that dividing by ``2^e`` gives a spread in
+        ``[0.5, 1)`` (halves are used so that the distance cannot overflow).
+
+    References:
+        [REF-CASELLA-BERGER-2002, Chapter 8]. No equation is evaluated.
+
+    """
+    centre = 0.5 * groups[0][0]
+    spread = max(abs(0.5 * v - centre) for group in groups for v in group)
+    if not spread > 0.0:
+        return 0
+    exponent = math.frexp(spread)[1] + 1
+    return exponent if abs(exponent) > _ORDINARY_EXPONENT else 0
+
+
+def _ldexp(value: float, exponent: int) -> float:
+    """Return ``value * 2^exponent`` or refuse a result outside the doubles.
+
+    Args:
+        value: Finite float.
+        exponent: Integer power of two.
+
+    Returns:
+        The exactly scaled float.
+
+    Raises:
+        ValueError: If the scaled value overflows the double range.
+
+    References:
+        [REF-CASELLA-BERGER-2002, Chapter 8]. No equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, exponent)
+    except OverflowError:
+        raise ValueError(
+            "the null value and the data differ in scale by more than the "
+            "double range; the t statistic is not representable"
+        ) from None
+
+
 def _t_result(
     *,
     estimate: float,
     standard_error: float,
+    numerator: float,
     df: float,
     null_value: float,
     alternative: Alternative,
@@ -169,32 +226,47 @@ def _t_result(
     method: str,
     effect_size: float,
     sample_sizes: tuple[int, ...],
+    exponent: int = 0,
 ) -> TTestResult:
     """Assemble a t-test result from an estimate and its standard error.
 
     Args:
-        estimate: Point estimate.
-        standard_error: Positive standard error.
+        estimate: Point estimate in the scaled units ``2^-exponent``.
+        standard_error: Positive standard error in the same units.
+        numerator: ``estimate - null_value`` in the same units, formed by the
+            caller without a rounded intermediate mean.
         df: Positive degrees of freedom.
-        null_value: Hypothesized value.
+        null_value: Hypothesized value in the original units.
         alternative: Alternative label.
         confidence: Confidence level of the reported interval.
         method: Test label.
         effect_size: Standardized effect.
         sample_sizes: Sample sizes.
+        exponent: Binary exponent of the common rescaling of the data; the
+            reported estimate, standard error, and interval are scaled back.
 
     Returns:
         Complete result.
+
+    Raises:
+        ValueError: If a scaled-back quantity is not representable.
 
     References:
         [EQ-INF-T-001], [EQ-INF-CI-TMEAN-001].
 
     """
-    statistic = (estimate - null_value) / standard_error
-    critical = t_critical(0.5 + 0.5 * confidence, df)
+    statistic = numerator / standard_error
+    critical = -t_critical(0.5 * (1.0 - confidence), df)
+    lower = estimate - critical * standard_error
+    upper = estimate + critical * standard_error
+    if exponent:
+        estimate = _ldexp(estimate, exponent)
+        standard_error = _ldexp(standard_error, exponent)
+        lower = _ldexp(lower, exponent)
+        upper = _ldexp(upper, exponent)
     interval = ConfidenceInterval(
-        estimate - critical * standard_error,
-        estimate + critical * standard_error,
+        lower,
+        upper,
         confidence,
         f"Student-t interval ({method})",
     )
@@ -210,6 +282,59 @@ def _t_result(
         interval,
         effect_size,
         sample_sizes,
+    )
+
+
+def _one_sample_result(
+    sample: tuple[float, ...],
+    reference: float,
+    side: Alternative,
+    level: float,
+    method: str,
+) -> TTestResult:
+    """Run the one-sample t computation on a validated varying sample.
+
+    The numerator ``x_bar - mu_0`` is the correctly rounded sum of all
+    observations and ``n`` copies of ``-mu_0`` divided by ``n``, so that a
+    large common offset of the data and the null value cancels exactly.
+
+    Args:
+        sample: At least two non-constant finite observations.
+        reference: Hypothesized mean.
+        side: Validated alternative.
+        level: Validated confidence level.
+        method: Test label.
+
+    Returns:
+        The t-test result.
+
+    Raises:
+        ValueError: If the rescaled null value is not representable.
+
+    References:
+        [EQ-INF-T-001], [EQ-INF-CI-TMEAN-001].
+
+    """
+    n = len(sample)
+    exponent = _scale_exponent(sample)
+    scaled_null = reference
+    if exponent:
+        sample = tuple(math.ldexp(v, -exponent) for v in sample)
+        scaled_null = _ldexp(reference, -exponent)
+    numerator = math.fsum([*sample, *([-scaled_null] * n)]) / n
+    deviation = statistics.stdev(sample)
+    return _t_result(
+        estimate=statistics.fmean(sample),
+        standard_error=deviation / math.sqrt(n),
+        numerator=numerator,
+        df=float(n - 1),
+        null_value=reference,
+        alternative=side,
+        confidence=level,
+        method=method,
+        effect_size=numerator / deviation,
+        sample_sizes=(n,),
+        exponent=exponent,
     )
 
 
@@ -233,7 +358,7 @@ def _varying_sample(values: Iterable[object], name: str) -> tuple[float, ...]:
     sample = coerce_finite_sample(values, name=name)
     if len(sample) < 2:
         raise ValueError(f"{name} must contain at least two observations")
-    if statistics.variance(sample) == 0.0:
+    if sample.count(sample[0]) == len(sample):
         raise ValueError(f"{name} has zero variance; the t statistic is undefined")
     return sample
 
@@ -276,17 +401,8 @@ def one_sample_t_test(
     reference = require_finite_real(null_mean, name="null_mean")
     side = check_alternative(alternative)
     level = check_level(confidence, name="confidence")
-    n = len(sample)
-    return _t_result(
-        estimate=statistics.fmean(sample),
-        standard_error=statistics.stdev(sample) / math.sqrt(n),
-        df=float(n - 1),
-        null_value=reference,
-        alternative=side,
-        confidence=level,
-        method="one-sample Student t test",
-        effect_size=cohens_d(sample, null_value=reference),
-        sample_sizes=(n,),
+    return _one_sample_result(
+        sample, reference, side, level, "one-sample Student t test"
     )
 
 
@@ -334,28 +450,22 @@ def paired_t_test(
     reference = require_finite_real(null_difference, name="null_difference")
     side = check_alternative(alternative)
     level = check_level(confidence, name="confidence")
-    n = len(differences)
-    return _t_result(
-        estimate=statistics.fmean(differences),
-        standard_error=statistics.stdev(differences) / math.sqrt(n),
-        df=float(n - 1),
-        null_value=reference,
-        alternative=side,
-        confidence=level,
-        method="paired Student t test",
-        effect_size=cohens_d(differences, null_value=reference),
-        sample_sizes=(n,),
+    return _one_sample_result(
+        differences, reference, side, level, "paired Student t test"
     )
 
 
 def _two_sample_parts(
     first: Iterable[object], second: Iterable[object], equal_variances: bool
-) -> tuple[float, float, float, str, float, tuple[int, int]]:
-    """Return estimate, standard error, df, label, effect, and sizes.
+) -> tuple[float, float, float, str, float, tuple[int, int], int]:
+    """Return estimate, standard error, df, label, effect, sizes, and exponent.
 
     Both samples are first centred on one common observation; every returned
     quantity is shift invariant, and the centring keeps the mean difference
-    accurate when the data share a large offset.
+    accurate when the data share a large offset. Data whose spread lies
+    outside the ordinary range are first multiplied by an exact power of two;
+    the estimate and standard error are returned in those scaled units, and
+    the exponent says by how much.
 
     Args:
         first: First sample.
@@ -363,7 +473,8 @@ def _two_sample_parts(
         equal_variances: Use the pooled Student statistic instead of Welch's.
 
     Returns:
-        Components of a two-sample t statistic.
+        Components of a two-sample t statistic and the binary exponent of the
+        rescaling (zero for ordinary data).
 
     Raises:
         ValueError: If a sample has fewer than two values or both are constant.
@@ -377,16 +488,20 @@ def _two_sample_parts(
     n1, n2 = len(a), len(b)
     if n1 < 2 or n2 < 2:
         raise ValueError("each sample must contain at least two observations")
+    if a.count(a[0]) == n1 and b.count(b[0]) == n2:
+        raise ValueError("both samples are constant; the t statistic is undefined")
     # Centre both samples on one common value: the mean difference and the
     # variances are shift invariant, the subtraction is exact for data with
     # a large common offset, and the two means no longer carry rounding
     # errors of size ulp(offset) into a small difference.
+    exponent = _scale_exponent(a, b)
+    if exponent:
+        a = tuple(math.ldexp(value, -exponent) for value in a)
+        b = tuple(math.ldexp(value, -exponent) for value in b)
     centre = a[0]
     a = tuple(value - centre for value in a)
     b = tuple(value - centre for value in b)
     v1, v2 = statistics.variance(a), statistics.variance(b)
-    if v1 == 0.0 and v2 == 0.0:
-        raise ValueError("both samples are constant; the t statistic is undefined")
     estimate = statistics.fmean(a) - statistics.fmean(b)
     if equal_variances:
         pooled = ((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2)
@@ -397,7 +512,7 @@ def _two_sample_parts(
         standard_error = math.sqrt(v1 / n1 + v2 / n2)
         df = welch_satterthwaite_df(v1, n1, v2, n2)
         label = "Welch two-sample t test"
-    return estimate, standard_error, df, label, cohens_d(a, b), (n1, n2)
+    return estimate, standard_error, df, label, cohens_d(a, b), (n1, n2), exponent
 
 
 def two_sample_t_test(
@@ -439,19 +554,23 @@ def two_sample_t_test(
         [REF-CASELLA-BERGER-2002, Chapter 8].
 
     """
-    estimate, standard_error, df, label, effect, sizes = _two_sample_parts(
+    estimate, standard_error, df, label, effect, sizes, exponent = _two_sample_parts(
         first, second, equal_variances
     )
+    null = require_finite_real(null_difference, name="null_difference")
+    scaled_null = _ldexp(null, -exponent) if exponent else null
     return _t_result(
         estimate=estimate,
         standard_error=standard_error,
+        numerator=estimate - scaled_null,
         df=df,
-        null_value=require_finite_real(null_difference, name="null_difference"),
+        null_value=null,
         alternative=check_alternative(alternative),
         confidence=check_level(confidence, name="confidence"),
         method=label,
         effect_size=effect,
         sample_sizes=sizes,
+        exponent=exponent,
     )
 
 
@@ -550,21 +669,59 @@ def tost_equivalence_test(
     if second is None:
         if paired:
             raise ValueError("paired equivalence requires a second sample")
-        base = one_sample_t_test(first)
+        samples = list(coerce_finite_sample(first, name="first"))
+
+        def run(null: float) -> TTestResult:
+            """Return the one-sample test against ``null``.
+
+            References:
+                [EQ-INF-T-001], [EQ-INF-TOST-001].
+
+            """
+            return one_sample_t_test(samples, null_mean=null)
+
         method = "one-sample TOST"
     elif paired:
-        base = paired_t_test(first, second)
+        first_values = list(coerce_finite_sample(first, name="first"))
+        second_values = list(coerce_finite_sample(second, name="second"))
+
+        def run(null: float) -> TTestResult:
+            """Return the paired test against the difference ``null``.
+
+            References:
+                [EQ-INF-T-001], [EQ-INF-TOST-001].
+
+            """
+            return paired_t_test(first_values, second_values, null_difference=null)
+
         method = "paired TOST"
     else:
-        base = two_sample_t_test(first, second, equal_variances=equal_variances)
-        method = f"TOST ({base.method})"
+        first_values = list(coerce_finite_sample(first, name="first"))
+        second_values = list(coerce_finite_sample(second, name="second"))
+
+        def run(null: float) -> TTestResult:
+            """Return the two-sample test against the difference ``null``.
+
+            References:
+                [EQ-INF-T-001], [EQ-INF-TOST-001].
+
+            """
+            return two_sample_t_test(
+                first_values,
+                second_values,
+                equal_variances=equal_variances,
+                null_difference=null,
+            )
+
+        method = f"TOST ({run(0.0).method})"
+    base = run(0.0)
     se = base.standard_error
-    lower_statistic = (base.estimate - low) / se
-    upper_statistic = (base.estimate - high) / se
+    lower_statistic = run(low).statistic
+    upper_statistic = run(high).statistic
     lower_p = clamp_probability(t_p_value(lower_statistic, base.df, "greater"))
     upper_p = clamp_probability(t_p_value(upper_statistic, base.df, "less"))
     p_value = max(lower_p, upper_p)
-    critical = t_critical(1.0 - level, base.df)
+    critical = -t_critical(level, base.df)
     interval = ConfidenceInterval(
         base.estimate - critical * se,
         base.estimate + critical * se,

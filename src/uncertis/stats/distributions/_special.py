@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from fractions import Fraction
+from functools import cache
 
 from uncertis.core._checks import clamp_probability as _clamp_probability
 from uncertis.numerics.special._double_double import (
@@ -845,8 +846,10 @@ def regularized_gamma_q(a: float, x: float) -> float:
 
     Returns:
         The complement ``1 - P(a, x)`` evaluated through the numerically
-        appropriate expansion (series, continued fraction, or Temme's uniform
-        expansion for ``a >= 20`` near ``x = a``) and clamped to ``[0, 1]``.
+        appropriate expansion (series, continued fraction, Temme's uniform
+        expansion for ``a >= 20`` near ``x = a``, or, for ``a <= 0.05`` and
+        ``x < a + 1`` where ``P`` is within ``O(a)`` of one, a direct form
+        that never subtracts from one) and clamped to ``[0, 1]``.
 
     Raises:
         TypeError: If an argument is not real.
@@ -867,8 +870,114 @@ def regularized_gamma_q(a: float, x: float) -> float:
     if _use_temme(shape, point):
         return _gamma_temme(shape, point)[1]
     if point < shape + 1.0:
+        if shape <= _GAMMA_UPPER_DIRECT_MAX_SHAPE:
+            return _gamma_upper_direct(shape, point)
         return _clamp_probability(1.0 - _gamma_series_p(shape, point))
     return _gamma_continued_fraction_q(shape, point)
+
+
+# Below this shape (and for x < a + 1) Q(a, x) is formed without the
+# subtraction 1 - P: P is within O(a) of one there, so the difference keeps
+# only about log10(1/(a E1(x))) digits. Measured relative error of the
+# subtraction at its worst point: 1.3e-13 at a = 0.01, 2.5e-14 at a = 0.05.
+_GAMMA_UPPER_DIRECT_MAX_SHAPE = 0.05
+_EULER_GAMMA = 0.5772156649015329
+# zeta(k), k = 2..21 (the series of lgamma(1 + a) in powers of a).
+_ZETA_VALUES = (
+    1.6449340668482264,
+    1.2020569031595942,
+    1.0823232337111381,
+    1.03692775514337,
+    1.0173430619844492,
+    1.008349277381923,
+    1.0040773561979444,
+    1.0020083928260821,
+    1.000994575127818,
+    1.0004941886041194,
+    1.000246086553308,
+    1.0001227133475785,
+    1.0000612481350588,
+    1.000030588236307,
+    1.0000152822594086,
+    1.0000076371976379,
+    1.000003817293265,
+    1.0000019082127165,
+    1.0000009539620338,
+    1.0000004769329869,
+)
+
+
+def _log_gamma_one_plus(a: float) -> float:
+    """Return ``lgamma(1 + a)`` for ``0 < a <= 1/10`` without rounding ``1 + a``.
+
+    ``lgamma(1 + a) = -gamma_E a + sum_(k>=2) zeta(k) (-a)^k / k`` converges
+    for ``|a| < 1``; for ``a <= 1/10`` the terms through ``k = 21`` leave a
+    tail below ``1e-23 a``. ``math.lgamma(1 + a)`` has an absolute error of
+    order ``ulp(1)`` after ``1 + a`` rounds, which is all of the value for
+    ``a`` below ``1e-16``.
+
+    Args:
+        a: Shape in ``(0, 0.1]``.
+
+    Returns:
+        ``log Gamma(1 + a)``, accurate in relative terms.
+
+    Equation:
+        [EQ-NUM-GAMMA-001].
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Section 5.7].
+
+    """
+    tail = 0.0
+    for index in range(len(_ZETA_VALUES) - 1, -1, -1):
+        order = index + 2
+        coefficient = _ZETA_VALUES[index] / order
+        tail = (coefficient if order % 2 == 0 else -coefficient) + a * tail
+    return a * (a * tail - _EULER_GAMMA)
+
+
+def _gamma_upper_direct(a: float, x: float) -> float:
+    """Return ``Q(a, x)`` for small ``a`` and ``x < a + 1`` without ``1 - P``.
+
+    ``P(a, x) = x^a / Gamma(a + 1) (1 - J)`` with ``J = -a sum_(n>=1) (-x)^n /
+    ((a + n) n!)``. With ``L = expm1(a log x)``, ``H = 1/Gamma(a + 1) - 1 =
+    expm1(-lgamma(1 + a))`` and ``B = L + H + L H`` (so ``x^a/Gamma(a+1) =
+    1 + B``) the complement is ``Q = (1 + B) J - B``. ``L``, ``H`` and ``J``
+    are all of order ``a``, so the result keeps its relative accuracy down to
+    ``a = 1e-300``; the cancellation between the two terms is at most a few
+    digits for ``x < 2``.
+
+    Args:
+        a: Shape in ``(0, 0.1]``.
+        x: Point in ``(0, a + 1)``.
+
+    Returns:
+        ``Q(a, x)`` clamped to ``[0, 1]``.
+
+    Raises:
+        ArithmeticError: If the series for ``J`` does not converge.
+
+    Equation:
+        [EQ-NUM-GAMMA-001].
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Sections 8.2 and 8.7].
+
+    """
+    log_part = math.expm1(a * math.log(x))
+    gamma_part = math.expm1(-_log_gamma_one_plus(a))
+    combined = log_part + gamma_part + log_part * gamma_part
+    term = 1.0
+    total = 0.0
+    for index in range(1, _MAX_ITERATIONS + 1):
+        term *= -x / index
+        contribution = term / (a + index)
+        total += contribution
+        if abs(contribution) <= abs(total) * _SERIES_TOLERANCE:
+            series = -a * total
+            return _clamp_probability((1.0 + combined) * series - combined)
+    raise ArithmeticError("regularized-gamma upper series did not converge")
 
 
 def _use_temme(a: float, x: float) -> bool:
@@ -1094,7 +1203,9 @@ def regularized_beta(x: float, a: float, b: float) -> float:
     """Return the regularized incomplete beta function ``I_x(a, b)``.
 
     The implementation chooses the direct or symmetry-transformed continued
-    fraction so the smaller tail is evaluated before any complement; the
+    fraction so the smaller tail is evaluated before any complement (see
+    :func:`regularized_beta_pair` for the cases where the smaller member would
+    otherwise be a difference with one); the
     prefactor ``x^a (1-x)^b / B(a, b)`` has a double-double exponent
     (:func:`beta_prefactor`).
 
@@ -1130,6 +1241,17 @@ def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> fl
     logarithmic prefactor nor the symmetry-branch continued fraction has to
     recover a small quantity from a difference with one.
 
+    The smaller member of the pair ``(I_x(a, b), 1 - I_x(a, b))`` is never
+    obtained as one minus a number close to one: when the symmetry branch
+    would return ``1 - reflected`` with ``reflected > 0.99``, the value is
+    formed from the direct continued fraction past its branch point, or, for
+    ``b <= 0.1`` and ``(1 - x)(a + 1) <= 0.1`` where that fraction needs
+    ``O(1/sqrt(1 - x))`` iterations, from the power series in ``1 - x``
+    (:func:`_beta_small_shape_complement`). If the selected expansion hits its
+    iteration cap and both shapes are at least eight, the smaller tail of the
+    density is integrated directly (:func:`_beta_density_quadrature`); the
+    values the expansions return are not changed by that fallback.
+
     Args:
         x: Finite evaluation point in ``[0, 1]``.
         complement: ``1 - x`` evaluated without cancellation.
@@ -1141,9 +1263,11 @@ def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> fl
 
     Raises:
         TypeError: If an argument is not real.
-        ValueError: If an argument violates its domain or
-            ``|x + complement - 1| > 1e-12``.
-        ArithmeticError: If the continued fraction does not converge.
+        ValueError: If an argument violates its domain,
+            ``|x + complement - 1| > 1e-12``, or ``a + b`` overflows.
+        ArithmeticError: If the continued fraction does not converge and the
+            density quadrature fallback does not apply (a shape below eight) or
+            does not converge either.
 
     Equation:
         [EQ-NUM-BETA-001], [EQ-NUM-BETA-003].
@@ -1162,6 +1286,43 @@ def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> fl
         return 0.0
     if other == 0.0:
         return 1.0
+    if not math.isfinite(first_shape + second_shape):
+        raise ValueError(
+            "regularized beta is undefined for shapes whose sum a + b overflows "
+            "the float range"
+        )
+    try:
+        return _beta_expansions(point, other, first_shape, second_shape)
+    except ArithmeticError:
+        if min(first_shape, second_shape) < _QUADRATURE_MIN_SHAPE:
+            raise
+        return _beta_density_quadrature(point, other, first_shape, second_shape)
+
+
+def _beta_expansions(
+    point: float, other: float, first_shape: float, second_shape: float
+) -> float:
+    """Evaluate ``I_x(a, b)`` by the large-shape series or the continued fraction.
+
+    Args:
+        point: Validated point strictly inside ``(0, 1)``.
+        other: ``1 - point`` formed without cancellation.
+        first_shape: Validated positive first shape.
+        second_shape: Validated positive second shape with a finite sum.
+
+    Returns:
+        ``I_x(a, b)`` clamped to ``[0, 1]``.
+
+    Raises:
+        ArithmeticError: If the selected expansion does not converge.
+
+    Equation:
+        [EQ-NUM-BETA-001], [EQ-NUM-BETA-003].
+
+    References:
+        [REF-NIST-DLMF-BETA, Sections 8.17 and 8.18].
+
+    """
     series = _beta_large_shape(first_shape, second_shape, point, other)
     if series is not None:
         return series
@@ -1179,7 +1340,442 @@ def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> fl
         * _beta_continued_fraction(second_shape, first_shape, other)
         / second_shape
     )
-    return _clamp_probability(1.0 - reflected)
+    if reflected <= _BETA_COMPLEMENT_MAX:
+        return _clamp_probability(1.0 - reflected)
+    # The value is below 0.01: ``1 - reflected`` would keep only
+    # ``log10(1/I)`` digits (nothing for a shape near zero), so the direct
+    # expansion is used past its fast-convergence point instead.
+    if (
+        second_shape <= _BETA_SMALL_SHAPE_MAX
+        and other * (first_shape + 1.0) <= _BETA_NEAR_ONE_MAX
+    ):
+        small = _beta_small_shape_complement(first_shape, second_shape, other)
+        if small is not None:
+            return small
+    direct = (
+        front
+        * _beta_continued_fraction(first_shape, second_shape, point, other)
+        / first_shape
+    )
+    return _clamp_probability(direct)
+
+
+# Largest reflected value for which the complement ``1 - reflected`` is used
+# for ``I_x(a, b)``; above it the value is evaluated directly (see
+# :func:`regularized_beta_pair`). Measured worst relative error against
+# 80-digit references over shapes 1e-3..3e3 and points from the branch point
+# upward, by the value of ``reflected``: the subtraction gives 9e-15 up to 0.9,
+# 5e-14 up to 0.99, 6e-13 up to 0.999 and 5e-12 up to 0.9999; the direct
+# expansion past its branch point gives 1e-13, 5e-13, 5e-13 and 4e-13 (at most
+# 80 iterations). The two cross near 0.99, which also leaves every value
+# with ``reflected <= 0.99`` as before.
+_BETA_COMPLEMENT_MAX = 0.99
+# The direct small-shape complement of :func:`_beta_small_shape_complement`
+# is used for ``b <= 0.1`` and ``(1 - x)(a + 1) <= 0.1``: there the continued
+# fraction of ``I_x(a, b)`` needs ``O(1/sqrt(1 - x))`` iterations (beyond its
+# cap for ``1 - x`` below about ``1e-8``) while the power series in ``1 - x``
+# converges in under twenty terms.
+_BETA_SMALL_SHAPE_MAX = 0.1
+_BETA_NEAR_ONE_MAX = 0.1
+
+
+# Coefficients B_(2k) / (2k (2k - 1)), k = 1..7, of the Stirling series
+# ``stirling_error(z) = sum_k c_k z^(1 - 2k)``.
+_STIRLING_COEFFICIENTS = (
+    1.0 / 12.0,
+    -1.0 / 360.0,
+    1.0 / 1260.0,
+    -1.0 / 1680.0,
+    1.0 / 1188.0,
+    -691.0 / 360360.0,
+    1.0 / 156.0,
+)
+
+
+def _log_gamma_difference(a: float, b: float) -> float:
+    """Return ``lgamma(a + b) - lgamma(a)`` accurately for a small increment.
+
+    The argument is lifted to at least ``15`` by the recurrence
+    ``lgamma(z + 1) = lgamma(z) + log z`` (subtracting ``sum log1p(b/(a+j))``),
+    where the Stirling form ``b log z - b + (z + b - 1/2) log1p(b/z) +
+    stirling_error(z + b) - stirling_error(z)`` has no cancellation between
+    large terms; the last difference is summed term by term as ``c_k
+    z^(1-2k) expm1((1 - 2k) log1p(b/z))`` because the difference of two
+    rounded values of ``stirling_error`` would keep only ``1e-18/b`` of its
+    digits. Differences of ``math.lgamma`` values likewise keep only about
+    ``log10(b psi(a) / 1e-16)`` digits when ``b`` is small.
+
+    Args:
+        a: Finite positive argument.
+        b: Finite positive increment.
+
+    Returns:
+        ``log(Gamma(a + b) / Gamma(a))``.
+
+    Equation:
+        [EQ-NUM-STIRLING-001].
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Sections 5.5 and 5.11].
+
+    """
+    lift = 0.0
+    z = a
+    while z < STIRLING_SERIES_START:
+        lift += math.log1p(b / z)
+        z += 1.0
+    shift = math.log1p(b / z)
+    inverse = 1.0 / z
+    square = inverse * inverse
+    power = inverse
+    remainder = 0.0
+    for index, coefficient in enumerate(_STIRLING_COEFFICIENTS, start=1):
+        remainder += coefficient * power * math.expm1(-(2 * index - 1) * shift)
+        power *= square
+    return b * math.log(z) - b + (z + b - 0.5) * shift + remainder - lift
+
+
+def _beta_small_shape_complement(a: float, b: float, y: float) -> float | None:
+    """Return ``I_(1-y)(a, b) = 1 - I_y(b, a)`` for small ``b`` and ``y``.
+
+    With ``G = y^b Gamma(a + b) / (Gamma(a) Gamma(1 + b)) = 1 + B`` and
+    ``T = sum_(n>=1) (1 - a)_n y^n / (n! (b + n))`` the power series of the
+    reflected value is ``I_y(b, a) = G (1 + b T)``, hence ``I_(1-y)(a, b) =
+    -B - (1 + B) b T``. ``B = expm1(b log y + lgamma(a + b) - lgamma(a) -
+    lgamma(1 + b))`` and ``T`` are both ``O(b)``-small factors formed
+    without subtraction from one, so a value as small as ``b`` times a
+    logarithm keeps its relative accuracy. For ``(1 - y)`` above the mean
+    ``-log y`` exceeds ``psi(a) + gamma_E`` so the two terms do not cancel
+    badly.
+
+    Args:
+        a: Finite positive first shape.
+        b: Second shape in ``(0, 0.1]``.
+        y: Complement ``1 - x`` with ``y (a + 1) <= 0.1``.
+
+    Returns:
+        The value ``I_(1-y)(a, b)`` clamped to ``[0, 1]``, or ``None`` when an
+        intermediate quantity is not finite or the series does not settle.
+
+    Equation:
+        [EQ-NUM-BETA-001].
+
+    References:
+        [REF-NIST-DLMF-BETA, Sections 8.17(ii) and 8.17.7],
+        [REF-DIDONATO-MORRIS-1992].
+
+    """
+    exponent = (
+        b * math.log(y) + _log_gamma_difference(a, b) - _log_gamma_one_plus(b)
+    )
+    if not math.isfinite(exponent):
+        return None
+    combined = math.expm1(exponent)
+    coefficient = 1.0
+    power = 1.0
+    total = 0.0
+    for index in range(1, _MAX_ITERATIONS + 1):
+        coefficient *= (index - a) / index
+        power *= y
+        term = coefficient * power / (b + index)
+        total += term
+        if abs(term) <= abs(total) * _SERIES_TOLERANCE or term == 0.0:
+            return _clamp_probability(-combined - (1.0 + combined) * b * total)
+    return None
+
+
+# Fallback used only where the continued fraction hits its iteration cap
+# (both shapes of the order of 1e10 or more, near the centre): the smaller tail
+# of the density is integrated directly. Shapes below this value are skewed and
+# have an integrable endpoint singularity that the rule does not resolve, so
+# the original refusal stands for them.
+_QUADRATURE_MIN_SHAPE = 8.0
+_QUADRATURE_ORDER = 20
+# Integrate outward until the integrand has fallen by exp(-92.1) = 1e-40, at
+# most this many standard deviations from the start.
+_QUADRATURE_DECAY = math.log(1e40)
+_QUADRATURE_MAX_SIGMA = 40
+_QUADRATURE_RTOL = 1e-14
+_QUADRATURE_DOUBLINGS = 6
+_QUADRATURE_CONDITION_FACTOR = 64.0
+
+
+@cache
+def _gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    """Return the nodes and weights of the ``order``-point Gauss-Legendre rule.
+
+    Each node is a root of the Legendre polynomial ``P_n``, refined by
+    Newton's method from ``cos(pi (i - 1/4) / (n + 1/2))`` with the
+    three-term recurrence; the weight is ``2 / ((1 - x^2) P_n'(x)^2)``.
+
+    Args:
+        order: Number of nodes, at least one.
+
+    Returns:
+        Nodes on ``[-1, 1]`` and positive weights summing to two.
+
+    Equation:
+        [EQ-NUM-BETA-001].
+
+    References:
+        [REF-DAVIS-RABINOWITZ-1984, Section 2.7].
+
+    """
+    nodes: list[float] = []
+    weights: list[float] = []
+    for index in range(1, order + 1):
+        x = math.cos(math.pi * (index - 0.25) / (order + 0.5))
+        derivative = 1.0
+        for _ in range(100):
+            previous, current = 1.0, x
+            for degree in range(2, order + 1):
+                previous, current = (
+                    current,
+                    ((2 * degree - 1) * x * current - (degree - 1) * previous) / degree,
+                )
+            derivative = order * (x * current - previous) / (x * x - 1.0)
+            step = current / derivative
+            x -= step
+            if abs(step) <= 1e-16:
+                break
+        nodes.append(x)
+        weights.append(2.0 / ((1.0 - x * x) * derivative * derivative))
+    return tuple(nodes), tuple(weights)
+
+
+def _beta_density_exponent(a: float, b: float, offset: float) -> float:
+    """Return ``a log(t/m) + b log((1-t)/(1-m))`` for ``t - m = offset``.
+
+    Here ``m = a/(a+b)`` is the mean. The two logarithms are written as
+    ``a [log(1 + u) - u] + b [log(1 + v) - v]`` with ``u = offset/m`` and
+    ``v = -offset/(1 - m)`` (``a u + b v = 0``) so nothing cancels near the
+    mean.
+
+    Args:
+        a: Finite positive first shape.
+        b: Finite positive second shape.
+        offset: Distance ``t - m`` of the point from the mean.
+
+    Returns:
+        A non-positive value, or ``-inf`` outside the support.
+
+    Equation:
+        [EQ-NUM-BETA-003], [EQ-NUM-STIRLING-001].
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17], [REF-DIDONATO-MORRIS-1992].
+
+    """
+    total = a + b
+    first = offset * (total / a)
+    second = -offset * (total / b)
+    if first <= -1.0 or second <= -1.0:
+        return -math.inf
+    return a * log1pmx(first) + b * log1pmx(second)
+
+
+def _beta_density_integral(
+    a: float,
+    b: float,
+    *,
+    start: float,
+    other: float,
+    offset: float,
+    sign: float,
+    sigma: float,
+    length: float,
+    panels: int,
+) -> float:
+    """Integrate the beta density from ``start`` outward by Gauss-Legendre panels.
+
+    The density is ``C exp(E(t)) / (t (1 - t))`` with ``C = sqrt(a b / (2 pi
+    (a+b))) exp(d(a+b) - d(a) - d(b))`` (``d`` the Stirling remainder) and
+    ``E`` of :func:`_beta_density_exponent`. The integral over ``t = start +
+    sign sigma u`` for ``u`` in ``[0, length]`` is the sum of ``panels`` equal
+    panels of the 20-point rule.
+
+    Args:
+        a: Finite positive first shape.
+        b: Finite positive second shape.
+        start: Point where the integration begins.
+        other: ``1 - start`` formed without cancellation.
+        offset: Exact distance of ``start`` from the mean.
+        sign: ``-1`` to integrate towards zero, ``+1`` towards one.
+        sigma: Standard deviation of the law.
+        length: Integration length in units of ``sigma``.
+        panels: Number of equal panels.
+
+    Returns:
+        The integral of the density over the stated range.
+
+    Equation:
+        [EQ-NUM-BETA-003], [EQ-NUM-STIRLING-001].
+
+    References:
+        [REF-DAVIS-RABINOWITZ-1984, Section 2.7],
+        [REF-NIST-DLMF-GAMMA, Section 5.11].
+
+    """
+    total = a + b
+    log_constant = stirling_error(total) - stirling_error(a) - stirling_error(b)
+    constant = math.sqrt(a * (b / total) / (2.0 * math.pi)) * math.exp(log_constant)
+    nodes, weights = _gauss_legendre_rule(_QUADRATURE_ORDER)
+    width = length / panels
+    pieces: list[float] = []
+    for panel in range(panels):
+        low = panel * width
+        for node, weight in zip(nodes, weights, strict=True):
+            distance = sigma * (low + 0.5 * width * (1.0 + node))
+            point = start + sign * distance
+            point_other = other - sign * distance
+            if point <= 0.0 or point_other <= 0.0:
+                continue
+            exponent = _beta_density_exponent(a, b, offset + sign * distance)
+            pieces.append(
+                0.5 * width * weight * math.exp(exponent) / (point * point_other)
+            )
+    return constant * sigma * math.fsum(pieces)
+
+
+def _beta_density_quadrature(x: float, complement: float, a: float, b: float) -> float:
+    """Return ``I_x(a, b)`` by integrating the smaller tail of the density.
+
+    Used where the continued fraction does not converge (both shapes very
+    large, ``x`` near the mean). The tail on the side of ``x`` away from the
+    mean ``a/(a+b)`` is integrated outward in the variable ``u = |t - x| /
+    sigma`` (``sigma^2 = m (1 - m)/(a + b)``) up to the point where the
+    integrand has fallen by ``1e-40`` (at most ``40 sigma``, clipped to the
+    support), by a composite 20-point Gauss-Legendre rule whose panel count is
+    doubled until two successive values agree to ``1e-14`` or to the
+    conditioning bound ``64 sqrt(a + b) eps max(1, |z|)`` of ``I_x`` with
+    respect to ``x`` (``z`` the standardized distance from the mean),
+    whichever is larger. The distance of ``x`` from the mean is formed in exact
+    rational arithmetic from the smaller of ``x`` and ``1 - x``.
+
+    Args:
+        x: Point strictly inside ``(0, 1)``.
+        complement: ``1 - x`` formed without cancellation.
+        a: Finite positive first shape, at least eight.
+        b: Finite positive second shape, at least eight, with finite ``a + b``.
+
+    Returns:
+        ``I_x(a, b)`` clamped to ``[0, 1]``.
+
+    Raises:
+        ArithmeticError: If the continued fraction did not converge and the
+            quadrature does not settle within its panel budget either.
+
+    Equation:
+        [EQ-NUM-BETA-003], [EQ-NUM-STIRLING-001].
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17], [REF-DAVIS-RABINOWITZ-1984,
+        Section 2.7].
+
+    """
+    total = a + b
+    mean_exact = Fraction(a) / (Fraction(a) + Fraction(b))
+    if x <= 0.5:
+        offset = float(Fraction(x) - mean_exact)
+    else:
+        offset = float((1 - mean_exact) - Fraction(complement))
+    mean = a / total
+    sigma = math.sqrt(mean * (b / total) / total)
+    lower = offset <= 0.0
+    sign = -1.0 if lower else 1.0
+    start_exponent = _beta_density_exponent(a, b, offset)
+    # Below this the value is under the smallest subnormal.
+    if start_exponent < _PREFACTOR_UNDERFLOW + 15.0:
+        tail = 0.0
+    else:
+        limit = x if lower else complement
+        support = limit / sigma
+        length = _quadrature_length(a, b, offset, sign, sigma, start_exponent, support)
+        tolerance = max(
+            _QUADRATURE_RTOL,
+            _QUADRATURE_CONDITION_FACTOR
+            * math.sqrt(total)
+            * math.ulp(1.0)
+            * max(1.0, abs(offset) / sigma),
+        )
+        panels = max(2, math.ceil(0.5 * length))
+        previous = math.nan
+        tail = math.nan
+        for _ in range(_QUADRATURE_DOUBLINGS + 1):
+            tail = _beta_density_integral(
+                a,
+                b,
+                start=x,
+                other=complement,
+                offset=offset,
+                sign=sign,
+                sigma=sigma,
+                length=length,
+                panels=panels,
+            )
+            if abs(tail - previous) <= tolerance * abs(tail):
+                break
+            previous = tail
+            panels *= 2
+        else:
+            raise ArithmeticError(
+                "regularized-beta continued fraction did not converge and the "
+                "density quadrature fallback did not converge either"
+            )
+    tail = _clamp_probability(tail)
+    return tail if lower else _clamp_probability(1.0 - tail)
+
+
+def _quadrature_length(
+    a: float,
+    b: float,
+    offset: float,
+    sign: float,
+    sigma: float,
+    start_exponent: float,
+    support: float,
+) -> float:
+    """Return the outward integration length in standard deviations.
+
+    The exponent of the density is concave with its maximum at the mean, so
+    away from the mean it decreases monotonically; the length is the first
+    whole number of ``sigma`` at which it has fallen by ``log(1e40)`` below its
+    starting value, or the distance to the edge of the support if that comes
+    first.
+
+    Args:
+        a: Finite positive first shape.
+        b: Finite positive second shape.
+        offset: Distance of the start from the mean.
+        sign: Direction of integration, ``-1`` or ``+1``.
+        sigma: Standard deviation of the law.
+        start_exponent: Exponent at the start.
+        support: Distance from the start to the edge of the support in units
+            of ``sigma``.
+
+    Returns:
+        The integration length in units of ``sigma``.
+
+    Raises:
+        ArithmeticError: If the integrand has not decayed within ``40 sigma``.
+
+    Equation:
+        [EQ-NUM-BETA-003].
+
+    References:
+        [REF-NIST-DLMF-BETA, Section 8.17].
+
+    """
+    for count in range(1, _QUADRATURE_MAX_SIGMA + 1):
+        if count >= support:
+            return support
+        exponent = _beta_density_exponent(a, b, offset + sign * sigma * count)
+        if exponent < start_exponent - _QUADRATURE_DECAY:
+            return float(count)
+    raise ArithmeticError(
+        "regularized-beta continued fraction did not converge and the density "
+        "does not decay within 40 standard deviations"
+    )
 
 
 _LOG_SINHC_TERMS = 80
@@ -1229,7 +1825,12 @@ def _beta_large_shape(a: float, b: float, x: float, y: float) -> float | None:
     if point > _BETA_SERIES_MAX_POINT:
         return None
     big_n = large + 0.5 * (small - 1.0)
-    if abs(small - 1.0) * small * (small + 1.0) > 24.0 * big_n * big_n:
+    first_correction = abs(small - 1.0) * small * (small + 1.0)
+    if math.isinf(first_correction) or math.isinf(24.0 * big_n * big_n):
+        too_large = (abs(small - 1.0) / big_n) * (small / big_n) * (small + 1.0) > 24.0
+    else:
+        too_large = first_correction > 24.0 * big_n * big_n
+    if too_large:
         # The first correction e_1 Gamma(s+2)/(Gamma(s) N^2) exceeds one:
         # both shapes are large and the series would need too many terms.
         return None
@@ -1351,7 +1952,10 @@ def _beta_gamma_series(
                 k * coefficients[k - 1] * e_values[n - k] for k in range(1, n + 1)
             )
             e_values.append(exponent * following / n)
-            weight *= (shape - 2.0) * (shape - 1.0) / (big_n * big_n)
+            # For ``n = 1`` the factor ``shape - 2`` equals ``small`` and is
+            # lost to the rounding of ``small + 2`` when ``small`` is tiny.
+            first_factor = small if n == 1 and small < 1.0 else shape - 2.0
+            weight *= first_factor * (shape - 1.0) / (big_n * big_n)
         factor = e_values[n] * weight
         if upper:
             term = factor * regularized_gamma_p(shape, z)

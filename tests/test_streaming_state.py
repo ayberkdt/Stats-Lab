@@ -999,12 +999,24 @@ class OtherStateTests(_StateCase):
                 self.assertEqual(back.to_state(), acc.to_state(), (trial, type(acc)))
 
     def test_overflowed_states_are_written_and_restored(self) -> None:
-        """A sum that overflowed to infinity restores as inf (review fix D2)."""
+        """A sum that overflowed to infinity restores as inf (review fix D2).
+
+        The accumulator now keeps its sums scaled, so this stream no longer
+        overflows: its state carries finite sums and a scale exponent. A
+        state with an ``inf`` text, as written before that change, still
+        loads and is written back unchanged.
+        """
         acc = RunningMoments([1e300, -1e300, 5.0])
         state = acc.to_state()
-        self.assertEqual(state["m2"], "inf")
+        self.assertTrue(math.isfinite(float.fromhex(state["m2"])))
+        self.assertTrue(math.isfinite(float.fromhex(state["m4"])))
+        self.assertGreater(state["scale_exponent"], 0)
         back = RunningMoments.from_state(_roundtrip(state))
         self.assertEqual(back.to_state(), state)
+        self.assertEqual(back.standard_deviation(), acc.standard_deviation())
+        legacy = {**RunningMoments([1.0, 2.0]).to_state(), "m2": "inf", "m4": "inf"}
+        restored = RunningMoments.from_state(_roundtrip(legacy))
+        self.assertEqual(restored.to_state(), legacy)
         wide = RunningMoments([1e60, -1e60, 5.0])
         self.assertEqual(
             RunningMoments.from_state(_roundtrip(wide.to_state())).to_state(),
@@ -1437,10 +1449,17 @@ class ReviewFixTests(_StateCase):
             acc = RunningMoments(data)
             back = RunningMoments.from_state(_roundtrip(acc.to_state()))
             self.assertEqual(back.to_state(), acc.to_state())
+        # The fourth sum of this stream overflowed before the sums were kept
+        # scaled; it is finite now, and an ``inf`` text of an older state
+        # still loads.
         acc = RunningMoments([1e80, -1e80, 3.0])
-        self.assertEqual(acc.to_state()["m4"], "inf")
+        self.assertTrue(math.isfinite(float.fromhex(acc.to_state()["m4"])))
         self.assertEqual(
             acc.variance(), RunningMoments.from_state(acc.to_state()).variance()
+        )
+        legacy = {**RunningMoments([1.0, 2.0]).to_state(), "m4": "inf"}
+        self.assertEqual(
+            RunningMoments.from_state(_roundtrip(legacy)).to_state()["m4"], "inf"
         )
         weighted = WeightedRunningMoments([(1.0, 1e200), (2.0, 1e200)])
         self.assertEqual(weighted.to_state()["total_squared_weight"], "inf")
@@ -1464,7 +1483,7 @@ class ReviewFixTests(_StateCase):
         run = run_blocks(
             tasks.overflow_block, 6, root_seed=5, combine=tasks.combine_overflow
         )
-        self.assertIn(run.reduced["moments"]["m4"], ("inf", "nan"))
+        self.assertTrue(math.isfinite(float.fromhex(run.reduced["moments"]["m4"])))
         self.assertIn(run.reduced["weighted"]["total_squared_weight"], ("inf", "nan"))
         blocks = [RunningMoments.from_state(r["moments"]) for r in run.results]
         self.assertEqual(

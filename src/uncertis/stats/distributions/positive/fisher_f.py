@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -27,6 +28,7 @@ from uncertis.stats.distributions._continuous import (
     density_from_log,
     log_standard_gamma_variate,
     safe_log,
+    snap_to_double_grid,
     solve_tail_quantile,
 )
 from uncertis.stats.distributions._log_tails import log1pexp, log_beta_tail
@@ -38,6 +40,13 @@ from uncertis.stats.distributions._special import (
 )
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
+
+# Below this one ratio is negligible beside the other: the density is a
+# power of x times a factor that log1p resolves, and the form with a single
+# log x is exact to rounding. The general form subtracts log x from a
+# multiple of it there, and loses the logarithm altogether once the ratio is
+# subnormal or zero.
+_NEGLIGIBLE_RATIO = 2.0**-52
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,6 +114,45 @@ class FisherF(ContinuousDistribution):
             return 1.0, 0.0
         denominator = numerator + self.nu2
         return numerator / denominator, self.nu2 / denominator
+
+    def _log_density_from_logs(self, point: float) -> float:
+        """Return ``log f(x) + log B(nu1/2, nu2/2)`` from ``log x`` alone.
+
+        With ``a = nu1/2``, ``b = nu2/2`` and ``w = log(nu1 x / nu2)``,
+        ``f(x) B = (nu1/nu2)^a x^(a - 1) (1 + e^w)^(-(a + b))``. For
+        ``w > 0`` the factor ``e^w`` is taken out,
+        ``f(x) B = (nu2/nu1)^b x^(-(b + 1)) (1 + e^(-w))^(-(a + b))``. Each
+        form contains ``log x`` once, so no product overflows, no ratio
+        underflows and nothing cancels.
+
+        Args:
+            point: Validated positive point.
+
+        Returns:
+            The log-density without the beta-function term.
+
+        Equation:
+            [EQ-DIST-F-001].
+
+        References:
+            [REF-JKB-1995, Chapter 27].
+
+        """
+        half1, half2 = 0.5 * self.nu1, 0.5 * self.nu2
+        log_point = math.log(point)
+        log_scale = math.log(self.nu1) - math.log(self.nu2)
+        w = log_scale + log_point
+        if w <= 0.0:
+            return (
+                half1 * log_scale
+                + (half1 - 1.0) * log_point
+                - (half1 + half2) * math.log1p(math.exp(w))
+            )
+        return (
+            -half2 * log_scale
+            - (half2 + 1.0) * log_point
+            - (half1 + half2) * math.log1p(math.exp(-w))
+        )
 
     def _variable_log_pdf(self, point: float) -> float:
         """Return the log-density when a degree of freedom or the point is a variable.
@@ -179,8 +227,8 @@ class FisherF(ContinuousDistribution):
                 return -math.inf
             return 0.0
         first, second = self._ratios(point)
-        if second == 0.0:
-            return -math.inf
+        if min(first, second) < _NEGLIGIBLE_RATIO:
+            return self._log_density_from_logs(point) - log_beta
         if max(half1, half2) >= LARGE_SHAPE and first > 0.0:
             # Exact offset y (a+b) - a = a b (x - 1) / (a x + b) keeps the
             # cancellation-free kernel independent of the rounding of y.
@@ -275,15 +323,70 @@ class FisherF(ContinuousDistribution):
         first, second = self._ratios(point)
         return regularized_beta_pair(second, first, 0.5 * self.nu2, 0.5 * self.nu1)
 
+    def _solver_log_cdf(self, point: float) -> float:
+        """Return ``log F(point)`` for the inversion, past the limits of the CDF.
+
+        Args:
+            point: Positive finite point.
+
+        Returns:
+            ``log`` of the CDF. Where the scaled point ``nu1 x`` overflows the
+            CDF evaluates to one although ``F`` may be far below it, and the
+            value is taken as ``log(1 - S)`` from the log-space survival
+            function; where the CDF underflows to zero for a positive point
+            the log-space tail evaluation takes over.
+
+        Equation:
+            [EQ-DIST-F-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        if self.nu1 * point == math.inf:
+            tail = math.exp(self.log_sf(point))
+            return math.log1p(-tail) if tail < 1.0 else -math.inf
+        value = self.cdf(point)
+        return safe_log(value) if value > 0.0 else self.log_cdf(point)
+
+    def _solver_log_sf(self, point: float) -> float:
+        """Return ``log S(point)`` for the inversion, past the overflow of ``nu1 x``.
+
+        Args:
+            point: Positive finite point.
+
+        Returns:
+            ``log`` of the survival function; the log-space tail evaluation
+            takes over where ``S`` evaluates to zero for a finite point (the
+            scaled point ``nu1 x`` overflows although ``S`` does not underflow).
+
+        Equation:
+            [EQ-DIST-F-002].
+
+        References:
+            [REF-NIST-DLMF-BETA, Section 8.17].
+
+        """
+        value = self.sf(point)
+        return safe_log(value) if value > 0.0 else self.log_sf(point)
+
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the log-coordinate ``t = log x``.
+
+        A point of the solver in the subnormals or above ``2^1020`` is replaced
+        by the smallest double ``x`` with ``F(x) >= p`` (``S(x) <= q``), compared
+        on the smaller tail in log space; see
+        :func:`~uncertis.stats.distributions._continuous.snap_to_double_grid`.
+        A target that even the largest finite double does not reach gives
+        ``inf``, and one reached by the smallest subnormal gives that
+        subnormal rather than ``0.0`` (``F(0) = 0``).
 
         Args:
             lower: Target lower-tail probability in ``(0, 1)``.
             upper: Complementary target upper-tail probability.
 
         Returns:
-            Positive quantile.
+            Positive quantile, possibly ``inf``.
 
         Equation:
             [EQ-DIST-INV-001].
@@ -292,15 +395,26 @@ class FisherF(ContinuousDistribution):
             [REF-NIST-DLMF-BETA, Section 8.17], [REF-BRENT-1973, Chapter 4].
 
         """
-        return solve_tail_quantile(
+        point = solve_tail_quantile(
             lower,
             upper,
-            log_cdf=lambda point: safe_log(self.cdf(point)),
-            log_sf=lambda point: safe_log(self.sf(point)),
+            log_cdf=self._solver_log_cdf,
+            log_sf=self._solver_log_sf,
             to_x=bounded_exp,
             start=0.0,
             minimum=LOG_MIN,
             maximum=LOG_MAX,
+        )
+        return snap_to_double_grid(
+            point,
+            lower,
+            upper,
+            log_cdf=self._solver_log_cdf,
+            log_sf=self._solver_log_sf,
+            small=sys.float_info.min,
+            large=2.0**1020,
+            top=sys.float_info.max,
+            beyond=math.inf,
         )
 
     def _exact_offset(self, x: float) -> Fraction | None:
@@ -410,7 +524,10 @@ class FisherF(ContinuousDistribution):
             probability: Cumulative probability in ``[0, 1]``.
 
         Returns:
-            Non-negative quantile, ``inf`` at one.
+            The smallest double ``x`` with ``F(x) >= p``: ``0.0`` only at
+            ``p = 0``, the smallest subnormal when the target is reached
+            there, and ``inf`` at one or when the largest finite double does
+            not reach it.
 
         Raises:
             TypeError: If ``probability`` is not real.
@@ -437,7 +554,9 @@ class FisherF(ContinuousDistribution):
             probability: Upper-tail probability ``q`` in ``[0, 1]``.
 
         Returns:
-            Critical value of the F law.
+            Critical value of the F law: the smallest double with
+            ``S(x) <= q``, ``inf`` at ``q = 0`` or when the largest finite
+            double does not reach ``q``.
 
         Raises:
             TypeError: If ``probability`` is not real.

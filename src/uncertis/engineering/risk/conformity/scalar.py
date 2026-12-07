@@ -35,6 +35,10 @@ from statistics import NormalDist
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import integrate
 from uncertis.numerics.optimize import brent_root
+from uncertis.stats.distributions._continuous import (
+    log_normal_interval_mass,
+    log_standard_normal_cdf,
+)
 
 _STANDARD = NormalDist()
 
@@ -76,11 +80,86 @@ def conformance_probability(
     hi = math.inf if upper is None else require_finite_real(upper, name="upper")
     if lo > hi:
         raise ValueError("lower must not exceed upper")
-    if s == 0.0:
-        return 1.0 if lo <= m <= hi else 0.0
-    p_hi = 1.0 if math.isinf(hi) else _STANDARD.cdf((hi - m) / s)
-    p_lo = 0.0 if math.isinf(lo) else _STANDARD.cdf((lo - m) / s)
-    return max(p_hi - p_lo, 0.0)
+    return _conformance_split(m, s, lo, hi)[0]
+
+
+def _standard_tails(z: float) -> tuple[float, float]:
+    """Return ``(Phi(z), 1 - Phi(z))`` with each tail accurate on its own side.
+
+    Args:
+        z: A real number or an infinity.
+
+    Returns:
+        The lower and the upper tail probability of the standard normal law,
+        both from ``erfc`` so that neither is formed as one minus the other.
+
+    References:
+        [EQ-MEAS-CONF-001].
+
+    """
+    return 0.5 * math.erfc(-z / math.sqrt(2.0)), 0.5 * math.erfc(z / math.sqrt(2.0))
+
+
+def _interval_split(z_low: float, z_high: float) -> tuple[float, float]:
+    """Return the probability of ``[z_low, z_high]`` and of its complement.
+
+    Both numbers are sums or differences of tail probabilities taken on the
+    side where they are small: ``sf(z_low) - sf(z_high)`` for an interval
+    above the mean, ``cdf(z_high) - cdf(z_low)`` below it and, for an interval
+    that straddles the mean, ``erf`` terms of one sign for the interval and
+    ``cdf(z_low) + sf(z_high)`` for the complement, so that no risk below
+    ``1e-16`` is lost to the subtraction ``1 - p`` [EQ-MEAS-CONF-001].
+
+    Args:
+        z_low: Lower standardized limit, ``-inf`` allowed.
+        z_high: Upper standardized limit, ``inf`` allowed, not below
+            ``z_low``.
+
+    Returns:
+        ``(inside, outside)`` of the standard normal law.
+
+    References:
+        [EQ-MEAS-CONF-001].
+
+    """
+    cdf_low, sf_low = _standard_tails(z_low)
+    cdf_high, sf_high = _standard_tails(z_high)
+    outside = cdf_low + sf_high
+    if z_low >= 0.0:
+        inside = sf_low - sf_high
+    elif z_high <= 0.0:
+        inside = cdf_high - cdf_low
+    else:
+        root = math.sqrt(2.0)
+        inside = 0.5 * (math.erf(z_high / root) - math.erf(z_low / root))
+    return max(inside, 0.0), min(outside, 1.0)
+
+
+def _conformance_split(
+    mean: float, sd: float, lower: float, upper: float
+) -> tuple[float, float]:
+    """Return ``P(L <= q <= U)`` and ``P(q outside [L, U])`` for a normal ``q``.
+
+    Args:
+        mean: Mean of the normal law.
+        sd: Non-negative standard deviation; zero gives a deterministic
+            answer with inclusive limits.
+        lower: Lower limit, ``-inf`` for none.
+        upper: Upper limit, ``inf`` for none.
+
+    Returns:
+        ``(conformance probability, probability of non-conformance)``; the
+        second is not obtained as one minus the first.
+
+    References:
+        [EQ-MEAS-CONF-001].
+
+    """
+    if sd == 0.0:
+        return (1.0, 0.0) if lower <= mean <= upper else (0.0, 1.0)
+    z_low = -math.inf if math.isinf(lower) else (lower - mean) / sd
+    z_high = math.inf if math.isinf(upper) else (upper - mean) / sd
+    return _interval_split(z_low, z_high)
 
 
 class ConformityDecision(StrEnum):
@@ -164,9 +243,19 @@ def decide_conformity(
         raise ValueError(
             "thresholds need 0 <= reject_threshold < accept_threshold <= 1"
         )
-    p = conformance_probability(mean, standard_deviation, lower=lower, upper=upper)
+    m = require_finite_real(mean, name="mean")
+    s = require_finite_real(standard_deviation, name="standard_deviation")
+    if s < 0.0:
+        raise ValueError("standard_deviation must be non-negative")
+    if lower is None and upper is None:
+        raise ValueError("at least one tolerance limit is required")
+    lo = -math.inf if lower is None else require_finite_real(lower, name="lower")
+    hi = math.inf if upper is None else require_finite_real(upper, name="upper")
+    if lo > hi:
+        raise ValueError("lower must not exceed upper")
+    p, complement = _conformance_split(m, s, lo, hi)
     if p >= acc:
-        decision, risk = ConformityDecision.ACCEPT, 1.0 - p
+        decision, risk = ConformityDecision.ACCEPT, complement
     elif p <= rej:
         decision, risk = ConformityDecision.REJECT, p
     else:
@@ -362,68 +451,308 @@ class GlobalConformityRisks:
     conditional_consumer_risk: float
 
 
-def global_conformity_risks(
-    process_mean: float,
-    process_sd: float,
-    measurement_sd: float,
-    *,
-    lower: float | None = None,
-    upper: float | None = None,
-    accept_lower: float | None = None,
-    accept_upper: float | None = None,
-) -> GlobalConformityRisks:
-    """Return the global consumer's and producer's risks of an acceptance rule.
+_PEAK_DROP = 45.0
+_LADDER_RATIO = 3.0
+_LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
+_ROUNDOFF = 50.0 * 2.220446049250313e-16
 
-    Items have true values ``q ~ N(mu_p, s_p^2)``; a measured value is
-    ``q + e`` with ``e ~ N(0, u_m^2)``. An item is accepted when the measured
-    value lies in the acceptance interval. The risks integrate
-    ``P(accept | q)`` against the process density over the non-conforming
-    and conforming sets [EQ-MEAS-CONF-002]. A guard band narrows the
-    acceptance interval inside the tolerance: consumer risk falls, producer
-    risk rises.
+
+def _concave_peak(
+    log_f: Callable[[float], float], a: float, b: float, resolution: float
+) -> float:
+    """Return the maximiser of a concave function on ``[a, b]`` to a resolution.
+
+    Golden-section search keeps the bracket of a concave function, whose
+    maximum cannot lie outside the interval between the neighbours of the
+    larger probe. Values of ``-inf`` rank below every finite value.
 
     Args:
-        process_mean: ``mu_p``.
-        process_sd: Positive ``s_p``.
-        measurement_sd: Positive ``u_m``.
-        lower: Lower tolerance limit or ``None``.
-        upper: Upper tolerance limit or ``None``.
-        accept_lower: Lower acceptance limit; defaults to ``lower``.
-        accept_upper: Upper acceptance limit; defaults to ``upper``.
+        log_f: Concave function with values in ``[-inf, inf)``.
+        a: Lower end of the search interval.
+        b: Upper end, above ``a``.
+        resolution: Bracket width at which the search stops.
 
     Returns:
-        The joint risks, the acceptance and conformance probabilities and the
-        conditional consumer's risk.
+        The best of the final probes and the two ends.
+
+    References:
+        [EQ-MEAS-CONF-002].
+
+    """
+    ratio = 0.5 * (math.sqrt(5.0) - 1.0)
+    best_x, best_v = a, log_f(a)
+    end_v = log_f(b)
+    if end_v > best_v:
+        best_x, best_v = b, end_v
+    x1 = b - ratio * (b - a)
+    x2 = a + ratio * (b - a)
+    f1, f2 = log_f(x1), log_f(x2)
+    for _ in range(300):
+        if f1 > best_v:
+            best_x, best_v = x1, f1
+        if f2 > best_v:
+            best_x, best_v = x2, f2
+        if b - a <= resolution:
+            break
+        if f1 < f2:
+            a, x1, f1 = x1, x2, f2
+            x2 = a + ratio * (b - a)
+            f2 = log_f(x2)
+        else:
+            b, x2, f2 = x2, x1, f1
+            x1 = b - ratio * (b - a)
+            f1 = log_f(x1)
+    return best_x
+
+
+def _log_concave_integral(
+    log_f: Callable[[float], float], a: float, b: float, scale: float
+) -> tuple[float, float]:
+    """Return ``int_a^b exp(log_f)`` and its error for a concave ``log_f``.
+
+    A log-concave integrand has one peak, and its mass lies within the range
+    where the logarithm stays within 45 of the maximum. The maximiser is
+    located first, the range is cut at the points where the logarithm has
+    dropped by 45 and split at the maximiser and at geometrically spaced
+    points on both sides, so that every piece is smooth and none can be
+    sampled without seeing its mass. Each piece integrates the integrand
+    scaled by its maximum; the result is multiplied back by ``exp`` of the
+    maximal logarithm, so a risk far below one is formed without a loss of
+    relative accuracy and underflows only when it is not a double.
+
+    Args:
+        log_f: Concave logarithm of the integrand, ``-inf`` where it is zero.
+        a: Finite lower limit.
+        b: Finite upper limit.
+        scale: Length of the first piece next to the maximiser, a fraction of
+            the narrowest width of the integrand.
+
+    Returns:
+        The integral and an estimate of its absolute error, which includes the
+        rounding of the scaled sum.
 
     Raises:
-        ValueError: If no tolerance limit is given, a limit pair is
-            reversed, or a standard deviation is not positive.
+        ValueError: If a piece was not resolved to a relative ``1e-9`` of the
+            integral or showed no mass at all.
+
+    References:
+        [EQ-MEAS-CONF-002].
+
+    """
+    if not a < b:
+        return 0.0, 0.0
+    peak = _concave_peak(log_f, a, b, 1e-3 * scale)
+    top = log_f(peak)
+    if top == -math.inf:
+        return 0.0, 0.0
+    points = [peak]
+    for sign, end in ((1.0, b), (-1.0, a)):
+        side: list[float] = []
+        reach = scale
+        x = peak
+        while sign * (end - x) > 0.0:
+            x = peak + sign * reach
+            if sign * (end - x) <= 0.0:
+                x = end
+            side.append(x)
+            if log_f(x) < top - _PEAK_DROP:
+                break
+            reach *= _LADDER_RATIO
+        points = side[::-1] + points if sign < 0.0 else points + side
+    pieces = list(zip(points[:-1], points[1:], strict=True))
+
+    def scaled(q: float) -> float:
+        """Return the integrand divided by its maximum.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
+        return math.exp(log_f(q) - top)
+
+    results = [integrate(scaled, p, q, rel_tol=1e-11) for p, q in pieces]
+    total = math.fsum(r.value for r in results)
+    for index, ((p, q), r) in enumerate(zip(pieces, results, strict=True)):
+        if not r.converged:
+            results[index] = integrate(
+                scaled, p, q, abs_tol=1e-13 * total, rel_tol=1e-11
+            )
+    total = math.fsum(r.value for r in results)
+    error = math.fsum(r.error_estimate for r in results) + _ROUNDOFF * total
+    if any(r.nonzero_samples == 0 for r in results):
+        raise ValueError(
+            "the integrand of a global risk showed no mass on a piece next to "
+            "its peak; the risk cannot be resolved"
+        )
+    if not all(r.converged for r in results) or error > 1e-9 * total:
+        raise ValueError(
+            "the integral of a global risk did not converge to a relative "
+            "1e-9; the limits and standard deviations are too extreme"
+        )
+    weight = math.exp(top)
+    return total * weight, error * weight
+
+
+def _global_risk_parts(
+    mu: float,
+    sp: float,
+    um: float,
+    lo: float,
+    hi: float,
+    alo: float,
+    ahi: float,
+    *,
+    with_joint: bool = False,
+) -> tuple[float, float, float, float, float, float]:
+    """Return the joint risks of a normal item as integrals of positive terms.
+
+    With the process density ``f`` of ``N(mu, sp^2)`` and the acceptance
+    probability ``a(q) = Phi((ahi - q)/um) - Phi((alo - q)/um)`` of a true
+    value ``q``, the consumer's risk is ``int_{q outside [lo, hi]} f a``, the
+    producer's risk ``int_{lo}^{hi} f (1 - a)`` and the probability of
+    accepting a conforming item ``int_{lo}^{hi} f a``. The rejection
+    probability is the sum of two normal tails, each evaluated as a tail, so
+    no integrand is a difference of nearly equal numbers; every integrand is
+    log-concave and is integrated by :func:`_log_concave_integral` against its
+    own peak [EQ-MEAS-CONF-002].
+
+    Args:
+        mu: Process mean.
+        sp: Positive process standard deviation.
+        um: Positive measurement standard deviation.
+        lo: Lower tolerance limit, possibly ``-inf``.
+        hi: Upper tolerance limit, possibly ``inf``.
+        alo: Lower acceptance limit, possibly ``-inf``.
+        ahi: Upper acceptance limit, possibly ``inf``.
+        with_joint: Also integrate the accepted-and-conforming probability.
+
+    Returns:
+        The consumer's risk, the producer's risk, the accepted-and-conforming
+        probability (``nan`` unless requested) and the three error estimates.
+
+    Raises:
+        ValueError: If an integral cannot be resolved.
 
     References:
         [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
 
     """
-    mu = require_finite_real(process_mean, name="process_mean")
-    sp = require_finite_real(process_sd, name="process_sd")
-    um = require_finite_real(measurement_sd, name="measurement_sd")
-    if sp <= 0.0 or um <= 0.0:
-        raise ValueError("process_sd and measurement_sd must be positive")
-    if lower is None and upper is None:
-        raise ValueError("at least one tolerance limit is required")
-    lo = -math.inf if lower is None else require_finite_real(lower, name="lower")
-    hi = math.inf if upper is None else require_finite_real(upper, name="upper")
-    alo = (
-        lo
-        if accept_lower is None
-        else require_finite_real(accept_lower, name="accept_lower")
-    )
-    ahi = (
-        hi
-        if accept_upper is None
-        else require_finite_real(accept_upper, name="accept_upper")
-    )
-    if lo >= hi or alo >= ahi:
-        raise ValueError("limits must satisfy lower < upper")
+    log_norm = -_LOG_SQRT_2PI - math.log(sp)
+    scale = 1e-2 * sp * um / math.hypot(sp, um)
+    reach = 40.0 * sp
+
+    def log_density(q: float) -> float:
+        """Return the logarithm of the process density.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
+        z = (q - mu) / sp
+        return log_norm - 0.5 * z * z
+
+    def log_accept(q: float) -> float:
+        """Return the logarithm of the acceptance probability of ``q``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
+        return log_normal_interval_mass(
+            -math.inf if math.isinf(alo) else (alo - q) / um,
+            math.inf if math.isinf(ahi) else (ahi - q) / um,
+        )
+
+    def log_below(q: float) -> float:
+        """Return the logarithm of the probability of reading below ``alo``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
+        return log_standard_normal_cdf((alo - q) / um)
+
+    def log_above(q: float) -> float:
+        """Return the logarithm of the probability of reading above ``ahi``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
+        return log_standard_normal_cdf((q - ahi) / um)
+
+    def weighted(
+        log_term: Callable[[float], float], a: float, b: float
+    ) -> tuple[float, float]:
+        """Return the integral of the density times a factor over ``[a, b]``.
+
+        References:
+            [EQ-MEAS-CONF-002].
+
+        """
+        return _log_concave_integral(
+            lambda q: log_density(q) + log_term(q), a, b, scale
+        )
+
+    consumer = err_consumer = 0.0
+    if not math.isinf(lo):
+        c, e = weighted(log_accept, min(lo, mu) - reach, lo)
+        consumer, err_consumer = consumer + c, err_consumer + e
+    if not math.isinf(hi):
+        c, e = weighted(log_accept, hi, max(hi, mu) + reach)
+        consumer, err_consumer = consumer + c, err_consumer + e
+    inner_lo = lo if not math.isinf(lo) else min(mu, hi) - reach
+    inner_hi = hi if not math.isinf(hi) else max(mu, lo) + reach
+    producer = err_producer = 0.0
+    if not math.isinf(alo):
+        c, e = weighted(log_below, inner_lo, inner_hi)
+        producer, err_producer = producer + c, err_producer + e
+    if not math.isinf(ahi):
+        c, e = weighted(log_above, inner_lo, inner_hi)
+        producer, err_producer = producer + c, err_producer + e
+    joint = err_joint = math.nan
+    if with_joint:
+        joint, err_joint = weighted(log_accept, inner_lo, inner_hi)
+    return consumer, producer, joint, err_consumer, err_producer, err_joint
+
+
+_DIRECT_FLOOR = 1e-7
+"""Smallest risk that the plain adaptive integration of a risk is kept for.
+
+The plain integration has an absolute tolerance of ``1e-15``; on 1000 risks
+between ``1e-40`` and ``1`` its relative error stays below ``1.4e-10`` for
+risks of ``1e-7`` or more and grows to ``1e-7`` near ``1e-11``.
+"""
+
+
+def _direct_global_risks(
+    mu: float, sp: float, um: float, lo: float, hi: float, alo: float, ahi: float
+) -> GlobalConformityRisks:
+    """Return the global risks from plain adaptive integration of the two sets.
+
+    The risks are integrals of ``P(accept | q)`` (or its complement) against
+    the process density over the two sets; the acceptance probability is
+    ``consumer + (P(conform) - producer)``. The integration has an absolute
+    tolerance of ``1e-15``, so it is the fast route for risks that are not
+    small [EQ-MEAS-CONF-002].
+
+    Args:
+        mu: Process mean.
+        sp: Positive process standard deviation.
+        um: Positive measurement standard deviation.
+        lo: Lower tolerance limit, ``-inf`` for none.
+        hi: Upper tolerance limit, ``inf`` for none.
+        alo: Lower acceptance limit.
+        ahi: Upper acceptance limit.
+
+    Returns:
+        The risks, the acceptance and conformance probabilities and the
+        conditional consumer's risk.
+
+    References:
+        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
+
+    """
 
     def accept(q: float) -> float:
         """Return the acceptance probability for a true value ``q``.
@@ -473,6 +802,100 @@ def global_conformity_risks(
         0.0 if math.isinf(lo) else _STANDARD.cdf((lo - mu) / sp)
     )
     p_acc = consumer + (p_conf - producer)
+    conditional = consumer / p_acc if p_acc > 0.0 else math.nan
+    return GlobalConformityRisks(consumer, producer, p_acc, p_conf, conditional)
+
+
+def global_conformity_risks(
+    process_mean: float,
+    process_sd: float,
+    measurement_sd: float,
+    *,
+    lower: float | None = None,
+    upper: float | None = None,
+    accept_lower: float | None = None,
+    accept_upper: float | None = None,
+) -> GlobalConformityRisks:
+    """Return the global consumer's and producer's risks of an acceptance rule.
+
+    Items have true values ``q ~ N(mu_p, s_p^2)``; a measured value is
+    ``q + e`` with ``e ~ N(0, u_m^2)``. An item is accepted when the measured
+    value lies in the acceptance interval. The risks integrate
+    ``P(accept | q)`` against the process density over the non-conforming
+    and conforming sets [EQ-MEAS-CONF-002]. A guard band narrows the
+    acceptance interval inside the tolerance: consumer risk falls, producer
+    risk rises. The risks are first integrated plainly (absolute tolerance
+    ``1e-15``), which is accurate to ``1e-9`` relative when both are at least
+    ``1e-7``. When either is smaller, both are integrated again as positive
+    log-concave integrands whose acceptance and rejection probabilities are
+    normal tails, each to a relative accuracy of about ``1e-10`` from its own
+    peak, so a risk of ``1e-30`` is as accurate as one of ``1e-2``; a risk
+    below the smallest double is returned as ``0.0``, and
+    ``probability_accept`` and ``probability_conforming`` are then closed
+    forms.
+
+    Args:
+        process_mean: ``mu_p``.
+        process_sd: Positive ``s_p``.
+        measurement_sd: Positive ``u_m``.
+        lower: Lower tolerance limit or ``None``.
+        upper: Upper tolerance limit or ``None``.
+        accept_lower: Lower acceptance limit; defaults to ``lower``.
+        accept_upper: Upper acceptance limit; defaults to ``upper``.
+
+    Returns:
+        The joint risks, the acceptance and conformance probabilities and the
+        conditional consumer's risk.
+
+    Raises:
+        ValueError: If no tolerance limit is given, a limit pair is
+            reversed, a standard deviation is not positive, or a risk cannot
+            be integrated to a relative ``1e-9`` (the integrand showed no
+            mass or the rules did not converge).
+
+    References:
+        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
+
+    """
+    mu = require_finite_real(process_mean, name="process_mean")
+    sp = require_finite_real(process_sd, name="process_sd")
+    um = require_finite_real(measurement_sd, name="measurement_sd")
+    if sp <= 0.0 or um <= 0.0:
+        raise ValueError("process_sd and measurement_sd must be positive")
+    if lower is None and upper is None:
+        raise ValueError("at least one tolerance limit is required")
+    lo = -math.inf if lower is None else require_finite_real(lower, name="lower")
+    hi = math.inf if upper is None else require_finite_real(upper, name="upper")
+    alo = (
+        lo
+        if accept_lower is None
+        else require_finite_real(accept_lower, name="accept_lower")
+    )
+    ahi = (
+        hi
+        if accept_upper is None
+        else require_finite_real(accept_upper, name="accept_upper")
+    )
+    if lo >= hi or alo >= ahi:
+        raise ValueError("limits must satisfy lower < upper")
+
+    plain = _direct_global_risks(mu, sp, um, lo, hi, alo, ahi)
+    if min(plain.consumer_risk, plain.producer_risk) >= _DIRECT_FLOOR:
+        return plain
+    consumer, producer, _, _, _, _ = _global_risk_parts(mu, sp, um, lo, hi, alo, ahi)
+    spread = math.hypot(sp, um)
+    p_acc = math.exp(
+        log_normal_interval_mass(
+            -math.inf if math.isinf(alo) else (alo - mu) / spread,
+            math.inf if math.isinf(ahi) else (ahi - mu) / spread,
+        )
+    )
+    p_conf = math.exp(
+        log_normal_interval_mass(
+            -math.inf if math.isinf(lo) else (lo - mu) / sp,
+            math.inf if math.isinf(hi) else (hi - mu) / sp,
+        )
+    )
     conditional = consumer / p_acc if p_acc > 0.0 else math.nan
     return GlobalConformityRisks(consumer, producer, p_acc, p_conf, conditional)
 

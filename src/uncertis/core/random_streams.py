@@ -15,13 +15,15 @@ from dataclasses import dataclass
 
 _MASK64 = (1 << 64) - 1
 _GOLDEN_GAMMA = 0x9E3779B97F4A7C15
+_WIDE_DOMAIN = 0x3C6EF372FE94F82B
 
 
 def splitmix64(state: int) -> int:
     """Apply the SplitMix64 output finalizer to one 64-bit state.
 
     Args:
-        state: Integer state; it is reduced modulo ``2**64``.
+        state: Integer state. The finalizer is a function of the low 64 bits
+            only; use :func:`derive_seed` for integers of 64 bits or more.
 
     Returns:
         Well-mixed 64-bit unsigned integer.
@@ -44,11 +46,59 @@ def splitmix64(state: int) -> int:
     return z ^ (z >> 31)
 
 
+def _fold_wide(value: int) -> int:
+    """Fold an integer of 64 bits or more into one 64-bit state.
+
+    The integer is consumed as 64-bit limbs, least significant first. The
+    chain starts from the limb count mixed into a fixed domain constant, so
+    that it depends on every limb and on the number of limbs, and differs
+    from the chains of :func:`derive_seed` (which start from the root and
+    absorb one mixed key at a time).
+
+    Args:
+        value: Non-negative integer, at least ``2**64``.
+
+    Returns:
+        64-bit integer.
+
+    References:
+        [EQ-RNG-SPLITMIX-001], [REF-STEELE-LEA-FLOOD-2014].
+
+    """
+    limbs = (value.bit_length() + 63) // 64
+    state = splitmix64(_WIDE_DOMAIN ^ limbs)
+    for _ in range(limbs):
+        state = splitmix64(state ^ (value & _MASK64))
+        value >>= 64
+    return splitmix64(state)
+
+
+def _integer_state(value: int) -> int:
+    """Return the mixed 64-bit state of a non-negative integer seed or key.
+
+    Values below ``2**64`` give ``splitmix64(value)``; wider integers are
+    folded limb by limb by :func:`_fold_wide`.
+
+    Args:
+        value: Non-negative integer.
+
+    Returns:
+        64-bit integer.
+
+    References:
+        [EQ-RNG-SPLITMIX-001], [REF-STEELE-LEA-FLOOD-2014].
+
+    """
+    if value <= _MASK64:
+        return splitmix64(value)
+    return _fold_wide(value)
+
+
 def _key_to_int(key: int | str) -> int:
     """Encode an integer or text key as a deterministic 64-bit integer.
 
     Args:
-        key: Non-negative integer or text label.
+        key: Non-negative integer (of any size) or text label.
 
     Returns:
         64-bit integer independent of interpreter hash salting.
@@ -66,7 +116,7 @@ def _key_to_int(key: int | str) -> int:
     if isinstance(key, int):
         if key < 0:
             raise ValueError("integer stream keys must be non-negative")
-        return splitmix64(key & _MASK64)
+        return _integer_state(key)
     if isinstance(key, str):
         state = 0x6A09E667F3BCC909
         for byte in key.encode("utf-8"):
@@ -79,11 +129,15 @@ def derive_seed(root: int, *path: int | str) -> int:
     """Derive a reproducible child seed from a root seed and a key path.
 
     Args:
-        root: Non-negative root seed.
-        *path: Integer or text keys naming the child stream.
+        root: Non-negative root seed of any size; seeds of 64 bits or more
+            are folded limb by limb, never truncated.
+        *path: Integer or text keys naming the child stream; integers of
+            any size are allowed and distinct integers give distinct keys.
 
     Returns:
-        Non-negative 64-bit seed; distinct paths give unrelated seeds.
+        Non-negative 64-bit seed; distinct paths give unrelated seeds. Roots
+        and integer keys below ``2**64`` give the same values as in earlier
+        releases.
 
     Raises:
         TypeError: If the root or a key has an invalid type.
@@ -100,7 +154,7 @@ def derive_seed(root: int, *path: int | str) -> int:
         raise TypeError("root seed must be an integer")
     if root < 0:
         raise ValueError("root seed must be non-negative")
-    state = splitmix64(root & _MASK64)
+    state = _integer_state(root)
     for key in path:
         state = splitmix64(state ^ _key_to_int(key))
     return state

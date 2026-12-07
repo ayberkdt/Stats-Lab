@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -25,6 +26,7 @@ from uncertis.stats.distributions._continuous import (
     expit,
     log_standard_gamma_variate,
     safe_log,
+    snap_to_double_grid,
     solve_tail_quantile,
 )
 from uncertis.stats.distributions._log_tails import log_beta_tail, log_unit_pair
@@ -40,6 +42,9 @@ from uncertis.stats.distributions.support import RealSupport
 
 # Below this value the unit-shape closed form replaces the reflected fraction.
 _SHAPE_ONE_SWITCH = 1e-3
+# The logit coordinate cannot resolve doubles above this point or subnormals;
+# there the quantile is taken from the grid of doubles itself.
+_UPPER_GRID_WINDOW = 1.0 - 2.0**-40
 
 
 @dataclass(frozen=True, slots=True)
@@ -307,6 +312,16 @@ class Beta(ContinuousDistribution):
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the logit coordinate.
 
+        The logit coordinate resolves neither the last doubles below one
+        (``expit(t)`` rounds to ``1 - 2^-53`` or ``1`` and ``F`` jumps between
+        them) nor the subnormals. A point of the solver that lands in either
+        window is therefore replaced by the smallest double ``x`` with
+        ``F(x) >= p`` (``S(x) <= q``), compared on the smaller tail in log
+        space; see ``snap_to_double_grid`` in the shared continuous helpers.
+        Both ends are legitimate results: ``1.0`` when no double below one
+        reaches the target, and the smallest subnormal rather than ``0.0``
+        when the target is reached there (``F(0) = 0``).
+
         Args:
             lower: Target lower-tail probability in ``(0, 1)``.
             upper: Complementary target upper-tail probability.
@@ -334,7 +349,7 @@ class Beta(ContinuousDistribution):
                 "quantile is not available when one shape is below 1e-16 times "
                 "the other and neither shape is one"
             )
-        return solve_tail_quantile(
+        point = solve_tail_quantile(
             lower,
             upper,
             log_cdf=lambda point: safe_log(self.cdf(point)),
@@ -343,6 +358,17 @@ class Beta(ContinuousDistribution):
             start=start,
             minimum=-LOGIT_LIMIT,
             maximum=LOGIT_LIMIT,
+        )
+        return snap_to_double_grid(
+            point,
+            lower,
+            upper,
+            log_cdf=self.log_cdf,
+            log_sf=self.log_sf,
+            small=sys.float_info.min,
+            large=_UPPER_GRID_WINDOW,
+            top=1.0,
+            beyond=1.0,
         )
 
     def _log_cdf_deep(self, x: float, value: float) -> float:
@@ -414,7 +440,8 @@ class Beta(ContinuousDistribution):
             probability: Cumulative probability in ``[0, 1]``.
 
         Returns:
-            Quantile in ``[0, 1]``.
+            The smallest double ``x`` with ``F(x) >= p``: ``0.0`` only at
+            ``p = 0``, ``1.0`` when no double below one reaches ``p``.
 
         Raises:
             TypeError: If ``probability`` is not real.
@@ -442,7 +469,9 @@ class Beta(ContinuousDistribution):
             probability: Upper-tail probability ``q`` in ``[0, 1]``.
 
         Returns:
-            Quantile matched through ``log S(x) = log q``.
+            The smallest double with ``S(x) <= q``, matched through
+            ``log S(x) = log q`` (never through ``1 - q``); ``1.0`` when no
+            double below one reaches ``q``.
 
         Raises:
             TypeError: If ``probability`` is not real.

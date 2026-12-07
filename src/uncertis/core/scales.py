@@ -187,7 +187,11 @@ def is_admissible(
         original: Finite values.
         transformed: Values after the transformation, aligned with
             ``original``.
-        rtol: Relative tolerance of the affine and similarity checks.
+        rtol: Relative tolerance of the affine and similarity checks: the
+            absolute and ratio checks compare each value with its predicted
+            image to ``rtol`` of their magnitude, the interval check to
+            ``rtol`` of the largest image magnitude, so no decision depends on
+            the unit in which the values are written.
 
     Returns:
         Whether the map is in the admissible group of ``scale``.
@@ -219,22 +223,26 @@ def is_admissible(
     if level is ScaleType.ORDINAL:
         return True
 
-    def close(u: float, v: float) -> bool:
-        """Return whether two numbers agree to ``rtol``.
+    def close(u: float, v: float, scale: float | None = None) -> bool:
+        """Return whether two numbers agree to ``rtol`` of a magnitude.
 
         Args:
             u: First number.
             v: Second number.
+            scale: Magnitude the tolerance is relative to; the larger of
+                ``|u|`` and ``|v|`` when omitted.
 
         Returns:
-            Whether ``|u - v| <= rtol * max(1, |u|, |v|)``.
+            Whether ``|u - v| <= rtol * scale``.
 
         References:
             [REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971]. No
             mathematical equation is evaluated.
 
         """
-        return abs(u - v) <= rtol * max(1.0, abs(u), abs(v))
+        if scale is None:
+            scale = max(abs(u), abs(v))
+        return abs(u - v) <= rtol * scale
 
     if level is ScaleType.ABSOLUTE:
         return all(close(k, pairs[k]) for k in keys)
@@ -250,4 +258,5 @@ def is_admissible(
         return True
     a = (images[-1] - images[0]) / (keys[-1] - keys[0])
     b = images[0] - a * keys[0]
-    return a > 0.0 and all(close(pairs[k], a * k + b) for k in keys)
+    largest = max(max(abs(v) for v in images), max(abs(a * k + b) for k in keys))
+    return a > 0.0 and all(close(pairs[k], a * k + b, largest) for k in keys)

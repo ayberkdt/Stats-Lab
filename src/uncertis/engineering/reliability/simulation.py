@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import math
 import random
+import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.adaptive import (
+    NoFailureObservedWarning,
     cross_entropy_importance_sampling,
     line_sampling,
 )
@@ -31,6 +33,7 @@ from uncertis.engineering.reliability.model_based import (
     sorm,
 )
 from uncertis.numerics.linalg import Vector, as_vector, dot
+from uncertis.stats.inference import ConfidenceInterval
 from uncertis.uq.monte_carlo import (
     MonteCarloEstimate,
     ProbabilityEstimate,
@@ -178,12 +181,62 @@ def model_monte_carlo(
 
 
 @dataclass(frozen=True, slots=True)
+class _NoFailureEstimate(MonteCarloEstimate):
+    """Sample mean of all-zero contributions, whose standard error is undefined.
+
+    ``MonteCarloEstimate`` requires a finite standard error; with no observed
+    failure the sample variance ``0`` says nothing about the uncertainty, so
+    this subtype stores ``nan`` for the standard error instead.
+
+    References:
+        [EQ-MC-SE-001]. No equation is evaluated.
+
+    """
+
+    def __post_init__(self) -> None:
+        """Skip the finite standard-error check of the parent class.
+
+        References:
+            [EQ-MC-SE-001]. No equation is evaluated.
+
+        """
+
+
+def _no_failure_estimate(observed: MonteCarloEstimate) -> MonteCarloEstimate:
+    """Return the zero-failure form of an importance-sampling estimate.
+
+    The standard error becomes ``nan`` and the interval ``(0, 1)`` with a
+    method text that says no failure was observed.
+
+    References:
+        [EQ-MC-SE-001], [REF-MELCHERS-BECK-2018, Chapter 6].
+
+    """
+    return _NoFailureEstimate(
+        observed.estimate,
+        observed.sample_variance,
+        math.nan,
+        ConfidenceInterval(
+            0.0,
+            1.0,
+            observed.confidence_interval.confidence,
+            "no failure observed: the sample gives no information on the probability",
+        ),
+        observed.sample_size,
+        observed.evaluations,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class DesignPointImportanceResult:
     """Importance-sampling estimate with a proposal shifted to the design point.
 
     Args:
         limit_state: Label of the analyzed limit state.
-        estimate: Mean of the weighted indicator contributions.
+        estimate: Mean of the weighted indicator contributions. With no
+            failure among the samples its standard error is ``nan`` and its
+            interval is ``(0, 1)`` with a method text saying that no failure
+            was observed.
         coefficient_of_variation: ``standard_error / probability``.
         failures: Proposal samples in the failure domain.
         effective_sample_size: Kish effective sample size of all weights.
@@ -256,7 +309,9 @@ def design_point_importance_sampling(
 
     Returns:
         Weighted estimate, coefficient of variation, weight diagnostics, and
-        evaluation counts.
+        evaluation counts. When no sample fails the standard error is ``nan``,
+        the interval is ``(0, 1)`` and a :class:`NoFailureObservedWarning` is
+        issued.
 
     Raises:
         TypeError: If arguments have the wrong type.
@@ -300,6 +355,15 @@ def design_point_importance_sampling(
         else:
             contributions.append(0.0)
     estimate = estimate_mean(contributions)
+    if failures == 0:
+        estimate = _no_failure_estimate(estimate)
+        warnings.warn(
+            f"importance sampling observed no failure in {count} samples; the "
+            "probability 0 is not an estimate with zero error (the proposal "
+            "center may be far from the failure domain)",
+            NoFailureObservedWarning,
+            stacklevel=2,
+        )
     squared = math.fsum(w * w for w in weights)
     return DesignPointImportanceResult(
         limit_state=state.label,

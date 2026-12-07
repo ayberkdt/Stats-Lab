@@ -44,7 +44,19 @@ def integrate(
     peak far from the origin. If the double-exponential rule raises
     ``ValueError`` (for example because ``upper - lower`` overflows), the
     Gauss-Kronrod result is returned alone. ``result.rule`` names the rule
-    whose estimate is returned.
+    whose estimate is returned. In the contradictory branch the
+    double-exponential value is preferred as "Gauss-Kronrod was blind" only
+    when its own error estimate is smaller than its value's magnitude;
+    otherwise the result with the smaller miss is returned.
+
+    ``converged`` requires a strictly positive error target
+    ``max(abs_tol, rel_tol |value|)``, so with ``abs_tol = 0`` a run whose
+    samples are all exactly zero is not converged (with ``abs_tol > 0`` it
+    is, and ``result.nonzero_samples == 0`` is the evidence to read).
+    ``nonzero_samples`` is that of the rule whose estimate is returned. A
+    peak narrower than the node spacing cannot be detected by any sampling
+    rule: use ``nonzero_samples``, split the range at known features, or
+    give an absolute tolerance.
 
     Args:
         function: Integrand returning finite reals (see the rules for the
@@ -152,9 +164,11 @@ def integrate(
         # The two rules contradict each other, so at least one error
         # estimate is wrong and neither result may be called converged. The
         # value of the rule with the smaller relative miss is returned (the
-        # double-exponential one when Gauss-Kronrod is blind), with the
+        # double-exponential one when Gauss-Kronrod is blind and the
+        # double-exponential value has a significant digit), with the
         # disagreement folded into its error estimate.
-        chosen = first if blind or miss(first) <= miss(second) else second
+        prefer_first = blind and first.error_estimate < abs(first.value)
+        chosen = first if prefer_first or miss(first) <= miss(second) else second
         spread = abs(first.value - second.value)
         return replace(
             chosen,

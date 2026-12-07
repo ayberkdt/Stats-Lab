@@ -810,13 +810,17 @@ class ChainTests(unittest.TestCase):
         )
 
 
-# Digests recorded from revision 315d501 (see the module docstring).
+# Digests recorded from revision 315d501 (see the module docstring), with one
+# exception: ``SobolResult`` gained the two standard-error fields of ADR-0484,
+# so ``sobol_ishigami`` is the digest of the enlarged record. The digest of the
+# six fields that existed before is still ``a9a9a205b951c54a`` and is asserted
+# separately in ``test_sobol_fields_of_the_original_are_unchanged``.
 _GOLDEN = {
     "subset_2d": "950f0072ddc08c63",
     "subset_10d_lognormal": "2b5d309d49fcae56",
     "subset_cs": "4d01a07ffa00a7dd",
     "crude_mc": "279e220937b3f503",
-    "sobol_ishigami": "a9a9a205b951c54a",
+    "sobol_ishigami": "e8be89dee622ba5d",
     "rwm_5d": "99e9276453c7fc85",
     "design_sobol": "652c62a4d91375f8",
     "design_lhs": "a39404a2e2339ba7",
@@ -894,6 +898,31 @@ class EndToEndTests(unittest.TestCase):
         for name, expected in _GOLDEN.items():
             with self.subTest(workload=name):
                 self.assertEqual(produced[name], expected)
+
+    @recorded_platform_only
+    def test_sobol_fields_of_the_original_are_unchanged(self) -> None:
+        """The six fields recorded from the original code keep their digest."""
+        rng_scale = lambda row: tuple(-math.pi + 2.0 * math.pi * v for v in row)  # noqa: E731
+        sample_a = [rng_scale(r) for r in sobol(1024, 3, seed=1).points]
+        sample_b = [rng_scale(r) for r in sobol(1024, 3, seed=2).points]
+        original = (
+            "first_order",
+            "total_effect",
+            "second_order",
+            "output_variance",
+            "sample_size",
+            "evaluations",
+        )
+        out: list[str] = ["["]
+        for name in ("saltelli2010", "jansen", "martinez"):
+            result = estimate_sobol_indices(
+                lambda x: ishigami(*x), sample_a, sample_b, estimator=name
+            )
+            for field in original:
+                _flatten(getattr(result, field), out)
+        out.append("]")
+        digest = hashlib.sha256("|".join(out).encode()).hexdigest()[:16]
+        self.assertEqual(digest, "a9a9a205b951c54a")
 
 
 if __name__ == "__main__":

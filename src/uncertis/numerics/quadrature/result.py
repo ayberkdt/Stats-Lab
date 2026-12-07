@@ -29,7 +29,16 @@ class IntegrationResult:
         error_estimate: Estimated absolute error (non-negative).
         evaluations: Number of integrand evaluations.
         converged: Whether ``error_estimate <= max(abs_tol, rel_tol |value|)``
-            was reached before the subdivision or level limit.
+            was reached before the subdivision or level limit, with the
+            error target ``max(abs_tol, rel_tol |value|)`` strictly positive.
+            With ``abs_tol = 0`` an estimate of exactly zero with a zero
+            error estimate is therefore not converged, and with
+            ``abs_tol > 0`` such a run stays converged because the caller
+            stated an absolute scale; ``nonzero_samples == 0`` is then the
+            evidence to read. A peak narrower than the node spacing cannot
+            be detected by any sampling rule: ``nonzero_samples``, splitting
+            the range at known features, or an absolute tolerance are the
+            caller's tools.
         rule: Rule that produced the estimate: ``"gauss-kronrod-15"``,
             ``"tanh-sinh"``, ``"exp-sinh"`` or ``"sinh-sinh"``.
         intervals: Final subintervals. For Gauss-Kronrod on a finite range
@@ -38,6 +47,10 @@ class IntegrationResult:
             whole line). Double-exponential rules report the single range.
         levels: Completed double-exponential halving levels (0 for
             Gauss-Kronrod).
+        nonzero_samples: Number of integrand evaluations whose value was not
+            exactly ``0.0``. Zero means the rule saw no mass at all: either
+            the integrand vanishes on the range or its support lies between
+            the nodes.
 
     References:
         [REF-PIESSENS-QUADPACK-1983, Chapter 2], [REF-TAKAHASI-MORI-1974].
@@ -51,6 +64,7 @@ class IntegrationResult:
     rule: str
     intervals: tuple[tuple[float, float], ...]
     levels: int
+    nonzero_samples: int
 
 
 def check_tolerances(abs_tol: float, rel_tol: float) -> tuple[float, float]:

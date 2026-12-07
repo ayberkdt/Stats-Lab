@@ -2,6 +2,27 @@
   "bomFormat": "CycloneDX",
   "components": [
     {
+      "bom-ref": "dependency:extra:dev:mpmath",
+      "name": "mpmath",
+      "properties": [
+        {
+          "name": "uncertis:declared",
+          "value": "mpmath>=1.3"
+        },
+        {
+          "name": "uncertis:extra",
+          "value": "dev"
+        },
+        {
+          "name": "uncertis:version-constraint",
+          "value": ">=1.3"
+        }
+      ],
+      "purl": "pkg:pypi/mpmath",
+      "scope": "optional",
+      "type": "library"
+    },
+    {
       "bom-ref": "dependency:extra:dev:mypy",
       "name": "mypy",
       "properties": [

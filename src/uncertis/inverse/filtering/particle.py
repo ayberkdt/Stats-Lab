@@ -13,6 +13,7 @@ dimension.
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -35,6 +36,30 @@ from uncertis.numerics.linalg import (
 
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
+# A weighted cloud with fewer than this many effective particles is one
+# particle: the likelihood increment of the step is that of a single draw.
+_DEGENERATE_ESS = 2.0
+
+
+class ParticleDegeneracyWarning(UserWarning):
+    """Warn that the particle weights collapsed to fewer than two particles.
+
+    Raised by :func:`bootstrap_particle_filter` when the effective sample size
+    ``1 / sum_i w_i^2`` after weighting, before any resampling, is below two at
+    some step: one particle carries the whole weight, so the likelihood
+    increment ``sum_i w_i g(y | x_i)`` is the density of a single draw and the
+    log-likelihood estimate has no meaning there (its error is a heavy-tailed
+    random variable of the size of the log-density range of the cloud, not of
+    order ``N^-1/2``). More particles, a wider observation noise or a proposal
+    that uses the observation (see
+    :func:`~uncertis.inverse.filtering.optimal_proposal_particle_filter`) are
+    the remedies.
+
+    References:
+        [REF-DOUCET-JOHANSEN-2011], [REF-GORDON-SALMOND-SMITH-1993].
+
+    """
+
 
 @dataclass(frozen=True, slots=True)
 class ParticleFilterResult:
@@ -56,6 +81,9 @@ class ParticleFilterResult:
             :func:`uncertis.inverse.filtering.ffbs_particle_smoother`.
         weight_history: Normalized weights matching ``particle_history``, or
             ``None``.
+        degenerate_steps: Steps ``k = 1..T`` whose effective sample size
+            before resampling is below two; the likelihood increment of such a
+            step has no meaning. Empty for a healthy run.
 
     References:
         [REF-GORDON-SALMOND-SMITH-1993], [REF-DOUCET-JOHANSEN-2011].
@@ -72,6 +100,7 @@ class ParticleFilterResult:
     particle_count: int
     particle_history: tuple[tuple[Vector, ...], ...] | None = None
     weight_history: tuple[tuple[float, ...], ...] | None = None
+    degenerate_steps: tuple[int, ...] = ()
 
     @property
     def log_likelihood(self) -> float:
@@ -257,6 +286,12 @@ def bootstrap_particle_filter(
     Raises:
         ValueError: If arguments are invalid or every weight underflows.
 
+    Warns:
+        ParticleDegeneracyWarning: If the effective sample size before
+            resampling is below two at some step; those steps are listed in
+            ``degenerate_steps`` and their likelihood increments have no
+            meaning.
+
     Equation:
         [EQ-FILT-BAYES-001], [EQ-FILT-PF-001], [EQ-FILT-PF-002],
         [EQ-FILT-PF-003].
@@ -310,6 +345,7 @@ def bootstrap_particle_filter(
     ess_history: list[float] = []
     resampled: list[bool] = []
     terms: list[float] = []
+    degenerate: list[int] = []
     for observation, control in zip(data, plan, strict=True):
         cloud = [
             draw(model._propagate(x, control), process_factor, "process") for x in cloud
@@ -346,6 +382,8 @@ def bootstrap_particle_filter(
             weight_history.append(weights)
         ess = effective_sample_size(weights)
         ess_history.append(ess)
+        if ess < _DEGENERATE_ESS:
+            degenerate.append(len(ess_history))
         if ess < threshold * particles:
             ancestors = systematic_resample(weights, resampling.random())
             cloud = [cloud[index] for index in ancestors]
@@ -353,6 +391,15 @@ def bootstrap_particle_filter(
             resampled.append(True)
         else:
             resampled.append(False)
+    if degenerate:
+        warnings.warn(
+            f"the effective sample size is below {_DEGENERATE_ESS:g} at step(s) "
+            f"{degenerate} of {len(data)} with {particles} particles: one "
+            "particle carries the whole weight, so the likelihood estimate "
+            "has no meaning there",
+            ParticleDegeneracyWarning,
+            stacklevel=2,
+        )
     return ParticleFilterResult(
         tuple(means),
         tuple(covariances),
@@ -364,4 +411,5 @@ def bootstrap_particle_filter(
         particles,
         tuple(cloud_history) if store_history else None,
         tuple(weight_history) if store_history else None,
+        tuple(degenerate),
     )

@@ -31,7 +31,9 @@ with the repair (Rayleigh, Gumbel, logistic, Cauchy, chi-square, F,
 generalized Pareto, Pareto, geometric, negative binomial) added four
 shortfalls of functions that the repair does not touch (two Cauchy ``log_pdf``
 values at scale 1e-300 and two negative binomial ``pmf`` values at 1000
-successes). The discrete ``ppf``/``isf``
+successes). The two negative binomial records were repaired when the
+discrete mass functions moved to the saddle-point form (ADR-0482), which
+leaves the two Cauchy records. The discrete ``ppf``/``isf``
 values are integers and must match exactly. Every continuous inverse record
 also carries the residual of its stored root, which the test requires.
 
@@ -125,8 +127,8 @@ METHODS = {
 
 # Records that fall short of their declared minimum, keyed by ``stable_key``,
 # with the LRE measured when they were found (see the module docstring). The
-# table lists the four records, all of the added families, that fall short of
-# functions ADR-0352 does not change. The 103 records of the first nine
+# table lists the two records, both of an added family, that fall short of
+# a function ADR-0352 does not change. The 103 records of the first nine
 # families that fell short before ADR-0352 (all ``logcdf``/``logsf`` values
 # where the probability underflows or is subnormal while its logarithm is an
 # ordinary double) now meet their thresholds. A new entry means a regression or
@@ -137,10 +139,6 @@ KNOWN_SHORTFALLS: dict[str, float] = {
     # while the reference is -781.73.
     "cauchy/logpdf/0.0,1e-300/-3.1830988618379067e+19": 0.0,
     "cauchy/logpdf/0.0,1e-300/3.1830988618379067e+19": 0.0,
-    # ``pmf`` of the negative binomial with 1000 successes: the log-gamma
-    # terms are of size 7e3 and cancel, which leaves about 11.7 digits.
-    "negative_binomial/pmf/1000,0.5/976": 11.658124764207997,
-    "negative_binomial/pmf/1000,0.5/1023": 11.835323509404127,
 }
 
 # Records on which the uncertis function raised, with the exception name.

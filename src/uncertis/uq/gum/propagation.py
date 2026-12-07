@@ -43,7 +43,11 @@ from typing import Any
 
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import admath, hessian, jacobian
-from uncertis.numerics.linalg import householder_qr, symmetric_eigen
+from uncertis.numerics.linalg import (
+    cholesky_semidefinite,
+    householder_qr,
+    symmetric_eigen,
+)
 from uncertis.stats.distributions import ChiSquare, StudentT
 
 __all__ = [
@@ -186,6 +190,65 @@ def type_b_standard_uncertainty(
     return a / _TYPE_B[law]
 
 
+_ORDINARY_EXPONENT = 200
+
+
+def _power_of_two_exponent(amplitudes: Sequence[float]) -> int:
+    """Return the exact power-of-two exponent that centres a set of amplitudes.
+
+    The fourth power of an amplitude is formed by the Welch-Satterthwaite
+    sums, so amplitudes outside ``[2^-200, 2^200]`` would overflow or
+    underflow although only their ratios matter. For amplitudes in that
+    wide ordinary range the exponent is zero and nothing is rescaled, which
+    keeps every ordinary result bit-identical.
+
+    Args:
+        amplitudes: Finite non-negative magnitudes.
+
+    Returns:
+        ``e`` such that ``ldexp(a, -e)`` brings the largest amplitude into
+        ``[0.5, 1)``, or ``0`` for ordinary data and for all-zero input.
+
+    References:
+        [EQ-MEAS-GUM-002]. No mathematical equation is evaluated; the
+        rescaling by a power of two is exact.
+
+    """
+    largest = max(amplitudes, default=0.0)
+    if largest == 0.0:
+        return 0
+    exponent = math.frexp(largest)[1]
+    return 0 if abs(exponent) <= _ORDINARY_EXPONENT else exponent
+
+
+def _unscale_uncertainty(value: float, exponent: int) -> float:
+    """Return ``value * 2**exponent`` or refuse a result beyond the doubles.
+
+    Args:
+        value: A rescaled uncertainty.
+        exponent: The exponent returned by :func:`_power_of_two_exponent`.
+
+    Returns:
+        The uncertainty in the original unit.
+
+    Raises:
+        ValueError: If the result overflows or underflows the double range.
+
+    References:
+        [EQ-MEAS-GUM-002]. No mathematical equation is evaluated.
+
+    """
+    try:
+        result = math.ldexp(value, exponent)
+    except OverflowError as error:
+        raise ValueError(
+            "the combined uncertainty is not representable as a double"
+        ) from error
+    if result == 0.0 and value != 0.0:
+        raise ValueError("the combined uncertainty underflows the double range")
+    return result
+
+
 @dataclass(frozen=True)
 class WelchSatterthwaite:
     """Combined uncertainty with effective degrees of freedom.
@@ -227,7 +290,10 @@ def welch_satterthwaite(
         truncated to an integer.
 
     Raises:
-        ValueError: If the lengths differ or a value is outside its domain.
+        ValueError: If the lengths differ, a value is outside its domain, or
+            the combined uncertainty is not representable as a double. The
+            contributions are rescaled by an exact power of two taken from
+            the largest one, so ``nu_eff`` does not depend on the unit.
 
     References:
         [EQ-MEAS-GUM-002], [REF-JCGM-100-2008, Annex G.4].
@@ -240,11 +306,15 @@ def welch_satterthwaite(
     if any(not v > 0.0 for v in nu):
         raise ValueError("degrees of freedom must be positive")
     p = require_probability(probability, name="probability")
+    exponent = _power_of_two_exponent(u)
+    u = [math.ldexp(v, -exponent) for v in u] if exponent else u
     uc = math.sqrt(math.fsum(v * v for v in u))
     denominator = math.fsum(
         ui**4 / ni for ui, ni in zip(u, nu, strict=True) if math.isfinite(ni)
     )
     nu_eff = math.inf if denominator == 0.0 else uc**4 / denominator
+    if exponent:
+        uc = _unscale_uncertainty(uc, exponent)
     q = 0.5 + p / 2.0
     k = (
         _NORMAL.inv_cdf(q)
@@ -556,6 +626,59 @@ def _sandwich(jac: Sequence[Sequence[float]], cov: Sequence[Sequence[float]]) ->
     )
 
 
+_COVARIANCE_TOLERANCE = 1e-12
+
+
+def _check_covariance(cov: Sequence[Sequence[float]]) -> None:
+    """Refuse a matrix that is not a covariance matrix.
+
+    The test is made on the correlation matrix ``r_ij = s_ij / (u_i u_j)``, so
+    it does not depend on the unit of any input. A covariance is accepted when
+    it is symmetric to ``1e-12`` of ``u_i u_j`` and its correlation matrix is
+    positive semidefinite to the same relative tolerance (the pivot floors of
+    :func:`uncertis.numerics.linalg.cholesky_semidefinite`); ``1e-12`` is about
+    4500 double-precision units, above the rounding of an ordinary covariance
+    assembled by the caller and far below any real violation. Perfectly
+    correlated inputs, whose covariance is singular, are accepted.
+
+    Args:
+        cov: Square matrix of finite numbers with a non-negative diagonal.
+
+    Raises:
+        ValueError: If the matrix is not symmetric, has a non-zero covariance
+            with a zero variance, or is not positive semidefinite.
+
+    Equation:
+        [EQ-MEAS-GUM-003].
+
+    References:
+        [REF-JCGM-100-2008, Section 5.2.2], [REF-JCGM-102-2011].
+
+    """
+    n = len(cov)
+    sd = [math.sqrt(cov[i][i]) for i in range(n)]
+    corr = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        corr[i][i] = 1.0 if sd[i] > 0.0 else 0.0
+        for j in range(i):
+            if sd[i] == 0.0 or sd[j] == 0.0:
+                if cov[i][j] != 0.0 or cov[j][i] != 0.0:
+                    raise ValueError(
+                        "covariance has a non-zero entry in the row of a "
+                        "zero variance, so it is not positive semidefinite"
+                    )
+                continue
+            upper = cov[j][i] / sd[i] / sd[j]
+            lower = cov[i][j] / sd[i] / sd[j]
+            if abs(upper - lower) > _COVARIANCE_TOLERANCE:
+                raise ValueError("covariance must be symmetric")
+            corr[i][j] = corr[j][i] = 0.5 * (upper + lower)
+    try:
+        cholesky_semidefinite(tuple(tuple(row) for row in corr))
+    except ValueError as error:
+        raise ValueError("covariance must be positive semidefinite") from error
+
+
 def propagate_gum(
     model: Callable[[Sequence[Any]], Any],
     x: Sequence[float],
@@ -571,11 +694,23 @@ def propagate_gum(
             ``derivatives="autodiff"`` it must be written with arithmetic
             operators and :class:`uncertis.numerics.admath` functions.
         x: Input estimates.
-        covariance: Input covariance, positive semidefinite (a singular
-            covariance, such as an exact common reference, is accepted).
+        covariance: Input covariance, symmetric and positive semidefinite (a
+            singular covariance, such as an exact common reference or
+            perfectly correlated inputs, is accepted). The check is made on
+            the correlation matrix with a relative tolerance of ``1e-12``.
         derivatives: ``"autodiff"`` (exact), ``"symmetric"`` (central steps
             of one standard uncertainty) or ``"kragten"`` (one-sided steps of
-            one standard uncertainty, with an ``O(u)`` bias).
+            one standard uncertainty, with an ``O(u)`` bias). The two
+            finite-difference options step by a whole standard uncertainty
+            and therefore return a secant slope over ``x +/- u``, not the
+            derivative: use them only when the model is close to linear over
+            one standard uncertainty. For ``exp`` at ``0`` with ``u = 2`` the
+            exact sensitivity gives ``u(y) = 2.0`` while ``"symmetric"``
+            returns ``3.63`` and ``"kragten"`` ``6.39``; for ``sin`` at ``0``
+            with ``u = pi`` the exact value is ``pi`` while ``"symmetric"``
+            returns about ``1e-16``. For a strongly non-linear model use the
+            default ``"autodiff"``, ``order=2``, or the Monte Carlo
+            propagation (:func:`uncertis.uq.gum.budget.monte_carlo_budget`).
         order: 1, or 2 for the GUM second-order terms (scalar output,
             uncorrelated inputs, ``derivatives="autodiff"``).
 
@@ -583,8 +718,10 @@ def propagate_gum(
         Estimate, covariance, sensitivities and contributions.
 
     Raises:
-        ValueError: If an option is unknown, the shapes disagree, or the
-            second-order conditions are not met.
+        ValueError: If an option is unknown, the shapes disagree, the
+            covariance is not symmetric and positive semidefinite, an output
+            variance is negative beyond rounding, or the second-order
+            conditions are not met.
         AutodiffUnsupportedError: If the model does not accept dual numbers;
             use ``derivatives="symmetric"``.
 
@@ -597,6 +734,7 @@ def propagate_gum(
     cov = _square(covariance, n, "covariance")
     if any(cov[i][i] < 0.0 for i in range(n)):
         raise ValueError("covariance diagonal must be non-negative")
+    _check_covariance(cov)
     if derivatives not in ("autodiff", "symmetric", "kragten"):
         raise ValueError("derivatives must be 'autodiff', 'symmetric' or 'kragten'")
     if order not in (1, 2):
@@ -640,6 +778,7 @@ def propagate_gum(
             for j in range(i + 1, n)
             if cov[i][j] != 0.0
         }
+    terms: list[list[float]] = []
     if order == 2:
         if m != 1:
             raise ValueError("second-order terms are implemented for a scalar output")
@@ -687,6 +826,18 @@ def propagate_gum(
                 pair = terms[i][j] + (terms[j][i] if j != i else 0.0)
                 if pair != 0.0:
                     second[(i, j)] = math.copysign(math.sqrt(abs(pair)), pair)
+    for k in range(len(out_cov)):
+        magnitude = math.fsum(
+            abs(jac[k][i] * jac[k][j] * cov[i][j]) for i in range(n) for j in range(n)
+        )
+        if order == 2:
+            magnitude += math.fsum(abs(t) for row in terms for t in row)
+        if out_cov[k][k] < -_COVARIANCE_TOLERANCE * magnitude:
+            raise ValueError(
+                f"the variance of output {k} is negative beyond rounding "
+                f"({out_cov[k][k]!r}); the second-order terms or the covariance "
+                "are inconsistent"
+            )
     sds = tuple(math.sqrt(max(out_cov[k][k], 0.0)) for k in range(len(out_cov)))
     return GumPropagation(
         estimate=estimate,

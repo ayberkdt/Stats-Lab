@@ -3,13 +3,16 @@
 Steps scale with the magnitude of each coordinate and are rounded so that
 ``x_i + h_i`` is exactly representable; when the function fails on one side
 of a coordinate, a one-sided formula is used instead. Every routine reports
-how many function evaluations it spent.
+how many function evaluations it spent. :func:`checked_central_jacobian`
+repeats the central difference over a sequence of halved steps and returns
+an error estimate and a status for every entry.
 """
 
 from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
@@ -501,6 +504,404 @@ def central_jacobian(
         evaluate, point, steps, central=True, centre=None
     )
     return transpose(tuple(columns)), evaluations
+
+
+JACOBIAN_CHECK_STATUSES = ("plateau", "no_plateau", "nonsmooth")
+
+# A probe step that is not a power of two times any step of the halving
+# sequence, so an aliased plateau of that sequence shows up in it.
+_PROBE_FACTOR = 0.37
+# Rounding noise of a difference quotient doubles when the step halves; a
+# change of successive differences beyond this factor is not noise.
+_BREAK_FACTOR = 8.0
+_MAX_PROBES = 3
+_MAX_DOMAIN_FAILURES = 8
+
+# One central difference of a coordinate: step, quotient per output, modelled
+# rounding noise per output, scaled second difference per output.
+_Level = tuple[float, Vector, Vector, Vector]
+
+
+@dataclass(frozen=True, slots=True)
+class CheckedJacobian:
+    """A central-difference Jacobian with a per-entry error estimate.
+
+    Args:
+        jacobian: ``m`` by ``n`` matrix of extrapolated central differences.
+        error_estimate: Estimated absolute error of each entry: one third of
+            the last change of the difference quotient plus the modelled
+            rounding noise, raised to the disagreement with every finer step
+            and with the off-lattice probe. It is an estimate from the
+            observed sequence, not a bound.
+        status: One of :data:`JACOBIAN_CHECK_STATUSES` per entry.
+            ``"plateau"``: successive quotients contracted at the rate of a
+            smooth function (or sat on the rounding floor) and the probe
+            agreed. ``"nonsmooth"``: the scaled second difference did not
+            shrink with the step, as at a kink, a jump or a pole inside the
+            step. ``"no_plateau"``: neither; the entry carries no evidence.
+        steps: Step of the level each entry was taken from.
+        evaluations: Number of function evaluations spent.
+
+    References:
+        [EQ-OPT-FD-005], [REF-RIDDERS-1982].
+
+    """
+
+    jacobian: Matrix
+    error_estimate: Matrix
+    status: tuple[tuple[str, ...], ...]
+    steps: Matrix
+    evaluations: int
+
+    @property
+    def verified(self) -> bool:
+        """Return whether every entry reached the ``"plateau"`` status.
+
+        References:
+            [EQ-OPT-FD-005].
+
+        """
+        return all(state == "plateau" for row in self.status for state in row)
+
+
+def _difference_level(
+    function: VectorFunction, point: Vector, centre: Vector, index: int, h: float
+) -> tuple[int, _Level | None]:
+    """Form one central difference of coordinate ``index`` with step ``h``.
+
+    The rounding noise of the quotient is modelled for a backward-stable
+    function: ``eps |f|`` from the last operation and ``eps |x_j| |df/dx_j|``
+    from the rounding of the argument inside the function, on both sides.
+
+    Args:
+        function: Vector-valued function.
+        point: Evaluation point.
+        centre: Function value at ``point``.
+        index: Coordinate that is moved.
+        h: Positive step.
+
+    Returns:
+        Evaluations spent and the level, or ``None`` for the level when the
+        function failed on a side. Zero evaluations with ``None`` mean that
+        the step no longer changes the coordinate.
+
+    Raises:
+        ValueError: If the function changes its output length.
+
+    Equation:
+        [EQ-OPT-FD-001], [EQ-OPT-FD-005].
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 8.1], [REF-HIGHAM-2002, Chapter 1].
+
+    """
+    plus = _moved(point, index, h)
+    minus = _moved(point, index, -h)
+    if plus[index] == point[index] or minus[index] == point[index]:
+        return 0, None
+    upper = _try_vector(function, plus)
+    if upper is None:
+        return 1, None
+    lower = _try_vector(function, minus)
+    if lower is None:
+        return 2, None
+    if len(upper) != len(centre) or len(lower) != len(centre):
+        raise ValueError("function changed its output length")
+    actual = plus[index] - minus[index]
+    quotient = tuple((a - b) / actual for a, b in zip(upper, lower, strict=True))
+    rounding = tuple(
+        2.0 * _EPS * (max(abs(a), abs(b), abs(c)) + abs(point[index]) * abs(q)) / actual
+        for a, b, c, q in zip(upper, lower, centre, quotient, strict=True)
+    )
+    curvature = tuple(
+        abs((a - c) - (c - b)) / (0.5 * actual)
+        for a, b, c in zip(upper, lower, centre, strict=True)
+    )
+    return 2, (0.5 * actual, quotient, rounding, curvature)
+
+
+def _sequence_settled(levels: Sequence[_Level], start: int, output: int) -> bool:
+    """Decide whether halving the step further can still help one output.
+
+    The sequence is settled when the last two changes of the quotient are
+    below the rounding noise, or when the changes contracted twice in a row
+    and have since grown twice at the rate of rounding noise (the step has
+    passed its optimum).
+
+    Args:
+        levels: Levels of one coordinate, coarsest first.
+        start: First level after the last break of the sequence.
+        output: Output component.
+
+    Returns:
+        Whether the sequence is settled for this output.
+
+    Equation:
+        [EQ-OPT-FD-005].
+
+    References:
+        [REF-RIDDERS-1982], [REF-DENNIS-SCHNABEL-1996, Section 5.4].
+
+    """
+    last = len(levels) - 1
+    changes = [
+        abs(levels[k][1][output] - levels[k - 1][1][output])
+        for k in range(start + 1, last + 1)
+    ]
+    if len(changes) < 2:
+        return False
+    if (
+        changes[-1] / 3.0 <= levels[last][2][output]
+        and changes[-2] / 3.0 <= levels[last - 1][2][output]
+    ):
+        return True
+    if len(changes) < 5:
+        return False
+    grew = (
+        changes[-3] < changes[-2] <= _BREAK_FACTOR * changes[-3]
+        and changes[-2] < changes[-1] <= _BREAK_FACTOR * changes[-2]
+    )
+    if not grew:
+        return False
+    return any(
+        changes[q] <= 0.5 * changes[q - 1] <= 0.25 * changes[q - 2]
+        for q in range(2, len(changes) - 2)
+    )
+
+
+def _select_level(
+    levels: Sequence[_Level], start: int, output: int
+) -> tuple[int, float, float, str]:
+    """Choose the level whose extrapolated value has the smallest estimate.
+
+    For level ``k`` the value is ``D_k + (D_k - D_(k-1)) / 3`` and its
+    estimate ``|D_k - D_(k-1)| / 3 + r_k``, raised to the disagreement with
+    every finer quotient beyond three times that quotient's own noise. Levels
+    before ``start`` are not candidates.
+
+    Args:
+        levels: Levels of one coordinate, coarsest first (at least two).
+        start: First level after the last break of the sequence.
+        output: Output component.
+
+    Returns:
+        Level index, value, error estimate and status.
+
+    Equation:
+        [EQ-OPT-FD-005].
+
+    References:
+        [REF-RIDDERS-1982].
+
+    """
+    last = len(levels) - 1
+    quotients = [level[1][output] for level in levels]
+    noise = [level[2][output] for level in levels]
+    changes = [0.0] + [abs(quotients[k] - quotients[k - 1]) for k in range(1, last + 1)]
+    if start >= last:
+        return last, quotients[last], max(changes[last], noise[last]), "no_plateau"
+    best = start + 1
+    best_value = quotients[best]
+    best_error = math.inf
+    for k in range(start + 1, last + 1):
+        value = quotients[k] + (quotients[k] - quotients[k - 1]) / 3.0
+        error = changes[k] / 3.0 + noise[k]
+        for finer in range(k + 1, last + 1):
+            error = max(error, abs(value - quotients[finer]) - 3.0 * noise[finer])
+        if error <= best_error:
+            best, best_value, best_error = k, value, error
+    at_floor = changes[best] / 3.0 <= noise[best]
+    bend = levels[best][3][output]
+    smooth = bend <= 0.75 * levels[best - 1][3][output] or bend <= 4.0 * noise[best]
+    ordered = False
+    if best >= start + 2:
+        now = quotients[best] - quotients[best - 1]
+        before = quotients[best - 1] - quotients[best - 2]
+        # The truncation term h^2 f'''/6 divides by four per halving.
+        ordered = now != 0.0 and 2.0 <= before / now <= _BREAK_FACTOR
+    if (at_floor or ordered) and smooth:
+        return best, best_value, best_error, "plateau"
+    if not smooth and bend > 8.0 * best_error:
+        return best, best_value, max(best_error, 0.5 * bend), "nonsmooth"
+    spread = max(changes[max(start + 1, best - 1) : best + 2])
+    return best, best_value, max(best_error, spread), "no_plateau"
+
+
+def checked_central_jacobian(
+    function: VectorFunction,
+    x: Sequence[float],
+    *,
+    typical_scale: float | Sequence[float] | None = None,
+    max_levels: int = 24,
+) -> CheckedJacobian:
+    """Approximate a Jacobian by central differences and estimate its error.
+
+    For each coordinate the step starts at ``eps^(1/3) max(|x_j|, typ_j)``
+    and is halved. Each level gives a central quotient ``D_k``; the value
+    reported is the Richardson extrapolate ``D_k + (D_k - D_(k-1)) / 3`` of
+    the level with the smallest error estimate
+    ``|D_k - D_(k-1)| / 3 + r_k``, where
+    ``r_k = 2 eps (max |f| + |x_j| |D_k|) / (2 h_k)`` models the rounding
+    noise of a backward-stable function. Halving stops when two successive
+    changes are below the noise, when the changes have turned from
+    contracting to growing, or at ``max_levels``.
+
+    Three checks guard the estimate. A change that jumps by more than noise
+    can (a factor of eight) breaks the sequence, and the levels before the
+    break are discarded: they sampled something else, as coarse steps do
+    across a kink or when the function oscillates inside the step. The
+    chosen value must agree with every finer quotient. And one further
+    quotient at ``0.37`` times the last step, which is not a power of two
+    times the others, must agree as well; if it does not, halving continues.
+
+    The status of an entry says what was observed, not what is true of the
+    function. In particular a feature narrower than every step that was
+    tried cannot be seen by any difference formula: the default starting
+    step assumes that the function varies on the scale ``max(|x_j|, 1)``, so
+    pass ``typical_scale`` when a coordinate varies on a much smaller scale.
+    The cost is eight evaluations per coordinate at least (three levels and
+    one probe) and ``2 max_levels + 6`` at most, plus restarts next to a
+    domain boundary, against two for :func:`central_jacobian`, whose
+    defaults are unchanged.
+
+    Args:
+        function: Vector-valued function of a vector. A ``ValueError`` or
+            ``ArithmeticError`` it raises, or a non-finite value, counts as a
+            point outside its domain; the step then restarts below
+            ``eps^(1/3) |x_j|``.
+        x: Finite evaluation point.
+        typical_scale: Typical magnitude of each coordinate (default ``1``).
+        max_levels: Largest number of halving levels per coordinate, from 3
+            to 30.
+
+    Returns:
+        The Jacobian with error estimates, statuses, steps and the
+        evaluation count.
+
+    Raises:
+        TypeError: If ``max_levels`` is not an integer.
+        ValueError: If ``max_levels`` is out of range, the function is not
+            finite at ``x``, changes its output length, or has no two usable
+            steps for a coordinate.
+
+    Equation:
+        [EQ-OPT-FD-001], [EQ-OPT-FD-003], [EQ-OPT-FD-005].
+
+    References:
+        [REF-RIDDERS-1982], [REF-NOCEDAL-WRIGHT-2006, Section 8.1],
+        [REF-DENNIS-SCHNABEL-1996, Section 5.4].
+
+    """
+    if isinstance(max_levels, bool) or not isinstance(max_levels, int):
+        raise TypeError("max_levels must be an integer")
+    if not 3 <= max_levels <= 30:
+        raise ValueError("max_levels must be between 3 and 30")
+    point = as_vector(x, name="x")
+    size = len(point)
+    scales = _per_coordinate(typical_scale, size, "typical_scale", 1.0)
+    centre = _try_vector(function, point)
+    if centre is None:
+        raise ValueError("function is not finite at x")
+    evaluations = 1
+    outputs = len(centre)
+    columns: list[list[tuple[int, float, float, str]]] = []
+    column_steps: list[list[float]] = []
+    for index in range(size):
+        h = _CENTRAL_FACTOR * max(abs(point[index]), scales[index])
+        levels: list[_Level] = []
+        start = [0] * outputs
+        failures = 0
+        probes = 0
+        chosen: list[tuple[int, float, float, str]] | None = None
+        while True:
+            spent, level = _difference_level(function, point, centre, index, h)
+            evaluations += spent
+            if level is None:
+                if spent == 0:
+                    break
+                failures += 1
+                if failures >= _MAX_DOMAIN_FAILURES:
+                    break
+                inner = _CENTRAL_FACTOR * abs(point[index])
+                h = inner if 0.0 < inner < 0.5 * h else 0.5 * h
+                levels = []
+                start = [0] * outputs
+                continue
+            levels.append(level)
+            last = len(levels) - 1
+            if last >= 2:
+                for i in range(outputs):
+                    now = abs(levels[last][1][i] - levels[last - 1][1][i])
+                    before = abs(levels[last - 1][1][i] - levels[last - 2][1][i])
+                    noise = 3.0 * levels[last - 1][2][i]
+                    if last - 1 > start[i] and now > _BREAK_FACTOR * max(before, noise):
+                        start[i] = last
+            settled = last >= 2 and all(
+                _sequence_settled(levels, start[i], i) for i in range(outputs)
+            )
+            full = len(levels) >= max_levels
+            if not (settled or full):
+                h *= 0.5
+                continue
+            chosen = [_select_level(levels, start[i], i) for i in range(outputs)]
+            spent, probe = _difference_level(
+                function, point, centre, index, _PROBE_FACTOR * h
+            )
+            evaluations += spent
+            if probe is None and spent == 0:
+                chosen = None
+                break
+            excess = [math.inf] * outputs
+            if probe is not None:
+                for i in range(outputs):
+                    _, value, error, _ = chosen[i]
+                    allowance = 2.0 * error + 4.0 * probe[2][i]
+                    excess[i] = max(0.0, abs(probe[1][i] - value) - allowance)
+            failed = [
+                i
+                for i in range(outputs)
+                if excess[i] > 0.0 and chosen[i][3] == "plateau"
+            ]
+            probes += 1
+            if not failed:
+                break
+            if full or probes >= _MAX_PROBES:
+                for i in failed:
+                    k, value, error, _ = chosen[i]
+                    chosen[i] = (k, value, error + excess[i], "no_plateau")
+                break
+            for i in failed:
+                start[i] = last + 1
+            h *= 0.5
+        if len(levels) < 2:
+            raise ValueError(
+                f"function has no two usable central steps for coordinate {index}"
+            )
+        if chosen is None:
+            # The step ran out before a probe could confirm anything.
+            chosen = []
+            for i in range(outputs):
+                k, value, error, state = _select_level(levels, start[i], i)
+                chosen.append(
+                    (k, value, error, "no_plateau" if state == "plateau" else state)
+                )
+        columns.append(chosen)
+        column_steps.append([levels[entry[0]][0] for entry in chosen])
+    return CheckedJacobian(
+        jacobian=tuple(
+            tuple(columns[j][i][1] for j in range(size)) for i in range(outputs)
+        ),
+        error_estimate=tuple(
+            tuple(columns[j][i][2] for j in range(size)) for i in range(outputs)
+        ),
+        status=tuple(
+            tuple(columns[j][i][3] for j in range(size)) for i in range(outputs)
+        ),
+        steps=tuple(
+            tuple(column_steps[j][i] for j in range(size)) for i in range(outputs)
+        ),
+        evaluations=evaluations,
+    )
 
 
 def central_hessian(

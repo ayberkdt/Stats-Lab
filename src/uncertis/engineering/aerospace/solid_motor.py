@@ -47,6 +47,11 @@ Assumptions and validity:
       area (so the area ratio shrinks as the throat erodes) and no flow
       separation; with a non-zero ambient pressure the start-up thrust of the
       transient mode can be slightly negative and is integrated as computed.
+      Separation is not modelled, but it is reported: if at the peak chamber
+      pressure the ideal exit pressure is below ``0.4`` of the ambient
+      pressure (the Summerfield rule of thumb) or the ideal thrust is
+      negative, the result lists the condition in ``flow_warnings`` and a
+      :class:`NozzleFlowWarning` is issued; the integration is not affected.
     - The demonstration cases are synthetic and are not data from any real
       motor.
 
@@ -62,12 +67,14 @@ References:
 from __future__ import annotations
 
 import math
+import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from uncertis.core.validation import require_finite_real
+from uncertis.engineering.aerospace.liquid_engine import SUMMERFIELD_RATIO
 from uncertis.numerics.ode.fixed_step import (
     Event,
     Rhs,
@@ -103,6 +110,22 @@ STANDARD_GRAVITY = 9.80665
 """Standard gravity ``g_0`` in m/s2, used only for the specific impulse."""
 
 _MODES = ("quasi_steady", "transient")
+
+
+class NozzleFlowWarning(UserWarning):
+    """Warning that the ideal nozzle thrust is outside its range of validity.
+
+    Issued by :func:`simulate_solid_motor` when, at the peak chamber pressure
+    of the run, the ideal exit pressure is below the Summerfield separation
+    limit or the ideal thrust is negative. The conditions are listed in
+    :attr:`SolidMotorResult.flow_warnings`.
+
+    References:
+        [REF-SUTTON-BIBLARZ-2017].
+
+    """
+
+
 # --------------------------------------------------------------------------
 # validation helpers
 # --------------------------------------------------------------------------
@@ -1336,6 +1359,14 @@ class SolidMotorResult:
         converged: Whether web burn-out was reached.
         stop_reason: ``"web_burnout"`` or ``"step_limit"``.
         steps: Number of integration steps taken in the burning phase.
+        flow_warnings: Conditions under which the ideal one-dimensional
+            thrust is outside its range of validity, evaluated at the peak
+            chamber pressure of the run (the least over-expanded point of the
+            burn): an exit pressure below the Summerfield separation limit
+            ``0.4 p_a`` and a negative thrust. Empty when neither holds. The
+            ratio ``p_e / p_a < 0.4`` is an empirical rule of thumb for the
+            onset of flow separation; separation is not modelled and
+            ``converged`` describes the integration only.
 
     References:
         [REF-SUTTON-BIBLARZ-2017], [EQ-AERO-SRM-007].
@@ -1358,6 +1389,7 @@ class SolidMotorResult:
     converged: bool
     stop_reason: str
     steps: int
+    flow_warnings: tuple[str, ...] = ()
 
     @property
     def specific_impulse(self) -> float:
@@ -1630,6 +1662,59 @@ def _tail_pressure_floor(
     return max(fraction * peak, zero_thrust)
 
 
+def _flow_warnings(
+    parameters: SolidMotorParameters,
+    times: Sequence[float],
+    pressures: Sequence[float],
+    thrusts: Sequence[float],
+) -> tuple[str, ...]:
+    """Return the validity conditions of the ideal thrust and warn about them.
+
+    The ideal exit pressure ``p_e = (p_e / p_c) p_c`` and the thrust are taken
+    at the trace point of the peak chamber pressure, where the nozzle is the
+    least over-expanded; if the Summerfield condition ``p_e < 0.4 p_a`` or a
+    negative thrust holds there, it holds at every lower pressure of the burn.
+
+    Args:
+        parameters: Motor data.
+        times: Trace times in s.
+        pressures: Chamber pressures in Pa.
+        thrusts: Ideal thrusts in N.
+
+    Returns:
+        The descriptions of the conditions that hold, possibly empty.
+
+    References:
+        [REF-SUTTON-BIBLARZ-2017], [EQ-AERO-SRM-006].
+
+    """
+    ambient = parameters.ambient_pressure
+    peak = max(range(len(pressures)), key=pressures.__getitem__)
+    pi_e, _, _ = _nozzle_state(parameters, parameters.throat_area(times[peak]))
+    exit_pressure = pi_e * pressures[peak]
+    entries: list[str] = []
+    if ambient > 0.0 and exit_pressure < SUMMERFIELD_RATIO * ambient:
+        entries.append(
+            f"exit pressure {exit_pressure:.4g} Pa is below the Summerfield "
+            f"separation limit {SUMMERFIELD_RATIO:g} p_a = "
+            f"{SUMMERFIELD_RATIO * ambient:.4g} Pa at the peak chamber pressure "
+            "(separation is not modelled; the ideal thrust assumes attached flow)"
+        )
+    if thrusts[peak] < 0.0:
+        entries.append(
+            f"negative thrust {thrusts[peak]:.4g} N at the peak chamber pressure "
+            "(the ideal thrust is below the ambient-pressure force on the exit)"
+        )
+    if entries:
+        warnings.warn(
+            "the ideal thrust of simulate_solid_motor is outside its range of "
+            "validity (over-expanded nozzle); see SolidMotorResult.flow_warnings",
+            NozzleFlowWarning,
+            stacklevel=3,
+        )
+    return tuple(entries)
+
+
 def simulate_solid_motor(
     grain: GrainGeometry,
     parameters: SolidMotorParameters,
@@ -1680,7 +1765,11 @@ def simulate_solid_motor(
     Returns:
         :class:`SolidMotorResult`; ``converged=False`` with
         ``stop_reason="step_limit"`` if the web was not consumed within
-        ``max_steps`` (the trace is then the partial solution).
+        ``max_steps`` (the trace is then the partial solution). The field
+        ``flow_warnings`` lists an over-expanded nozzle (exit pressure below
+        ``0.4`` of the ambient pressure, or a negative thrust, at the peak
+        chamber pressure) and a :class:`NozzleFlowWarning` is issued in that
+        case; the values of the trace are not changed.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -1778,6 +1867,7 @@ def simulate_solid_motor(
     impulse = _trapezoid(times, thrusts)
     action = times[-1]
     mass = motor.rho * (motor.initial_volume - grain.propellant_volume(burned_web))
+    flow_warnings = _flow_warnings(parameters, times, pressures, thrusts)
     return SolidMotorResult(
         mode=mode,
         times=tuple(times),
@@ -1795,6 +1885,7 @@ def simulate_solid_motor(
         converged=converged,
         stop_reason="web_burnout" if converged else "step_limit",
         steps=taken,
+        flow_warnings=flow_warnings,
     )
 
 

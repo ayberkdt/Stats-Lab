@@ -47,6 +47,7 @@ _INV_SQRT_TWO_PI = 1.0 / math.sqrt(2.0 * math.pi)
 GradientOption = GradientFunction | str | None
 _MAX_LINE_SEARCH = 30
 _ARMIJO = 1e-4
+_CURVATURE_STEP = 1e-3
 
 
 @dataclass(frozen=True, slots=True)
@@ -299,6 +300,12 @@ class FORMResult:
             ``"analytic"``.
         gradient_fallback_reason: Why ``gradient="auto"`` fell back to finite
             differences (``None`` when it did not).
+        minimum_check: Outcome of the second-order test of the converged
+            point: ``"not_checked"`` (disabled or no convergence),
+            ``"not_refuted"`` (no tangent direction showed a negative
+            second-order term; this does not prove a local minimum) or
+            ``"refuted"`` (the point is stationary but cannot be a local
+            minimum of the distance to the origin on ``G = 0``).
 
     References:
         [REF-HASOFER-LIND-1974], [REF-RACKWITZ-FIESSLER-1978],
@@ -323,6 +330,7 @@ class FORMResult:
     message: str
     gradient_method: str = "finite-difference"
     gradient_fallback_reason: str | None = None
+    minimum_check: str = "not_checked"
 
 
 def _require_limit_state(limit_state: object) -> ModelLimitState:
@@ -678,6 +686,7 @@ def form_hlrf(
     max_iterations: int = 100,
     tolerance: float = 1e-6,
     relative_step: float = 1e-6,
+    check_minimum: bool = True,
 ) -> FORMResult:
     """Find the FORM design point by the (improved) HL-RF algorithm.
 
@@ -693,6 +702,20 @@ def form_hlrf(
     ``||u - (alpha . u) alpha|| <= tolerance max(1, ||u||)``. A run that hits
     ``max_iterations`` returns ``converged=False`` instead of raising, so the
     caller sees the last iterate and decides.
+
+    Both criteria hold at every stationary point of the distance, including
+    saddle points and maxima. With ``check_minimum=True`` a converged point is
+    therefore tested along an orthonormal basis ``t_k`` of the tangent space of
+    ``G = 0``: the central second differences
+    ``d_k = (G(u + h t_k) - 2 G(u) + G(u - h t_k)) / h^2`` give the normal
+    curvatures ``kappa_k = d_k / ||grad G||`` (the convention of :func:`sorm`),
+    and ``1 + beta kappa_k <= 0`` for some ``k`` means the point is not a local
+    minimum of ``||u||`` on ``G = 0``. The result then has
+    ``converged=False`` and ``minimum_check="refuted"``. Only the diagonal
+    entries of the second-order form are examined, so a negative off-diagonal
+    direction can be missed and ``"not_refuted"`` does not prove a local
+    minimum, let alone the global one. The check costs ``2 (n - 1)`` model
+    evaluations, included in ``evaluations``.
 
     Args:
         limit_state: Model limit state with the ``g <= 0`` failure convention.
@@ -716,11 +739,14 @@ def form_hlrf(
         max_iterations: Maximum number of HL-RF updates.
         tolerance: Relative feasibility and direction tolerance.
         relative_step: Central-difference step relative to ``max(1, |u_i|)``.
+        check_minimum: Whether to test the converged point for a negative
+            second-order term along the tangent basis (see above).
 
     Returns:
         Signed index, ``Phi(-beta)``, design point in ``u`` and ``x`` space,
-        ``alpha``, importance factors, iteration and evaluation counts, and the
-        convergence flag.
+        ``alpha``, importance factors, iteration and evaluation counts, the
+        convergence flag and the outcome of the second-order check
+        (``minimum_check``).
 
     Raises:
         TypeError: If ``limit_state`` has the wrong type.
@@ -755,6 +781,20 @@ def form_hlrf(
     search = _hlrf_iterate(
         state.standard, u, gradient_of, line_search, iterations_limit, tol
     )
+    outcome = "not_checked"
+    if check_minimum and search[4]:
+        refuted = _distance_minimum_refuted(state, search[0], search[1], search[2])
+        outcome = "refuted" if refuted else "not_refuted"
+        if refuted:
+            search = (
+                search[0],
+                search[1],
+                search[2],
+                search[3],
+                False,
+                "stationary point is not a local minimum of the distance "
+                "(1 + beta*kappa <= 0 along a tangent direction)",
+            )
     result = _form_result(
         state, search, state.model.evaluations - before, gradient_of.calls
     )
@@ -762,7 +802,39 @@ def form_hlrf(
         result,
         gradient_method=gradient_of.method,
         gradient_fallback_reason=gradient_of.fallback_reason,
+        minimum_check=outcome,
     )
+
+
+def _distance_minimum_refuted(
+    state: ModelLimitState, u: Vector, value: float, grad: Vector
+) -> bool:
+    """Return whether a tangent second difference refutes a distance minimum.
+
+    With ``kappa_k = d_k / ||grad G||`` for the central second differences
+    ``d_k`` of ``G`` along an orthonormal tangent basis, ``1 + beta kappa_k <= 0``
+    makes the stationary point a saddle or maximum of ``||u||`` on ``G = 0``.
+    The test uses ``2 (n - 1)`` evaluations and can only refute.
+
+    References:
+        [REF-BREITUNG-1984], [REF-DERKIUREGHIAN-2005].
+
+    """
+    grad_norm = norm(grad)
+    alpha = tuple(-component / grad_norm for component in grad)
+    beta = dot(alpha, u)
+    step = _CURVATURE_STEP * max(1.0, norm(u))
+    for direction in _rotation_with_last_row(alpha)[:-1]:
+        plus = state.standard(
+            tuple(a + step * t for a, t in zip(u, direction, strict=True))
+        )
+        minus = state.standard(
+            tuple(a - step * t for a, t in zip(u, direction, strict=True))
+        )
+        kappa = (plus - 2.0 * value + minus) / (step * step) / grad_norm
+        if 1.0 + beta * kappa <= 0.0:
+            return True
+    return False
 
 
 def _form_result(

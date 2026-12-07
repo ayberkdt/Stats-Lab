@@ -63,7 +63,7 @@ routines that inherit the behaviour.
 | D01 | `one_way_anova` returns 3.91 correct digits on SmLs09 without a warning | P0 | Yes, 3.91 / 4.26 digits for the two sums of squares. Exact rational arithmetic on the same binary64 inputs gives the same digits, so the loss is input rounding, not the algorithm. | `Decimal` and `Fraction` input is centred exactly: 14.5 to 15 digits on all 11 ANOVA sets. The float limit is documented, and `InputRoundingWarning` reports it at run time with a guaranteed digit count (ADR-0478 addendum). On the NIST sets it fires on SmLs07 to 09 (float) only. `tests/test_numerical_regressions_round3.py::AnovaExactCentringTests`. | `verified` |
 | D02 | Nonlinear least squares fails from the first start of BoxBOD and Eckerle4 | P1 | Yes. BoxBOD and MGH17 crash with `OverflowError`; Eckerle4 hits the iteration limit. | Trust-region Levenberg-Marquardt. Eckerle4 is solved. BoxBOD start 1 is a declared plateau failure (the model is constant there). `LevenbergMarquardtTests`. | `verified` |
 | D03 | Minima reported as not converged | P1 | Yes ("damping exceeded" at minima). | Convergence is decided by the trust-region tests. A stop is accepted only if the largest cosine between `r` and a Jacobian column is at most `10 sqrt(tol)` or within ten times the measured rounding noise of `r`. With `tol 1e-15` and 1000 trials the only declared failure among the 54 NIST solves is BoxBOD start 1, a plateau. Degenerate minima are declared failures with that reason (ADR-0478). | `verified` |
-| D04 | `central_jacobian` with typical scale 1 is wrong for coefficients near `1e-7` | P1 | Yes. Without analytic Jacobians, Kirby2 "converged" from both starts with 2.6 digits and Hahn1 from the first start with none (silent failures). | A claimed convergence without `jacobian` is checked with a Richardson-extrapolated difference Jacobian; Kirby2 and Hahn1 are now declared failures by default. The new `least_squares(typical_scale=...)` keyword solves both starts of both problems. No automatic scale is chosen. `test_inaccurate_difference_jacobian_is_not_reported_as_a_minimum`. | `partial`: an adaptive step policy with an error estimate (programme CORE-04) is open |
+| D04 | `central_jacobian` with typical scale 1 is wrong for coefficients near `1e-7` | P1 | Yes. Without analytic Jacobians, Kirby2 "converged" from both starts with 2.6 digits and Hahn1 from the first start with none (silent failures). | A claimed convergence without `jacobian` is checked with a Richardson-extrapolated difference Jacobian; Kirby2 and Hahn1 are now declared failures by default. The new `least_squares(typical_scale=...)` keyword solves both starts of both problems. No automatic scale is chosen. `test_inaccurate_difference_jacobian_is_not_reported_as_a_minimum`. A difference Jacobian with a step chosen per entry and an error estimate is the opt-in `checked_central_jacobian` (ADR-0480); `least_squares` does not use it by default. | `verified` |
 | D05 | Covariance loses digits through the normal equations | P1 | Yes on Bennett5: at the certified solution, standard errors have 7.4 digits, against 10.3 to 10.5 through QR. On the other problems the difference is below the effect of evaluating the residuals. A synthetic Jacobian of condition `5.7e11` had relative error `8e-4` before and `2.4e-10` after. | `gauss_newton_covariance` uses `R^-1 R^-T`. `GaussNewtonCovarianceTests`. | `verified` |
 | D06 | Eccentricity of near-circular orbits loses digits to cancellation | P0 if open | No. Already fixed by ADR-0476; absolute error near `1e-16`. | Existing ADR-0476 tests. | `verified` |
 | D07 | `directional_cubature_transform(line_points=1)` gives a wrong covariance | P1 | Yes. Identity map, `P = [[1, 0.5], [0.5, 2]]`, gradient `(1, 0)`: returned `[[0, 0], [0, 1.75]]`. | Refused with `ValueError`. Two points are exact for linear maps. `tests/test_measurement_directional_cubature.py`, `tests/test_aerospace_orbit_uncertainty.py`. | `verified` |
@@ -86,7 +86,7 @@ re-run independently of the probe that reported it. Evidence files are the
 | C05 | `cholesky_semidefinite` and `symmetrize` absolute floors; tiny indefinite covariance accepted | P1 | Yes | Relative floors | `fixed` |
 | C06 | `log_beta(1e15, 1) = -32.0`, `log_beta(1e300, 1) = 0.0` | P1 | Yes | Stirling difference | `fixed` |
 | C07 | `variance` with a rounded mean; `standard_deviation` 0 or overflow at extreme scale; `median` and `mean` overflow | P1 | Yes | Corrected two-pass sums, power-of-two scaling | `fixed` |
-| C08 | `WeightedRunningMoments` depends on the weight scale | P1 | Yes | Power-of-two reference for the weight sums | `fixed`, saved state open |
+| C08 | `WeightedRunningMoments` depends on the weight scale | P1 | Yes | Power-of-two reference for the weight sums; the saved state by ADR-0494, item 5 | `fixed` |
 | C09 | `log(exp(a) - exp(b))` in `non_gaussian_laws` raises or loses digits | P1 | Yes | Shared routine with `expm1` | `fixed` |
 | C10 | SVD and pseudo-inverse below `1e-154` and above `1e154` | P2 | Yes | Power-of-two scaling | `fixed` |
 | C11 | `tanh` derivative loses digits; `atan2` gradient fails at small radius | P2 | Yes | `sech^2` from `exp(-2|x|)`; `hypot` form | `fixed` |
@@ -94,16 +94,64 @@ re-run independently of the probe that reported it. Evidence files are the
 | C13 | Short right-hand side truncated by `solve_lower`; 2 x 3 argument factorised by `cholesky`, `symmetric_eigen` | P3 | Yes | Refused | `fixed` |
 | C14 | `brent_root(tan, 1, 2)` reports a root at the pole | P2 | Yes | Not changed: callers pass step functions on purpose | `open` |
 | C15 | `minres_qlp` status `converged` on an inconsistent system (least-squares solution) | P2 | Yes | Status vocabulary to be decided | `open` |
-| C16 | BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start | P2 | Yes | Needs a scale-free first-order test; behaviour change for callers | `open` |
+| C16 | BFGS absolute gradient tolerance: `1e-10 * quadratic` converges at the start | P2 | Yes | Needs a scale-free first-order test; behaviour change for callers. The same test in three more optimizers is item 8 of ADR-0494 | `open` |
 | C17 | Nested forward `derivative` of the same variable returns 4.0 for 6.0 | P2 | Yes | Perturbation tagging; design work | `open` |
-| C18 | `normal_cdf` relative error `1.2e-13` at `z = -30` | P2 | Yes | Wave C (special functions) | `open` |
-| C19 | `RunningMoments` returns nan or inf at `1.7e308` and `1e160` | P2 | Yes | Same scaling as C08 | `open` |
+| C18 | `normal_cdf` relative error `1.2e-13` at `z = -30` | P2 | Yes | Argument formed with its rounding error (ADR-0494, item 1) | `fixed` |
+| C19 | `RunningMoments` returns nan or inf at `1.7e308` and `1e160` | P2 | Yes | Central sums kept in a power-of-two unit (ADR-0494, item 4) | `fixed` |
 | C20 | `logsumexp([inf, 0])` is nan, `logsumexp([-inf, nan])` is `-inf` | P3 | Yes | NaN policy to be stated | `open` |
-| C21 | `is_admissible` absolute floor | P2 | Yes | As C05 | `open` |
-| C22 | `dot_unchecked` documented as correctly rounded; returns 0.0 where the exact value is `2^-60` | P3 | Yes | Documentation | `open` |
+| C21 | `is_admissible` absolute floor | P2 | Yes | Relative comparison (ADR-0494, item 2) | `fixed` |
+| C22 | `dot_unchecked` documented as correctly rounded; returns 0.0 where the exact value is `2^-60` | P3 | Yes | Docstring states the exact sum of rounded products (ADR-0494, item 3) | `fixed` |
 | C23 | Forward Hessian of `x**y` at `(1e-160, 1)` is `-inf`/nan (reverse is correct) | P3 | Yes | Wave C | `open` |
 | C24 | BFGS with a `1e12` additive constant and an analytic gradient stops at gradient `1.28e-3` | P2 | No: converged at the minimum in the re-run | None | `UNREPRODUCED` |
-| C25 | LSQR `condition_limit` stop reported as converged; L-BFGS and SQP false failures on rescaled objectives; interior-point error on `1e-8 f`; noise statistics of `fit_linear_model` on exactly consistent data | P1 to P2 | Not re-run | To be reproduced before any change | `open` |
+| C25 | LSQR `condition_limit` stop reported as converged; L-BFGS and SQP false failures on rescaled objectives; interior-point error on `1e-8 f`; noise statistics of `fit_linear_model` on exactly consistent data | P1 to P2 | Yes | Re-run and recorded as items 6 to 9 of ADR-0494: the fit statistics `fixed`, the LSQR stop `declared`, the stopping tests of the optimizers `open` | see ADR-0494 |
+
+## Second audit and science wave (ADR-0481 to ADR-0494)
+
+The second pass probed the routines that consume the core: quadrature and
+ODE steps, special functions and distributions, uncertainty propagation,
+regression and tests, filtering, reliability, the study workflow and the
+aerospace models. Every finding counted below was reproduced on the
+previous code before any change and has a test that fails on it; the
+"Tests" column is a re-run on the working tree, one file at a time. A
+finding is identified by its record and its number in the record's
+Context section.
+
+| Record | Area | Findings (P0 / P1 / P2 / P3) | Tests (passed, subtests) | Status |
+|---|---|---|---|---|
+| ADR-0481 | Quadrature, Gauss rules, eigenvalues, spline, ODE steps | 12 (1 / 2 / 6 / 3) | `test_assurance_quadrature_support` 16, 92; `_gauss_rules` 10, 79; `_eigen_scale` 14, 135; `_smoothing_spline` 21, 109; `_ode_events` 14, 31; `_ode_adaptive` 23 | `fixed`; a peak or an event narrower than the sample spacing stays undetectable and is documented |
+| ADR-0482 | Incomplete gamma and beta, discrete mass functions, log tails, quantile ends, F log-density | 10 (0 / 8 / 2 / 0) | `test_assurance_incomplete_gamma_beta` 13, 58; `_discrete_pmf` 23; `_log_tails` 24, 635; `_quantile_endpoints` 14, 69; `_f_density_ends` 5, 264 | `fixed`, two items `partial` (below) |
+| ADR-0484 | GUM propagation, covariance validity, Sobol estimators | 6 (0 / 3 / 3 / 0) | `test_assurance_gum_scale` 13, 32; `_sobol_estimators` 9, 88 | `fixed` |
+| ADR-0485 | Regression scale and offset, t tests, Student t and F tails | 8 (0 / 3 / 5 / 1) | `test_assurance_regression_scale` 11, 27; `_t_tests` 11, 63; `_sampling_tails` 7, 211 | `fixed`; fits outside response scales `1e-150` to `1e150` are refused |
+| ADR-0486 | Kalman filter and smoother, particle filter, truncated SVD, conjugate updates | 8 (0 / 1 / 7 / 0) | `test_assurance_kalman_conditioning` 21; `_inverse_bayes` 11, 158 | `fixed` except the diffuse prior, which is `declared` (warning) |
+| ADR-0487 | FORM saddle points, bivariate normal tails, sampling runs without a failure | 4 (0 / 2 / 2 / 0) | `test_assurance_reliability_checks` 17, 147 | `fixed` |
+| ADR-0488 | Cache keys, seed folding, comparison caveats, strict records | 6 (0 / 0 / 4 / 2) | `test_assurance_workflow_integrity` 35 | `fixed` |
+| ADR-0489 | Measurement utilities at extreme scale, calibration lines, conformity risks in the far tail, global consumer and producer risks | 14 (0 / 10 / 4 / 0) | `test_assurance_measurement_scale` 22, 80; `_calibration_scale` 20, 88; `_conformity_tails` 19, 336; `_global_risks` 11, 31 | `fixed`; the region risks are `partial` (a general polyhedron is unchanged) and the ellipsoid global risks are `partial` (a case whose acceptance region is five times the tolerance region ends with `converged=False` and a negative producer's risk) |
+| ADR-0490 | Collision probability scale, coast arc, nozzle and entry limits | 6 (0 / 1 / 2 / 3) | `test_assurance_aerospace_checks` 21, 219 | `fixed` or `declared` (warnings) |
+| ADR-0491 | Nelder-Mead convergence in a valley without a minimiser | 1 (0 / 1 / 0 / 0) | `test_assurance_nelder_mead` 10 | `fixed` |
+| ADR-0494 | Normal tail, admissible maps, streaming moments at extreme scale, exactly consistent fits, stopping rules of five solvers (the core observations left open above) | 9 (0 / 2 / 6 / 1) | `test_assurance_core_remainder` 26, 44; `test_streaming_state` 38, 216 | six `fixed`; the LSQR condition-limit stop `declared`; two `open` without a failing test (below) |
+
+Two further records add evidence, not repairs.
+
+- **Stored references (ADR-0483).** `QUAD-REF-01` (52 integrals at 50
+  digits) and `OPT-REF-01` (16 optimization problems) are registered
+  fixtures whose generators import no library code. The parity tests
+  include a negative control: every reference changed by `1e-5`
+  (quadrature) or one per cent (optimization) must be rejected where the
+  rule or the optimizer resolves the unchanged one.
+  `tests/test_quadrature_reference_parity.py`: 6 passed;
+  `tests/test_optimization_reference_parity.py`: 7 passed.
+- **Evidence record (ADR-0493).** `NumericalEvidence` separates a proved
+  bound from an estimate, an independent recomputation and no statement,
+  and three checked computations use it (linear solve, least squares,
+  normal upper tail). `tests/test_assurance_numerical_evidence.py`: 49
+  passed, 308 subtests. The interface is provisional and attached to no
+  existing result type.
+
+A table relating the Lean theorems of the repository to the code and the
+tests that use them is in
+`docs/research/formal-verification/proof-to-code-matrix.md` (91 rows over
+33 Lean files; 36 rows have no independent test, 27 of them because no
+library function uses the statement).
 
 ## Certified-reference results (new protocol, not the round's)
 
@@ -228,9 +276,9 @@ in the area.
 | Floating point, reductions (`stats.descriptive`) | 15 | 486 | 11,921 | AF-06 (moments near `1e12`), RPARITY-01 | None found. NIST univariate is input-limited only. |
 | Dense linear algebra (`numerics.linalg`) | 23 | 323 | 8,823 | AF-01, AF-02, AF-05, AF-15, BATCH-GAUSS-01, CALIB-TL-01 | Least-squares digits match NumPy QR except on Filip (one digit lower). No registered rank-revealing or backward-error fixture. |
 | Differentiation, adjoints | 17 | 299 | 8,493 | AF-04, AF-07 | D04: the finite-difference step has no error estimate of its own; `least_squares` checks a claimed convergence with a Richardson Jacobian (ADR-0478). |
-| Optimization, roots (`numerics.optimize`) | 37 | 69 | 2,097 | none registered | LM stall, plateau and difference-Jacobian false successes closed on the NIST set (ADR-0478). The NIST nonlinear check is not a registered fixture because the data are outside the repository. |
+| Optimization, roots (`numerics.optimize`) | 37 | 69 | 2,097 | OPT-REF-01 (16 problems, ADR-0483) | LM stall, plateau and difference-Jacobian false successes closed on the NIST set (ADR-0478). The NIST nonlinear check is not a registered fixture because the data are outside the repository. Nelder-Mead in a valley without a minimiser closed (ADR-0491). |
 | ODE, events (`numerics.ode`) | 7 | 15 | 511 | AF-08 (fixed-step RK4 sensitivities) | No adaptive-step or stiff-domain oracle. |
-| Quadrature (`numerics.quadrature`) | 7 | 52 | 1,412 | none registered | No independent fixture. |
+| Quadrature (`numerics.quadrature`) | 7 | 52 | 1,412 | QUAD-REF-01 (52 integrals, ADR-0483) | A peak between the nodes is reported through `nonzero_samples` where the samples are all zero (ADR-0481); it cannot be detected in general. |
 | Special functions, distributions | 53 | 337 | 8,624 | TAIL-DIST-01, TAIL-QUANT-01, TAIL-DITHER-01, RPARITY-01 | Arbitrary-precision tail values for 19 families. |
 | `stats.inference` | 90 | 410 | 10,610 | AF-12, CALIB-MM-01, CALIB-SC-01, CALIB-SEQ-01, RPARITY-01 | D01 float path warns (`InputRoundingWarning`); other routines with offset-sensitive sums are not yet audited. |
 
@@ -244,10 +292,10 @@ independent check and its review point.
 | NA-A1 | A | D01 to D07 fixes (ADR-0478) | `python -m pytest tests/test_numerical_regressions_round3.py`; `python tools/ci_test_report.py` | one full suite run per change set | Covering tests fail on `42ff8b88` and pass here. Full suite green. No silent failure on the 58 NIST files. | Independent numerical review before commit |
 | NA-A2 | A | Runtime diagnostic for float ANOVA input with a large common offset (D01 remainder) (done) | `tests/test_numerical_regressions_round3.py::AnovaExactCentringTests` | one module | `InputRoundingWarning` when fewer than six digits are guaranteed; results unchanged; no measurable cost on `1e6` values. | Contract review (public behaviour): a new exported warning class |
 | NA-B1 | B | NIST StRD check as a tool that reads a user-supplied data directory (done) | `python tools/nist_strd_check.py <dir>` | 11 s for all 96 cases on the development machine | Reproduces the "after" rows above. Its defaults are the library's: 53/1/0/0 nonlinear, 49/5/0/0 with `--difference`, 53/1/0/0 with `--difference --start-scale`, and the 200-trial rows with `--max-iterations 200`. Data are never committed. `tests/test_nist_strd_check.py` uses synthetic files. | Maintainer decides whether to register it as an oracle fixture |
-| NA-B2 | B | Finite-difference step with an error estimate (CORE-04, D04 remainder) | exact symbolic partials on rational, exponential and near-pole cases | one module plus consumers | A bounded step policy with a reported error estimate. Every derivative consumer re-run. | Design review before code |
+| NA-B2 | B | Finite-difference step with an error estimate (CORE-04, D04 remainder) (done as the opt-in `checked_central_jacobian`, ADR-0480; the consumers of `central_jacobian` are unchanged) | exact symbolic partials on rational, exponential and near-pole cases | one module plus consumers | A bounded step policy with a reported error estimate. Every derivative consumer re-run. | Design review before code |
 | NA-B3 | B | Default trial budget of 1000 and a first-order measure in the limit message (done) | `python tools/nist_strd_check.py <dir>`; `tests/test_numerical_regressions_round3.py::LevenbergMarquardtTests::test_far_start_of_a_rational_model_fits_the_default_budget` | as NA-B1 | MGH09, MGH10 and MGH17 start 1 and Bennett5 solved at the defaults (53 of 54). Total cost below the previous default's. | Equal-budget table above. The wrappers that pass their own `max_iterations=200` keep it, now counted in trials. |
-| NA-B5 | B | Runaway parameters reported as a minimum | synthetic rational model whose cost has an infimum at infinity | one module | A solve whose parameters grow without bound while the cosines fall is declared, or the limitation is documented with a measured example | Design review: no test separates a far minimum from an infimum by first-order data alone |
-| NA-B4 | B | Registered oracles for optimization and quadrature | `python tools/generate_oracle_registry.py --write` | one fixture each | Producers import no uncertis code | Registry review |
+| NA-B5 | B | Runaway parameters reported as a minimum (detected by the opt-in `least_squares_checked`, ADR-0493; `least_squares` itself is unchanged) | synthetic rational model whose cost has an infimum at infinity | one module | A solve whose parameters grow without bound while the cosines fall is declared, or the limitation is documented with a measured example | Design review: no test separates a far minimum from an infimum by first-order data alone |
+| NA-B4 | B | Registered oracles for optimization and quadrature (done, ADR-0483) | `python tools/generate_oracle_registry.py --write` | one fixture each | Producers import no uncertis code | Registry review |
 
 ## Open observations
 
@@ -264,10 +312,20 @@ independent check and its review point.
 - **Saddle point without equilibration (C03).** A badly scaled constraint
   row is declared (`stagnation`), not solved. The dense
   `solve_symmetric_indefinite` equilibrates.
-- **Saved weighted moments (C08).** `WeightedRunningMoments.to_state` writes
-  the squared-weight total in the units of the weights. For weights near
-  `1e-170` that total underflows to zero, and the restored accumulator
-  cannot give the effective sample size. The format is unchanged.
+- **Absolute stopping tests of four optimizers (ADR-0494, items 8 and
+  9).** `minimize_lbfgs`, `minimize_bfgs`, `minimize_sqp` and
+  `minimize_interior_point` compare the gradient or the first-order
+  residual with an absolute tolerance. Rosenbrock's function multiplied by
+  `1e-12` is reported as converged at the start, at distance `2.2` from
+  the minimiser; multiplied by `1e8` and `1e12` it makes `minimize_sqp`
+  and, once, `minimize_bfgs` report a failure at a correct point. The
+  first is a wrong convergence report of severity P1 and counts against
+  the release rule. A scale-free default changes every existing call and
+  is a decision of its own.
+- **Weighted moments of data at extreme scale.** `WeightedRunningMoments`
+  returns a variance of `inf` for four values near `1e160`, where
+  `RunningMoments` now refuses; its saved state is repaired for extreme
+  weights only (ADR-0494, item 5).
 - **Other quantile types.** Types other than 7 and 1 keep
   `lower + fraction (upper - lower)`, which overflows for `[-1e308, 1e308]`.
   `core._scalar.sorted_quantile` does not validate its probability.
@@ -281,5 +339,43 @@ independent check and its review point.
   a direction in which the model tends to a limit, so the cost has an
   infimum that no finite point attains, and the cosines fall below the
   first-order level. Other starts reach the minimum. This is not specific
-  to this solver, and it is not detected.
-
+  to this solver, and `least_squares` does not detect it. The opt-in
+  `least_squares_checked` (ADR-0493) does: it reports `limit_reached`, a
+  Jacobian of rank 3 of 4 with a condition number of `6.8e16`, and a
+  covariance that is not usable.
+- **Features narrower than the sample spacing (ADR-0481).** No quadrature
+  rule can see a peak that lies between its nodes, and `integrate_to_event`
+  can miss a pair of crossings narrower than the spacing of its interior
+  samples. Both are reported where they can be (`nonzero_samples`,
+  `UnresolvedEventError`) and documented where they cannot.
+- **Tails still open (ADR-0482).** `Truncated(Normal(0, 1), 40, 41)`
+  still raises. `TruncatedNormal` with a lower limit of 300 has an absolute
+  error of `3.3e-12` in its logarithmic tail, and the generalized extreme
+  value law with shape `-0.01` a relative error of `1.2e-12`. Two
+  references for the deep tail of the incomplete beta function agree to
+  `1.4e-9` only, so that region has no settled reference.
+- **Diffuse priors in the Kalman filter (ADR-0486).** The loss arises in
+  the prediction `F P F' + Q` and is reported, not removed: `P_0 = 1e30 I`
+  still gives a log-likelihood off by 0.25. An exact diffuse initialisation
+  is the repair. The extended and unscented filters have no conditioning
+  record.
+- **Sobol estimators changed for every model (ADR-0484).** `saltelli2002`
+  and `sobol2007` now centre the output on the pooled mean, so their values
+  differ from the earlier ones on any model (by up to `7.1e-2` on the
+  Ishigami function at 500 rows). The default estimator, `jansen` and
+  `martinez` are bit-identical.
+- **Nelder-Mead on a badly conditioned quadratic (ADR-0491).** With a
+  condition number of `1e8` the routine used to report convergence with an
+  error of `4.2e-5` after 258 evaluations; the restart test now runs to the
+  evaluation limit and returns `converged=False`. The earlier report was
+  not accurate to the tolerance, so this is a declared failure in place of
+  a loose success, at a much higher cost.
+- **Workflow cache (ADR-0488).** A forward map whose captured state changes
+  between calls is not detected by the cache key. `CampaignIntegrityError`
+  is not a subclass of `ValueError`.
+- **Solid motor separation limit (ADR-0490).** The Summerfield ratio of 0.4
+  used for the over-expansion warning is a common rule of thumb; the cited
+  reference entry does not state it.
+- **Evidence record (ADR-0493).** Three functions have a checked form. The
+  names and fields are provisional and need a review before they are
+  declared stable.

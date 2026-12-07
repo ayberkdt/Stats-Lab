@@ -14,6 +14,10 @@ from uncertis.numerics.optimize.unconstrained.bounds import Bounds, BoxTransform
 # steps, so the relative simplex tests carry no information there.
 _DIVERGENCE_FACTOR = 1.0 / _EPS
 
+# A claimed convergence is confirmed by restarts from a fresh simplex; this is
+# the largest number of restarts before the claim is declared unconfirmed.
+_MAX_RESTARTS = 3
+
 
 def minimize_nelder_mead(
     function: ScalarFunction,
@@ -35,6 +39,17 @@ def minimize_nelder_mead(
     with ``converged=False`` and a message that the simplex diverged (the
     objective appears unbounded below); the simplex tolerance is never
     accepted there. Non-finite objective values remain ``+inf`` barriers.
+
+    Confirmation. When the simplex tolerance is met, a fresh axis-aligned
+    simplex with the starting edge rule is built around the best point and the
+    iteration is run again. ``converged=True`` is reported only if the restart
+    reproduces both the objective value (within ``tolerance``) and the point
+    (within ``sqrt(tolerance)`` relative to ``max(|x_i|, max(1, |x0_i|))``). If
+    the value is reproduced but the point is not, the objective is flat along
+    a direction and the minimiser is not determined: the result is not
+    converged and the message gives the displacement. At most three restarts
+    are made, all counted in ``max_evaluations``; the number of restarts is
+    stated in the message.
 
     Args:
         function: Scalar objective; non-finite values are treated as ``+inf``.
@@ -80,7 +95,7 @@ def minimize_nelder_mead(
             inner.converged,
             inner.message,
         )
-    evaluations = 0
+    counter = [0]
 
     def f(point: Vector) -> float:
         """Evaluate the objective, mapping failures to ``+inf``.
@@ -89,37 +104,154 @@ def minimize_nelder_mead(
             [REF-NELDER-MEAD-1965]. No equation is evaluated.
 
         """
-        nonlocal evaluations
-        evaluations += 1
+        counter[0] += 1
         try:
             value = float(function(point))
         except (ValueError, OverflowError, ZeroDivisionError):
             return math.inf
         return value if math.isfinite(value) else math.inf
 
-    size = len(start)
-    simplex = [start]
-    for index in range(size):
-        vertex = list(start)
-        vertex[index] += initial_step * max(1.0, abs(start[index]))
-        simplex.append(tuple(vertex))
-    values = [f(vertex) for vertex in simplex]
     divergence_bound = _DIVERGENCE_FACTOR * max(1.0, max(abs(c) for c in start))
+    scales = [max(1.0, abs(c)) for c in start]
+    point_tolerance = math.sqrt(tolerance)
     iterations = 0
-    while evaluations < max_evaluations:
+    restarts = 0
+    claimed: tuple[Vector, float] | None = None
+    centre = start
+    while True:
+        point, value, used, status, message = _iterate(
+            f,
+            counter,
+            _initial_simplex(centre, initial_step),
+            tolerance,
+            max_evaluations,
+            divergence_bound,
+        )
+        iterations += used
+        if claimed is not None and status == "limit":
+            if value < claimed[1]:
+                claimed = (point, value)
+            message = (
+                "evaluation limit reached while a restart was confirming the "
+                f"simplex tolerance ({restarts} restarts made)"
+            )
+            status = "unconfirmed"
+        if status != "tolerance":
+            if claimed is not None and status == "unconfirmed":
+                point, value = claimed
+            return OptimizationResult(
+                point, value, math.nan, iterations, counter[0], False, message
+            )
+        if claimed is not None:
+            value_change = abs(value - claimed[1])
+            displacement = max(
+                abs(a - b) / max(abs(a), abs(b), scale)
+                for a, b, scale in zip(point, claimed[0], scales, strict=True)
+            )
+            same_value = value_change <= tolerance * max(1.0, abs(claimed[1]))
+            if same_value and displacement <= point_tolerance:
+                best = (point, value) if value < claimed[1] else claimed
+                return OptimizationResult(
+                    best[0],
+                    best[1],
+                    math.nan,
+                    iterations,
+                    counter[0],
+                    True,
+                    f"simplex tolerance met, confirmed by {restarts} "
+                    f"restart{'s' if restarts > 1 else ''}",
+                )
+            if restarts >= _MAX_RESTARTS:
+                best = (point, value) if value < claimed[1] else claimed
+                return OptimizationResult(
+                    best[0],
+                    best[1],
+                    math.nan,
+                    iterations,
+                    counter[0],
+                    False,
+                    _unconfirmed_message(
+                        same_value, value_change, displacement, restarts
+                    ),
+                )
+        claimed = (point, value)
+        centre = point
+        restarts += 1
+
+
+def _initial_simplex(centre: Vector, step: float) -> list[Vector]:
+    """Return the axis-aligned starting simplex around ``centre``.
+
+    Vertex ``i`` moves coordinate ``i`` by ``step * max(1, |centre_i|)``.
+
+    References:
+        [EQ-OPT-NM-001], [REF-NELDER-MEAD-1965].
+
+    """
+    simplex = [tuple(centre)]
+    for index in range(len(centre)):
+        vertex = list(centre)
+        vertex[index] += step * max(1.0, abs(centre[index]))
+        simplex.append(tuple(vertex))
+    return simplex
+
+
+def _unconfirmed_message(
+    same_value: bool, value_change: float, displacement: float, restarts: int
+) -> str:
+    """Describe a claimed convergence that the restarts did not confirm.
+
+    References:
+        [REF-NELDER-MEAD-1965]. No equation is evaluated.
+
+    """
+    if same_value:
+        return (
+            "simplex tolerance met but not confirmed: a restart reproduced the "
+            f"objective yet moved the point by {displacement:.3g} (relative), so "
+            "the objective is flat along a direction and the minimiser is not "
+            f"determined (after {restarts} restarts)"
+        )
+    return (
+        "simplex tolerance met but not confirmed: a restart changed the "
+        f"objective by {value_change:.3g} and the point by {displacement:.3g} "
+        f"(relative) (after {restarts} restarts)"
+    )
+
+
+def _iterate(
+    f: ScalarFunction,
+    counter: list[int],
+    simplex: list[Vector],
+    tolerance: float,
+    max_evaluations: int,
+    divergence_bound: float,
+) -> tuple[Vector, float, int, str, str]:
+    """Run the simplex iteration until tolerance, divergence or the limit.
+
+    ``counter[0]`` is the running total of objective evaluations, shared by
+    all runs. Returns ``(point, value, iterations, status, message)`` where
+    ``status`` is ``"tolerance"``, ``"diverged"`` or ``"limit"``.
+
+    References:
+        [EQ-OPT-NM-001], [REF-NELDER-MEAD-1965].
+
+    """
+    size = len(simplex) - 1
+    values = [f(vertex) for vertex in simplex]
+    iterations = 0
+    while counter[0] < max_evaluations:
         order = sorted(range(size + 1), key=lambda i: values[i])
         simplex = [simplex[i] for i in order]
         values = [values[i] for i in order]
         if not all(math.isfinite(c) for v in simplex for c in v) or (
             max(abs(c) for c in simplex[0]) > divergence_bound
         ):
-            return OptimizationResult(
+            return (
                 simplex[0],
                 values[0],
-                math.nan,
                 iterations,
-                evaluations,
-                False,
+                "diverged",
                 "simplex diverged: a vertex is non-finite or has left the range "
                 f"{divergence_bound:.3g} in which the relative tests are "
                 "meaningful (the objective appears unbounded below)",
@@ -130,13 +262,11 @@ def minimize_nelder_mead(
                 for v in simplex
             )
             if spread <= math.sqrt(tolerance) * max(1.0, norm(simplex[0])):
-                return OptimizationResult(
+                return (
                     simplex[0],
                     values[0],
-                    math.nan,
                     iterations,
-                    evaluations,
-                    True,
+                    "tolerance",
                     "simplex tolerance met",
                 )
         iterations += 1
@@ -186,12 +316,10 @@ def minimize_nelder_mead(
         ]
         values = [values[0]] + [f(vertex) for vertex in simplex[1:]]
     best_index = min(range(size + 1), key=lambda i: values[i])
-    return OptimizationResult(
+    return (
         simplex[best_index],
         values[best_index],
-        math.nan,
         iterations,
-        evaluations,
-        False,
+        "limit",
         "evaluation limit reached",
     )

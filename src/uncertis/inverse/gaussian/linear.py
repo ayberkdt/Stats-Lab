@@ -576,7 +576,15 @@ def linear_gaussian_posterior(
             ``prior_factor``.
         prior_factor: ``P`` as an ``n x r`` operator (``C0 = P P'`` may be
             singular). Exclusive with ``prior_covariance``.
-        method: ``"data_space"`` or ``"parameter_space"``.
+        method: ``"data_space"`` or ``"parameter_space"``. The parameter-space
+            method forms ``I + K'K``, whose condition number is the square of
+            that of ``K``, and loses digits with the conditioning of the
+            problem. On an ``8 x 8`` problem of condition ``1e12`` its mean is
+            ``1.8e-9`` and its covariance ``1.4e-10`` off (relative, against
+            high-precision arithmetic), where the data-space method keeps
+            ``2e-12`` in the mean; at condition ``1e20`` the parameter-space
+            mean is ``4e-9`` off. Prefer ``"data_space"`` for ill-conditioned
+            operators unless the covariance must not lose positivity.
         max_dense_dimension: Largest allowed dense system dimension.
 
     Returns:

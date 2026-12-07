@@ -602,7 +602,11 @@ class ProbabilisticModel:
 
         Args:
             cache: Cache consulted by :meth:`evaluate` and
-                :meth:`evaluate_many`.
+                :meth:`evaluate_many`. An entry is keyed by the exact inputs
+                and by the forward callable of the model, so models with
+                different callables never serve each other; a callable
+                whose captured state changes between calls is not detected
+                (call :meth:`EvaluationCache.clear` after such a change).
             executor: Executor used by :meth:`evaluate_many`.
 
         Yields:
@@ -738,7 +742,7 @@ class ProbabilisticModel:
         store = cache if cache is not None else self._settings.cache
         key: Hashable | None = None
         if store is not None:
-            key = store.key(parameters)
+            key = store.key(parameters, self.model)
             hit = store.get(key, self.quantity_names)
             if hit is not None:
                 self.counter.add_cache_hits(1)
@@ -833,7 +837,7 @@ class ProbabilisticModel:
         if store is not None:
             first: dict[Hashable, int] = {}
             for index, item in enumerate(parameters):
-                key = store.key(item)
+                key = store.key(item, self.model)
                 keys[index] = key
                 hit = store.get(key, names)
                 if hit is not None:

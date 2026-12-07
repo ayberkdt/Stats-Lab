@@ -33,6 +33,7 @@ from uncertis.numerics.linalg import (
 from uncertis.numerics.optimize import LeastSquaresResult, brent_root, least_squares
 
 _STACKED_RANK_TOLERANCE = 1e-14
+_EPSILON = 2.0**-52
 _GRID_FLOOR = 16.0 * 2.0**-52
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
 
@@ -491,7 +492,9 @@ def truncated_svd(
     Args:
         operator: Finite ``m x n`` matrix ``A``.
         data: Data vector ``b`` of length ``m``.
-        rank: Truncation index ``1 <= k <= min(m, n)`` with ``sigma_k > 0``.
+        rank: Truncation index ``1 <= k <= min(m, n)`` with
+            ``sigma_k > max(m, n) eps sigma_1``, the numerical rank also used
+            by :func:`tikhonov`.
         decomposition: Optional precomputed SVD of ``A``.
 
     Returns:
@@ -499,8 +502,9 @@ def truncated_svd(
 
     Raises:
         TypeError: If ``rank`` is not an integer or an entry is not real.
-        ValueError: If shapes disagree or ``rank`` is out of range or reaches
-            a zero singular value.
+        ValueError: If shapes disagree, ``rank`` is out of range, or ``rank``
+            keeps a singular value at or below ``max(m, n) eps sigma_1``
+            (beyond the numerical rank; the message states that rank).
 
     Equation:
         [EQ-INV-REG-006].
@@ -518,6 +522,14 @@ def truncated_svd(
         raise ValueError("rank must lie between one and min(m, n)")
     if values[rank - 1] == 0.0:
         raise ValueError("rank must not include a zero singular value")
+    threshold = max(len(matrix), len(matrix[0])) * _EPSILON * values[0]
+    if values[rank - 1] <= threshold:
+        numerical_rank = sum(1 for value in values if value > threshold)
+        raise ValueError(
+            f"rank {rank} keeps a singular value at or below max(m, n) eps sigma_1 "
+            f"= {threshold:.3e}: the numerical rank is {numerical_rank}; "
+            f"use a rank of at most numerical rank {numerical_rank}"
+        )
     beta, outside = _projections(svd, vector)
     coefficients = [beta[i] / values[i] for i in range(rank)]
     n = len(matrix[0])

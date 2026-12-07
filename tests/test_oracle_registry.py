@@ -104,7 +104,7 @@ class StoredRegistryTest(unittest.TestCase):
         self.assertEqual(text.replace("\r\n", "\n"), gen.render_markdown(STORED))
 
     def test_fifteen_acceptance_fixtures_and_the_data_fixtures(self) -> None:
-        """AF-01 to AF-15 and the ten stored-data fixtures are registered."""
+        """AF-01 to AF-15 and the twelve stored-data fixtures are registered."""
         ids = [e["id"] for e in STORED["entries"]]
         self.assertEqual(ids[:15], [f"AF-{i:02d}" for i in range(1, 16)])
         self.assertEqual(
@@ -120,6 +120,8 @@ class StoredRegistryTest(unittest.TestCase):
                 "CALIB-TL-01",
                 "CALIB-MM-01",
                 "CALIB-AI-01",
+                "QUAD-REF-01",
+                "OPT-REF-01",
             ],
         )
 
@@ -146,6 +148,37 @@ class StoredRegistryTest(unittest.TestCase):
         self.assertIn("E4", statistical["CALIB-SC-01"])
         for identifier in ("AF-02", "AF-14"):
             self.assertNotIn("E4", statistical[identifier])
+
+    def test_grades_follow_the_tags_and_statistics_have_none(self) -> None:
+        """Grades equal the ones derived from the tags; the counts add up."""
+        for entry in STORED["entries"]:
+            self.assertEqual(
+                entry["evidence_grades"], gen.grade_labels(entry["oracle_types"])
+            )
+        self.assertEqual(_entry("CALIB-SC-01")["evidence_grades"], [])
+        self.assertEqual(_entry("AF-01")["evidence_grades"], ["A", "B", "D*"])
+        self.assertEqual(_entry("RPARITY-01")["evidence_grades"], ["D"])
+        counts = STORED["grade_counts"]
+        self.assertEqual(counts, gen.grade_counts(STORED["entries"]))
+        self.assertEqual(
+            counts["with_A_B_or_C"]
+            + counts["with_D_or_E_only"]
+            + counts["without_accuracy_grade"],
+            len(STORED["entries"]),
+        )
+
+    def test_a_tag_outside_the_taxonomy_gets_no_grade(self) -> None:
+        """Negative control: an unknown or statistical tag yields no grade."""
+        self.assertEqual(gen.grade_labels([{"type": "statistical"}]), [])
+        self.assertEqual(
+            gen.grade_labels(
+                [
+                    {"type": "external_library", "optional": True},
+                    {"type": "metamorphic"},
+                ]
+            ),
+            ["E", "D*"],
+        )
 
     def test_the_command_line_check_agrees_with_the_test(self) -> None:
         """``main([])`` validates the stored registry and exits 0."""
@@ -331,7 +364,7 @@ class DetectionTest(unittest.TestCase):
             for e in STORED["entries"]
             if e["producer"]["imports_uncertis"] is False
         ]
-        self.assertEqual(len(independent), 14)
+        self.assertEqual(len(independent), 16)
         for identifier in independent:
             entry = _entry(identifier)
             self.assertEqual(gen.check_producer(ROOT, entry), [], identifier)

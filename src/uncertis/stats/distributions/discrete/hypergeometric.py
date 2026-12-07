@@ -1,7 +1,7 @@
 """Hypergeometric law of successes drawn without replacement.
 
 The support uses exact integer arithmetic; masses are exact rationals for
-small populations and use ``lgamma`` otherwise.
+small populations and use a saddle-point (deviance) form otherwise.
 
 References:
     [REF-JKB-2005, Chapter 6].
@@ -11,6 +11,7 @@ References:
 from __future__ import annotations
 
 import math
+from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -21,19 +22,14 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._base import DiscreteDistribution
+from uncertis.stats.distributions._saddle import binomial_log_mass
 from uncertis.stats.distributions.support import IntegerSupport
 
 _EXACT_POPULATION = 5000
 
-
-def _log_comb(n: int, k: int) -> float:
-    """Return ``log C(n, k)`` through ``lgamma``.
-
-    References:
-        [REF-NIST-DLMF-GAMMA, Section 5.2]. No new equation.
-
-    """
-    return math.lgamma(n + 1.0) - math.lgamma(k + 1.0) - math.lgamma(n - k + 1.0)
+# Number of consecutive masses taken from the ratio recurrence before the next
+# one is re-evaluated directly.
+_RE_ANCHOR = 64
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +38,8 @@ class Hypergeometric(DiscreteDistribution):
 
     ``P(X = k) = C(K, k) C(N - K, n - k) / C(N, n)`` on
     ``max(0, n + K - N) <= k <= min(n, K)``. For ``N <= 5000`` the masses
-    are exact rationals rounded once; larger populations use ``lgamma``.
+    are exact rationals rounded once; larger populations use the saddle-point
+    form of the binomial masses (see :meth:`log_pmf`).
 
     Args:
         population: Population size ``N >= 0``.
@@ -89,6 +86,13 @@ class Hypergeometric(DiscreteDistribution):
     def log_pmf(self, k: int) -> float:
         """Return ``log C(K, k) + log C(N - K, n - k) - log C(N, n)``.
 
+        Above the exact-arithmetic population limit the identity
+        ``C(K, k) C(N - K, n - k) / C(N, n) = b(k; K, p) b(n - k; N - K, p)
+        / b(n; N, p)`` with ``p = n / N`` and the binomial masses ``b`` is
+        used, each factor in the saddle-point form of
+        :meth:`Binomial.log_pmf` with ``k - K p`` formed exactly in integer
+        arithmetic; no large logarithms are subtracted.
+
         Raises:
             TypeError: If ``k`` is not an integer.
 
@@ -108,10 +112,14 @@ class Hypergeometric(DiscreteDistribution):
         if n_total <= _EXACT_POPULATION:
             numerator = math.comb(good, k) * math.comb(n_total - good, n - k)
             return math.log(numerator) - math.log(math.comb(n_total, n))
-        return (
-            _log_comb(good, k)
-            + _log_comb(n_total - good, n - k)
-            - _log_comb(n_total, n)
+        if support.lower == support.upper:
+            return 0.0
+        return math.fsum(
+            (
+                binomial_log_mass(k, good, n, n_total),
+                binomial_log_mass(n - k, n_total - good, n, n_total),
+                -binomial_log_mass(n, n_total, n, n_total),
+            )
         )
 
     def pmf(self, k: int) -> float:
@@ -164,8 +172,7 @@ class Hypergeometric(DiscreteDistribution):
         terms: list[float] = []
         total = 0.0
         previous = 0.0
-        for k in points:
-            mass = self.pmf(k)
+        for mass in self._masses(points):
             terms.append(mass)
             total += mass
             # Masses only decrease away from the mode, so a zero (underflowed)
@@ -176,6 +183,38 @@ class Hypergeometric(DiscreteDistribution):
                 break
             previous = mass
         return math.fsum(terms)
+
+    def _masses(self, points: range) -> Iterator[float]:
+        """Yield the masses at consecutive ``points`` (step ``+1`` or ``-1``).
+
+        Up to the exact-arithmetic population limit every mass is evaluated
+        directly. Above it the first mass and every ``_RE_ANCHOR``-th one after
+        it are evaluated by :meth:`pmf`, and the ones between follow from the
+        ratio ``p(k+1)/p(k) = (K-k)(n-k) / ((k+1)(N-K-n+k+1))`` (or its
+        inverse), so the accumulated rounding is that of at most
+        ``_RE_ANCHOR`` multiplications.
+
+        References:
+            [EQ-DIST-HYPERGEOM-001], [REF-JKB-2005, Chapter 6].
+            No new equation.
+
+        """
+        if self.population <= _EXACT_POPULATION:
+            for k in points:
+                yield self.pmf(k)
+            return
+        total, good, n = self.population, self.successes, self.draws
+        mass = 0.0
+        for index, k in enumerate(points):
+            if index % _RE_ANCHOR == 0 or mass == 0.0:
+                mass = self.pmf(k)
+            elif points.step > 0:
+                j = k - 1
+                mass *= ((good - j) * (n - j)) / ((j + 1) * (total - good - n + j + 1))
+            else:
+                j = k + 1
+                mass *= (j * (total - good - n + j)) / ((good - j + 1) * (n - j + 1))
+            yield mass
 
     def _mode(self) -> int:
         """Return ``floor((n + 1)(K + 1) / (N + 2))``, the mode.

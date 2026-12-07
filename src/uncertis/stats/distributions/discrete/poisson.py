@@ -12,7 +12,12 @@ from uncertis.core.validation import (
     require_non_negative_integer,
     require_probability,
 )
-from uncertis.stats.distributions._autodiff import admath
+from uncertis.stats.distributions._autodiff import (
+    admath,
+    is_variable,
+    primal,
+    transfer_derivatives,
+)
 from uncertis.stats.distributions._base import DiscreteDistribution
 from uncertis.stats.distributions._continuous import safe_log
 from uncertis.stats.distributions._log_tails import (
@@ -20,6 +25,7 @@ from uncertis.stats.distributions._log_tails import (
     log_gamma_lower_tail,
     log_gamma_upper_tail,
 )
+from uncertis.stats.distributions._saddle import poisson_log_mass
 from uncertis.stats.distributions._special import (
     regularized_gamma_p,
     regularized_gamma_q,
@@ -72,6 +78,12 @@ class Poisson(DiscreteDistribution):
     def log_pmf(self, k: int) -> float:
         """Evaluate natural log Poisson mass at integer ``k``.
 
+        The value is the saddle-point form
+        ``-delta(k) - D0(k, lam) - log(2 pi k) / 2`` (``-lam`` at ``k = 0``),
+        which subtracts no large logarithms; the result is accurate to a few
+        units in the last place for counts up to the float range. Variables
+        carry the derivatives of ``k log(lam) - lam - lgamma(k + 1)``.
+
         Args:
             k: Candidate event count.
 
@@ -94,7 +106,13 @@ class Poisson(DiscreteDistribution):
             return -math.inf
         if self.lam == 0.0:
             return 0.0 if k == 0 else -math.inf
-        return k * admath.log(self.lam) - self.lam - admath.lgamma(k + 1.0)
+        accurate = poisson_log_mass(k, primal(self.lam))
+        if not is_variable(self.lam):
+            return accurate
+        return transfer_derivatives(
+            accurate,
+            lambda: k * admath.log(self.lam) - self.lam - admath.lgamma(k + 1.0),
+        )
 
     def pmf(self, k: int) -> float:
         """Evaluate Poisson probability mass at integer ``k``.

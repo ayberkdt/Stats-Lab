@@ -97,7 +97,13 @@ from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import Dual
 from uncertis.numerics.ode._shared import is_real as _is_real
-from uncertis.numerics.ode.fixed_step import _hermite, _illinois
+from uncertis.numerics.ode.fixed_step import (
+    UnresolvedEventError as UnresolvedEventError,
+)
+from uncertis.numerics.ode.fixed_step import (
+    _hermite,
+    _illinois,
+)
 
 Matrix = list[list[float]]
 """Dense matrix as a list of rows (state sensitivities are ``n x p``)."""
@@ -139,21 +145,6 @@ class NonTransversalEventError(ValueError):
     division by that rate would make the sensitivity ill-conditioned), and
     when ``g`` comes within the tolerance band of zero on a step without
     crossing it (a touch). Nothing is returned instead of a misleading zero.
-
-    References:
-        [EQ-NUM-ODE-006].
-
-    """
-
-
-class UnresolvedEventError(ValueError):
-    """``g`` dips below zero and returns within one step.
-
-    Raised by :func:`rk4_event_sensitivity` when the interpolated minimum of
-    ``g`` on a step is clearly negative while ``g`` is positive at both ends:
-    two crossings closer than the step (the first may well be transversal) or
-    a graze that the step cannot resolve. Reducing the step resolves the first
-    case.
 
     References:
         [EQ-NUM-ODE-006].

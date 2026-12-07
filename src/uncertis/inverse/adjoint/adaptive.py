@@ -531,6 +531,51 @@ class _Work:
 
         """
         self.rhs = 0
+        self.nonfinite = False
+
+
+class _RhsRaised(Exception):
+    """An exception of the right-hand side inside a trial step (a signal).
+
+    Attributes:
+        stage: Index of the stage whose evaluation raised.
+        error: The exception raised by the user's right-hand side.
+
+    References:
+        [EQ-NUM-ODE-001]. No mathematical equation is evaluated.
+
+    """
+
+    def __init__(self, stage: int, error: Exception) -> None:
+        """Store the stage index and the original exception.
+
+        References:
+            [EQ-NUM-ODE-001]. No mathematical equation is evaluated.
+
+        """
+        super().__init__(stage, error)
+        self.stage = stage
+        self.error = error
+
+
+def _check_rhs_length(raw: object, size: int) -> None:
+    """Raise if the right-hand side returned a sequence of the wrong length.
+
+    Raises:
+        ValueError: If ``raw`` is a sequence whose length differs from ``size``.
+
+    References:
+        [EQ-NUM-ODE-001]. No mathematical equation is evaluated.
+
+    """
+    if (
+        isinstance(raw, Sequence)
+        and not isinstance(raw, (str, bytes))
+        and len(raw) != size
+    ):
+        raise ValueError(
+            f"the right-hand side returned {len(raw)} values for a state of {size}"
+        )
 
 
 def _slope(
@@ -538,12 +583,17 @@ def _slope(
 ) -> list[float]:
     """Return ``f(t, y, theta)`` as floats, counting the call.
 
+    Raises:
+        ValueError: If the result has the wrong length or a non-finite entry.
+
     References:
         [EQ-NUM-ODE-001]. The right-hand side of the ODE is evaluated.
 
     """
     work.rhs += 1
-    return _finite_vector(rhs(t, tuple(y), tuple(theta)), len(y), "rhs result")
+    raw = rhs(t, tuple(y), tuple(theta))
+    _check_rhs_length(raw, len(y))
+    return _finite_vector(raw, len(y), "rhs result")
 
 
 def _stage_values(
@@ -576,12 +626,19 @@ def _stage_values(
         x: State at ``t``.
         theta: Parameters.
         check: Whether a non-finite slope raises (the controller turns it
-            into a rejection and passes ``False``).
+            into a rejection and passes ``False``; it then also converts an
+            ``ArithmeticError`` or ``ValueError`` of the right-hand side
+            into :class:`_RhsRaised`).
         slope_mask: Stages whose slope is evaluated (default ``need``); the
             backward sweep needs a slope only where a later stage uses it.
 
     Returns:
         ``(Y, k)`` lists of length ``s``.
+
+    Raises:
+        ValueError: If the right-hand side returns the wrong number of values.
+        _RhsRaised: With ``check=False``, if the right-hand side raises an
+            ``ArithmeticError`` or a ``ValueError``.
 
     References:
         [EQ-NUM-ODE-001]. The stage equations of an explicit Runge-Kutta step
@@ -609,10 +666,15 @@ def _stage_values(
             ks[i] = _slope(rhs, work, t + c[i] * h, y, theta)
         else:
             work.rhs += 1
-            raw = rhs(t + c[i] * h, tuple(y), tuple(theta))
+            try:
+                raw = rhs(t + c[i] * h, tuple(y), tuple(theta))
+            except (ArithmeticError, ValueError) as error:
+                raise _RhsRaised(i, error) from error
+            _check_rhs_length(raw, len(x))
             try:
                 ks[i] = _finite_vector(raw, len(x), "rhs result")
             except ValueError:
+                work.nonfinite = True
                 ks[i] = [math.nan] * len(x)
     return ys, ks
 
@@ -788,6 +850,45 @@ class TrajectoryObjective:
 # ---------------------------------------------------------------------------
 
 
+def _weighted_norm(
+    err_vec: Sequence[float],
+    old: Sequence[float],
+    new: Sequence[float],
+    atol: float,
+    rtol: float,
+) -> float:
+    """Return ``sqrt(mean_i (e_i / (atol + rtol max(|x_i|, |x+_i|)))^2)``.
+
+    The plain sum of squares is used whenever it is finite, so the value is
+    the one a direct evaluation gives. If a square or the sum overflows (a
+    tolerance far below the error estimate), the ratios are scaled by their
+    largest magnitude before squaring, which keeps the norm finite whenever
+    it is representable and ``inf`` otherwise.
+
+    References:
+        [REF-HAIRER-NORSETT-WANNER-1993, Section II.4] (classical, not
+        read). The weighted root-mean-square error norm is evaluated.
+
+    """
+    ratios = [
+        e / (atol + rtol * max(abs(a), abs(b)))
+        for e, a, b in zip(err_vec, old, new, strict=True)
+    ]
+    size = len(ratios)
+    try:
+        total = 0.0
+        for ratio in ratios:
+            total += ratio**2
+    except OverflowError:
+        total = math.inf
+    if math.isfinite(total):
+        return math.sqrt(total / size)
+    top = max(abs(ratio) for ratio in ratios)
+    if not math.isfinite(top):
+        return math.inf
+    return top * math.sqrt(sum((ratio / top) ** 2 for ratio in ratios) / size)
+
+
 @dataclass(frozen=True, slots=True)
 class AdaptiveSolution:
     """Result of one adaptive pass: the accepted mesh and the controller's work.
@@ -806,7 +907,19 @@ class AdaptiveSolution:
             (accepted and rejected tries; no first-same-as-last reuse).
         rtol: Relative tolerance.
         atol: Absolute tolerance.
-        max_error_estimate: Largest accepted weighted error norm.
+        max_error_estimate: Largest accepted weighted error norm. This
+            bounds the *local* error of a step relative to the tolerance; the
+            global error of the trajectory can be orders of magnitude larger
+            for long horizons or near close approaches, so repeat the run
+            with a tighter tolerance and compare the results.
+        unresolved_components: Indices ``i`` whose largest magnitude over all
+            accepted states (the initial one included) is positive and not
+            larger than ``atol``. For these components the error scale is
+            dominated by ``atol`` at every step, so no relative accuracy was
+            requested or obtained and the returned values may have no
+            significant digit. A component that is exactly zero throughout is
+            not listed. Choose ``atol`` relative to the magnitude of the state
+            to resolve them.
 
     References:
         [EQ-NUM-ODE-001]. No mathematical equation is evaluated.
@@ -824,6 +937,7 @@ class AdaptiveSolution:
     rtol: float
     atol: float
     max_error_estimate: float
+    unresolved_components: tuple[int, ...] = ()
 
 
 def adaptive_integrate(
@@ -858,7 +972,19 @@ def adaptive_integrate(
     ``land_on`` and ``t_end`` are met exactly by shortening the step (or
     stretching it by at most ``min_step``, so that a rounding sliver of
     distance is never left as a step of its own); after an accepted landing
-    step the proposal of the controller before the landing is kept.
+    step the proposal of the controller before the landing is kept. An
+    ``ArithmeticError`` or ``ValueError`` raised by the right-hand side
+    inside a trial step (an overflow, a division by zero, a square root or
+    logarithm outside its domain) is treated like a non-finite stage: the
+    trial is rejected and retried with a smaller step. If the step then
+    falls below the minimum, the :class:`AdaptiveStepError` names the
+    exception and is chained to it. Other exception types propagate
+    unchanged.
+
+    The controller bounds the *local* error of each step. The global error of
+    the trajectory can be orders of magnitude larger for long horizons or near
+    close approaches; repeat the integration with a tighter tolerance and
+    compare the results before trusting the digits.
 
     Args:
         rhs: ``f(t, x, theta)``.
@@ -867,8 +993,12 @@ def adaptive_integrate(
         t_end: End time (``> t0``; only forward integration).
         t0: Initial time.
         tableau: Embedded pair (default Dormand-Prince 5(4)).
-        rtol: Relative tolerance (``> 0``).
-        atol: Absolute tolerance (``> 0``).
+        rtol: Relative tolerance (``0 < rtol < 1``; a tolerance of 100 % or
+            more controls nothing).
+        atol: Absolute tolerance (``> 0``). It must be chosen relative to
+            the magnitude of the state: the default suits states of order
+            one, and a component not larger than ``atol`` is dominated by it
+            and reported in ``unresolved_components``.
         initial_step: First proposal (default ``(t_end - t0) / 100``).
         max_step: Largest step (default ``t_end - t0``).
         min_step: Smallest step before the controller gives up (default
@@ -883,9 +1013,15 @@ def adaptive_integrate(
         The accepted mesh, states and the work of the pass.
 
     Raises:
-        ValueError: If an input is invalid.
-        AdaptiveStepError: If a step would fall below ``min_step`` or the
-            budget ``max_steps`` is spent before ``t_end``.
+        ValueError: If an input is invalid (``rtol >= 1`` included), the
+            right-hand side returns the wrong number of values, or it raises
+            an arithmetic exception at the initial point.
+        AdaptiveStepError: If a step would fall below ``min_step`` (the
+            message names a right-hand side that raised or returned
+            non-finite values when that was the cause), the default minimum
+            step is not smaller than the whole interval (the interval spans
+            fewer than 64 representable times), or the budget ``max_steps``
+            is spent before ``t_end``.
 
     Equation:
         [EQ-NUM-ODE-001] (the step map). The controller is the classical
@@ -904,6 +1040,11 @@ def adaptive_integrate(
         raise ValueError("need finite t0 < t_end")
     tol_r = _positive_float(rtol, "rtol")
     tol_a = _positive_float(atol, "atol")
+    if tol_r >= 1.0:
+        raise ValueError(
+            f"rtol must be below 1 (a relative tolerance of 100 % or more "
+            f"controls nothing), got {rtol!r}"
+        )
     span = end - start
     h = _positive_float(
         span / 100.0 if initial_step is None else initial_step, "initial_step"
@@ -915,6 +1056,13 @@ def adaptive_integrate(
         else min_step,
         "min_step",
     )
+    if min_step is None and hmin >= span:
+        raise AdaptiveStepError(
+            f"the interval of length {span!r} spans fewer than 64 representable "
+            f"times at |t| = {max(abs(start), abs(end)):.6g} (the default minimum "
+            f"step is {hmin!r}); shift the time origin so that the times are "
+            "small, or give min_step"
+        )
     budget = _positive_int(max_steps, "max_steps")
     if not (0.0 < safety <= 1.0 and 0.0 < min_factor <= 1.0 and max_factor >= 1.0):
         raise ValueError("need 0 < safety <= 1, 0 < min_factor <= 1, max_factor >= 1")
@@ -930,7 +1078,11 @@ def adaptive_integrate(
     work = _Work()
     times = [start]
     states = [list(x)]
+    peak = [abs(v) for v in x]
     rejected_sizes: list[float] = []
+    cause: str | None = None
+    cause_error: Exception | None = None
+    nodes, _, _, _ = _floats(tableau)
     t = start
     index = 0
     tries = 0
@@ -947,19 +1099,42 @@ def adaptive_integrate(
         nxt = target if landing else t + h
         step = nxt - t
         if step <= hmin or nxt <= t:
-            raise AdaptiveStepError(
-                f"step {step!r} fell below the minimum {hmin!r} at t = {t!r}"
+            reason = (
+                f"; {cause} in a trial since the last accepted step"
+                if (last_rejected and cause)
+                else ""
             )
-        _, ks = _stage_values(rhs, work, tableau, need, t, step, x, th, check=False)
-        new = _combine(x, step, b, ks)
-        err_vec = _combine([0.0] * len(x), step, diff, ks)
-        finite = all(math.isfinite(v) for v in (*new, *err_vec))
+            raise AdaptiveStepError(
+                f"step {step!r} fell below the minimum {hmin!r} at t = {t!r}{reason}"
+            ) from (cause_error if reason else None)
+        work.nonfinite = False
+        raised: _RhsRaised | None = None
+        try:
+            _, ks = _stage_values(rhs, work, tableau, need, t, step, x, th, check=False)
+        except _RhsRaised as signal:
+            raised = signal
+        if raised is not None:
+            name = type(raised.error).__name__
+            if len(times) == 1 and raised.stage == 0:
+                raise ValueError(
+                    f"the right-hand side raised {name} at the initial point "
+                    f"(t0, y0): {raised.error}"
+                ) from raised.error
+            cause = (
+                f"the right-hand side raised {name} ({raised.error}) near "
+                f"t = {t + nodes[raised.stage] * step!r}"
+            )
+            cause_error = raised.error
+            finite = False
+        else:
+            new = _combine(x, step, b, ks)
+            err_vec = _combine([0.0] * len(x), step, diff, ks)
+            finite = all(math.isfinite(v) for v in (*new, *err_vec))
+            if work.nonfinite:
+                cause = f"non-finite right-hand side near t = {t!r}"
+                cause_error = None
         if finite:
-            total = 0.0
-            for e, a_, b_ in zip(err_vec, x, new, strict=True):
-                scale = tol_a + tol_r * max(abs(a_), abs(b_))
-                total += (e / scale) ** 2
-            err = math.sqrt(total / len(x))
+            err = _weighted_norm(err_vec, x, new, tol_a, tol_r)
         else:
             err = math.inf
         if err <= 1.0:
@@ -975,6 +1150,8 @@ def adaptive_integrate(
             x = new
             times.append(t)
             states.append(list(x))
+            peak = [max(p, abs(v)) for p, v in zip(peak, x, strict=True)]
+            cause = None
             last_rejected = False
             h = proposal if landing else step * factor
             if landing:
@@ -1000,6 +1177,9 @@ def adaptive_integrate(
         rtol=tol_r,
         atol=tol_a,
         max_error_estimate=worst,
+        unresolved_components=tuple(
+            i for i, size in enumerate(peak) if 0.0 < size <= tol_a
+        ),
     )
 
 

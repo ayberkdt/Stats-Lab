@@ -107,6 +107,25 @@ from uncertis.workflow.measurement_report import round_to_uncertainty
 
 # a file-format identifier, kept from before the rename (ADR-0451)
 SCHEMA_VERSION = "uncertis.campaign/1"
+
+_RECORD_FIELDS = (
+    "schema_version",
+    "config",
+    "config_sha256",
+    "state",
+    "evidence_sha256",
+    "head_sha256",
+    "events",
+)
+_EVENT_FIELDS = (
+    "sequence",
+    "kind",
+    "state_before",
+    "state_after",
+    "payload",
+    "previous_sha256",
+    "event_sha256",
+)
 """Schema identifier written to every saved record."""
 
 _GENESIS = "0" * 64
@@ -297,6 +316,36 @@ def sha256_text(text: str) -> str:
 
     """
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _refuse_other_fields(
+    mapping: Mapping[str, Any], fields: tuple[str, ...], what: str
+) -> None:
+    """Refuse a saved mapping with unknown or missing fields.
+
+    Fields outside the saved schema are not covered by any hash, so they are
+    refused instead of being ignored.
+
+    Args:
+        mapping: Parsed saved mapping.
+        fields: The complete set of field names the schema defines.
+        what: Description of the mapping for the message.
+
+    Raises:
+        CampaignIntegrityError: If a field is unknown or missing.
+
+    References:
+        [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
+
+    """
+    if not isinstance(mapping, Mapping):
+        raise CampaignIntegrityError(f"malformed {what}: not a mapping")
+    unknown = sorted(str(name) for name in mapping if name not in fields)
+    if unknown:
+        raise CampaignIntegrityError(f"unknown field(s) {unknown} in {what}")
+    missing = [name for name in fields if name not in mapping]
+    if missing:
+        raise CampaignIntegrityError(f"missing field(s) {missing} in {what}")
 
 
 @dataclass(frozen=True)
@@ -3151,6 +3200,7 @@ class ExperimentCampaign:
             raise CampaignIntegrityError(
                 f"unknown schema version {data.get('schema_version')!r}"
             )
+        _refuse_other_fields(data, _RECORD_FIELDS, "campaign record")
         if sha256_text(canonical_json(config)) != data.get("config_sha256"):
             raise CampaignIntegrityError("configuration hash mismatch")
         budget = config["budget"]
@@ -3204,6 +3254,7 @@ class ExperimentCampaign:
             [REF-UNCERTIS-REPORTING]. No mathematical equation is evaluated.
 
         """
+        _refuse_other_fields(entry, _EVENT_FIELDS, "event")
         try:
             event = CampaignEvent(
                 int(entry["sequence"]),

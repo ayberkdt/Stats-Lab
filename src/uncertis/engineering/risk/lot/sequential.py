@@ -41,6 +41,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis.core import require_finite_real
+from uncertis.engineering.risk.decision.value_of_information import (
+    _log_beta_binomial_mass as _log_beta_binomial,
+)
 
 __all__ = [
     "LotInspectionModel",
@@ -186,38 +189,6 @@ class LotStoppingPlan:
         if self.reject_below is not None and p_conf <= self.reject_below:
             return "reject"
         return "continue"
-
-
-def _log_beta_binomial(m: int, n: int, a: float, b: float) -> float:
-    """Return ``log BB(m; n, a, b)``.
-
-    Args:
-        m: Count, ``0 <= m <= n``.
-        n: Number of trials.
-        a: First beta parameter.
-        b: Second beta parameter.
-
-    Returns:
-        The logarithm of the beta-binomial probability, through the
-        logarithm of the gamma function.
-
-    References:
-        [EQ-MEAS-CONF-083]. The beta-binomial law is classical and was not
-        read for this work.
-
-    """
-    lg = math.lgamma
-    return (
-        lg(n + 1.0)
-        - lg(m + 1.0)
-        - lg(n - m + 1.0)
-        + lg(m + a)
-        + lg(n - m + b)
-        - lg(n + a + b)
-        + lg(a + b)
-        - lg(a)
-        - lg(b)
-    )
 
 
 def _beta_binomial_cdf(upto: int, n: int, a: float, b: float) -> float:

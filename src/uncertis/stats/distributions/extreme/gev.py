@@ -343,6 +343,55 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         _, y = self._reduced(x)
         return -math.expm1(-self._exponent(y))
 
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x) = -t`` where ``F(x)`` underflows.
+
+        ``F = exp(-t)`` with ``t = exp(-y)``, so ``log F = -t`` exactly; it is
+        finite as long as ``t`` itself is a double.
+
+        Args:
+            x: Finite real point.
+            value: The family's ``cdf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log F(x)`` (``-inf`` where ``t`` overflows or ``x`` lies below a
+            lower endpoint).
+
+        Equation:
+            [EQ-DIST-GEV-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-COLES-2001, Section 3.1].
+
+        """
+        _, y = self._reduced(x)
+        return -self._exponent(y)
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x) = log t`` where ``S(x) = -expm1(-t)`` underflows.
+
+        ``S`` is below the switch only when ``t`` is, and then
+        ``log(-expm1(-t)) = log t - t/2 + ... = log t`` to double precision.
+        ``log t = -y`` is formed from ``log1p(xi z)/xi`` without ever
+        forming ``t``.
+
+        Args:
+            x: Finite real point.
+            value: The family's ``sf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log S(x)`` (``-inf`` above an upper endpoint).
+
+        Equation:
+            [EQ-DIST-GEV-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-COLES-2001, Section 3.1].
+
+        """
+        _, y = self._reduced(x)
+        return -y
+
     def _from_tails(self, lower: float, upper: float) -> float:
         """Return ``mu + sigma expm1(-xi log L)/xi`` with ``L = -log F``.
 

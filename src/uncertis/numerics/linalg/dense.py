@@ -1197,10 +1197,34 @@ def log_abs_determinant(matrix: Matrix) -> float:
     return math.fsum(math.log(abs(value)) for value in diagonal)
 
 
+def _scale_exponent(matrix: Matrix) -> int:
+    """Return ``e`` so that ``2^-e`` times the matrix has largest entry in [1/2, 1).
+
+    Args:
+        matrix: Finite matrix.
+
+    Returns:
+        The binary exponent of the largest absolute entry; ``0`` for the zero
+        matrix, which is left unscaled.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 8.6]. No equation is evaluated.
+
+    """
+    largest = max(abs(value) for row in matrix for value in row)
+    return math.frexp(largest)[1] if largest > 0.0 else 0
+
+
 def symmetric_eigen(
     matrix: Matrix, *, tolerance: float = 1e-14, max_sweeps: int = 100
 ) -> tuple[Vector, Matrix]:
     """Diagonalize a real symmetric matrix by cyclic Jacobi rotations.
+
+    The matrix is first multiplied by the power of two that brings its largest
+    entry into ``[1/2, 1)`` and the eigenvalues are multiplied back, so the
+    squared entries of the iteration neither underflow nor overflow. The
+    scaling is exact: the eigenvectors are unchanged and the eigenvalues of
+    ``2^k A`` equal ``2^k`` times those of ``A`` bit for bit.
 
     Args:
         matrix: Finite symmetric square matrix.
@@ -1212,8 +1236,10 @@ def symmetric_eigen(
         corresponding orthonormal eigenvectors.
 
     Raises:
-        ValueError: If the matrix is not square or has a non-finite entry, or
-            if convergence is not reached within ``max_sweeps``.
+        ValueError: If the matrix is not square or has a non-finite entry, if
+            an eigenvalue exceeds the largest finite double (the spectral
+            radius can reach ``n`` times the largest entry), or if
+            convergence is not reached within ``max_sweeps``.
 
     Equation:
         [EQ-LINALG-005].
@@ -1226,7 +1252,8 @@ def symmetric_eigen(
     _require_square_rows(matrix, size, "matrix")
     if not all(math.isfinite(value) for row in matrix for value in row):
         raise ValueError("matrix must be finite")
-    a = [list(row) for row in matrix]
+    exponent = _scale_exponent(matrix) if size else 0
+    a = [[math.ldexp(value, -exponent) for value in row] for row in matrix]
     v = [[1.0 if i == j else 0.0 for j in range(size)] for i in range(size)]
     scale = math.sqrt(math.fsum(value * value for row in a for value in row))
     for _ in range(max_sweeps):
@@ -1260,7 +1287,13 @@ def symmetric_eigen(
     else:
         raise ValueError("Jacobi eigenvalue iteration did not converge")
     order = sorted(range(size), key=lambda i: a[i][i])
-    values = tuple(a[i][i] for i in order)
+    try:
+        values = tuple(math.ldexp(a[i][i], exponent) for i in order)
+    except OverflowError:
+        raise ValueError(
+            "an eigenvalue overflows the double range: the spectral radius "
+            "exceeds the largest finite double"
+        ) from None
     vectors = tuple(tuple(v[row][i] for i in order) for row in range(size))
     return values, vectors
 

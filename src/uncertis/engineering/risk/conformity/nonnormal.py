@@ -1399,7 +1399,9 @@ def _single_after_loss(
             [EQ-MEAS-CONF-023].
 
         """
-        return bivariate_normal_cdf(z, zb, rho) - bivariate_normal_cdf(z, za, rho)
+        return bivariate_normal_cdf(
+            z, zb, rho, relative_tail=False
+        ) - bivariate_normal_cdf(z, za, rho, relative_tail=False)
 
     pc_i = accepted_part(z_up) - accepted_part(z_lo)
     p_i = _STANDARD.cdf(zb) - _STANDARD.cdf(za)

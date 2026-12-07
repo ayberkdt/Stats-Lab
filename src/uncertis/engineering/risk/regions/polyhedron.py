@@ -51,6 +51,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis.core import require_finite_real
+from uncertis.engineering.risk.conformity.scalar import _conformance_split
 from uncertis.engineering.risk.lot.correlated import _KOROBOV, _PRIMES, _phi
 from uncertis.engineering.risk.regions.ellipsoid import _posterior, _spd, _vector
 from uncertis.numerics.linalg import cholesky, matvec, symmetrize
@@ -68,6 +69,7 @@ __all__ = [
 _STANDARD = NormalDist()
 _TINY = 1e-300
 _TOP = 1.0 - 1e-16
+_EPS = 2.0**-52
 
 Vec = tuple[float, ...]
 Mat = tuple[tuple[float, ...], ...]
@@ -486,6 +488,14 @@ class PolyhedronSpecificRisk:
         accepted: Whether the reading lies in the acceptance polyhedron, or
             ``None`` when none was given.
         error_estimate: Standard error of the conformance probability.
+        risk_resolution: Absolute error that ``consumer_risk`` may carry. A
+            box under an uncorrelated posterior is evaluated as the
+            complement of a product of side probabilities, with a relative
+            accuracy of a few units of rounding down to the smallest
+            representable risk. For any other polyhedron the risk is
+            ``1 - P`` of a lattice estimate and the resolution is the larger
+            of the rounding of ``1`` and three standard errors; a
+            ``consumer_risk`` not above it is not resolved.
 
     References:
         [EQ-MEAS-CONF-081].
@@ -499,6 +509,66 @@ class PolyhedronSpecificRisk:
     producer_risk: float
     accepted: bool | None
     error_estimate: float
+    risk_resolution: float = 0.0
+
+
+def _box_split(
+    rows: Sequence[Vec], offsets: Sequence[float], mean: Vec, covariance: Mat
+) -> tuple[float, float] | None:
+    """Return ``(P(inside), P(outside))`` of a box under an uncorrelated law.
+
+    Every inequality ``a x_j <= b`` bounds one coordinate; the probability is
+    the product of the side probabilities and the probability of the
+    complement is ``1 - prod(1 - q_j)`` with the side complements ``q_j``
+    from tail probabilities, evaluated as ``-expm1(sum(log1p(-q_j)))``
+    [EQ-MEAS-CONF-081].
+
+    Args:
+        rows: Inequality normals.
+        offsets: Right-hand sides.
+        mean: Mean of the normal vector.
+        covariance: Symmetric positive definite covariance.
+
+    Returns:
+        ``(inside, outside)``, or ``None`` when an inequality involves more
+        than one coordinate or the covariance is not diagonal.
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+    size = len(mean)
+    if any(covariance[i][j] != 0.0 for i in range(size) for j in range(size) if i != j):
+        return None
+    lows = [-math.inf] * size
+    highs = [math.inf] * size
+    for a, b in zip(rows, offsets, strict=True):
+        axes = [j for j in range(size) if a[j] != 0.0]
+        if len(axes) != 1:
+            return None
+        j = axes[0]
+        bound = b / a[j]
+        if a[j] > 0.0:
+            highs[j] = min(highs[j], bound)
+        else:
+            lows[j] = max(lows[j], bound)
+    inside = 1.0
+    log_keep = 0.0
+    full = False
+    for j in range(size):
+        if lows[j] == -math.inf and highs[j] == math.inf:
+            continue
+        if lows[j] > highs[j]:
+            return 0.0, 1.0
+        side_in, side_out = _conformance_split(
+            mean[j], math.sqrt(covariance[j][j]), lows[j], highs[j]
+        )
+        inside *= side_in
+        if side_out >= 1.0:
+            full = True
+        else:
+            log_keep += math.log1p(-side_out)
+    return inside, (1.0 if full else -math.expm1(log_keep))
 
 
 def polyhedron_specific_risk(
@@ -516,7 +586,12 @@ def polyhedron_specific_risk(
 
     The posterior of the true value is ``N(K y + b, S)``, ``N(y, Sigma_e)``
     without a prior; the specific consumer's risk is ``1 - P(q in T | y)`` and
-    the producer's is ``P(q in T | y)`` [EQ-MEAS-CONF-081].
+    the producer's is ``P(q in T | y)`` [EQ-MEAS-CONF-081]. A box under an
+    uncorrelated posterior has the closed form of a product of side
+    probabilities and its risk keeps its relative accuracy far into the tail;
+    for any other polyhedron the risk is ``1 - P`` of a lattice estimate, and
+    ``risk_resolution`` gives the absolute size below which it is not
+    resolved.
 
     Args:
         reading: The reading ``y`` in ``R^k``.
@@ -554,6 +629,12 @@ def polyhedron_specific_risk(
     s, gain, shift = _posterior(pm, pc, se)
     m = tuple(a + b for a, b in zip(matvec(gain, y), shift, strict=True))
     s = symmetrize(s, name="posterior_covariance")
+    accepted = None if acceptance is None else acceptance.contains(y)
+    box = _box_split(tolerance_region.normals, tolerance_region.offsets, m, s)
+    if box is not None:
+        return PolyhedronSpecificRisk(
+            m, s, box[0], box[1], box[0], accepted, 0.0, 4.0 * _EPS * box[1]
+        )
     p = _probability(
         m,
         s,
@@ -568,8 +649,9 @@ def polyhedron_specific_risk(
         p.value,
         1.0 - p.value,
         p.value,
-        None if acceptance is None else acceptance.contains(y),
+        accepted,
         p.error_estimate,
+        max(_EPS, 3.0 * p.error_estimate),
     )
 
 

@@ -43,6 +43,19 @@ from uncertis.uq.modeling import standard_normal_cdf
 _RIDGE = 1e-10
 
 
+class NoFailureObservedWarning(UserWarning):
+    """Warn that a sampling estimator observed no failure at all.
+
+    The estimate is then ``0`` without any information about the size of the
+    failure probability: the sample standard error is not defined and the
+    result must not be read as a certain zero.
+
+    References:
+        [REF-MELCHERS-BECK-2018, Chapter 5]. No equation is evaluated.
+
+    """
+
+
 def _require_limit_state(limit_state: object) -> ModelLimitState:
     """Return the argument when it is a :class:`ModelLimitState`.
 
@@ -537,7 +550,9 @@ class LineSamplingResult:
     Args:
         limit_state: Label of the analyzed limit state.
         probability: Mean of the per-line probabilities.
-        standard_error: ``sqrt(sum (p_k - P)^2 / (N (N - 1)))``.
+        standard_error: ``sqrt(sum (p_k - P)^2 / (N (N - 1)))``; ``nan``
+            when every line stayed safe (no failure observed), because the
+            sample then carries no information about the probability.
         coefficient_of_variation: ``standard_error / probability``.
         direction: Unit important direction ``alpha`` in standard-normal space.
         line_probabilities: Per-line conditional probabilities ``p_k``.
@@ -662,7 +677,9 @@ def line_sampling(
 
     Returns:
         Estimate, standard error, c.o.v., direction, per-line values, and
-        evaluation counts.
+        evaluation counts. When no line crosses the limit state the
+        probability is ``0`` with ``standard_error = nan`` and a
+        :class:`NoFailureObservedWarning` is issued.
 
     Raises:
         TypeError: If arguments have the wrong type.
@@ -734,6 +751,16 @@ def line_sampling(
         count * (count - 1)
     )
     standard_error = math.sqrt(variance)
+    if not any(p > 0.0 for p in probabilities):
+        standard_error = math.nan
+        warnings.warn(
+            f"line sampling observed no failure on {count} lines; the "
+            "probability 0 is not an estimate with zero error (the direction "
+            "may not point into the failure domain or max_distance is too "
+            "small)",
+            NoFailureObservedWarning,
+            stacklevel=2,
+        )
     return LineSamplingResult(
         limit_state=state.label,
         probability=estimate,

@@ -10,30 +10,46 @@ and the guard band that meets a target consumer's risk (derived here).
 
 *Global risks.* ``P(accept) = P(y in A)`` and ``P(conform) = P(q in T)`` are
 ellipsoid probabilities of ``N(mu, Sigma_q + Sigma_e)`` and ``N(mu, Sigma_q)``
-[EQ-MEAS-CONF-060]. The joint probability is the outer integral over the
-accepted readings of the specific conformance probability,
-``P(accept and conform) = int_A f_y(y) P(q in T | y) dy`` with ``f_y`` the
-density of ``y`` and ``P(q in T | y)`` of [EQ-MEAS-CONF-061]. The consumer's
-risk is ``P(accept) - P(accept and conform)`` and the producer's is
-``P(conform) - P(accept and conform)`` [EQ-MEAS-CONF-070].
+[EQ-MEAS-CONF-060]. With ``f_y`` the density of ``y`` and ``p(y) = P(q in T |
+y)`` of [EQ-MEAS-CONF-061], the consumer's risk is the integral over the
+accepted readings of ``f_y (1 - p)`` and the producer's the integral over the
+rejected readings of ``f_y p`` [EQ-MEAS-CONF-070]. Each is integrated over its
+own region: the differences ``P(accept) - int_A f_y p`` and ``P(conform) -
+int_A f_y p`` lose every digit once a risk is below about ``1e-12``, and a
+fixed radial rule cannot resolve the step of ``p`` at the boundary. The
+complement ``1 - p`` is the same chi-square mixture as ``p`` with upper tails
+in place of distribution functions, a sum of non-negative terms. The
+accepted-and-conforming probability is then ``P(accept) - consumer`` or
+``P(conform) - producer``, whichever subtracts the smaller risk.
 
 *The outer integral.* With ``M_A = L L'`` the map ``y = c + sqrt(h) r L^-T w``
-takes the unit ball to ``A``, so the integral becomes a radial integral over
-``r`` in ``(0, 1)`` and an integral over the unit sphere of ``w``, which is
-evaluated by a Gauss-Legendre rule in ``r``, Gauss-Legendre rules in the
-colatitudes ``theta_1, ..., theta_(k-2)`` with their sine powers and the
-equally spaced rule in the last, periodic angle. The integrand is smooth on
-the whole ball, so the error falls geometrically with the orders. The
-conformance probability at each node is the chi-square mixture of
-[EQ-MEAS-CONF-060] with the eigen-decomposition and the chi-square values
-shared by all nodes, because the posterior covariance does not depend on the
-reading and the mixture argument is fixed. The same nodes integrate ``f_y``
-alone; the difference of that integral to the exact ``P(accept)`` is
-returned as ``cubature_check``, a cheap indicator that sees only the smooth
-part of the integrand. The error of the joint probability is estimated by
-repeating the rule with three quarters of the nodes per axis; both are
-indicators and not bounds, and a narrow measurement error relative to the
-region needs higher orders.
+takes the unit ball to ``A``, so each risk becomes a radial integral over
+``r`` (``(0, 1)`` for the consumer, ``(1, inf)`` for the producer) and an
+integral over the unit sphere of ``w``, which is evaluated by
+Gauss-Legendre rules in the colatitudes ``theta_1, ..., theta_(k-2)`` with
+their sine powers and the equally spaced rule in the last, periodic angle; the
+integrand is smooth in the angles, so the error falls geometrically with the
+order. Along a ray the posterior mean ``K y + b`` reaches the boundary of
+``T`` at the roots of a quadratic in ``r`` and ``p`` changes from one to zero
+across them; the radial range is split at the roots and each piece is
+integrated adaptively with an error estimate. The conformance probability at
+each node is the chi-square mixture of [EQ-MEAS-CONF-060] with the
+eigen-decomposition and the chi-square values shared by all nodes, because
+the posterior covariance does not depend on the reading and the mixture
+argument is fixed. The mixture of a posterior covariance that is a multiple
+of ``M_T^-1`` has the weights of a Poisson law and needs about ``|u|^2 /
+(2 s^2)`` terms (``|u|`` the distance of the posterior mean to the centre of
+``T`` in the metric of ``T`` and ``s`` the posterior standard deviation in
+that metric), so a measurement error small against the region is slow and
+may reach ``max_terms``, in which case ``converged`` is false. The density
+integrated by a fixed Gauss-Legendre rule over ``A`` against the exact
+``P(accept)`` is returned as ``cubature_check``, a cheap indicator that sees
+only the smooth part of the integrand. The error of the risks is estimated by
+the radial error estimates, by an estimate of the series truncation (the
+largest relative bound at a node that carries mass) and by the difference to
+the angular rule that keeps every other node of the periodic angle (or, on
+request, to a rule with three quarters of the nodes); these are estimates and
+not bounds.
 
 *Guard band.* The acceptance region ``A(g)`` is the base ellipsoid with its
 semi-axes multiplied by ``g``. The consumer's risk increases and the
@@ -53,7 +69,7 @@ References:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 from operator import mul
@@ -66,6 +82,7 @@ from uncertis.engineering.risk.regions.ellipsoid import (
     _vector,
     ellipsoid_probability,
 )
+from uncertis.numerics import integrate
 from uncertis.numerics.linalg import (
     cholesky,
     inverse_spd,
@@ -89,6 +106,100 @@ __all__ = [
 Vec = tuple[float, ...]
 Mat = tuple[tuple[float, ...], ...]
 _RESCALE_LIMIT = 1.0e150
+_RISK_TARGET = 1e-8
+_PLAIN_TARGET = 1e-9
+"""Relative error, against the smaller risk, below which the plain polar rule is kept.
+
+The plain rule integrates ``f_y p`` over ``A`` with a fixed number of radial
+nodes and subtracts from ``P(accept)``. The change of the integral when the
+number of radial nodes is cut by an eighth is compared with the smaller risk;
+on the disc cases of the tests the relative error of the plain rule is at most
+three times that change, so it stays below ``1e-8`` when the change is below
+``1e-9`` of the smaller risk.
+"""
+
+
+_MAX_EVALUATIONS = 20_000
+"""Default largest number of kernel evaluations of the direct risk integrals."""
+
+_PLAIN_ORDER = 16
+"""Radial order below which the plain rule is used without a check.
+
+A caller who asks for fewer nodes than the default asks for a coarse and cheap
+rule, whose accuracy is tied to the order [EQ-MEAS-CONF-070].
+"""
+
+
+def _plain_check_order(radial_order: int) -> int:
+    """Return the number of radial nodes of the check of the plain rule.
+
+    Args:
+        radial_order: Number of radial nodes of the plain rule.
+
+    Returns:
+        The order cut by an eighth (at least one node fewer, at least two).
+
+    References:
+        [EQ-MEAS-CONF-070]. No mathematical equation of the registry is
+        evaluated beyond the choice of a node count.
+
+    """
+    return max(2, radial_order - max(1, radial_order // 8))
+
+
+def _radial_tolerance(radial_order: int) -> float:
+    """Return the relative tolerance of the radial integrals for an order.
+
+    Args:
+        radial_order: The order requested by the caller, at least 2.
+
+    Returns:
+        ``10^(-(order + 2)/2)`` bounded below by ``1e-12``: the default order
+        16 asks for ``1e-9``, order 6 for ``1e-4``, so that the order keeps
+        its role of trading accuracy for work.
+
+    References:
+        [EQ-MEAS-CONF-070]. No mathematical equation of the registry is
+        evaluated beyond the choice of a tolerance.
+
+    """
+    return float(max(1e-12, 10.0 ** (-(radial_order + 2) / 2.0)))
+
+
+def _plain_suffices(
+    problem: _Problem,
+    region: Ellipsoid,
+    joint: float,
+    smallest: float,
+    radial_order: int,
+    angular_order: int,
+) -> bool:
+    """Return whether the plain polar rule resolves the smaller risk.
+
+    Args:
+        problem: The problem.
+        region: Acceptance ellipsoid.
+        joint: ``int_A f_y p`` by the plain rule.
+        smallest: The smaller of the two risks formed from ``joint``.
+        radial_order: Radial nodes of the plain rule.
+        angular_order: Angular nodes of the plain rule.
+
+    Returns:
+        True when the order is below ``_PLAIN_ORDER`` (a coarse rule was
+        asked for) or when the integral changes by at most
+        ``_PLAIN_TARGET * smallest`` if the radial nodes are cut by an eighth.
+
+    References:
+        [EQ-MEAS-CONF-070].
+
+    """
+    if radial_order < _PLAIN_ORDER:
+        return True
+    if smallest <= 0.0:
+        return False
+    coarse = _plain_check_order(radial_order)
+    check = problem.integrate(region, coarse, angular_order)[1]
+    return abs(check - joint) <= _PLAIN_TARGET * smallest
 
 
 def scale_ellipsoid(ellipsoid: Ellipsoid, factor: float) -> Ellipsoid:
@@ -255,6 +366,9 @@ class _Kernel:
         self.tolerance = tolerance
         self.max_terms = max_terms
         self._cdfs: list[float] = []
+        self._sfs: list[float] = []
+        self.terms = 0
+        self.isotropic = max(self.ratios) == 0.0
 
     def _cdf(self, index: int) -> float:
         """Return ``P(chi2_(k + 2 index) <= argument)``, computed once.
@@ -274,18 +388,45 @@ class _Kernel:
             self._cdfs.append(float(ChiSquare(dof).cdf(self.argument)))
         return self._cdfs[index]
 
-    def probability(self, reading: Sequence[float]) -> tuple[float, float, bool]:
-        """Return ``P(q in T | y)`` with its truncation bound.
+    def _sf(self, index: int) -> float:
+        """Return ``P(chi2_(k + 2 index) > argument)``, computed once.
+
+        Args:
+            index: Number of the mixture term.
+
+        Returns:
+            The chi-square survival function, an upper tail that keeps its
+            relative accuracy.
+
+        References:
+            [EQ-MEAS-CONF-060].
+
+        """
+        while len(self._sfs) <= index:
+            dof = float(self.size + 2 * len(self._sfs))
+            self._sfs.append(float(ChiSquare(dof).sf(self.argument)))
+        return self._sfs[index]
+
+    def _weights(self, reading: Sequence[float], fast: bool) -> Iterator[float]:
+        """Yield the mixture weights ``a_0, a_1, ...`` of a reading.
+
+        When the posterior covariance is a multiple of the shape of the
+        tolerance region in every direction (all ratios zero) the mixture is
+        the Poisson law of mean ``(1/2) sum shifts`` and the weights are
+        formed from their logarithm; otherwise they follow the recurrence of
+        [REF-RUBEN-1962].
 
         Args:
             reading: The reading ``y``.
+            fast: Use the Poisson stream for an isotropic mixture (the
+                recurrence otherwise, whose cost grows with the square of the
+                number of terms).
 
-        Returns:
-            The probability, the bound of the truncation error and whether the
-            stopping rule was met.
+        Yields:
+            The weights, at most ``max_terms`` of them.
 
         References:
-            [EQ-MEAS-CONF-060], [EQ-MVN-BALL-001].
+            [EQ-MEAS-CONF-060], [REF-RUBEN-1962].
 
         """
         rotated = [
@@ -294,6 +435,17 @@ class _Kernel:
             for i in range(self.size)
         ]
         shifts = tuple(a * a / lam for a, lam in zip(rotated, self.values, strict=True))
+        if self.isotropic and fast:
+            mean = 0.5 * math.fsum(shifts)
+            log_mean = math.log(mean) if mean > 0.0 else -math.inf
+            for index in range(self.max_terms):
+                if mean > 0.0:
+                    self.terms += 1
+                    yield math.exp(index * log_mean - mean - math.lgamma(index + 1.0))
+                else:
+                    self.terms += 1
+                    yield 1.0 if index == 0 else 0.0
+            return
         log_a0 = self.log_a0_base - 0.5 * math.fsum(shifts)
         coefficients = tuple(
             sh * (1.0 - r) for sh, r in zip(shifts, self.ratios, strict=True)
@@ -301,9 +453,6 @@ class _Kernel:
         powers = [1.0] * self.size
         scaled = [1.0]
         log_shift = 0.0
-        weight_sum = 0.0
-        value = 0.0
-        bound = 1.0
         d_terms: list[float] = []
         for index in range(self.max_terms):
             if index > 0:
@@ -316,17 +465,87 @@ class _Kernel:
                 if term > _RESCALE_LIMIT:
                     scaled = [v / _RESCALE_LIMIT for v in scaled]
                     log_shift += math.log(_RESCALE_LIMIT)
-            weight = (
+            self.terms += 1
+            yield (
                 math.exp(math.log(scaled[index]) + log_a0 + log_shift)
                 if scaled[index] > 0.0
                 else 0.0
             )
+
+    def probability(
+        self, reading: Sequence[float], fast: bool = False
+    ) -> tuple[float, float, bool]:
+        """Return ``P(q in T | y)`` with its truncation bound.
+
+        Args:
+            reading: The reading ``y``.
+            fast: Use the Poisson stream for an isotropic mixture.
+
+        Returns:
+            The probability, the bound of the truncation error and whether the
+            stopping rule was met.
+
+        References:
+            [EQ-MEAS-CONF-060], [EQ-MVN-BALL-001].
+
+        """
+        weight_sum = 0.0
+        value = 0.0
+        bound = 1.0
+        cdfs = self._cdfs
+        for index, weight in enumerate(self._weights(reading, fast)):
+            if index + 1 >= len(cdfs):
+                self._cdf(index + 1)
             weight_sum += weight
-            value += weight * self._cdf(index)
-            bound = max(0.0, 1.0 - weight_sum) * self._cdf(index + 1)
+            value += weight * cdfs[index]
+            bound = max(0.0, 1.0 - weight_sum) * cdfs[index + 1]
             if bound <= self.tolerance * value or (value == 0.0 and bound == 0.0):
                 return min(1.0, value), bound, True
         return min(1.0, value), bound, False
+
+    def complement(self, reading: Sequence[float]) -> tuple[float, float, bool]:
+        """Return ``P(q not in T | y)`` as a sum of upper tails, with a bound.
+
+        The weights of the mixture sum to one, so the complement of the
+        conformance probability is the same mixture of chi-square upper
+        tails, ``sum_j a_j P(chi2_(k + 2 j) > x)``: a sum of non-negative
+        terms with no subtraction from one, so a complement of ``1e-30``
+        keeps its relative accuracy. The remaining terms are bounded by the
+        remaining weights, which fall at least as fast as the ratio of the last
+        two weights (and at least as fast as the largest ratio of the
+        recurrence) once they decrease; the sum stops when that bound is a
+        tenth of the series tolerance times the sum.
+
+        Args:
+            reading: The reading ``y``.
+
+        Returns:
+            The complement, a bound of the truncation error and whether the
+            stopping rule was met (a complement below ``1e-300`` is returned
+            as zero and counts as met).
+
+        References:
+            [EQ-MEAS-CONF-060], [REF-RUBEN-1962].
+
+        """
+        total = 0.0
+        previous = 0.0
+        cap = max(self.ratios)
+        tail = math.inf
+        sfs = self._sfs
+        for index, weight in enumerate(self._weights(reading, True)):
+            if index >= len(sfs):
+                self._sf(index)
+            total += weight * sfs[index]
+            if previous > 0.0 and weight < previous:
+                ratio = max(weight / previous, cap)
+                tail = weight * ratio / (1.0 - ratio) if ratio < 1.0 else math.inf
+                if tail <= 0.1 * self.tolerance * total or (
+                    total == 0.0 and tail <= 1e-300
+                ):
+                    return total, tail, True
+            previous = weight
+        return total, tail, False
 
 
 @dataclass(frozen=True)
@@ -344,14 +563,29 @@ class EllipsoidGlobalRisks:
         cubature_check: ``|int_A f_y - P(accept)|`` on the nodes of the
             cubature, a cheap indicator that sees only the smooth part of the
             integrand and can be far below the true error.
-        error_estimate: ``P(accept and conform)`` of the rule minus that of a
-            rule with three quarters of the nodes per axis (absolute value),
-            an estimate and not a bound (``nan`` when not requested).
-        series_error_bound: Sum of the truncation bounds of the mixtures
-            (weighted by the cubature weights) and of the two exact
-            probabilities.
-        nodes: Number of cubature nodes.
-        converged: Whether every mixture met its stopping rule.
+        error_estimate: Estimated absolute error of the two risks together:
+            the radial and series estimates plus the larger of the
+            difference to the angular rule with every other node of the
+            periodic angle (a free by-product, zero for ``k = 1``) and, when
+            requested, the difference to a rule with three quarters of the
+            nodes per axis. An estimate and not a bound; it overstates the
+            error of the finer rule.
+        series_error_bound: Sum of the estimated truncation errors of the
+            mixtures in the two risk integrals (the largest relative bound at
+            a node that carries mass, times the integral). The truncation
+            bounds of the two exact probabilities are not included; they
+            only enter ``converged``.
+        nodes: Number of evaluations of the conformance probability.
+        converged: Whether the exact probabilities settled, every radial
+            integral converged and, for each risk, the radial error estimate
+            plus the series error estimate is below ``1e-8`` times the risk
+            (``10 tol`` for a radial order below 16).
+            It is false when the series reached ``max_terms`` and when the
+            direct integrals needed more than ``max_evaluations`` (the plain
+            rule's values are then returned).
+        radial_error_estimate: Sum over the two risks of the estimated
+            absolute error of the radial integrals, weighted by the angular
+            rule (``nan`` for results of older callers).
 
     References:
         [EQ-MEAS-CONF-070].
@@ -369,6 +603,39 @@ class EllipsoidGlobalRisks:
     series_error_bound: float
     nodes: int
     converged: bool
+    radial_error_estimate: float = math.nan
+
+
+@dataclass(frozen=True)
+class _DirectRisks:
+    """The two risks integrated over their own regions, with error estimates.
+
+    Args:
+        consumer: ``P(accept and not conform)``.
+        producer: ``P(reject and conform)``.
+        consumer_radial: Radial error estimate of ``consumer``.
+        producer_radial: Radial error estimate of ``producer``.
+        consumer_series: Series truncation estimate of ``consumer``.
+        producer_series: Series truncation estimate of ``producer``.
+        evaluations: Number of evaluations of the conformance probability.
+        consumer_angular: Difference of ``consumer`` to the rule that keeps
+            every other node of the periodic angle (zero for ``k = 1``).
+        producer_angular: The same for ``producer``.
+
+    References:
+        [EQ-MEAS-CONF-070].
+
+    """
+
+    consumer: float
+    producer: float
+    consumer_radial: float
+    producer_radial: float
+    consumer_series: float
+    producer_series: float
+    evaluations: int
+    consumer_angular: float
+    producer_angular: float
 
 
 def _log_density_parts(cov: Mat) -> tuple[Mat, float]:
@@ -460,6 +727,8 @@ class _Problem:
             name="reading covariance",
         )
         post_cov, gain, shift = _posterior(self.mean, self.sq, self.se)
+        self.gain = gain
+        self.shift = shift
         self.kernel = _Kernel(
             tolerance, post_cov, gain, shift, series_tolerance, max_terms
         )
@@ -539,6 +808,209 @@ class _Problem:
                 converged = converged and ok
         return total_f, total_p, bound_sum, converged, count
 
+    def density_mass(
+        self, acceptance: Ellipsoid, radial_order: int, angular_order: int
+    ) -> float:
+        """Integrate the density of the readings over ``A`` by the polar rule.
+
+        Args:
+            acceptance: Acceptance ellipsoid.
+            radial_order: Gauss-Legendre nodes in the radius.
+            angular_order: Gauss-Legendre nodes in each colatitude.
+
+        Returns:
+            ``int_A f_y`` on the nodes of the cubature, to be compared with
+            the exact ``P(accept)``.
+
+        References:
+            [EQ-MEAS-CONF-070].
+
+        """
+        k = self.size
+        lower = cholesky(acceptance.matrix)
+        inv_lt = transpose(_inverse_lower(lower))
+        radius = math.sqrt(acceptance.level)
+        scale = radius**k / math.prod(lower[i][i] for i in range(k))
+        r_nodes, r_weights = _legendre_rule(radial_order)
+        radial = tuple(
+            (0.5 * (x + 1.0), 0.5 * w) for x, w in zip(r_nodes, r_weights, strict=True)
+        )
+        total = 0.0
+        for w_vec, w_ang in _sphere_rule(k, angular_order, 2 * angular_order):
+            direction = matvec(inv_lt, w_vec)
+            for r, w_rad in radial:
+                y = tuple(
+                    c + radius * r * d
+                    for c, d in zip(acceptance.center, direction, strict=True)
+                )
+                total += scale * w_ang * w_rad * r ** (k - 1) * self.density(y)
+        return total
+
+    def risks(
+        self,
+        acceptance: Ellipsoid,
+        angular_order: int,
+        radial_tolerance: float,
+        *,
+        consumer: bool = True,
+        producer: bool = True,
+        max_evaluations: int | None = None,
+    ) -> _DirectRisks | None:
+        """Integrate the consumer's and producer's risks over their own regions.
+
+        With the polar map of :meth:`integrate` the consumer's risk
+        ``int_A f_y (1 - p)`` is a sum over the directions ``w`` of the radial
+        integrals over ``r in (0, 1)`` and the producer's risk
+        ``int_{R^k minus A} f_y p`` the same over ``r in (1, inf)``, where
+        ``p = P(q in T | y)`` and ``1 - p`` is summed from upper tails
+        [EQ-MEAS-CONF-070]. Neither integrand is a difference of nearly equal
+        numbers. On each ray the posterior mean ``K y + b`` reaches the
+        boundary of ``T`` at the roots of a quadratic in ``r``; the conformance
+        probability changes from one to zero across them, so the radial range
+        is split there and each piece is integrated adaptively, which places
+        its nodes against the endpoint where the mass lies.
+
+        Args:
+            acceptance: Acceptance ellipsoid ``A``.
+            angular_order: Gauss-Legendre nodes in each colatitude (the
+                periodic angle uses twice as many).
+            radial_tolerance: Relative tolerance of each radial integral.
+            consumer: Integrate the consumer's risk.
+            producer: Integrate the producer's risk.
+            max_evaluations: Largest number of evaluations of the conformance
+                kernel; ``None`` for no limit.
+
+        Returns:
+            The two risks, the weighted radial error estimates, estimates of
+            the weighted series truncation errors, the number of evaluations
+            of the conformance kernel; ``None`` when ``max_evaluations`` was
+            exceeded.
+
+        References:
+            [EQ-MEAS-CONF-070], [EQ-MEAS-CONF-061].
+
+        """
+        k = self.size
+        lower = cholesky(acceptance.matrix)
+        inv_lt = transpose(_inverse_lower(lower))
+        radius = math.sqrt(acceptance.level)
+        scale = radius**k / math.prod(lower[i][i] for i in range(k))
+        sphere = _sphere_rule(k, angular_order, 2 * angular_order)
+        centre = tuple(acceptance.center)
+        offset = tuple(
+            a + b - c
+            for a, b, c in zip(
+                matvec(self.gain, centre),
+                self.shift,
+                self.tolerance.center,
+                strict=True,
+            )
+        )
+        shape = self.tolerance.matrix
+        level = self.tolerance.level
+        totals = [0.0, 0.0]
+        radial = [0.0, 0.0]
+        series = [0.0, 0.0]
+        even = [0.0, 0.0]
+        evaluations = 0
+        for node, (w_vec, w_ang) in enumerate(sphere):
+            direction = matvec(inv_lt, w_vec)
+            gd = tuple(radius * x for x in matvec(self.gain, direction))
+            sg = matvec(shape, gd)
+            sv = matvec(shape, offset)
+            a2 = math.fsum(x * y for x, y in zip(gd, sg, strict=True))
+            b2 = math.fsum(x * y for x, y in zip(gd, sv, strict=True))
+            c2 = math.fsum(x * y for x, y in zip(offset, sv, strict=True)) - level
+            roots: list[float] = []
+            if a2 > 0.0:
+                disc = b2 * b2 - a2 * c2
+                if disc >= 0.0:
+                    root = math.sqrt(disc)
+                    roots = [(-b2 - root) / a2, (-b2 + root) / a2]
+            for slot, wanted in ((0, consumer), (1, producer)):
+                if not wanted:
+                    continue
+                samples: list[tuple[float, float]] = []
+
+                def integrand(
+                    r: float,
+                    slot: int = slot,
+                    samples: list[tuple[float, float]] = samples,
+                    direction: Vec = direction,
+                    w_ang: float = w_ang,
+                ) -> float:
+                    """Return the radial integrand on this ray.
+
+                    References:
+                        [EQ-MEAS-CONF-070].
+
+                    """
+                    y = tuple(
+                        c + radius * r * d
+                        for c, d in zip(centre, direction, strict=True)
+                    )
+                    weight = scale * w_ang * r ** (k - 1) * self.density(y)
+                    if weight == 0.0:
+                        return 0.0
+                    if slot == 0:
+                        p, bound, _ = self.kernel.complement(y)
+                    else:
+                        p, bound, _ = self.kernel.probability(y, True)
+                    samples.append((weight * p, weight * bound))
+                    return weight * p
+
+                if slot == 0:
+                    edges = [0.0, *[x for x in roots if 0.0 < x < 1.0], 1.0]
+                else:
+                    edges = [1.0, *[x for x in roots if x > 1.0], math.inf]
+                ray = 0.0
+                ray_error = 0.0
+                for a, b in zip(edges[:-1], edges[1:], strict=True):
+                    piece = integrate(integrand, a, b, rel_tol=radial_tolerance)
+                    if not piece.converged and piece.nonzero_samples > 0:
+                        piece = integrate(
+                            integrand,
+                            a,
+                            b,
+                            abs_tol=1e-13 * max(ray, 1e-300),
+                            rel_tol=radial_tolerance,
+                        )
+                    ray += piece.value
+                    ray_error += piece.error_estimate
+                    if not piece.converged and piece.nonzero_samples > 0:
+                        ray_error = math.inf
+                evaluations += len(samples)
+                if max_evaluations is not None and evaluations > max_evaluations:
+                    return None
+                peak = max((g for g, _ in samples), default=0.0)
+                relative = max(
+                    (b / g for g, b in samples if g > 1e-8 * peak and g > 0.0),
+                    default=0.0,
+                )
+                totals[slot] += ray
+                radial[slot] += ray_error
+                series[slot] += relative * ray
+                if k >= 2 and (node % (2 * angular_order)) % 2 == 0:
+                    even[slot] += 2.0 * ray
+        # the periodic rule with every other node of the last angle (same
+        # rays, doubled weights) is a coarser rule of the same kind
+        angular = (
+            (abs(even[0] - totals[0]), abs(even[1] - totals[1]))
+            if k >= 2
+            else (0.0, 0.0)
+        )
+        return _DirectRisks(
+            totals[0],
+            totals[1],
+            radial[0],
+            radial[1],
+            series[0],
+            series[1],
+            evaluations,
+            angular[0],
+            angular[1],
+        )
+
 
 def _inverse_lower(lower: Mat) -> Mat:
     """Return the inverse of a lower triangular matrix with positive diagonal.
@@ -579,16 +1051,32 @@ def ellipsoid_global_risks(
     series_tolerance: float = 1e-13,
     max_terms: int = 4000,
     estimate_error: bool = False,
+    max_evaluations: int = _MAX_EVALUATIONS,
 ) -> EllipsoidGlobalRisks:
     """Return the global consumer's and producer's risks of an ellipsoid rule.
 
     ``P(accept)`` and ``P(conform)`` are the ellipsoid probabilities of
-    [EQ-MEAS-CONF-060]; ``P(accept and conform) = int_A f_y(y) P(q in T | y)
-    dy`` is evaluated by the polar cubature described in the module
-    documentation, and the risks are ``P(accept) - P(accept and conform)``
-    and ``P(conform) - P(accept and conform)`` [EQ-MEAS-CONF-070]. The result
-    carries ``cubature_check`` as an indicator of the cubature error: raise
-    the orders until it is small enough for the purpose.
+    [EQ-MEAS-CONF-060]. The consumer's risk ``int_A f_y(y) (1 - P(q in T | y))
+    dy`` and the producer's ``int_{R^k minus A} f_y(y) P(q in T | y) dy`` are
+    integrated over their own regions by the polar rule with adaptive radial
+    integration described in the module documentation, so each keeps a
+    relative accuracy however small it is [EQ-MEAS-CONF-070]. That route is
+    taken only when the plain rule (``int_A f_y p`` with ``radial_order``
+    fixed nodes, subtracted from ``P(accept)``) does not resolve the smaller
+    risk: the plain rule is kept, with its values unchanged, when
+    ``radial_order`` is below 16 or when its integral changes by at most
+    ``1e-9`` of the smaller risk if the radial nodes are cut by an eighth.
+    The result then has ``radial_error_estimate = nan``. ``converged`` is
+    true only when, for each risk, the radial error estimate plus the series
+    truncation estimate is below ``max(1e-8, 10 tol)`` times that risk (``tol``
+    the radial tolerance of ``radial_order``), every radial
+    integral converged and the exact probabilities settled; a mixture that
+    reaches ``max_terms`` (a measurement error small against the region)
+    leaves it false. The error of the angular rule is not part of
+    ``converged``; it is reported in ``error_estimate``, which a caller with
+    an elongated region should read and answer by raising ``angular_order``.
+    The result carries ``cubature_check`` as an indicator of the cubature
+    error.
 
     Args:
         tolerance: Tolerance ellipsoid ``T`` of the true value.
@@ -596,14 +1084,24 @@ def ellipsoid_global_risks(
         prior_mean: Mean ``mu`` of the true values (the process).
         prior_covariance: Covariance ``Sigma_q`` of the true values.
         error_covariance: Covariance ``Sigma_e`` of the reading error.
-        radial_order: Gauss-Legendre nodes in the radius.
+        radial_order: Gauss-Legendre nodes in the radius of the density
+            check ``cubature_check``; the radial integrals of the risks are
+            adaptive and take from it the relative tolerance
+            ``max(1e-12, 10^(-(order + 2)/2))`` (``1e-9`` at the default).
         angular_order: Gauss-Legendre nodes in each colatitude; the periodic
             angle uses twice as many.
         series_tolerance: Relative truncation tolerance of the mixtures.
         max_terms: Largest number of mixture terms.
-        estimate_error: If true, repeat the cubature with three quarters of
-            the nodes per axis and report the difference of the joint
-            probabilities (costs about half as much again for ``k = 3``).
+        estimate_error: If true, also repeat the angular rule with three
+            quarters of the nodes per axis and use its difference to the two
+            risks in ``error_estimate`` when larger than the free estimate
+            (costs about as much again).
+        max_evaluations: Largest number of evaluations of the conformance
+            probability that the direct integrals of the two risks may use.
+            When a risk is small enough that the plain rule does not resolve
+            it and the direct integrals need more, the plain rule's values
+            are returned with ``converged`` false (the integrals of a risk
+            far in the tail of an elongated region take minutes).
 
     Returns:
         The risks, the probabilities they are built from and the numerical
@@ -642,28 +1140,126 @@ def ellipsoid_global_risks(
         tolerance=series_tolerance,
         max_terms=max_terms,
     )
-    total_f, joint, bound_sum, ok, nodes = problem.integrate(
+    total_f, plain_joint, bound_sum, plain_ok, plain_nodes = problem.integrate(
         acceptance, radial_order, angular_order
     )
-    consumer = p_acc.probability - joint
-    err = math.nan
-    if estimate_error:
-        coarse = problem.integrate(
-            acceptance, math.ceil(0.75 * radial_order), math.ceil(0.75 * angular_order)
+    plain_consumer = p_acc.probability - plain_joint
+    plain_producer = p_conf.probability - plain_joint
+    if (
+        plain_ok
+        and p_acc.converged
+        and p_conf.converged
+        and _plain_suffices(
+            problem,
+            acceptance,
+            plain_joint,
+            min(plain_consumer, plain_producer),
+            radial_order,
+            angular_order,
         )
-        err = abs(coarse[1] - joint)
+    ):
+        return EllipsoidGlobalRisks(
+            plain_consumer,
+            plain_producer,
+            p_acc.probability,
+            p_conf.probability,
+            plain_joint,
+            plain_consumer / p_acc.probability if p_acc.probability > 0.0 else math.nan,
+            abs(total_f - p_acc.probability),
+            (
+                abs(
+                    problem.integrate(
+                        acceptance,
+                        math.ceil(0.75 * radial_order),
+                        math.ceil(0.75 * angular_order),
+                    )[1]
+                    - plain_joint
+                )
+                if estimate_error
+                else math.nan
+            ),
+            bound_sum + p_acc.error_bound + p_conf.error_bound,
+            plain_nodes,
+            True,
+        )
+    tolerance_r = _radial_tolerance(radial_order)
+    direct = problem.risks(
+        acceptance, angular_order, tolerance_r, max_evaluations=max_evaluations
+    )
+    if direct is None:
+        return EllipsoidGlobalRisks(
+            plain_consumer,
+            plain_producer,
+            p_acc.probability,
+            p_conf.probability,
+            plain_joint,
+            plain_consumer / p_acc.probability if p_acc.probability > 0.0 else math.nan,
+            abs(total_f - p_acc.probability),
+            abs(
+                problem.integrate(
+                    acceptance,
+                    math.ceil(0.75 * radial_order),
+                    math.ceil(0.75 * angular_order),
+                )[1]
+                - plain_joint
+            ),
+            bound_sum + p_acc.error_bound + p_conf.error_bound,
+            plain_nodes,
+            False,
+        )
+    consumer, producer = direct.consumer, direct.producer
+    # P(accept and conform) from the probability whose risk is the smaller
+    # subtrahend, so that it keeps its significant digits
+    if consumer <= producer:
+        joint = p_acc.probability - consumer
+    else:
+        joint = p_conf.probability - producer
+    angular = direct.consumer_angular + direct.producer_angular
+    if estimate_error:
+        coarse = problem.risks(
+            acceptance,
+            math.ceil(0.75 * angular_order),
+            tolerance_r,
+            max_evaluations=max_evaluations,
+        )
+        if coarse is not None:
+            angular = max(
+                angular,
+                abs(coarse.consumer - consumer) + abs(coarse.producer - producer),
+            )
+    err = (
+        angular
+        + direct.consumer_radial
+        + direct.producer_radial
+        + direct.consumer_series
+        + direct.producer_series
+    )
+    target = max(_RISK_TARGET, 10.0 * tolerance_r)
+    settled = all(
+        radial + series <= target * risk
+        for radial, series, risk in (
+            (direct.consumer_radial, direct.consumer_series, consumer),
+            (direct.producer_radial, direct.producer_series, producer),
+        )
+        if risk > 0.0
+    )
+    series = direct.consumer_series + direct.producer_series
     return EllipsoidGlobalRisks(
         consumer,
-        p_conf.probability - joint,
+        producer,
         p_acc.probability,
         p_conf.probability,
         joint,
         consumer / p_acc.probability if p_acc.probability > 0.0 else math.nan,
-        abs(total_f - p_acc.probability),
+        abs(
+            problem.density_mass(acceptance, radial_order, angular_order)
+            - p_acc.probability
+        ),
         err,
-        bound_sum + p_acc.error_bound + p_conf.error_bound,
-        nodes,
-        ok and p_acc.converged and p_conf.converged,
+        series,
+        direct.evaluations,
+        settled and p_acc.converged and p_conf.converged,
+        direct.consumer_radial + direct.producer_radial,
     )
 
 
@@ -782,9 +1378,25 @@ def ellipsoid_guard_band(
             problem.sy,
             tolerance=series_tolerance,
             max_terms=max_terms,
-        ).probability
-        _, joint, _, _, _ = problem.integrate(region, radial_order, angular_order)
-        return p_acc - joint
+        )
+        _, joint, _, ok, _ = problem.integrate(region, radial_order, angular_order)
+        plain = p_acc.probability - joint
+        if (
+            ok
+            and p_acc.converged
+            and _plain_suffices(
+                problem, region, joint, plain, radial_order, angular_order
+            )
+        ):
+            return plain
+        direct = problem.risks(
+            region,
+            angular_order,
+            _radial_tolerance(radial_order),
+            producer=False,
+            max_evaluations=_MAX_EVALUATIONS,
+        )
+        return plain if direct is None else direct.consumer
 
     lo, hi = 1.0, 1.0
     if consumer(1.0) > target:

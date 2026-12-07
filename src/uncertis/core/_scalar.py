@@ -176,8 +176,34 @@ def logsumexp(values: Sequence[float]) -> float:
     return peak + math.log(math.fsum(math.exp(v - peak) for v in values))
 
 
+# ``1 / sqrt 2`` as the double ``_INV_SQRT2_HIGH`` plus the double
+# ``_INV_SQRT2_LOW`` (``|_INV_SQRT2_LOW| < 2^-54 * _INV_SQRT2_HIGH``); the
+# high part is itself split once more (Veltkamp, factor ``2^27 + 1``) so that
+# ``x * _INV_SQRT2_HIGH`` is formed with its exact rounding error.
+_INV_SQRT2_HIGH = 0.7071067811865476
+_INV_SQRT2_LOW = -4.833646656726457e-17
+_VELTKAMP = 134217729.0
+_INV_SQRT2_HIGH_HEAD = _VELTKAMP * _INV_SQRT2_HIGH - (
+    _VELTKAMP * _INV_SQRT2_HIGH - _INV_SQRT2_HIGH
+)
+_INV_SQRT2_HIGH_TAIL = _INV_SQRT2_HIGH - _INV_SQRT2_HIGH_HEAD
+_TWO_OVER_SQRT_PI = 2.0 / math.sqrt(math.pi)
+# Beyond this magnitude the Veltkamp split could overflow, and ``erfc`` is
+# already 0 or 2 to double precision.
+_TWO_SUM_LIMIT = 1.0e150
+
+
 def normal_cdf(z: float) -> float:
     """Return the standard normal distribution function.
+
+    The argument ``u = -z / sqrt 2`` of the complementary error function is
+    formed as an unevaluated sum ``p + d`` of a rounded product and its exact
+    rounding error (Dekker's product with a two-part ``1 / sqrt 2``). Because
+    ``d erfc / du = -(2 / sqrt pi) exp(-u^2)``, the rounding of ``u`` changes
+    ``erfc(u)`` by a relative amount of about ``2 u^2`` units of the rounding
+    error, i.e. ``1e-13`` at ``z = -30``; the first-order term
+    ``(2 / sqrt pi) exp(-p^2) d`` removes it, leaving the error of ``erfc``
+    itself.
 
     Args:
         z: Argument.
@@ -189,7 +215,25 @@ def normal_cdf(z: float) -> float:
         [EQ-MEAS-QC-012]. Evaluates ``Phi(z) = erfc(-z / sqrt 2) / 2``.
 
     """
-    return 0.5 * math.erfc(-z / math.sqrt(2.0))
+    if not math.isfinite(z):
+        return 0.5 * math.erfc(-z / math.sqrt(2.0))
+    x = -z
+    product = x * _INV_SQRT2_HIGH
+    if abs(product) < _TWO_SUM_LIMIT:
+        x_high = _VELTKAMP * x - (_VELTKAMP * x - x)
+        x_low = x - x_high
+        rounding = (
+            (x_high * _INV_SQRT2_HIGH_HEAD - product)
+            + x_high * _INV_SQRT2_HIGH_TAIL
+            + x_low * _INV_SQRT2_HIGH_HEAD
+            + x_low * _INV_SQRT2_HIGH_TAIL
+        )
+        offset = rounding + x * _INV_SQRT2_LOW
+        value = math.erfc(product)
+        if value > 0.0:
+            value -= _TWO_OVER_SQRT_PI * math.exp(-product * product) * offset
+        return 0.5 * value
+    return 0.5 * math.erfc(product)
 
 
 def softplus(value: float) -> float:

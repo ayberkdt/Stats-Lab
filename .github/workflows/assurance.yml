@@ -1,0 +1,57 @@
+name: Assurance (manual)
+
+# The slow tier of the numerical assurance programme. It is started by hand
+# and never by a push or a schedule: the jobs take long, and a release
+# decision should name the commit they ran on. The fast tier is ci.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mutation:
+        description: Run the mutation checks (slow)
+        type: boolean
+        default: true
+
+jobs:
+  ledger:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e ".[dev,visualization]"
+      - name: Finding ledger and release gate
+        run: python tools/assurance_ledger.py --gate
+      - name: Oracle registry is current
+        run: python tools/generate_oracle_registry.py
+      - name: Proof-to-code matrix is current
+        run: python tools/build_proof_matrix.py --check
+      - name: Tests named in the ledger, one file at a time
+        run: python tools/assurance_ledger.py --run assurance-report.json
+      - name: Print the report
+        if: always()
+        shell: bash
+        run: if [ -f assurance-report.json ]; then cat assurance-report.json; fi
+
+  mutation:
+    if: ${{ inputs.mutation }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e ".[dev,visualization]"
+      - name: Mutation checks
+        run: python tools/mutation_check.py --json mutation-report.json
+      - name: Print the report
+        if: always()
+        shell: bash
+        run: if [ -f mutation-report.json ]; then cat mutation-report.json; fi

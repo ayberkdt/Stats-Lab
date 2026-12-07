@@ -444,7 +444,8 @@ def _dl_moment(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> 
     Returns:
         ``(Q - (n - 1)) / tr(P C)`` with ``P`` the projection of the
         inverse-variance weights; ``tr(P C)`` is ``S - sum(w^2) / S`` for
-        independent laboratory effects.
+        independent laboratory effects, evaluated as the equal sum
+        ``sum_i (w_i / S) sum_(j != i) w_j`` without cancellation.
 
     References:
         [EQ-MEAS-ILC-001], [REF-DERSIMONIAN-LAIRD-1986].
@@ -456,7 +457,11 @@ def _dl_moment(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> 
     mean = math.fsum(a * b for a, b in zip(w, x, strict=True)) / s
     q = math.fsum(a * (b - mean) ** 2 for a, b in zip(w, x, strict=True))
     if corr is None:
-        trace = s - math.fsum(a * a for a in w) / s
+        # S - sum(w^2) / S = sum_i (w_i / S) sum_{j != i} w_j: positive terms only,
+        # so a laboratory that dominates the weights does not cancel the trace.
+        trace = math.fsum(
+            (a / s) * math.fsum(w[:i] + w[i + 1 :]) for i, a in enumerate(w)
+        )
     else:
         trace = math.fsum(
             ((w[i] if i == j else 0.0) - w[i] * w[j] / s) * corr[i][j]
@@ -623,7 +628,7 @@ def consensus_value(
     fixed = _gls(xs, u2, 0.0, None)
     q0 = fixed.q
     dof = n - 1
-    i2 = max(0.0, (q0 - dof) / q0)
+    i2 = max(0.0, (q0 - dof) / q0) if q0 > 0.0 else 0.0
     birge = math.sqrt(q0 / dof)
 
     raw = _dl_moment(xs, u2, corr)
@@ -751,7 +756,11 @@ class DegreeOfEquivalence:
         index: Position of the laboratory.
         deviation: ``x_i - mu``.
         standard_uncertainty: ``sqrt(u_i^2 + tau^2 - 2 cov + u(mu)^2)`` with
-            ``cov = w_i (u_i^2 + tau^2)`` for the normalized weight ``w_i``.
+            ``cov = w_i (u_i^2 + tau^2)`` for the normalized weight ``w_i``;
+            evaluated as ``sqrt(v_i (1 - w_i))`` with ``v_i = u_i^2 + tau^2``,
+            ``1 - w_i`` being the sum of the other laboratories' inverse
+            variances over the total, so that a dominant laboratory does not
+            cancel.
         ratio: ``deviation / standard_uncertainty``.
 
     References:
@@ -778,7 +787,8 @@ def degrees_of_equivalence(fit: ConsensusFit) -> tuple[DegreeOfEquivalence, ...]
         One :class:`DegreeOfEquivalence` per laboratory.
 
     Raises:
-        ValueError: If the fit has correlated laboratory effects.
+        ValueError: If the fit has correlated laboratory effects or a
+            standard uncertainty is not a positive finite double.
 
     References:
         [EQ-MEAS-ILC-004], [REF-COX-2002].
@@ -786,11 +796,28 @@ def degrees_of_equivalence(fit: ConsensusFit) -> tuple[DegreeOfEquivalence, ...]
     """
     if fit.correlated or fit.weights is None:
         raise ValueError("degrees of equivalence need independent effects")
+    variances = [ui * ui + fit.tau2 for ui in fit.u]
+    inverse = [1.0 / v for v in variances]
+    total = math.fsum(inverse)
+    # With the model-based uncertainty of the mean, u(mu)^2 = 1 / sum(1 / v_j) and
+    # w_i v_i = u(mu)^2, so v_i - 2 w_i v_i + u(mu)^2 = v_i (1 - w_i), and
+    # 1 - w_i = sum_{j != i} v_j^-1 / sum_k v_k^-1 is a sum of positive terms.
+    # The maximum-likelihood fit with tau > 0 reports the observed-information
+    # uncertainty instead; its difference from the model-based value is added.
+    observed = fit.method == "ML" and fit.tau2 > 0.0
     out = []
-    for i, (xi, ui, wi) in enumerate(zip(fit.x, fit.u, fit.weights, strict=True)):
-        var_i = ui * ui + fit.tau2
-        variance = var_i - 2.0 * wi * var_i + fit.u_mu**2
-        s = math.sqrt(variance)
+    for i, (xi, vi) in enumerate(zip(fit.x, variances, strict=True)):
+        others = math.fsum(inverse[:i] + inverse[i + 1 :])
+        if observed:
+            variance = vi * (others / total) + (fit.u_mu**2 - 1.0 / total)
+            s = math.sqrt(variance) if variance > 0.0 else 0.0
+        else:
+            s = math.sqrt(vi) * math.sqrt(others / total)
+        if not s > 0.0 or not math.isfinite(s):
+            raise ValueError(
+                f"the standard uncertainty of the deviation of result {i} is not "
+                "representable as a positive finite double"
+            )
         d = xi - fit.mu
         out.append(DegreeOfEquivalence(i, d, s, d / s))
     return tuple(out)

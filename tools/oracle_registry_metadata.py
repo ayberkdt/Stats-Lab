@@ -1244,6 +1244,116 @@ DATA_ENTRIES: list[dict[str, Any]] = [
         "--scale 0.25 --workers 8",
         NOT_RECORDED,
     ),
+    _data_entry(
+        "QUAD-REF-01",
+        "Definite integrals over finite, half-infinite and infinite ranges "
+        "(smooth, oscillatory, endpoint-singular, peaked, kinked, wide, tiny, "
+        "huge and shifted cases) with closed-form values, by each integration "
+        "method",
+        [{"type": "arbitrary_precision", "optional": False}],
+        {
+            "file": "tools/oracles/generate_quadrature_oracles.py",
+            "function": None,
+            "language": "python",
+            "imports_uncertis": False,
+            "allowed_third_party": ["mpmath"],
+            "independence": (
+                "Imports mpmath and no uncertis. Values are antiderivatives "
+                "evaluated at two precisions, each cross-checked by mpmath's "
+                "own quadrature at 60 digits (at least 30 digits agree); the "
+                "integrand identifiers are mapped to functions separately in "
+                "the producer and in the consumer."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_quadrature_reference_parity.py",
+                "token": "quadrature_oracles.json",
+            }
+        ],
+        [
+            {
+                "path": "tests/data/quadrature_oracles.json",
+                "role": "records",
+                "counts": {"records": ["records"]},
+                "environment": {
+                    "generator_version": ["meta", "generator_version"],
+                    "mpmath": ["meta", "mpmath"],
+                    "python": ["meta", "python"],
+                },
+            }
+        ],
+        [
+            {
+                "kind": "error bound",
+                "value": "a converged result is within 10 times the largest of "
+                "its error estimate, the relative tolerance and 8 eps of the "
+                "reference (ERROR_FACTOR); known shortfalls listed",
+                "file": "tests/test_quadrature_reference_parity.py",
+                "token": "ERROR_FACTOR",
+            }
+        ],
+        ["numerics"],
+        "ADR-0483",
+        "python tools/oracles/generate_quadrature_oracles.py",
+        "classical closed forms, not read from a source (producer docstring)",
+    ),
+    _data_entry(
+        "OPT-REF-01",
+        "Minimisers and standard errors of six nonlinear regressions with a "
+        "non-zero residual, closed-form minimisers of four smooth problems and "
+        "six scalar roots, by least squares, BFGS, L-BFGS, Nelder-Mead and "
+        "Brent's method",
+        [{"type": "arbitrary_precision", "optional": False}],
+        {
+            "file": "tools/oracles/generate_optimization_oracles.py",
+            "function": None,
+            "language": "python",
+            "imports_uncertis": False,
+            "allowed_third_party": ["mpmath"],
+            "independence": (
+                "Imports mpmath and no uncertis. Regression minimisers are "
+                "Newton solutions of the gradient at 60 and 90 digits for the "
+                "problem defined by the stored doubles, with a gradient-norm "
+                "and positive-definite Hessian check; minimisers and roots are "
+                "closed forms or bracketing solves checked at two precisions. "
+                "The models are written separately in the producer and in the "
+                "consumer."
+            ),
+        },
+        [
+            {
+                "file": "tests/test_optimization_reference_parity.py",
+                "token": "optimization_oracles.json",
+            }
+        ],
+        [
+            {
+                "path": "tests/data/optimization_oracles.json",
+                "role": "records",
+                "counts": {"records": ["records"]},
+                "environment": {
+                    "generator_version": ["meta", "generator_version"],
+                    "mpmath": ["meta", "mpmath"],
+                    "python": ["meta", "python"],
+                },
+            }
+        ],
+        [
+            {
+                "kind": "log relative error",
+                "value": "minimum LRE per method (table MINIMUM_LRE; least "
+                "squares 8 on parameters and 6 on standard errors, roots 12), "
+                "capped at 15.95; known shortfalls listed",
+                "file": "tests/test_optimization_reference_parity.py",
+                "token": "MINIMUM_LRE",
+            }
+        ],
+        ["numerics.optimize"],
+        "ADR-0483",
+        "python tools/oracles/generate_optimization_oracles.py",
+        "classical formulas, not read from a source (producer docstring)",
+    ),
 ]
 
 ENTRIES: list[dict[str, Any]] = [*ACCEPTANCE_ENTRIES, *DATA_ENTRIES]

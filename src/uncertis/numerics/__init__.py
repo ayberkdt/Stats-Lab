@@ -201,6 +201,17 @@ from uncertis.numerics.benchmark.reference import (
     reference_regularized_gamma_q,
     ulp_error,
 )
+from uncertis.numerics.checked import (
+    CheckedLinearSolve,
+    solve_linear_checked,
+)
+from uncertis.numerics.evidence import (
+    ERROR_KINDS,
+    EVIDENCE_SCHEMA_VERSION,
+    EVIDENCE_STATUSES,
+    NumericalEvidence,
+    PrecisionStep,
+)
 from uncertis.numerics.gradient_provider import (
     GRADIENT_METHODS,
     ApproximateGradientError,
@@ -544,4 +555,11 @@ __all__ = [
     "StaleEvaluationError",
     "ThreadOwnershipError",
     "point_bytes",
+    "ERROR_KINDS",
+    "EVIDENCE_SCHEMA_VERSION",
+    "EVIDENCE_STATUSES",
+    "CheckedLinearSolve",
+    "NumericalEvidence",
+    "PrecisionStep",
+    "solve_linear_checked",
 ]

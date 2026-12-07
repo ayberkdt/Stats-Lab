@@ -23,7 +23,11 @@ from uncertis.stats.distributions._base import (
     ContinuousDistribution,
     _quantile_integral,
 )
-from uncertis.stats.distributions._continuous import brent_increasing, open_unit
+from uncertis.stats.distributions._continuous import (
+    brent_increasing,
+    open_unit,
+    safe_log,
+)
 from uncertis.stats.distributions.derived._wrapped import (
     _check_law,
     _finite_point,
@@ -149,6 +153,85 @@ class Mixture(ContinuousDistribution):
         point = _finite_point(x)
         value = math.fsum(w * _sf(c, point) for w, c in self._pairs())
         return min(max(value, 0.0), 1.0)
+
+    def _log_tail_sum(self, x: float, name: str, probability: str) -> float:
+        """Return ``log sum_i w_i T_i(x)`` by log-sum-exp of the component log tails.
+
+        Components with a zero tail (log tail ``-inf``) are skipped, so no
+        product ``0 * inf`` is formed, and the largest term is factored out so
+        that no probability underflows.
+
+        Args:
+            x: Finite real point.
+            name: Name of the component log-tail method (``"log_sf"`` or
+                ``"log_cdf"``).
+            probability: Name of the component probability method used when a
+                component has no log-tail method (``"sf"`` or ``"cdf"``).
+
+        Returns:
+            ``log`` of the weighted tail, ``-inf`` if every component tail is
+            zero.
+
+        Equation:
+            [EQ-DIST-MIXTURE-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-MCLACHLAN-PEEL-2000, Chapter 1].
+
+        """
+        terms: list[float] = []
+        for weight, component in self._pairs():
+            method = getattr(component, name, None)
+            if method is not None:
+                log_tail = float(method(x))
+            elif probability == "sf":
+                log_tail = safe_log(_sf(component, x))
+            else:
+                log_tail = safe_log(float(component.cdf(x)))
+            if log_tail != -math.inf:
+                terms.append(math.log(weight) + log_tail)
+        if not terms:
+            return -math.inf
+        top = max(terms)
+        return top + math.log(math.fsum(math.exp(v - top) for v in terms))
+
+    def _log_cdf_deep(self, x: float, value: float) -> float:
+        """Return ``log F(x)`` by log-sum-exp where ``F(x)`` underflows.
+
+        Args:
+            x: Finite real point.
+            value: The mixture ``cdf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log sum_i w_i F_i(x)`` formed from the component log tails.
+
+        Equation:
+            [EQ-DIST-MIXTURE-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-MCLACHLAN-PEEL-2000, Chapter 1].
+
+        """
+        return self._log_tail_sum(x, "log_cdf", "cdf")
+
+    def _log_sf_deep(self, x: float, value: float) -> float:
+        """Return ``log S(x)`` by log-sum-exp where ``S(x)`` underflows.
+
+        Args:
+            x: Finite real point.
+            value: The mixture ``sf(x)``, below the log-tail switch.
+
+        Returns:
+            ``log sum_i w_i S_i(x)`` formed from the component log tails.
+
+        Equation:
+            [EQ-DIST-MIXTURE-001], [EQ-DIST-BASE-006].
+
+        References:
+            [REF-MCLACHLAN-PEEL-2000, Chapter 1].
+
+        """
+        return self._log_tail_sum(x, "log_sf", "sf")
 
     def _solve(self, p: float, q: float) -> float:
         """Solve ``F(x) = p`` (``S(x) = q`` in the upper half) in the bracket.

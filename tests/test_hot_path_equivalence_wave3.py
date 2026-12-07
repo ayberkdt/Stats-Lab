@@ -16,6 +16,19 @@ routine and compares floats by ``float.hex``, and exceptions by type and
 message; model-call order is compared too. The golden digests at the end were
 produced by that revision for whole workloads (Sobol indices, SVD, LSQR).
 
+Three later changes of behaviour narrow the Sobol comparison (ADR-0484). The
+result carries standard errors, which the reference does not have and which
+are removed before comparing. The ``saltelli2002`` and ``sobol2007``
+estimators are applied to centred outputs, so their values differ from the
+reference by design; they are compared on refusals only, and their accuracy is
+tested in ``test_assurance_sobol_estimators``. Outputs whose variance is not
+a finite double, or that span more orders of magnitude than the sums
+resolve, are refused with a ``ValueError`` where the reference failed inside
+its own arithmetic; the refusal now comes after all model calls, so the
+reference's call log must be a prefix of the current one. The golden digests
+of the four unchanged estimators are taken over the six fields the result had
+at that revision.
+
 References:
     [REF-UNCERTIS-VALIDATION]. Equivalence harness only; no equation is
     evaluated.
@@ -579,6 +592,49 @@ def _linear(row: Sequence[float]) -> float:
     return 1.0 + 2.0 * row[0] - 0.5 * row[1] + row[0] * row[-1] * 0.1
 
 
+_CENTRED_ESTIMATORS = ("saltelli2002", "sobol2007")
+_UNCHANGED_ESTIMATORS = tuple(
+    name for name in SOBOL_ESTIMATORS if name not in _CENTRED_ESTIMATORS
+)
+
+
+def _overflowed(reference: tuple[Any, ...]) -> bool:
+    """Return whether the reference failed inside its own arithmetic.
+
+    That is a raw ``OverflowError``, or the ``ValueError`` that ``math.fsum``
+    raises for ``inf - inf``.
+    """
+    if reference[0] != "err":
+        return False
+    return reference[1] == "OverflowError" or "in fsum" in reference[2]
+
+
+def _expected_log(reference: tuple[Any, ...], log: list[Any], ref: list[Any]) -> Any:
+    """Return the part of the current call log that must equal the reference's."""
+    return log[: len(ref)] if _overflowed(reference) else log
+
+
+def _six_fields(outcome: tuple[Any, ...]) -> tuple[Any, ...]:
+    """Return an outcome restricted to the result fields of revision ``315d501``."""
+    if outcome[0] == "ok":
+        return ("ok", outcome[1][:6])
+    return outcome
+
+
+def _without_errors(result: Any) -> Any:
+    """Return a Sobol result without the standard errors added after ``315d501``."""
+    if isinstance(result, SobolResult):
+        return dataclasses.replace(
+            result, first_order_standard_errors=(), total_effect_standard_errors=()
+        )
+    return result
+
+
+def _current_sobol(*args: Any, **kwargs: Any) -> Any:
+    """Run the current driver and drop the fields the reference does not have."""
+    return _without_errors(estimate_sobol_indices(*args, **kwargs))
+
+
 class SobolEquivalenceTests(unittest.TestCase):
     """The Sobol pick-freeze driver is bit-identical to the original."""
 
@@ -594,7 +650,7 @@ class SobolEquivalenceTests(unittest.TestCase):
         log_new, wrap_new = _model_log()
         log_ref, wrap_ref = _model_log()
         new = _outcome(
-            lambda: estimate_sobol_indices(
+            lambda: _current_sobol(
                 wrap_new(function), _fresh(a), _fresh(b), estimator=estimator
             )
         )
@@ -603,12 +659,22 @@ class SobolEquivalenceTests(unittest.TestCase):
                 wrap_ref(function), _fresh(a), _fresh(b), estimator=estimator
             )
         )
-        self.assertEqual(new, ref, label)
-        self.assertEqual(log_new, log_ref, label)
+        self._agree(new, ref, label)
+        self.assertEqual(_expected_log(ref, log_new, log_ref), log_ref, label)
+
+    def _agree(self, new: tuple[Any, ...], ref: tuple[Any, ...], label: object) -> None:
+        """Assert equal outcomes, or a ``ValueError`` for a reference overflow.
+
+        An overflow raised by the model itself is the same on both sides.
+        """
+        if _overflowed(ref) and new != ref:
+            self.assertEqual(new[:2], ("err", "ValueError"), label)
+        else:
+            self.assertEqual(new, ref, label)
 
     def test_fixed_seed_all_estimators(self) -> None:
-        """Ishigami and a linear model, 3 and 4 inputs, every estimator."""
-        for estimator in SOBOL_ESTIMATORS:
+        """Ishigami and a linear model, 3 and 4 inputs, each unchanged estimator."""
+        for estimator in _UNCHANGED_ESTIMATORS:
             for dimension, model in ((3, _ishigami_model), (4, _linear)):
                 a = _design(64, dimension, 1)
                 b = _design(64, dimension, 2)
@@ -680,7 +746,7 @@ class SobolEquivalenceTests(unittest.TestCase):
         self._same(_ishigami_model, a, b, "no-such-estimator")
         self._same(_ishigami_model, a, b, 3)  # type: ignore[arg-type]
         self.assertEqual(
-            _outcome(lambda: estimate_sobol_indices(3, a, b)),  # type: ignore[arg-type]
+            _outcome(lambda: _current_sobol(3, a, b)),  # type: ignore[arg-type]
             _outcome(lambda: _ref_estimate_sobol_indices(3, a, b)),  # type: ignore[arg-type]
         )
 
@@ -693,7 +759,7 @@ class SobolEquivalenceTests(unittest.TestCase):
                 for estimator in ("saltelli2010", "janon"):
                     outcomes = []
                     for function in (
-                        estimate_sobol_indices,
+                        _current_sobol,
                         _ref_estimate_sobol_indices,
                     ):
                         state = {"n": 0}
@@ -708,8 +774,11 @@ class SobolEquivalenceTests(unittest.TestCase):
                             lambda: function(wrap(model), a, b, estimator=estimator)
                         )
                         outcomes.append((outcome, log))
+                    label = (repr(bad), position, estimator)
+                    (new, log_new), (ref, log_ref) = outcomes
+                    self._agree(new, ref, label)
                     self.assertEqual(
-                        outcomes[0], outcomes[1], (repr(bad), position, estimator)
+                        _expected_log(ref, log_new, log_ref), log_ref, label
                     )
 
     def test_constant_and_failing_models(self) -> None:
@@ -773,11 +842,13 @@ class SobolEquivalenceTests(unittest.TestCase):
         b = tuple(_design(20, 3, 14))
         ya = tuple(_ishigami_model(r) for r in a)
         yb = tuple(_ishigami_model(r) for r in b)
-        for estimator in SOBOL_ESTIMATORS[1:]:
+        for estimator in _UNCHANGED_ESTIMATORS[1:]:
             self.assertEqual(
                 _outcome(
-                    lambda: analysis_module._alternative_sobol(
-                        _ishigami_model, a, b, ya, yb, estimator
+                    lambda: _without_errors(
+                        analysis_module._alternative_sobol(
+                            _ishigami_model, a, b, ya, yb, estimator
+                        )
                     )
                 ),
                 _outcome(
@@ -949,11 +1020,13 @@ def _golden_sobol() -> dict[str, str]:
     out: dict[str, str] = {}
     a = _design(256, 3, 41)
     b = _design(256, 3, 42)
-    for estimator in SOBOL_ESTIMATORS:
+    for estimator in _UNCHANGED_ESTIMATORS:
         out[estimator] = _digest(
-            _outcome(
-                lambda e=estimator: estimate_sobol_indices(
-                    _ishigami_model, a, b, estimator=e
+            _six_fields(
+                _outcome(
+                    lambda e=estimator: _current_sobol(
+                        _ishigami_model, a, b, estimator=e
+                    )
                 )
             )
         )
@@ -976,8 +1049,6 @@ GOLDEN: dict[str, Any] = {
     },
     "sobol": {
         "saltelli2010": "7c0f54be0a330329",
-        "saltelli2002": "3493bda7404a4aac",
-        "sobol2007": "a94c3d9cb6119b91",
         "jansen": "0cd7cc4986fee919",
         "martinez": "19a34d2d696a0b01",
         "janon": "9dea19e4080cbd8d",
@@ -990,7 +1061,7 @@ class GoldenTests(unittest.TestCase):
 
     @recorded_platform_only
     def test_sobol_studies(self) -> None:
-        """Sobol studies of every estimator reproduce the recorded digests."""
+        """Sobol studies of the unchanged estimators reproduce the digests."""
         self.assertEqual(_golden_sobol(), GOLDEN["sobol"])
 
 

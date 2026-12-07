@@ -21,6 +21,9 @@ def gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...
     Returns:
         Nodes and positive weights (summing to two).
 
+    Raises:
+        ValueError: If ``order`` is not an integer of at least one.
+
     Equation:
         [EQ-INF-DIST-NCT-002].
 
@@ -28,6 +31,8 @@ def gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...
         [REF-DAVIS-RABINOWITZ-1984, Section 2.7].
 
     """
+    if isinstance(order, bool) or not isinstance(order, int) or order < 1:
+        raise ValueError("order must be an integer of at least 1")
     nodes: list[float] = []
     weights: list[float] = []
     for index in range(1, order + 1):
