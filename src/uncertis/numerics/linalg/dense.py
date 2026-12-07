@@ -176,7 +176,15 @@ def dot(left: Vector, right: Vector) -> float:
         right: Finite vector of equal length.
 
     Returns:
-        ``sum_i left_i right_i``.
+        ``sum_i left_i right_i``. When the products or their partial sums leave
+        the double range (``math.fsum`` then raises) the sum is evaluated
+        again on terms scaled by an exact power of two: the result is the
+        correctly rounded sum of the products, each rounded as ``left_i *
+        right_i`` would be with an unbounded exponent range, with terms below
+        ``2**-2000`` times the largest one possibly rounded to a subnormal or
+        dropped. An inner product that
+        exceeds the double range is returned as ``inf`` or ``-inf``, not
+        raised.
 
     Raises:
         ValueError: If lengths differ.
@@ -187,7 +195,42 @@ def dot(left: Vector, right: Vector) -> float:
     """
     if len(left) != len(right):
         raise ValueError("vectors must have equal length")
-    return math.fsum(map(mul, left, right))
+    try:
+        return math.fsum(map(mul, left, right))
+    except (OverflowError, ValueError):
+        return _scaled_dot(left, right)
+
+
+def _scaled_dot(left: Vector, right: Vector) -> float:
+    """Return the inner product of finite vectors whose terms overflow.
+
+    Each product is formed from the mantissas (``math.frexp``), which rounds
+    it as the ordinary product would round, and its exponent is lowered by a
+    common shift so that the largest term is below ``2**(1000 - b)`` for a
+    sum of fewer than ``2**b`` terms. The scaled terms are summed exactly by
+    ``math.fsum``, which cannot overflow, and the sum is multiplied back by
+    powers of two with ordinary float multiplication, which yields an
+    infinity when the inner product is not representable.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 1.1]. No named equation is needed.
+
+    """
+    terms: list[tuple[float, int]] = []
+    for a, b in zip(left, right, strict=True):
+        if a != 0.0 and b != 0.0:
+            ma, ea = math.frexp(a)
+            mb, eb = math.frexp(b)
+            terms.append((ma * mb, ea + eb))
+    if not terms:
+        return 0.0
+    shift = max(e for _, e in terms) - 1000 + len(terms).bit_length()
+    total = math.fsum(math.ldexp(m, e - shift) for m, e in terms)
+    while shift > 0:
+        step = min(shift, 600)
+        total *= 2.0**step
+        shift -= step
+    return total
 
 
 def norm(vector: Vector) -> float:

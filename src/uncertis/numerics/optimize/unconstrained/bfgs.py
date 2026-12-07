@@ -99,6 +99,9 @@ def _bfgs_core(
     first_update = True
     for iteration in range(max_iterations):
         g_norm = norm(g)
+        unverifiable = _unrepresentable_resolution(resolution, x, value)
+        if unverifiable is not None:
+            return x, value, g, iteration, False, unverifiable
         verdict = _gradient_verdict(g_norm, gradient_tolerance, resolution, x, value)
         if verdict is not None:
             return x, value, g, iteration, True, verdict
@@ -109,6 +112,17 @@ def _bfgs_core(
             first_update = True
             direction = tuple(-d for d in g)
             slope = -dot(g, g)
+        if math.isinf(slope):
+            return (
+                x,
+                value,
+                g,
+                iteration,
+                False,
+                "the slope along the search direction is not representable in "
+                f"double precision (gradient norm {g_norm:.3g}); the objective "
+                "is too large in scale for the line search",
+            )
         initial = 1.0
         if first_update:
             initial = min(1.0, 1.0 / max(norm(direction), 1e-300))
@@ -178,6 +192,9 @@ def _bfgs_core(
             for si, xi, scale in zip(s, candidate, scales, strict=True)
         )
         x, value, g = candidate, candidate_value, new_g
+        unverifiable = _unrepresentable_resolution(resolution, x, value)
+        if unverifiable is not None:
+            return x, value, g, iteration + 1, False, unverifiable
         verdict = _gradient_verdict(norm(g), gradient_tolerance, resolution, x, value)
         if verdict is not None:
             return x, value, g, iteration + 1, True, verdict
@@ -256,6 +273,28 @@ def _relative_gradient(g: Vector, x: Vector, value: float, scales: Vector) -> fl
         abs(gi) * max(abs(xi), scale)
         for gi, xi, scale in zip(g, x, scales, strict=True)
     ) / max(abs(value), 1.0)
+
+
+def _unrepresentable_resolution(
+    resolution: Callable[[Vector, float], float] | None, x: Vector, value: float
+) -> str | None:
+    """Return a message when the finite-difference error is not representable.
+
+    A rounding error of the gradient beyond the double range means the
+    difference quotient carries no information, so no gradient test can be
+    accepted or refused; the run stops without convergence.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 8.1]. No equation is evaluated.
+
+    """
+    if resolution is None or math.isfinite(resolution(x, value)):
+        return None
+    return (
+        "the rounding error of the finite-difference gradient is not "
+        "representable in double precision, so the gradient test cannot be "
+        "applied (the objective is too large in scale for the step used)"
+    )
 
 
 def _gradient_verdict(
@@ -519,7 +558,11 @@ def minimize_bfgs(
     * a line search that finds no decrease gives ``converged=True`` only
       when the predicted quasi-Newton decrease ``-g'p/2`` is below
       ``16 eps |f|`` (the decrease cannot be represented); otherwise the run
-      has stalled and ``converged=False``, as for the iteration limit.
+      has stalled and ``converged=False``, as for the iteration limit;
+    * an objective so large that the slope ``g'p`` along the search
+      direction, or the rounding error ``r`` of a difference gradient, leaves
+      the double range gives ``converged=False`` and a message that says
+      which quantity is not representable; no exception is raised.
 
     ``objective_noise`` states an absolute rounding error of ``f`` that the
     optimizer cannot know, for example that of a log-determinant of an
@@ -656,7 +699,9 @@ def minimize_bfgs(
         """Estimate the rounding error of the central-difference gradient norm.
 
         Each component carries an error of about ``eps |f| / h_i`` from
-        rounding ``f`` at the two shifted points ([EQ-OPT-FD-003]).
+        rounding ``f`` at the two shifted points ([EQ-OPT-FD-003]). The
+        Euclidean norm is formed without squaring out of range; it is
+        ``inf`` when it is not representable.
 
         References:
             [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
@@ -670,7 +715,7 @@ def minimize_bfgs(
             typical_scale=inner_scales,
         )
         magnitude = _EPS * max(abs(value), 1e-300)
-        return math.sqrt(math.fsum((magnitude / h) ** 2 for h in steps))
+        return math.hypot(*(magnitude / h for h in steps))
 
     stated_noise: Callable[[Vector, float], float] | None = None
     if callable(objective_noise):

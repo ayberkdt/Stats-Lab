@@ -128,13 +128,14 @@ class RiemannianLBFGSResult(RiemannianResult):
             the pairs.
         pairs_stored: Pairs that passed the curvature condition at creation.
         pairs_skipped: Pairs rejected at creation (``<s, y>`` not above the
-            threshold).
+            threshold, or so small that ``1 / <s, y>`` is not a double).
         pairs_dropped: Stored pairs removed because the curvature condition
             failed after a transport.
         pairs_transported: Transport applications to stored pairs (two vectors
             per pair count as one).
         memory_resets: Times the memory was cleared because the quasi-Newton
-            direction was not a descent direction or the search failed.
+            direction was not finite, not a descent direction, or the search
+            failed.
         final_pairs: Pairs in the memory at the end.
         curvature_threshold: The constant ``c`` of the curvature condition.
 
@@ -277,6 +278,10 @@ def _admissible(
 ) -> float | None:
     """Return ``<s, y>`` if it exceeds ``threshold ||s|| ||y||``, else ``None``.
 
+    A pair whose ``<s, y>`` is so small that ``1 / <s, y>`` is not a double
+    (a subnormal ``<s, y>``) is refused as well, whatever the threshold: the
+    two-loop recursion needs that reciprocal.
+
     References:
         [EQ-OPT-RIEM-012].
 
@@ -286,7 +291,7 @@ def _admissible(
     ny = manifold.norm(x, y)
     if not (math.isfinite(sy) and ns > 0.0 and ny > 0.0):
         return None
-    if sy > threshold * ns * ny:
+    if sy > threshold * ns * ny and math.isfinite(1.0 / sy):
         return sy
     return None
 
@@ -416,11 +421,14 @@ def riemannian_lbfgs(
         quasi_newton = bool(pairs)
         if quasi_newton:
             d = _scale(-1.0, two_loop_direction(g, [(s, y) for s, y, _ in pairs]))
-            d = mf.project_tangent(x, d)
-            dn = mf.norm(x, d)
-            if not (math.isfinite(dn) and dn > 0.0) or (
-                mf.inner(x, g, d) >= -1e-10 * gn * dn
-            ):
+            if all(math.isfinite(c) for c in d):
+                d = mf.project_tangent(x, d)
+                dn = mf.norm(x, d)
+                usable = math.isfinite(dn) and dn > 0.0
+                usable = usable and not (mf.inner(x, g, d) >= -1e-10 * gn * dn)
+            else:
+                usable = False
+            if not usable:
                 memory_resets += 1
                 pairs.clear()
                 quasi_newton = False
