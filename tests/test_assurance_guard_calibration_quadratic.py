@@ -369,6 +369,68 @@ class QuadraticInverseUnitOfReferenceTests(unittest.TestCase):
                     self.assertTrue(inv.converged, inv.reason)
                     self.assertLess(min(abs(t - r) for r in roots), 1e-6)
 
+    def test_estimate_far_below_the_calibrated_range(self) -> None:
+        """A zero check: the reading ``1 + 2e-13`` has the root ``t = 1e-13``.
+
+        The magnitude of such an estimate is no length to measure a step
+        in: rounding moves it by a part in a thousand of itself. The
+        calibrated range is.
+        """
+        for scale in self.SCALES:
+            with self.subTest(scale=scale):
+                inv = quadratic_gain_inverse_prediction(
+                    self._fit(scale), [1.0 + 2e-13], [[1e-4]], start=[0.3 * scale]
+                )
+                self.assertTrue(inv.converged, inv.reason)
+                self.assertAlmostEqual(inv.x[0] / scale, 1e-13, delta=1e-14)
+
+    def test_least_squares_estimate_far_below_the_calibrated_range(self) -> None:
+        """Two channels that disagree, with their compromise next to zero.
+
+        ``y_1 = 1 + 2 t + t^2 / 2`` and ``y_2 = 3 - t + t^2 / 4`` are read as
+        ``(1.01, 3.08 + 1e-9)`` with variances ``1e-4`` and ``4e-4``. The
+        weighted sum of squares is smallest near ``t = -6e-11``; the
+        reference is the zero of its derivative by bisection. The residuals
+        do not vanish there, so rounding moves the estimate by more than
+        ``1e-11`` of itself, and only a step measured in the calibrated range
+        meets the tolerance.
+        """
+        y0 = (1.01, 3.08 + 1e-9)
+        weight = (1.0 / 1e-4, 1.0 / 4e-4)
+
+        def slope(t: float) -> float:
+            f = (1.0 + 2.0 * t + 0.5 * t * t, 3.0 - t + 0.25 * t * t)
+            d = (2.0 + t, -1.0 + 0.5 * t)
+            return math.fsum(
+                w * (y - v) * g for w, y, v, g in zip(weight, y0, f, d, strict=True)
+            )
+
+        low, high = -1e-6, 1e-6
+        self.assertGreater(slope(low), 0.0)
+        self.assertLess(slope(high), 0.0)
+        for _ in range(200):
+            mid = 0.5 * (low + high)
+            if slope(mid) > 0.0:
+                low = mid
+            else:
+                high = mid
+        reference = 0.5 * (low + high)
+        self.assertLess(abs(reference), 1e-9)
+        ts = [-4.0 + 0.5 * k for k in range(17)]
+        for scale in self.SCALES:
+            with self.subTest(scale=scale):
+                fit = quadratic_gain_fit(
+                    [scale * t for t in ts],
+                    [[1.0 + 2.0 * t + 0.5 * t * t, 3.0 - t + 0.25 * t * t] for t in ts],
+                    [(0, 0)],
+                    error_covariance=[[1e-4, 0.0], [0.0, 4e-4]],
+                )
+                inv = quadratic_gain_inverse_prediction(
+                    fit, y0, [[1e-4, 0.0], [0.0, 4e-4]]
+                )
+                self.assertTrue(inv.converged, inv.reason)
+                self.assertAlmostEqual(inv.x[0] / scale, reference, delta=1e-13)
+
     def test_variance_scales_with_the_square_of_the_unit(self) -> None:
         """``u(x) / a`` for the reading 5 is the value found at ``a = 1``."""
         unit = quadratic_gain_inverse_prediction(self._fit(1.0), [5.0], [[1e-4]])
@@ -532,6 +594,38 @@ class JointEivUnitTests(unittest.TestCase):
                 self.assertAlmostEqual(
                     fit.offset[0], self.offset, delta=1e-9 * abs(self.gain)
                 )
+
+    def test_offset_far_below_its_standard_error(self) -> None:
+        """Data antisymmetric about the origin, raised by ``1e-13``.
+
+        The offset is ``1e-13`` and the gain is Deming's. The magnitude of
+        such a coefficient is no length to measure a step in; its standard
+        error is.
+        """
+        half = [0.5 + k for k in range(6)]
+        dx = (0.31, -1.12, 0.74, 0.05, -0.58, 1.33)
+        dy = (-0.72, 0.18, 1.05, -0.33, 0.61, -1.27)
+        xs = [t + 0.4 * w for t, w in zip(half, dx, strict=True)]
+        ys = [2.0 * t + 0.3 * v for t, v in zip(half, dy, strict=True)]
+        xs = [-x for x in reversed(xs)] + xs
+        ys = [-y for y in reversed(ys)] + ys
+        self.assertEqual(math.fsum(xs), 0.0)
+        self.assertEqual(math.fsum(ys), 0.0)
+        raised = [y + 1e-13 for y in ys]
+        sxx = math.fsum(x * x for x in xs)
+        syy = math.fsum(y * y for y in ys)
+        sxy = math.fsum(x * y for x, y in zip(xs, ys, strict=True))
+        delta = 0.09 / 0.16
+        d = syy - delta * sxx
+        gain = (d + math.sqrt(d * d + 4.0 * delta * sxy * sxy)) / (2.0 * sxy)
+        for b in self.SCALES:
+            with self.subTest(b=b):
+                fit = joint_eiv_gain_fit(
+                    xs, [b * y for y in raised], [[0.16]], [[0.09 * b * b]]
+                )
+                self.assertTrue(fit.converged)
+                self.assertAlmostEqual(fit.gain[0][0] / b, gain, delta=1e-9 * gain)
+                self.assertAlmostEqual(fit.offset[0] / b, 1e-13, delta=2e-14)
 
     def test_reported_step_is_in_units_of_the_estimate(self) -> None:
         """The reported step does not depend on the unit of the readings."""
