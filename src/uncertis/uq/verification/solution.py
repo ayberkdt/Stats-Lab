@@ -148,7 +148,11 @@ def richardson_extrapolation(
     Raises:
         TypeError: If an argument is not real.
         ValueError: If an argument is non-finite, ``r<=1``, or ``order<=0``.
-        OverflowError: If exponentiation or the extrapolated result is non-finite.
+        OverflowError: If exponentiation or the extrapolated result is
+            non-finite, including a ratio and order whose factor
+            ``r^p - 1`` is below the smallest representable number (the
+            correction is then unbounded unless ``medium == fine``, which
+            extrapolates to ``fine``).
 
     Equation:
         [EQ-VV-002].
@@ -166,11 +170,19 @@ def richardson_extrapolation(
     if checked_order <= 0.0:
         raise ValueError("order must be positive")
     try:
-        denominator = math.pow(ratio, checked_order) - 1.0
+        denominator = math.expm1(checked_order * math.log(ratio))
     except OverflowError as error:
         raise OverflowError("refinement factor overflowed finite arithmetic") from error
     if not math.isfinite(denominator):
         raise OverflowError("refinement factor overflowed finite arithmetic")
+    if denominator == 0.0:
+        if fine_value == medium_value:
+            return fine_value
+        raise OverflowError(
+            "Richardson extrapolation is not finite: the refinement factor "
+            f"r^p - 1 underflows to zero for ratio {ratio!r} and order "
+            f"{checked_order!r}"
+        )
     result = fine_value + (fine_value - medium_value) / denominator
     if not math.isfinite(result):
         raise OverflowError("Richardson extrapolation is not finite")

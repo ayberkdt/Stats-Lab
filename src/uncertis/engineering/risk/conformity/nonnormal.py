@@ -47,7 +47,6 @@ from statistics import NormalDist
 
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
-from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.scalar import (
     GlobalConformityRisks,
     _legendre_rule,
@@ -1181,6 +1180,32 @@ class VectorSpec:
         )
 
 
+def _after_sd(sd_now: float, noise_sd: float) -> float:
+    """Return the posterior sd after one reading of noise sd ``noise_sd``.
+
+    The value ``sqrt(s^2 n^2 / (s^2 + n^2))`` is evaluated as
+    ``a / sqrt(1 + (a / b)^2)`` with ``a = min(s, n)`` and ``b = max(s, n)``,
+    so that squares of very small or very large standard deviations neither
+    underflow to zero (a zero posterior spread) nor overflow to infinity.
+
+    Args:
+        sd_now: Current posterior standard deviation, positive.
+        noise_sd: Positive standard deviation of the new reading, possibly
+            infinite (an uninformative reading).
+
+    Returns:
+        The posterior standard deviation, at most ``min(sd_now, noise_sd)``.
+
+    References:
+        [EQ-MEAS-VOI-001]; precision-weighted combination of two normal
+        sources.
+
+    """
+    small, large = min(sd_now, noise_sd), max(sd_now, noise_sd)
+    ratio = small / large
+    return small / math.sqrt(1.0 + ratio * ratio)
+
+
 def _band(mean: float, sd: float, lo: float, hi: float) -> float:
     """Return ``P(lo <= X <= hi)`` for ``X ~ N(mean, sd^2)``.
 
@@ -1602,7 +1627,9 @@ def vector_best_retest(
         means: Posterior mean of each component after the first reading.
         sds: Positive posterior standard deviations.
         retest_noise_sds: Positive noise standard deviation of a second
-            reading of each component.
+            reading of each component. Any positive value is admitted: a
+            noise far below the posterior spread gains what a perfect
+            reading would, one far above it gains nothing.
         spec: Limits, losses and the cost per extra reading.
         max_components: 1 or 2, the largest subset read together.
         inner_order: Gauss-Legendre nodes per piece of the nested rule used

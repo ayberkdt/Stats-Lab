@@ -74,7 +74,7 @@ from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import (
     UNIVERSAL_GAS_CONSTANT,
-    area_ratio_from_mach,
+    _log_area_ratio,
     exit_mach_from_area_ratio,
 )
 from uncertis.uq import FailurePolicy, QuantityOfInterest
@@ -607,7 +607,11 @@ def local_mach(gamma: float, area_ratio: float, *, supersonic: bool) -> float:
     Supersonic branch: the bracketed Newton root of
     :func:`~uncertis.engineering.aerospace.liquid_engine.exit_mach_from_area_ratio`.
     Subsonic branch: bisection on ``M in (0, 1]`` of the strictly decreasing
-    ``A/A*(M)``.
+    ``ln A/A*(M)``. Since ``A/A*(M) >= c / M`` with ``c = (2/(g+1))^((g+1) /
+    (2 (g-1)))``, the root lies above ``c / (A/A_t)``, which is the lower
+    end of the bracket; the bracket is first halved geometrically, then
+    linearly, so that the root is found at any ratio for which it is
+    representable.
 
     Args:
         gamma: Ratio of specific heats, ``> 1``.
@@ -619,7 +623,10 @@ def local_mach(gamma: float, area_ratio: float, *, supersonic: bool) -> float:
 
     Raises:
         TypeError: If an argument has the wrong type.
-        ValueError: If ``area_ratio < 1`` or ``gamma <= 1``.
+        ValueError: If ``area_ratio < 1`` or ``gamma <= 1``, if the ratio is
+            too large for the supersonic Mach bracket, or if it is so large
+            that the subsonic Mach number underflows; the message names the
+            ratio.
         RuntimeError: If the supersonic solve does not converge.
 
     Equation:
@@ -638,14 +645,35 @@ def local_mach(gamma: float, area_ratio: float, *, supersonic: bool) -> float:
     if ratio == 1.0:
         return 1.0
     if supersonic:
-        solution = exit_mach_from_area_ratio(g, ratio)
+        try:
+            solution = exit_mach_from_area_ratio(g, ratio)
+        except ValueError as error:
+            raise ValueError(
+                f"area_ratio {ratio!r} is too large for the supersonic Mach bracket"
+            ) from error
         if not solution.converged:
             raise RuntimeError("supersonic area-Mach solve did not converge")
         return solution.mach
-    low, high = 1e-9, 1.0
+    target = math.log(ratio)
+    power = (g + 1.0) / (2.0 * (g - 1.0))
+    low = math.exp(power * math.log(2.0 / (g + 1.0)) - target)
+    if low == 0.0:
+        raise ValueError(
+            f"area_ratio {ratio!r} is too large: the subsonic Mach number "
+            "is not representable"
+        )
+    high = 1.0
+    for _ in range(200):
+        if high <= 2.0 * low:
+            break
+        mid = math.sqrt(low) * math.sqrt(high)
+        if _log_area_ratio(g, mid) > target:
+            low = mid
+        else:
+            high = mid
     for _ in range(200):
         mid = 0.5 * (low + high)
-        if area_ratio_from_mach(g, mid) > ratio:
+        if _log_area_ratio(g, mid) > target:
             low = mid
         else:
             high = mid

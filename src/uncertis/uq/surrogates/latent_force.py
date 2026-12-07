@@ -1178,7 +1178,9 @@ def fit_latent_force_model(
             ``"decays"``, ``"sensitivities"``, ``"basals"``,
             ``"lengthscale"``, ``"noise_variances"``); e.g. known thermal
             time constants and a calibrated gain make the force the only
-            unknown.
+            unknown. Held basals are the basal inputs ``B_c`` themselves
+            (they do not follow the decays through ``B = mu D``) and are
+            returned exactly as given.
         restarts: Number of optimizer starts (``>= 1``).
         seed: Seed of the restart perturbations.
         max_iterations: BFGS iteration limit per start.
@@ -1232,6 +1234,7 @@ def fit_latent_force_model(
         raise ValueError(
             f"unknown parameter group in fixed; choose from {sorted(groups)}"
         )
+    basals_held = "basals" in held
     # full vector layout: log D (P), S (P), mu = B/D (P), log l, log noise (P)
     full_start = (
         tuple(math.log(v) for v in d0)
@@ -1273,7 +1276,12 @@ def fit_latent_force_model(
         """
         d = tuple(math.exp(v) for v in theta[:count])
         s = tuple(theta[count : 2 * count])
-        b = tuple(m * r for m, r in zip(theta[2 * count : 3 * count], d, strict=True))
+        if basals_held:
+            b = b0
+        else:
+            b = tuple(
+                m * r for m, r in zip(theta[2 * count : 3 * count], d, strict=True)
+            )
         ell = math.exp(theta[3 * count])
         noise = tuple(math.exp(v) for v in theta[3 * count + 1 :])
         return d, s, b, ell, noise
@@ -1295,13 +1303,15 @@ def fit_latent_force_model(
         d, s, b, ell, noise = unpack(theta)
         evaluations[0] += 1
         value, grad = _evaluate(chan_t, chan_y, d, s, b, ell, noise, init, True)
-        # the optimizer works with the equilibrium level mu = B / D, which is
-        # nearly orthogonal to the decay: B = mu D, so
-        # d/dlog D |_mu = d/dlog D |_B + B d/dB and d/dmu = D d/dB
+        # with free basals the optimizer works with the equilibrium level
+        # mu = B / D, which is nearly orthogonal to the decay: B = mu D, so
+        # d/dlog D |_mu = d/dlog D |_B + B d/dB and d/dmu = D d/dB; held
+        # basals stay B itself and the decay gradient is the plain partial
         converted = list(grad)
-        for c in range(count):
-            converted[c] += b[c] * grad[2 * count + c]
-            converted[2 * count + c] = d[c] * grad[2 * count + c]
+        if not basals_held:
+            for c in range(count):
+                converted[c] += b[c] * grad[2 * count + c]
+                converted[2 * count + c] = d[c] * grad[2 * count + c]
         result = (-value, tuple(-converted[i] for i in free_index))
         if len(cache) > 8:
             cache.clear()
