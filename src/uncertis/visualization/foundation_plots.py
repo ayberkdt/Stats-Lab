@@ -1028,6 +1028,60 @@ def plot_refinement_convergence(
     return axes
 
 
+def _three_digits(value: float) -> str:
+    """Write a positive number to three significant digits without an exponent.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+    """
+    return f"{float(f'{value:.3g}'):g}"
+
+
+def _interval_width_title(
+    confidence: float, sizes: tuple[int, ...], first: float, last: float
+) -> str:
+    """State how the interval width changed between the first and last size.
+
+    The factor is the ratio of the two widths read from the data; a width of
+    zero is named instead of being divided by.
+
+    Args:
+        confidence: Confidence level of the last interval.
+        sizes: Strictly increasing sample sizes.
+        first: Width of the first interval.
+        last: Width of the last interval.
+
+    Returns:
+        A title that says narrows, widens, keeps, or zero width.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+    """
+    head = f"The {confidence:.0%} interval"
+    growth = (
+        str(sizes[-1] // sizes[0])
+        if sizes[-1] % sizes[0] == 0
+        else _three_digits(sizes[-1] / sizes[0])
+    )
+    tail = f"as N grows {growth}x"
+    if first == 0.0 and last == 0.0:
+        return f"{head} has zero width at N = {sizes[0]} and N = {sizes[-1]}"
+    if last == 0.0:
+        return f"{head} shrinks to zero width {tail}"
+    if first == 0.0:
+        return f"{head} widens from zero width {tail}"
+    factor = max(first, last) / min(first, last)
+    if math.isinf(factor):
+        factor_text = "by more than 1e308"
+    elif _three_digits(factor) == "1":
+        return f"{head} keeps its width {tail}"
+    else:
+        factor_text = f"{_three_digits(factor)}x"
+    return f"{head} {'narrows' if first > last else 'widens'} {factor_text} {tail}"
+
+
 @themed
 def plot_monte_carlo_convergence(
     estimates: Iterable[MonteCarloEstimate],
@@ -1045,7 +1099,10 @@ def plot_monte_carlo_convergence(
         ax: Optional Matplotlib axes; a new axes is created when omitted.
 
     Returns:
-        Axes with log-sample-size estimate path and confidence band.
+        Axes with log-sample-size estimate path and confidence band. The
+        title states what the interval width did between the first and the
+        last estimate: it narrows or widens by a factor given to three
+        significant digits, keeps its width, or has or reaches zero width.
 
     Raises:
         TypeError: If an item is not a Monte Carlo estimate.
@@ -1084,11 +1141,10 @@ def plot_monte_carlo_convergence(
         reference_line(axes, y=checked_reference, label=reference_label)
     confidence = trace[-1].confidence_interval.confidence
     axis_labels(axes, axis_title("sample_size"), axis_title("estimate"))
-    width_ratio = (uppers[0] - lowers[0]) / max(uppers[-1] - lowers[-1], 1e-300)
+    width_last = uppers[-1] - lowers[-1]
     title_block(
         axes,
-        f"The {confidence:.0%} interval narrows {width_ratio:.0f}x as N grows "
-        f"{sizes[-1] // sizes[0]}x",
+        _interval_width_title(confidence, sizes, uppers[0] - lowers[0], width_last),
         "Line: running Monte Carlo estimate. Band: its reported confidence interval",
     )
     return axes

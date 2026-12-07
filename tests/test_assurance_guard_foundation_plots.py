@@ -175,5 +175,99 @@ class ContinuousFunctionsInfiniteDensityTests(_FigureCase):
             fp.plot_continuous_functions(_Broken(), lower=0.0, upper=1.0, points=5)
 
 
+def _estimate(size: int, half_width: float, centre: float = 1.0) -> Any:
+    """Return a Monte Carlo estimate whose interval has the given half-width."""
+    from uncertis.stats.inference import ConfidenceInterval
+    from uncertis.uq.monte_carlo import MonteCarloEstimate
+
+    return MonteCarloEstimate(
+        centre,
+        1.0,
+        half_width / 1.96,
+        ConfidenceInterval(centre - half_width, centre + half_width, 0.95, "normal"),
+        size,
+        size,
+    )
+
+
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class MonteCarloConvergenceTitleTests(_FigureCase):
+    """The title states what the interval width did between first and last N."""
+
+    def _title(self, first: tuple[int, float], last: tuple[int, float]) -> str:
+        """Return the title of the figure for two estimates."""
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_monte_carlo_convergence([_estimate(*first), _estimate(*last)])
+        return str(axes.get_title(loc="left"))
+
+    def test_halved_width_narrows_by_two(self) -> None:
+        """Half-widths 0.1 and 0.05 are a factor 0.1/0.05 = 2 narrower."""
+        self.assertEqual(
+            self._title((100, 0.1), (200, 0.05)),
+            "The 95% interval narrows 2x as N grows 2x",
+        )
+
+    def test_quadrupled_width_widens_by_four(self) -> None:
+        """Half-widths 0.1 and 0.4 are a factor 0.4/0.1 = 4 wider, not 'narrows 0x'."""
+        title = self._title((100, 0.1), (200, 0.4))
+        self.assertEqual(title, "The 95% interval widens 4x as N grows 2x")
+
+    def test_fractional_ratios_keep_three_digits(self) -> None:
+        """Half-widths 0.1 and 0.08 give 1.25; sizes 100 and 150 grow 1.5 times."""
+        self.assertEqual(
+            self._title((100, 0.1), (150, 0.08)),
+            "The 95% interval narrows 1.25x as N grows 1.5x",
+        )
+
+    def test_equal_widths_are_unchanged(self) -> None:
+        """Equal half-widths keep their width, whatever the sizes."""
+        self.assertEqual(
+            self._title((100, 0.1), (400, 0.1)),
+            "The 95% interval keeps its width as N grows 4x",
+        )
+
+    def test_width_that_vanishes_is_stated_not_divided(self) -> None:
+        """A last width of zero is named, with no 300-digit factor in the title."""
+        title = self._title((100, 0.1), (200, 0.0))
+        self.assertEqual(title, "The 95% interval shrinks to zero width as N grows 2x")
+        self.assertLess(len(title), 80)
+
+    def test_width_that_starts_at_zero_widens_from_zero(self) -> None:
+        """A first width of zero and a positive last width is a widening."""
+        self.assertEqual(
+            self._title((100, 0.0), (200, 0.1)),
+            "The 95% interval widens from zero width as N grows 2x",
+        )
+
+    def test_zero_widths_at_both_ends_are_stated(self) -> None:
+        """Two zero widths give 'zero width', not 'narrows 0x'."""
+        self.assertEqual(
+            self._title((100, 0.0), (200, 0.0)),
+            "The 95% interval has zero width at N = 100 and N = 200",
+        )
+
+    def test_factor_sweep_matches_the_ratio_of_half_widths(self) -> None:
+        """For half-widths 0.2 / k the stated factor is k, and for 0.2 * k it widens."""
+        for factor, text in ((1.5, "1.5"), (2.0, "2"), (10.0, "10"), (1000.0, "1000")):
+            with self.subTest(factor=factor):
+                narrow = self._title((100, 0.2), (200, 0.2 / factor))
+                self.assertIn(f"narrows {text}x as", narrow)
+                wide = self._title((100, 0.2), (200, 0.2 * factor))
+                self.assertIn(f"widens {text}x as", wide)
+
+    def test_factor_beyond_the_float_range_is_stated_as_a_bound(self) -> None:
+        """Widths 2e300 and 1e-323 have a ratio above 1e308; the title says so."""
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_monte_carlo_convergence(
+            [_estimate(100, 1e300, 0.0), _estimate(200, 5e-324, 0.0)]
+        )
+        self.assertEqual(
+            axes.get_title(loc="left"),
+            "The 95% interval narrows by more than 1e308 as N grows 2x",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
