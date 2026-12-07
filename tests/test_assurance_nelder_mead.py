@@ -121,6 +121,34 @@ class ValleyWithoutMinimiserTests(unittest.TestCase):
             self.assertLess(gap, 1e-5)
             self.assertGreater(gap, -1e-9)
 
+    def test_restart_that_moves_along_the_valley_is_not_a_confirmation(self) -> None:
+        """A restart that reproduces the value at another point confirms nothing.
+
+        ``(x y - 1)^2 + x^-10`` has the valley ``y = 1 / x`` with infimum 0
+        and no minimiser. At the two starts the value is already below the
+        tolerance ``1e-10``, so every restart reproduces it within the
+        tolerance, while the point moves along the valley by about one per
+        cent. The objective is evaluated with additions, multiplications and
+        one division.
+
+        References:
+            [REF-NELDER-MEAD-1965]. Closed form of the valley.
+
+        """
+
+        def valley(point: tuple[float, ...]) -> float:
+            """Return ``(x y - 1)^2 + x^-10``."""
+            residual = point[0] * point[1] - 1.0
+            t = 1.0 / (point[0] * point[0])
+            return residual * residual + t * t * t * t * t
+
+        for start in ([20.0, 0.05], [16.0, 0.0625]):
+            with self.subTest(start=start):
+                self.assertLess(valley(tuple(start)), 1e-10)
+                result = minimize_nelder_mead(valley, start)
+                self.assertFalse(result.converged, result.message)
+                self.assertIn("moved the point", result.message)
+
 
 class RefusalsAndUnitsTests(unittest.TestCase):
     """Refusals that existed before stay, and flat directions are reported.

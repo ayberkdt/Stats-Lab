@@ -181,6 +181,31 @@ class StatedObjectiveNoiseTests(unittest.TestCase):
                 )
                 self.assertFalse(result.converged, result.message)
 
+    def test_stall_on_the_first_search_is_not_accepted(self) -> None:
+        """A run whose first line search finds no decrease is not certified.
+
+        From a start within the rounding step of the minimiser the rounded
+        objective does not decrease along the first search direction. The
+        decrease that the unit model predicts there, ``|g|^2 / 2``, is below
+        the stated error, but that model has seen no curvature and its
+        prediction has no scale: the statement is read only after an update.
+        """
+        for step, offset in ((1e-6, 3e-4), (1e-8, 3e-5), (1e-10, 3e-6)):
+            start = (_CENTRE[0] + offset, _CENTRE[1])
+            with self.subTest(step=step):
+                predicted = 0.5 * math.fsum(g * g for g in _gradient(start))
+                self.assertLess(predicted, step)
+                result = minimize_bfgs(
+                    _rounded(step),
+                    start,
+                    gradient=_gradient,
+                    gradient_tolerance=1e-10,
+                    objective_noise=step,
+                )
+                self.assertFalse(result.converged, result.message)
+                self.assertEqual(result.iterations, 0)
+                self.assertIn("line search could not decrease", result.message)
+
     def test_invalid_statements(self) -> None:
         """A negative or non-finite error is an error of the caller."""
         for bad in (-1.0, math.inf, math.nan):

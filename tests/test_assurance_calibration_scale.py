@@ -366,6 +366,32 @@ class YorkScaleTest(unittest.TestCase):
                 self.assertTrue(fit.converged)
                 self.assertLessEqual(_rel(fit.slope, ref["slope"]), 1e-12)
 
+    def test_slope_below_the_normal_range_is_refused(self) -> None:
+        """A slope that is a subnormal number is refused although its variance is not.
+
+        References spread over ``1e150`` and indications over ``1e-160`` give
+        a slope of ``1e-310``, which has fewer than 16 digits in double
+        precision. With ``u_z = 1e10`` the variance of the slope is ``1e-281``,
+        an ordinary number, so only the check of the slope itself can refuse
+        the fit. Indications ten decades larger give a slope of ``1e-300`` and
+        are accepted.
+        """
+        x = [-2e150, -1e150, 0.0, 1e150, 2e150]
+        z = [-2e-160, -1e-160, 0.0, 1e-160, 2e-160]
+        zero, uz = [0.0] * 5, [1e10] * 5
+        for sign in (1.0, -1.0):
+            with self.subTest(sign=sign):
+                with self.assertRaises(ValueError) as caught:
+                    york_line(x, [sign * v for v in z], zero, uz)
+                self.assertTrue(
+                    str(caught.exception).startswith("slope is not representable"),
+                    str(caught.exception),
+                )
+        fit = york_line(x, [v * 1e10 for v in z], zero, uz)
+        self.assertLessEqual(_rel(fit.slope, 1e-300), 1e-12)
+        assert fit.covariance is not None
+        self.assertLessEqual(_rel(fit.covariance[0][0], 1e-281), 1e-12)
+
     def test_constant_ux_half(self) -> None:
         """u_x = 0.5 with u_z = 0.2 sc over fifteen decades."""
         self._check([0.5] * 6, 0.2)
