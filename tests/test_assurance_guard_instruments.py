@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import math
 import unittest
+from unittest import mock
 
+from uncertis.measurement.signal import instruments
 from uncertis.measurement.signal.instruments import (
     AffineResponse,
     Backlash,
@@ -268,6 +270,22 @@ class QuantizerProbabilityGuardTests(unittest.TestCase):
             Quantizer(1.0).code_probabilities(0.0, 1e12)
         with self.assertRaisesRegex(ValueError, "codes"):
             Quantizer(1.0).reading_moments(0.0, 1e12)
+
+    def test_support_limit_applies_to_the_count_of_codes(self) -> None:
+        """A support above the limit is refused and one at the limit is computed.
+
+        The limit is lowered to 100 codes so that both sides are cheap: with
+        ``sigma = 1`` and step 1 the support is about 80 codes, with
+        ``sigma = 4`` about 320.
+        """
+        quantizer = Quantizer(1.0)
+        with mock.patch.object(instruments, "_MAX_CODES", 100):
+            self.assertEqual(
+                round(math.fsum(quantizer.code_probabilities(0.0, 1.0).values()), 12),
+                1.0,
+            )
+            with self.assertRaisesRegex(ValueError, "codes"):
+                quantizer.code_probabilities(0.0, 4.0)
 
     def test_unrepresentable_support_is_refused(self) -> None:
         """``sigma = 1e308`` makes the support infinite: refused when unclipped."""
