@@ -549,7 +549,19 @@ def _fit_linear_family(
     if name == "student_t":
         law = StudentT(df, a, b)
         return law, (("nu", df), ("mu", a), ("sigma", b)), "closed-form", True, 2
-    return Uniform(a, a + b), (("lower", a), ("upper", a + b)), "closed-form", True, 2
+    upper = a + b
+    outside = [
+        f"the value {v!r} at probability {q!r}"
+        for q, v in zip(probabilities, values, strict=True)
+        if not a <= v <= upper
+    ]
+    if outside:
+        raise ValueError(
+            f"the fitted uniform law on [{a!r}, {upper!r}] does not contain "
+            + ", ".join(outside)
+            + "; the statements cannot come from a uniform law"
+        )
+    return Uniform(a, upper), (("lower", a), ("upper", upper)), "closed-form", True, 2
 
 
 def _positive_starts(
@@ -899,7 +911,9 @@ def fit_from_quantiles(
         ValueError: If the family is unknown, the statements are not
             increasing, fewer pairs than free parameters are given, a
             positive family gets non-positive values, ``bounds`` is misused,
-            or no admissible law reproduces the statements.
+            the fitted uniform interval does not contain an elicited value
+            (the message names the statement), or no admissible law
+            reproduces the statements.
 
     Equation:
         [EQ-INF-ELICIT-001].
@@ -2589,9 +2603,66 @@ def cooke_classical_model(
     )
 
 
+def _log_ratio(lower: float, upper: float) -> float:
+    """Return ``ln(upper/lower)`` for ``0 < lower <= upper`` without cancellation.
+
+    When ``upper <= 2 lower`` the difference ``upper - lower`` is exact in
+    floating point and ``log1p((upper - lower)/lower)`` keeps the relative
+    accuracy of a ratio close to one; otherwise the difference of logarithms
+    is accurate and cannot overflow.
+
+    References:
+        [EQ-INF-ELICIT-006]. No new equation.
+
+    """
+    if upper <= 2.0 * lower:
+        return math.log1p((upper - lower) / lower)
+    return math.log(upper) - math.log(lower)
+
+
+_LOG_UNIFORM_SERIES_SPAN = 1.0
+"""Spans ``ln(b/a)`` below this use the series of the variance (see below)."""
+
+
+def _log_uniform_variance_factor(span: float) -> float:
+    """Return ``g(s) = sinh(s)/s - 2 (cosh(s) - 1)/s^2`` as a series in ``s``.
+
+    For ``X = a e^U`` with ``U`` uniform on ``[0, s]`` (the log-uniform law on
+    ``[a, b]``, ``b = a e^s``) one has ``Var(X) = a b g(s)``, because
+    ``X = e^{s/2} e^V`` with ``V`` uniform on ``[-s/2, s/2]``,
+    ``E[e^V] = sinh(s/2)/(s/2)`` and ``E[e^{2V}] = sinh(s)/s``. Expanding both
+    gives ``g(s) = sum_{j>=1} 2 j s^{2j}/(2j + 2)!`` with no cancellation; its
+    first term is ``s^2/12``, the variance of the uniform law.
+
+    References:
+        [EQ-INF-ELICIT-006]. No new equation.
+
+    """
+    square = span * span
+    total = 0.0
+    term = square / 12.0
+    index = 1
+    while True:
+        total += term
+        index += 1
+        term *= (
+            square
+            * (2.0 * index)
+            / (2.0 * (index - 1) * (2 * index + 1) * (2 * index + 2))
+        )
+        if term <= 1e-18 * total:
+            return total + term
+
+
 @dataclass(frozen=True, slots=True)
 class _LogUniformBin:
     """Law with density proportional to ``1/x`` on ``[lower, upper]``.
+
+    The moments are computed without the subtraction of nearly equal terms:
+    the span ``ln(upper/lower)`` comes from :func:`_log_ratio` and the
+    variance of a narrow bin from a series, so that both moments keep full
+    relative accuracy for every ratio ``upper/lower`` above one and the
+    variance is never negative.
 
     References:
         [EQ-INF-ELICIT-006]. No new equation.
@@ -2602,13 +2673,13 @@ class _LogUniformBin:
     upper: float
 
     def _span(self) -> float:
-        """Return ``ln(upper/lower)``.
+        """Return ``ln(upper/lower)`` to full relative accuracy.
 
         References:
             [EQ-INF-ELICIT-006]. No new equation.
 
         """
-        return math.log(self.upper / self.lower)
+        return _log_ratio(self.lower, self.upper)
 
     def pdf(self, x: float) -> float:
         """Return ``1/(x ln(upper/lower))`` on the support, else ``0``.
@@ -2632,7 +2703,7 @@ class _LogUniformBin:
             return 0.0
         if x >= self.upper:
             return 1.0
-        return math.log(x / self.lower) / self._span()
+        return _log_ratio(self.lower, x) / self._span()
 
     def quantile(self, probability: float) -> float:
         """Return ``lower (upper/lower)^p``.
@@ -2657,12 +2728,21 @@ class _LogUniformBin:
     def variance(self) -> float:
         """Return the variance ``(upper^2 - lower^2)/(2 ln(upper/lower)) - mean^2``.
 
+        Below the span ``1`` the equivalent form ``lower upper g(s)`` with the
+        series of :func:`_log_uniform_variance_factor` is used, otherwise
+        ``m (c - m)`` with ``m = (upper - lower)/ln(upper/lower)`` and
+        ``c = (upper + lower)/2``. The result is ``inf`` when it exceeds the
+        float range.
+
         References:
             [EQ-INF-ELICIT-006]. No new equation.
 
         """
-        second = (self.upper**2 - self.lower**2) / (2.0 * self._span())
-        return second - self.mean**2
+        span = self._span()
+        if span < _LOG_UNIFORM_SERIES_SPAN:
+            return (self.lower * _log_uniform_variance_factor(span)) * self.upper
+        mean = (self.upper - self.lower) / span
+        return mean * (0.5 * self.upper + 0.5 * self.lower - mean)
 
 
 def cooke_decision_maker_law(
