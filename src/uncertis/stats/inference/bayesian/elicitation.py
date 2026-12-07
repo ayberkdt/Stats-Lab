@@ -95,6 +95,7 @@ References:
 from __future__ import annotations
 
 import bisect
+import inspect
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -262,13 +263,41 @@ def _positive_weights(
 def _normalised(weights: tuple[float, ...]) -> tuple[float, ...]:
     """Return ``weights`` scaled to sum to one.
 
+    The weights are first divided by a power of two near the largest, which is
+    exact, so that their sum can neither overflow nor underflow: only their
+    ratios matter. A weight smaller than the largest by more than the float
+    range becomes ``0.0``.
+
     References:
         Project validation policy [REF-UNCERTIS-VALIDATION].
         No mathematical equation is evaluated.
 
     """
-    total = math.fsum(weights)
-    return tuple(w / total for w in weights)
+    exponent = math.frexp(max(weights))[1]
+    scaled = tuple(math.ldexp(w, -exponent) for w in weights)
+    total = math.fsum(scaled)
+    return tuple(w / total for w in scaled)
+
+
+def _has_attribute(law: Any, attribute: str) -> bool:
+    """Return whether ``law`` has ``attribute`` without evaluating a property.
+
+    A property such as ``variance`` of a law with a huge scale overflows when
+    it is evaluated, which ``hasattr`` would report as a failure; the
+    attribute is therefore looked up statically first.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION].
+        No mathematical equation is evaluated.
+
+    """
+    missing = object()
+    if inspect.getattr_static(law, attribute, missing) is not missing:
+        return True
+    try:
+        return hasattr(law, attribute)
+    except ArithmeticError:
+        return True
 
 
 def _check_laws(laws: Sequence[Any]) -> tuple[Any, ...]:
@@ -289,7 +318,7 @@ def _check_laws(laws: Sequence[Any]) -> tuple[Any, ...]:
         raise ValueError("at least one law is required")
     for index, law in enumerate(result):
         for attribute in ("pdf", "cdf", "quantile", "mean", "variance"):
-            if not hasattr(law, attribute):
+            if not _has_attribute(law, attribute):
                 raise TypeError(f"law {index} lacks required {attribute!r}")
     return result
 
@@ -441,15 +470,17 @@ def _linear_fit(
 
     """
     total = math.fsum(weights)
+    exponent = math.frexp(max(abs(v) for v in values))[1]
+    unit = math.ldexp(1.0, exponent - 1)
+    small = tuple(math.ldexp(v, 1 - exponent) for v in values)
     z_bar = math.fsum(w * x for w, x in zip(weights, z, strict=True)) / total
-    v_bar = math.fsum(w * x for w, x in zip(weights, values, strict=True)) / total
+    v_bar = math.fsum(w * x for w, x in zip(weights, small, strict=True)) / total
     sxx = math.fsum(w * (x - z_bar) ** 2 for w, x in zip(weights, z, strict=True))
     sxy = math.fsum(
-        w * (x - z_bar) * (v - v_bar)
-        for w, x, v in zip(weights, z, values, strict=True)
+        w * (x - z_bar) * (v - v_bar) for w, x, v in zip(weights, z, small, strict=True)
     )
     slope = sxy / sxx
-    return v_bar - slope * z_bar, slope
+    return (v_bar - slope * z_bar) * unit, slope * unit
 
 
 def _refine(
@@ -505,7 +536,7 @@ def _refine(
             continue
         if best is None or result.cost < best[0]:
             best = (result.cost, tuple(result.x), result.converged)
-    if best is None or best[0] >= 0.5 * (_PENALTY * scale) ** 2:
+    if best is None or math.sqrt(2.0 * best[0]) >= _PENALTY * scale:
         raise ValueError("no admissible law reproduces these quantile statements")
     return best[1], best[2]
 
@@ -598,6 +629,73 @@ def _fit_positive_family(
     weights: tuple[float, ...],
 ) -> tuple[Any, tuple[tuple[str, float], ...], str, bool, int]:
     """Fit a lognormal, gamma or Weibull law to positive quantiles.
+
+    These are scale families, so the fit is done in units of a power of two
+    near the geometric centre of the values (exact in floating point) and the
+    parameters are converted back: a lognormal ``mu`` gains ``ln unit``, a
+    Weibull scale is multiplied by the unit and a gamma rate is divided by it.
+    A problem and its rescaled copy therefore have the same fit at every
+    magnitude.
+
+    Raises:
+        ValueError: If a value is not positive, no admissible law reproduces
+            the statements, or the fitted parameters do not fit in a float at
+            this magnitude of ``values``.
+
+    Equation:
+        [EQ-INF-ELICIT-001].
+
+    References:
+        [REF-OHAGAN-ETAL-2006], [REF-SHELF-OAKLEY-OHAGAN].
+
+    """
+    exponent = (math.frexp(min(values))[1] + math.frexp(max(values))[1]) // 2 - 1
+    unit = math.ldexp(1.0, exponent)
+    try:
+        small = tuple(math.ldexp(v, -exponent) for v in values)
+    except OverflowError as error:
+        raise ValueError(
+            "the magnitude of values is outside the working range: they span "
+            "more than the float range allows"
+        ) from error
+    law, params, method, ok, n_free = _fit_positive_scaled(
+        name, probabilities, small, weights
+    )
+    if exponent == 0:
+        return law, params, method, ok, n_free
+    fitted = dict(params)
+    if name == "lognormal":
+        fitted["mu"] += exponent * math.log(2.0)
+    elif name == "weibull":
+        fitted["scale"] *= unit
+    else:
+        fitted["rate"] /= unit
+    if not all(math.isfinite(v) and (k == "mu" or v > 0.0) for k, v in fitted.items()):
+        raise ValueError(
+            "the magnitude of values is outside the working range: the fitted "
+            f"{name} parameters {fitted!r} are not representable"
+        )
+    try:
+        if name == "lognormal":
+            law = LogNormal(fitted["mu"], fitted["sigma"])
+        elif name == "weibull":
+            law = Weibull(fitted["shape"], fitted["scale"])
+        else:
+            law = Gamma(fitted["shape"], fitted["rate"])
+    except _FAILURES as error:
+        raise ValueError(
+            f"the magnitude of values is outside the working range: {error}"
+        ) from error
+    return law, tuple(fitted.items()), method, ok, n_free
+
+
+def _fit_positive_scaled(
+    name: str,
+    probabilities: tuple[float, ...],
+    values: tuple[float, ...],
+    weights: tuple[float, ...],
+) -> tuple[Any, tuple[tuple[str, float], ...], str, bool, int]:
+    """Fit a lognormal, gamma or Weibull law to quantiles of magnitude near one.
 
     Equation:
         [EQ-INF-ELICIT-001].
@@ -912,8 +1010,10 @@ def fit_from_quantiles(
             increasing, fewer pairs than free parameters are given, a
             positive family gets non-positive values, ``bounds`` is misused,
             the fitted uniform interval does not contain an elicited value
-            (the message names the statement), or no admissible law
-            reproduces the statements.
+            (the message names the statement), no admissible law
+            reproduces the statements, or the magnitude of ``values`` is so
+            large or so small that a fitted parameter or a quantile of the
+            fitted law is not representable as a float.
 
     Equation:
         [EQ-INF-ELICIT-001].
@@ -948,12 +1048,24 @@ def fit_from_quantiles(
         )
     if len(vals) < n_free:
         raise ValueError(f"the {name} family needs at least {n_free} pairs")
-    fitted = tuple(float(law.quantile(p)) for p in probs)
+    try:
+        fitted = tuple(float(law.quantile(p)) for p in probs)
+        feedback = tuple((p, float(law.quantile(p))) for p in feedback_grid)
+    except OverflowError as error:
+        raise ValueError(
+            "a quantile of the fitted law at a probability in probabilities or "
+            "feedback_probabilities exceeds the float range; the magnitude of "
+            "values is outside the working range"
+        ) from error
     residuals = tuple(f - v for f, v in zip(fitted, vals, strict=True))
-    misfit = math.sqrt(
-        math.fsum(x * r * r for x, r in zip(w, residuals, strict=True)) / math.fsum(w)
-    )
-    feedback = tuple((p, float(law.quantile(p))) for p in feedback_grid)
+    largest = max(abs(r) for r in residuals)
+    if largest == 0.0:
+        misfit = 0.0
+    else:
+        misfit = largest * math.sqrt(
+            math.fsum(x * (r / largest) ** 2 for x, r in zip(w, residuals, strict=True))
+            / math.fsum(w)
+        )
     return QuantileFit(
         name,
         law,
@@ -1370,7 +1482,9 @@ def linear_opinion_pool(
 
     Raises:
         TypeError: If a law lacks the marginal interface.
-        ValueError: If no law is given or a weight is not positive.
+        ValueError: If no law is given, a weight is not positive, or a weight
+            is smaller than the largest by more than the float range (its
+            normalised value would be zero).
 
     Equation:
         [EQ-INF-ELICIT-003].
@@ -1382,6 +1496,11 @@ def linear_opinion_pool(
     """
     components = _check_laws(laws)
     w = _normalised(_positive_weights(weights, len(components)))
+    if any(x <= 0.0 for x in w):
+        raise ValueError(
+            "weights span more than the float range: a weight is below the "
+            "smallest positive float relative to the largest"
+        )
     return Mixture(components, w)
 
 
@@ -1618,9 +1737,11 @@ def logarithmic_opinion_pool(
     Raises:
         TypeError: If a law lacks the marginal interface.
         ValueError: If no law is given, a weight is not positive, ``tail`` is
-            outside ``(0, 0.5)``, or the pooled density is zero at every
-            panel boundary (experts with disjoint supports: the pool is then
-            not defined).
+            outside ``(0, 0.5)``, ``panels_per_law`` is not an integer of at
+            least 4 (checked also when every law is normal and the pool is
+            closed form), or the pooled density is zero at every panel
+            boundary (experts with disjoint supports: the pool is then not
+            defined).
 
     Equation:
         [EQ-INF-ELICIT-003].
@@ -1632,24 +1753,27 @@ def logarithmic_opinion_pool(
     """
     components = _check_laws(laws)
     w = _normalised(_positive_weights(weights, len(components)))
-    if all(isinstance(law, Normal) for law in components):
-        precision = math.fsum(
-            wi / law.sigma**2 for wi, law in zip(w, components, strict=True)
-        )
-        mean = (
-            math.fsum(
-                wi * law.mu / law.sigma**2
-                for wi, law in zip(w, components, strict=True)
-            )
-            / precision
-        )
-        return Normal(mean, math.sqrt(1.0 / precision))
     eps = require_finite_real(tail, name="tail")
     if not 0.0 < eps < 0.5:
         raise ValueError("tail must lie in (0, 0.5)")
-    count = int(require_finite_real(panels_per_law, name="panels_per_law"))
+    panels = require_finite_real(panels_per_law, name="panels_per_law")
+    if not panels.is_integer():
+        raise ValueError("panels_per_law must be an integer")
+    count = int(panels)
     if count < 4:
         raise ValueError("panels_per_law must be at least 4")
+    if all(isinstance(law, Normal) for law in components):
+        # Work in units of a power of two near the smallest sigma: the
+        # precision weights (unit/sigma)^2 then neither overflow nor underflow.
+        unit = math.ldexp(1.0, math.frexp(min(law.sigma for law in components))[1] - 1)
+        scaled = [
+            wi * (unit / law.sigma) ** 2 for wi, law in zip(w, components, strict=True)
+        ]
+        precision = math.fsum(scaled)
+        mean = math.fsum(
+            s / precision * law.mu for s, law in zip(scaled, components, strict=True)
+        )
+        return Normal(mean, unit / math.sqrt(precision))
     lower = min(law.quantile(eps) for law in components)
     upper = max(law.quantile(1.0 - eps) for law in components)
     grid = [(k + 0.5) / count for k in range(count)]
@@ -2213,8 +2337,10 @@ def cooke_intrinsic_ranges(
 
     Raises:
         TypeError: If an entry is not real.
-        ValueError: If shapes disagree, ``overshoot`` is negative, or the
-            log-uniform background meets a non-positive value.
+        ValueError: If shapes disagree, ``overshoot`` is negative, the
+            log-uniform background meets a non-positive value, or the
+            extended range of an item does not fit in a float (overflows, or
+            for the log-uniform background underflows to zero).
 
     Equation:
         [EQ-INF-ELICIT-006].
@@ -2251,7 +2377,20 @@ def cooke_intrinsic_ranges(
         pad = k * (high - low)
         low, high = low - pad, high + pad
         if kind == "log-uniform":
-            low, high = math.exp(low), math.exp(high)
+            try:
+                low, high = math.exp(low), math.exp(high)
+            except OverflowError as error:
+                raise ValueError(
+                    f"the intrinsic range of item {i} exceeds the float range; "
+                    "the magnitude of expert_quantiles or overshoot is outside "
+                    "the working range"
+                ) from error
+            if not low > 0.0:
+                raise ValueError(
+                    f"the intrinsic range of item {i} underflows to zero; the "
+                    "magnitude of expert_quantiles or overshoot is outside the "
+                    "working range"
+                )
         if not low < high:
             raise ValueError("an item has a degenerate intrinsic range")
         ranges.append((low, high))
@@ -2374,7 +2513,16 @@ def cooke_weights(
     if any(x < 0.0 for x in c + info):
         raise ValueError("scores must be non-negative")
     alpha = require_finite_real(cutoff, name="cutoff")
-    raw = tuple(ci * ii if ci >= alpha else 0.0 for ci, ii in zip(c, info, strict=True))
+    # Dividing each score by a power of two near its largest value is exact and
+    # keeps the products of very small scores from underflowing to zero.
+    c_exponent = math.frexp(max(c))[1]
+    i_exponent = math.frexp(max(info))[1]
+    raw = tuple(
+        math.ldexp(ci, -c_exponent) * math.ldexp(ii, -i_exponent)
+        if ci >= alpha
+        else 0.0
+        for ci, ii in zip(c, info, strict=True)
+    )
     total = math.fsum(raw)
     if not total > 0.0:
         raise ValueError("every expert has weight zero at this cut-off")
@@ -2790,11 +2938,11 @@ def cooke_decision_maker_law(
     rows = _check_rows(expert_rows, len(grid), name="expert_rows")
     if len(w) != len(rows):
         raise ValueError("need one weight per expert")
-    if any(x < 0.0 for x in w) or not math.fsum(w) > 0.0:
+    if any(x < 0.0 for x in w) or not max(w, default=0.0) > 0.0:
         raise ValueError("weights must be non-negative with a positive sum")
+    w = _normalised(w)
     lower, upper = float(bounds[0]), float(bounds[1])
     theory = cooke_bin_probabilities(grid)
-    total = math.fsum(w)
     components: list[Any] = []
     masses: list[float] = []
     for weight, row in zip(w, rows, strict=True):
@@ -2809,5 +2957,5 @@ def cooke_decision_maker_law(
             components.append(
                 Uniform(a, b) if kind == "uniform" else _LogUniformBin(a, b)
             )
-            masses.append(weight / total * p)
+            masses.append(weight * p)
     return Mixture(tuple(components), tuple(masses))
