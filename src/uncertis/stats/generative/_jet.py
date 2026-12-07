@@ -343,6 +343,8 @@ class LaplacianJet(_TapeOperand):
 
         Raises:
             AutodiffUnsupportedError: For another function or extra arguments.
+            ValueError: If the value lies outside the domain of ``log`` (not
+                positive) or ``log1p`` (not above ``-1``), as for a float.
 
         References:
             [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
@@ -359,11 +361,13 @@ class LaplacianJet(_TapeOperand):
             e = admath.exp(u)
             return self._compose(e, e, e)
         if name == "log":
+            value = admath.log(u)
             inverse = 1.0 / u
-            return self._compose(admath.log(u), inverse, -inverse * inverse)
+            return self._compose(value, inverse, -inverse * inverse)
         if name == "log1p":
+            value = admath.log1p(u)
             inverse = 1.0 / (1.0 + u)
-            return self._compose(admath.log1p(u), inverse, -inverse * inverse)
+            return self._compose(value, inverse, -inverse * inverse)
         raise AutodiffUnsupportedError(f"admath.{name} on a LaplacianJet")
 
 
