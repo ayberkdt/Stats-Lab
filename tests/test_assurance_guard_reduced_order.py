@@ -120,6 +120,48 @@ class SindyScaleTests(unittest.TestCase):
         self.assertAlmostEqual(fit.coefficients[0][2], -1.0, places=9)
         self.assertAlmostEqual(fit.coefficients[1][1], 1.0, places=9)
 
+    def test_derivative_scale_differs_from_state_scale(self) -> None:
+        """For ``x' = -k y, y' = k x`` the coefficients are ``-k`` and ``+k``."""
+        dictionary = ro.polynomial_dictionary(2, 1)
+        for sc in (1e-200, 1.0, 1e100):
+            for k in (0.5, 7.5, 1e3):
+                with self.subTest(scale=sc, rate=k):
+                    states, ders = self.circle(sc)
+                    ders = [(k * a, k * b) for a, b in ders]
+                    fit = ro.fit_sindy(states, ders, dictionary, threshold=0.05)
+                    self.assertAlmostEqual(fit.coefficients[0][2] / k, -1.0, places=6)
+                    self.assertAlmostEqual(fit.coefficients[1][1] / k, 1.0, places=6)
+
+    def test_unnormalised_small_states_with_unit_derivatives_refused(self) -> None:
+        """States of 1e-200 against derivatives of 1 must not become a zero model."""
+        dictionary = ro.polynomial_dictionary(2, 1)
+        states, _ = self.circle(1e-200)
+        ders = [(math.cos(0.3 * k), math.sin(0.3 * k)) for k in range(30)]
+        with self.assertRaisesRegex(ValueError, "magnitude"):
+            ro.fit_sindy(states, ders, dictionary, threshold=0.05, normalize=False)
+
+    def test_operator_inference_residual_is_scale_free(self) -> None:
+        """The relative residual of an exact linear fit is tiny at all scales."""
+        base = [
+            (math.cos(0.3 * k), math.sin(0.3 * k), 0.5 * math.cos(0.3 * k))
+            for k in range(12)
+        ]
+        rates = [
+            (
+                -0.3 * math.sin(0.3 * k),
+                0.3 * math.cos(0.3 * k),
+                -0.15 * math.sin(0.3 * k),
+            )
+            for k in range(12)
+        ]
+        for sc in (1e-200, 1e-100, 1.0, 1e100, 1e200):
+            with self.subTest(scale=sc):
+                snaps = [tuple(sc * v for v in row) for row in base]
+                ders = [tuple(sc * v for v in row) for row in rates]
+                basis = ro.fit_pod(snaps, rank=2)
+                fit = ro.fit_operator_inference(basis, snaps, ders, regularization=0.0)
+                self.assertLess(fit.relative_residual, 1e-8)
+
 
 class SimulateOverflowTests(unittest.TestCase):
     """``ReducedModel.simulate`` must report an overflow, not raise it."""
