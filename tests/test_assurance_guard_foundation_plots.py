@@ -304,6 +304,20 @@ class FittedCdfModelValueTests(_FigureCase):
         with self.assertRaisesRegex(ValueError, r"cdf\(3.1\)"):
             fp.plot_fitted_cdf([1.0, 2.0, 3.0], _ConstantCdf(7.0, start=3.05), points=5)
 
+    def test_bad_value_strictly_inside_the_curve_is_found(self) -> None:
+        """A model that is 7 only near x = 2, away from sample and ends, is named."""
+        from uncertis.visualization import foundation_plots as fp
+
+        class _Bump:
+            """Model that is a valid line except on the open interval (1.9, 2.1)."""
+
+            def cdf(self, x: float) -> float:
+                """Return 7 inside the bump and a probability elsewhere."""
+                return 7.0 if 1.9 < x < 2.1 else min(max(x / 4.0, 0.0), 1.0)
+
+        with self.assertRaisesRegex(ValueError, r"_Bump\.cdf\(2\) = 7\.0"):
+            fp.plot_fitted_cdf([1.0, 3.0], _Bump(), points=5)
+
     def test_rounding_margin_is_one_part_in_a_billion(self) -> None:
         """A value 1e-12 above one is rounding and is accepted; 1e-6 above is not."""
         from uncertis.visualization import foundation_plots as fp
