@@ -155,6 +155,33 @@ class TriangularFromQuantilesTest(unittest.TestCase):
                     triangular_from_quantiles(scale * 1.0, scale * 40.0, scale * 2.0)
 
 
+class TriangularLawAtExtremeWidthsTest(unittest.TestCase):
+    """The returned triangular law has the stated quantiles at every width.
+
+    The solved bounds are right at every width (see the classes above); the
+    quantile function of the ``Triangular`` law itself loses its value below
+    about ``1e-160`` and above about ``1e160``. These checks wait for that law
+    to be repaired.
+    """
+
+    def test_law_quantiles_equal_the_statements(self) -> None:
+        """``law.quantile(p)`` returns ``q_low`` and ``q_high`` at all widths."""
+        for scale in SCALES:
+            for p_low, p_high in PROBABILITY_PAIRS:
+                for m in MODE_FRACTIONS:
+                    with self.subTest(scale=scale, p=p_low, q=p_high, m=m):
+                        ql, mode, qh = statements(scale, 0.0, m, p_low, p_high)
+                        law = triangular_from_quantiles(
+                            ql, mode, qh, p_low=p_low, p_high=p_high
+                        ).law
+                        self.assertLessEqual(
+                            abs(law.quantile(p_low) / scale - ql / scale), 1e-12
+                        )
+                        self.assertLessEqual(
+                            abs(law.quantile(p_high) / scale - qh / scale), 1e-12
+                        )
+
+
 class PertFromQuantilesTest(unittest.TestCase):
     """The PERT law solved from quantiles reproduces the statements."""
 
