@@ -47,6 +47,17 @@ the mathematics re-derived.
   reference changed by `1e-5` (quadrature) or one per cent (optimization)
   must be rejected.
 
+### Documentation (gate status of the numerical assurance programme)
+
+- `docs/research/numerical-assurance-progress.md` has a gate status
+  section: what was measured for each gate, on which commit and by which
+  command, and what is not met. Branch coverage is 98.10 per cent for
+  `numerics` and `core` and 88.58 per cent for the whole package, below the
+  target of 90; of 287 listed mutants 286 are killed and 1 survives,
+  not classified by a reviewer; one P0 and two P1 findings stay open.
+  `docs/research/evidence-dossier.md` gives the same coverage and mutant
+  counts in place of "not measured".
+
 ### Fixed (reference precision of nine test modules)
 
 - Nine test modules set the working precision of `mpmath` once, at

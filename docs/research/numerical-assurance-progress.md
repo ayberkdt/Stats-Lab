@@ -331,6 +331,69 @@ independent check and its review point.
 | NA-B5 | B | Runaway parameters reported as a minimum (detected by the opt-in `least_squares_checked`, ADR-0493; `least_squares` itself is unchanged) | synthetic rational model whose cost has an infimum at infinity | one module | A solve whose parameters grow without bound while the cosines fall is declared, or the limitation is documented with a measured example | Design review: no test separates a far minimum from an infimum by first-order data alone |
 | NA-B4 | B | Registered oracles for optimization and quadrature (done, ADR-0483) | `python tools/generate_oracle_registry.py --write` | one fixture each | Producers import no uncertis code | Registry review |
 
+## Gate status
+
+The gates are those of the programme. Each row gives what was measured, on
+which commit and by which command; a clause that was not measured is listed
+as such. Coverage and the mutation campaign were measured on commit
+`82d28fec`. The two whole-suite runs were made on commit
+`06a2bcc9`, which differs from it in tests only: nine test modules
+set their reference precision again when they start, and one test module
+is new. The 59 mutants whose tests include one of the nine modules
+were run again on `06a2bcc9`. None of this is a certification claim.
+
+| Gate | Measured | Not met, or not measured |
+|---|---|---|
+| A, freeze and reproduce | Baseline, finding ledger, coverage map and wave plan of this document. `python tools/assurance_ledger.py --gate`: 144 findings, consistent | Nothing open in steps 1 to 4 of this document |
+| B, numerical core | The findings of the core audit (C01 to C28) and of the guard branches (ADR-0497) with their tests; the certified-reference results above | One P0 `partial` (C02, the rounding floor of the convex QP), one P1 `open` (ADR-0494, item 8: absolute stopping tests of four optimizers) and one P1 `partial` (ADR-0497, item 11: a zero difference gradient accepted at the start). The three block the ledger gate |
+| C, dynamics and scientific consumers | ADR-0481 to ADR-0496: 98 findings, each reproduced before its repair | Declared restrictions (the open observations below). No adaptive-step or stiff ODE oracle. Statistical validation and error budgets are covered in part only |
+| D, assurance expansion | Coverage, mutation and suite numbers in the table below | P0 and P1 are not all closed (gate B). The branch coverage of the whole package is below its target. One mutant survives; it is proposed as equivalent, and the programme lets one surviving mutant block the gate until a reviewer has classified it. The mutants are a list written by hand, not a generated mutation of the code base. The branches without a test carry reasons that have not been reviewed by a second person |
+| E, independent acceptance | Not run | All of it |
+
+| Quantity (gate D) | Value | Target | Command |
+|---|---|---|---|
+| Branch coverage, `numerics` and `core` | 98.10 % (8,197 of 8,356) | 95 % | Linux, Python 3.12, without SciPy: `coverage run --branch` over the whole suite in three shards, combined |
+| Branch coverage, whole package | 88.58 % (62,159 of 70,174) | 90 %, not met | the same run |
+| Line coverage, whole package | 95.98 % (217,981 of 227,100) | | the same run |
+| Lines and branches together | 94.24 % | | the same run |
+| Mutants listed | 287 | | `python tools/mutation_check.py --timeout 1500` in an untouched tree |
+| Killed, survived | 286, 1 | all killed, not met | the same run; the source and test trees were byte-identical before and after |
+| Mutation score | 99.65 % | 90 % | killed / (killed + survived); no mutant timed out or failed to import |
+| Mutants run again on `06a2bcc9` | 59: 59 killed, 0 survived | | the same tool, restricted to the mutants whose tests include one of the nine modules |
+| Whole suite, Linux (Python 3.12) | 17,580 passed, 155 skipped, 54,866 subtests passed, no failure | all pass | `python -m pytest` in a `python:3.12-slim` container, three shards |
+| Whole suite, Windows (Python 3.12) | 17,622 tests, 118 skipped, no failure | all pass | `python tools/ci_test_report.py` |
+| Open P0 and P1 | 1 P0 `partial` (C02), 1 P1 `open` (ADR-0494.8), 1 P1 `partial` (ADR-0497.11) | 0 | `python tools/assurance_ledger.py --gate` |
+
+The coverage of `numerics` and `core` quoted in ADR-0497 (98.12 per cent,
+8,126 of 8,282 branches) is the union of two runs made before the repairs
+of that record. The figure above is one run of the whole suite on the
+repaired source, which has 8,356 branches in the two packages; it
+leaves 159 of them unexecuted. By package the branch coverage of that
+run is: `core` 98.42 %, `engineering` 87.63 %, `inverse` 87.00 %, `measurement` 89.44 %, `methodlab` 86.50 %, `numerics` 98.05 %, `stats` 85.14 %, `uq` 87.83 %, `visualization` 76.93 %, `workflow` 85.79 %.
+
+Two tests failed in the traced run, neither on a library value.
+`tests/test_assurance_discrete_pmf.py` failed `test_deviance_term` with a
+reference computed at the precision an earlier module had left behind;
+that is the dependence on the order of the modules that commit
+`06a2bcc9` removes. `tests/test_real_data_case_studies.py` failed
+`test_runs_in_under_a_minute` with 134 s against its limit of 60 s:
+the traced run took between two and three times as long as the plain one.
+The same test passed in the plain Linux runs of the suite on both
+commits.
+
+The surviving mutant is
+`adr0487_bivariate_tail_peak_not_compared_with_the_edge`: it removes the
+comparison of the located peak of the tail integrand with its value at
+the edge of the interval, and the 17 tests named for it pass with the
+defect installed. An analysis of the early return for a negligible peak
+suggests that no input changes the result. That analysis has not been
+reviewed by a second person, and the mutant is counted as survived.
+
+Coverage is not measured in continuous integration. The campaign does not
+run on a push; the workflow `assurance.yml`, which is started by hand,
+runs it. The numbers of this section come from local runs, not from that
+workflow.
+
 ## Open observations
 
 - **Convex QP floor (C02).** A component of `x` wrong by less than about
