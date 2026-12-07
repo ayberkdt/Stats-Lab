@@ -104,6 +104,8 @@ _NORMAL = Normal(0.0, 1.0)
 _NU_GRID = (2.5, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 25.0, 50.0, 100.0, 1e3, 1e6)
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
 _LOG_BOX = 5.0
+_SIMPSON_MAX_VARIANCE = 100.0
+_SPREAD_RANGE = (1e-140, 1e140)
 
 
 # ---------------------------------------------------------------------------
@@ -175,8 +177,17 @@ def _backward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[fl
 def _standardize(values: Sequence[float]) -> tuple[float, float, Vector]:
     """Return mean, sample standard deviation and the standardized values.
 
+    The values are first multiplied by a power of two that brings the largest
+    one into ``[0.5, 1)``, which is exact, so that no square underflows or
+    overflows whatever the output magnitude; the standardized values are the
+    same as for the unscaled data wherever that formed them. Predictive
+    variances are squares of the spread (times a standardized variance), so a
+    spread outside ``[1e-140, 1e140]`` is refused: its square would underflow
+    or overflow silently in every prediction.
+
     Raises:
-        ValueError: For fewer than three values or a constant response.
+        ValueError: For fewer than three values, a constant response, or a
+            sample standard deviation outside ``[1e-140, 1e140]``.
 
     References:
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2]. No equation is evaluated.
@@ -186,11 +197,26 @@ def _standardize(values: Sequence[float]) -> tuple[float, float, Vector]:
     count = len(data)
     if count < 3:
         raise ValueError("at least three observations are required")
-    mean = math.fsum(data) / count
-    spread = math.sqrt(math.fsum((v - mean) ** 2 for v in data) / (count - 1))
-    if spread <= 0.0:
+    if min(data) == max(data):
         raise ValueError("values must not be constant")
-    return mean, spread, tuple((v - mean) / spread for v in data)
+    largest = max(abs(v) for v in data)
+    exponent = math.frexp(largest)[1]
+    unit = [math.ldexp(v, -exponent) for v in data]
+    unit_mean = math.fsum(unit) / count
+    unit_spread = math.sqrt(math.fsum((v - unit_mean) ** 2 for v in unit) / (count - 1))
+    if unit_spread <= 0.0:
+        raise ValueError("values must not be constant")
+    low, high = _SPREAD_RANGE
+    try:
+        spread = math.ldexp(unit_spread, exponent)
+    except OverflowError:
+        spread = math.inf
+    if spread > high:
+        raise ValueError(f"values are too large: their spread exceeds {high:g}")
+    if spread < low:
+        raise ValueError(f"values are too small: their spread is below {low:g}")
+    mean = math.ldexp(unit_mean, exponent)
+    return mean, spread, tuple((v - unit_mean) / unit_spread for v in unit)
 
 
 def _check_points(points: Sequence[Sequence[float]], count: int) -> tuple[Vector, ...]:
@@ -1541,7 +1567,7 @@ def gp_sobol_posterior(
         paths: Number of posterior sample paths.
         relative_jitter: Explicit diagonal jitter of the posterior covariance,
             relative to ``s^2 sigma_f^2`` (the posterior covariance is only
-            positive semi-definite).
+            positive semi-definite); positive and finite.
         max_points: Largest allowed ``N (d + 2)`` (the joint Cholesky factor is
             dense).
         seed: Integer seed or stream.
@@ -1551,7 +1577,8 @@ def gp_sobol_posterior(
 
     Raises:
         TypeError: If ``gp`` is not a :class:`GaussianProcessRegression`.
-        ValueError: For invalid bounds or sizes, a design larger than
+        ValueError: For invalid bounds or sizes, a ``relative_jitter`` that is
+            not positive and finite, a design larger than
             ``max_points``, or a joint covariance that is not positive definite
             even with the jitter (increase ``relative_jitter``).
 
@@ -1574,8 +1601,8 @@ def gp_sobol_posterior(
         raise ValueError("upper must exceed lower in every coordinate")
     if base_samples < 8 or paths < 2:
         raise ValueError("base_samples must be >= 8 and paths >= 2")
-    if relative_jitter <= 0.0:
-        raise ValueError("relative_jitter must be positive")
+    if not 0.0 < relative_jitter < math.inf:
+        raise ValueError("relative_jitter must be positive and finite")
     total_points = base_samples * (dimension + 2)
     if total_points > max_points:
         raise ValueError(f"design has {total_points} points; max_points={max_points}")
@@ -1762,6 +1789,25 @@ def _kernel_matrix(
     return matrix
 
 
+def _sigmoid_expectation_dual(mean: float, spread: float) -> float:
+    """Return ``E[sigmoid(f)]`` for ``f ~ N(mean, spread^2)``, large ``spread``.
+
+    Uses ``E sigmoid(f) = integral sigmoid'(t) P(f >= t) dt`` and the
+    trapezoid rule with step ``1/4`` on ``|t| <= 45``.
+
+    References:
+        [REF-RASMUSSEN-WILLIAMS-2006, Eq. 3.25].
+
+    """
+    total = 0.0
+    for k in range(-180, 181):
+        t = 0.25 * k
+        decay = math.exp(-abs(t))
+        density = decay / (1.0 + decay) ** 2
+        total += density * 0.5 * math.erfc((t - mean) / (spread * math.sqrt(2.0)))
+    return 0.25 * total
+
+
 @dataclass(frozen=True, slots=True)
 class LaplaceGPClassifier:
     """Binary GP classifier with a logistic likelihood (Laplace approximation).
@@ -1878,9 +1924,15 @@ class LaplaceGPClassifier:
     def predict_proba(self, x: Sequence[float]) -> float:
         """Return the predictive probability of class one at ``x``.
 
-        ``pi_* = E[sigmoid(f_*)]`` with ``f_* ~ N(f_bar, v)`` evaluated by
-        composite Simpson quadrature over ``f_bar +/- 9 sqrt(v)`` with 600
-        intervals (absolute error below ``1e-9`` for ``v <= 100``).
+        ``pi_* = E[sigmoid(f_*)]`` with ``f_* ~ N(f_bar, v)``. For
+        ``v <= 100`` it is evaluated by composite Simpson quadrature over
+        ``f_bar +/- 9 sqrt(v)`` with 600 intervals (absolute error below
+        ``1e-9``). For larger ``v`` that grid is too coarse for the sigmoid, and
+        the equivalent form ``pi_* = integral sigmoid'(t) P(f_* >= t) dt`` is
+        evaluated by the trapezoid rule with step ``1/4`` on ``|t| <= 45``,
+        whose error is below ``1e-12`` (the integrand is analytic, so the
+        trapezoid error decays like ``exp(-2 pi^2 / step)``; the truncation
+        error is below ``exp(-45)``).
 
         Args:
             x: Input vector.
@@ -1899,6 +1951,8 @@ class LaplaceGPClassifier:
         if variance <= 0.0:
             return _sigmoid(mean)
         spread = math.sqrt(variance)
+        if variance > _SIMPSON_MAX_VARIANCE:
+            return _sigmoid_expectation_dual(mean, spread)
         intervals = 600
         step = 18.0 * spread / intervals
         total = 0.0
@@ -2126,7 +2180,7 @@ def _stirling_tail(z: float) -> float:
     ``z^-11``; for ``z >= 20`` the first omitted term is below ``1e-18``.
 
     References:
-        [REF-ABRAMOWITZ-STEGUN-1964, Eq. 6.1.40].
+        [REF-NIST-DLMF-GAMMA, Eq. 5.11.1].
 
     """
     inverse = 1.0 / z
@@ -2150,7 +2204,7 @@ def _student_t_normalizer(count: int, nu: float) -> float:
     series truncation error is below ``1e-18``.
 
     References:
-        [REF-ABRAMOWITZ-STEGUN-1964, Eq. 6.1.40].
+        [REF-NIST-DLMF-GAMMA, Eq. 5.11.1].
 
     """
     half_nu = 0.5 * nu
@@ -2515,7 +2569,8 @@ def box_cox(value: float, warp_lambda: float) -> float:
         The warped value ``z``.
 
     Raises:
-        ValueError: If ``value`` is not positive and finite.
+        ValueError: If ``value`` is not positive and finite, ``warp_lambda``
+            is not finite, or the transform is not representable as a float.
 
     Equation:
         [EQ-SUR-GPB-011].
@@ -2526,9 +2581,17 @@ def box_cox(value: float, warp_lambda: float) -> float:
     """
     if not value > 0.0 or not math.isfinite(value):
         raise ValueError("value must be positive and finite")
+    if not math.isfinite(warp_lambda):
+        raise ValueError("warp_lambda must be finite")
     if abs(warp_lambda) < 1e-12:
         return math.log(value)
-    return math.expm1(warp_lambda * math.log(value)) / warp_lambda
+    try:
+        return math.expm1(warp_lambda * math.log(value)) / warp_lambda
+    except OverflowError:
+        raise ValueError(
+            "the Box-Cox transform is not representable as a float for this "
+            "value and warp_lambda"
+        ) from None
 
 
 def inverse_box_cox(warped: float, warp_lambda: float) -> float:
@@ -2542,8 +2605,10 @@ def inverse_box_cox(warped: float, warp_lambda: float) -> float:
         The response ``y > 0``.
 
     Raises:
-        ValueError: If ``lambda z + 1 <= 0``, i.e. ``z`` lies outside the image
-            of the warp (no positive ``y`` maps to it).
+        ValueError: If ``warped`` or ``warp_lambda`` is not finite, if
+            ``lambda z + 1 <= 0``, i.e. ``z`` lies outside the image of the
+            warp (no positive ``y`` maps to it), or if ``y`` overflows or
+            underflows to zero (not representable as a positive float).
 
     Equation:
         [EQ-SUR-GPB-012].
@@ -2552,12 +2617,27 @@ def inverse_box_cox(warped: float, warp_lambda: float) -> float:
         [REF-BOX-COX-1964], [REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004].
 
     """
-    if abs(warp_lambda) < 1e-12:
-        return math.exp(warped)
-    base = warp_lambda * warped + 1.0
-    if base <= 0.0:
-        raise ValueError("warped value lies outside the image of the Box-Cox map")
-    return math.exp(math.log(base) / warp_lambda)
+    if not math.isfinite(warped):
+        raise ValueError("warped must be finite")
+    if not math.isfinite(warp_lambda):
+        raise ValueError("warp_lambda must be finite")
+    try:
+        if abs(warp_lambda) < 1e-12:
+            result = math.exp(warped)
+        else:
+            base = warp_lambda * warped + 1.0
+            if base <= 0.0:
+                raise ValueError(
+                    "warped value lies outside the image of the Box-Cox map"
+                )
+            result = math.exp(math.log(base) / warp_lambda)
+    except OverflowError:
+        result = math.inf
+    if not 0.0 < result < math.inf:
+        raise ValueError(
+            "the inverse Box-Cox transform is not representable as a positive float"
+        )
+    return result
 
 
 @dataclass(frozen=True, slots=True)

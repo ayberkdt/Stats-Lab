@@ -18,15 +18,21 @@ References:
 from __future__ import annotations
 
 import math
+import types
 import unittest
 
 import mpmath
 
+from uncertis.uq.surrogates.gaussian_process import fit_gaussian_process
 from uncertis.uq.surrogates.gp_bayes import (
     BayesianGPRegression,
+    LaplaceGPClassifier,
+    box_cox,
     fit_bayesian_gp,
     fit_laplace_gp_classifier,
     fit_student_t_process,
+    gp_sobol_posterior,
+    inverse_box_cox,
     student_t_process_log_marginal_likelihood,
     validate_emulator_moments,
 )
@@ -101,9 +107,9 @@ class PredictiveQuantileScaleTests(unittest.TestCase):
             )
 
     def test_cdf_at_quantile_equals_level_over_many_scales(self) -> None:
-        """``F(q) = p`` from 1e-150 to 1e150 and for both signs of the scale."""
+        """``F(q) = p`` from 1e-130 to 1e130 and for both signs of the scale."""
         for scale in (
-            1e-150,
+            1e-130,
             1e-100,
             1e-20,
             1e-14,
@@ -112,7 +118,7 @@ class PredictiveQuantileScaleTests(unittest.TestCase):
             1.0,
             1e6,
             1e100,
-            1e150,
+            1e130,
         ):
             for sign in (1.0, -1.0):
                 with self.subTest(scale=scale, sign=sign):
@@ -128,7 +134,7 @@ class PredictiveQuantileScaleTests(unittest.TestCase):
         """``q(c y) = c q(y)`` for powers of two (identical standardized fit)."""
         x = (0.4,)
         base = fit_bayesian_gp(POINTS, RESPONSES, draws=8, warmup=4, seed=1)
-        for exponent in (-480, -200, -47, 47, 200, 480):
+        for exponent in (-440, -200, -47, 47, 200, 440):
             scale = math.ldexp(1.0, exponent)
             fit = fit_bayesian_gp(
                 POINTS, [scale * v for v in RESPONSES], draws=8, warmup=4, seed=1
@@ -437,6 +443,204 @@ class ClassifierStartTests(unittest.TestCase):
             fit_laplace_gp_classifier(
                 POINTS, self.LABELS, optimize=True, signal_variance=-1.0
             )
+
+
+class OutputMagnitudeTests(unittest.TestCase):
+    """Fits must work, or refuse naming the magnitude, at extreme output sizes."""
+
+    def test_standardization_is_exact_under_power_of_two_scaling(self) -> None:
+        """Mean and spread scale exactly with ``2^k`` from ``1e-130`` to ``1e130``."""
+        base = fit_bayesian_gp(POINTS, RESPONSES, draws=8, warmup=4, seed=1)
+        for exponent in (-430, -300, -60, 60, 300, 430):
+            with self.subTest(exponent=exponent):
+                fit = fit_bayesian_gp(
+                    POINTS,
+                    [math.ldexp(v, exponent) for v in RESPONSES],
+                    draws=8,
+                    warmup=4,
+                    seed=1,
+                )
+                self.assertEqual(
+                    fit.output_mean, math.ldexp(base.output_mean, exponent)
+                )
+                self.assertEqual(
+                    fit.output_scale, math.ldexp(base.output_scale, exponent)
+                )
+
+    def test_decimal_scales_fit_and_predict(self) -> None:
+        """Decimal scales from 1e-130 to 1e130 fit and give finite predictions."""
+        for scale in (1e-130, 1e-100, 1e-80, 1e80, 1e100, 1e130):
+            with self.subTest(scale=scale):
+                fit = fit_bayesian_gp(
+                    POINTS, [scale * v for v in RESPONSES], draws=8, warmup=4, seed=1
+                )
+                prediction = fit.predict((0.4,))
+                self.assertTrue(math.isfinite(prediction.variance))
+                self.assertGreater(prediction.variance, 0.0)
+
+    def test_student_t_fit_at_extreme_scales(self) -> None:
+        """The Student-t fit standardizes by the same exact scaling."""
+        theta = (0.1, -0.7, -3.0)
+        base = fit_student_t_process(
+            POINTS, RESPONSES, nu=5.0, log_parameters=theta, nugget=1e-8
+        )
+        for exponent in (-430, -300, 300, 430):
+            with self.subTest(exponent=exponent):
+                fit = fit_student_t_process(
+                    POINTS,
+                    [math.ldexp(v, exponent) for v in RESPONSES],
+                    nu=5.0,
+                    log_parameters=theta,
+                    nugget=1e-8,
+                )
+                self.assertEqual(
+                    fit.output_scale, math.ldexp(base.output_scale, exponent)
+                )
+                self.assertAlmostEqual(
+                    fit.log_likelihood,
+                    base.log_likelihood - 7 * exponent * math.log(2.0),
+                    delta=1e-9 * abs(exponent),
+                )
+
+    def test_spreads_whose_squares_are_not_representable_are_refused(self) -> None:
+        """A spread outside ``[1e-140, 1e140]`` is refused and the message says so."""
+        for scale, word in ((1e-150, "small"), (1e-300, "small"), (1e150, "large")):
+            with self.subTest(scale=scale):
+                with self.assertRaisesRegex(ValueError, f"too {word}"):
+                    fit_bayesian_gp(
+                        POINTS, [scale * v for v in RESPONSES], draws=8, warmup=4
+                    )
+        with self.assertRaisesRegex(ValueError, "too large"):
+            fit_student_t_process(POINTS, [1e300 * v for v in RESPONSES], nu=5.0)
+
+    def test_constant_values_still_refused(self) -> None:
+        """Constant responses keep their reason at every magnitude."""
+        for value in (1e-300, 0.1, 1.0, 1.0 / 3.0, 1e300):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "constant"):
+                    fit_bayesian_gp(POINTS, [value] * 7, draws=8, warmup=4)
+
+
+class BoxCoxTests(unittest.TestCase):
+    """Box-Cox maps must refuse non-finite parameters and unrepresentable results."""
+
+    def test_closed_forms(self) -> None:
+        """``(y^l - 1) / l`` for exact cases, and ``log y`` at ``l = 0``."""
+        self.assertAlmostEqual(box_cox(3.0, 2.0), 4.0, delta=1e-14)
+        self.assertAlmostEqual(box_cox(math.e, 1.0), math.e - 1.0, delta=1e-14)
+        self.assertAlmostEqual(box_cox(2.0, 0.0), math.log(2.0), delta=1e-15)
+        self.assertAlmostEqual(box_cox(1e10, 10.0) / 1e99, 1.0, delta=1e-12)
+        self.assertAlmostEqual(inverse_box_cox(4.0, 2.0), 3.0, delta=1e-14)
+
+    def test_non_finite_lambda_is_refused(self) -> None:
+        """``nan`` and ``inf`` exponents raise a ``ValueError`` naming it."""
+        for bad in (math.nan, math.inf, -math.inf):
+            with self.subTest(warp_lambda=bad):
+                with self.assertRaisesRegex(ValueError, "warp_lambda"):
+                    box_cox(2.0, bad)
+                with self.assertRaisesRegex(ValueError, "warp_lambda"):
+                    inverse_box_cox(1.0, bad)
+
+    def test_non_finite_warped_value_is_refused(self) -> None:
+        """``nan`` and ``inf`` warped values raise a ``ValueError`` naming them."""
+        for bad in (math.nan, math.inf, -math.inf):
+            with self.subTest(warped=bad):
+                with self.assertRaisesRegex(ValueError, "warped"):
+                    inverse_box_cox(bad, 1.0)
+
+    def test_unrepresentable_results_are_refused(self) -> None:
+        """Results beyond the float range raise ``ValueError``, not overflow."""
+        for value, lam in ((1e10, 100.0), (1e-10, -100.0), (1e300, 5.0)):
+            with self.subTest(value=value, warp_lambda=lam):
+                with self.assertRaisesRegex(ValueError, "representable"):
+                    box_cox(value, lam)
+        for warped, lam in ((1e5, 0.001), (1e300, 0.5), (1e5, 1e-11), (-1e6, -0.001)):
+            with self.subTest(warped=warped, warp_lambda=lam):
+                with self.assertRaisesRegex(ValueError, "representable"):
+                    inverse_box_cox(warped, lam)
+
+    def test_round_trip_neighbours(self) -> None:
+        """Values whose image is not within ``1e-4`` of the boundary invert."""
+        for lam in (-3.0, -0.5, 0.5, 1.0, 3.0, 10.0):
+            for value in (1e-6, 0.01, 1.0, 37.0, 1e6):
+                with self.subTest(warp_lambda=lam, value=value):
+                    if not 1e-4 <= value**lam <= 1e100:
+                        continue
+                    warped = box_cox(value, lam)
+                    self.assertAlmostEqual(
+                        inverse_box_cox(warped, lam) / value, 1.0, delta=1e-9
+                    )
+
+
+class SobolJitterTests(unittest.TestCase):
+    """``relative_jitter`` must be refused for the right reason."""
+
+    def test_non_finite_jitter_names_the_argument(self) -> None:
+        """``nan``, ``inf`` and non-positive values raise a ``ValueError`` naming it."""
+        emulator = fit_gaussian_process(POINTS, RESPONSES, seed=1)
+        for bad in (math.nan, math.inf, 0.0, -1e-8):
+            with self.subTest(relative_jitter=bad):
+                with self.assertRaisesRegex(ValueError, "relative_jitter"):
+                    gp_sobol_posterior(
+                        emulator,
+                        (0.0,),
+                        (1.0,),
+                        base_samples=8,
+                        paths=2,
+                        relative_jitter=bad,
+                    )
+
+    def test_ordinary_jitter_runs(self) -> None:
+        """A finite positive jitter gives indices between zero and one."""
+        emulator = fit_gaussian_process(POINTS, RESPONSES, seed=1)
+        result = gp_sobol_posterior(
+            emulator, (0.0,), (1.0,), base_samples=8, paths=4, seed=2
+        )
+        self.assertEqual(len(result.first_order_samples), 4)
+
+
+def sigmoid_expectation(mean: float, variance: float) -> mpmath.mpf:
+    """Return ``E[1 / (1 + exp(-f))]`` for ``f ~ N(mean, variance)`` by quadrature.
+
+    References:
+        [REF-RASMUSSEN-WILLIAMS-2006, Eq. 3.25]. ``mpmath.quad`` of the
+        integrand over ``z`` with break points at the sigmoid's transition.
+
+    """
+    spread = mpmath.sqrt(variance)
+    centre = -mpmath.mpf(mean) / spread
+
+    def integrand(z: mpmath.mpf) -> mpmath.mpf:
+        """Return sigmoid(mean + spread z) times the standard normal density."""
+        return (
+            1
+            / (1 + mpmath.exp(-(mean + spread * z)))
+            * mpmath.exp(-z * z / 2)
+            / mpmath.sqrt(2 * mpmath.pi)
+        )
+
+    knots = {mpmath.mpf(-40), mpmath.mpf(40)}
+    for offset in (-50, -10, -3, 0, 3, 10, 50):
+        point = centre + offset / spread
+        if -40 < point < 40:
+            knots.add(point)
+    return mpmath.quad(integrand, [-mpmath.inf, *sorted(knots), mpmath.inf])
+
+
+class PredictProbaTests(unittest.TestCase):
+    """The probability quadrature must meet its stated error at every variance."""
+
+    def test_error_against_high_precision_quadrature(self) -> None:
+        """Absolute error below ``1e-9`` for latent variances from 1 to 1e10."""
+        for variance in (1.0, 10.0, 100.0, 101.0, 400.0, 1000.0, 1e4, 1e6, 1e10):
+            for mean in (0.0, 1.0, 3.0, 10.0, 40.0, 1000.0):
+                with self.subTest(variance=variance, mean=mean):
+                    stub = types.SimpleNamespace(
+                        predict_latent=lambda x, m=mean, v=variance: (m, v)
+                    )
+                    value = LaplaceGPClassifier.predict_proba(stub, (0.0,))
+                    expected = float(sigmoid_expectation(mean, variance))
+                    self.assertAlmostEqual(value, expected, delta=1e-9)
 
 
 if __name__ == "__main__":
