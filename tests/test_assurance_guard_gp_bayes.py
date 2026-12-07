@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 import types
 import unittest
+from unittest import mock
 
 import mpmath
 
@@ -147,6 +148,32 @@ class PredictiveQuantileScaleTests(unittest.TestCase):
                         expected,
                         delta=1e-12 * abs(expected),
                     )
+
+    def test_bisection_stops_at_float_resolution(self) -> None:
+        """A tiny spread on a huge mean ends in tens of steps, not the 200 allowed.
+
+        With responses ``1e8 + 1e-3 y`` the requested bracket width is below the
+        spacing of floats near ``1e8``; the search must stop when the midpoint
+        cannot move, with a quantile that still satisfies ``F(q) = p`` to the
+        resolution of floats near ``1e8`` (``1.5e-8``) relative to the spread of
+        the prediction (about ``1e-4``), hence the tolerance ``1e-4``.
+        """
+        fit = fit_bayesian_gp(
+            POINTS, [1e8 + 1e-3 * v for v in RESPONSES], draws=8, warmup=4, seed=1
+        )
+        x = (0.4,)
+        original = BayesianGPRegression._cdf
+        calls = []
+
+        def counting(prediction: object, value: float) -> float:
+            """Count the CDF evaluations of one quantile search."""
+            calls.append(value)
+            return original(prediction, value)  # type: ignore[arg-type]
+
+        with mock.patch.object(BayesianGPRegression, "_cdf", staticmethod(counting)):
+            q = fit.predictive_quantile(x, 0.975)
+        self.assertLess(len(calls), 100)
+        self.assertAlmostEqual(mixture_cdf(fit, x, q), 0.975, delta=1e-4)
 
     def test_interval_orders_and_covers_at_small_scale(self) -> None:
         """The 95 percent interval of a tiny-scale fit has the right CDF mass."""
