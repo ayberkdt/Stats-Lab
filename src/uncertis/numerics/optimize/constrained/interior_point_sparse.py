@@ -79,9 +79,11 @@ unscaled KKT residual (stationarity, ``||c||``, ``[g]_+``, dual sign,
 ``minimize_interior_point`` with unit scales [EQ-OPT-NLP-001], and a trial with a
 nonfinite or out-of-domain evaluation is rejected with the last valid state
 kept. A Newton step that is not finite (it overflows although the gradient and the
-Hessian are finite) ends the direct route with ``"nonfinite"`` and the last finite
-iterate; on the matrix-free route an overflow inside the preconditioned MINRES
-solve is not caught and surfaces as a ``ValueError`` of the linear algebra layer.
+Hessian are finite) ends the run with ``"nonfinite"`` and the last finite iterate:
+on the direct route the solution of the factorized system is not finite, on the
+matrix-free route the preconditioned right-hand side ``T rhs`` is not finite. An
+operator product that overflows later inside the MINRES iteration is not
+intercepted there: the operator layer refuses it with a ``ValueError``.
 
 Scope and limits (no claim beyond them): exact Hessians are required (a linear
 block may omit its Hessian: it is zero); no constraint or variable scaling and
@@ -1187,6 +1189,7 @@ class _MatrixFreeSystem:
         self.delta = 0.0
         self._saddle: SaddlePointOperator | None = None
         self._half: object | None = None
+        self._half_diagonal: list[float] = []
         self._w: SumOperator | None = None
 
     def prepare(self, data: _StepData) -> None:
@@ -1230,7 +1233,8 @@ class _MatrixFreeSystem:
         self._saddle = SaddlePointOperator(
             h_op, jc, primal_shift=0.0, dual_shift=self.gamma
         )
-        blocks: list[object] = [DiagonalOperator([1.0 / math.sqrt(v) for v in d_h])]
+        half_diagonal = [1.0 / math.sqrt(v) for v in d_h]
+        blocks: list[object] = [DiagonalOperator(half_diagonal)]
         if m:
             d_s = [self.gamma] * m
             if isinstance(data.jc, (CSRMatrix, CSCMatrix)):
@@ -1241,7 +1245,10 @@ class _MatrixFreeSystem:
                         v * v / d_h[c] for c, v in zip(cols, vals, strict=True)
                     )
             d_s = [v if v > 0.0 else 1.0 for v in d_s]
-            blocks.append(DiagonalOperator([1.0 / math.sqrt(v) for v in d_s]))
+            half_dual = [1.0 / math.sqrt(v) for v in d_s]
+            blocks.append(DiagonalOperator(half_dual))
+            half_diagonal = [*half_diagonal, *half_dual]
+        self._half_diagonal = half_diagonal
         self._half = (
             blocks[0] if len(blocks) == 1 else BlockDiagonalOperator(blocks)  # type: ignore[arg-type]
         )
@@ -1304,13 +1311,42 @@ class _MatrixFreeSystem:
                 for i, (r, a) in enumerate(zip(rhs, kz, strict=True))
             ]
 
+        def preconditioned_fits(vector: Sequence[float]) -> bool:
+            """Return whether ``T vector`` is finite (``T`` is the diagonal half).
+
+            References:
+                [EQ-OPT-IPSPARSE-001]. No equation is evaluated.
+
+            """
+            return all(
+                math.isfinite(d * v)
+                for d, v in zip(self._half_diagonal, vector, strict=True)
+            )
+
+        if not preconditioned_fits(rhs):
+            return (math.nan,) * len(rhs), StepSolveRecord(
+                iteration=0,
+                route="matrix_free",
+                primal_shift=0.0,
+                dual_shift=gamma,
+                attempts=0,
+                inertia=None,
+                factor_nnz=0,
+                fill_in=0,
+                flops=0,
+                refinement_steps=0,
+                krylov_iterations=0,
+                relative_residual=math.inf,
+                ordering="",
+                converged=False,
+            )
         z, iterations = run(rhs)
         res = residual(z)
         best = math.hypot(*res)
         steps = 0
         limit = self.residual_tolerance * rhs_norm
         for _ in range(3):
-            if best <= limit:
+            if best <= limit or not preconditioned_fits(res):
                 break
             dz, more = run(res)
             iterations += more

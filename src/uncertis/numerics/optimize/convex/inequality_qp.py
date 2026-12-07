@@ -943,6 +943,8 @@ def _face_step(
         result = solve_equality_qp(
             h, g, tuple(rows) if rows else None, zero if rows else None
         )
+        if result.status == "nonfinite":
+            return _Face("breakdown", reason="solution_not_finite")
         if (
             result.status in ("converged", "stagnation")
             and result.x is not None
@@ -1267,7 +1269,10 @@ class ConvexQPResult:
         objective: ``1/2 x'Hx + q'x`` (``nan`` without ``x``).
         status: ``"converged"``, ``"max_iterations"``, ``"stagnation"``
             (cycling, or an unverified unbounded ray), ``"breakdown"`` (a
-            numerical failure of the subproblem), ``"infeasible_certified"``
+            numerical failure of the subproblem; ``stop_reason`` is
+            ``"solution_not_finite"`` when the data are finite but a step or
+            multiplier of a subproblem is not representable in double
+            precision), ``"infeasible_certified"``
             (checked Farkas certificate), ``"suspected_infeasible"``
             (infeasible by the phase I optimum but no exact certificate),
             ``"unbounded_certified"`` (checked recession direction) or

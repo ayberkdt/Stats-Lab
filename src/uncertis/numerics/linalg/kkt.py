@@ -91,6 +91,7 @@ from uncertis.numerics.linalg.qr import householder_qr
 
 __all__ = [
     "NumericallySingularError",
+    "SolutionOverflowError",
     "ConstraintAnalysis",
     "IndefiniteSolve",
     "SaddlePointOperator",
@@ -126,6 +127,20 @@ class NumericallySingularError(ValueError):
 
     It is a :class:`ValueError`; callers that must tell this refusal from an
     invalid argument catch this subclass.
+
+    References:
+        [EQ-LINALG-KKT-001]. No equation is evaluated.
+
+    """
+
+
+class SolutionOverflowError(ValueError):
+    """Raised when the solution of a solve is not representable in double precision.
+
+    The matrix and the right-hand side are finite, the factorization exists, but
+    the solution overflows (for example ``1e200 / 1e-250``). It is a
+    :class:`ValueError` and is not a complaint about an argument; callers that
+    must tell it from an invalid argument catch this subclass.
 
     References:
         [EQ-LINALG-KKT-001]. No equation is evaluated.
@@ -560,6 +575,9 @@ def solve_symmetric_indefinite(
         ValueError: If the matrix is invalid or numerically singular, the
             right-hand side has the wrong length, or ``refinement_steps`` is
             negative.
+        SolutionOverflowError: (a :class:`ValueError`) If the solution of the
+            finite system is not representable in double precision. A
+            refinement step that would not be finite is not taken.
 
     Equation:
         [EQ-LINALG-KKT-001], [EQ-LINALG-FACT-001].
@@ -581,11 +599,17 @@ def solve_symmetric_indefinite(
         equilibrate=equilibrate,
     )
     x = factorization.solve(b)
+    if not all(math.isfinite(v) for v in x):
+        raise SolutionOverflowError(
+            "the solution is not representable in double precision"
+        )
     residual = _residual(checked, x, b)
     taken = 0
-    while taken < refinement_steps and _norm_inf(residual) > 0.0:
+    while taken < refinement_steps and 0.0 < _norm_inf(residual) < math.inf:
         step = factorization.solve(residual)
         candidate = tuple(xi + si for xi, si in zip(x, step, strict=True))
+        if not all(math.isfinite(v) for v in candidate):
+            break
         new_residual = _residual(checked, candidate, b)
         if _norm_inf(new_residual) >= _norm_inf(residual):
             break

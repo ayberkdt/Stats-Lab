@@ -75,6 +75,7 @@ from uncertis.numerics.linalg.dense import (
 from uncertis.numerics.linalg.kkt import (
     ConstraintAnalysis,
     NumericallySingularError,
+    SolutionOverflowError,
     _basic_solution,
     _echelon,
     _orthonormal_null_space,
@@ -249,7 +250,11 @@ class EqualityQPResult:
             inconsistency exists), ``"suspected_infeasible"`` (inconsistency
             suspected but the certificate failed its check) or
             ``"unsupported"`` (the route does not apply, for example the
-            Schur route for a ``H`` that is not positive definite).
+            Schur route for a ``H`` that is not positive definite) or
+            ``"nonfinite"`` (the data are finite but the solution or a
+            multiplier is not representable in double precision, as for
+            ``H = 1e-250``, ``q = 1e200``; ``x`` is ``None`` and
+            ``stop_reason`` is ``"solution_not_finite"``).
         converged: ``True`` only for ``"converged"``.
         stop_reason: Short reason string.
         method: The route actually used.
@@ -696,6 +701,8 @@ def solve_equality_qp(
             m_rows = 0 if rows is None else len(rows)
             r_pos, r_neg, r_zero = reduced_inertia or (0, 0, 0)
             inertia = (m_rows + r_pos, m_rows + r_neg, r_zero)
+    except SolutionOverflowError:
+        return finish("nonfinite", "solution_not_finite", used=used, inertia=inertia)
     except NumericallySingularError:
         if second == "negative_curvature":
             return finish(
@@ -705,6 +712,9 @@ def solve_equality_qp(
                 inertia=inertia,
             )
         return finish("singular", "singular_system", used=used, inertia=inertia)
+
+    if not all(math.isfinite(v) for v in (*x, *lam_kept)):
+        return finish("nonfinite", "solution_not_finite", used=used, inertia=inertia)
 
     scaled_residual = None
     if row_scale is not None and rows is not None:

@@ -168,6 +168,16 @@ _PSD_FLOOR = 1e-9
 _QP_FAILED = ("max_iterations", "stagnation", "breakdown", "unsupported")
 
 
+def _qp_not_finite(result: ConvexQPResult) -> bool:
+    """Return whether a subproblem failed because its solution overflowed.
+
+    References:
+        [EQ-OPT-SQP-001]. No equation is evaluated.
+
+    """
+    return result.status == "breakdown" and result.stop_reason == "solution_not_finite"
+
+
 @dataclass(frozen=True, slots=True)
 class SQPRecord:
     """One iteration of the SQP method (accepted or not).
@@ -248,7 +258,9 @@ class SQPResult(OptimizationResult):
     Args:
         status: ``"converged"``, ``"max_iterations"``, ``"budget_exhausted"``,
             ``"stagnation"``, ``"breakdown"`` (a subproblem could not be
-            solved even after a Hessian shift), ``"nonfinite"``,
+            solved even after a Hessian shift), ``"nonfinite"`` (also a step
+            whose subproblem solution is not representable in double
+            precision),
             ``"invalid_structure"``, ``"unsupported"``,
             ``"infeasible_certified"`` (only an exactly verified Farkas
             vector of linear constraints) or ``"suspected_infeasible"``.
@@ -1042,6 +1054,7 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
 
             # 2. The subproblem (plain, then retried with a shift, then elastic).
             step: _Step | None = None
+            qp_overflow = False
             qp_status = "converged"
             qp_before = log.iterations
             tau_extra = 0.0
@@ -1075,6 +1088,9 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                         qp.iterations + qp.phase_one_iterations,
                     )
                     h_mat = h_try
+                    break
+                if _qp_not_finite(qp):
+                    qp_overflow = True
                     break
                 if qp.status in ("infeasible_certified", "suspected_infeasible"):
                     break
@@ -1123,6 +1139,9 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                         )
                         h_mat = h_el
                         break
+                    if _qp_not_finite(eq):
+                        qp_overflow = True
+                        break
                     if eq.status not in (*_QP_FAILED, "unbounded_certified"):
                         break
             if shift > 0.0:
@@ -1156,10 +1175,17 @@ def minimize_sqp(  # noqa: C901 - one auditable loop
                         tau_extra,
                     )
                 )
-                status, reason = (
-                    "breakdown",
-                    f"the subproblem could not be solved (status {qp_status})",
-                )
+                if qp_overflow:
+                    status, reason = (
+                        "nonfinite",
+                        "the step is not finite: the solution of the subproblem "
+                        "is not representable in double precision",
+                    )
+                else:
+                    status, reason = (
+                        "breakdown",
+                        f"the subproblem could not be solved (status {qp_status})",
+                    )
                 break
             if elastic:
                 elastic_count += 1
