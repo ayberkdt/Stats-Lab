@@ -103,6 +103,34 @@ class ReliabilityVarianceTest(unittest.TestCase):
                 ws = [weights[i] for i in order]
                 self.assert_matches_exact(vs, ws, accumulate(vs, ws))
 
+    def test_weights_across_the_rescaling_limit(self) -> None:
+        """Weights 1e-150 and 1e150 force the stored sums to be rescaled."""
+        values = [1.0, 2.0, 3.0, 5.0]
+        for weights in (
+            [1e-150, 2e-150, 1e150, 3.0],
+            [1e150, 3.0, 1e-150, 2e-150],
+            [1e-150, 1e150, 2e-150, 3.0],
+        ):
+            with self.subTest(weights=weights):
+                moments = accumulate(values, weights)
+                self.assert_matches_exact(values, weights, moments)
+
+    def test_pickle_state_without_the_pair_sum_is_restored(self) -> None:
+        """A pickle written before the pair sum existed restores and keeps working."""
+        moments = accumulate([1.0, 2.0, 3.5], [2.0, 1.0, 4.0])
+        names = (
+            "_count _shift _weight _weight_sq _wexp _mean _s _policy _excluded"
+        ).split()
+        old_state = {name: getattr(moments, name) for name in names}
+        restored = WeightedRunningMoments.__new__(WeightedRunningMoments)
+        restored.__setstate__((None, old_state))
+        expected = float(exact_reliability([1.0, 2.0, 3.5], [2.0, 1.0, 4.0]))
+        self.assertLessEqual(
+            abs(restored.variance(kind="reliability") - expected), 1e-12 * expected
+        )
+        restored.push(4.0, 1.0)
+        self.assertTrue(math.isfinite(restored.variance(kind="reliability")))
+
     def test_a_sweep_of_dominant_weight_ratios(self) -> None:
         """Two groups whose weight ratio runs from 1 to 1e30, both orders."""
         for exponent in range(0, 31, 3):
