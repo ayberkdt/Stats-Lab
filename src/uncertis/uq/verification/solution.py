@@ -100,7 +100,14 @@ def observed_order_of_accuracy(
         refinement_ratio: Resolution ratio ``r>1`` shared by both refinements.
 
     Returns:
-        Observed asymptotic order ``p``.
+        Observed asymptotic order ``p``. The order is the logarithm of the
+        ratio of the absolute differences ``|coarse - medium|`` and
+        ``|medium - fine|`` to base ``r``; the signs of the differences are
+        not examined, so an oscillating triple such as ``1, 1.5, 1.25``
+        returns a number (``1.0``) like a monotone one. Callers that need a
+        monotone sequence must test the signs themselves. The differences are
+        formed without overflow or underflow for any finite values, so the
+        order is finite whenever both differences are non-zero.
 
     Raises:
         TypeError: If an argument is not real.
@@ -120,11 +127,41 @@ def observed_order_of_accuracy(
     ratio = require_finite_real(refinement_ratio, name="refinement_ratio")
     if ratio <= 1.0:
         raise ValueError("refinement_ratio must be greater than one")
-    coarse_difference = abs(coarse_value - medium_value)
-    fine_difference = abs(medium_value - fine_value)
+    coarse_difference, fine_difference = _refinement_differences(
+        coarse_value, medium_value, fine_value
+    )
     if coarse_difference == 0.0 or fine_difference == 0.0:
         raise ValueError("consecutive refinement differences must be non-zero")
-    return math.log(coarse_difference / fine_difference) / math.log(ratio)
+    quotient = coarse_difference / fine_difference
+    if 0.0 < quotient < math.inf:
+        return math.log(quotient) / math.log(ratio)
+    return (math.log(coarse_difference) - math.log(fine_difference)) / math.log(ratio)
+
+
+def _refinement_differences(
+    coarse: float, medium: float, fine: float
+) -> tuple[float, float]:
+    """Return ``|coarse - medium|`` and ``|medium - fine|`` without overflow.
+
+    The plain differences are used whenever both are finite (a difference of
+    two floats is exact when it is subnormal). Otherwise the three values are
+    multiplied by one power of two that puts the largest magnitude in
+    ``[0.5, 1)``; that scaling is exact, and both differences are scaled
+    alike, so their ratio is unchanged.
+
+    References:
+        [EQ-VV-001].
+
+    """
+    coarse_difference = abs(coarse - medium)
+    fine_difference = abs(medium - fine)
+    if math.isfinite(coarse_difference) and math.isfinite(fine_difference):
+        return coarse_difference, fine_difference
+    largest = max(abs(coarse), abs(medium), abs(fine))
+    exponent = -math.frexp(largest)[1]
+    scaled = (math.ldexp(value, exponent) for value in (coarse, medium, fine))
+    coarse_scaled, medium_scaled, fine_scaled = scaled
+    return abs(coarse_scaled - medium_scaled), abs(medium_scaled - fine_scaled)
 
 
 def richardson_extrapolation(
