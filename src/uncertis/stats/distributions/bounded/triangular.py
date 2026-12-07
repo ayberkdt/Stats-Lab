@@ -111,8 +111,8 @@ class Triangular(ContinuousDistribution):
         if point == c:
             return 2.0 / self._width
         if point < c:
-            return 2.0 * (point - a) / (self._width * (c - a))
-        return 2.0 * (b - point) / (self._width * (b - c))
+            return 2.0 * ((point - a) / (c - a)) / self._width
+        return 2.0 * ((b - point) / (b - c)) / self._width
 
     def log_pdf(self, x: float) -> float:
         """Evaluate the triangular log-density.
@@ -165,8 +165,8 @@ class Triangular(ContinuousDistribution):
         if point >= b:
             return 1.0
         if point <= c:
-            return (point - a) ** 2 / (self._width * (c - a))
-        return 1.0 - (b - point) ** 2 / (self._width * (b - c))
+            return ((point - a) / self._width) * ((point - a) / (c - a))
+        return 1.0 - ((b - point) / self._width) * ((b - point) / (b - c))
 
     def sf(self, x: float) -> float:
         """Evaluate the direct triangular survival function.
@@ -195,8 +195,8 @@ class Triangular(ContinuousDistribution):
         if point >= b:
             return 0.0
         if point >= c:
-            return (b - point) ** 2 / (self._width * (b - c))
-        return 1.0 - (point - a) ** 2 / (self._width * (c - a))
+            return ((b - point) / self._width) * ((b - point) / (b - c))
+        return 1.0 - ((point - a) / self._width) * ((point - a) / (c - a))
 
     def _from_tails(self, lower: float, upper: float) -> float:
         """Invert using whichever of ``p`` and ``q = 1 - p`` lies in its branch.
@@ -207,7 +207,10 @@ class Triangular(ContinuousDistribution):
 
         Returns:
             ``a + sqrt(p (b-a)(c-a))`` when ``p <= (c-a)/(b-a)``, otherwise
-            ``b - sqrt(q (b-a)(b-c))``.
+            ``b - sqrt(q (b-a)(b-c))``. The root is taken as
+            ``(b-a) sqrt(p (c-a)/(b-a))`` so that no product of two widths
+            is formed, which would underflow or overflow although the
+            quantile is an ordinary double.
 
         Equation:
             [EQ-DIST-TRI-003].
@@ -217,10 +220,11 @@ class Triangular(ContinuousDistribution):
 
         """
         a, c, b = self.lower, self.mode, self.upper
-        split = (c - a) / self._width
+        width = self._width
+        split = (c - a) / width
         if lower <= split:
-            return min(a + math.sqrt(lower * self._width * (c - a)), b)
-        return max(b - math.sqrt(upper * self._width * (b - c)), a)
+            return min(a + width * math.sqrt(lower * split), b)
+        return max(b - width * math.sqrt(upper * ((b - c) / width)), a)
 
     def quantile(self, probability: float) -> float:
         """Return the closed-form triangular quantile.
