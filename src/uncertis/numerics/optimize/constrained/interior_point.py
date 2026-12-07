@@ -130,6 +130,9 @@ Common pitfalls:
       ``x = 0.952...`` (a root of ``2 x^2 - 6 x + 3.9``), not ``1``.
     - A start outside ``log``'s domain raises ``"nonfinite"``; a trial outside
       it is rejected and the step shortened.
+    - A Newton step that is not finite (it overflows although the gradient and
+      the Hessian are finite) ends the run with ``"nonfinite"``, the last finite
+      iterate and a message that says so.
     - A weakly active bound (``nu -> 0`` with ``g -> 0``) converges only at the
       rate of ``sqrt(mu)`` in the multiplier; the diagnostics list it.
 
@@ -413,28 +416,48 @@ def _solve_refined(
 ) -> Vector:
     """Solve ``K z = rhs`` with up to three refinement steps.
 
+    Refinement stops, keeping the last iterate, when a residual or a refined
+    iterate is not finite; a first solution that is not finite (the step
+    overflows) is therefore returned as it is, for the caller to refuse.
+
     References:
         [EQ-OPT-NLP-002]. No named equation is evaluated.
 
     """
     z = fact.solve(rhs)
     for _ in range(3):
-        residual = tuple(
-            math.fsum([r, *(-a * b for a, b in zip(row, z, strict=True))])
-            for r, row in zip(rhs, matrix, strict=True)
-        )
+        residual = _finite_residual(rhs, matrix, z)
+        if residual is None:
+            break
         if _norm_inf(residual) <= 8.0 * _EPS * (_norm_inf(rhs) + 1e-300):
             break
         step = fact.solve(residual)
         candidate = tuple(a + b for a, b in zip(z, step, strict=True))
-        new = tuple(
-            math.fsum([r, *(-a * b for a, b in zip(row, candidate, strict=True))])
-            for r, row in zip(rhs, matrix, strict=True)
-        )
-        if _norm_inf(new) >= _norm_inf(residual):
+        new = _finite_residual(rhs, matrix, candidate)
+        if new is None or _norm_inf(new) >= _norm_inf(residual):
             break
         z = candidate
     return z
+
+
+def _finite_residual(rhs: Vector, matrix: Matrix, z: Vector) -> Vector | None:
+    """Return ``rhs - K z``, or ``None`` if a product or the sum is not finite.
+
+    References:
+        [EQ-OPT-NLP-002]. No named equation is evaluated.
+
+    """
+    out = []
+    for r, row in zip(rhs, matrix, strict=True):
+        terms = [-a * b for a, b in zip(row, z, strict=True)]
+        if not all(math.isfinite(t) for t in terms):
+            return None
+        try:
+            value = math.fsum([r, *terms])
+        except OverflowError:
+            return None
+        out.append(value)
+    return tuple(out)
 
 
 def _barrier_error(

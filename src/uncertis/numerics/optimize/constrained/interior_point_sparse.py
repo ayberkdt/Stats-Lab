@@ -78,7 +78,10 @@ unscaled KKT residual (stationarity, ``||c||``, ``[g]_+``, dual sign,
 ``|nu_i g_i|``) of the returned ``(x, lambda, nu)`` in the units of
 ``minimize_interior_point`` with unit scales [EQ-OPT-NLP-001], and a trial with a
 nonfinite or out-of-domain evaluation is rejected with the last valid state
-kept.
+kept. A Newton step that is not finite (it overflows although the gradient and the
+Hessian are finite) ends the direct route with ``"nonfinite"`` and the last finite
+iterate; on the matrix-free route an overflow inside the preconditioned MINRES
+solve is not caught and surfaces as a ``ValueError`` of the linear algebra layer.
 
 Scope and limits (no claim beyond them): exact Hessians are required (a linear
 block may omit its Hessian: it is zero); no constraint or variable scaling and
@@ -1084,17 +1087,22 @@ class _SparseLDLSystem:
             ]
 
         z = list(fact.solve(rhs))  # type: ignore[attr-defined]
-        res = residual(z)
-        best = _norm_inf(res)
         scale = _norm_inf(rhs) + 1e-300
         steps = 0
+        if all(math.isfinite(v) for v in z):
+            res = residual(z)
+            best = _norm_inf(res)
+        else:
+            res, best = [], math.inf
         for _ in range(3):
-            if best <= 8.0 * _EPS * scale:
+            if best <= 8.0 * _EPS * scale or not math.isfinite(best):
                 break
             dz = fact.solve(res)  # type: ignore[attr-defined]
             candidate = [a + b for a, b in zip(z, dz, strict=True)]
+            if not all(math.isfinite(v) for v in candidate):
+                break
             new = residual(candidate)
-            if _norm_inf(new) >= best:
+            if not _norm_inf(new) < best:
                 break
             z, res, best = candidate, new, _norm_inf(new)
             steps += 1

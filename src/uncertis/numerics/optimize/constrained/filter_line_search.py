@@ -426,6 +426,18 @@ class RestorationOutcome:
     violation_end: float
 
 
+def _all_finite(resid: Sequence[float], rows: Sequence[Sequence[float]]) -> bool:
+    """Return whether every residual and every Jacobian entry is finite.
+
+    References:
+        [EQ-OPT-FILTER-002]. No named equation is evaluated.
+
+    """
+    return all(math.isfinite(v) for v in resid) and all(
+        math.isfinite(v) for row in rows for v in row
+    )
+
+
 def restore_feasibility(
     measure: Callable[[Vector], tuple[list[float], list[Vector]]],
     x: Sequence[float],
@@ -447,7 +459,12 @@ def restore_feasibility(
     ends without success when ``J'r`` is at most ``1e-6 ||r||_inf reference``
     with a positive value (``stationary``: a local minimizer or saddle of the
     violation, which is not a proof of infeasibility), when ``d`` exceeds
-    ``1e12``, or after ``max_steps`` accepted steps.
+    ``1e12``, or after ``max_steps`` accepted steps. A residual or Jacobian
+    entry that is not finite at the entry point ends the phase at once with
+    the reason "the constraint values or the Jacobian are not finite"; a trial
+    point where one is not finite is rejected like a point that cannot be
+    evaluated, and if the damping runs out on such trials the reason is the
+    same sentence.
 
     Args:
         measure: Residuals and Jacobian rows at a point.
@@ -479,7 +496,11 @@ def restore_feasibility(
     success = exit_test(point)
     if success:
         reason = "the entry point is already acceptable"
-    while not success and steps < max_steps:
+    usable = _all_finite(resid, rows)
+    if not usable and not success:
+        reason = "the constraint values or the Jacobian are not finite"
+    nonfinite = False
+    while not success and usable and steps < max_steps:
         if not rows:
             reason = "no violated row is left but the exit test fails"
             break
@@ -517,7 +538,13 @@ def restore_feasibility(
         except NLPEvaluationError:
             new_value = math.inf
             new_resid, new_rows = resid, rows
+            nonfinite = False
+        else:
+            nonfinite = not _all_finite(new_resid, new_rows)
+            if nonfinite:
+                new_value = math.inf
         if new_value < value:
+            nonfinite = False
             point, value, resid, rows = trial, new_value, new_resid, new_rows
             damping = max(damping / 3.0, 1e-12)
             steps += 1
@@ -528,7 +555,11 @@ def restore_feasibility(
             rejected += 1
             damping *= 10.0
             if damping > 1e12:
-                reason = "the damping grew beyond 1e12"
+                reason = (
+                    "the constraint values or the Jacobian are not finite"
+                    if nonfinite
+                    else "the damping grew beyond 1e12"
+                )
                 break
     return RestorationOutcome(
         x=point,
