@@ -371,7 +371,7 @@ class PoolsAtEveryMagnitude(unittest.TestCase):
         laws = [Normal(0.0, 1.0), Normal(1.0, 1.0)]
         with self.assertRaises(ValueError) as caught:
             linear_opinion_pool(laws, [5e-324, 1e308])
-        self.assertIn("weights", str(caught.exception))
+        self.assertIn("weights span more than the float range", str(caught.exception))
         pooled = logarithmic_opinion_pool(laws, [5e-324, 1e308])
         self.assertAlmostEqual(pooled.mu, 1.0, delta=1e-15)
 
@@ -415,6 +415,12 @@ class CookeAtEveryMagnitude(unittest.TestCase):
         unit = cooke_decision_maker_law([1.0, 1.0], rows, (0.5, 4.0))
         self.assertEqual(big.weights, unit.weights)
         self.assertEqual(big.mean, unit.mean)
+
+    def test_cooke_weights_of_subnormal_calibration(self) -> None:
+        """Calibration scores 1:3 near the smallest float keep their ratio."""
+        weights = cooke_weights([5e-324, 1.5e-323], [0.25, 0.25], 0.0)
+        self.assertAlmostEqual(weights[0], 0.25, delta=1e-15)
+        self.assertAlmostEqual(weights[1], 0.75, delta=1e-15)
 
     def test_cooke_weights_of_tiny_scores(self) -> None:
         """Scores of 1e-200 give the weights of the same scores scaled up."""

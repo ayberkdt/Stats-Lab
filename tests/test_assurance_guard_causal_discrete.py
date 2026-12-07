@@ -235,10 +235,11 @@ class UnknownVariableOfTheComparison(unittest.TestCase):
 
     def test_unknown_outcome_variable(self) -> None:
         """An outcome that is not a variable raises ``KeyError``."""
-        with self.assertRaises(KeyError):
+        with self.assertRaises(KeyError) as caught:
             compare_naive_and_adjusted(
                 self.table(), "X", "Q", (), outcome_value=1, treated=1, control=0
             )
+        self.assertIn("unknown variable", str(caught.exception))
 
     def test_unknown_treatment_variable(self) -> None:
         """A treatment that is not a variable raises ``KeyError``."""

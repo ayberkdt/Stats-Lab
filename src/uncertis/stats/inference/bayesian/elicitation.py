@@ -95,7 +95,6 @@ References:
 from __future__ import annotations
 
 import bisect
-import inspect
 import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -280,20 +279,17 @@ def _normalised(weights: tuple[float, ...]) -> tuple[float, ...]:
 
 
 def _has_attribute(law: Any, attribute: str) -> bool:
-    """Return whether ``law`` has ``attribute`` without evaluating a property.
+    """Return whether ``law`` has ``attribute``, even if evaluating it overflows.
 
-    A property such as ``variance`` of a law with a huge scale overflows when
-    it is evaluated, which ``hasattr`` would report as a failure; the
-    attribute is therefore looked up statically first.
+    A property such as ``variance`` of a law with a huge scale raises
+    ``OverflowError`` when it is evaluated, which ``hasattr`` passes on; the
+    attribute exists, so that is not a missing interface.
 
     References:
         Project validation policy [REF-UNCERTIS-VALIDATION].
         No mathematical equation is evaluated.
 
     """
-    missing = object()
-    if inspect.getattr_static(law, attribute, missing) is not missing:
-        return True
     try:
         return hasattr(law, attribute)
     except ArithmeticError:
