@@ -649,9 +649,11 @@ def fit_pinn_1d(
     Raises:
         TypeError: If ``residual`` is not callable or an argument has the
             wrong type.
-        ValueError: If the domain, conditions, data or sizes are invalid, the
-            data lengths differ, the problem has neither equation, condition
-            nor data weight, or the loss is not finite at the start.
+        ValueError: If the domain (not exactly two entries), conditions, data
+            or sizes are invalid, the data lengths differ, the effective loss
+            has no active term (every term is absent or has weight zero,
+            counting the condition weights and the data count), or the loss
+            is not finite at the start.
 
     Equation:
         [EQ-SUR-PIML-001], [EQ-SUR-PIML-002], [EQ-SUR-PIML-003].
@@ -663,6 +665,8 @@ def fit_pinn_1d(
     """
     if not callable(residual):
         raise TypeError("residual must be callable")
+    if len(domain) != 2:
+        raise ValueError("domain must have exactly two entries (a, b)")
     low, high = _finite(domain[0], "domain[0]"), _finite(domain[1], "domain[1]")
     if not low < high:
         raise ValueError("domain must satisfy a < b")
@@ -691,7 +695,11 @@ def fit_pinn_1d(
     tolerance = _finite(gradient_tolerance, "gradient_tolerance")
     if tolerance <= 0.0:
         raise ValueError("gradient_tolerance must be positive")
-    if not conds and not times and loss_weights.residual == 0.0:
+    active_condition = loss_weights.condition > 0.0 and any(
+        c.weight > 0.0 for c in conds
+    )
+    active_data = loss_weights.data > 0.0 and len(times) > 0
+    if not (loss_weights.residual > 0.0 or active_condition or active_data):
         raise ValueError("the loss has no active term")
 
     network = MLP((1, *_hidden_widths(hidden, "hidden"), 1))
