@@ -1120,7 +1120,10 @@ def plot_refinement_convergence(
 
 
 def _three_digits(value: float) -> str:
-    """Write a positive number to three significant digits without an exponent.
+    """Write a positive number to three significant digits.
+
+    The ``g`` format is used: ``2.5``, ``1230``, and an exponent from
+    ``1e+06`` upwards and below ``0.0001``.
 
     References:
         [REF-PYTHON-DATAMODEL]. No equation is evaluated.
