@@ -65,13 +65,17 @@ is reported.
    with a stated error of `2.1e-15`. The stated error covered the true
    error in 8 of the 23 weakly coupled pairs and in 6 of the 31 pairs of
    the second construction.
-5. **A block of three or more items has few nodes per level (P2,
-   declared, the difference not changed).** The joint vector of three
-   items has six coordinates and the nested rule 13 nodes per level at the
-   default size. For `u = 0.3`, `L = 3` the producer's risk `5.99e-3` is
-   returned as the difference `3.56e-4` with an error estimate of
-   `5.3e-2`. The estimate covers the error and the guide states the limit
-   and the remedy (a larger `max_evaluations`).
+5. **A block of three or more items returned a difference smaller than
+   its own stated error (P2).** The joint vector of three items has six
+   coordinates and the nested rule 13 nodes per level at the default size.
+   For `u = 0.3`, `L = 3` (weakly coupled) the producer's risk `5.99e-3`
+   was returned as the difference `3.56e-4` with an error estimate of
+   `5.3e-2`. For three items with guard bands and a shared calibration
+   error (process correlation `0.5`, error standard deviation `0.25`, error
+   correlation `0.36`) the consumer's risk `3.688e-4` was returned as
+   `2.780e-4` with an error estimate of `7.4e-3`. The estimate covered the
+   error and the guide stated the limit, so the result was declared, not
+   hidden; the value was still of no use.
 6. **`normal_box_probability` returned zero for a region beyond 7.5
    standard deviations (P1).** Each outer level was cut at 7.5 standard
    deviations, so an interval beyond that had an empty window.
@@ -116,12 +120,13 @@ is reported.
    value per outer level (the ratio of the normal tails at
    `sqrt(c^2 + 7.5^2)` and at `c` is at most `exp(-28.1)`). Both are
    allowances derived from the windows, not bounds of the whole error.
-5. **A difference of a block of three or more items is not changed.** A
-   risk of such a block that is at least `1e-4` of its minuend stays a
-   difference of two rules with few nodes per level, with the error
-   estimate that covers the error and the statement in the guide. A risk
-   that takes the sum of the terms follows decisions 1 to 4; this includes
-   a difference that comes out negative.
+5. **A difference that is not above its stated error is not returned.**
+   The differences of the whole lot are returned as they are only when
+   both are above the stated error of the result. Otherwise each block
+   computes the sum of the terms for a risk that is below `1e-4` of its
+   minuend or not above its own stated error, and decision 3 chooses. A
+   difference above its stated error stays a difference of two rules with
+   few nodes per level.
 6. **`normal_box_probability` arranges the coordinates.** A coordinate
    without a limit is left out. The coordinates whose interval excludes
    the mean are integrated first, the one whose nearer limit is the most
@@ -163,14 +168,21 @@ is reported.
   far tail takes less (`15.6 s` to `9.4 s` for `0.5`, `u = 0.2`, `L = 10`)
   because the terms have fewer levels. The 23 weakly coupled pairs took
   `134 s` against `137 s`.
-- Restriction, declared. A block of three or more items is limited by the
-  nodes per level; where a risk stays a difference its error estimate, not
-  its value, is the statement to read (`5.3e-2` for a producer's risk of
-  `5.99e-3` at the default size, returned as `3.56e-4`). In the same case
-  the difference for the consumer's risk is negative, the sum of the terms
-  is returned, and it is now `0.1 %` off instead of `0.8 %`. A block of
-  three items in the far tail is within `0.43 %` (`2.2133e-15` for
-  `2.204e-15`, error estimate `1.35e-16`).
+- Changed values and cost for three or more items in one block. A risk
+  that was not above its stated error changes to the sum of the terms:
+  `5.9966e-3` for `5.9910e-3` and `3.6887e-4` for `3.6881e-4` in the two
+  cases above. Such a call computes up to two terms per item besides the
+  three rectangle probabilities; the case with guard bands took `22 s`
+  against `2.8 s`.
+- Restriction, declared. A block of three or more items is still limited
+  by the nodes per level. A difference above its stated error is returned
+  with the error of the rule (`u = 0.5`, `L = 3`: the producer's risk
+  `1.6130e-2` as `1.5922e-2`, error estimate `6.3e-3`). A sum of terms
+  was within `0.1 %` for the risks of ordinary size that were run and
+  within `0.43 %` for a block of three items in the far tail
+  (`2.2133e-15` for `2.204e-15`, error estimate `1.35e-16`). The error
+  estimate compares two rules of few nodes; it covered the error in every
+  case run and overstated it by a factor of ten to forty.
 - Restriction, declared. The error estimate of `normal_box_probability`
   is an absolute bound of the omitted mass plus the difference of two
   rules. For a quadrant beyond eight standard deviations with a negative
@@ -203,7 +215,10 @@ were run against both trees. Failed counts include failed subtests.
 | Correlation `0.3`, `u = 0.2`, `L = 7`: producer `9.7457e-12` | relative error `2.9e-4`, not covered | relative error `5.9e-14` |
 | Correlation `0.5`, `u = 0.03`, `L = 5`: consumer `6.4831e-8`, producer `7.8261e-8` | relative errors `5.8e-5` and `4.8e-5` | `1.9e-9` and `1.9e-11` |
 | Three items, weakly coupled, `u = 0.1`, `L = 8`: producer `2.204e-15` | `3.35e-22`, error estimate `1.1e-16` | `2.2133e-15`, error estimate `1.35e-16` |
-| Three items, weakly coupled, `u = 0.3`, `L = 3`: consumer `1.9385e-3`, producer `5.991e-3` | `1.9546e-3` and `3.56e-4`, error estimate `5.35e-2` | `1.9404e-3` and `3.56e-4` (the difference, not changed), error estimate `5.34e-2` |
+| Three items, weakly coupled, `u = 0.3`, `L = 3`: consumer `1.9385e-3`, producer `5.9910e-3` | `1.9546e-3` and `3.56e-4`, error estimate `5.35e-2` | `1.9404e-3` and `5.9966e-3`, error estimate `7.3e-5` |
+| Three items, weakly coupled, `u = 0.5`, `L = 3`: consumer `2.4955e-3`, producer `1.6130e-2` | `2.2879e-3` and `1.5922e-2`, error estimate `1.26e-2` | `2.4956e-3` and `1.5922e-2` (a difference above its stated error), error estimate `6.3e-3` |
+| Three items, guard bands, process correlation `0.5`, error correlation `0.36`: consumer `3.6881e-4`, producer `0.216694` (integral over the shared error) | `2.7802e-4` and `0.216603`, error estimate `7.4e-3` | `3.6887e-4` and `0.216603`, error estimate `3.7e-3` |
+| The same case with `max_evaluations=4000000` | consumer within `1.7e-9`, producer within `1.7e-9` (absolute) | the same numbers |
 | `P(X_1 >= 8)`, correlation `0.5`, second coordinate free: `6.2210e-16` | `0.0`, error estimate `0.0` | `6.220960574e-16`, closed form |
 | The same half plane with the coordinates exchanged | `6.2207e-16` (`3.7e-5` low) | the same value as above |
 | Quadrant `X_1 >= 8, X_2 >= 5`, correlation `0.9`, both orders | `0.0` and `4.14e-16` | both within `1e-10` of `6.2210e-16` |
@@ -212,12 +227,12 @@ were run against both trees. Failed counts include failed subtests.
 | Square of half width `9`, correlation `0.5`: value below one by `6.4e-14` | error estimate `6.7e-16` | error estimate `6.4e-14` |
 | Ordinary rectangle `[-1, 2] x [-2, 0.5]`, correlation `0.5` | `0.5308056317141326`, error estimate `1.1e-16` | the same numbers |
 | `tests/test_assurance_box_tails.py` (11 tests, 24 subtests) | 25 failed, 9 passed | all passed |
-| `tests/test_assurance_global_risks.py`, the tests added by this record | 17 failed (four runs, each before its repair) | passed |
+| `tests/test_assurance_global_risks.py`, the tests added by this record | 20 failed (five runs, each before its repair) | passed |
 
-The four runs of the last row are those of the producer's risk in the far
+The five runs of the last row are those of the producer's risk in the far
 tail (6 failed), of the window in the stated error (5), of the error of a
-term in a tail (4) and of the correlated pairs beyond 7.5 standard
-deviations (2).
+term in a tail (4), of the correlated pairs beyond 7.5 standard deviations
+(2) and of the differences below their stated error (3).
 
 ## References
 

@@ -45,7 +45,11 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from uncertis.engineering.risk import global_conformity_risks
+from uncertis.engineering.risk import (
+    global_conformity_risks,
+    lot_risks_common_error,
+    normal_error,
+)
 from uncertis.engineering.risk.conformity import scalar as scalar_module
 from uncertis.engineering.risk.lot import correlated as lot_module
 from uncertis.engineering.risk.lot.correlated import LotModel, lot_global_risks
@@ -368,6 +372,87 @@ class CorrelatedPairRisks(unittest.TestCase):
                     result.producer_risk - producer
                 )
                 self.assertLessEqual(error, result.error_estimate)
+
+
+class UnresolvedBlockDifference(unittest.TestCase):
+    """A difference that its stated error does not resolve is not returned.
+
+    The joint vector of three items has six coordinates and the nested rule
+    13 nodes per level at the default size, so a difference of two rectangle
+    probabilities carries an error of several thousandths. Where the stated
+    error is not below the difference, the sum of the probabilities of the
+    disjoint regions, all positive, is the value to return.
+    """
+
+    def test_three_weakly_coupled_items_of_ordinary_size(self) -> None:
+        """Both risks of three items follow the product form.
+
+        For an error standard deviation of ``0.3`` and limits at three
+        process standard deviations the producer's risk ``5.99e-3`` was
+        returned as ``3.56e-4``.
+        """
+        rho = 1e-12
+        coupled = ((1.0, rho, rho), (rho, 1.0, rho), (rho, rho, 1.0))
+        identity = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+        for um, bound in ((0.3, 5e-3), (0.5, 2e-2)):
+            with self.subTest(um=um):
+                model = LotModel((0.0,) * 3, (1.0,) * 3, coupled, (um,) * 3, identity)
+                result = lot_global_risks(model, lower=-3.0, upper=3.0)
+                self.assertEqual(result.blocks, ((0, 1, 2),))
+                c1, p1 = _single(1.0, um, 3.0)
+                s = mpmath.sqrt(1 + mpmath.mpf(um) ** 2)
+                accept = 1 - 2 * _phi(-3 / s)
+                conform = 1 - 2 * _phi(-mpmath.mpf(3))
+                consumer = accept**3 - (accept - c1) ** 3
+                producer = conform**3 - (conform - p1) ** 3
+                self.assertLess(_relative(result.consumer_risk, consumer), bound)
+                self.assertLess(_relative(result.producer_risk, producer), bound)
+                self.assertLessEqual(
+                    abs(mpmath.mpf(result.consumer_risk) - consumer)
+                    + abs(mpmath.mpf(result.producer_risk) - producer),
+                    result.error_estimate,
+                )
+
+    def test_three_items_with_a_shared_calibration_error(self) -> None:
+        """Guard bands and correlated errors: the shared-error integral agrees.
+
+        A common error of standard deviation ``0.15`` and item errors of
+        ``0.2`` are errors of ``0.25`` with a correlation of ``0.36``;
+        ``lot_risks_common_error`` integrates the lot over the common error
+        and shares no rule with the rectangle probabilities. The consumer's
+        risk ``3.688e-4`` was returned as ``2.780e-4`` with an error estimate
+        of ``7.4e-3``.
+        """
+        limits = {
+            "lower": 8.0,
+            "upper": 12.0,
+            "accept_lower": 8.5,
+            "accept_upper": 11.5,
+        }
+        reference = lot_risks_common_error(
+            3,
+            10.0,
+            1.0,
+            normal_error(0.2),
+            normal_error(0.15),
+            process_correlation=0.5,
+            **limits,
+        )
+        process = tuple(
+            tuple(1.0 if i == j else 0.5 for j in range(3)) for i in range(3)
+        )
+        errors = tuple(
+            tuple(1.0 if i == j else 0.36 for j in range(3)) for i in range(3)
+        )
+        model = LotModel((10.0,) * 3, (1.0,) * 3, process, (0.25,) * 3, errors)
+        result = lot_global_risks(model, **limits)
+        self.assertLess(_relative(result.consumer_risk, reference.consumer_risk), 2e-3)
+        self.assertLess(_relative(result.producer_risk, reference.producer_risk), 2e-3)
+        self.assertLessEqual(
+            abs(result.consumer_risk - reference.consumer_risk)
+            + abs(result.producer_risk - reference.producer_risk),
+            result.error_estimate,
+        )
 
 
 class BlockRuleSelection(unittest.TestCase):

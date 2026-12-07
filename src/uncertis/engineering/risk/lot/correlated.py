@@ -936,7 +936,9 @@ keeps five digits. The sum of the probabilities of the disjoint regions has
 no subtraction, but its nested rule has to resolve the step of the acceptance
 probability at the limit, which costs digits when the error of the reading is
 small against the process and the items are correlated. Below this ratio both
-are computed and the one with the smaller stated error is returned.
+are computed and the one with the smaller stated error is returned; a
+difference that is not above its own stated error is treated in the same way,
+whatever its ratio.
 """
 _WINDOW_LOSS = 6.4e-14
 """Largest mass that one outer level of the nested rule leaves outside its window.
@@ -1025,11 +1027,13 @@ def _block_parts(
     probabilities of :func:`normal_box_probability`; its risks are the
     differences ``P(accept) - P(accept and conform)`` and
     ``P(conform) - P(accept and conform)``. When such a difference is below
-    a ten-thousandth of its minuend, the sum of probabilities of disjoint
-    regions (the first item whose true value, or reading, leaves its
-    interval, on one side), all of positive terms, is computed as well
-    [EQ-MEAS-CONF-041]; it replaces the difference when its stated error is
-    the smaller of the two or the difference does not exceed its own error.
+    a ten-thousandth of its minuend or not above its own stated error (three
+    or more items leave the nested rule few nodes per level), the sum of
+    probabilities of disjoint regions (the first item whose true value, or
+    reading, leaves its interval, on one side), all of positive terms, is
+    computed as well [EQ-MEAS-CONF-041]; it replaces the difference when its
+    stated error is the smaller of the two or the difference does not exceed
+    its own error.
     The error of a difference includes the mass that the windows of the
     nested rule may omit (:func:`_window_loss`).
 
@@ -1116,7 +1120,7 @@ def _block_parts(
     )
     consumer = acc.value - joint.value
     e_c = acc.error_estimate + joint.error_estimate + _window_loss(acc, joint)
-    if consumer < _CANCELLATION * acc.value:
+    if consumer < _CANCELLATION * acc.value or consumer <= e_c:
         pieces, e_pieces = _leaving_risk(
             joint_mean, cov, t_lo, t_hi, a_lo, a_hi, True, options
         )
@@ -1124,7 +1128,7 @@ def _block_parts(
             consumer, e_c = pieces, e_pieces
     producer = conf.value - joint.value
     e_p = conf.error_estimate + joint.error_estimate + _window_loss(conf, joint)
-    if producer < _CANCELLATION * conf.value:
+    if producer < _CANCELLATION * conf.value or producer <= e_p:
         pieces, e_pieces = _leaving_risk(
             joint_mean, cov, t_lo, t_hi, a_lo, a_hi, False, options
         )
@@ -1412,12 +1416,15 @@ def lot_global_risks(
     each as a product over the independent blocks of the model. The
     consumer's risk is ``P(accept) - P(accept and conform)`` and the
     producer's ``P(conform) - P(accept and conform)`` [EQ-MEAS-CONF-041].
-    These differences are returned when both are at least ``1e-5`` and the
-    standard deviation of every item's error is at least ``0.1`` of its
-    process's (the range in which the nested rule is within ``3e-9`` relative
-    of the risk on the measured table); below ``1e-13`` the subtraction loses
-    every digit, and a small error against the process is a step that the
-    fixed nodes of the rule do not resolve. Outside that range each block
+    These differences are returned when both are at least ``1e-5`` and above
+    the stated error of the result, and the standard deviation of every
+    item's error is at least ``0.1`` of its process's (the range in which the
+    nested rule is within ``3e-9`` relative of the risk on the measured
+    table); below ``1e-13`` the subtraction loses every digit, a small error
+    against the process is a step that the fixed nodes of the rule do not
+    resolve, and a block of three or more items leaves the rule so few nodes
+    per level that a difference can be smaller than its error. Outside that
+    range each block
     yields its own risks as integrals over the event itself (see
     :func:`_block_parts`), and the lot risks are the sums
     ``sum_b (prod_{b' < b} P(A_b')) r_b (prod_{b' > b} P(A_b' and C_b'))`` of
@@ -1467,6 +1474,7 @@ def lot_global_risks(
     )
     if (
         min(plain.consumer_risk, plain.producer_risk) >= _PLAIN_FLOOR
+        and min(plain.consumer_risk, plain.producer_risk) > plain.error_estimate
         and min(model.error_sd[i] / model.process_sd[i] for i in range(k))
         >= _PLAIN_RATIO
     ):

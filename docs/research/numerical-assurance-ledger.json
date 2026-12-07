@@ -1678,13 +1678,13 @@
    "id": "ADR-0496.5",
    "record": "ADR-0496",
    "severity": "P2",
-   "status": "declared",
-   "title": "A block of three or more items has few nodes per level",
+   "status": "fixed",
+   "title": "A block of three or more items returned a difference smaller than its own stated error",
    "tests": [
     "tests/test_assurance_global_risks.py",
     "tests/test_assurance_box_tails.py"
    ],
-   "note": "A block of three or more items has six or more coordinates and few nodes per level; the error estimate covers the error and the guide states the limit."
+   "note": "A difference above its stated error is still limited by the nodes per level of a block of three or more items."
   },
   {
    "id": "ADR-0496.6",

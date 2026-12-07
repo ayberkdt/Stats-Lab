@@ -84,9 +84,14 @@ the mathematics re-derived.
   level and added to `error_estimate` (a square of half width `9`:
   `6.4e-14` instead of `6.7e-16`). Rectangles around the mean keep their
   values.
-- Not changed: a risk of a block of three or more items that stays a
-  difference is limited by the nodes per level (13 for three items at the
-  default size); its error estimate covers the error.
+- A lot risk of three or more correlated items that was not above its own
+  stated error was returned all the same: with guard bands and a shared
+  calibration error the consumer's risk `3.688e-4` came out as `2.780e-4`
+  (error estimate `7.4e-3`), and a producer's risk of `5.99e-3` as
+  `3.56e-4`. Such a risk is now the sum of positive terms (`3.6887e-4` and
+  `5.9966e-3`); the call takes about eight times as long. A difference
+  above its stated error is still limited by the nodes per level (13 for
+  three items at the default size).
 
 ### Fixed (conformity risks of polyhedra and ellipsoids in the tail, ADR-0495)
 

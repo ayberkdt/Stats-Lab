@@ -3207,7 +3207,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0489_lot_leaving_consumer_risk_by_subtraction",
         path="uncertis/engineering/risk/lot/correlated.py",
-        old="    if consumer < _CANCELLATION * acc.value:\n",
+        old="    if consumer < _CANCELLATION * acc.value or consumer <= e_c:\n",
         new="    if False:\n",
         tests=("test_assurance_global_risks",),
         origin="defect 12 of ADR-0489",
@@ -3219,7 +3219,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0489_lot_leaving_producer_risk_by_subtraction",
         path="uncertis/engineering/risk/lot/correlated.py",
-        old="    if producer < _CANCELLATION * conf.value:\n",
+        old="    if producer < _CANCELLATION * conf.value or producer <= e_p:\n",
         new="    if False:\n",
         tests=("test_assurance_global_risks",),
         origin="defect 12 of ADR-0489",
@@ -3872,8 +3872,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0496_lot_producer_pieces_only_below_1e_8",
         path="uncertis/engineering/risk/lot/correlated.py",
-        old="    if producer < _CANCELLATION * conf.value:\n",
-        new="    if producer < min(_CANCELLATION * conf.value, 1e-8):\n",
+        old="    if producer < _CANCELLATION * conf.value or producer <= e_p:\n",
+        new=(
+            "    if producer < min(_CANCELLATION * conf.value, 1e-8) "
+            "or producer <= e_p:\n"
+        ),
         tests=("test_assurance_global_risks.LotGlobalRisksFarTail",),
         origin="defect 2 of ADR-0496",
         meaning=(
@@ -3885,8 +3888,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0496_lot_consumer_pieces_only_below_1e_8",
         path="uncertis/engineering/risk/lot/correlated.py",
-        old="    if consumer < _CANCELLATION * acc.value:\n",
-        new="    if consumer < min(_CANCELLATION * acc.value, 1e-8):\n",
+        old="    if consumer < _CANCELLATION * acc.value or consumer <= e_c:\n",
+        new=(
+            "    if consumer < min(_CANCELLATION * acc.value, 1e-8) "
+            "or consumer <= e_c:\n"
+        ),
         tests=("test_assurance_global_risks.CorrelatedPairRisks",),
         origin="defect 2 of ADR-0496",
         meaning=(
@@ -4059,6 +4065,45 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning=(
             "the bound of the omitted mass covers the first level only, half of "
             "the error of a wide cube in three coordinates"
+        ),
+    ),
+    Mutant(
+        name="adr0496_lot_unresolved_consumer_difference_kept",
+        path="uncertis/engineering/risk/lot/correlated.py",
+        old="    if consumer < _CANCELLATION * acc.value or consumer <= e_c:\n",
+        new="    if consumer < _CANCELLATION * acc.value:\n",
+        tests=("test_assurance_global_risks.UnresolvedBlockDifference",),
+        origin="defect 5 of ADR-0496",
+        meaning=(
+            "a consumer's risk of three items that is not above its stated error "
+            "stays a difference, 25 per cent low with guard bands"
+        ),
+    ),
+    Mutant(
+        name="adr0496_lot_unresolved_producer_difference_kept",
+        path="uncertis/engineering/risk/lot/correlated.py",
+        old="    if producer < _CANCELLATION * conf.value or producer <= e_p:\n",
+        new="    if producer < _CANCELLATION * conf.value:\n",
+        tests=("test_assurance_global_risks.UnresolvedBlockDifference",),
+        origin="defect 5 of ADR-0496",
+        meaning=(
+            "a producer's risk of three items that is not above its stated error "
+            "stays a difference, 3.56e-4 for 5.99e-3"
+        ),
+    ),
+    Mutant(
+        name="adr0496_lot_plain_differences_returned_below_their_error",
+        path="uncertis/engineering/risk/lot/correlated.py",
+        old=(
+            "        and min(plain.consumer_risk, plain.producer_risk) > "
+            "plain.error_estimate\n"
+        ),
+        new="",
+        tests=("test_assurance_global_risks.UnresolvedBlockDifference",),
+        origin="defect 5 of ADR-0496",
+        meaning=(
+            "the differences of the whole lot are returned although one of them "
+            "is not above the stated error of the result"
         ),
     ),
     # --- end of the numerical assurance block ---

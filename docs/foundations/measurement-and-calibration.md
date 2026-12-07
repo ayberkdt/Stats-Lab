@@ -17625,12 +17625,17 @@ has not been made.
   1e-10, is 1000 times larger. `halving_difference` is an estimate of the
   discretisation error and not a bound, so set `halving=True` when the item
   error is rectangular or the common error has heavy tails.
-- The default `lot_global_risks` has a 25 % relative error on the consumer's
-  risk of three items with guard bands (0.000278 against 0.000369 at
-  `rho = 0.5`, error sd 0.25 and error correlation 0.36), with an error estimate
-  of 7.4e-3 that does cover it; raise `max_evaluations` (4,000,000 agrees with
-  the shared-error route to 1.7e-9) before trusting a small consumer's risk
-  from it.
+- A lot risk of three or more correlated items is a difference of rectangle
+  probabilities that have few nodes per level at the default size (13 for three
+  items). Where a difference is not above its stated error `lot_global_risks`
+  returns the sum of the probabilities of the disjoint regions instead: for
+  three items with guard bands (`rho = 0.5`, error sd 0.25 and error correlation
+  0.36) the consumer's risk is 0.00036887 against 0.00036881 by the shared-error
+  route, where the difference alone gave 0.000278, and the call takes about
+  eight times as long. Its error estimate is 3.7e-3, ten times the risk: it
+  compares two rules of few nodes and is not a relative accuracy. Raise
+  `max_evaluations` when the estimate matters (4,000,000 gives 3.2e-5 and agrees
+  with the shared-error route to 1.7e-9).
 - A fit with `converged = False` is not a fit with a large standard error: a score is not small, the information is not positive definite or the variance sits at an edge of `[1e-5, 1e3]`. Read `notes` before using `theta`. When all the records of a group are alike and the groups differ completely, the likelihood keeps rising with the variance and the estimate runs to the edge.
 - The inverse Gaussian and the gamma frailty with the same variance give nearly the same likelihood for a small `theta` (their transforms differ by `-theta^2 H^3 / 6` in the logarithm), so a log-likelihood difference between the two fits is a description of one data set, not evidence for a law; the models are not nested and `compare_frailty_laws` makes no test.
 - The slope of a covariate-dependent variance is identified only when the covariate varies across the groups, and `a` is the log variance at `x = 0`: centre the covariate. Only the gamma law has a covariate-dependent variance here. In the block the fitted slope 2.01 and `variance(1.0)` 2.31 are from one seed and sit 1.8 standard errors above the simulated 0.9 and 1.23; over 100 sets of the same design the mean slope was 1.131 (Monte Carlo error 0.058) against 0.9 (seed 4242), so a slope estimate at 50 groups of four records is biased upward by about 0.23 (about 4 Monte Carlo errors; the standard error was calibrated, 0.576 against 0.559) and should not be read to better than that.
