@@ -38,10 +38,12 @@ from uncertis.numerics.linalg import (
     Matrix,
     Vector,
     as_vector,
+    householder_qr,
     inverse_spd,
     log_det_spd,
     quadratic_form,
-    symmetric_eigen,
+    singular_value_decomposition,
+    solve_upper,
 )
 from uncertis.numerics.optimize import central_gradient
 from uncertis.uq.modeling import EvaluationCounter
@@ -142,6 +144,208 @@ def _safe_inverse(matrix: Matrix) -> Matrix | None:
         return None
 
 
+_EPSILON = 2.0**-52
+_MAX_CONDITION_LOG_DET = 1e14
+"""Largest condition number at which ``log det M`` is certified.
+
+The determinant is the product of the diagonal of ``R`` and its logarithm
+carries an absolute error of about ``1e-17 * cond`` (measured against exact
+rational arithmetic on monomial designs: ``2e-9`` at ``cond = 3.6e7``,
+``4e-4`` at ``cond = 2.1e13``). Beyond ``1e14`` the routines refuse.
+"""
+_MAX_CONDITION_VALUES = 1e10
+"""Largest condition number at which variances, ``A``, ``E``, ``I`` are certified.
+
+These use the inverse of ``R`` and carry a relative error of about
+``1e-16 * cond`` (``3e-7`` at ``cond = 4.5e9`` on a quadratic basis at
+``x = 1e5 + i``), which at ``1e10`` is of the order of the default
+stopping tolerance ``1e-6``. Beyond it the routines refuse.
+"""
+_ILL_CONDITIONED = (
+    "the information matrix is too ill-conditioned for double precision to "
+    "certify the result (condition number of the scaled basis matrix about "
+    "{:.1e}); centre and scale the design variables or use a "
+    "better-conditioned basis"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _Frame:
+    """Well-conditioned basis equivalent to the basis of a weighted design.
+
+    Let ``F`` be the matrix of basis rows ``f_i'`` of the support points,
+    ``W`` the diagonal of weights, ``S`` the diagonal of the Euclidean norms
+    ``s_j`` of the columns of ``W^(1/2) F``, and ``W^(1/2) F S^-1 = Q R`` its
+    QR factorization (``Q`` with orthonormal columns, ``R`` upper triangular).
+    Then ``M = F' W F = S R' R S``. The change of basis
+    ``g = T' f`` with ``T = S^-1 R^-1`` is non-singular and gives
+    ``T' M T = I``, so, for every ``x``,
+
+    * ``d(x) = f' M^-1 f = g' g``: the standardized variance does not depend
+      on the basis, and ``g`` is computed from a matrix whose columns have
+      unit length;
+    * ``log det M = log det(T' M T) - 2 log |det T| = 2 (sum_j log s_j +
+      sum_j log |R_jj|)``: the determinant shifts by the known constant
+      ``2 log |det T|``;
+    * ``M^-1 = S^-1 R^-1 R^-T S^-1`` gives ``tr M^-1`` without forming ``M``.
+
+    Forming ``M`` and factorizing it squares the condition number of ``F``
+    and, for a monomial basis away from the origin, loses every digit; the
+    scaled QR factorization loses digits only through the condition number
+    of ``W^(1/2) F S^-1`` itself, which is estimated and bounded.
+
+    Attributes:
+        scale: Column norms ``s_j``.
+        r: Upper-triangular factor ``R``.
+        r_inverse: Its inverse.
+        half_log_det: ``sum_j log s_j + sum_j log |R_jj|``, so that
+            ``log det M = 2 * half_log_det``.
+        condition: ``||R||_1 ||R^-1||_1``, the condition estimate of the
+            scaled basis matrix.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Sections 5.1-5.3], [EQ-OED-INFO-001].
+
+    """
+
+    scale: Vector
+    r: Matrix
+    r_inverse: Matrix
+    half_log_det: float
+    condition: float
+
+    def certify_values(self) -> None:
+        """Refuse when variances and inverse-based criteria cannot be vouched for.
+
+        Raises:
+            ValueError: If ``condition`` exceeds ``_MAX_CONDITION_VALUES``.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013, Section 3.5]. No new equation is
+            introduced.
+
+        """
+        if self.condition > _MAX_CONDITION_VALUES:
+            raise ValueError(_ILL_CONDITIONED.format(self.condition))
+
+    def coordinates(self, row: Vector) -> Vector:
+        """Return ``g = R^-T S^-1 f`` by forward substitution.
+
+        References:
+            [REF-GOLUB-VANLOAN-2013, Section 3.1]. No new equation is
+            introduced.
+
+        """
+        target = [value / s for value, s in zip(row, self.scale, strict=True)]
+        solution: list[float] = []
+        for k, rhs in enumerate(target):
+            accumulated = math.fsum(
+                [rhs] + [-self.r[i][k] * solution[i] for i in range(k)]
+            )
+            solution.append(accumulated / self.r[k][k])
+        return tuple(solution)
+
+    def variance(self, row: Vector) -> float:
+        """Return ``d = f' M^-1 f = g' g`` for a basis vector ``f``.
+
+        References:
+            [EQ-OED-KW-001]. No new equation is introduced.
+
+        """
+        g = self.coordinates(row)
+        return math.fsum(c * c for c in g)
+
+
+def _frame(rows: Sequence[Vector], weights: Sequence[float]) -> _Frame | None:
+    """Return the equivalent well-conditioned basis, or ``None`` if singular.
+
+    The information matrix is singular when fewer than ``p`` points carry
+    weight, when a basis function vanishes on every weighted point, or when
+    the scaled basis matrix is rank deficient to working precision
+    (``p * eps * cond >= 1``).
+
+    Raises:
+        ValueError: If the matrix is not singular but its condition number
+            exceeds what double precision can certify.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Sections 5.1-5.3], [EQ-OED-INFO-001].
+
+    """
+    p = len(rows[0])
+    kept = [(row, w) for row, w in zip(rows, weights, strict=True) if w > 0.0]
+    if len(kept) < p:
+        return None
+    weighted = [tuple(math.sqrt(w) * value for value in row) for row, w in kept]
+    scale = tuple(math.hypot(*column) for column in zip(*weighted, strict=True))
+    if any(s == 0.0 or not math.isfinite(s) for s in scale):
+        return None
+    scaled = tuple(
+        tuple(value / s for value, s in zip(row, scale, strict=True))
+        for row in weighted
+    )
+    r = householder_qr(scaled, rank_tolerance=1e-300).r
+    if any(r[k][k] == 0.0 for k in range(p)):
+        return None
+    columns = [
+        solve_upper(r, tuple(1.0 if i == j else 0.0 for i in range(p)))
+        for j in range(p)
+    ]
+    r_inverse = tuple(tuple(columns[j][i] for j in range(p)) for i in range(p))
+    condition = max(math.fsum(abs(r[i][j]) for i in range(p)) for j in range(p)) * max(
+        math.fsum(abs(r_inverse[i][j]) for i in range(p)) for j in range(p)
+    )
+    if not math.isfinite(condition) or condition * p * _EPSILON >= 1.0:
+        return None
+    if condition > _MAX_CONDITION_LOG_DET:
+        raise ValueError(_ILL_CONDITIONED.format(condition))
+    half = math.fsum(math.log(s) for s in scale) + math.fsum(
+        math.log(abs(r[k][k])) for k in range(p)
+    )
+    return _Frame(scale, r, r_inverse, half, condition)
+
+
+def _vanishing_function_note(rows: Sequence[Vector]) -> str:
+    """Return a sentence naming a basis function that is zero at every point.
+
+    A power of a small coordinate (``x**3`` at ``x = 1e-200``) underflows to
+    zero; the information matrix is then singular because of the values the
+    basis returned, not because of the design.
+
+    References:
+        [EQ-OED-INFO-001]. No new equation is introduced.
+
+    """
+    for j in range(len(rows[0])):
+        if all(row[j] == 0.0 for row in rows):
+            return (
+                f" (basis function {j} is zero at every point; a power of a "
+                "small coordinate may have underflowed)"
+            )
+    return ""
+
+
+def _design_frame(design: ApproximateDesign, basis: Basis) -> _Frame | None:
+    """Return the frame of a design's weighted support points.
+
+    References:
+        [EQ-OED-INFO-001]. No new equation is introduced.
+
+    """
+    return _frame(_rows(basis, design.points), design.weights)
+
+
+def _log_det_of(rows: Sequence[Vector], weights: Sequence[float]) -> float:
+    """Return ``log det M`` of weighted basis rows, ``-inf`` if singular.
+
+    References:
+        [EQ-LINALG-006], [EQ-OED-INFO-001]. No new equation is introduced.
+
+    """
+    frame = _frame(rows, weights)
+    return -math.inf if frame is None else 2.0 * frame.half_log_det
+
+
 # ---------------------------------------------------------------------------
 # Designs and bases
 # ---------------------------------------------------------------------------
@@ -232,7 +436,8 @@ class ApproximateDesign:
         """Drop negligible weights and pool clustered support points.
 
         Grid algorithms leave small weights on neighbours of the true support
-        points. Points with weight below ``min_weight`` are dropped. Then, in
+        points. Points with weight below ``min_weight`` are dropped (a weight
+        equal to ``min_weight`` is kept, and a zero weight never is). Then, in
         decreasing weight order, every point within Euclidean distance
         ``merge_distance`` of a kept point is pooled into it; the pooled point
         is the weight-averaged location. Weights are renormalized.
@@ -256,7 +461,7 @@ class ApproximateDesign:
         if radius < 0.0 or not 0.0 <= threshold < 1.0:
             raise ValueError("merge_distance >= 0 and 0 <= min_weight < 1 required")
         order = sorted(
-            (i for i, w in enumerate(self.weights) if w > threshold and w > 0.0),
+            (i for i, w in enumerate(self.weights) if w >= threshold and w > 0.0),
             key=lambda i: -self.weights[i],
         )
         if not order:
@@ -298,7 +503,8 @@ class ExactDesign:
         counts: Positive replicate counts, one per point.
 
     Raises:
-        ValueError: If shapes disagree or a count is not a positive integer.
+        ValueError: If shapes disagree, a point is repeated, or a count is
+            not a positive integer.
 
     References:
         [REF-ATKINSON-DONEV-TOBIAS-2007], [REF-PUKELSHEIM-RIEDER-1992].
@@ -323,6 +529,8 @@ class ExactDesign:
             raise ValueError("counts must have one entry per point")
         if any(c == 0 for c in counts):
             raise ValueError("counts must be positive; drop unused points")
+        if len(set(points)) != len(points):
+            raise ValueError("support points must be distinct; add their counts")
         object.__setattr__(self, "points", points)
         object.__setattr__(self, "counts", counts)
 
@@ -369,6 +577,10 @@ def polynomial_basis(degree: int) -> Basis:
     Returns:
         Basis callable for one-dimensional design points.
 
+    The returned basis raises ``ValueError`` at a point whose power
+    ``x**degree`` exceeds the double range, and gives ``0.0`` where a power
+    underflows.
+
     Raises:
         ValueError: If ``degree`` is negative.
 
@@ -388,7 +600,12 @@ def polynomial_basis(degree: int) -> Basis:
         if len(point) != 1:
             raise ValueError("polynomial_basis needs one-dimensional points")
         x = point[0]
-        return tuple(x**k for k in range(order + 1))
+        try:
+            return tuple(x**k for k in range(order + 1))
+        except OverflowError:
+            raise ValueError(
+                f"the monomials of {x!r} up to degree {order} exceed the double range"
+            ) from None
 
     return basis
 
@@ -547,8 +764,14 @@ def standardized_variances(
     Returns:
         Standardized prediction variances.
 
+    The variance does not depend on the basis, so it is computed in an
+    equivalent well-conditioned basis (see ``_Frame``) and is right also for
+    an uncentred monomial basis, where forming and factorizing ``M`` is not.
+
     Raises:
-        ValueError: If ``M(xi)`` is singular.
+        ValueError: If ``M(xi)`` is singular, or its condition number in the
+            scaled basis exceeds ``1e10``, beyond which double precision
+            cannot certify the variances.
 
     Equation:
         [EQ-OED-KW-001].
@@ -557,12 +780,13 @@ def standardized_variances(
         [REF-KIEFER-WOLFOWITZ-1960], [REF-ATKINSON-DONEV-TOBIAS-2007].
 
     """
-    inverse = _safe_inverse(information_matrix(design, basis))
-    if inverse is None:
+    frame = _design_frame(design, basis)
+    if frame is None:
         raise ValueError("the information matrix of the design is singular")
+    frame.certify_values()
     targets = _as_points(points, name="points")
     return tuple(
-        quadratic_form(inverse, _basis_vector(basis, x, len(inverse))) for x in targets
+        frame.variance(_basis_vector(basis, x, len(frame.scale))) for x in targets
     )
 
 
@@ -581,6 +805,15 @@ def design_criterion(
     * ``"I"``: average of ``d(x, xi)`` over the ``region`` points
       (minimize; ``inf`` if singular), i.e. ``tr(M^-1 M_region)``.
 
+    Every value is computed from a column-scaled QR factorization of the
+    weighted basis matrix, not from ``M`` itself, so it stays accurate for a
+    basis that is far from orthogonal (a monomial basis at ``x = 1000 + i``).
+    ``D`` is basis invariant up to the known shift ``2 log |det T|`` of a
+    change of basis ``T``; ``A``, ``E`` and ``I`` are not invariant and are
+    computed for the basis given. "Singular" means rank deficient to working
+    precision (condition number of the scaled basis matrix of at least
+    ``1 / (p eps)``).
+
     Args:
         design: Approximate design.
         basis: Regression basis.
@@ -591,7 +824,11 @@ def design_criterion(
         Criterion value.
 
     Raises:
-        ValueError: For an unknown criterion or a missing region.
+        TypeError: If ``criterion`` is not a string.
+        ValueError: For an unknown criterion or a missing region, or if the
+            information matrix is not singular but its condition number in
+            the scaled basis exceeds ``1e14`` (``D``) or ``1e10`` (``A``,
+            ``E``, ``I``), where double precision cannot certify the value.
 
     Equation:
         [EQ-OED-CRIT-001].
@@ -600,29 +837,64 @@ def design_criterion(
         [REF-ATKINSON-DONEV-TOBIAS-2007], [REF-FEDOROV-1972].
 
     """
+    if not isinstance(criterion, str):
+        raise TypeError("criterion must be a string")
     name = criterion.upper()
     if name not in _CRITERIA:
         raise ValueError(f"criterion must be one of {_CRITERIA}")
-    matrix = information_matrix(design, basis)
+    rows = _rows(basis, design.points)
+    frame = _frame(rows, design.weights)
     if name == "D":
-        return _safe_log_det(matrix)
+        return -math.inf if frame is None else 2.0 * frame.half_log_det
+    if frame is not None:
+        frame.certify_values()
     if name == "E":
-        values, _ = symmetric_eigen(matrix)
-        return values[0]
-    inverse = _safe_inverse(matrix)
+        return _smallest_eigenvalue(rows, design.weights)
     if name == "A":
-        if inverse is None:
+        if frame is None:
             return math.inf
-        return math.fsum(inverse[i][i] for i in range(len(inverse)))
+        return math.fsum(
+            _square(math.hypot(*row) / s)
+            for row, s in zip(frame.r_inverse, frame.scale, strict=True)
+        )
     if region is None:
         raise ValueError("the I criterion needs region points")
     targets = _as_points(region, name="region")
-    if inverse is None:
+    if frame is None:
         return math.inf
     return math.fsum(
-        quadratic_form(inverse, _basis_vector(basis, x, len(inverse)))
-        for x in targets
+        frame.variance(_basis_vector(basis, x, len(frame.scale))) for x in targets
     ) / len(targets)
+
+
+def _square(value: float) -> float:
+    """Return ``value * value`` (``inf`` instead of an overflow error).
+
+    References:
+        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
+
+    """
+    return value * value
+
+
+def _smallest_eigenvalue(rows: Sequence[Vector], weights: Sequence[float]) -> float:
+    """Return ``lambda_min(M)`` as the square of the smallest singular value.
+
+    The singular values of ``W^(1/2) F`` are computed with the relative
+    accuracy of one-sided Jacobi, where the eigenvalues of the formed ``M``
+    would carry an absolute error of ``eps * lambda_max``. With fewer than
+    ``p`` weighted points the matrix is singular and the value is zero.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 8.6]. No new equation is introduced.
+
+    """
+    kept = [(row, w) for row, w in zip(rows, weights, strict=True) if w > 0.0]
+    if len(kept) < len(rows[0]):
+        return 0.0
+    matrix = tuple(tuple(math.sqrt(w) * value for value in row) for row, w in kept)
+    smallest = singular_value_decomposition(matrix).singular_values[-1]
+    return smallest * smallest
 
 
 def d_efficiency(
@@ -642,7 +914,10 @@ def d_efficiency(
         Non-negative efficiency (0 when ``M(xi)`` is singular).
 
     Raises:
-        ValueError: If the reference information matrix is singular.
+        ValueError: If the reference information matrix is singular, or if
+            either information matrix is not singular but its condition number
+            in the scaled basis exceeds ``1e14``, where double precision
+            cannot certify the determinant.
 
     Equation:
         [EQ-OED-CRIT-001].
@@ -651,14 +926,14 @@ def d_efficiency(
         [REF-ATKINSON-DONEV-TOBIAS-2007].
 
     """
-    matrix = information_matrix(reference, basis)
-    reference_value = _safe_log_det(matrix)
+    reference_rows = _rows(basis, reference.points)
+    reference_value = _log_det_of(reference_rows, reference.weights)
     if reference_value == -math.inf:
         raise ValueError("the reference information matrix is singular")
-    value = _safe_log_det(information_matrix(design, basis))
+    value = _log_det_of(_rows(basis, design.points), design.weights)
     if value == -math.inf:
         return 0.0
-    return math.exp((value - reference_value) / len(matrix))
+    return math.exp((value - reference_value) / len(reference_rows[0]))
 
 
 # ---------------------------------------------------------------------------
@@ -721,8 +996,13 @@ def equivalence_check(
     Returns:
         The certificate.
 
+    The variances are evaluated in an equivalent well-conditioned basis, so
+    the certificate holds for an uncentred basis as well; a design whose
+    information matrix is too ill-conditioned for that is refused.
+
     Raises:
-        ValueError: If ``M`` is singular or the tolerance is negative.
+        ValueError: If ``M`` is singular, if its condition number in the
+            scaled basis exceeds ``1e10``, or if the tolerance is negative.
 
     Equation:
         [EQ-OED-KW-001].
@@ -818,9 +1098,24 @@ def d_optimal_design(
     Returns:
         Design, information matrix, certificate, and iteration counts.
 
+    The candidate basis rows are first mapped by one non-singular change of
+    basis ``g = T' f`` (a column-scaled QR factorization of the unweighted
+    candidate matrix, see ``_Frame``) that makes them orthonormal. The
+    standardized variances and so the weights, the stopping rule, and the
+    certificate do not depend on the basis; ``log det M`` differs from that of
+    the transformed information matrix by the known constant
+    ``2 log |det T|``. The returned design is therefore the same on
+    ``x`` and on ``x + c`` for a polynomial basis, and a certificate cannot
+    report a maximal variance below ``p``. The returned ``information`` is the
+    matrix in the basis given.
+
     Raises:
-        ValueError: For an unknown method, invalid settings, or a singular
-            starting information matrix.
+        ValueError: For an unknown method, invalid settings, a singular
+            starting information matrix, a candidate basis matrix whose
+            condition number (after column scaling) exceeds ``1e10`` so
+            that double precision cannot certify the design, or an
+            information matrix that loses positive definiteness during the
+            iteration.
 
     Equation:
         [EQ-OED-MULT-001], [EQ-OED-FW-001], [EQ-OED-KW-001].
@@ -839,8 +1134,16 @@ def d_optimal_design(
     if limit == 0:
         raise ValueError("max_iterations must be positive")
     points = _as_points(candidates, name="candidates")
-    rows = _rows(basis, points)
-    p = len(rows[0])
+    original_rows = _rows(basis, points)
+    p = len(original_rows[0])
+    frame = _frame(original_rows, [1.0] * len(points))
+    if frame is None:
+        raise ValueError(
+            "the starting design has a singular information matrix"
+            + _vanishing_function_note(original_rows)
+        )
+    frame.certify_values()
+    rows = tuple(frame.coordinates(row) for row in original_rows)
     if initial_weights is None:
         weights = [1.0 / len(points)] * len(points)
     else:
@@ -903,10 +1206,11 @@ def d_optimal_design(
         relative,
         largest <= p * (1.0 + relative),
     )
+    transformed_log_det = _safe_log_det(matrix)
     return OptimalDesignResult(
         design,
-        matrix,
-        _safe_log_det(matrix),
+        _moment_matrix(original_rows, weights),
+        transformed_log_det + 2.0 * frame.half_log_det,
         certificate,
         iterations,
         converged,
@@ -940,7 +1244,8 @@ def efficient_rounding(design: ApproximateDesign, runs: int) -> ExactDesign:
     ``(3, 2, 2)`` on ``{-1, 0, 1}``).
 
     Args:
-        design: Approximate design (zero-weight points are ignored).
+        design: Approximate design (zero-weight points are ignored and
+            repeated points are pooled into one support point).
         runs: Positive total number of runs ``n``.
 
     Returns:
@@ -959,8 +1264,10 @@ def efficient_rounding(design: ApproximateDesign, runs: int) -> ExactDesign:
     n = require_non_negative_integer(runs, name="runs")
     if n == 0:
         raise ValueError("runs must be positive")
-    support = [(p, w) for p, w in zip(design.points, design.weights, strict=True)]
-    support = [(p, w) for p, w in support if w > 0.0]
+    pooled: dict[Vector, float] = {}
+    for point, weight in zip(design.points, design.weights, strict=True):
+        pooled[point] = pooled.get(point, 0.0) + weight
+    support = [(p, w) for p, w in pooled.items() if w > 0.0]
     count = len(support)
     weights = [w for _, w in support]
     counts = [math.ceil((n - 0.5 * count) * w) for w in weights]
@@ -1051,11 +1358,12 @@ def exchange_exact_design(
 
         """
         if point not in cache:
-            cache[point] = _basis_vector(basis, point)
+            cache[point] = _basis_vector(basis, point, size)
         return cache[point]
 
     runs = list(design.runs())
     n = len(runs)
+    size = len(_basis_vector(basis, runs[0]))
 
     def score(points: Sequence[Vector]) -> float:
         """Return ``log det`` of the normalized information of the runs.
@@ -1065,7 +1373,7 @@ def exchange_exact_design(
 
         """
         rows = [row(x) for x in points]
-        return _safe_log_det(_moment_matrix(rows, [1.0 / n] * n))
+        return _log_det_of(rows, [1.0 / n] * n)
 
     current = score(runs)
     if current == -math.inf:
