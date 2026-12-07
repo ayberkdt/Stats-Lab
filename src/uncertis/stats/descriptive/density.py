@@ -17,6 +17,11 @@ from uncertis.stats.descriptive.bandwidth_selection import (
     METHODS as CROSS_VALIDATION_METHODS,
 )
 from uncertis.stats.descriptive.bandwidth_selection import select_kde_bandwidth
+from uncertis.stats.descriptive.descriptive import (
+    _sample_mean,
+    standard_deviation,
+    variance,
+)
 from uncertis.stats.descriptive.order import quantile
 from uncertis.stats.distributions.location_scale.normal import Normal
 
@@ -44,9 +49,14 @@ def kde_bandwidth(values: Iterable[float], *, rule: str = "silverman") -> float:
         Positive bandwidth, or ``0`` for a constant sample with a rule of
         thumb.
 
+    The standard deviation is formed from deviations divided by a power of
+    two, so the bandwidth is the value for unit-scale data times the scale of
+    the data for every scale at which it is representable.
+
     Raises:
-        ValueError: For fewer than two observations, an unknown rule, or a
-            constant sample with a cross-validation rule.
+        ValueError: For fewer than two observations, an unknown rule, a
+            constant sample with a cross-validation rule, or a bandwidth
+            above the largest double.
 
     Equation:
         [EQ-STAT-KDE-001], [EQ-STAT-KDE-003], [EQ-STAT-KDE-004],
@@ -63,18 +73,21 @@ def kde_bandwidth(values: Iterable[float], *, rule: str = "silverman") -> float:
         raise ValueError("a bandwidth needs at least two observations")
     if rule in CROSS_VALIDATION_METHODS:
         return select_kde_bandwidth(sample, method=rule).bandwidth
-    centre = math.fsum(sample) / size
-    sd = math.sqrt(math.fsum((v - centre) ** 2 for v in sample) / (size - 1))
-    if rule == "normal":
-        return 1.06 * sd * math.pow(size, -0.2)
-    if rule not in ("silverman", "nrd"):
+    if rule not in ("silverman", "normal", "nrd"):
         raise ValueError(
             "rule must be 'silverman', 'normal', 'nrd', 'likelihood', 'ucv', or 'bcv'"
         )
-    iqr = quantile(sample, 0.75) - quantile(sample, 0.25)
-    spread = min(sd, iqr / 1.34) if iqr > 0.0 else sd
-    factor = 0.9 if rule == "silverman" else 1.06
-    return factor * spread * math.pow(size, -0.2)
+    sd = standard_deviation(sample, ddof=1)
+    if rule == "normal":
+        spread, factor = sd, 1.06
+    else:
+        iqr = quantile(sample, 0.75) - quantile(sample, 0.25)
+        spread = min(sd, iqr / 1.34) if iqr > 0.0 else sd
+        factor = 0.9 if rule == "silverman" else 1.06
+    result = factor * spread * math.pow(size, -0.2)
+    if not math.isfinite(result):
+        raise ValueError("the bandwidth exceeds the largest double")
+    return result
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +117,8 @@ class KernelDensity:
 
         """
         h = self.bandwidth
-        terms = (math.exp(-0.5 * ((x - v) / h) ** 2) for v in self.sample)
+        scores = [(x - v) / h for v in self.sample]
+        terms = (math.exp(-0.5 * z * z) for z in scores)
         return math.fsum(terms) * _INV_SQRT_2PI / (len(self.sample) * h)
 
     def cdf(self, x: float) -> float:
@@ -199,7 +213,7 @@ class KernelDensity:
         high = self.sample[-1] + h * z
         if low == high:
             return low
-        tolerance = 1e-13 * max(1.0, abs(low))
+        tolerance = 1e-13 * max(h, abs(low), abs(high))
         return brent_root(residual, low, high, tolerance=tolerance).root
 
     @property
@@ -213,11 +227,14 @@ class KernelDensity:
             [REF-SILVERMAN-1986, Section 3.3].
 
         """
-        return math.fsum(self.sample) / len(self.sample)
+        return _sample_mean(self.sample)
 
     @property
     def variance(self) -> float:
         """Return ``sum (x_i - xbar)^2 / n + h^2``, the variance of the estimate.
+
+        Raises:
+            OverflowError: If the variance exceeds the largest double.
 
         Equation:
             [EQ-STAT-KDE-002].
@@ -226,9 +243,7 @@ class KernelDensity:
             [REF-SILVERMAN-1986, Section 3.3].
 
         """
-        centre = self.mean
-        spread = math.fsum((v - centre) ** 2 for v in self.sample) / len(self.sample)
-        return spread + self.bandwidth * self.bandwidth
+        return variance(self.sample) + self.bandwidth * self.bandwidth
 
     def draw(
         self, size: int = 1, *, seed: int | RandomStream | None = None
