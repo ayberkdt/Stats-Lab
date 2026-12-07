@@ -6,7 +6,10 @@ import math
 from collections.abc import Iterable
 
 from uncertis.core import coerce_finite_sample, require_probability
-from uncertis.stats.descriptive._hyndman_fan import hyndman_fan_quantile
+from uncertis.stats.descriptive._hyndman_fan import (
+    _interpolate,
+    hyndman_fan_quantile,
+)
 from uncertis.stats.descriptive.descriptive import _sample_mean
 
 
@@ -86,34 +89,6 @@ def _largest_count_within(size: int, proportion: float) -> int:
     return count
 
 
-def _interpolate(lower: float, upper: float, fraction: float) -> float:
-    """Return ``lower + fraction (upper - lower)`` without spurious overflow.
-
-    When ``upper - lower`` is finite this is the textbook expression. When it
-    overflows (the ends are huge and of opposite sign) the half-span is used
-    twice, ``(lower + f d) + f d`` with ``d = upper / 2 - lower / 2``, so every
-    intermediate stays inside the range of the two ends. The result is
-    ``lower`` exactly for ``fraction = 0``.
-
-    Args:
-        lower: Finite lower order statistic.
-        upper: Finite upper order statistic, at least ``lower``.
-        fraction: Weight in ``[0, 1]`` of the upper end.
-
-    Returns:
-        The interpolated value, finite for finite ends.
-
-    References:
-        [REF-HYNDMAN-FAN-1996]. This helper evaluates [EQ-STAT-QUANT-001].
-
-    """
-    span = upper - lower
-    if math.isfinite(span):
-        return lower + fraction * span
-    step = fraction * (0.5 * upper - 0.5 * lower)
-    return (lower + step) + step
-
-
 def quantile(values: Iterable[float], probability: float, *, method: int = 7) -> float:
     """Return a sample quantile under an explicit Hyndman-Fan definition.
 
@@ -151,9 +126,10 @@ def quantile(values: Iterable[float], probability: float, *, method: int = 7) ->
               for the expected order statistics of a normal law.
 
     Returns:
-        Sample quantile. For type 7 the interpolation is finite whenever both
-        order statistics are, even if their difference exceeds the float
-        range (the median of ``[-1e308, 1e308]`` is ``0.0``).
+        Sample quantile. For every interpolating type (4 to 9) and for the
+        average of type 2 the result is finite whenever the order statistics
+        are, even if their difference or sum exceeds the float range (the
+        median of ``[-1e308, 1e308]`` is ``0.0``).
 
     Raises:
         ValueError: If the sample is empty or ``method`` is not an integer
