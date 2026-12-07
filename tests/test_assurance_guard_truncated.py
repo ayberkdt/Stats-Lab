@@ -242,6 +242,36 @@ class HalfLineDeepTailScaleTests(unittest.TestCase):
                     reference = 1 - normal_cdf(y / scale) / tail
                     self.assertLess(abs(reference - p), bound)
 
+    def test_upper_half_line_that_starts_at_zero(self) -> None:
+        """``Normal(-38.5 s, s)`` above 0: the bound itself gives no length."""
+        tail = 1 - normal_cdf(self.CUT)
+        for scale in self.SCALES:
+            law = Truncated(Normal(-self.CUT * scale, scale), 0.0, math.inf)
+            for p in self.PROBABILITIES:
+                with self.subTest(scale=scale, probability=p):
+                    bound = TOLERANCE * min(p, 1 - p)
+                    x = law.quantile(p)
+                    reference = 1 - (1 - normal_cdf(x / scale + self.CUT)) / tail
+                    self.assertLess(abs(reference - p), bound)
+                    y = law.isf(p)
+                    reference = (1 - normal_cdf(y / scale + self.CUT)) / tail
+                    self.assertLess(abs(reference - p), bound)
+
+    def test_lower_half_line_that_ends_at_zero(self) -> None:
+        """``Normal(38.5 s, s)`` below 0: the bound itself gives no length."""
+        tail = normal_cdf(-self.CUT)
+        for scale in self.SCALES:
+            law = Truncated(Normal(self.CUT * scale, scale), -math.inf, 0.0)
+            for p in self.PROBABILITIES:
+                with self.subTest(scale=scale, probability=p):
+                    bound = TOLERANCE * min(p, 1 - p)
+                    x = law.quantile(p)
+                    reference = normal_cdf(x / scale - self.CUT) / tail
+                    self.assertLess(abs(reference - p), bound)
+                    y = law.isf(p)
+                    reference = 1 - normal_cdf(y / scale - self.CUT) / tail
+                    self.assertLess(abs(reference - p), bound)
+
     def test_mean_of_both_half_lines(self) -> None:
         """The mean is ``-/+ s phi(38.5) / S(38.5)`` at every scale."""
         cut = mpmath.mpf(self.CUT)
