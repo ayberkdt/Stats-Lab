@@ -199,8 +199,10 @@ def variance(values: Iterable[float], *, ddof: int = 0) -> float:
     with both sums formed by ``math.fsum``. The deviations are scaled by a
     power of two before squaring, so intermediate squares never overflow or
     underflow: the result is accurate whenever the true variance is
-    representable, and otherwise it underflows to ``0.0`` or a subnormal, or
-    raises ``OverflowError``, as IEEE arithmetic would. Use ``ddof=0`` for
+    representable. A variance below the smallest double is returned rounded
+    (a subnormal or ``0.0``), which is the correctly rounded result and has
+    fewer significant digits than a normal double; one above the largest
+    double raises ``OverflowError`` naming the variance. Use ``ddof=0`` for
     population variance and ``ddof=1`` for the conventional unbiased
     sample-variance estimator.
 
@@ -214,7 +216,7 @@ def variance(values: Iterable[float], *, ddof: int = 0) -> float:
     Raises:
         TypeError: If observations or ``ddof`` have invalid types.
         ValueError: If data are invalid or ``ddof`` is outside ``[0, n)``.
-        OverflowError: If the true variance exceeds the largest float.
+        OverflowError: If the true variance exceeds the largest double.
 
     Equation:
         [EQ-STAT-002].
@@ -227,7 +229,10 @@ def variance(values: Iterable[float], *, ddof: int = 0) -> float:
     sample = coerce_finite_sample(values)
     _check_ddof(ddof, len(sample), "observations")
     _, total, exponent = _scaled_moments(sample)
-    return math.ldexp(total / (len(sample) - ddof), 2 * exponent)
+    try:
+        return math.ldexp(total / (len(sample) - ddof), 2 * exponent)
+    except OverflowError:
+        raise OverflowError("the variance exceeds the largest double") from None
 
 
 def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
@@ -249,7 +254,7 @@ def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
         TypeError: If observations or ``ddof`` have invalid types.
         ValueError: If data are invalid or ``ddof`` is outside ``[0, n)``.
         OverflowError: If the true standard deviation exceeds the largest
-            float.
+            double.
 
     Equation:
         [EQ-STAT-003].
@@ -261,7 +266,12 @@ def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
     sample = coerce_finite_sample(values)
     _check_ddof(ddof, len(sample), "observations")
     _, total, exponent = _scaled_moments(sample)
-    return math.ldexp(math.sqrt(total / (len(sample) - ddof)), exponent)
+    try:
+        return math.ldexp(math.sqrt(total / (len(sample) - ddof)), exponent)
+    except OverflowError:
+        raise OverflowError(
+            "the standard deviation exceeds the largest double"
+        ) from None
 
 
 def z_scores(values: Iterable[float], *, ddof: int = 0) -> tuple[float, ...]:
@@ -361,10 +371,11 @@ def covariance(
     """Return covariance for two equally sized finite samples.
 
     Uses ``sum((x - mx)(y - my)) - sum(x - mx) sum(y - my) / n`` with
-    ``math.fsum``, which removes the error of the rounded means. Products of
-    deviations are formed without rescaling, so the result overflows or
-    underflows to an IEEE value when the covariance itself is not
-    representable.
+    ``math.fsum``, which removes the error of the rounded means. The
+    deviations are scaled by powers of two before the products are formed, so
+    the result is accurate whenever the true covariance is representable. A
+    covariance below the smallest double is returned rounded (a subnormal or
+    ``0.0``); one above the largest double is refused.
 
     Args:
         x_values: First sequence of paired observations.
@@ -376,7 +387,9 @@ def covariance(
 
     Raises:
         TypeError: If observations or ``ddof`` have invalid types.
-        ValueError: If data are invalid or ``ddof`` is outside ``[0, n)``.
+        ValueError: If data are invalid, ``ddof`` is outside ``[0, n)``, or
+            the true covariance exceeds the largest double (the message
+            says so).
 
     Equation:
         [EQ-STAT-006].
@@ -387,16 +400,16 @@ def covariance(
     """
     x_sample, y_sample = _paired_samples(x_values, y_values)
     _check_ddof(ddof, len(x_sample), "pairs")
-    x_center = _refined_center(x_sample)
-    y_center = _refined_center(y_sample)
-    x_dev = [value - x_center for value in x_sample]
-    y_dev = [value - y_center for value in y_sample]
-    return _corrected_cross_sum(x_dev, y_dev) / (len(x_sample) - ddof)
+    x_dev, x_exponent = _scaled_deviations(x_sample, _refined_center(x_sample))
+    y_dev, y_exponent = _scaled_deviations(y_sample, _refined_center(y_sample))
+    unit = _corrected_cross_sum(x_dev, y_dev) / (len(x_sample) - ddof)
+    try:
+        return math.ldexp(unit, x_exponent + y_exponent)
+    except OverflowError:
+        raise ValueError("the covariance exceeds the largest double") from None
 
 
-def pearson_correlation(
-    x_values: Iterable[float], y_values: Iterable[float]
-) -> float:
+def pearson_correlation(x_values: Iterable[float], y_values: Iterable[float]) -> float:
     """Return the Pearson product-moment correlation coefficient.
 
     Each sample is centred on its refined mean and scaled by a power of two
@@ -432,4 +445,3 @@ def pearson_correlation(
     cross = _corrected_cross_sum(x_scaled, y_scaled)
     result = cross / (math.sqrt(x_total) * math.sqrt(y_total))
     return max(-1.0, min(1.0, result))
-
