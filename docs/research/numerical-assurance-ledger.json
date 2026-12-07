@@ -14,7 +14,8 @@
   "ADR-0494": 9,
   "ADR-0495": 6,
   "ADR-0496": 8,
-  "ADR-0497": 11
+  "ADR-0497": 11,
+  "ADR-0498": 20
  },
  "findings": [
   {
@@ -1887,6 +1888,406 @@
     "tests/test_assurance_guard_qp_overflow.py"
    ],
    "note": "An infinite rounding error of the difference gradient is refused. A finite one far above the tolerance still accepts a zero difference gradient at the start; the rule belongs to the stopping tests of ADR-0494, item 8."
+  },
+  {
+   "id": "ADR-0498.1",
+   "record": "ADR-0498",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A diverged Newton iterate reported as converged",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "implicit_propagation can report converged=False where it reported success; y^4 = 1e300 from a start far below the root ends unresolved."
+  },
+  {
+   "id": "ADR-0498.2",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "An overflowing Newton step raised",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.3",
+   "record": "ADR-0498",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A narrow scale prior refused",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.4",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A scale near the bottom of the double range",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "A scale of the location below cells_per_unit times the smallest normal double is refused."
+  },
+  {
+   "id": "ADR-0498.5",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A huge reading",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "Readings that leave no room for a grid below the largest double are refused; the guard on the tabulated mass has no test."
+  },
+  {
+   "id": "ADR-0498.6",
+   "record": "ADR-0498",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A capped rank with a truncation bound of zero",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.7",
+   "record": "ADR-0498",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A Lanczos breakdown read as a finished spectrum",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "A restarted search that fills the whole space reports invariant_subspace."
+  },
+  {
+   "id": "ADR-0498.8",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "An ascent direction would be reported as converged",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "Reached with an observation law supplied by the caller, not with the laws of the library."
+  },
+  {
+   "id": "ADR-0498.9",
+   "record": "ADR-0498",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A non-finite forward derivative raised",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.10",
+   "record": "ADR-0498",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`simulate_summary` did not convert a `ValueError`",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.11",
+   "record": "ADR-0498",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A failing configuration removed the configurations that pad its sites",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.12",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Refusals of `maximum_entropy` that name the wrong reason",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "On a half line a mean of 1e110 and above and a mean of 1e-20 are still refused."
+  },
+  {
+   "id": "ADR-0498.13",
+   "record": "ADR-0498",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "The subsonic Mach number stopped at its bracket floor",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": "The supersonic branch refuses an area ratio beyond its Mach bracket."
+  },
+  {
+   "id": "ADR-0498.14",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The profile return level of a fit without a maximum",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.15",
+   "record": "ADR-0498",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The posterior spread after a reading",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.16",
+   "record": "ADR-0498",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`fixed=(\"basals\",)` did not hold the basal rates",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.17",
+   "record": "ADR-0498",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`richardson_extrapolation` raised `ZeroDivisionError`",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.18",
+   "record": "ADR-0498",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "The design-point figure read a coordinate before checking the dimension",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.19",
+   "record": "ADR-0498",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`plot_ak_mcs_classification(lowest=0)`",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0498.20",
+   "record": "ADR-0498",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "The tail figure announced dots that are not drawn",
+   "tests": [
+    "tests/test_assurance_guard_engineering_risk.py",
+    "tests/test_assurance_guard_implicit_propagation.py",
+    "tests/test_assurance_guard_inverse.py",
+    "tests/test_assurance_guard_latent_force_fixed.py",
+    "tests/test_assurance_guard_maximum_entropy_refusals.py",
+    "tests/test_assurance_guard_nonnormal_posterior.py",
+    "tests/test_assurance_guard_nozzle_mach.py",
+    "tests/test_assurance_guard_plots.py",
+    "tests/test_assurance_guard_ppl_padding.py",
+    "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
   }
  ]
 }

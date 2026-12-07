@@ -70,6 +70,62 @@ the mathematics re-derived.
   `tests/test_assurance_reference_precision.py` requires that of every
   test module that sets it at import. No library code changes.
 
+### Fixed (results that claim more than was computed in the consumer packages, ADR-0498)
+
+- `uq.gum.propagation.implicit_propagation` reported a Newton iterate
+  that had run away as converged, with a covariance: the residual test
+  scales with the iterate, so a diverging sequence passed it (`atan(y) =
+  0` from `y0 = 2`, `1 / y = 0.1` from `y0 = 100`). An iterate is now
+  accepted only when the last Newton step is also small against it. An
+  overflow inside a step ends with `converged=False` instead of an
+  exception, and the new field `ImplicitPropagation.diagnostic` names why
+  the iteration gave up.
+- `uq.bayesian.nonnormal.location_posterior` and `rectangular_posterior`
+  refused a scale prior whose support is narrower than the scan step
+  (`uniform_prior(1.0, 1.3)`); the scan now has interior points.
+  `location_posterior` returned `total = inf` and `cdf(0) = 0` for a scale
+  of `1e-305` and raised `OverflowError` for a reading of `1e260`; it now
+  works in units of the scale of the location, refuses a scale it cannot
+  tabulate with a message that names it, and stops the grid below the
+  largest double.
+- The Laplace stage of an inverse study with a rank cap reported a
+  truncation bound of zero while it dropped directions above the
+  threshold; `matrix_free_lis` now reports `rank_cap` and the bound holds
+  the dropped terms. A Lanczos breakdown on a repeated eigenvalue was
+  read as a finished spectrum (`4 I` of dimension 40 gave rank 1 and a
+  bound of zero); the search now restarts with a deflated start vector.
+- `maximum_likelihood_linear` reported a step that increases the
+  objective as converged (reachable with an observation law supplied by
+  the caller); such a step now ends with `ascent_direction`.
+  `bounded_gauss_newton` and `robust_gauss_newton` end with the documented
+  stop reason when the forward derivative is not finite.
+  `simulate_summary` converts a `ValueError` of the simulator to
+  `SimulationFailure`, as documented, so `draw_dataset` counts it.
+- A traced probabilistic program dropped every configuration that pads a
+  site when a later statement of the configuration that declares the site
+  failed, and returned a density of `-inf`; the padding configurations now
+  keep their totals.
+- `maximum_entropy` names the start multipliers or the magnitude of the
+  argument where it refused with "a constraint function is constant on
+  the support" or with a message of the quadrature;
+  `MaximumEntropyLaw.expect` of a non-finite function raises `ValueError`.
+- `engineering.aerospace.nozzle_cooling.local_mach` returned its bracket
+  floor `1e-9` as the subsonic Mach number of an area ratio of `1e9` and
+  beyond; the bracket now starts at the small-Mach asymptote.
+- `profile_return_level` of a GEV fit without a likelihood maximum raises
+  `ArithmeticError` with a reason of its own. `vector_best_retest` and
+  `two_sided_retest_gain` no longer raise for a retest noise of `1e-170`
+  and below or `1e200` and above.
+- `fit_latent_force_model(fixed=("basals",))` holds the basal rates; it
+  held the equilibrium levels, so the rates moved with the decay rates.
+- `richardson_extrapolation` raises the documented `OverflowError` where
+  the refinement factor underflows, not `ZeroDivisionError`. The
+  design-point figure checks the dimension of the samples before it reads
+  a coordinate, `plot_ak_mcs_classification(lowest=0)` draws no ring, and
+  the tail figure no longer announces dots that are not drawn.
+- The Returns section of `monte_carlo_standard_error` says that constant
+  chains give NaN.
+
 ### Fixed (guard branches of the numerical core at the edge of the double range, ADR-0497)
 
 - `numerics.linalg.dense.dot` raised `OverflowError` when a partial sum

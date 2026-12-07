@@ -187,6 +187,28 @@ and 1,129 existing tests that use them pass unchanged. One public name is
 new, `numerics.linalg.kkt.SolutionOverflowError`, a subclass of
 `ValueError`.
 
+## Guard branches of the consumer packages (ADR-0498)
+
+Boundary tests were also written for the guards of the packages that use
+the numerical core (`tests/test_assurance_cov_*.py`, 56 more files, no
+source change). In twenty places the routine did something other than
+what its guard has to do. Each was reproduced on the previous code before
+any change and has a test that fails on it; the ten test files below hold
+111 tests with 375 subtests.
+
+| Record | Area | Findings (P0 / P1 / P2 / P3) | Tests (passed, subtests) | Status |
+|---|---|---|---|---|
+| ADR-0498 | A diverged Newton iterate of the implicit propagation reported as converged, non-normal location posteriors on narrow priors and at extreme scales, truncation bound and Lanczos restart of the likelihood-informed subspace, stop reasons of three inverse solvers, simulator failures, padded sites of traced programs, refusals of the maximum-entropy fit, the subsonic Mach bracket, profile return levels, the posterior spread after a reading, held basal rates, Richardson factors, three figures | 20 (6 / 2 / 7 / 5) | `test_assurance_guard_engineering_risk` 13, 62; `_guard_implicit_propagation` 12, 49; `_guard_inverse` 27, 32; `_guard_latent_force_fixed` 6, 8; `_guard_maximum_entropy_refusals` 15, 31; `_guard_nonnormal_posterior` 12, 46; `_guard_nozzle_mach` 6, 106; `_guard_plots` 9, 10; `_guard_ppl_padding` 5, 18; `_guard_richardson` 6, 13 | twenty `fixed`; the restrictions that remain are listed under the open observations |
+
+44 mutants of the repaired lines are registered in
+`tools/mutation_check.py` and all are killed. Behaviour that changes for
+existing callers: `implicit_propagation` can report `converged=False`
+where it reported success; `lis_stop_reason` can be `rank_cap` where it
+was `full_dimension` or `invariant_subspace`; a traced program returns a
+finite density at points where it returned `-inf`; `draw_dataset` counts
+a simulator `ValueError` as a failure. One field is new,
+`ImplicitPropagation.diagnostic`.
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the
@@ -441,6 +463,20 @@ workflow.
   gradient of `(1.5e308, 1.5e308, 1.5e308)` raises `ValueError` "u[0] must
   be finite" from the projection. The type is the documented one; the
   message does not name the overflow.
+- **What the repairs of ADR-0498 leave.** `implicit_propagation` of
+  `y^4 = 1e300` from a start far below the root ends unresolved; it does
+  not converge. Its finite-difference derivative options return a zero
+  Jacobian column for an input of zero uncertainty, as their docstring
+  describes. `maximum_entropy` on a half line refuses a mean of `1e110`
+  and above (it fits `1e100`) and a mean of `1e-20`, the latter with a
+  reason about the moment space that does not hold; the exponential law
+  exists in both cases. The supersonic `local_mach`
+  refuses an area ratio beyond its Mach bracket. `location_posterior`
+  refuses a scale of the location below `cells_per_unit` times the
+  smallest normal double. The guard on the tabulated mass of
+  `location_posterior` has no test and no mutant: no input was found that
+  reaches it. A restarted Lanczos search that fills the whole space
+  reports `invariant_subspace`, a name that describes the first block.
 - **Guard branches without a test (ADR-0497).** 156 of the 8,282 branches
   of `numerics` and `core` were not executed by the suite with the
   boundary tests either. For 95 of them the
