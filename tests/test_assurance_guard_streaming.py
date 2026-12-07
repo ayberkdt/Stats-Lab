@@ -26,7 +26,11 @@ import random
 import unittest
 from fractions import Fraction
 
-from uncertis.stats.descriptive.streaming import RunningCovariance, RunningMoments
+from uncertis.stats.descriptive.streaming import (
+    RunningCovariance,
+    RunningMoments,
+    WeightedRunningMoments,
+)
 
 SCALES = (
     1e-300,
@@ -275,6 +279,102 @@ class SubnormalMeanTests(unittest.TestCase):
         for scale in (1e-200, 1.0, 1e200):
             with self.subTest(scale=scale):
                 self.assertEqual(RunningMoments([scale, 3.0 * scale]).mean, 2.0 * scale)
+
+
+def exact_weighted(
+    pairs: list[tuple[float, float]],
+) -> tuple[Fraction, Fraction]:
+    """Return the exact weighted mean and population variance of float pairs.
+
+    The floats are taken as the exact rationals they are, so the sums carry no
+    rounding at all.
+
+    References:
+        [EQ-STAT-STREAM-004]. ``mean = sum w x / W`` and
+        ``variance = sum w (x - mean)**2 / W``.
+
+    """
+    total = sum(Fraction(w) for _, w in pairs)
+    mean = sum(Fraction(w) * Fraction(x) for x, w in pairs) / total
+    variance = sum(Fraction(w) * (Fraction(x) - mean) ** 2 for x, w in pairs) / total
+    return mean, variance
+
+
+class WeightedMeanOverflowTests(unittest.TestCase):
+    """The weighted mean is as safe as the unweighted one."""
+
+    def test_opposite_extremes_have_the_exact_mean(self) -> None:
+        """``(1.7e308, 1)`` and ``(-1.7e308, 1)`` have the mean zero."""
+        accumulator = WeightedRunningMoments([(1.7e308, 1.0), (-1.7e308, 1.0)])
+        self.assertEqual(accumulator.mean, 0.0)
+        self.assertEqual(RunningMoments([1.7e308, -1.7e308]).mean, 0.0)
+
+    def test_merge_of_opposite_extremes_has_the_exact_mean(self) -> None:
+        """The merge forms the distance of the means from halves."""
+        left = WeightedRunningMoments([(1.7e308, 1.0)])
+        right = WeightedRunningMoments([(-1.7e308, 1.0)])
+        self.assertEqual(left.merge(right).mean, 0.0)
+        self.assertEqual(right.merge(left).mean, 0.0)
+
+    def test_sweep_of_weights_and_magnitudes_against_exact_arithmetic(self) -> None:
+        """The mean matches the exact rational value, pushed and merged."""
+        for magnitude in (1e100, 1e300, 1.7e308):
+            for w_a, w_b in ((1.0, 1.0), (1.0, 2.0), (3.0, 0.5)):
+                for sign in (1.0, -1.0):
+                    pairs = [(sign * magnitude, w_a), (-sign * magnitude, w_b)]
+                    exact_mean, _ = exact_weighted(pairs)
+                    with self.subTest(magnitude=magnitude, w=(w_a, w_b), sign=sign):
+                        pushed = WeightedRunningMoments(pairs)
+                        merged = WeightedRunningMoments(pairs[:1]).merge(
+                            WeightedRunningMoments(pairs[1:])
+                        )
+                        for accumulator in (pushed, merged):
+                            got = accumulator.mean
+                            self.assertTrue(math.isfinite(got))
+                            self.assertLessEqual(
+                                abs(Fraction(got) - exact_mean),
+                                Fraction(magnitude) * Fraction(1, 10**14),
+                            )
+
+    def test_unrepresentable_variance_is_refused_not_infinite(self) -> None:
+        """A variance above the largest double raises and names it."""
+        accumulator = WeightedRunningMoments([(1.7e308, 1.0), (-1.7e308, 1.0)])
+        for kind in ("population", "frequency", "reliability"):
+            with (
+                self.subTest(kind=kind),
+                self.assertRaisesRegex(
+                    ValueError, "exceeds the largest double|not positive"
+                ),
+            ):
+                accumulator.variance(kind=kind)
+
+    def test_representable_variance_is_still_exact(self) -> None:
+        """Where the variance fits, it equals the exact rational value."""
+        pairs = [(1e150, 1.0), (-1e150, 3.0), (2e150, 0.5)]
+        _, exact_variance = exact_weighted(pairs)
+        got = WeightedRunningMoments(pairs).variance()
+        self.assertLessEqual(
+            abs(Fraction(got) - exact_variance), exact_variance * Fraction(1, 10**12)
+        )
+
+    def test_mean_whose_offset_from_the_first_value_overflows(self) -> None:
+        """A mean far from the first value, beyond the range of the offset."""
+        pairs = [(1.7e308, 1.0), (-1.7e308, 1.0), (-1.7e308, 100.0)]
+        exact_mean, _ = exact_weighted(pairs)
+        accumulator = WeightedRunningMoments(pairs)
+        self.assertLessEqual(
+            abs(Fraction(accumulator.mean) - exact_mean),
+            Fraction(1.7e308) * Fraction(1, 10**14),
+        )
+        halves = WeightedRunningMoments(pairs[:2]).merge(
+            WeightedRunningMoments(pairs[2:])
+        )
+        self.assertLessEqual(
+            abs(Fraction(halves.mean) - exact_mean),
+            Fraction(1.7e308) * Fraction(1, 10**14),
+        )
+        accumulator.push(1.7e308, 100.0)
+        self.assertTrue(math.isfinite(accumulator.mean))
 
 
 if __name__ == "__main__":

@@ -1601,6 +1601,37 @@ def _rescale(value: float, shift: int) -> float:
         return math.inf if value > 0.0 else -math.inf
 
 
+def _recentred_mean(shift: float, mean: float, half_step: float) -> tuple[float, float]:
+    """Return a shift and a zero offset for a mean whose offset overflows.
+
+    The mean of finite data is finite, but its offset ``mean + step`` from the
+    first observation ``shift`` can exceed the largest double (the first value
+    near ``1.7e308``, the mean near ``-1.7e308``). The mean itself is then
+    formed from halves and becomes the new shift with offset zero; the second
+    central sum does not depend on the shift.
+
+    Args:
+        shift: Current shift.
+        mean: Current offset of the mean from the shift.
+        half_step: Half of the change of the offset (finite; the change
+            itself may overflow).
+
+    Returns:
+        ``(new_shift, 0.0)``.
+
+    Raises:
+        ValueError: If the mean itself is not finite.
+
+    References:
+        [REF-WEST-1979]. No equation is evaluated.
+
+    """
+    absolute = 2.0 * ((0.5 * shift + 0.5 * mean) + half_step)
+    if not math.isfinite(absolute):
+        raise ValueError("the mean overflows the double range")
+    return absolute, 0.0
+
+
 class WeightedRunningMoments:
     """Mergeable one-pass weighted mean and variance (West's algorithm).
 
@@ -1686,7 +1717,11 @@ class WeightedRunningMoments:
         Raises:
             TypeError: If an argument is not real.
             ValueError: If an argument is non-finite under ``"raise"`` or the
-                weight is negative.
+                weight is negative. A difference of values that overflows is
+                formed from halves, and a mean whose offset from the first
+                value overflows becomes the new reference, so ``(1.7e308, 1)``
+                and ``(-1.7e308, 1)`` have the mean ``0``; their ``S`` exceeds
+                the largest double, see :meth:`variance`.
 
         Equation:
             [EQ-STAT-STREAM-004], [EQ-STAT-STREAM-009].
@@ -1708,8 +1743,8 @@ class WeightedRunningMoments:
                 return
             if w < 0.0:
                 raise ValueError("weight must be non-negative")
-        self._count += 1
         if w == 0.0:
+            self._count += 1
             return
         if self._weight == 0.0:
             self._shift = x
@@ -1721,7 +1756,17 @@ class WeightedRunningMoments:
         new_weight = old_weight + w
         delta = (x - self._shift) - self._mean
         r = delta * w / new_weight
-        self._mean += r
+        half_r = 0.5 * r
+        if not (math.isfinite(delta) and math.isfinite(r)):
+            half = (0.5 * x - 0.5 * self._shift) - 0.5 * self._mean
+            half_r = half * (w / new_weight)
+            delta = 2.0 * half
+            r = 2.0 * half_r
+        new_shift, new_mean = self._shift, self._mean + r
+        if not math.isfinite(new_mean):
+            new_shift, new_mean = _recentred_mean(self._shift, self._mean, half_r)
+        self._count += 1
+        self._shift, self._mean = new_shift, new_mean
         self._s += old_weight * delta * r
         self._weight = new_weight
         self._weight_sq += w * w
@@ -1795,14 +1840,28 @@ class WeightedRunningMoments:
         w_b = _rescale(other._weight, shift_b)
         total = w_a + w_b
         delta = ((other._shift - self._shift) + other._mean) - self._mean
+        step = delta * w_b / total
+        half_step = 0.5 * step
+        if not (math.isfinite(delta) and math.isfinite(step)):
+            half = (0.5 * other._shift - 0.5 * self._shift) + (
+                0.5 * other._mean - 0.5 * self._mean
+            )
+            delta = 2.0 * half
+            half_step = half * (w_b / total)
+            step = 2.0 * half_step
+        new_shift, shifted_mean = self._shift, self._mean + step
+        if not math.isfinite(shifted_mean):
+            new_shift, shifted_mean = _recentred_mean(
+                self._shift, self._mean, half_step
+            )
         result._count = self._count + other._count
-        result._shift = self._shift
+        result._shift = new_shift
         result._wexp = exponent
         result._weight = total
         result._weight_sq = _rescale(self._weight_sq, 2 * shift_a) + _rescale(
             other._weight_sq, 2 * shift_b
         )
-        result._mean = self._mean + delta * w_b / total
+        result._mean = shifted_mean
         result._s = (
             _rescale(self._s, shift_a)
             + _rescale(other._s, shift_b)
@@ -2163,7 +2222,9 @@ class WeightedRunningMoments:
             Non-negative weighted variance.
 
         Raises:
-            ValueError: If ``kind`` is unknown or the denominator is not positive.
+            ValueError: If ``kind`` is unknown, the denominator is not
+                positive, or the variance exceeds the largest double (``S``
+                overflowed or the quotient does).
 
         Equation:
             [EQ-STAT-STREAM-004].
@@ -2184,7 +2245,12 @@ class WeightedRunningMoments:
             raise ValueError("kind must be 'population', 'frequency', or 'reliability'")
         if denominator <= 0.0:
             raise ValueError(f"{kind} variance denominator is not positive")
-        return max(self._s, 0.0) / denominator
+        value = max(self._s, 0.0) / denominator
+        if not math.isfinite(value):
+            raise ValueError(
+                f"the {kind} variance exceeds the largest double; rescale the values"
+            )
+        return value
 
 
 class RunningCovariance:
