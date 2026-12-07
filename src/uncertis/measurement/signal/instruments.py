@@ -498,7 +498,8 @@ class ResolutionAssessment:
 
     Attributes:
         n: Number of readings.
-        distinct_codes: Number of different values observed.
+        distinct_codes: Number of different codes observed (readings more
+            than half a step apart are different codes).
         spans_codes: Whether at least ``min_codes`` different values occur.
         mean: Arithmetic mean.
         u_mean: ``s / sqrt(n)`` when the readings span the codes, else
@@ -524,6 +525,68 @@ class ResolutionAssessment:
     message: str
 
 
+def _distinct_codes(values: Sequence[float], step: float) -> int:
+    """Count the groups of readings that lie more than half a step apart.
+
+    Readings of one code differ by rounding only and readings of different
+    codes by at least a step, so sorting the readings and opening a new group
+    when a reading is more than ``step / 2`` above the first of the current
+    group counts the codes without reference to the offset of the code grid
+    and without dividing the readings by the step.
+
+    Args:
+        values: Finite readings.
+        step: Positive quantization step.
+
+    Returns:
+        The number of groups.
+
+    References:
+        [EQ-MEAS-INST-002]. No mathematical equation is evaluated.
+
+    """
+    half = 0.5 * step
+    count = 0
+    anchor = math.nan
+    for v in sorted(values):
+        if count == 0 or v - anchor > half:
+            count += 1
+            anchor = v
+    return count
+
+
+def _sample_deviation(values: Sequence[float], mean: float) -> float:
+    """Return the sample standard deviation without squaring raw deviations.
+
+    Args:
+        values: Finite readings, at least two.
+        mean: Their mean.
+
+    Returns:
+        ``sqrt(sum (v - mean)^2 / (n - 1))``, computed from deviations
+        divided by the largest one.
+
+    Raises:
+        ValueError: If a deviation or the result exceeds the largest float.
+
+    References:
+        [EQ-MEAS-INST-002].
+
+    """
+    devs = [v - mean for v in values]
+    peak = max(abs(d) for d in devs)
+    if peak == 0.0:
+        return 0.0
+    s = peak * math.sqrt(math.fsum((d / peak) ** 2 for d in devs) / (len(devs) - 1))
+    if not math.isfinite(s):
+        raise ValueError(
+            f"the standard deviation of readings of magnitude "
+            f"{max(abs(v) for v in values):.3g} is not representable; rescale "
+            "the readings"
+        )
+    return s
+
+
 def resolution_assessment(
     readings: Sequence[float], step: float, *, min_codes: int = 3
 ) -> ResolutionAssessment:
@@ -538,7 +601,16 @@ def resolution_assessment(
 
     Returns:
         The assessment; with fewer distinct values the resolution bound and
-        the possible bias are reported instead.
+        the possible bias are reported instead. Readings belong to different
+        codes when they differ by more than half a step, whatever the offset
+        of the code grid, so ``0.5, 1.5, 2.5`` are three codes and readings
+        that differ only by rounding are one.
+
+    Raises:
+        ValueError: If fewer than two readings are given, a reading is not
+            finite, ``step`` is not positive, or the sample standard
+            deviation is not representable (readings of a magnitude whose
+            spread exceeds the largest float).
 
     References:
         [EQ-MEAS-INST-002].
@@ -551,12 +623,15 @@ def resolution_assessment(
     if h <= 0.0:
         raise ValueError("step must be positive")
     n = len(xs)
-    distinct = len({round(v / h) for v in xs})
-    mean = math.fsum(xs) / n
+    distinct = _distinct_codes(xs, h)
+    try:
+        mean = math.fsum(xs) / n
+    except OverflowError:
+        mean = math.fsum(v / n for v in xs)
     spans = distinct >= min_codes
     bound = h / math.sqrt(12.0)
     if spans:
-        s = math.sqrt(math.fsum((v - mean) ** 2 for v in xs) / (n - 1))
+        s = _sample_deviation(xs, mean)
         return ResolutionAssessment(
             n,
             distinct,
@@ -830,6 +905,10 @@ Matrix3 = tuple[tuple[float, float, float], ...]
 def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
     """Return the exact right-handed rotation about ``axis`` by ``angle``.
 
+    The axis is divided by its largest component magnitude before it is
+    normalized, so every finite non-zero axis (magnitudes from the smallest
+    subnormal to the largest float) gives the rotation about its direction.
+
     Args:
         axis: Rotation axis (normalized here).
         angle: Angle in radians; positive is counter-clockwise looking
@@ -838,17 +917,25 @@ def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
     Returns:
         The orthogonal matrix of Rodrigues' formula, determinant one.
 
+    Raises:
+        ValueError: If the axis does not have three components, has a
+            non-finite component or is zero, or the angle is not finite.
+
     References:
         [EQ-MEAS-INST-003].
 
     """
     if len(axis) != 3:
         raise ValueError("axis must have three components")
-    norm = math.sqrt(math.fsum(a * a for a in axis))
-    if norm == 0.0:
+    comps = tuple(require_finite_real(a, name="axis") for a in axis)
+    theta = require_finite_real(angle, name="angle")
+    peak = max(abs(a) for a in comps)
+    if peak == 0.0:
         raise ValueError("axis must be non-zero")
-    x, y, z = (a / norm for a in axis)
-    c, s = math.cos(angle), math.sin(angle)
+    scaled = tuple(a / peak for a in comps)
+    norm = math.sqrt(math.fsum(a * a for a in scaled))
+    x, y, z = (a / norm for a in scaled)
+    c, s = math.cos(theta), math.sin(theta)
     t = 1.0 - c
     return (
         (c + x * x * t, x * y * t - z * s, x * z * t + y * s),
