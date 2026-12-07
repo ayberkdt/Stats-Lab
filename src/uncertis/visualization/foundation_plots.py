@@ -861,6 +861,36 @@ def plot_empirical_cdf(values: Iterable[float], *, ax: Any | None = None) -> Any
     return axes
 
 
+_CDF_ROUNDING_MARGIN = 1e-9
+
+
+def _checked_model_cdf(distribution: CumulativeDistribution, x: float) -> float:
+    """Evaluate a model cdf and refuse a value that is not a probability.
+
+    Args:
+        distribution: Object exposing ``cdf``.
+        x: Evaluation point.
+
+    Returns:
+        The model value at ``x``.
+
+    Raises:
+        ValueError: If the value is not a finite number in ``[0, 1]`` up to a
+            rounding margin of ``1e-9``.
+
+    References:
+        [REF-NIST-GOF]. A distribution function takes values in ``[0, 1]``.
+
+    """
+    value = distribution.cdf(x)
+    if not -_CDF_ROUNDING_MARGIN <= value <= 1.0 + _CDF_ROUNDING_MARGIN:
+        raise ValueError(
+            f"{type(distribution).__name__}.cdf({x:g}) = {value!r} is not a "
+            "probability in [0, 1]"
+        )
+    return value
+
+
 @themed
 def plot_fitted_cdf(
     values: Iterable[float],
@@ -886,7 +916,11 @@ def plot_fitted_cdf(
 
     Raises:
         TypeError: If observations, distribution, or points have invalid types.
-        ValueError: If observations are invalid or fewer than two points are used.
+        ValueError: If observations are invalid, fewer than two points are
+            used, or the model cdf returns, at a sample point or on the model
+            curve, a value that is not a finite number in [0, 1] (an excess
+            of up to 1e-9 is rounding and is accepted); the message names the
+            model and the first such point.
 
     Equation:
         [EQ-STAT-005], [EQ-INF-GOF-KS-001].
@@ -912,10 +946,12 @@ def plot_fitted_cdf(
     n = len(sample)
     gap, gap_x, gap_y = 0.0, unique[0], 0.0
     for index, value in enumerate(sample):
-        model_value = distribution.cdf(value)
+        model_value = _checked_model_cdf(distribution, value)
         for candidate in ((index + 1) / n, index / n):
             if abs(candidate - model_value) > gap:
                 gap, gap_x, gap_y = abs(candidate - model_value), value, model_value
+    model_curve = tuple(_checked_model_cdf(distribution, x) for x in xs)
+    model_end = _checked_model_cdf(distribution, upper)
     axes = new_axes(ax)
     palette = active_palette()
     axes.step(
@@ -929,7 +965,7 @@ def plot_fitted_cdf(
     line(
         axes,
         xs,
-        tuple(distribution.cdf(x) for x in xs),
+        model_curve,
         color=palette.model,
         dashes=FITTED,
     )
@@ -943,7 +979,7 @@ def plot_fitted_cdf(
             (upper, 1.0, f"empirical (n={n})", palette.observed),
             (
                 upper,
-                distribution.cdf(upper),
+                model_end,
                 f"{type(distribution).__name__} fit",
                 palette.model,
             ),

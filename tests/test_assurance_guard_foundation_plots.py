@@ -269,5 +269,57 @@ class MonteCarloConvergenceTitleTests(_FigureCase):
         )
 
 
+class _ConstantCdf:
+    """Model whose distribution function is the constant ``value`` above ``start``."""
+
+    def __init__(self, value: float, start: float = -math.inf) -> None:
+        """Store the constant and the point above which it applies."""
+        self.value = value
+        self.start = start
+
+    def cdf(self, x: float) -> float:
+        """Return the constant above ``start`` and zero elsewhere."""
+        return self.value if x > self.start else 0.0
+
+
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class FittedCdfModelValueTests(_FigureCase):
+    """A model cdf that is not a probability is refused, not summarised."""
+
+    def test_values_that_are_not_probabilities_are_refused(self) -> None:
+        """NaN, infinities, 7 and -1 are not probabilities; the first point is named."""
+        from uncertis.visualization import foundation_plots as fp
+
+        for bad in (math.nan, math.inf, -math.inf, 7.0, -1.0, 1.001, -0.001):
+            with self.subTest(value=bad):
+                with self.assertRaisesRegex(
+                    ValueError, r"_ConstantCdf.*cdf\(1\).*not a probability"
+                ):
+                    fp.plot_fitted_cdf([3.0, 1.0, 2.0], _ConstantCdf(bad))
+
+    def test_first_bad_point_is_found_on_the_model_curve(self) -> None:
+        """A model that is valid on the sample but 7 above 3 is named at x = 3.1."""
+        from uncertis.visualization import foundation_plots as fp
+
+        with self.assertRaisesRegex(ValueError, r"cdf\(3.1\)"):
+            fp.plot_fitted_cdf([1.0, 2.0, 3.0], _ConstantCdf(7.0, start=3.05), points=5)
+
+    def test_rounding_margin_is_one_part_in_a_billion(self) -> None:
+        """A value 1e-12 above one is rounding and is accepted; 1e-6 above is not."""
+        from uncertis.visualization import foundation_plots as fp
+
+        fp.plot_fitted_cdf([1.0, 2.0], _ConstantCdf(1.0 + 1e-12))
+        with self.assertRaises(ValueError):
+            fp.plot_fitted_cdf([1.0, 2.0], _ConstantCdf(1.0 + 1e-6))
+
+    def test_valid_model_still_reports_the_kolmogorov_distance(self) -> None:
+        """Sample -1, 0, 1 against Normal(0, 1): D = 1/3 - Phi(-1) = 0.1747."""
+        from uncertis.stats.distributions import Normal
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_fitted_cdf([-1.0, 0.0, 1.0], Normal(0.0, 1.0))
+        self.assertIn("The Normal fit stays within D = 0.175 of the data", _text(axes))
+
+
 if __name__ == "__main__":
     unittest.main()
