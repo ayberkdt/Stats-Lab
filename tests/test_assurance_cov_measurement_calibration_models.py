@@ -401,21 +401,43 @@ class BootstrapAndPosteriorGuards(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inconsistent inputs"):
             origin_line_posterior(*args, prior_mean=1.0, prior_sd=0.0)
 
-    def test_origin_line_posterior_outside_the_window(self) -> None:
-        """A prior at slope 3 with sd 0.05 puts the posterior beyond ``+40 u``.
+    def test_origin_line_posterior_with_a_prior_far_from_the_fit(self) -> None:
+        """A prior at slope 3 with sd 0.05 holds the posterior, 40 ``u`` from the fit.
 
-        The least-squares slope is 0.99 with ``u = 0.013``, so the window ends
-        near 1.53; the prior sits 2.0 above its end.
+        The least-squares slope is 0.99 with ``u = 0.013``. The likelihood
+        falls like ``|beta - 1|^-12`` and the prior like a normal density, so
+        the posterior sits at the prior, pulled towards the data by about
+        ``12 * 0.05^2 / 2 = 0.015``. The reference is the trapezoid sum of
+        ``prior(beta) prod_i Q_i(beta)^(-n_i / 2)`` on 4001 points over
+        ``3 -/+ 12 * 0.05``, where the density is ``exp(-72)`` of its peak.
         """
-        with self.assertRaisesRegex(ValueError, "not contained in the integration"):
-            origin_line_posterior(
-                [1.0, 2.0, 3.0],
-                [1.0, 2.1, 2.9],
-                [0.1] * 3,
-                [4, 4, 4],
-                prior_mean=3.0,
-                prior_sd=0.05,
-            )
+        x, y, s, n = [1.0, 2.0, 3.0], [1.0, 2.1, 2.9], [0.1] * 3, [4, 4, 4]
+        m0, s0 = 3.0, 0.05
+        result = origin_line_posterior(x, y, s, n, prior_mean=m0, prior_sd=s0)
+        grid = [m0 + 12.0 * s0 * (i - 2000) / 2000.0 for i in range(4001)]
+        logs = []
+        for beta in grid:
+            total = -0.5 * ((beta - m0) / s0) ** 2
+            for xi, yi, si, k in zip(x, y, s, n, strict=True):
+                q = (k - 1) * si * si + k * (yi - beta * xi) ** 2
+                total -= 0.5 * k * math.log(q)
+            logs.append(total)
+        top = max(logs)
+        density = [math.exp(v - top) for v in logs]
+        mass = math.fsum(density)
+        mean = math.fsum(b * d for b, d in zip(grid, density, strict=True)) / mass
+        var = (
+            math.fsum((b - mean) ** 2 * d for b, d in zip(grid, density, strict=True))
+            / mass
+        )
+        self.assertAlmostEqual(mean, 2.98484, delta=1e-5)
+        self.assertAlmostEqual(result.mean, mean, delta=1e-8)
+        self.assertAlmostEqual(result.sd, math.sqrt(var), delta=1e-8)
+        lower, upper = result.interval
+        below = math.fsum(d for b, d in zip(grid, density, strict=True) if b < lower)
+        above = math.fsum(d for b, d in zip(grid, density, strict=True) if b > upper)
+        self.assertAlmostEqual(below / mass, 0.025, delta=2e-3)
+        self.assertAlmostEqual(above / mass, 0.025, delta=2e-3)
 
 
 class ExactBootstrapQuantiles(unittest.TestCase):

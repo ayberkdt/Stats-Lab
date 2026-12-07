@@ -453,6 +453,19 @@ class ProportionalEIVSlopeSign(unittest.TestCase):
                 [0.0, 0.0, 0.0], [0.1] * 3, [1.0, 2.0, 3.0], [0.1] * 3
             )
 
+    def test_a_zero_ratio_is_not_a_positive_one_and_the_ranges_are_the_data(self):
+        """No positive ratio, one of them zero: the ranges are those passed in.
+
+        The fit works on rescaled data; the message must give the ranges of
+        the arguments, not of the rescaled copy.
+        """
+        with self.assertRaisesRegex(ValueError, "restricted to positive slopes") as cm_:
+            cm.proportional_eiv_fit(
+                [-200000.0, 0.0, -3.0], [0.1] * 3, [3e7, 4e7, 5e7], [0.1] * 3
+            )
+        self.assertIn("-200000.0", str(cm_.exception))
+        self.assertIn("50000000.0", str(cm_.exception))
+
     def test_positive_slope_is_still_fitted(self):
         """The same magnitudes with positive sign lie between the extreme ratios."""
         fit = cm.proportional_eiv_fit(
