@@ -73,6 +73,7 @@ from uncertis.numerics.linalg import (
 )
 from uncertis.numerics.optimize import (
     OptimizationResult,
+    central_gradient,
     central_hessian,
     minimize_bfgs,
 )
@@ -86,6 +87,11 @@ _LOG_TWO_PI = math.log(2.0 * math.pi)
 DEFAULT_PROBABILITIES = (0.05, 0.5, 0.95)
 RHAT_THRESHOLD = 1.01
 ESS_PER_CHAIN_THRESHOLD = 100.0
+# Largest Newton decrement g' H^-1 g at a point accepted as the mode: the
+# log-density there is within half of it of its maximum, and the point is
+# within its square root, in units of the standard deviations.
+_MODE_DECREMENT = 1e-10
+_MODE_NEWTON_STEPS = 50
 # Phi(-1) and Phi(1): the +-1 standard-deviation levels used by the quantile
 # MCSE of Vehtari et al. (2021, Section 4.4).
 _ONE_SIGMA_LEVELS = (_STANDARD_NORMAL.cdf(-1.0), _STANDARD_NORMAL.cdf(1.0))
@@ -378,15 +384,21 @@ class MCMCResult:
         """
         pooled = self.pooled()
         return tuple(
-            math.fsum(sample[i] for sample in pooled) / len(pooled)
+            _pooled_mean([sample[i] for sample in pooled])
             for i in range(self.dimension)
         )
 
     def covariance(self) -> Matrix:
         """Return the pooled unbiased sample covariance matrix.
 
+        Each entry is formed on draws divided by a power of two per
+        coordinate, so draws of any magnitude whose covariance is
+        representable give it.
+
         Raises:
-            ValueError: If fewer than two draws are available.
+            ValueError: If fewer than two draws are available, or a variance
+                or covariance is outside the double range (a variance that
+                underflows to zero is refused rather than reported as zero).
 
         Equation:
             [EQ-MC-VAR-001].
@@ -489,10 +501,14 @@ class LaplaceApproximation:
         covariance: Inverse of the Hessian of ``-log p`` at ``mode``.
         log_density_at_mode: ``log p(mode)``.
         log_normalizer: Laplace estimate of ``log integral exp(log p)``.
-        converged: Whether the BFGS mode search met its tolerance.
+        converged: Whether the mode search met its tolerance and the Newton
+            decrement ``g' H^-1 g`` at ``mode`` is at most ``1e-10``, so the
+            mode is within ``1e-5`` standard deviations of a stationary
+            point whatever the scale of the parameters.
         evaluations: Log-density evaluations (search, gradients, Hessian);
             one dual-number or reverse-mode evaluation counts as one.
-        optimization: Raw BFGS result.
+        optimization: Raw BFGS result (``mode`` differs from its ``x`` when
+            Newton steps finished the search).
         gradient_method: ``"autodiff"`` (forward mode), ``"reverse"``,
             ``"analytic"``, or ``"finite-difference"`` (gradient used by the
             mode search).
@@ -688,16 +704,21 @@ def _sample_covariance(points: Sequence[Vector], center: Vector) -> Matrix:
     """
     dimension = len(center)
     count = len(points)
-    return tuple(
-        tuple(
-            math.fsum(
-                (point[i] - center[i]) * (point[j] - center[j]) for point in points
+    columns: list[list[float]] = []
+    exponents: list[int] = []
+    for i in range(dimension):
+        shift = _binary_exponent(max(abs(point[i]) for point in points))
+        mid = math.ldexp(center[i], -shift)
+        columns.append([math.ldexp(point[i], -shift) - mid for point in points])
+        exponents.append(shift)
+    entries = [[0.0] * dimension for _ in range(dimension)]
+    for i in range(dimension):
+        for j in range(i, dimension):
+            raw = math.fsum(map(operator.mul, columns[i], columns[j])) / (count - 1)
+            entries[i][j] = entries[j][i] = _restore_scale(
+                raw, exponents[i] + exponents[j], allow_underflow=i != j
             )
-            / (count - 1)
-            for j in range(dimension)
-        )
-        for i in range(dimension)
-    )
+    return tuple(tuple(row) for row in entries)
 
 
 def _run_chain(
@@ -1079,8 +1100,128 @@ def _split_chains(
     return tuple(halves)
 
 
+def _binary_exponent(magnitude: float) -> int:
+    """Return ``e`` with ``magnitude = f 2**e`` and ``0.5 <= f < 1`` (0 for 0).
+
+    References:
+        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
+
+    """
+    return math.frexp(magnitude)[1] if magnitude > 0.0 else 0
+
+
+def _restore_scale(
+    value: float, exponent: int, *, allow_underflow: bool = False
+) -> float:
+    """Return ``value * 2**exponent``, refusing a result outside the doubles.
+
+    Statistics of draws are evaluated on draws divided by a power of two, so
+    that no square leaves the double range; this restores the unit.
+
+    Args:
+        value: Finite number computed on the scaled draws.
+        exponent: Binary exponent of the scale.
+        allow_underflow: Return ``0.0`` instead of raising when a nonzero
+            result is smaller than the smallest double.
+
+    Returns:
+        ``value * 2**exponent``, exact unless the result is subnormal.
+
+    Raises:
+        ValueError: If the result overflows the double range, or (unless
+            ``allow_underflow``) is nonzero but underflows to zero.
+
+    References:
+        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
+
+    """
+    try:
+        result = math.ldexp(value, exponent)
+    except OverflowError as error:
+        raise ValueError(
+            "the result overflows the double range: it is "
+            f"{value!r} * 2**{exponent} in the unit of the draws"
+        ) from error
+    if result == 0.0 and value != 0.0 and not allow_underflow:
+        raise ValueError(
+            "the result underflows the double range: it is "
+            f"{value!r} * 2**{exponent} in the unit of the draws"
+        )
+    return result
+
+
+def _standardized(
+    chains: Sequence[Sequence[float]],
+) -> tuple[list[list[float]], list[float], int]:
+    """Return centered chains, chain-mean offsets, and the binary exponent.
+
+    The draws are divided by a power of two near their largest magnitude
+    (exact) and centered by their chain means, so that every square and
+    product of the returned numbers is in range whatever the unit of the
+    draws. The power of two makes the scaling exact: the deviations equal
+    those of the unscaled draws times ``2**-exponent``.
+
+    Args:
+        chains: Equal-length finite chains with at least one draw.
+
+    Returns:
+        ``(deviations, offsets, exponent)``: each draw minus its chain mean,
+        each chain mean minus the mean of the chain means, both divided by
+        ``2**exponent`` (so of magnitude at most 2).
+
+    References:
+        [EQ-MCMC-RHAT-001], [REF-GELMAN-RUBIN-1992]. No new equation.
+
+    """
+    count = len(chains[0])
+    shift = _binary_exponent(max(abs(v) for chain in chains for v in chain))
+    unit = [[math.ldexp(v, -shift) for v in chain] for chain in chains]
+    means = [math.fsum(chain) / count for chain in unit]
+    grand = math.fsum(means) / len(means)
+    deviations = [
+        [v - mu for v in chain] for chain, mu in zip(unit, means, strict=True)
+    ]
+    offsets = [mu - grand for mu in means]
+    return deviations, offsets, shift
+
+
+def _pooled_mean(values: Sequence[float]) -> float:
+    """Return the mean of finite draws without overflow in the sum.
+
+    References:
+        [EQ-MC-MEAN-001]. The arithmetic mean.
+
+    """
+    shift = _binary_exponent(max(abs(v) for v in values))
+    total = math.fsum(math.ldexp(v, -shift) for v in values)
+    return math.ldexp(total / len(values), shift)
+
+
+def _pooled_variance(values: Sequence[float]) -> tuple[float, int]:
+    """Return the unbiased sample variance in scaled units and the exponent.
+
+    Args:
+        values: At least two finite draws.
+
+    Returns:
+        ``(variance, exponent)`` with the sample variance of ``values``
+        equal to ``variance * 4**exponent``; ``variance`` is never subject
+        to overflow or underflow of the squares.
+
+    References:
+        [EQ-MC-VAR-001], [EQ-MCMC-MCSE-001].
+
+    """
+    deviations, _, exponent = _standardized((values,))
+    variance = math.fsum(d**2 for d in deviations[0]) / (len(values) - 1)
+    return variance, exponent
+
+
 def _potential_scale_reduction(chains: tuple[tuple[float, ...], ...]) -> float:
     """Return ``sqrt(var+ / W)`` for already split chains.
+
+    The result does not depend on a positive factor or a shift of the draws;
+    the variances are formed on deviations divided by a power of two.
 
     References:
         [EQ-MCMC-RHAT-001], [REF-GELMAN-RUBIN-1992].
@@ -1088,14 +1229,10 @@ def _potential_scale_reduction(chains: tuple[tuple[float, ...], ...]) -> float:
     """
     m = len(chains)
     n = len(chains[0])
-    means = [math.fsum(chain) / n for chain in chains]
-    variances = [
-        math.fsum((value - center) ** 2 for value in chain) / (n - 1)
-        for chain, center in zip(chains, means, strict=True)
-    ]
+    deviations, offsets, _ = _standardized(chains)
+    variances = [math.fsum(v**2 for v in chain) / (n - 1) for chain in deviations]
     within = math.fsum(variances) / m
-    grand = math.fsum(means) / m
-    between = n * math.fsum((center - grand) ** 2 for center in means) / (m - 1)
+    between = n * math.fsum(o**2 for o in offsets) / (m - 1)
     if within == 0.0:
         return math.nan if between == 0.0 else math.inf
     pooled = (n - 1) / n * within + between / n
@@ -1234,7 +1371,10 @@ def _ess(checked: tuple[tuple[float, ...], ...]) -> float:
     algorithm of the ``.ess`` function of the stan-dev ``posterior``
     package, step for step; for ``n <= 5`` it gives ``tau = 2``.
 
-    Chains are used as given (callers split them). Antithetic chains can
+    The autocovariances are formed on deviations divided by a power of two,
+    so the result does not depend on a positive factor or a shift of the
+    draws, however large or small. Chains are used as given (callers split
+    them). Antithetic chains can
     give ``ESS > M n``; ``tau`` is bounded below by ``1 / log10(M n)`` (the
     safety bound of the reference code), so the ESS is always positive and
     at most ``M n log10(M n)``.
@@ -1256,11 +1396,7 @@ def _ess(checked: tuple[tuple[float, ...], ...]) -> float:
     """
     m = len(checked)
     n = len(checked[0])
-    means = [math.fsum(chain) / n for chain in checked]
-    centered = [
-        [value - center for value in chain]
-        for chain, center in zip(checked, means, strict=True)
-    ]
+    centered, offsets, _ = _standardized(checked)
 
     def mean_autocovariance(lag: int) -> float:
         """Return the chain-averaged biased autocovariance at one lag.
@@ -1275,8 +1411,7 @@ def _ess(checked: tuple[tuple[float, ...], ...]) -> float:
     within = mean_autocovariance(0) * n / (n - 1)
     pooled = within * (n - 1) / n
     if m > 1:
-        grand = math.fsum(means) / m
-        pooled += math.fsum((center - grand) ** 2 for center in means) / (m - 1)
+        pooled += math.fsum(o**2 for o in offsets) / (m - 1)
     if pooled <= 0.0:
         return math.nan
 
@@ -1342,12 +1477,15 @@ def monte_carlo_standard_error(chains: Sequence[Sequence[float]]) -> float:
         chains: One or more equal-length scalar chains, at least 4 draws each.
 
     Returns:
-        ``sd / sqrt(ESS)`` using the pooled sample standard deviation. The
-        result is NaN when the effective sample size is undefined, as for
-        chains whose draws are all equal.
+        ``sd / sqrt(ESS)`` using the pooled sample standard deviation, in
+        the unit of the draws (it is ``s`` times the value for draws divided
+        by ``s``). The result is NaN when the effective sample size is
+        undefined, as for chains whose draws are all equal.
 
     Raises:
-        ValueError: If chains are empty, unequal, too short, or non-finite.
+        ValueError: If chains are empty, unequal, too short, or non-finite,
+            or if the error itself is outside the double range (it overflows,
+            or it is positive but smaller than the smallest double).
 
     Equation:
         [EQ-MCMC-MCSE-001].
@@ -1358,12 +1496,11 @@ def monte_carlo_standard_error(chains: Sequence[Sequence[float]]) -> float:
     """
     checked = _validated_chains(chains, minimum=4)
     pooled = [value for chain in checked for value in chain]
-    center = math.fsum(pooled) / len(pooled)
-    variance = math.fsum((v - center) ** 2 for v in pooled) / (len(pooled) - 1)
+    variance, exponent = _pooled_variance(pooled)
     ess = effective_sample_size(checked)
     if math.isnan(ess):
         return math.nan
-    return math.sqrt(variance / ess)
+    return _restore_scale(math.sqrt(variance / ess), exponent)
 
 
 def _z_scale(
@@ -1554,8 +1691,10 @@ def summarize_draws(
         split ESS, bulk- and tail-ESS, and both ``R-hat``s.
 
     Raises:
-        ValueError: If chains are invalid or a probability is outside
-            ``[0, 1]``.
+        ValueError: If chains are invalid, a probability is outside
+            ``[0, 1]``, or the pooled standard deviation is outside the
+            double range (it overflows, or it is positive but smaller than
+            the smallest double).
 
     Equation:
         [EQ-MCMC-RHAT-001], [EQ-MCMC-RHAT-002], [EQ-MCMC-ESS-001],
@@ -1568,10 +1707,9 @@ def summarize_draws(
     """
     checked = _validated_chains(chains, minimum=4)
     pooled = sorted(value for chain in checked for value in chain)
-    center = math.fsum(pooled) / len(pooled)
-    deviation = math.sqrt(
-        math.fsum((v - center) ** 2 for v in pooled) / (len(pooled) - 1)
-    )
+    center = _pooled_mean(pooled)
+    variance, exponent = _pooled_variance(pooled)
+    deviation = _restore_scale(math.sqrt(variance), exponent)
     levels = tuple(require_finite_real(p, name="probability") for p in probabilities)
     quantile_pairs = tuple((p, quantile(pooled, p)) for p in levels)
     ess = effective_sample_size(checked)
@@ -1720,6 +1858,55 @@ def _with_convergence_check(result: MCMCResult, enabled: bool) -> MCMCResult:
 # ---------------------------------------------------------------------------
 
 
+def _stationary_by_gradient_norm(gradient_norm: float, covariance: Matrix) -> bool:
+    """Return whether the gradient norm alone certifies a stationary point.
+
+    The Newton decrement is ``g' H^-1 g <= |g|^2 tr(H^-1)``, so
+    ``|g| sqrt(tr(H^-1))`` at most ``sqrt`` of the allowed decrement certifies
+    it. A missing (NaN) norm certifies nothing.
+
+    References:
+        [EQ-LAPLACE-001], [REF-NOCEDAL-WRIGHT-2006, Section 3.3].
+
+    """
+    trace = math.fsum(covariance[i][i] for i in range(len(covariance)))
+    return gradient_norm * math.sqrt(trace) <= math.sqrt(_MODE_DECREMENT)
+
+
+def _damped_step(
+    objective: Callable[[Vector], float],
+    point: Vector,
+    step: Vector,
+    value: float,
+) -> tuple[Vector | None, float, int]:
+    """Return the Newton point ``point - t step`` that does not raise ``objective``.
+
+    ``t`` is halved from 1 up to 40 times; a trial where the objective raises
+    ``ValueError`` or is not finite counts as a failed trial.
+
+    Returns:
+        ``(point, value, evaluations)``; the point is ``None`` when no trial
+        gave a finite value not above ``value``.
+
+    References:
+        [REF-NOCEDAL-WRIGHT-2006, Section 3.1]. No new equation.
+
+    """
+    evaluations = 0
+    factor = 1.0
+    for _ in range(41):
+        trial = tuple(x - factor * s for x, s in zip(point, step, strict=True))
+        evaluations += 1
+        try:
+            trial_value = objective(trial)
+        except ValueError:
+            trial_value = math.inf
+        if math.isfinite(trial_value) and trial_value <= value:
+            return trial, trial_value, evaluations
+        factor *= 0.5
+    return None, value, evaluations
+
+
 def laplace_approximation(
     log_density: LogDensity,
     initial: Sequence[float],
@@ -1734,6 +1921,15 @@ def laplace_approximation(
     ``-log p`` at ``x*``; the approximation is ``N(x*, H^-1)`` and
     ``log Z ~= log p(x*) + (d/2) log(2 pi) - (1/2) log det H``.
     It is exact (up to rounding) for Gaussian targets.
+
+    Mode check. BFGS stops when the gradient norm is below an absolute
+    tolerance, which is a statement about the unit of the parameters: for a
+    posterior of standard deviation ``1e8`` a gradient norm of ``1e-9``
+    is half a standard deviation away from the mode. When BFGS reports
+    convergence, the Newton decrement ``g' H^-1 g`` at its point is therefore
+    checked; if it exceeds ``1e-10``, damped Newton steps (at most 50,
+    each with a Hessian) finish the search, and ``converged`` is ``True``
+    only if the decrement at the final point is at most ``1e-10``.
 
     Derivatives. With ``gradient="auto"`` (default) the log-density is first
     evaluated on :class:`~uncertis.numerics.Dual` numbers: if that works, BFGS
@@ -1898,37 +2094,89 @@ def laplace_approximation(
     optimization = minimize_bfgs(
         negative, start, gradient=negative_gradient, max_iterations=max_iterations
     )
-    mode = optimization.x
-    hessian: Matrix | None = None
-    hessian_method = "finite-difference"
-    used = 0
-    if try_duals:
-        try:
-            if reverse:
-                value, _, exact = reverse_value_gradient_and_hessian(
-                    negative_tape, mode
-                )
+    extra_calls = 0
+
+    def curvature(point: Vector) -> tuple[Vector | None, Matrix, str]:
+        """Return the gradient of ``-log p`` (when free), its Hessian, and the method.
+
+        References:
+            [EQ-LAPLACE-001], [EQ-AD-HESSIAN-001], [EQ-OPT-FD-002].
+
+        """
+        nonlocal fallback, extra_calls
+        if try_duals:
+            try:
+                if reverse:
+                    value, slope, exact = reverse_value_gradient_and_hessian(
+                        negative_tape, point
+                    )
+                else:
+                    value, slope, exact = value_gradient_and_hessian(
+                        negative_dual, point
+                    )
+            except (TypeError, ValueError, ArithmeticError) as error:
+                if fallback is None:
+                    fallback = f"Hessian: {type(error).__name__}: {error}"
             else:
-                value, _, exact = value_gradient_and_hessian(negative_dual, mode)
-        except (TypeError, ValueError, ArithmeticError) as error:
-            if fallback is None:
-                fallback = f"Hessian: {type(error).__name__}: {error}"
-        else:
-            if math.isfinite(value) and all(
-                math.isfinite(entry) for row in exact for entry in row
+                if math.isfinite(value) and all(
+                    math.isfinite(entry) for row in exact for entry in row
+                ):
+                    return tuple(slope), exact, automatic_label
+        matrix, count = central_hessian(negative, point, relative_step=relative_step)
+        extra_calls += count
+        return None, matrix, "finite-difference"
+
+    def inverse_of(hessian: Matrix) -> tuple[Matrix, float]:
+        """Return the covariance and ``log det H`` of a Hessian of ``-log p``.
+
+        References:
+            [EQ-LAPLACE-001], [REF-GOLUB-VANLOAN-2013, Section 4.2].
+
+        """
+        try:
+            return _average_transpose(inverse_spd(hessian)), log_det_spd(hessian)
+        except ValueError as error:
+            raise ValueError(
+                "Hessian of -log p is not positive definite at the located point"
+            ) from error
+
+    mode = optimization.x
+    slope, hessian, hessian_method = curvature(mode)
+    covariance, log_det_hessian = inverse_of(hessian)
+    objective = optimization.value
+    converged = optimization.converged
+    if converged and not _stationary_by_gradient_norm(
+        optimization.gradient_norm, covariance
+    ):
+        converged = False
+        for _ in range(_MODE_NEWTON_STEPS + 1):
+            if slope is None:
+                if negative_gradient is not None:
+                    slope = tuple(negative_gradient(mode))
+                    extra_calls += 1
+                else:
+                    slope, count = central_gradient(
+                        negative,
+                        mode,
+                        typical_scale=tuple(
+                            math.sqrt(covariance[i][i]) for i in range(len(mode))
+                        ),
+                    )
+                    extra_calls += count
+            step = matvec(covariance, slope)
+            if math.fsum(a * b for a, b in zip(slope, step, strict=True)) <= (
+                _MODE_DECREMENT
             ):
-                hessian = exact
-                hessian_method = automatic_label
-    if hessian is None:
-        hessian, used = central_hessian(negative, mode, relative_step=relative_step)
-    try:
-        covariance = _average_transpose(inverse_spd(hessian))
-        log_det_hessian = log_det_spd(hessian)
-    except ValueError as error:
-        raise ValueError(
-            "Hessian of -log p is not positive definite at the located point"
-        ) from error
-    value = -optimization.value
+                converged = True
+                break
+            trial, trial_value, count = _damped_step(negative, mode, step, objective)
+            extra_calls += count
+            if trial is None:
+                break
+            mode, objective = trial, trial_value
+            slope, hessian, hessian_method = curvature(mode)
+            covariance, log_det_hessian = inverse_of(hessian)
+    value = -objective
     dimension = len(mode)
     log_normalizer = value + 0.5 * dimension * _LOG_TWO_PI - 0.5 * log_det_hessian
     return LaplaceApproximation(
@@ -1936,8 +2184,8 @@ def laplace_approximation(
         covariance,
         value,
         log_normalizer,
-        optimization.converged,
-        optimization.evaluations + used + dual_calls + 1,
+        converged,
+        optimization.evaluations + extra_calls + dual_calls + 1,
         optimization,
         gradient_method,
         hessian_method,
