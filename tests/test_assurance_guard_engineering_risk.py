@@ -7,7 +7,10 @@ value, and the routine must say so with the documented exception type. The
 best-retest ranking of a vector specification must give the gain of a retest
 from closed forms (a perfectly precise retest gains the whole current loss, an
 uninformative one gains nothing) for every noise scale, or refuse naming the
-noise value.
+noise value. The scalar two-sided retest gain shares the posterior spread
+after a reading with the vector routine, so it has the same two limits, and
+the shared spread itself is checked for exact equivariance under a common
+power-of-two scale.
 
 References:
     [REF-COLES-2001, Sections 2.6 and 3.3]. The Gumbel-quantile sample used for
@@ -19,12 +22,18 @@ from __future__ import annotations
 
 import math
 import unittest
+from statistics import NormalDist
 
+from uncertis.engineering.risk.conformity._shared import after_sd
 from uncertis.engineering.risk.conformity.nonnormal import (
     VectorRetestChoice,
     VectorSpec,
     vector_best_retest,
     vector_retest_gain,
+)
+from uncertis.engineering.risk.conformity.two_sided import (
+    TwoSidedSpec,
+    two_sided_retest_gain,
 )
 from uncertis.engineering.risk.hazard.extremes import fit_gev
 
@@ -155,6 +164,74 @@ class VectorBestRetestNoiseScale(unittest.TestCase):
                     [1.0, 1.9], [1.0, 1.0], [noise, noise], spec, [1]
                 )
                 self.assertAlmostEqual(gain, expected, places=7)
+
+
+class PosteriorSpreadAfterAReading(unittest.TestCase):
+    """The spread after a reading is formed without squaring its arguments."""
+
+    def test_common_power_of_two_scale_is_exact(self) -> None:
+        """Scaling both spreads by ``2^k`` scales the result by ``2^k`` exactly.
+
+        A power of two changes only the exponent of every intermediate value,
+        so the scaled result must be bit-identical as long as nothing leaves
+        the normal range; a formula that squares its arguments overflows or
+        underflows long before ``k = 500``.
+        """
+        for now, noise in ((1.0, 1.0), (0.75, 3.0), (5.0, 0.125), (1.9, 1e-3)):
+            base = after_sd(now, noise)
+            for k in (-500, -200, -1, 1, 200, 500):
+                with self.subTest(now=now, noise=noise, k=k):
+                    scale = math.ldexp(1.0, k)
+                    self.assertEqual(after_sd(now * scale, noise * scale), base * scale)
+
+    def test_value_against_the_rational_form(self) -> None:
+        """``3-4-5``: spreads 3 and 4 combine to ``12 / 5`` exactly in the reals."""
+        self.assertAlmostEqual(after_sd(3.0, 4.0), 2.4, delta=4.0 * math.ulp(2.4))
+        self.assertAlmostEqual(after_sd(4.0, 3.0), 2.4, delta=4.0 * math.ulp(2.4))
+
+    def test_limits_are_the_smaller_spread(self) -> None:
+        """A far larger second spread leaves the smaller one unchanged."""
+        for small, large in ((1.0, 1e200), (1e-200, 1.0), (1e-300, 1e300)):
+            with self.subTest(small=small, large=large):
+                self.assertEqual(after_sd(small, large), small)
+                self.assertEqual(after_sd(large, small), small)
+        self.assertEqual(after_sd(2.0, math.inf), 2.0)
+
+
+class TwoSidedRetestNoiseScale(unittest.TestCase):
+    """The scalar retest gain has its two closed-form limits at every noise."""
+
+    def setUp(self) -> None:
+        """Limits ``[0, 2]``, unit losses, free retest; posterior ``N(1.9, 1)``.
+
+        The item conforms with probability ``Phi(0.1) - Phi(-1.9)`` (about
+        0.511), so accepting is the cheaper decision and the current expected
+        loss is one minus that probability. A reading without noise reveals
+        the value, after which no loss remains.
+        """
+        self.spec = TwoSidedSpec(0.0, 2.0, 1.0, 1.0, 0.0)
+        normal = NormalDist()
+        self.now = 1.0 - (normal.cdf(0.1) - normal.cdf(-1.9))
+
+    def test_nearly_exact_retest_gains_the_whole_loss(self) -> None:
+        """Noise far below the posterior spread gains the current loss."""
+        for exponent in (-300, -250, -200, -170, -100, -30):
+            with self.subTest(exponent=exponent):
+                gain = two_sided_retest_gain(1.9, 1.0, 10.0**exponent, self.spec)
+                self.assertAlmostEqual(gain, self.now, places=9)
+
+    def test_uninformative_retest_gains_nothing(self) -> None:
+        """Noise far above the posterior spread gains nothing."""
+        for exponent in (9, 100, 150, 200, 250, 300):
+            with self.subTest(exponent=exponent):
+                gain = two_sided_retest_gain(1.9, 1.0, 10.0**exponent, self.spec)
+                self.assertAlmostEqual(gain, 0.0, places=9)
+
+    def test_moderate_noise_lies_between(self) -> None:
+        """A reading as noisy as the posterior gains part of the loss."""
+        gain = two_sided_retest_gain(1.9, 1.0, 1.0, self.spec)
+        self.assertGreater(gain, 0.05)
+        self.assertLess(gain, self.now - 0.05)
 
 
 if __name__ == "__main__":

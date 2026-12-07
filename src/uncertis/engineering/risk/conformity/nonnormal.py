@@ -47,6 +47,7 @@ from statistics import NormalDist
 
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
+from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
 from uncertis.engineering.risk.conformity.scalar import (
     GlobalConformityRisks,
     _legendre_rule,
@@ -1178,32 +1179,6 @@ class VectorSpec:
         return self.false_accept_loss / (
             self.false_accept_loss + self.false_reject_loss
         )
-
-
-def _after_sd(sd_now: float, noise_sd: float) -> float:
-    """Return the posterior sd after one reading of noise sd ``noise_sd``.
-
-    The value ``sqrt(s^2 n^2 / (s^2 + n^2))`` is evaluated as
-    ``a / sqrt(1 + (a / b)^2)`` with ``a = min(s, n)`` and ``b = max(s, n)``,
-    so that squares of very small or very large standard deviations neither
-    underflow to zero (a zero posterior spread) nor overflow to infinity.
-
-    Args:
-        sd_now: Current posterior standard deviation, positive.
-        noise_sd: Positive standard deviation of the new reading, possibly
-            infinite (an uninformative reading).
-
-    Returns:
-        The posterior standard deviation, at most ``min(sd_now, noise_sd)``.
-
-    References:
-        [EQ-MEAS-VOI-001]; precision-weighted combination of two normal
-        sources.
-
-    """
-    small, large = min(sd_now, noise_sd), max(sd_now, noise_sd)
-    ratio = small / large
-    return small / math.sqrt(1.0 + ratio * ratio)
 
 
 def _band(mean: float, sd: float, lo: float, hi: float) -> float:
