@@ -12,6 +12,11 @@ The inverse prediction is checked against the closed-form roots of the
 parabola ``1 + 2 x + x^2 / 2 = y``, which are ``-2 +- sqrt(2 + 2 y)``; for a
 reading below the minimum ``-1`` there is no root and the iteration must not
 report one. The term indices are checked as plain integers.
+
+The straight-line fit with errors in both variables is checked against the
+closed form of Deming regression, which is its maximum-likelihood estimate
+when every standard has the same independent error variances; the estimate
+must follow the units of the readings and of the references.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 
 from uncertis.measurement.calibration.calibration_gain_quadratic import (
+    joint_eiv_gain_fit,
     quadratic_gain_fit,
     quadratic_gain_inverse_prediction,
 )
@@ -327,6 +333,215 @@ class QuadraticInverseNoRootTests(unittest.TestCase):
         inv = quadratic_gain_inverse_prediction(fit, [5.0], [[1e-4]], start=[3.0])
         self.assertTrue(inv.converged)
         self.assertAlmostEqual(inv.x[0], -2.0 + math.sqrt(12.0), delta=1e-6)
+
+
+class QuadraticInverseUnitOfReferenceTests(unittest.TestCase):
+    """The inverse prediction does not depend on the unit of the reference.
+
+    The parabola ``y = 1 + 2 t + t^2 / 2`` is calibrated against references
+    ``x = a t``. A capacitance in farads with standards of a few picofarads
+    has ``a = 1e-12``; the estimate divided by ``a`` is one number for every
+    ``a``, and so is the verdict on a reading that no reference gives.
+    """
+
+    SCALES = (1e-12, 1e-9, 1e-6, 1e-3, 1.0, 1e3, 1e6, 1e9)
+
+    @staticmethod
+    def _fit(scale: float):
+        """Return the exact fit of the parabola against ``x = scale * t``."""
+        ts = [-4.0 + 0.5 * k for k in range(17)]
+        return quadratic_gain_fit(
+            [scale * t for t in ts], [1.0 + 2.0 * t + 0.5 * t * t for t in ts], [(0, 0)]
+        )
+
+    def test_reading_with_a_root_is_found_at_every_scale(self) -> None:
+        """``x / a`` is a root ``-2 +- sqrt(2 + 2 y)`` and reproduces the reading."""
+        for scale in self.SCALES:
+            fit = self._fit(scale)
+            for y in (-0.5, 0.0, 5.0, 40.0):
+                with self.subTest(scale=scale, y=y):
+                    inv = quadratic_gain_inverse_prediction(fit, [y], [[1e-4]])
+                    t = inv.x[0] / scale
+                    roots = (
+                        -2.0 - math.sqrt(2.0 + 2.0 * y),
+                        -2.0 + math.sqrt(2.0 + 2.0 * y),
+                    )
+                    self.assertTrue(inv.converged, inv.reason)
+                    self.assertLess(min(abs(t - r) for r in roots), 1e-6)
+
+    def test_variance_scales_with_the_square_of_the_unit(self) -> None:
+        """``u(x) / a`` for the reading 5 is the value found at ``a = 1``."""
+        unit = quadratic_gain_inverse_prediction(self._fit(1.0), [5.0], [[1e-4]])
+        reference = math.sqrt(unit.covariance[0][0])
+        # d t / d y = 1 / (2 + t) at the root t = -2 + sqrt(12).
+        self.assertAlmostEqual(reference, 1e-2 / math.sqrt(12.0), delta=1e-6)
+        for scale in self.SCALES:
+            with self.subTest(scale=scale):
+                inv = quadratic_gain_inverse_prediction(
+                    self._fit(scale), [5.0], [[1e-4]]
+                )
+                spread = math.sqrt(inv.covariance[0][0]) / scale
+                self.assertAlmostEqual(spread, reference, delta=1e-6 * reference)
+
+    def test_reading_without_a_root_is_refused_at_every_scale(self) -> None:
+        """Below the minimum ``-1`` no reference gives the reading."""
+        for scale in self.SCALES:
+            fit = self._fit(scale)
+            for y in (-1.5, -50.0):
+                with self.subTest(scale=scale, y=y):
+                    inv = quadratic_gain_inverse_prediction(fit, [y], [[1e-4]])
+                    self.assertFalse(inv.converged)
+                    self.assertIn("not reproduced", inv.reason)
+
+    def test_two_indications_of_one_quantity(self) -> None:
+        """Weighted least squares over two channels, against bisection.
+
+        ``y_1 = 1 + 2 t + t^2 / 2`` and ``y_2 = 3 - t + t^2 / 4`` are read as
+        ``(4.50, 2.10)`` with variances ``1e-4`` and ``4e-4``. The reference
+        is the zero of the derivative of the weighted sum of squares, found
+        here by bisection on ``[1, 2]``.
+        """
+        y0 = (4.50, 2.10)
+        weight = (1.0 / 1e-4, 1.0 / 4e-4)
+
+        def slope(t: float) -> float:
+            f = (1.0 + 2.0 * t + 0.5 * t * t, 3.0 - t + 0.25 * t * t)
+            d = (2.0 + t, -1.0 + 0.5 * t)
+            return math.fsum(
+                w * (y - v) * g for w, y, v, g in zip(weight, y0, f, d, strict=False)
+            )
+
+        low, high = 1.0, 2.0
+        self.assertGreater(slope(low), 0.0)
+        self.assertLess(slope(high), 0.0)
+        for _ in range(200):
+            mid = 0.5 * (low + high)
+            if slope(mid) > 0.0:
+                low = mid
+            else:
+                high = mid
+        reference = 0.5 * (low + high)
+        ts = [-4.0 + 0.5 * k for k in range(17)]
+        for scale in self.SCALES:
+            with self.subTest(scale=scale):
+                fit = quadratic_gain_fit(
+                    [scale * t for t in ts],
+                    [[1.0 + 2.0 * t + 0.5 * t * t, 3.0 - t + 0.25 * t * t] for t in ts],
+                    [(0, 0)],
+                    error_covariance=[[1e-4, 0.0], [0.0, 4e-4]],
+                )
+                inv = quadratic_gain_inverse_prediction(
+                    fit, y0, [[1e-4, 0.0], [0.0, 4e-4]]
+                )
+                self.assertTrue(inv.converged, inv.reason)
+                self.assertAlmostEqual(inv.x[0] / scale, reference, delta=1e-8)
+
+
+class JointEivUnitTests(unittest.TestCase):
+    """The errors-in-variables fit follows the units of ``y`` and of ``x``.
+
+    Twelve standards on ``0, 0.5, ..., 5.5`` are read through
+    ``y = 1 + 2 x`` with fixed deviations of standard deviation 0.4 in ``x``
+    and 0.3 in ``y``. With equal independent variances the estimate is
+    Deming's closed form with ``delta = 0.09 / 0.16``:
+    ``G = (s_yy - delta s_xx + sqrt((s_yy - delta s_xx)^2 + 4 delta s_xy^2))
+    / (2 s_xy)`` and ``b = mean(y) - G mean(x)``.
+    """
+
+    X_DEVIATION = (
+        0.31,
+        -1.12,
+        0.74,
+        0.05,
+        -0.58,
+        1.33,
+        -0.21,
+        0.92,
+        -1.41,
+        0.47,
+        -0.09,
+        0.66,
+    )
+    Y_DEVIATION = (
+        -0.72,
+        0.18,
+        1.05,
+        -0.33,
+        0.61,
+        -1.27,
+        0.84,
+        -0.15,
+        0.39,
+        -0.96,
+        1.21,
+        0.02,
+    )
+    SCALES = (1e-15, 1e-12, 1e-9, 1e-6, 1e-3, 1.0, 1e3, 1e6, 1e12)
+
+    def setUp(self) -> None:
+        """Build the data and the closed-form estimate."""
+        truth = [0.5 * k for k in range(12)]
+        self.xs = [t + 0.4 * w for t, w in zip(truth, self.X_DEVIATION, strict=False)]
+        self.ys = [
+            1.0 + 2.0 * t + 0.3 * v
+            for t, v in zip(truth, self.Y_DEVIATION, strict=False)
+        ]
+        n = len(truth)
+        mx = math.fsum(self.xs) / n
+        my = math.fsum(self.ys) / n
+        sxx = math.fsum((x - mx) ** 2 for x in self.xs)
+        syy = math.fsum((y - my) ** 2 for y in self.ys)
+        sxy = math.fsum(
+            (x - mx) * (y - my) for x, y in zip(self.xs, self.ys, strict=False)
+        )
+        delta = 0.09 / 0.16
+        d = syy - delta * sxx
+        self.gain = (d + math.sqrt(d * d + 4.0 * delta * sxy * sxy)) / (2.0 * sxy)
+        self.offset = my - self.gain * mx
+
+    def test_unit_of_the_readings(self) -> None:
+        """``G / b`` and ``offset / b`` for readings ``b y`` are Deming's values."""
+        spreads = []
+        for b in self.SCALES:
+            with self.subTest(b=b):
+                fit = joint_eiv_gain_fit(
+                    self.xs, [b * y for y in self.ys], [[0.16]], [[0.09 * b * b]]
+                )
+                self.assertTrue(fit.converged)
+                self.assertAlmostEqual(
+                    fit.gain[0][0] / b, self.gain, delta=1e-9 * self.gain
+                )
+                self.assertAlmostEqual(
+                    fit.offset[0] / b, self.offset, delta=1e-9 * abs(self.gain)
+                )
+                spreads.append(math.sqrt(fit.covariance[0][0]) / b)
+        for spread in spreads:
+            self.assertAlmostEqual(spread, spreads[0], delta=1e-8 * spreads[0])
+
+    def test_unit_of_the_references(self) -> None:
+        """``a G`` and the offset for references ``a x`` are Deming's values."""
+        for a in self.SCALES:
+            with self.subTest(a=a):
+                fit = joint_eiv_gain_fit(
+                    [a * x for x in self.xs], self.ys, [[0.16 * a * a]], [[0.09]]
+                )
+                self.assertTrue(fit.converged)
+                self.assertAlmostEqual(
+                    fit.gain[0][0] * a, self.gain, delta=1e-9 * self.gain
+                )
+                self.assertAlmostEqual(
+                    fit.offset[0], self.offset, delta=1e-9 * abs(self.gain)
+                )
+
+    def test_reported_step_is_in_units_of_the_estimate(self) -> None:
+        """The reported step does not depend on the unit of the readings."""
+        for b in self.SCALES:
+            with self.subTest(b=b):
+                fit = joint_eiv_gain_fit(
+                    self.xs, [b * y for y in self.ys], [[0.16]], [[0.09 * b * b]]
+                )
+                self.assertLess(fit.step_size, 1e-12)
+                self.assertGreaterEqual(fit.newton_iterations, 2)
 
 
 class QuadraticTermIndexTests(unittest.TestCase):

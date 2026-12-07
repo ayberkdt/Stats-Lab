@@ -1054,6 +1054,37 @@ def _solve_theta(matrix: Matrix, rhs: Vector) -> Vector:
     return matvec(inverse_spd(matrix), rhs)
 
 
+def _coefficient_scales(theta: Vector, term: _Joint, p: int, q: int) -> list[float]:
+    """Return the length in which a step of every coefficient is measured.
+
+    The length of a coefficient is the larger of its magnitude and its
+    standard error from the expected information at ``term``. Both carry the
+    unit of the coefficient, so a step divided by it does not depend on the
+    units of the readings or of the references.
+
+    Args:
+        theta: Stacked coefficients.
+        term: The joint terms at ``theta``.
+        p: Number of channels.
+        q: Number of quantities.
+
+    Returns:
+        One positive length per coefficient; 1 for a coefficient whose
+        magnitude and standard error are both zero or not finite.
+
+    References:
+        [EQ-MEAS-CAL-081]. No new equation.
+
+    """
+    try:
+        covariance = inverse_spd(_expected_information(term, p, q))
+        errors = [math.sqrt(max(covariance[a][a], 0.0)) for a in range(len(theta))]
+    except ValueError:
+        errors = [0.0] * len(theta)
+    lengths = [max(abs(v), e) for v, e in zip(theta, errors, strict=True)]
+    return [s if 0.0 < s < math.inf else 1.0 for s in lengths]
+
+
 def joint_eiv_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1069,7 +1100,10 @@ def joint_eiv_gain_fit(
     ``Sigma_x`` (with the stated ``Sigma_e``) by a few alternating exact
     minimisations followed by Newton steps with the observed information
     (Fisher scoring if it is not positive definite), each accepted only if the
-    objective does not increase [EQ-MEAS-CAL-081]. The covariance is the
+    objective does not increase [EQ-MEAS-CAL-081]. A step is measured
+    coefficient by coefficient in units of the larger of the coefficient's
+    magnitude and its standard error, so the stopping rule does not depend
+    on the units of the readings or of the references. The covariance is the
     inverse of the expected information at the estimate, the observed
     information is returned beside it.
 
@@ -1103,12 +1137,16 @@ def joint_eiv_gain_fit(
     start = matrix_gain_fit(xs, ys, error_covariance=se)
     theta = _flatten(start.gain, start.offset)
 
+    lengths = _coefficient_scales(
+        theta, _joint_terms(start.gain, start.offset, xs, ys, sx, se), p, q
+    )
     alternating = 0
     for _ in range(_MAX_ALTERNATING):
         alternating += 1
         new = _alternate(theta, p, q, xs, ys, sx, se)
         change = max(
-            abs(a - b) / max(1.0, abs(a)) for a, b in zip(new, theta, strict=True)
+            abs(a - b) / max(abs(a), s)
+            for a, b, s in zip(new, theta, lengths, strict=True)
         )
         theta = new
         if change < 1e-3:
@@ -1126,8 +1164,10 @@ def joint_eiv_gain_fit(
             step = _solve_theta(info, grad)
         except ValueError:
             step = _solve_theta(_expected_information(term, p, q), grad)
-        scale = max(1.0, max(abs(v) for v in theta))
-        step_size = max(abs(v) for v in step) / scale
+        step_size = max(
+            abs(v) / s
+            for v, s in zip(step, _coefficient_scales(theta, term, p, q), strict=True)
+        )
         if step_size < tol:
             newton += 1
             theta = tuple(a - s for a, s in zip(theta, step, strict=True))
@@ -2030,10 +2070,16 @@ def quadratic_gain_inverse_prediction(
     ``tolerance`` or has stopped shrinking below ``1e-7`` for three
     iterations (the rounding floor of an ill-conditioned problem); for
     ``p = q`` and ``W`` the identity it is Newton's method on
-    ``f(x) = y0``. For ``p = q`` a root of ``f(x) = y0`` must exist, so the
-    estimate counts as converged only if the reading is reproduced: every
-    ``|r_i|`` is at most ``1e-6 sqrt(Sigma_0,ii)`` plus the rounding allowance
-    ``1e-7 sum_a |J_ia| max(1, |x_a|) + 1e-9 max(|y0_i|, |f_i|)``. A
+    ``f(x) = y0``. The scaled step is the largest ``|step_a| / s_a`` with
+    ``s_a = max(|x_a|, l_a)``, where ``l_a = 1 / sqrt(n C_aa)`` is a length
+    in the unit of reference ``a`` taken from the design inverse ``C`` of
+    the fit (the root-mean-square part of that reference not explained by
+    the other columns of the design), so the test does not depend on the
+    unit of the references. For ``p = q`` a root of ``f(x) = y0`` must
+    exist, so the estimate counts as converged only if the reading is
+    reproduced: every ``|r_i|`` is at most ``1e-6 sqrt(Sigma_0,ii)`` plus
+    the rounding allowance
+    ``1e-7 sum_a |J_ia| s_a + 1e-9 max(|y0_i|, |f_i|)``. A
     stationary point of the objective with a larger residual (a reading
     outside the range of the calibration, where ``J`` vanishes) returns
     ``converged=False`` with a ``reason``; for ``p > q`` a residual is the
@@ -2117,6 +2163,31 @@ def quadratic_gain_inverse_prediction(
         wr = matvec(w, r)
         return math.fsum(a * b for a, b in zip(r, wr, strict=True))
 
+    lengths = []
+    for a in range(q):
+        diagonal = fit.design_inverse[a][a]
+        lengths.append(
+            1.0 / (math.sqrt(fit.n) * math.sqrt(diagonal))
+            if 0.0 < diagonal < math.inf
+            else 0.0
+        )
+
+    def scales(point: Vector) -> list[float]:
+        """Return the length ``s_a`` of each component at a point.
+
+        Args:
+            point: Reference vector.
+
+        Returns:
+            ``max(|x_a|, l_a)``, or 1 for a component in which both are zero.
+
+        References:
+            [EQ-MEAS-CAL-084]. No new equation.
+
+        """
+        out = [max(abs(v), length) for v, length in zip(point, lengths, strict=True)]
+        return [s if 0.0 < s < math.inf else 1.0 for s in out]
+
     iterations = 0
     step_size = math.inf
     stalled = 0
@@ -2144,8 +2215,10 @@ def quadratic_gain_inverse_prediction(
                 step = matvec(inverse_spd(gauss), score)
             except ValueError as exc:
                 raise ValueError("the Jacobian must have full column rank") from exc
-        scale = max(1.0, max(abs(v) for v in x))
-        previous, step_size = step_size, max(abs(v) for v in step) / scale
+        previous, step_size = (
+            step_size,
+            max(abs(v) / s for v, s in zip(step, scales(x), strict=True)),
+        )
         iterations += 1
         if step_size < tol:
             x = tuple(a + s for a, s in zip(x, step, strict=True))
@@ -2171,11 +2244,11 @@ def quadratic_gain_inverse_prediction(
     r = tuple(a - b for a, b in zip(y0, mean, strict=True))
     reason = "" if step_size < tol or settled else "the iteration did not converge"
     if not reason and p == q:
+        final = scales(x)
         for i in range(p):
             allowance = (
                 1e-6 * math.sqrt(max(sigma0[i][i], 0.0))
-                + _FLOOR
-                * math.fsum(abs(jac[i][a]) * max(1.0, abs(x[a])) for a in range(q))
+                + _FLOOR * math.fsum(abs(jac[i][a]) * final[a] for a in range(q))
                 + 1e-9 * max(abs(y0[i]), abs(mean[i]))
             )
             if not abs(r[i]) <= allowance:
