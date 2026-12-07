@@ -317,8 +317,23 @@ def _positive_int(value: object, name: str, *, minimum: int = 1) -> int:
     return value
 
 
-def _scales(length_scales: float | Sequence[float] | None, n: int) -> tuple[float, ...]:
-    """Return positive per-coordinate length scales.
+def _scales(
+    length_scales: float | Sequence[float] | None, n: int, name: str = "length_scales"
+) -> tuple[float, ...]:
+    """Return positive per-coordinate scales.
+
+    Args:
+        length_scales: Scalar, one entry per axis, or ``None`` for ones.
+        n: Number of axes.
+        name: Argument name used in the error messages (``length_scales`` or
+            ``step``).
+
+    Returns:
+        The scales.
+
+    Raises:
+        ValueError: If an entry is not finite and positive or the length is
+            not ``n``.
 
     References:
         [EQ-INV-LOCAL-001].
@@ -327,17 +342,13 @@ def _scales(length_scales: float | Sequence[float] | None, n: int) -> tuple[floa
     if length_scales is None:
         return (1.0,) * n
     if isinstance(length_scales, Sequence):
-        values = tuple(
-            require_finite_real(s, name="length_scales") for s in length_scales
-        )
+        values = tuple(require_finite_real(s, name=name) for s in length_scales)
         if len(values) != n:
-            raise ValueError(
-                "length_scales must be a scalar or have one entry per axis"
-            )
+            raise ValueError(f"{name} must be a scalar or have one entry per axis")
     else:
-        values = (require_finite_real(length_scales, name="length_scales"),) * n
+        values = (require_finite_real(length_scales, name=name),) * n
     if any(s <= 0.0 for s in values):
-        raise ValueError("length_scales must be positive")
+        raise ValueError(f"{name} must be positive")
     return values
 
 
@@ -389,8 +400,13 @@ def local_weighted_fit(
     Raises:
         TypeError: For non-integer ``neighbours``.
         ValueError: For inconsistent dimensions, non-finite entries, invalid
-            ``order``, ``neighbours < p + 1``, non-positive scales or
-            ``condition_limit <= 1``.
+            ``order``, ``neighbours < p + 1``, non-positive scales,
+            ``condition_limit <= 1``, or a scaled distance between the query
+            and a stored point that exceeds the largest float. The fit is
+            invariant to the common magnitude of the scales and of the point
+            spacing: distances are formed without squaring unscaled
+            differences, so scales or spacings from ``1e-300`` to ``1e300``
+            are fitted as at unit scale.
 
     Equation:
         [EQ-INV-LOCAL-001], [EQ-INV-LOCAL-002].
@@ -449,11 +465,14 @@ def _fit(
         return LocalFit("insufficient_points", None, (), math.nan, (), (), order)
     n = len(x)
     dist = [
-        math.sqrt(
-            math.fsum(((a - b) / s) ** 2 for a, b, s in zip(p, x, scale, strict=True))
-        )
+        math.hypot(*((a - b) / s for a, b, s in zip(p, x, scale, strict=True)))
         for p in pts
     ]
+    if not all(math.isfinite(v) for v in dist):
+        raise ValueError(
+            "a scaled distance between the query and a stored point is not "
+            "representable; rescale the points or length_scales"
+        )
     chosen = heapq.nsmallest(k, range(len(pts)), key=lambda i: (dist[i], i))
     d = [dist[i] for i in chosen]
     bandwidth = _BANDWIDTH_FACTOR * max(d)
@@ -595,14 +614,28 @@ class _Problem:
     def loglik(self, output: Sequence[float]) -> float:
         """Return the Gaussian log-likelihood up to an additive constant.
 
+        Raises:
+            ValueError: If the sum of squared standardized residuals exceeds
+                the largest float (``noise_std`` too small for the misfit).
+
         References:
             [EQ-INV-LOCAL-004].
 
         """
-        return -0.5 * math.fsum(
-            ((y - g) / s) ** 2
-            for y, g, s in zip(self.data, output, self.noise, strict=True)
-        )
+        squares = []
+        for y, g, s in zip(self.data, output, self.noise, strict=True):
+            z = (y - g) / s
+            squares.append(z * z)
+        try:
+            total = math.fsum(squares)
+        except OverflowError:
+            total = math.inf
+        if not math.isfinite(total):
+            raise ValueError(
+                "the Gaussian log-likelihood is not representable: the residual "
+                "is too large for noise_std"
+            )
+        return -0.5 * total
 
     def prior(self, point: Vector) -> float:
         """Return the validated log-prior.
@@ -647,7 +680,7 @@ def _check_common(
     """
     _positive_int(samples, "samples")
     _positive_int(burn_in, "burn_in", minimum=0)
-    return _scales(step, n)
+    return _scales(step, n, "step")
 
 
 def local_approximation_metropolis(
@@ -702,9 +735,12 @@ def local_approximation_metropolis(
 
     Raises:
         TypeError: For non-callable inputs or non-integer counts.
-        ValueError: For invalid shapes, scales, probabilities, a start with
-            ``-inf`` prior, duplicated design points, or forward outputs that
-            are non-finite or of the wrong length.
+        ValueError: For invalid shapes, ``step`` or ``length_scales`` that
+            are not finite, positive and of the right length (the message
+            names the argument), probabilities, a start with ``-inf`` prior,
+            duplicated design points, forward outputs that are non-finite or
+            of the wrong length, or a misfit whose squared standardized
+            residual exceeds the largest float (``noise_std`` too small).
 
     Equation:
         [EQ-INV-LOCAL-003], [EQ-INV-LOCAL-004], [EQ-INV-LOCAL-006].
@@ -934,8 +970,10 @@ def local_approximation_delayed_acceptance(
 
     Raises:
         TypeError: For non-callables or non-integer counts.
-        ValueError: For invalid settings, an empty store, or a start with
-            non-finite prior.
+        ValueError: For invalid settings (a bad ``step`` or ``length_scales``
+            is refused by name), an empty store, a start with non-finite
+            prior, or a misfit whose squared standardized residual exceeds
+            the largest float.
 
     Equation:
         [EQ-INV-LOCAL-005], [EQ-INV-LOCAL-006].
