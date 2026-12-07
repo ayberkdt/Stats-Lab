@@ -16,7 +16,7 @@ possible, horizontal hairline grids, and no dual y-axes.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from uncertis.core import (
@@ -218,6 +218,40 @@ def _require_integer(value: object, *, name: str) -> int:
     return value
 
 
+def _largest_mass_clause(support: Sequence[int], masses: Sequence[float]) -> str:
+    """Say where a mass function is largest, without a peak that is not one.
+
+    Masses within ``1e-9`` of the largest one, relatively, are taken as equal
+    to it: equal masses computed through logarithms differ in the last digits.
+
+    Args:
+        support: The integers of the window, ascending.
+        masses: Their masses, of which the largest is positive.
+
+    Returns:
+        ``"peaks at k = m"`` for one largest mass; otherwise a clause that
+        names the two counts, the run of counts, the whole window or the
+        number of counts that share the largest mass.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. No equation is evaluated.
+
+    """
+    largest = max(masses)
+    floor = largest * (1.0 - 1e-9)
+    tied = [k for k, mass in zip(support, masses, strict=True) if mass >= floor]
+    first, last = tied[0], tied[-1]
+    if len(tied) == 1:
+        return f"peaks at k = {first}"
+    if len(tied) == 2:
+        return f"is largest at k = {first} and k = {last}"
+    if len(tied) == len(support):
+        return f"is the same at every k from {first} to {last}"
+    if last - first + 1 == len(tied):
+        return f"is largest at every k from {first} to {last}"
+    return f"is largest at {len(tied)} values of k between {first} and {last}"
+
+
 @themed
 def plot_integer_pmf(
     distribution: ProbabilityMassFunction[int],
@@ -231,9 +265,15 @@ def plot_integer_pmf(
     The window is explicit because count distributions such as Poisson may have
     infinite support; the subtitle reports the probability mass outside it.
     Negative integers are admitted, for laws such as a discrete uniform on
-    ``-3..3``. When every mass in the window is zero (for example far in the
-    tail of a Poisson law, where the masses underflow) the title says that the
-    window holds no representable mass instead of naming a peak.
+    ``-3..3``; the axis is then labelled "Value k", not "Count k". When
+    every mass in the window is zero (for example far in the tail of a Poisson
+    law, where the masses underflow) the title says that the window holds no
+    representable mass instead of naming a peak. A peak is named only when
+    one count has the largest mass: masses within ``1e-9`` of the largest,
+    relatively, count as equal to it, and the title then names both counts,
+    the run of counts, or says that the mass is the same at every count (a
+    Poisson law with an integer rate ``m`` has equal masses at ``m - 1`` and
+    ``m``; a discrete uniform law has no peak).
 
     Args:
         distribution: Integer-valued object exposing ``pmf``.
@@ -264,18 +304,21 @@ def plot_integer_pmf(
     axes = new_axes(ax)
     palette = active_palette()
     _lollipops(axes, support, masses, palette.observed)
-    mode = support[max(range(len(masses)), key=lambda index: masses[index])]
     outside = max(0.0, 1.0 - math.fsum(masses))
     axes.set_ylim(0.0, max(masses, default=0.0) * 1.15 or 1.0)
     axes.set_xlim(checked_lower - 0.6, checked_upper + 0.6)
     axes.xaxis.set_major_locator(_integer_locator())
-    axis_labels(axes, "Count k", axis_title("probability_mass"))
+    axis_labels(
+        axes,
+        "Value k" if checked_lower < 0 else "Count k",
+        axis_title("probability_mass"),
+    )
     name = type(distribution).__name__
     window = f"Window k = {checked_lower}..{checked_upper}"
     if max(masses) > 0.0:
         title_block(
             axes,
-            f"{name} mass peaks at k = {mode}",
+            f"{name} mass {_largest_mass_clause(support, masses)}",
             f"{window}; mass outside the window = {outside:.2g}",
         )
     else:

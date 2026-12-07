@@ -490,6 +490,106 @@ class IntegerPmfWindowTests(_FigureCase):
 
 
 @unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class IntegerPmfTiedMaximumTests(_FigureCase):
+    """A peak is named only when one count has the largest mass."""
+
+    def test_flat_law_has_no_peak(self) -> None:
+        """DiscreteUniform(-3, 3) has seven masses of 1/7: no count is a peak."""
+        from uncertis.stats.distributions import DiscreteUniform
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(DiscreteUniform(-3, 3), lower=-3, upper=3)
+        text = _text(axes)
+        self.assertNotIn("peaks", text)
+        self.assertIn("DiscreteUniform mass is the same at every k from -3 to 3", text)
+
+    def test_two_equal_largest_masses_are_both_named(self) -> None:
+        """Poisson(3): 3^2 / 2! = 3^3 / 3! = 4.5, so k = 2 and k = 3 tie."""
+        from uncertis.stats.distributions import Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        law = Poisson(3.0)
+        self.assertAlmostEqual(law.pmf(2) / law.pmf(3), 1.0, delta=1e-12)
+        axes = fp.plot_integer_pmf(law, lower=0, upper=10)
+        text = _text(axes)
+        self.assertNotIn("peaks", text)
+        self.assertIn("Poisson mass is largest at k = 2 and k = 3", text)
+
+    def test_integer_rates_tie_at_the_rate_and_one_below(self) -> None:
+        """For an integer rate m the masses at m - 1 and m are equal."""
+        from uncertis.stats.distributions import Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        for rate in (1, 2, 5, 20):
+            with self.subTest(rate=rate):
+                axes = fp.plot_integer_pmf(
+                    Poisson(float(rate)), lower=0, upper=3 * rate
+                )
+                self.assertIn(
+                    f"Poisson mass is largest at k = {rate - 1} and k = {rate}",
+                    _text(axes),
+                )
+
+    def test_run_of_equal_masses_inside_a_wider_window(self) -> None:
+        """On -5..5 the uniform law on -3..3 has its seven equal masses inside."""
+        from uncertis.stats.distributions import DiscreteUniform
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(DiscreteUniform(-3, 3), lower=-5, upper=5)
+        text = _text(axes)
+        self.assertNotIn("peaks", text)
+        self.assertIn("DiscreteUniform mass is largest at every k from -3 to 3", text)
+
+    def test_equal_masses_that_are_not_neighbours_are_counted(self) -> None:
+        """Masses 0.3, 0.1, 0.3, 0.3 on 0..3: three largest values, not a run."""
+        from uncertis.visualization import foundation_plots as fp
+
+        class Table:
+            """A mass function given by a table."""
+
+            def pmf(self, k: int) -> float:
+                """Return the tabulated mass."""
+                return {0: 0.3, 1: 0.1, 2: 0.3, 3: 0.3}.get(k, 0.0)
+
+        axes = fp.plot_integer_pmf(Table(), lower=0, upper=3)  # type: ignore[arg-type]
+        text = _text(axes)
+        self.assertNotIn("peaks", text)
+        self.assertIn("Table mass is largest at 3 values of k between 0 and 3", text)
+
+    def test_a_near_tie_outside_rounding_is_still_a_peak(self) -> None:
+        """Masses 0.5 and 0.5 (1 - 1e-6) differ by far more than rounding."""
+        from uncertis.visualization import foundation_plots as fp
+
+        class Table:
+            """A mass function given by a table."""
+
+            def pmf(self, k: int) -> float:
+                """Return the tabulated mass."""
+                return {0: 0.5 * (1.0 - 1e-6), 1: 0.5}.get(k, 0.0)
+
+        axes = fp.plot_integer_pmf(Table(), lower=0, upper=1)  # type: ignore[arg-type]
+        self.assertIn("Table mass peaks at k = 1", _text(axes))
+
+    def test_single_count_window_keeps_the_peak_wording(self) -> None:
+        """A window of one count has one largest mass."""
+        from uncertis.stats.distributions import Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(Poisson(4.5), lower=4, upper=4)
+        self.assertIn("Poisson mass peaks at k = 4", _text(axes))
+
+    def test_axis_is_not_called_a_count_below_zero(self) -> None:
+        """A window with negative integers is labelled as values, not counts."""
+        from uncertis.stats.distributions import DiscreteUniform, Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(DiscreteUniform(-3, 3), lower=-3, upper=3)
+        self.assertEqual(axes.get_xlabel(), "Value k")
+        axes = fp.plot_integer_pmf(Poisson(4.5), lower=0, upper=12)
+        self.assertEqual(axes.get_xlabel(), "Count k")
+
+
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
 class NormalPdfArgumentTests(_FigureCase):
     """Arguments of the normal density figure are refused by name."""
 

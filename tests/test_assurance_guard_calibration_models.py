@@ -194,6 +194,27 @@ class PosteriorNormalLimit(unittest.TestCase):
                         res.interval[1], m0 + Z975 * s0, delta=2e-3 * s0
                     )
 
+    def test_prior_far_narrower_than_the_slope(self):
+        """For ``s0`` down to ``1e-15`` at a slope of one the sd is still ``s0``.
+
+        The posterior precision is ``1 / s0^2`` plus that of the data, about
+        ``1 / 0.027^2``, so the posterior sd is ``s0`` to a relative
+        ``s0^2 / (2 * 0.027^2)``, below ``1e-19`` here. The offsets of the
+        slope from the mode are then ``1e-15`` and smaller beside a mode of
+        one: the density has to be evaluated in the offset, since adding the
+        offset to the mode first rounds it to a multiple of ``2.2e-16``. The
+        ends of the interval are doubles next to one, so they carry that
+        rounding and are compared to within one spacing.
+        """
+        spacing = 2.0**-52
+        for s0 in (1e-11, 1e-13, 1e-14, 1e-15):
+            with self.subTest(prior_sd=s0):
+                res = cm.origin_line_posterior(X, Y, SD, N, prior_mean=1.0, prior_sd=s0)
+                self.assertEqual(res.mean, 1.0)
+                self.assertAlmostEqual(res.sd / s0, 1.0, delta=1e-9)
+                self.assertAlmostEqual(res.interval[0], 1.0 - Z975 * s0, delta=spacing)
+                self.assertAlmostEqual(res.interval[1], 1.0 + Z975 * s0, delta=spacing)
+
 
 def _expand(roots):
     """Return the coefficients ``c_0 ... c_n`` of ``prod (t - r)`` as floats.
