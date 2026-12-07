@@ -1525,7 +1525,12 @@ def fit_residual_hybrid(
             [EQ-SUR-PIML-006].
 
         """
-        return float(physics(x)) if physics is not None else 0.0
+        if physics is None:
+            return 0.0
+        value = float(physics(x))
+        if not math.isfinite(value):
+            raise ValueError(f"physics must return finite values; got {value!r}")
+        return value
 
     residual_model: GaussianProcessRegression | DeepEnsemble | None = None
     targets = [y - base(x) for x, y in zip(xs, ys, strict=True)]
@@ -1670,8 +1675,9 @@ def compare_physics_ml_hybrid(
         :class:`HybridComparison`.
 
     Raises:
-        ValueError: If ``learner`` is ``"none"``, ``test_sets`` is empty or a
-            test set is malformed.
+        ValueError: If ``learner`` is ``"none"``, ``test_sets`` is empty, is
+            not a mapping or a test set is not a pair ``(inputs, outputs)``
+            of equal length (checked before any model is fitted).
 
     Equation:
         [EQ-SUR-PIML-006].
@@ -1684,6 +1690,19 @@ def compare_physics_ml_hybrid(
         raise ValueError("the comparison needs a learner ('gp' or 'ensemble')")
     if not test_sets:
         raise ValueError("test_sets must not be empty")
+    if not isinstance(test_sets, Mapping):
+        raise ValueError("test_sets must be a mapping {name: (inputs, outputs)}")
+    checked_sets = []
+    for name, pair in test_sets.items():
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+            raise ValueError(f"test set {name!r} must be a pair (inputs, outputs)")
+        rows, truth = (
+            _points(pair[0], f"test_sets[{name!r}] inputs"),
+            _finite_vector(pair[1], f"test_sets[{name!r}] outputs"),
+        )
+        if len(rows) != len(truth):
+            raise ValueError(f"test set {name!r} has mismatched lengths")
+        checked_sets.append((name, rows, truth))
     stream = resolve_stream(seed)
     options: dict[str, Any] = {
         "alpha": alpha,
@@ -1734,13 +1753,7 @@ def compare_physics_ml_hybrid(
         ),
     )
     scores: list[ModelScore] = []
-    for name, (xt, yt) in test_sets.items():
-        rows, truth = (
-            _points(xt, f"test_sets[{name!r}] inputs"),
-            _finite_vector(yt, f"test_sets[{name!r}] outputs"),
-        )
-        if len(rows) != len(truth):
-            raise ValueError(f"test set {name!r} has mismatched lengths")
+    for name, rows, truth in checked_sets:
         for label, model in fitted:
             predictions = [model.predict(x) for x in rows]
             rmse = math.sqrt(
@@ -2059,7 +2072,8 @@ def fit_deeponet(
         :class:`DeepONetFit`.
 
     Raises:
-        ValueError: If shapes disagree or an entry is not finite.
+        ValueError: If shapes disagree, the sensors or the queries are
+            empty, or an entry is not finite.
 
     Equation:
         [EQ-SUR-PIML-008].
@@ -2071,6 +2085,10 @@ def fit_deeponet(
     """
     sensor_grid = _finite_vector(sensors, "sensors")
     grid = _finite_vector(queries, "queries")
+    if not sensor_grid:
+        raise ValueError("sensors must not be empty")
+    if not grid:
+        raise ValueError("queries must not be empty")
     inputs = tuple(_finite_vector(row, "branch_inputs row") for row in branch_inputs)
     outputs = tuple(_finite_vector(row, "targets row") for row in targets)
     if not inputs or len(inputs) != len(outputs):
@@ -2138,6 +2156,25 @@ def fit_deeponet(
     )
 
 
+def _scaled_norm(values: Sequence[float]) -> float:
+    """Return the Euclidean norm without overflow or underflow of the squares.
+
+    Args:
+        values: Finite real numbers.
+
+    Returns:
+        ``sqrt(sum v^2)``, formed after division by the largest magnitude.
+
+    References:
+        [EQ-SUR-PIML-008]. Norms of the relative operator error.
+
+    """
+    top = max((abs(v) for v in values), default=0.0)
+    if top == 0.0:
+        return 0.0
+    return top * math.sqrt(math.fsum((v / top) ** 2 for v in values))
+
+
 def deeponet_relative_error(model: DeepONet, dataset: DeepONetDataset) -> float:
     """Return the relative L2 error of a DeepONet on a dataset.
 
@@ -2162,14 +2199,13 @@ def deeponet_relative_error(model: DeepONet, dataset: DeepONetDataset) -> float:
     """
     if dataset.sensors != model.sensors:
         raise ValueError("dataset and model use different sensors")
-    numerator = 0.0
-    denominator = 0.0
+    errors: list[float] = []
+    truths: list[float] = []
     for row, target in zip(dataset.branch_inputs, dataset.targets, strict=True):
         predicted = model.predict(row, dataset.queries)
-        numerator += math.fsum(
-            (p - t) ** 2 for p, t in zip(predicted, target, strict=True)
-        )
-        denominator += math.fsum(t * t for t in target)
+        errors.extend(p - t for p, t in zip(predicted, target, strict=True))
+        truths.extend(target)
+    denominator = _scaled_norm(truths)
     if denominator == 0.0:
         raise ValueError("the targets are identically zero")
-    return math.sqrt(numerator / denominator)
+    return _scaled_norm(errors) / denominator

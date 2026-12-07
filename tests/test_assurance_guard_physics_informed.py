@@ -14,12 +14,22 @@ References:
 
 from __future__ import annotations
 
+import math
+import random
 import unittest
+from collections.abc import Sequence
+from decimal import Decimal
+from fractions import Fraction
 
 from uncertis.uq.surrogates.physics_informed import (
+    DeepONetDataset,
     PINNCondition,
     PINNLossWeights,
+    compare_physics_ml_hybrid,
+    deeponet_relative_error,
+    fit_deeponet,
     fit_pinn_1d,
+    fit_residual_hybrid,
 )
 
 
@@ -110,6 +120,119 @@ class DomainShapeTests(unittest.TestCase):
                         hidden=(3,),
                         collocation_points=4,
                         max_iterations=3,
+                    )
+
+
+class DeepONetInputTests(unittest.TestCase):
+    """Empty grids are refused by name and the relative error is scale free."""
+
+    sensors = [0.0, 0.5, 1.0]
+    inputs = [[1.0, 2.0, 3.0], [2.0, 1.0, 0.0], [0.0, 1.0, 2.0], [1.0, 1.0, 1.0]]
+
+    def test_empty_queries(self) -> None:
+        """No query points raise ValueError naming the queries."""
+        with self.assertRaisesRegex(ValueError, "queries"):
+            fit_deeponet(self.sensors, self.inputs, [], [[], [], [], []], iterations=2)
+
+    def test_empty_sensors(self) -> None:
+        """No sensors raise ValueError naming the sensors."""
+        with self.assertRaisesRegex(ValueError, "sensors"):
+            fit_deeponet([], [[], [], [], []], [0.1], [[1.0]] * 4, iterations=2)
+
+    def test_relative_error_is_scale_free(self) -> None:
+        """``||p - c T|| / ||c T||`` is computed exactly in rational arithmetic."""
+        fit = fit_deeponet(
+            self.sensors,
+            self.inputs,
+            [0.1, 0.9],
+            [[1.0, 2.0]] * 4,
+            iterations=2,
+            latent=2,
+            branch_hidden=(3,),
+            trunk_hidden=(3,),
+        )
+        queries = (0.1, 0.9)
+        shape = (1.0, 2.0)
+        for c in (1e-170, 1e-100, 1.0, 1e100, 1e200):
+            with self.subTest(scale=c):
+                targets = tuple(tuple(c * v for v in shape) for _ in self.inputs)
+                data = DeepONetDataset(
+                    tuple(self.sensors),
+                    queries,
+                    tuple(tuple(r) for r in self.inputs),
+                    targets,
+                    tuple((0.0, 0.0, 0.0) for _ in self.inputs),
+                )
+                num = Fraction(0)
+                den = Fraction(0)
+                for row, target in zip(data.branch_inputs, targets, strict=True):
+                    predicted = fit.model.predict(row, queries)
+                    for p, t in zip(predicted, target, strict=True):
+                        num += (Fraction(p) - Fraction(t)) ** 2
+                        den += Fraction(t) ** 2
+                ratio = num / den
+                expected = float(
+                    (Decimal(ratio.numerator) / Decimal(ratio.denominator)).sqrt()
+                )
+                got = deeponet_relative_error(fit.model, data)
+                self.assertAlmostEqual(got / expected, 1.0, places=9)
+
+
+class HybridInputTests(unittest.TestCase):
+    """Malformed physics output and test sets are refused with ValueError."""
+
+    def setUp(self) -> None:
+        """Draw small training, calibration and test sets of ``sin(3 x)``."""
+        rng = random.Random(1)
+        self.xt = [(rng.uniform(0.0, 1.0),) for _ in range(12)]
+        self.yt = [math.sin(3.0 * x[0]) for x in self.xt]
+        self.xc = [(rng.uniform(0.0, 1.0),) for _ in range(9)]
+        self.yc = [math.sin(3.0 * x[0]) for x in self.xc]
+
+    @staticmethod
+    def physics(x: Sequence[float]) -> float:
+        """Return a 10 percent low model of ``sin(3 x)``."""
+        return 0.9 * math.sin(3.0 * x[0])
+
+    def test_non_finite_physics_is_named(self) -> None:
+        """A physics model returning nan is refused by name, for every learner."""
+        for learner in ("none", "gp"):
+            with self.subTest(learner=learner):
+                with self.assertRaisesRegex(ValueError, "physics"):
+                    fit_residual_hybrid(
+                        lambda x: math.nan,
+                        self.xt,
+                        self.yt,
+                        self.xc,
+                        self.yc,
+                        learner=learner,
+                    )
+
+    def test_finite_physics_still_fits(self) -> None:
+        """The physics-only model with a finite physics function is accepted."""
+        model = fit_residual_hybrid(
+            self.physics, self.xt, self.yt, self.xc, self.yc, learner="none"
+        )
+        self.assertGreater(model.quantile, 0.0)
+
+    def test_malformed_test_sets(self) -> None:
+        """A non-mapping, a non-pair and mismatched lengths raise ValueError."""
+        bad = {
+            "list": [(self.xc, self.yc)],
+            "single": {"a": self.xc},
+            "triple": {"a": (self.xc, self.yc, self.yc)},
+            "lengths": {"a": (self.xc, self.yc[:3])},
+        }
+        for name, test_sets in bad.items():
+            with self.subTest(case=name):
+                with self.assertRaisesRegex(ValueError, "test.set"):
+                    compare_physics_ml_hybrid(
+                        self.physics,
+                        self.xt,
+                        self.yt,
+                        self.xc,
+                        self.yc,
+                        test_sets,  # type: ignore[arg-type]
                     )
 
 
