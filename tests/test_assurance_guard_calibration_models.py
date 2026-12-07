@@ -490,6 +490,42 @@ class ScaleEquivariance(unittest.TestCase):
         """Assert agreement to a relative tolerance."""
         self.assertAlmostEqual(got, want, delta=rel * abs(want))
 
+    def test_slope_posterior_of_rescaled_data(self):
+        """``x -> a x`` and ``y, s -> b y, b s`` move the posterior by ``b / a``.
+
+        The prior is moved with the slope. Mean, standard deviation and both
+        ends of the interval are compared in units of the standard deviation
+        of the unscaled problem.
+        """
+        ref = cm.origin_line_posterior(X, Y, SD, N, prior_mean=1.2, prior_sd=0.02)
+        want = (ref.mean, ref.sd, *ref.interval)
+        for a, b in (
+            (1e100, 1.0),
+            (1e-100, 1.0),
+            (1.0, 1e100),
+            (1.0, 1e-100),
+            (1e150, 1e-150),
+            (1e-150, 1e150),
+        ):
+            with self.subTest(x_factor=a, response_factor=b):
+                g = b / a
+                res = cm.origin_line_posterior(
+                    [v * a for v in X],
+                    [v * b for v in Y],
+                    [v * b for v in SD],
+                    N,
+                    prior_mean=1.2 * g,
+                    prior_sd=0.02 * g,
+                )
+                got = (
+                    res.mean / g,
+                    res.sd / g,
+                    res.interval[0] / g,
+                    res.interval[1] / g,
+                )
+                for u, v in zip(got, want, strict=True):
+                    self.assertAlmostEqual(u, v, delta=1e-9 * ref.sd)
+
     def test_logistic_fit_of_rescaled_covariate(self):
         """``x -> s x`` gives ratio ``s r``, slope ``b / s``, variance ``v / s^2``."""
         ref = cm.logistic_ratio_fit(self.LOGISTIC_X, self.LOGISTIC_Y)
