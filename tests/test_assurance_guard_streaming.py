@@ -1,0 +1,281 @@
+"""Streaming accumulators must not report a wrong value or an unreadable state.
+
+The expected values come from exact rational arithmetic on small integers
+(:class:`fractions.Fraction`), so they do not depend on the code under test:
+
+* the correlation of integer data is ``sxy / sqrt(sxx syy)`` with the sums
+  formed exactly, and a positive or negative scale of a coordinate does not
+  change it;
+* the mean and the extremes of a stream are exact on the data themselves;
+* the state of an accumulator, written by ``to_state`` and passed through JSON,
+  must read back, because the reader checks only what the writer can produce.
+
+Where a result cannot be formed in double precision the routine refuses with a
+message that names the overflow or the underflow; it never returns a clipped
+NaN or an infinite mean as a success.
+
+References:
+    [REF-PEBAY-2008], [EQ-STAT-STREAM-002], [EQ-STAT-STREAM-012].
+
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import unittest
+from fractions import Fraction
+
+from uncertis.stats.descriptive.streaming import RunningCovariance, RunningMoments
+
+SCALES = (
+    1e-300,
+    1e-200,
+    1e-170,
+    1e-160,
+    1e-150,
+    1e-100,
+    1e-10,
+    1.0,
+    1e10,
+    1e100,
+    1e150,
+    1e160,
+    1e200,
+    1e300,
+)
+"""Positive scales from far below to far above the square root of the range."""
+
+XS = (1, 2, 3, 4, 5)
+YS_MIXED = (2, 1, 4, 3, 5)
+
+
+def exact_correlation(xs: tuple[int, ...], ys: tuple[int, ...]) -> float:
+    """Return the Pearson correlation of integer data by exact sums.
+
+    The squared correlation ``sxy**2 / (sxx * syy)`` is an exact rational; its
+    square root is taken once in floating point and given the sign of ``sxy``.
+
+    References:
+        [EQ-STAT-007]. The closed form of the correlation.
+
+    """
+    n = len(xs)
+    mean_x = Fraction(sum(xs), n)
+    mean_y = Fraction(sum(ys), n)
+    sxx = sum((x - mean_x) ** 2 for x in xs)
+    syy = sum((y - mean_y) ** 2 for y in ys)
+    sxy = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True))
+    value = math.sqrt(float(sxy * sxy / (sxx * syy)))
+    return value if sxy >= 0 else -value
+
+
+def rounding_term(ys: tuple[int, ...], scale_x: float, scale_y: float) -> float:
+    """Return the relative error that subnormal rounding may add to a correlation.
+
+    Every push adds a few half-units of ``2**-1074`` to a co-moment, however
+    small, so a co-moment ``c`` carries an absolute error of at most
+    ``16 n 2**-1074`` and a correlation formed from the diagonal ``c`` entries
+    a relative error of at most that over the smaller of them. The exact
+    diagonal entries are ``sum (x - mean)**2`` of the unscaled integers times
+    the squared scale, taken in rational arithmetic.
+
+    """
+    n = len(XS)
+    sxx = sum((x - Fraction(sum(XS), n)) ** 2 for x in XS)
+    syy = sum((y - Fraction(sum(ys), n)) ** 2 for y in ys)
+    smallest = min(float(sxx) * scale_x * scale_x, float(syy) * scale_y * scale_y)
+    return 16.0 * n * 2.0**-1074 / smallest if smallest > 0.0 else 0.0
+
+
+def filled(
+    xs: tuple[int, ...], ys: tuple[int, ...], scale_x: float, scale_y: float
+) -> RunningCovariance:
+    """Return an accumulator of the pairs ``(scale_x * x, scale_y * y)``."""
+    accumulator = RunningCovariance(2)
+    accumulator.extend(
+        [(scale_x * x, scale_y * y) for x, y in zip(xs, ys, strict=True)]
+    )
+    return accumulator
+
+
+class CorrelationScaleTests(unittest.TestCase):
+    """The correlation is scale free, or refused with the true reason."""
+
+    def check(
+        self,
+        ys: tuple[int, ...],
+        scale_x: float,
+        scale_y: float,
+    ) -> str:
+        """Compare with the exact value; return ``"value"`` or ``"refused"``."""
+        accumulator = filled(XS, ys, scale_x, scale_y)
+        sign = math.copysign(1.0, scale_x) * math.copysign(1.0, scale_y)
+        expected = sign * exact_correlation(XS, ys)
+        try:
+            got = accumulator.correlation(0, 1)
+        except ValueError as error:
+            self.assertRegex(str(error), "overflow|underflow", msg=str(error))
+            return "refused"
+        self.assertTrue(math.isfinite(got))
+        tolerance = 1e-9 + rounding_term(ys, scale_x, scale_y)
+        self.assertLessEqual(
+            abs(got - expected), tolerance, msg=(scale_x, scale_y, got)
+        )
+        return "value"
+
+    def test_perfectly_correlated_data_never_change_sign(self) -> None:
+        """``y = x`` and ``y = -x`` give plus and minus one or a refusal."""
+        for scale in SCALES:
+            for sign in (1.0, -1.0):
+                with self.subTest(scale=scale, sign=sign):
+                    self.check(XS, scale, sign * scale)
+
+    def test_mixed_data_sweep_over_both_scales_and_signs(self) -> None:
+        """An imperfect correlation is invariant under a scale of each axis."""
+        for scale_x in SCALES:
+            for scale_y in SCALES[::3]:
+                for sign_x in (1.0, -1.0):
+                    with self.subTest(scale_x=scale_x, scale_y=scale_y, sign=sign_x):
+                        self.check(YS_MIXED, sign_x * scale_x, scale_y)
+
+    def test_ordinary_and_moderately_large_scales_are_not_refused(self) -> None:
+        """Where the co-moments are representable the value is returned."""
+        for scale in (1e-100, 1e-10, 1.0, 1e10, 1e100, 1e150):
+            for sign in (1.0, -1.0):
+                with self.subTest(scale=scale, sign=sign):
+                    self.assertEqual(self.check(XS, scale, sign * scale), "value")
+                    self.assertEqual(self.check(YS_MIXED, scale, scale), "value")
+
+    def test_overflowed_comoments_are_refused_naming_the_overflow(self) -> None:
+        """At 1e160 the squares leave the range: no clipped NaN, a refusal."""
+        for scale, sign in ((1e160, 1.0), (1e200, 1.0), (1e160, -1.0), (1e300, 1.0)):
+            with self.subTest(scale=scale, sign=sign):
+                accumulator = filled(XS, XS, scale, sign * scale)
+                with self.assertRaisesRegex(ValueError, "overflow"):
+                    accumulator.correlation(0, 1)
+                with self.assertRaisesRegex(ValueError, "overflow"):
+                    accumulator.correlation_matrix()
+
+    def test_underflowed_variance_is_not_called_zero_variance(self) -> None:
+        """Data with spread whose squares vanish are refused as underflow."""
+        for scale in (1e-170, 1e-200, 1e-300):
+            with self.subTest(scale=scale):
+                accumulator = filled(XS, XS, scale, scale)
+                with self.assertRaisesRegex(ValueError, "underflow"):
+                    accumulator.correlation(0, 1)
+
+    def test_constant_coordinate_is_still_zero_variance(self) -> None:
+        """A coordinate that does not vary keeps the zero-variance message."""
+        accumulator = filled(XS, (3, 3, 3, 3, 3), 1.0, 1.0)
+        with self.assertRaisesRegex(ValueError, "zero variance"):
+            accumulator.correlation(0, 1)
+
+    def test_covariance_of_an_overflowed_comoment_is_refused(self) -> None:
+        """An infinite or NaN co-moment is not returned as a covariance."""
+        accumulator = filled(XS, XS, 1e160, 1e160)
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            accumulator.covariance(0, 1)
+        self.assertEqual(filled(XS, XS, 1.0, 1.0).covariance(0, 1), 2.0)
+
+    def test_negative_and_large_indices_are_refused(self) -> None:
+        """An index outside ``0 <= i < dimension`` raises ``IndexError``."""
+        accumulator = filled(XS, YS_MIXED, 1.0, 1.0)
+        for call in (
+            lambda: accumulator.covariance(-1, 0),
+            lambda: accumulator.covariance(0, -2),
+            lambda: accumulator.covariance(2, 0),
+            lambda: accumulator.correlation(-1, 0),
+            lambda: accumulator.correlation(0, -1),
+            lambda: accumulator.correlation(0, 2),
+        ):
+            with self.subTest(call=call), self.assertRaises(IndexError):
+                call()
+        self.assertAlmostEqual(
+            accumulator.correlation(0, 1), exact_correlation(XS, YS_MIXED), places=12
+        )
+
+
+class MeanOverflowTests(unittest.TestCase):
+    """The mean vector is exact where representable, otherwise refused."""
+
+    def test_opposite_extremes_are_refused_naming_the_overflow(self) -> None:
+        """The difference of the two points is not a double: refuse, keep state."""
+        accumulator = RunningCovariance(2)
+        accumulator.push((1.7e308, 1.0))
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            accumulator.push((-1.7e308, 2.0))
+        self.assertEqual(accumulator.count, 1)
+        self.assertEqual(accumulator.mean, (1.7e308, 1.0))
+        self.assertEqual(accumulator.minimum, (1.7e308, 1.0))
+
+    def test_merge_of_opposite_extremes_is_refused(self) -> None:
+        """The merge refuses where the push would."""
+        left = RunningCovariance(2)
+        left.push((1.7e308, 1.0))
+        right = RunningCovariance(2)
+        right.push((-1.7e308, 2.0))
+        with self.assertRaisesRegex(ValueError, "overflow"):
+            left.merge(right)
+
+    def test_large_but_representable_means_are_exact(self) -> None:
+        """Half the range apart the mean is the exact midpoint."""
+        for scale in (1e100, 1e300):
+            with self.subTest(scale=scale):
+                accumulator = RunningCovariance(2)
+                accumulator.extend([(scale, 1.0), (-scale, 2.0)])
+                self.assertEqual(accumulator.mean, (0.0, 1.5))
+
+
+SUBNORMAL_UNIT = 2.0**-1074
+
+
+class SubnormalMeanTests(unittest.TestCase):
+    """The mean of subnormal data stays inside the data range."""
+
+    def check(self, accumulator: RunningMoments, ks: list[int]) -> None:
+        """Compare with the exact mean of the integer multiples of the unit.
+
+        The data are ``k * 2**-1074`` with integer ``k``, so their exact mean
+        is ``(sum k / n) * 2**-1074``: the result must lie between the extremes
+        and within one spacing of that value.
+
+        """
+        exact = Fraction(sum(ks), len(ks)) * Fraction(SUBNORMAL_UNIT)
+        got = accumulator.mean
+        self.assertLessEqual(min(ks) * SUBNORMAL_UNIT, got)
+        self.assertLessEqual(got, max(ks) * SUBNORMAL_UNIT)
+        self.assertLessEqual(abs(Fraction(got) - exact), Fraction(SUBNORMAL_UNIT))
+
+    def test_two_smallest_subnormals(self) -> None:
+        """``[5e-324, 1e-323]`` has its mean in range, not at zero."""
+        self.check(RunningMoments([5e-324, 1e-323]), [1, 2])
+
+    def test_merge_of_two_single_subnormals(self) -> None:
+        """The merged accumulator is held to the same range."""
+        merged = RunningMoments([5e-324]).merge(RunningMoments([1e-323]))
+        self.check(merged, [1, 2])
+
+    def test_sweep_of_subnormal_streams_and_merges(self) -> None:
+        """Seeded random multiples of the unit, pushed and merged."""
+        rng = random.Random(7)
+        for case in range(400):
+            ks = [rng.randint(1, 60) for _ in range(rng.randint(1, 8))]
+            values = [k * SUBNORMAL_UNIT for k in ks]
+            cut = rng.randint(0, len(ks))
+            with self.subTest(case=case, ks=ks, cut=cut):
+                self.check(RunningMoments(values), ks)
+                merged = RunningMoments(values[:cut]).merge(
+                    RunningMoments(values[cut:])
+                )
+                self.check(merged, ks)
+
+    def test_ordinary_data_keep_the_exact_mean(self) -> None:
+        """Data far from the subnormal range are not moved."""
+        for scale in (1e-200, 1.0, 1e200):
+            with self.subTest(scale=scale):
+                self.assertEqual(RunningMoments([scale, 3.0 * scale]).mean, 2.0 * scale)
+
+
+if __name__ == "__main__":
+    unittest.main()

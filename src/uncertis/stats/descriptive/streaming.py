@@ -39,6 +39,7 @@ thread-safe.
 from __future__ import annotations
 
 import math
+import sys
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from numbers import Real
@@ -1043,7 +1044,9 @@ class RunningMoments:
         """Return the arithmetic mean of the consumed observations.
 
         Returns:
-            Sample mean.
+            Sample mean, which lies between :attr:`minimum` and
+            :attr:`maximum` when those are known (data in the subnormal range
+            included).
 
         Raises:
             ValueError: If no observation was consumed.
@@ -1056,9 +1059,18 @@ class RunningMoments:
 
         """
         self._require(1)
-        if self._sexp:
-            return 2.0 * (0.5 * self._shift + _rescale(self._mean, self._sexp - 1))
-        return self._shift + self._mean
+        if not self._sexp:
+            value = self._shift + self._mean
+        else:
+            value = self._shift + _rescale(self._mean, self._sexp)
+            if not math.isfinite(value):
+                value = 2.0 * (0.5 * self._shift + _rescale(self._mean, self._sexp - 1))
+        if self._min is not None and self._max is not None:
+            # The exact mean lies between two doubles of the data, and rounding
+            # is monotone, so the correctly rounded mean does too; the scaled
+            # offset can lose a subnormal bit that moves it outside.
+            value = min(max(value, self._min), self._max)
+        return value
 
     @property
     def sum_of_squared_deviations(self) -> float:
@@ -2228,7 +2240,10 @@ class RunningCovariance:
 
         Raises:
             TypeError: If an entry is not real.
-            ValueError: If the length is wrong or an entry is not finite.
+            ValueError: If the length is wrong, an entry is not finite, or the
+                offset of the vector from the running mean (or the new mean
+                offset) overflows the double range; the accumulator is then
+                unchanged.
 
         Equation:
             [EQ-STAT-STREAM-001], [EQ-STAT-STREAM-002].
@@ -2243,6 +2258,17 @@ class RunningCovariance:
             require_finite_real(value, name=f"vector[{index}]")
             for index, value in enumerate(vector)
         ]
+        n = self._count + 1
+        shift = list(x) if self._count == 0 else self._shift
+        delta = [x[j] - shift[j] - self._mean[j] for j in range(len(x))]
+        if not all(
+            math.isfinite(d) and math.isfinite(m + d / n)
+            for d, m in zip(delta, self._mean, strict=True)
+        ):
+            raise ValueError(
+                "the offset of the vector from the running mean overflows the "
+                "double range; the accumulator is unchanged"
+            )
         if self._count == 0:
             self._shift = list(x)
             self._min = list(x)
@@ -2255,8 +2281,6 @@ class RunningCovariance:
                         low[j] = _smaller(value, low[j])
                     if value >= high[j]:
                         high[j] = _larger(value, high[j])
-        n = self._count + 1
-        delta = [x[j] - self._shift[j] - self._mean[j] for j in range(len(x))]
         factor = (n - 1) / n
         comoment = self._comoment
         for j, d_j in enumerate(delta):
@@ -2292,7 +2316,8 @@ class RunningCovariance:
 
         Raises:
             TypeError: If ``other`` is not a :class:`RunningCovariance`.
-            ValueError: If the dimensions differ.
+            ValueError: If the dimensions differ, or the distance of the two
+                mean vectors overflows the double range.
 
         Equation:
             [EQ-STAT-STREAM-002].
@@ -2326,11 +2351,16 @@ class RunningCovariance:
             for j in range(self._dimension)
         ]
         weight = n_a * n_b / n
-        result._count = n
-        result._shift = list(self._shift)
-        result._mean = [
+        merged_mean = [
             self._mean[j] + delta[j] * n_b / n for j in range(self._dimension)
         ]
+        if not all(map(math.isfinite, delta + merged_mean)):
+            raise ValueError(
+                "the distance of the two mean vectors overflows the double range"
+            )
+        result._count = n
+        result._shift = list(self._shift)
+        result._mean = merged_mean
         result._comoment = [
             [
                 self._comoment[j][k]
@@ -2479,8 +2509,9 @@ class RunningCovariance:
             ``C_ij / (n - ddof)``.
 
         Raises:
-            ValueError: If ``ddof`` is invalid for the count.
-            IndexError: If an index is out of range.
+            ValueError: If ``ddof`` is invalid for the count, or the co-moment
+                overflowed the double range (it is then infinite or NaN).
+            IndexError: If an index is negative or not below the dimension.
 
         Equation:
             [EQ-STAT-006], [EQ-STAT-STREAM-002].
@@ -2492,10 +2523,36 @@ class RunningCovariance:
         if self._count == 0:
             raise ValueError("at least 1 observation required, have 0")
         checked = _check_ddof(ddof, self._count)
+        self._check_component(i)
+        self._check_component(j)
         value = self._comoment[i][j]
+        if not math.isfinite(value):
+            raise ValueError(
+                f"the co-moment [{i}][{j}] overflowed the double range, so the "
+                "covariance cannot be formed; rescale the data"
+            )
         if i == j:
             value = max(value, 0.0)
         return value / (self._count - checked)
+
+    def _check_component(self, index: int) -> None:
+        """Refuse a component index outside ``0 <= index < dimension``.
+
+        Args:
+            index: Component index.
+
+        Raises:
+            IndexError: If the index is negative (it would wrap around) or not
+                below the dimension.
+
+        References:
+            [REF-PEBAY-2008]. No equation is evaluated.
+
+        """
+        if not 0 <= index < self._dimension:
+            raise IndexError(
+                f"component index {index!r} must satisfy 0 <= index < {self._dimension}"
+            )
 
     def correlation(self, i: int = 0, j: int = 1) -> float:
         """Return the Pearson correlation of components ``i`` and ``j``.
@@ -2505,10 +2562,20 @@ class RunningCovariance:
             j: Second component index.
 
         Returns:
-            Correlation clipped to ``[-1, 1]``.
+            Correlation clipped to ``[-1, 1]``. It does not change under a
+            positive or negative scale of either coordinate wherever the
+            co-moments are representable. A co-moment below the smallest
+            normal double carries an absolute rounding error of a few times
+            ``2**-1074`` per observation, which is a larger relative error.
 
         Raises:
-            ValueError: If a component has zero variance.
+            ValueError: If a component has zero variance; if a co-moment
+                overflowed the double range (the message says overflow, and no
+                value is clipped from the resulting NaN); or if a coordinate
+                has spread but its second co-moment underflowed to zero (the
+                message says underflow). Rescale the data in the last two
+                cases.
+            IndexError: If an index is negative or not below the dimension.
 
         Equation:
             [EQ-STAT-007].
@@ -2519,20 +2586,42 @@ class RunningCovariance:
         """
         if self._count == 0:
             raise ValueError("at least 1 observation required, have 0")
+        self._check_component(i)
+        self._check_component(j)
         c_ii = self._comoment[i][i]
         c_jj = self._comoment[j][j]
+        c_ij = self._comoment[i][j]
+        if not all(math.isfinite(c) for c in (c_ii, c_jj, c_ij)):
+            raise ValueError(
+                "a co-moment overflowed the double range, so the correlation "
+                "cannot be formed; rescale the data"
+            )
         if c_ii <= 0.0 or c_jj <= 0.0:
+            low, high = self._min, self._max
+            for index, c_kk in ((i, c_ii), (j, c_jj)):
+                if (
+                    c_kk <= 0.0
+                    and low is not None
+                    and high is not None
+                    and low[index] != high[index]
+                ):
+                    raise ValueError(
+                        f"the variance of component {index} underflowed to "
+                        "zero although the data vary, so the correlation "
+                        "cannot be formed; rescale the data"
+                    )
             raise ValueError("correlation is undefined for zero variance")
         product = c_ii * c_jj
-        if 0.0 < product < math.inf:
+        if sys.float_info.min <= product < math.inf:
             root = math.sqrt(product)
         else:
-            # The product underflowed to zero (ZeroDivisionError before) or
-            # overflowed to infinity (a correlation of 0 before); the product
-            # of the roots is exact in range. Where the product is a normal
-            # double the old expression is kept, so those results do not move.
+            # The product left the normal range: it underflowed to zero or to a
+            # subnormal that has lost bits, or overflowed to infinity; the
+            # product of the roots is exact in range. Where the product is a
+            # normal double the plain expression is kept, so those results do
+            # not move.
             root = math.sqrt(c_ii) * math.sqrt(c_jj)
-        value = self._comoment[i][j] / root
+        value = c_ij / root
         return min(1.0, max(-1.0, value))
 
     def covariance_matrix(self, *, ddof: int = 0) -> tuple[tuple[float, ...], ...]:
