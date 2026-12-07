@@ -2793,10 +2793,13 @@ class RunningCovariance:
                 pushes and merges (a non-positive dimension, a negative count,
                 lists of the wrong length, an asymmetric co-moment matrix, a
                 negative diagonal entry, a co-moment above the Cauchy-Schwarz
-                bound, non-zero moments of an empty accumulator, extremes that
-                contradict the first vector, the mean or the diagonal, signed
-                zeros, a count above ``2**63``). ``"inf"``, ``"-inf"`` and
-                ``"nan"`` are accepted for ``mean`` and ``comoment``.
+                bound (each diagonal entry is raised by the rounding floor of
+                the count first, because a variance that underflowed to zero
+                can accompany a co-moment that did not), non-zero moments of
+                an empty accumulator, extremes that contradict the first
+                vector, the mean or the diagonal, signed zeros, a count above
+                ``2**63``). ``"inf"``, ``"-inf"`` and ``"nan"`` are accepted
+                for ``mean`` and ``comoment``.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -2847,7 +2850,10 @@ class RunningCovariance:
                             f"must be symmetric: entries [{j}][{k}] and "
                             f"[{k}][{j}] differ",
                         )
-                    bound = math.sqrt(comoment[j][j]) * math.sqrt(comoment[k][k])
+                    slack = _rounding_floor(count)
+                    bound = math.sqrt(comoment[j][j] + slack) * math.sqrt(
+                        comoment[k][k] + slack
+                    )
                     if (
                         math.isfinite(bound)
                         and math.isfinite(comoment[j][k])

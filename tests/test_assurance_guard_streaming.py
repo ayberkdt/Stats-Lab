@@ -21,11 +21,13 @@ References:
 
 from __future__ import annotations
 
+import json
 import math
 import random
 import unittest
 from fractions import Fraction
 
+from uncertis.stats.descriptive.accumulator_state import AccumulatorStateError
 from uncertis.stats.descriptive.streaming import (
     RunningCovariance,
     RunningMoments,
@@ -375,6 +377,61 @@ class WeightedMeanOverflowTests(unittest.TestCase):
         )
         accumulator.push(1.7e308, 100.0)
         self.assertTrue(math.isfinite(accumulator.mean))
+
+
+class StateRoundTripTests(unittest.TestCase):
+    """Every state written by ``to_state`` is read back by ``from_state``."""
+
+    @staticmethod
+    def roundtrip(accumulator: RunningCovariance) -> RunningCovariance:
+        """Pass the state through JSON and rebuild the accumulator."""
+        return RunningCovariance.from_state(
+            json.loads(json.dumps(accumulator.to_state()))
+        )
+
+    def test_underflowed_variance_with_a_surviving_comoment(self) -> None:
+        """A variance that underflows to zero does not make the state unreadable."""
+        accumulator = RunningCovariance(2)
+        accumulator.extend([(0.0, 0.0), (1e-200, 1.0)])
+        restored = self.roundtrip(accumulator)
+        self.assertEqual(restored.to_state(), accumulator.to_state())
+
+    def test_fuzz_over_many_magnitudes(self) -> None:
+        """Seeded random data over 1e-300 ... 1e300 always round-trip."""
+        rng = random.Random(20260901)
+        for case in range(3000):
+            dimension = rng.choice((2, 2, 3))
+            count = rng.randint(2, 6)
+            scales = [10.0 ** rng.randint(-300, 300) for _ in range(dimension)]
+            accumulator = RunningCovariance(dimension)
+            try:
+                for _ in range(count):
+                    accumulator.push(
+                        [
+                            scales[j] * rng.choice((0.0, 1.0, -1.0, rng.random()))
+                            for j in range(dimension)
+                        ]
+                    )
+            except ValueError:
+                continue
+            with self.subTest(case=case):
+                restored = self.roundtrip(accumulator)
+                self.assertEqual(restored.to_state(), accumulator.to_state())
+
+    def test_gross_violation_is_still_refused(self) -> None:
+        """A co-moment far above the Cauchy-Schwarz bound is not accepted."""
+        accumulator = RunningCovariance(2)
+        accumulator.extend([(1.0, 1.0), (2.0, 3.0), (4.0, 2.0)])
+        state = json.loads(json.dumps(accumulator.to_state()))
+        state["comoment"][0][1] = state["comoment"][1][0] = (1e6).hex()
+        with self.assertRaisesRegex(AccumulatorStateError, "Cauchy-Schwarz"):
+            RunningCovariance.from_state(state)
+        accumulator = RunningCovariance(2)
+        accumulator.extend([(0.0, 0.0), (1e-200, 1.0)])
+        state = json.loads(json.dumps(accumulator.to_state()))
+        state["comoment"][0][1] = state["comoment"][1][0] = (1e-100).hex()
+        with self.assertRaisesRegex(AccumulatorStateError, "Cauchy-Schwarz"):
+            RunningCovariance.from_state(state)
 
 
 if __name__ == "__main__":
