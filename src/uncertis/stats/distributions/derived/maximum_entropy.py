@@ -754,19 +754,40 @@ def _panel_integral(
     Returns:
         ``(total, summed error estimate, per-panel values)``.
 
+    Raises:
+        _OutOfRange: If the integrand or its panel integral overflows.
+
     References:
         [EQ-NUM-GK15-001], [EQ-NUM-QAG-001],
         [REF-PIESSENS-QUADPACK-1983, Section 2.3].
 
     """
+
+    def finite(t: float) -> float:
+        """Return ``function(t)``, raising :class:`_OutOfRange` if it overflows.
+
+        References:
+            [EQ-NUM-GK15-001]. No new equation.
+
+        """
+        try:
+            value = function(t)
+        except OverflowError:
+            raise _OutOfRange from None
+        if not math.isfinite(value):
+            raise _OutOfRange
+        return value
+
     pairs = tuple(zip(edges[:-1], edges[1:], strict=True))
-    magnitudes = [kronrod_panel(function, start, end)[2] for start, end in pairs]
+    magnitudes = [kronrod_panel(finite, start, end)[2] for start, end in pairs]
+    if not all(math.isfinite(magnitude) for magnitude in magnitudes):
+        raise _OutOfRange
     floor = 1e-14 * math.fsum(magnitudes) / len(pairs)
     values: list[float] = []
     errors: list[float] = []
     for (start, end), magnitude in zip(pairs, magnitudes, strict=True):
         absolute = max(64.0 * _EPS * magnitude + floor, 1e-300)
-        result = gauss_kronrod(function, start, end, abs_tol=absolute, rel_tol=1e-13)
+        result = gauss_kronrod(finite, start, end, abs_tol=absolute, rel_tol=1e-13)
         values.append(result.value)
         errors.append(result.error_estimate)
     return math.fsum(values), math.fsum(errors), tuple(values)
@@ -924,6 +945,15 @@ def _relative_residual(
     return worst
 
 
+class _OutOfRange(ArithmeticError):
+    """A quantity of the final quadrature overflowed double precision.
+
+    References:
+        [EQ-DIST-MAXENT-001]. No equation is evaluated.
+
+    """
+
+
 class _DegenerateDensity(ArithmeticError):
     """A constraint function has zero variance under the current density.
 
@@ -1001,8 +1031,22 @@ def _newton(
             step = _newton_step(state)
         except _DegenerateDensity:
             if iteration == 1:
+                if any(
+                    all(row[m] == grid.centred[0][m] for row in grid.centred)
+                    for m in range(len(multipliers))
+                ):
+                    raise ValueError(
+                        "a constraint function is constant on the support (or "
+                        "varies by less than rounding across the quadrature "
+                        "grid, as when scale is far outside the working range "
+                        "of the problem)"
+                    ) from None
                 raise ValueError(
-                    "a constraint function is constant on the support"
+                    "the starting multipliers concentrate the whole density on "
+                    "one quadrature node, so no Newton step can be taken; pass "
+                    "decaying initial multipliers of moderate size and a scale "
+                    "of the order of the spread of the law (a scale outside the "
+                    "working range of the quadrature grid has the same effect)"
                 ) from None
             return (
                 multipliers,
@@ -1717,8 +1761,10 @@ def _solve(
     """Run the dual solve with grid refinement and the adaptive check.
 
     Raises:
-        ValueError: If the exponent does not decay on an unbounded support or
-            the solve does not converge.
+        ValueError: If the exponent does not decay on an unbounded support, the
+            solve does not converge, the start concentrates the density on one
+            node, or the final normalization overflows (a ``scale`` or target
+            outside the working range).
 
     References:
         [EQ-DIST-MAXENT-001], [REF-MEAD-PAPANICOLAOU-1984],
@@ -1768,14 +1814,23 @@ def _solve(
                 f"residual {relative:.3g}); the constraints may be infeasible or "
                 "on the boundary of the moment space"
             )
-        law = _assemble(
-            mapping,
-            grid,
-            problem,
-            multipliers,
-            state,
-            (method, total_iterations, message, panels),
-        )
+        try:
+            law = _assemble(
+                mapping,
+                grid,
+                problem,
+                multipliers,
+                state,
+                (method, total_iterations, message, panels),
+            )
+        except _OutOfRange:
+            raise ValueError(
+                "the normalization or the moments of the solution overflow double "
+                "precision: the magnitude of scale (or location), or of the "
+                "constraint targets such as mean and variance, is outside the "
+                "working range of the quadrature; rescale the variable so that "
+                "they are of moderate size"
+            ) from None
         check = law.diagnostics.max_relative_residual
         if check <= max(_CHECK_TOLERANCE, 10.0 * tolerance):
             return law
