@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 import unittest
+from collections.abc import Sequence
 
 from uncertis.uq.surrogates import reduced_order as ro
 
@@ -318,6 +319,48 @@ class GaussianBumpScaleTests(unittest.TestCase):
         """A state astronomically far from the centre gives a bump of exactly 0."""
         features = ro.rbf_dictionary([(0.0,)], 1.0)((1e200,))
         self.assertEqual(features[1], 0.0)
+
+
+class SindyResidualCostTests(unittest.TestCase):
+    """The residual of the fit scans each library column a fixed number of times."""
+
+    def test_scale_lookups_do_not_grow_with_the_sample_count(self) -> None:
+        """The number of column-scale lookups is the same for 40 and 160 samples.
+
+        The scale of a column is its largest magnitude, found by a pass over
+        the column. Looking it up once per sample makes the fit quadratic in
+        the number of samples; the count of lookups must depend on the numbers
+        of columns and equations only.
+        """
+        original = ro._binary_exponent
+        counts = []
+        for samples in (40, 160):
+            times = [0.05 * k for k in range(samples)]
+            states = [
+                (math.exp(-0.1 * t) * math.cos(t), math.exp(-0.1 * t) * math.sin(t))
+                for t in times
+            ]
+            ders = [(-0.1 * x - y, x - 0.1 * y) for x, y in states]
+            calls = 0
+
+            def counting(values: Sequence[float]) -> int:
+                nonlocal calls
+                calls += 1
+                return original(values)
+
+            ro._binary_exponent = counting  # type: ignore[assignment]
+            try:
+                fit = ro.fit_sindy(
+                    states, ders, ro.polynomial_dictionary(2, 1), threshold=0.05
+                )
+            finally:
+                ro._binary_exponent = original  # type: ignore[assignment]
+            counts.append(calls)
+            self.assertAlmostEqual(fit.coefficients[0][1], -0.1, delta=1e-9)
+            self.assertAlmostEqual(fit.coefficients[0][2], -1.0, delta=1e-9)
+            self.assertLess(max(fit.relative_residuals), 1e-12)
+        self.assertEqual(counts[0], counts[1])
+        self.assertLess(counts[1], 40)
 
 
 if __name__ == "__main__":

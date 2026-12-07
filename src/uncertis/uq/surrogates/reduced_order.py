@@ -2975,17 +2975,21 @@ def fit_sindy(
         normalize=normalize,
     )
     residuals = []
+    exponents = [_binary_exponent(column) for column in columns]
+    unit_columns = [
+        [math.ldexp(v, -e) for v in column]
+        for column, e in zip(columns, exponents, strict=True)
+    ]
     for j, target in enumerate(targets):
         shift = _binary_exponent(target)
         scaled_target = [math.ldexp(v, -shift) for v in target]
         weights = [
-            math.ldexp(coefficients[j][i], _binary_exponent(columns[i]) - shift)
+            _shift(coefficients[j][i], exponents[i] - shift)
             for i in range(len(columns))
         ]
         fitted = [
             math.fsum(
-                weights[i] * math.ldexp(columns[i][k], -_binary_exponent(columns[i]))
-                for i in range(len(columns))
+                weights[i] * unit_columns[i][k] for i in range(len(columns))
             )
             for k in range(len(target))
         ]
