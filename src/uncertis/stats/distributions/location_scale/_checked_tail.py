@@ -753,7 +753,7 @@ def normal_upper_tail_checked(
     if mode == "standard":
         evidence = NumericalEvidence(
             method="library normal survival function; no error claim",
-            implementation="uncertis.stats.distributions.location_scale.checked_tail.normal_upper_tail_checked",
+            implementation="uncertis.stats.distributions.normal_upper_tail_checked",
             dtype="binary64",
             requested_tolerance=tol,
             output_scale=abs(value),
@@ -829,7 +829,7 @@ def normal_upper_tail_checked(
         )
     evidence = NumericalEvidence(
         method="decimal interval arithmetic with directed rounding",
-        implementation="uncertis.stats.distributions.location_scale.checked_tail.normal_upper_tail_checked",
+        implementation="uncertis.stats.distributions.normal_upper_tail_checked",
         dtype="binary64",
         requested_tolerance=tol,
         output_scale=lower,

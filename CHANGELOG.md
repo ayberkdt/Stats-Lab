@@ -629,6 +629,35 @@ the mathematics re-derived.
   are unchanged; the new routine costs at least eight evaluations per
   coordinate. The estimate is an indicator, not a bound.
 
+### Fixed (follow-up of the core audit, ADR-0492)
+
+- `numerics.optimize.solve_convex_qp` took an inequality row into the
+  working set when the start was only near it (within the feasibility
+  tolerance times the largest right-hand side). The row kept that slack, so
+  the answer was off by it: on a bound `4e-10` from the start the step was
+  wrong by up to `6e-10`, reported as `stagnation` since ADR-0479. Only a
+  slack at the rounding of the row's own terms now counts as zero; any
+  other row is reached by a step. A start that violates a row within the
+  tolerance is treated as before.
+- `uq.surrogates.fit_gaussian_process` with regularization reported
+  `converged=False` on Linux for a fit whose three starts agreed: the
+  optimizer stopped at a point where the objective's rounding noise
+  (`1e-8`) exceeds the decrease still available (`6e-12`). The fit now
+  states that noise to the optimizer.
+- The constrained Bayesian optimization example in the experimental-design
+  guide quoted four decimals of a point that the budget resolves to three;
+  two evaluations with values equal to `3e-10` decide it differently on
+  different platforms. The example shows `0.143` and says why.
+
+### Added (ADR-0492)
+
+- `numerics.optimize.minimize_bfgs(objective_noise=...)`: an absolute
+  rounding error of the objective, stated by the caller as a number or a
+  function of the point and its value. It changes no iterate. A run that
+  can take no further step is `converged` when the decrease predicted by
+  the quasi-Newton model is below the stated error; an objective unbounded
+  below is still refused. The statement is not checked.
+
 ### Fixed (core numerical audit, ADR-0479)
 
 - `numerics.optimize.solve_convex_qp` returned `converged` with a wrong

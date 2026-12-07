@@ -103,11 +103,11 @@ from uncertis.stats.distributions.discrete.poisson import Poisson
 from uncertis.stats.distributions.extreme.gev import GeneralizedExtremeValue
 from uncertis.stats.distributions.extreme.gpd import GeneralizedPareto
 from uncertis.stats.distributions.extreme.gumbel import Gumbel
-from uncertis.stats.distributions.location_scale.cauchy import Cauchy
-from uncertis.stats.distributions.location_scale.checked_tail import (
+from uncertis.stats.distributions.location_scale._checked_tail import (
     CheckedTail,
     normal_upper_tail_checked,
 )
+from uncertis.stats.distributions.location_scale.cauchy import Cauchy
 from uncertis.stats.distributions.location_scale.laplace import Laplace
 from uncertis.stats.distributions.location_scale.logistic import Logistic
 from uncertis.stats.distributions.location_scale.normal import Normal

@@ -7,10 +7,10 @@
  "repository": {
   "licence": "BSD-3-Clause",
   "figure_text_floor_pt": 9.0,
-  "tests_floor": 16200,
+  "tests_floor": 16700,
   "equations_floor": 3400,
   "references_floor": 1200,
-  "adrs_floor": 440,
+  "adrs_floor": 450,
   "questions": 8,
   "statistics_questions": 10,
   "packages": 10,
@@ -46,25 +46,25 @@
     "form": {
      "method": "FORM",
      "probability": 0.03618234233454208,
-     "evaluations": 35,
+     "evaluations": 37,
      "cov": null
     },
     "sorm_breitung": {
      "method": "SORM-Breitung",
      "probability": 0.03740955381666961,
-     "evaluations": 43,
+     "evaluations": 45,
      "cov": null
     },
     "sorm_hr": {
      "method": "SORM-HR",
      "probability": 0.037698480911857436,
-     "evaluations": 43,
+     "evaluations": 45,
      "cov": null
     },
     "is": {
      "method": "IS",
      "probability": 0.037523745818900445,
-     "evaluations": 2035,
+     "evaluations": 2037,
      "cov": 0.03264502415757024,
      "ci95_low": 0.03512286130259607,
      "ci95_high": 0.03992463033520482
@@ -92,9 +92,9 @@
    "mc_relative_error": 0.04790281166400541,
    "mc_half_width": 0.0038176430856279656,
    "form_in_mc_ci": true,
-   "cost_ratio": 232.5581395348837,
+   "cost_ratio": 222.22222222222223,
    "methods_count": 6,
-   "evaluations": 13856
+   "evaluations": 13858
   },
   "risk": {
    "samples": 20000,
@@ -106,7 +106,7 @@
    "probability_of_loss": 0.0381,
    "evaluations": 20000
   },
-  "total_evaluations": 42048,
+  "total_evaluations": 42050,
   "stages": 4
  },
  "fitting": {

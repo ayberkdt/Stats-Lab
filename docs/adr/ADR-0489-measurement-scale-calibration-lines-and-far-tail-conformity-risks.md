@@ -429,12 +429,13 @@ include failed subtests.
 
 The lot, scalar and disc rows use the 50-digit references stored in the
 test file; the scalar row was repeated with a second reference built from
-tail functions only. For four discs (`R = 5` and `7` with error `0.3`,
-`R = 9` with error `1`, `R = 7` with error `0.1`) a two-dimensional
-integral of the Rice density, independent of any series, agrees with the
-stored table to `2.9e-17` relative or better and with the library to
-`6.6e-14` (consumer) and `3.5e-13` (producer) or better; the remaining
-discs were not checked against it. The table values for the polyhedron rows are exact tail
+tail functions only. For five discs (`R = 2`, `5` and `7` with error
+`0.3`, `R = 9` with error `1`, `R = 7` with error `0.1`) a
+two-dimensional integral of the Rice density, independent of any series,
+agrees with the stored table to `2.9e-17` relative or better. The library
+agrees with it to `6.6e-14` (consumer) and `3.5e-13` (producer) or better
+on the four discs in the tail, and to `1.7e-12` and `8.2e-13` on the disc
+`R = 2`, which keeps the fixed-node rule. The table values for the polyhedron rows are exact tail
 probabilities of the half-plane.
 
 Thirteen existing test files that exercise the changed code (two-sided,

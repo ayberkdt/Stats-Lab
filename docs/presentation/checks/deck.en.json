@@ -43,7 +43,7 @@
   {
    "id": "s5",
    "role": "karsilastirma",
-   "headline": "One seeded study answered four questions in 42,048 model runs",
+   "headline": "One seeded study answered four questions in 42,050 model runs",
    "evidence_ids": [
     "study.forward.evaluations",
     "study.forward.q05",
@@ -70,7 +70,7 @@
   {
    "id": "s6",
    "role": "kanit",
-   "headline": "SORM matches the exact failure probability with 43 model runs",
+   "headline": "SORM matches the exact failure probability with 45 model runs",
    "evidence_ids": [
     "study.reliability.ci_level",
     "study.reliability.form_relative_error",

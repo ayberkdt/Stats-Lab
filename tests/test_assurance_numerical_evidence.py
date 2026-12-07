@@ -34,7 +34,7 @@ from uncertis.numerics.evidence import (
 )
 from uncertis.numerics.optimize import least_squares, least_squares_checked
 from uncertis.stats.distributions import normal_upper_tail_checked
-from uncertis.stats.distributions.location_scale import checked_tail
+from uncertis.stats.distributions.location_scale import _checked_tail as checked_tail
 
 try:
     import mpmath

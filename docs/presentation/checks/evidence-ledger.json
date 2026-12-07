@@ -43,7 +43,7 @@
   },
   {
    "id": "claim-cost",
-   "statement": "Monte Carlo used 233 times the runs of SORM",
+   "statement": "Monte Carlo used 222 times the runs of SORM",
    "type": "observation",
    "source_ids": [
     "src-tool"

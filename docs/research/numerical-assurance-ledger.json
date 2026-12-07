@@ -421,6 +421,39 @@
    "note": "None"
   },
   {
+   "id": "C26",
+   "record": "ADR-0492",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`solve_convex_qp` keeps the slack of a row that was only near the start: step wrong by up to `6e-10` on a bound `4e-10` away, reported as `stagnation`",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "record": "ADR-0492",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Regularized `fit_gaussian_process` reports `converged=False` on Linux at a point that is stationary to the rounding noise of the objective",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "record": "ADR-0492",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A guide example quotes four decimals of a Bayesian optimization result that the budget resolves to three",
+   "tests": [
+    "tests/test_assurance_convex_qp_scale.py"
+   ],
+   "note": ""
+  },
+  {
    "id": "ADR-0481.1",
    "record": "ADR-0481",
    "severity": "P0",

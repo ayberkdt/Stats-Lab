@@ -256,8 +256,8 @@ result.surrogate_fits      # 11
 constrained = bayesian_optimization(
     objective, [(0.0, 1.0)], budget=18, seed=1, constraints=[lambda x: x[0] - 0.6]
 )
-constrained.best_point[0]  # 0.1425
-constrained.best_value     # -0.98633
+constrained.best_point[0]  # 0.143
+constrained.best_value     # -0.9863
 ```
 
 The global minimum of this function is `-6.020740` at `x = 0.757249`; with
@@ -266,6 +266,13 @@ the largest gap after 15 evaluations is `1.2e-6`, against a mean gap of
 `0.82` for uniform random search with the same budget. The result reports
 the best evaluated point and the evaluation counts; it is not a proof that
 the global optimum was reached.
+
+The constrained run is shown to fewer digits on purpose. Its last two
+evaluations, `0.14264` and `0.14254`, lie on either side of the minimiser,
+`5e-5` away, and their values agree to `3e-10`. Which of the two is reported
+as the best point is decided by the rounding of the surrogate fits and
+differs between platforms; the digits shown are the ones the budget
+resolves.
 
 Sources: [REF-JONES-SCHONLAU-WELCH-1998] (expected improvement),
 [REF-AMENT-ETAL-2023] (its logarithm), [REF-SRINIVAS-ETAL-2010] (GP-UCB),

@@ -1713,7 +1713,12 @@ exactly. Special value: `Phi_2(0, 0; rho) = 1/4 + asin(rho) / (2 pi)`.
 - Domain: real limits (infinite limits handled explicitly), `rho in [-1, 1]`.
 - Meaning: joint failure probability of two linearized components; computed
   with 6, 12, or 20 Gauss-Legendre nodes [EQ-REL-BVN-002] to about `1e-15`
-  absolute error.
+  absolute error. A quadrant probability that this scheme puts below `1e-4`
+  is recomputed as `integral_h^inf phi(x) Q((k - rho x) / sqrt(1 - rho^2)) dx`,
+  an integral of a positive integrand without cancellation, by adaptive
+  Gauss-Legendre quadrature with the maximum of the integrand factored out;
+  the tests assert a relative error of `1e-10` there, down to the smallest
+  double.
 - Code: `engineering.reliability.bivariate_normal_cdf`.
 - Source: [REF-GENZ-2004], [REF-DREZNER-WESOLOWSKY-1990].
   - [REF-GENZ-2004](../references.md#ref-genz-2004): Alan Genz. "Numerical Computation of Rectangular Bivariate and Trivariate Normal and t Probabilities." *Statistics and Computing* 14(3), 251-260, 2004.

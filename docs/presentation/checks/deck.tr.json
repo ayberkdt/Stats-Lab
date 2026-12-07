@@ -43,7 +43,7 @@
   {
    "id": "s5",
    "role": "karsilastirma",
-   "headline": "Tek tohumlu çalışma dört soruyu 42.048 model koşusunda yanıtladı",
+   "headline": "Tek tohumlu çalışma dört soruyu 42.050 model koşusunda yanıtladı",
    "evidence_ids": [
     "study.forward.evaluations",
     "study.forward.q05",
@@ -70,7 +70,7 @@
   {
    "id": "s6",
    "role": "kanit",
-   "headline": "SORM kesin göçme olasılığını 43 model koşusunda yakalıyor",
+   "headline": "SORM kesin göçme olasılığını 45 model koşusunda yakalıyor",
    "evidence_ids": [
     "study.reliability.ci_level",
     "study.reliability.form_relative_error",

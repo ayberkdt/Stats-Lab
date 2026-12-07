@@ -552,7 +552,7 @@ imports only from its own layer or a lower one, and the architecture test
 rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
-36 package areas and 6,968 public names, all documented in the
+36 package areas and 6,988 public names, all documented in the
 [API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
 Blocks are coloured by domain; the orchestration packages share the hue of
 the foundations.

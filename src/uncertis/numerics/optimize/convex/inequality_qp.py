@@ -28,8 +28,13 @@ Method (a primal active-set method, [REF-NOCEDAL-WRIGHT-2006, Section 16.5]):
    the status is ``"suspected_infeasible"`` or the point is accepted as
    feasible within the tolerance).
 3. Working set ``W`` of inequality rows with linearly independent rows
-   (together with the equality rows). Each iteration solves the equality
-   subproblem ``min 1/2 p'Hp + g'p`` subject to ``A_W p = 0`` (``g = H x + q``)
+   (together with the equality rows). It starts from the rows whose slack at
+   the start is zero to the rounding of the row's own terms, and the rows
+   violated within the feasibility tolerance; a row with a small positive
+   slack is not assumed active, because a row keeps the slack it entered
+   ``W`` with, and it is reached by a step instead. Each iteration solves the
+   equality subproblem ``min 1/2 p'Hp + g'p`` subject to ``A_W p = 0``
+   (``g = H x + q``)
    by :func:`uncertis.numerics.optimize.solve_equality_qp` when the reduced Hessian
    ``Z'HZ`` is positive definite, and otherwise by an eigen-decomposition of
    ``Z'HZ``: a zero-curvature direction with a nonzero reduced gradient gives a
@@ -1947,7 +1952,18 @@ def solve_convex_qp(
         band = cfg.feasibility_tolerance * max(
             constraint_length or cfg.length, _inf(x_start)
         )
-        if abs(slack) <= band and _independent_of(current, g_rows[k]):
+        # A violation inside the band is the one the feasibility tolerance
+        # accepted, and the row is held where it is. A positive slack is
+        # different: a row that starts in the working set keeps its slack to
+        # the end, so only a slack at the rounding of the row's own terms
+        # counts as zero. Any other row is reached by a step, which stops on
+        # it exactly.
+        terms = max(
+            abs(g_rhs[k]),
+            sum(abs(a * b) for a, b in zip(g_rows[k], x_start, strict=True)),
+        )
+        active = -band <= slack <= 8.0 * _EPS * terms
+        if active and _independent_of(current, g_rows[k]):
             work0.append(k)
             current.append(g_rows[k])
     outcome = _run(h, q, e_rows, g_rows, g_rhs, x_start, work0, cfg)

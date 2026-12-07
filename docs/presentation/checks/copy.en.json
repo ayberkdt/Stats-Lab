@@ -74,7 +74,7 @@
    "id": "s5",
    "role": "karsilastirma",
    "kicker": "Results",
-   "headline": "One seeded study answered four questions in 42,048 model runs",
+   "headline": "One seeded study answered four questions in 42,050 model runs",
    "body": [],
    "bullets": [],
    "labels": [],
@@ -91,11 +91,11 @@
    "id": "s6",
    "role": "kanit",
    "kicker": "Evidence · reliability",
-   "headline": "SORM matches the exact failure probability with 43 model runs",
+   "headline": "SORM matches the exact failure probability with 45 model runs",
    "body": [],
    "bullets": [],
    "labels": [],
-   "notes": "The dashed line is the exact failure probability, the integral of the strength distribution function against the load density, evaluated by adaptive quadrature independently of every estimator: 3.77%. SORM with the Hohenbichler-Rackwitz correction lands on it, relative error 0.01%, after 43 runs. FORM, the first-order approximation, is 4.0% low but still inside the Monte Carlo interval. Monte Carlo itself is 4.8% high at 10,000 runs; that is sampling error, and its interval covers the exact value. Limitation: this limit state is smooth with one design point, which is where FORM and SORM are strong. Bridge: put the cost into one number.",
+   "notes": "The dashed line is the exact failure probability, the integral of the strength distribution function against the load density, evaluated by adaptive quadrature independently of every estimator: 3.77%. SORM with the Hohenbichler-Rackwitz correction lands on it, relative error 0.01%, after 45 runs. FORM, the first-order approximation, is 4.0% low but still inside the Monte Carlo interval. Monte Carlo itself is 4.8% high at 10,000 runs; that is sampling error, and its interval covers the exact value. Limitation: this limit state is smooth with one design point, which is where FORM and SORM are strong. Bridge: put the cost into one number.",
    "font_px": {
     "headline": 60,
     "body": 34,
@@ -214,7 +214,7 @@
    "body": [],
    "bullets": [],
    "labels": [],
-   "notes": "Each check is enforced by a test, not by a promise. The documentation contract fails when a function's references section names no source key or an equation identifier is missing from the registry. Tests use independent oracles: closed forms, exact enumeration, published values, a multiple-precision reference, or statistical checks whose tolerance comes from the Monte Carlo standard error, so they hold on every platform. Figures follow one semantic theme in a light and a dark palette. Continuous integration runs lint, strict type checking, the tests, the quick benchmark, and all 52 labs on 3 Python versions. Design choices are recorded in 440+ decision records. Bridge: the benchmarks score methods against exact answers.",
+   "notes": "Each check is enforced by a test, not by a promise. The documentation contract fails when a function's references section names no source key or an equation identifier is missing from the registry. Tests use independent oracles: closed forms, exact enumeration, published values, a multiple-precision reference, or statistical checks whose tolerance comes from the Monte Carlo standard error, so they hold on every platform. Figures follow one semantic theme in a light and a dark palette. Continuous integration runs lint, strict type checking, the tests, the quick benchmark, and all 52 labs on 3 Python versions. Design choices are recorded in 450+ decision records. Bridge: the benchmarks score methods against exact answers.",
    "font_px": {
     "headline": 60,
     "body": 34,
@@ -268,7 +268,7 @@
    "headline": "Yes: one model answered every question from one seed",
    "body": [],
    "bullets": [
-    "SORM hit the exact 3.77% failure probability in 43 runs.",
+    "SORM hit the exact 3.77% failure probability in 45 runs.",
     "MCMC matched an exact posterior within 7%; mean-field ADVI missed.",
     "The transponder causes 90% of the lander's failures."
    ],
@@ -324,7 +324,7 @@
    "body": [],
    "bullets": [],
    "labels": [],
-   "notes": "For the question whether one seed was lucky: the analytic methods do not depend on the seed at all, and each sampling method states its coefficient of variation. Importance sampling around the design point reaches a coefficient of variation of 3.3% with 2,035 runs, against 4.9% for plain Monte Carlo with 10,000.",
+   "notes": "For the question whether one seed was lucky: the analytic methods do not depend on the seed at all, and each sampling method states its coefficient of variation. Importance sampling around the design point reaches a coefficient of variation of 3.3% with 2,037 runs, against 4.9% for plain Monte Carlo with 10,000.",
    "font_px": {
     "headline": 60,
     "body": 34,
