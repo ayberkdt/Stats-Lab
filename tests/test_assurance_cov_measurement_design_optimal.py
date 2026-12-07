@@ -102,11 +102,18 @@ class CondensedDesignGuards(unittest.TestCase):
             ):
                 design.condensed(**kwargs)
 
-    def test_threshold_that_removes_every_point(self) -> None:
-        """Weights 0.5 and 0.5 are not above a threshold of 0.5."""
+    def test_a_weight_equal_to_the_threshold_is_kept(self) -> None:
+        """Weights below ``min_weight`` are dropped, a weight equal to it is not.
+
+        Weights 0.5 and 0.5 with a threshold of 0.5 keep both points; a
+        threshold of 0.6 is above every weight and leaves no support point.
+        """
         design = ApproximateDesign.uniform([0.0, 1.0])
+        kept = design.condensed(min_weight=0.5)
+        self.assertEqual(len(kept.points), 2)
+        self.assertEqual(kept.weights, (0.5, 0.5))
         with self.assertRaisesRegex(ValueError, "no support point survives"):
-            design.condensed(min_weight=0.5)
+            design.condensed(min_weight=0.6)
 
     def test_close_points_are_pooled_at_the_weighted_mean(self) -> None:
         """Points 0 and 0.1 with weights 0.6 and 0.4 within radius 0.2 merge.
