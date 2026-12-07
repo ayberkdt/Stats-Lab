@@ -580,6 +580,7 @@ class _Target:
         "evaluator",
         "density_calls",
         "gradient_calls",
+        "failure",
     )
 
     def __init__(
@@ -595,6 +596,7 @@ class _Target:
 
         """
         self.log_density_function = log_density
+        self.failure: str | None = None
         self.density_calls = 0
         self.gradient_calls = 0
 
@@ -636,14 +638,21 @@ class _Target:
     def evaluate(self, x: Vector) -> tuple[float, Vector | None]:
         """Return ``(log p(x), grad log p(x))`` or ``(-inf, None)`` on failure.
 
+        When a callable raises ``ArithmeticError`` or ``ValueError`` (a gradient
+        of the wrong length or one that is not numeric included), the cause is
+        kept in :attr:`failure` for the caller to report; it is ``None`` after
+        a call that failed only by a non-finite value.
+
         References:
             [EQ-OPT-FD-001], [EQ-AD-DUAL-001],
             [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
 
         """
+        self.failure = None
         try:
             value, gradient = self.evaluator.value_and_gradient(x)
-        except (ArithmeticError, ValueError):
+        except (ArithmeticError, ValueError) as error:
+            self.failure = f"{type(error).__name__}: {error}"
             return -math.inf, None
         if gradient is None or not math.isfinite(value):
             return -math.inf, None
@@ -668,8 +677,27 @@ class _Target:
         self.density_calls -= 1
         evaluated, gradient = self.evaluate(x)
         if gradient is None:
-            raise ValueError("gradient is not finite at the initial point")
+            raise ValueError(_gradient_failure(self, "the initial point"))
         return evaluated, gradient
+
+
+def _gradient_failure(target: _Target, where: str) -> str:
+    """Return the message for a gradient that could not be used at ``where``.
+
+    The message names the callback error when one was raised and otherwise
+    says that the gradient is not finite.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION].
+        No equation is evaluated.
+
+    """
+    if target.failure is not None:
+        return (
+            f"the gradient could not be evaluated at {where}: the callback "
+            f"failed with {target.failure}"
+        )
+    return f"gradient is not finite at {where}"
 
 
 def _leapfrog_step(
@@ -802,7 +830,8 @@ def leapfrog(
 
     Raises:
         ValueError: For mismatched lengths, a non-finite step, an invalid
-            metric, or a non-finite gradient.
+            metric, or a non-finite gradient; when the gradient callback raises
+            or returns a vector of the wrong length the message names that.
 
     Equation:
         [EQ-HMC-LEAPFROG-001].
@@ -833,11 +862,15 @@ def leapfrog(
     target = _Target(strict_density, gradient, 1e-6)
     _, start_gradient = target.evaluate(x)
     if start_gradient is None:
-        raise ValueError("gradient is not finite at the initial position")
+        raise ValueError(_gradient_failure(target, "the initial position"))
     point = _Point(x, p, 0.0, start_gradient)
     for _ in range(count):
         point = _leapfrog_step(target, metric, point, eps)
         if point.gradient is None:
+            if target.failure is not None:
+                raise ValueError(
+                    _gradient_failure(target, "a point of the integration")
+                )
             raise ValueError("gradient became non-finite during integration")
     return point.x, point.p
 
@@ -993,8 +1026,10 @@ def _window_metric(points: Sequence[Vector], dense: bool) -> Matrix | None:
     dimension = len(points[0])
     center = [math.fsum(point[i] for point in points) / count for i in range(dimension)]
     weight = count / (count + _METRIC_SHRINKAGE_COUNT)
-    shrink = _METRIC_SHRINKAGE_TARGET * _METRIC_SHRINKAGE_COUNT / (
-        count + _METRIC_SHRINKAGE_COUNT
+    shrink = (
+        _METRIC_SHRINKAGE_TARGET
+        * _METRIC_SHRINKAGE_COUNT
+        / (count + _METRIC_SHRINKAGE_COUNT)
     )
     rows: list[tuple[float, ...]] = []
     for i in range(dimension):
@@ -1673,7 +1708,12 @@ def _sample(
         kind = "dense"
     starts = _initial_points(initial, checked_chains)
     dimension = len(starts[0])
-    if initial_inverse_metric is None or kind == "unit":
+    if initial_inverse_metric is not None and kind == "unit":
+        raise ValueError(
+            "initial_inverse_metric is not used with metric='unit'; "
+            "choose metric='diag' or 'dense' or omit it"
+        )
+    if initial_inverse_metric is None:
         inverse = _identity(dimension)
     else:
         inverse = symmetrize(initial_inverse_metric, name="initial_inverse_metric")
@@ -1879,7 +1919,8 @@ def hamiltonian_monte_carlo(
             ``j`` breaks the periodicity that makes a fixed ``L eps`` close to
             a multiple of the target's oscillation period mix very slowly.
         metric: ``"diag"``, ``"dense"``, or ``"unit"`` inverse metric.
-        initial_inverse_metric: Starting ``M^-1`` (identity by default).
+        initial_inverse_metric: Starting ``M^-1`` (identity by default); not
+            allowed with ``metric="unit"``, which has no metric to start.
         adapt_metric: Whether to estimate ``M^-1`` during warm-up.
         step_size: Initial (or, without adaptation, fixed) step size; by
             default found by the Hoffman-Gelman heuristic.
@@ -1901,7 +1942,9 @@ def hamiltonian_monte_carlo(
     Raises:
         TypeError: If a callable argument is not callable.
         ValueError: For invalid run lengths or settings, or a start with
-            non-finite log-density or gradient.
+            non-finite log-density or gradient (the message names the error
+            raised by a callback, or the wrong length of the gradient), or an
+            ``initial_inverse_metric`` with ``metric="unit"``.
 
     Equation:
         [EQ-HMC-H-001], [EQ-HMC-LEAPFROG-001], [EQ-HMC-ACCEPT-001],
@@ -1994,7 +2037,8 @@ def no_u_turn_sampler(
         max_tree_depth: Maximum number of trajectory doublings
             (at most ``2^max_tree_depth - 1`` leapfrog steps per iteration).
         metric: ``"diag"``, ``"dense"``, or ``"unit"`` inverse metric.
-        initial_inverse_metric: Starting ``M^-1`` (identity by default).
+        initial_inverse_metric: Starting ``M^-1`` (identity by default); not
+            allowed with ``metric="unit"``, which has no metric to start.
         adapt_metric: Whether to estimate ``M^-1`` during warm-up.
         step_size: Initial (or fixed) step size.
         adapt_step_size: Whether to tune ``eps`` by dual averaging.
@@ -2015,7 +2059,9 @@ def no_u_turn_sampler(
 
     Raises:
         TypeError: If a callable argument is not callable.
-        ValueError: For invalid settings or a non-finite start.
+        ValueError: For invalid settings or a non-finite start (the message
+            names the error raised by a callback, or the wrong length of the
+            gradient), or an ``initial_inverse_metric`` with ``metric="unit"``.
 
     Equation:
         [EQ-HMC-H-001], [EQ-HMC-LEAPFROG-001], [EQ-NUTS-SLICE-001],
