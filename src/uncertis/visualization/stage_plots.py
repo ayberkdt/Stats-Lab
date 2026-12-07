@@ -172,7 +172,9 @@ def plot_tail_analysis(
             dashes=PROJECTED,
         )
     exceedances = list(tail.exceedances)
+    dots = ""
     if exceedances:
+        dots = " · dots: exceedances"
         total = len(exceedances)
         axes.scatter(
             exceedances,
@@ -187,6 +189,7 @@ def plot_tail_analysis(
     elif empirical_levels:
         shown = {t: v for t, v in empirical_levels.items() if math.isfinite(v)}
         if shown:
+            dots = " · dots: empirical"
             points(
                 axes,
                 list(shown.values()),
@@ -266,13 +269,12 @@ def plot_tail_analysis(
             f"The {item.return_period:g}-run {tail.tail} level of {tail.quantity} "
             f"is {value:.3g} [{low:.3g}, {high:.3g}]"
         )
-    dots = "dots: exceedances" if exceedances else "dots: empirical"
     title_block(
         axes,
         title,
         f"P({tail.quantity} {relation} x) per run · "
         f"{fit.rate.exceedances} exceedances of {count:,} runs · dashed: fit · "
-        f"dotted: beyond the sample · band: {confidence:.0%} delta interval · "
+        f"dotted: beyond the sample · band: {confidence:.0%} delta interval"
         f"{dots}",
     )
     return axes

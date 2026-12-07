@@ -1112,13 +1112,18 @@ class LaplaceApproximation:
         lis_stop_reason: Its stop reason.
         converged: ``map_estimate.converged and lis_converged``.
         log_evidence: Laplace estimate of ``log p(y)`` [EQ-INV-LAPX-004].
-        log_evidence_truncation_bound: Upper bound
-            ``1/2 (r - rank) log(1 + threshold)`` of the omitted
-            ``1/2 sum log(1 + lambda_i)`` if the eigensolver bracketed the
-            threshold (assuming the computed eigenvalues are the leading ones;
-            not certified), ``0`` if the whole spectrum was resolved
-            (``"full_dimension"`` or ``"invariant_subspace"``), else ``nan``.
-            The evidence is overestimated by at most this amount.
+        log_evidence_truncation_bound: Upper bound of the omitted
+            ``1/2 sum log(1 + lambda_i)``. If the eigensolver decided the
+            rank after computing the whole spectrum (``r`` eigenvalues) it is
+            that sum itself, also when ``max_rank`` dropped directions above
+            the threshold (stop reason ``"rank_cap"``). If the eigensolver
+            bracketed the threshold it is ``1/2 (r - rank) log(1 + threshold)``, or with
+            ``max_rank`` dropping directions the sum over the dropped computed
+            eigenvalues plus ``1/2 log(1 + threshold)`` per uncomputed one
+            (assuming the computed eigenvalues are the leading ones; not
+            certified). Otherwise ``nan``, in particular when ``max_rank``
+            dropped directions and the tail is unknown. The evidence is
+            overestimated by at most this amount.
         misfit: ``1/2 ||W (G(x_map) - y)||^2``.
         counts_map: Model calls spent on the MAP.
         counts_hessian: Model calls spent on the eigenproblem.
@@ -1426,8 +1431,14 @@ def laplace_approximation(
         - log_det_term
     )
     omitted = problem.dimension - rank
-    if lis.stop_reason in ("full_dimension", "invariant_subspace"):
-        bound = 0.0
+    computed = lis.eigenvalues
+    if lis.converged and len(computed) >= problem.dimension:
+        bound = 0.5 * math.fsum(math.log1p(max(t, 0.0)) for t in computed[rank:])
+    elif lis.bracketed and lis.capped:
+        bound = 0.5 * (
+            math.fsum(math.log1p(max(t, 0.0)) for t in computed[rank:])
+            + (problem.dimension - len(computed)) * math.log1p(threshold)
+        )
     elif lis.bracketed:
         bound = 0.5 * omitted * math.log1p(threshold)
     else:

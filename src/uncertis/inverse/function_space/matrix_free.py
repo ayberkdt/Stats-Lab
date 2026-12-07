@@ -193,9 +193,13 @@ class MatrixFreeLIS:
         threshold: The eigenvalue threshold.
         method: ``"lanczos"`` or ``"randomized"``.
         converged: Whether the rank rule was decided (see ``stop_reason``).
-        stop_reason: ``"threshold_bracketed"``, ``"rank_cap"``,
-            ``"invariant_subspace"``, ``"full_dimension"`` (all with
-            ``converged = True``) or ``"max_steps"`` (``False``).
+        stop_reason: ``"threshold_bracketed"``, ``"rank_cap"`` (``max_rank``
+            is met and takes precedence over the other reasons whenever it
+            removed directions above the threshold, see ``capped``),
+            ``"invariant_subspace"`` (a Krylov block without eigenvalue above
+            the threshold, after the restarts of the Lanczos method),
+            ``"full_dimension"`` (all with ``converged = True``) or
+            ``"max_steps"`` (``False``).
         capped: ``True`` if ``max_rank`` removed directions above the
             threshold.
         bracketed: ``True`` if a computed eigenvalue is at or below the
@@ -325,6 +329,113 @@ def _orthonormalize(columns: list[list[float]]) -> tuple[list[list[float]], bool
             continue
         basis.append([a / length for a in v])
     return basis, deficient
+
+
+def _restarted_lanczos(
+    operator: LinearOperator,
+    size: int,
+    seed: int | RandomStream | None,
+    level: float,
+) -> tuple[list[list[float]], bool, bool]:
+    """Return Ritz vectors of Lanczos runs restarted after each breakdown.
+
+    A single Lanczos run that breaks down has found an invariant Krylov
+    subspace, which contains one direction per distinct eigenvalue that the
+    start vector excites; a repeated eigenvalue leaves its other directions
+    unseen. After a breakdown that still holds an eigenvalue above ``level``
+    the run is therefore restarted with a fresh start vector on the operator
+    ``(I - Q Q') H (I - Q Q')`` deflated by the vectors ``Q`` found so far,
+    until the dimension is full, ``size`` vectors are collected, or an
+    invariant block holds no eigenvalue above ``level`` (then every distinct
+    eigenvalue of the complement is at or below ``level``). Each block finds
+    one direction per distinct eigenvalue, so the union of the blocks is not
+    ordered by eigenvalue: only a finished search may decide the rank. The
+    first run uses ``seed`` itself, so a run without a breakdown is unchanged;
+    restart ``j`` uses the child stream ``("lanczos_restart", j)``.
+
+    Args:
+        operator: Symmetric positive semi-definite ``H``.
+        size: Largest number of Ritz vectors collected.
+        seed: Seed or stream of the first start vector.
+        level: Eigenvalue threshold.
+
+    Returns:
+        ``(vectors, complete, restarted)``; ``complete`` is true when the
+        spectrum above ``level`` is known to be fully found (full dimension,
+        or an invariant block without eigenvalue above ``level``);
+        ``restarted`` is true when at least one restart was needed.
+
+    References:
+        [EQ-INV-LIS-015], [REF-LANCZOS-1950].
+
+    """
+    r = operator.shape[0]
+    block = lanczos_eigenpairs(operator, size, seed=seed)
+    found = [list(v) for v in block.eigenvectors]
+    block_above = sum(1 for t in block.eigenvalues if t > level)
+    restarts = 0
+    stream = resolve_stream(seed)
+    while True:
+        if len(found) >= r or (block.breakdown and block_above == 0):
+            return found, True, restarts > 0
+        if not block.breakdown:
+            return found, False, restarts > 0
+        room = min(size - len(found), r - len(found))
+        if room <= 0:
+            return found, False, True
+        restarts += 1
+        basis, _ = _orthonormalize(found)
+
+        def deflated(vector: Vector, basis: list[list[float]] = basis) -> Vector:
+            """Apply ``(I - Q Q') H (I - Q Q')``.
+
+            References:
+                [EQ-INV-LIS-015].
+
+            """
+            return tuple(
+                _project_out(operator.matvec(_project_out(vector, basis)), basis)
+            )
+
+        block = lanczos_eigenpairs(
+            CallbackOperator((r, r), deflated, deflated, name="deflated Hessian"),
+            min(room + 1, r),
+            seed=stream.child("lanczos_restart", restarts),
+        )
+        fresh = 0
+        for vector in block.eigenvectors:
+            y = _project_out(vector, found)
+            length = _norm(y)
+            if length >= 1e-6 and len(found) < size:
+                found.append([a / length for a in y])
+                fresh += 1
+        block_above = sum(1 for t in block.eigenvalues if t > level)
+        if fresh == 0 and block_above > 0:
+            return found, False, True
+
+
+def _project_out(
+    vector: Sequence[float], basis: Sequence[Sequence[float]]
+) -> list[float]:
+    """Return ``vector`` with its components along ``basis`` removed (twice).
+
+    Args:
+        vector: Vector of length ``r``.
+        basis: Orthonormal rows of length ``r``.
+
+    Returns:
+        ``(I - Q Q') vector`` by two Gram-Schmidt passes.
+
+    References:
+        [EQ-INV-LIS-015].
+
+    """
+    v = list(vector)
+    for _ in range(2):
+        for q in basis:
+            c = _dot(v, q)
+            v = [a - c * b for a, b in zip(v, q, strict=True)]
+    return v
 
 
 def _randomized_ritz(
@@ -458,8 +569,11 @@ def matrix_free_lis(
             or covariance factor).
         threshold: Positive finite eigenvalue threshold.
         method: ``"randomized"`` (default; sees multiplicities) or
-            ``"lanczos"`` (single start vector; eigenvalue multiplicity is
-            not reliably reported).
+            ``"lanczos"`` (single start vector; after a breakdown the search
+            restarts with a start vector orthogonal to the directions found,
+            so that a repeated eigenvalue is not mistaken for a finished
+            spectrum; the search that cannot finish within ``max_size`` ends
+            with ``stop_reason = "max_steps"``).
         max_rank: Optional cap on the rank.
         weights: Optional nonnegative point weights (normalized).
         initial_size: First subspace size (default ``max_rank + 5`` or 16,
@@ -521,10 +635,9 @@ def matrix_free_lis(
     while True:
         rounds += 1
         breakdown = False
+        restarted = False
         if method == "lanczos":
-            lanczos = lanczos_eigenpairs(hessian, size, seed=seed)
-            raw = [list(v) for v in lanczos.eigenvectors]
-            breakdown = lanczos.breakdown
+            raw, breakdown, restarted = _restarted_lanczos(hessian, size, seed, level)
         else:
             raw, breakdown = _randomized_ritz(
                 hessian, size, oversampling, power_iterations, stream
@@ -541,7 +654,11 @@ def matrix_free_lis(
         ambiguous = sum(
             1 for t, res in zip(theta, residuals, strict=True) if abs(t - level) <= res
         )
-        if breakdown:
+        if restarted and not breakdown:
+            reason = ""
+        elif cap is not None and above > cap:
+            reason = "rank_cap"
+        elif breakdown:
             reason = "invariant_subspace"
         elif full:
             reason = "full_dimension"

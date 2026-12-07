@@ -26,6 +26,7 @@ from uncertis.stats.distributions._base import (
     _quantile_integral,
 )
 from uncertis.stats.distributions._continuous import (
+    brent_increasing,
     log_diff_exp,
     open_unit,
     safe_log,
@@ -212,6 +213,20 @@ class Truncated(ContinuousDistribution):
     half). The mean and variance are computed by tanh-sinh quadrature of the
     truncated quantile function and are ``nan`` if it does not converge.
 
+    Where the retained mass is not a safe difference of two base values (a
+    window far narrower than the spacing of the base probabilities, a tail below
+    the smallest double, tails that round to one double), the mass is formed in
+    log space or from the density, the distribution functions are evaluated in
+    log space, and the quantile and inverse survival function are found by
+    solving ``F_T(x) = p`` instead of evaluating ``Q(F(lower) + p Z)``. Such a
+    window is refused only if it carries no mass even in log space. The
+    probabilities of these laws carry about ``1e-13`` relative rounding (the
+    size of a logarithm near 700), and their quantiles agree with a
+    high-precision reference to about ``1e-9`` of the window width, down to the
+    spacing of the doubles at the location of the window (a window of width
+    ``1e-8`` at ``-3`` is resolved to about ``4e-8`` of its width). The mean
+    and variance integrate that quantile, so they inherit its accuracy.
+
     Args:
         base: Continuous base law with the marginal interface.
         lower: Lower bound (``-inf`` for none).
@@ -237,7 +252,10 @@ class Truncated(ContinuousDistribution):
         Raises:
             TypeError: If the base lacks the marginal interface.
             ValueError: If ``lower >= upper``, a bound is NaN, or the interval
-                carries zero probability.
+                carries zero probability (also in log space: a window that the
+                base law's log tails and density report as empty). A tiny or
+                deep-tail window whose mass is positive but below the
+                resolution of the base probabilities is accepted.
 
         References:
             [EQ-DIST-TRUNC-001]. No new equation.
@@ -257,19 +275,26 @@ class Truncated(ContinuousDistribution):
             0.0 if high == math.inf else _sf(base, high),
         )
         object.__setattr__(self, "_tails", tails)
-        if not self._mass > 0.0:
+        mass = self._mass
+        if math.isnan(mass):
             raise ValueError("the truncation interval has zero probability")
-        big, small = (
-            (tails[1], tails[3]) if self._upper_side else (tails[2], tails[0])
-        )
+        big, small = (tails[1], tails[3]) if self._upper_side else (tails[2], tails[0])
         direct = _linear_difference_ok(big, small)
-        log_mass = math.log(self._mass)
-        if not direct:
-            # The retained mass is a small difference of tails (or the tails
-            # themselves are tiny): form it from the log tails.
-            deep = self._log_window(low, high)
-            if math.isfinite(deep):
-                log_mass = deep
+        if direct:
+            log_mass = math.log(mass)
+        else:
+            # The retained mass is a small difference of tails, the tails
+            # themselves are tiny, or the two tails round to the same double:
+            # form it from the log tails or the density. Only a window that
+            # carries nothing in log space either is refused.
+            log_mass = self._log_window(low, high)
+            if not math.isfinite(log_mass):
+                if not mass > 0.0:
+                    raise ValueError(
+                        "the truncation interval has zero probability (or less "
+                        "than the base law can represent)"
+                    )
+                log_mass = math.log(mass)
         object.__setattr__(self, "_z_direct", direct)
         object.__setattr__(self, "_log_z", log_mass)
 
@@ -333,7 +358,9 @@ class Truncated(ContinuousDistribution):
             upper: Upper end above ``lower``, possibly ``inf``.
 
         Returns:
-            Log mass of the window; ``-inf`` if it carries none.
+            Log mass of the window; ``-inf`` if it carries none. Log tails that
+            round to the same double no longer mean an empty window: the density
+            is integrated.
 
         Equation:
             [EQ-DIST-TRUNC-001], [EQ-DIST-BASE-006].
@@ -354,7 +381,10 @@ class Truncated(ContinuousDistribution):
         if small == -math.inf:
             return big
         if not small < big:
-            return -math.inf
+            # The two log tails round to the same double although the window
+            # may carry a mass far below their spacing: integrate the density.
+            integral = _log_density_integral(base, lower, upper)
+            return -math.inf if integral is None else integral
         difference = log_diff_exp(big, small)
         if small - big <= _LOG_HALF:
             return difference
@@ -537,6 +567,11 @@ class Truncated(ContinuousDistribution):
     def quantile(self, probability: float) -> float:
         """Return ``Q(F(lower) + p Z)`` (or ``isf(S(lower) - p Z)``), clamped.
 
+        Where that target would lose the small mass to rounding (see the class
+        description) the equation ``F_T(x) = p`` is solved instead, from the
+        distribution function for ``p <= 1/2`` and from the survival function
+        for ``p > 1/2``.
+
         Equation:
             [EQ-DIST-TRUNC-001].
 
@@ -553,6 +588,10 @@ class Truncated(ContinuousDistribution):
             return (
                 self.upper if self.upper < math.inf else float(self.base.quantile(1.0))
             )
+        if not self._z_direct:
+            if p <= 0.5:
+                return self._invert(p, upper_tail=False)
+            return self._invert(1.0 - p, upper_tail=True)
         if self._upper_side:
             target = self._lower_sf - p * self._mass
             value = _isf(self.base, max(target, 0.0))
@@ -563,6 +602,9 @@ class Truncated(ContinuousDistribution):
 
     def isf(self, probability: float) -> float:
         """Return the truncated inverse survival function ``Q_T(1 - q)``.
+
+        Solved from the survival function where the plain target would lose the
+        small mass to rounding, as for :meth:`quantile`.
 
         Equation:
             [EQ-DIST-TRUNC-001], [EQ-DIST-ISF-001].
@@ -575,12 +617,118 @@ class Truncated(ContinuousDistribution):
         if q == 1.0:
             # ``isf(S(lower))`` of the base need not round back to ``lower``.
             return self.quantile(0.0)
+        if not self._z_direct:
+            if q == 0.0:
+                return self.quantile(1.0)
+            if q <= 0.5:
+                return self._invert(q, upper_tail=True)
+            return self._invert(1.0 - q, upper_tail=False)
         if self._upper_side:
             if q == 0.0:
                 return self.quantile(1.0)
             value = _isf(self.base, self._tails[3] + q * self._mass)
             return min(max(value, self.lower), self.upper)
         return self.quantile(1.0 - q)
+
+    def _invert(self, probability: float, *, upper_tail: bool) -> float:
+        """Solve ``F_T(x) = probability`` (or ``S_T(x) = probability``) for ``x``.
+
+        Used where the retained mass is not a safe difference of two base
+        values (a tiny window, a deep tail, or tails that round to one double),
+        so that ``Q(F(lower) + p Z)`` would lose the small mass to rounding. The
+        distribution function of this law is evaluated in log space, and Brent's
+        method is run on the monotone residual ``F_T(x) / p - 1`` (or
+        ``1 - S_T(x) / q``) over a map of ``[0, 1]`` onto the window, so a
+        window of width ``1e-300`` is resolved as well as one of width ``1``. A
+        half-infinite window is mapped from its finite bound, ``x = lower +
+        s t / (1 - t)`` or ``x = upper - s t / (1 - t)``, so that the mass
+        next to the bound sits at small ``t``, where the root finder works
+        to a relative tolerance. The length ``s`` is the larger of ``|bound|``
+        and the interquartile range of the base law (1 if neither is a
+        positive finite number): it follows the unit of length of the law, so
+        ``Normal(0, 1e-40)`` beyond ``38.5e-40`` is inverted like
+        ``Normal(0, 1)`` beyond ``38.5``.
+
+        Args:
+            probability: Probability in ``(0, 1)``.
+            upper_tail: Solve for the survival function instead.
+
+        Returns:
+            The point, clamped to the bounds; accurate to about ``1e-9`` of the
+            window width for a finite window.
+
+        Equation:
+            [EQ-DIST-TRUNC-001], [EQ-DIST-INV-001].
+
+        References:
+            [REF-BRENT-1973, Chapter 4].
+
+        """
+        lower, upper = self.lower, self.upper
+        # A base law with bounded support puts the whole mass of a window that
+        # reaches beyond it on the part inside the support; map that part only.
+        support_low = float(self.base.quantile(0.0))
+        support_high = float(self.base.quantile(1.0))
+        if math.isfinite(support_low) and support_low > lower:
+            lower = support_low
+        if math.isfinite(support_high) and support_high < upper:
+            upper = support_high
+        both = math.isfinite(lower) and math.isfinite(upper)
+        width = upper - lower
+        # Only the upper bound is finite: the map runs downwards from it.
+        reverse = not math.isfinite(lower)
+        anchor = upper if reverse else lower
+        spread = 0.5 * float(self.base.quantile(0.75)) - 0.5 * float(
+            self.base.quantile(0.25)
+        )
+        scale = max(abs(anchor), 2.0 * spread if math.isfinite(spread) else 0.0)
+        if not 0.0 < scale < math.inf:
+            scale = 1.0
+
+        def point(t: float) -> float:
+            """Map ``t`` in ``[0, 1]`` monotonically onto the window.
+
+            References:
+                [REF-BRENT-1973, Chapter 4]. No new equation.
+
+            """
+            if both:
+                x = (
+                    lower + t * width
+                    if math.isfinite(width)
+                    else (lower * (1.0 - t) + upper * t)
+                )
+            elif reverse:
+                x = upper - scale * t / (1.0 - t) if t < 1.0 else -math.inf
+            else:
+                x = lower + scale * t / (1.0 - t) if t < 1.0 else math.inf
+            return min(max(x, lower), upper)
+
+        def residual(t: float) -> float:
+            """Return the residual at ``t``, increasing in ``t``.
+
+            References:
+                [REF-BRENT-1973, Chapter 4]. No new equation.
+
+            """
+            x = point(t)
+            if upper_tail:
+                value = 0.0 if x == math.inf else 1.0 if x == -math.inf else self.sf(x)
+                increasing_in_x = 1.0 - value / probability
+            else:
+                value = 1.0 if x == math.inf else 0.0 if x == -math.inf else self.cdf(x)
+                increasing_in_x = value / probability - 1.0
+            return -increasing_in_x if reverse else increasing_in_x
+
+        first, last = (upper, lower) if reverse else (lower, upper)
+        r_low = residual(0.0)
+        r_high = residual(1.0)
+        if r_low >= 0.0:
+            return first if math.isfinite(first) else point(0.0)
+        if r_high <= 0.0:
+            return last if math.isfinite(last) else point(1.0)
+        t = brent_increasing(residual, 0.0, 1.0, r_low, r_high)
+        return point(t)
 
     @property
     def mean(self) -> float:

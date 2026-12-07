@@ -1283,6 +1283,12 @@ class InverseStudy:
                 f"lambda below {_fmt(approx.threshold)}"
             )
         bound = approx.log_evidence_truncation_bound
+        if approx.lis_stop_reason == "rank_cap":
+            warnings.append(
+                "max_rank dropped directions with eigenvalues above the "
+                f"threshold {_fmt(approx.threshold)}; the evidence is "
+                "overestimated by up to the truncation bound"
+            )
         if math.isnan(bound):
             warnings.append(
                 "the eigensolver did not bracket the threshold: the evidence "

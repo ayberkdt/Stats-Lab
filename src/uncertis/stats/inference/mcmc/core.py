@@ -1342,7 +1342,9 @@ def monte_carlo_standard_error(chains: Sequence[Sequence[float]]) -> float:
         chains: One or more equal-length scalar chains, at least 4 draws each.
 
     Returns:
-        ``sd / sqrt(ESS)`` using the pooled sample standard deviation.
+        ``sd / sqrt(ESS)`` using the pooled sample standard deviation. The
+        result is NaN when the effective sample size is undefined, as for
+        chains whose draws are all equal.
 
     Raises:
         ValueError: If chains are empty, unequal, too short, or non-finite.

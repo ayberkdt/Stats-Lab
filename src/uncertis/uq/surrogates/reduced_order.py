@@ -150,7 +150,10 @@ def _frobenius(rows: Sequence[Sequence[float]]) -> float:
         [REF-GOLUB-VANLOAN-2013, Chapter 2]. No equation is evaluated.
 
     """
-    return math.sqrt(math.fsum(v * v for row in rows for v in row))
+    top = max((abs(v) for row in rows for v in row), default=0.0)
+    if top == 0.0 or not math.isfinite(top):
+        return top
+    return top * math.sqrt(math.fsum((v / top) ** 2 for row in rows for v in row))
 
 
 def _transpose(rows: Sequence[Sequence[float]]) -> Matrix:
@@ -309,8 +312,9 @@ def _gaussian_bump(center: Vector, width: float, state: Vector) -> float:
         [EQ-SUR-ROM-008]. Radial dictionary of EDMD.
 
     """
-    squared = math.fsum((x - c) ** 2 for x, c in zip(state, center, strict=True))
-    return math.exp(-squared / (2.0 * width * width))
+    ratios = [(x - c) / width for x, c in zip(state, center, strict=True)]
+    squared = math.fsum(r * r for r in ratios)
+    return math.exp(-0.5 * squared)
 
 
 def _constant_one(state: Vector) -> float:
@@ -761,7 +765,10 @@ def eigen_general(
     Eigenvalues come from Hessenberg reduction and Wilkinson-shifted complex
     QR iteration; each eigenvector from three steps of inverse iteration
     with the eigenvalue shifted by ``1e-10 ||A||_F`` and normalized to unit
-    2-norm with its largest component real and positive. For a defective or
+    2-norm with its largest component real and positive. The matrix is first
+    scaled by a power of two so that its largest entry lies in ``[0.5, 1)``
+    and the eigenvalues are scaled back, so ``sc * A`` has exactly ``sc``
+    times the eigenvalues of ``A`` wherever they are representable. For a defective or
     nearly defective matrix the returned vectors of a repeated eigenvalue
     are close to parallel; this is reported by the caller through the
     conditioning of the eigenvector matrix, not hidden here.
@@ -776,7 +783,8 @@ def eigen_general(
 
     Raises:
         TypeError: If an entry is not real.
-        ValueError: If the matrix is not square or the iteration fails.
+        ValueError: If the matrix is not square, the iteration fails or an
+            eigenvalue is too large to be represented as a finite float.
 
     Equation:
         [EQ-SUR-ROM-012].
@@ -785,8 +793,10 @@ def eigen_general(
         [REF-GOLUB-VANLOAN-2013, Sections 7.4-7.5], [REF-WILKINSON-1965].
 
     """
-    checked = as_matrix(matrix, name="matrix", square=True)
-    n = len(checked)
+    given = as_matrix(matrix, name="matrix", square=True)
+    n = len(given)
+    exponent = _binary_exponent([v for row in given for v in row])
+    checked = tuple(tuple(math.ldexp(v, -exponent) for v in row) for row in given)
     reduced = _hessenberg([list(row) for row in checked])
     complex_h = [[complex(v) for v in row] for row in reduced]
     eigenvalues = _qr_eigenvalues(complex_h)
@@ -807,12 +817,45 @@ def eigen_general(
         anchor = max(v, key=abs)
         phase = anchor.conjugate() / abs(anchor)
         vectors.append(tuple(z * phase for z in v))
-    return tuple(eigenvalues), tuple(vectors)
+    restored = tuple(
+        complex(_shift(z.real, exponent), _shift(z.imag, exponent)) for z in eigenvalues
+    )
+    if not all(cmath.isfinite(z) for z in restored):
+        raise ValueError(
+            "an eigenvalue of the matrix is not representable as a finite float"
+        )
+    return restored, tuple(vectors)
 
 
 # ---------------------------------------------------------------------------
 # Proper orthogonal decomposition
 # ---------------------------------------------------------------------------
+
+
+def _energy_shares(singular_values: Vector) -> Vector:
+    """Return ``(sigma_i / sigma_1)^2``, the energies relative to the largest.
+
+    The ratio is formed before squaring, so the shares are the same for a
+    common scale of the data at which the singular values are representable,
+    where the squares ``sigma_i^2`` themselves would overflow or underflow.
+
+    Args:
+        singular_values: Descending singular values.
+
+    Returns:
+        The relative energies (all zeros if the spectrum is empty or zero).
+
+    Equation:
+        [EQ-SUR-ROM-001].
+
+    References:
+        [REF-SIROVICH-1987].
+
+    """
+    top = max(singular_values, default=0.0)
+    if top <= 0.0:
+        return (0.0,) * len(singular_values)
+    return tuple((s / top) ** 2 for s in singular_values)
 
 
 def _select_rank(
@@ -862,7 +905,7 @@ def _select_rank(
     fraction = require_finite_real(energy, name="energy")
     if not 0.0 < fraction <= 1.0:
         raise ValueError("energy must lie in (0, 1]")
-    squares = [s * s for s in singular_values]
+    squares = _energy_shares(singular_values)
     total = math.fsum(squares)
     if total <= 0.0:
         raise ValueError("snapshot data have zero energy")
@@ -951,7 +994,12 @@ class PODBasis:
 
         """
         tail = self.singular_values[self.rank :]
-        return math.sqrt(math.fsum(s * s for s in tail))
+        if not tail:
+            return 0.0
+        top = self.singular_values[0]
+        if top <= 0.0:
+            return 0.0
+        return top * math.sqrt(math.fsum((s / top) ** 2 for s in tail))
 
     def project(self, state: Sequence[float]) -> Vector:
         """Return the reduced coordinates ``a = V'(x - mean)``.
@@ -1131,7 +1179,7 @@ def fit_pod(
     svd = singular_value_decomposition(work)
     sigma = svd.singular_values
     r = _select_rank(sigma, svd.rank(), rank, energy, default_numerical=False)
-    squares = [s * s for s in sigma]
+    squares = _energy_shares(sigma)
     total = math.fsum(squares)
     cumulative = []
     running = 0.0
@@ -1216,6 +1264,7 @@ class ReducedModel:
 
         Raises:
             ValueError: If a length is wrong or an input is missing.
+            OverflowError: If a product of the evaluation is not finite.
 
         Equation:
             [EQ-SUR-ROM-003].
@@ -1228,12 +1277,13 @@ class ReducedModel:
         if len(a) != self.dimension:
             raise ValueError("state length must equal the reduced dimension")
         out = [
-            self.constant[i] + _dot(self.linear[i], a) for i in range(self.dimension)
+            self.constant[i] + _checked_dot(self.linear[i], a)
+            for i in range(self.dimension)
         ]
         if self.quadratic is not None:
             q = quadratic_features(a)
             for i in range(self.dimension):
-                out[i] += _dot(self.quadratic[i], q)
+                out[i] += _checked_dot(self.quadratic[i], q)
         if self.input_matrix is not None:
             if inputs is None:
                 raise ValueError("this model needs an input vector")
@@ -1241,7 +1291,7 @@ class ReducedModel:
             if len(u) != len(self.input_matrix[0]):
                 raise ValueError("input length does not match the input operator")
             for i in range(self.dimension):
-                out[i] += _dot(self.input_matrix[i], u)
+                out[i] += _checked_dot(self.input_matrix[i], u)
         return tuple(out)
 
     def simulate(
@@ -1334,6 +1384,31 @@ class ReducedModel:
             times.append(time0 + (k + 1) * h)
             states.append(state)
         return ROMTrajectory(tuple(times), tuple(states), True, "completed")
+
+
+def _checked_dot(left: Sequence[float], right: Sequence[float]) -> float:
+    """Return the inner product, raising ``OverflowError`` on a non-finite term.
+
+    Args:
+        left: First vector.
+        right: Second vector of the same length.
+
+    Returns:
+        The exactly summed inner product of finite products.
+
+    Raises:
+        ValueError: If the lengths differ.
+        OverflowError: If a product overflows, so that the exact sum of the
+            terms would be infinite or undefined.
+
+    References:
+        [EQ-SUR-ROM-003]. Inner products of the reduced right-hand side.
+
+    """
+    products = [a * b for a, b in zip(left, right, strict=True)]
+    if not all(math.isfinite(v) for v in products):
+        raise OverflowError("a product of the reduced right-hand side overflowed")
+    return math.fsum(products)
 
 
 def _axpy(x: Vector, y: Vector, a: float) -> Vector:
@@ -1804,7 +1879,12 @@ def select_operator_inference_regularization(
 
     Raises:
         TypeError: If an argument has the wrong type.
-        ValueError: If an argument is out of range or EVERY candidate fails.
+        ValueError: If an argument is out of range, the shapes of the
+            snapshots, derivatives, inputs and basis disagree, the model has
+            more parameters than training samples, or EVERY candidate fails
+            numerically (a rank-deficient regression or a diverging
+            simulation). Input errors are raised before any candidate is
+            tried.
 
     Equation:
         [EQ-SUR-ROM-005].
@@ -1826,8 +1906,25 @@ def select_operator_inference_regularization(
         raise ValueError("validation_fraction must lie in (0, 1)")
     m = len(states)
     split = min(max(int(round(m * (1.0 - frac))), 2), m - 1)
+    if len(ders) != m:
+        raise ValueError("snapshots and derivatives must have the same length")
+    if len(ders[0]) != len(states[0]):
+        raise ValueError("derivatives must have the same width as snapshots")
+    if len(states[0]) != basis.state_dimension:
+        raise ValueError("snapshot width must equal the basis state dimension")
     u_rows = _optional_rows(inputs, "inputs", m)
     reduced = tuple(basis.project(x) for x in states)
+    parameters = (
+        (1 if constant else 0)
+        + basis.rank
+        + (len(quadratic_features(reduced[0])) if quadratic else 0)
+        + (0 if u_rows is None else len(u_rows[0]))
+    )
+    if parameters > split:
+        raise ValueError(
+            f"more parameters ({parameters}) than training samples ({split}): "
+            "add data, reduce the model or lower validation_fraction"
+        )
     signal = None if u_rows is None else _SampledInput(u_rows, h, 0.0)
     reference = _frobenius(reduced[split:]) or 1.0
     scores: list[float] = []
@@ -2488,10 +2585,81 @@ def _gram(columns: Sequence[Sequence[float]]) -> list[list[float]]:
     return gram
 
 
+def _binary_exponent(values: Sequence[float]) -> int:
+    """Return the binary exponent of the largest magnitude in ``values``.
+
+    Args:
+        values: Real numbers.
+
+    Returns:
+        ``e`` with ``max |v| / 2**e`` in ``[0.5, 1)``, or 0 for all-zero data.
+
+    References:
+        [EQ-SUR-ROM-010]. Exact power-of-two scaling of the regression data.
+
+    """
+    top = max((abs(v) for v in values), default=0.0)
+    return math.frexp(top)[1] if top > 0.0 else 0
+
+
+def _shift(value: float, exponent: int) -> float:
+    """Return ``value * 2**exponent``, saturating to infinity on overflow.
+
+    Args:
+        value: Real number.
+        exponent: Integer power of two.
+
+    Returns:
+        The scaled value; ``+-inf`` if it is not representable as a finite
+        float.
+
+    References:
+        [EQ-SUR-ROM-010]. Exact power-of-two scaling.
+
+    """
+    try:
+        return math.ldexp(value, exponent)
+    except OverflowError:
+        return math.copysign(math.inf, value)
+
+
+_UNNORMALISED_RANGE = (
+    "library magnitudes are outside the range in which the unnormalised "
+    "normal equations are representable: use normalize=True or rescale the "
+    "states and derivatives"
+)
+
+
+def _require_representable_gram(
+    gram: list[list[float]], nonzero: list[bool], available: list[bool]
+) -> None:
+    """Refuse an unnormalised Gram matrix that overflowed or underflowed.
+
+    Args:
+        gram: Gram matrix of the columns in library units.
+        nonzero: Whether each library column has a non-zero entry.
+        available: Columns that may enter.
+
+    Raises:
+        ValueError: If a non-zero column has a zero or non-finite squared norm
+            or an entry is not finite.
+
+    References:
+        [EQ-SUR-ROM-010].
+
+    """
+    for i, row in enumerate(gram):
+        if not all(math.isfinite(v) for v in row) or (
+            available[i] and nonzero[i] and not row[i] > 0.0
+        ):
+            raise ValueError(_UNNORMALISED_RANGE)
+
+
 def _stlsq(
     gram: list[list[float]],
     moments: list[float],
     available: list[bool],
+    shifts: list[int],
     *,
     threshold: float,
     ridge: float,
@@ -2501,9 +2669,13 @@ def _stlsq(
     """Run sequentially thresholded least squares for one equation.
 
     Args:
-        gram: Gram matrix ``Theta' Theta`` of the library columns.
-        moments: ``Theta' x'`` for this equation.
+        gram: Gram matrix ``Theta' Theta`` of the library columns, each
+            column scaled by a power of two (see ``shifts``).
+        moments: ``Theta' x'`` for this equation, in the same scaling.
         available: Columns that may enter (zero columns may not).
+        shifts: ``shifts[i]`` is ``e_target - e_i``, so that a coefficient
+            ``xi`` of the scaled regression is ``xi 2**shifts[i]`` in library
+            units; the threshold is applied to the latter.
         threshold: Hard threshold on coefficients in library units.
         ridge: Tikhonov weight on the unit-norm columns.
         max_iterations: Maximum number of thresholding passes.
@@ -2513,7 +2685,8 @@ def _stlsq(
         ``(coefficients, passes, converged)``.
 
     Raises:
-        ValueError: If an active-set regression is rank deficient.
+        ValueError: If an active-set regression is rank deficient or a
+            coefficient is not representable in library units.
 
     Equation:
         [EQ-SUR-ROM-010].
@@ -2569,13 +2742,41 @@ def _stlsq(
     active = [i for i in range(size) if available[i] and gram[i][i] > 0.0]
     for passes in range(1, max_iterations + 1):
         coefficients = solve(active)
-        keep = [i for i in active if abs(coefficients[i]) >= threshold]
+        keep = [
+            i for i in active if abs(_shift(coefficients[i], shifts[i])) >= threshold
+        ]
         if keep == active:
-            return coefficients, passes, True
+            return _library_units(coefficients, shifts), passes, True
         active = keep
         if not active:
             return [0.0] * size, passes, True
-    return solve(active), max_iterations, False
+    return _library_units(solve(active), shifts), max_iterations, False
+
+
+def _library_units(coefficients: list[float], shifts: list[int]) -> list[float]:
+    """Convert scaled regression coefficients to library units.
+
+    Args:
+        coefficients: Coefficients of the power-of-two scaled regression.
+        shifts: Binary exponents of the conversion, one per coefficient.
+
+    Returns:
+        ``coefficients[i] * 2**shifts[i]``.
+
+    Raises:
+        ValueError: If a coefficient is too large to be represented.
+
+    References:
+        [EQ-SUR-ROM-010].
+
+    """
+    converted = [_shift(c, k) for c, k in zip(coefficients, shifts, strict=True)]
+    if not all(math.isfinite(c) for c in converted):
+        raise ValueError(
+            "SINDy coefficient magnitude is not representable in library units: "
+            "rescale the states or derivatives"
+        )
+    return converted
 
 
 def _sindy_from_columns(
@@ -2609,17 +2810,49 @@ def _sindy_from_columns(
         [REF-BRUNTON-PROCTOR-KUTZ-2016].
 
     """
-    gram = _gram(columns)
+    column_exp = [_binary_exponent(col) for col in columns]
+    scaled = [
+        [math.ldexp(v, -e) for v in col]
+        for col, e in zip(columns, column_exp, strict=True)
+    ]
+    gram = _gram(scaled)
+    nonzero = [gram[i][i] > 0.0 for i in range(len(gram))]
+    if not normalize:
+        gram = [
+            [
+                _shift(gram[i][j], column_exp[i] + column_exp[j])
+                for j in range(len(gram))
+            ]
+            for i in range(len(gram))
+        ]
+        _require_representable_gram(gram, nonzero, available)
     coefficients, passes, flags = [], [], []
     for target in targets:
+        target_exp = _binary_exponent(target)
+        scaled_target = [math.ldexp(v, -target_exp) for v in target]
         moments = [
-            math.fsum(a * b for a, b in zip(col, target, strict=True))
-            for col in columns
+            math.fsum(a * b for a, b in zip(col, scaled_target, strict=True))
+            for col in scaled
         ]
+        if normalize:
+            shifts = [target_exp - e for e in column_exp]
+        else:
+            raw = [
+                _shift(m, e + target_exp)
+                for m, e in zip(moments, column_exp, strict=True)
+            ]
+            if any(
+                m != 0.0 and (r == 0.0 or not math.isfinite(r))
+                for m, r in zip(moments, raw, strict=True)
+            ):
+                raise ValueError(_UNNORMALISED_RANGE)
+            moments = raw
+            shifts = [0] * len(columns)
         c, p, f = _stlsq(
             gram,
             moments,
             available,
+            shifts,
             threshold=threshold,
             ridge=ridge,
             max_iterations=max_iterations,
@@ -2693,7 +2926,13 @@ def fit_sindy(
     The threshold is applied to coefficients in the units of the library
     terms. The active-set regressions use the normal equations of the
     unit-norm columns, which squares their condition number; a singular
-    active set raises instead of being regularized.
+    active set raises instead of being regularized. The columns and the
+    derivative are scaled by powers of two before the Gram matrix is formed,
+    so the fit does not depend on the unit of the data wherever they are
+    representable; the threshold stays absolute in library units, so at very
+    large scales rounding noise of a term that is truly zero can exceed it.
+    With ``normalize=False`` the raw normal equations are used and a library
+    whose squared column norms are not representable raises ``ValueError``.
 
     Args:
         states: States ``x_k``, one per row.
@@ -2736,15 +2975,26 @@ def fit_sindy(
         normalize=normalize,
     )
     residuals = []
+    exponents = [_binary_exponent(column) for column in columns]
+    unit_columns = [
+        [math.ldexp(v, -e) for v in column]
+        for column, e in zip(columns, exponents, strict=True)
+    ]
     for j, target in enumerate(targets):
+        shift = _binary_exponent(target)
+        scaled_target = [math.ldexp(v, -shift) for v in target]
+        weights = [
+            _shift(coefficients[j][i], exponents[i] - shift)
+            for i in range(len(columns))
+        ]
         fitted = [
-            math.fsum(coefficients[j][i] * columns[i][k] for i in range(len(columns)))
+            math.fsum(
+                weights[i] * unit_columns[i][k] for i in range(len(columns))
+            )
             for k in range(len(target))
         ]
-        norm = math.sqrt(math.fsum(v * v for v in target))
-        miss = math.sqrt(
-            math.fsum((a - b) ** 2 for a, b in zip(fitted, target, strict=True))
-        )
+        norm = _frobenius([scaled_target])
+        miss = _frobenius([[a - b for a, b in zip(fitted, scaled_target, strict=True)]])
         residuals.append(miss / norm if norm > 0.0 else miss)
     return SINDyResult(
         tuple(tuple(row) for row in coefficients),

@@ -1602,7 +1602,9 @@ def vector_best_retest(
         means: Posterior mean of each component after the first reading.
         sds: Positive posterior standard deviations.
         retest_noise_sds: Positive noise standard deviation of a second
-            reading of each component.
+            reading of each component. Any positive value is admitted: a
+            noise far below the posterior spread gains what a perfect
+            reading would, one far above it gains nothing.
         spec: Limits, losses and the cost per extra reading.
         max_components: 1 or 2, the largest subset read together.
         inner_order: Gauss-Legendre nodes per piece of the nested rule used

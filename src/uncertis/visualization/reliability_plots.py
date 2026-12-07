@@ -294,12 +294,13 @@ def plot_design_points(
     sample_points: list[tuple[float, float]] = []
     flags: list[bool] = []
     if samples is not None and failed is not None:
-        sample_points = [(float(p[0]), float(p[1])) for p in samples]
+        rows = [tuple(p) for p in samples]
+        if any(len(p) != 2 for p in rows):
+            raise ValueError("samples must be two-dimensional")
+        sample_points = [(float(p[0]), float(p[1])) for p in rows]
         flags = [bool(f) for f in failed]
         if len(sample_points) != len(flags):
             raise ValueError("failed must hold one flag per sample")
-        if any(len(p) != 2 for p in samples):
-            raise ValueError("samples must be two-dimensional")
     betas = [form.beta for form in forms]
     half = extent if extent is not None else max(4.0, math.ceil(1.6 * max(betas)))
     axes = new_axes(ax, figsize=(6.8, 6.8))
@@ -459,7 +460,8 @@ def plot_ak_mcs_classification(
         population: The run's Monte Carlo population (same size and order).
         limit_state_grid: Optional ``(xs, ys, values)`` of the true ``G``.
         learning_threshold: Highlight threshold of ``U`` (positive).
-        lowest: Points ringed when no ``U`` is below the threshold.
+        lowest: Points ringed when no ``U`` is below the threshold; ``0``
+            draws no ring and no ring caption in that case.
         surrogate_nodes: Grid nodes per axis for the surrogate contour.
         names: Names of the two standard-normal variables.
         extent: Half-width of the shown square (default from the data).
@@ -560,16 +562,15 @@ def plot_ak_mcs_classification(
             if result.misclassified
             else "; every predicted sign matches the true limit state"
         )
-    if ringed_below:
-        ring = f"rings: {len(flagged)} with U < {learning_threshold:g}"
-    else:
-        smallest = min(learning[i] for i in flagged)
-        ring = f"rings: {len(flagged)} lowest U (min {smallest:.2f})"
     parts = [
         f"dots: {len(fail)} predicted failed, rest safe",
         f"squares: {len(initial)} initial + {len(added)} added runs",
-        ring,
     ]
+    if ringed_below:
+        parts.append(f"rings: {len(flagged)} with U < {learning_threshold:g}")
+    elif flagged:
+        smallest = min(learning[i] for i in flagged)
+        parts.append(f"rings: {len(flagged)} lowest U (min {smallest:.2f})")
     if limit_state_grid is not None:
         parts[0:0] = ["line: true G = 0", "dashed: surrogate"]
     wrapped_title_block(axes, title, parts)

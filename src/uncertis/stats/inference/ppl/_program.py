@@ -880,6 +880,7 @@ class ModelHandle:
         "discrete_term",
         "enumerated",
         "enumeration_log",
+        "failed",
         "global_choices",
         "late_continuous",
         "log_jacobian",
@@ -952,6 +953,7 @@ class ModelHandle:
         )
         self.global_choices: list[tuple[str, tuple[Any, ...], int]] = []
         self.late_continuous = False
+        self.failed = False
 
     @property
     def _plate_path(self) -> tuple[str, ...]:
@@ -2975,6 +2977,42 @@ class ModelIR:
 
     # -- evaluation --------------------------------------------------------
 
+    def _density_handle(
+        self,
+        u: Sequence[float],
+        configuration: int,
+        *,
+        record: bool,
+    ) -> ModelHandle:
+        """Return the empty density-mode handle of one traced configuration.
+
+        Args:
+            u: Unconstrained vector.
+            configuration: Index of the traced global configuration.
+            record: Whether to record the enumerated plate iterations.
+
+        References:
+            [EQ-PPL-JOINT-001]. No new equation is introduced.
+
+        """
+        point = tuple(u)
+        if len(point) != self.dimension:
+            raise ModelSpecificationError(
+                f"unconstrained vector has length {len(point)}, expected "
+                f"{self.dimension}"
+            )
+        structure = self.structures[configuration]
+        return ModelHandle(
+            "density",
+            unconstrained=point,
+            layout=structure.layout or structure.sites,
+            global_assignment=structure.assignment,
+            record_enumeration=record,
+            offsets=self._offsets if self._general else None,
+            branch_layouts=self._branch_maps[configuration],
+            pseudo_priors=self._tuned,
+        )
+
     def _run_density(
         self,
         u: Sequence[float],
@@ -2993,23 +3031,7 @@ class ModelIR:
             [EQ-PPL-JOINT-001]. No new equation is introduced.
 
         """
-        point = tuple(u)
-        if len(point) != self.dimension:
-            raise ModelSpecificationError(
-                f"unconstrained vector has length {len(point)}, expected "
-                f"{self.dimension}"
-            )
-        structure = self.structures[configuration]
-        handle = ModelHandle(
-            "density",
-            unconstrained=point,
-            layout=structure.layout or structure.sites,
-            global_assignment=structure.assignment,
-            record_enumeration=record,
-            offsets=self._offsets if self._general else None,
-            branch_layouts=self._branch_maps[configuration],
-            pseudo_priors=self._tuned,
-        )
+        handle = self._density_handle(u, configuration, record=record)
         self.model(handle)
         handle.finish()
         return handle
@@ -3039,38 +3061,46 @@ class ModelIR:
 
     def _configuration_handles(
         self, u: Sequence[float], *, record: bool = False, strict: bool = False
-    ) -> list[ModelHandle | None]:
+    ) -> list[ModelHandle]:
         """Run the model once per traced global configuration.
 
-        A numerical failure in one configuration gives ``None`` for it (that
-        configuration then has zero weight) unless ``strict``.
+        A numerical failure in one configuration marks its handle
+        :attr:`ModelHandle.failed` (that configuration then has zero weight)
+        unless ``strict``. The handle keeps the terms and values of the sites
+        the run declared before the failure: the configurations that pad a
+        site from that run still need them.
 
         References:
             [EQ-PPL-DYNAMIC-001]. No new equation is introduced.
 
         """
-        handles: list[ModelHandle | None] = []
+        handles: list[ModelHandle] = []
         for configuration in range(len(self.structures)):
+            handle = self._density_handle(u, configuration, record=record)
             try:
-                handles.append(self._run_density(u, configuration, record=record))
+                self.model(handle)
+                handle.finish()
             except ModelSpecificationError:
                 raise
             except _NUMERIC_ERRORS:
                 if strict:
                     raise
-                handles.append(None)
+                handle.failed = True
+            handles.append(handle)
         return handles
 
     def _padding(
-        self, handles: Sequence[ModelHandle | None], configuration: int
+        self, handles: Sequence[ModelHandle], configuration: int
     ) -> tuple[Any, Any] | None:
         """Return the pseudo-prior and pseudo-Jacobian of the padded sites.
 
         The sum, over the continuous latent sites that configuration ``c``
         does not declare, of the prior and log-Jacobian each has in its
-        reference configuration (``None`` if that run failed), or of the
-        tuned pseudo-prior of the site when one is set
-        ([EQ-PPL-PSEUDO-001]; its log-Jacobian part is zero).
+        reference configuration, or of the tuned pseudo-prior of the site
+        when one is set ([EQ-PPL-PSEUDO-001]; its log-Jacobian part is zero).
+        A reference run that failed after declaring the site still supplies
+        its terms; ``None`` is returned only when the run failed before the
+        site's own declaration completed, so that no term exists.
 
         References:
             [EQ-PPL-DYNAMIC-001], [EQ-PPL-PSEUDO-001], [REF-CARLIN-CHIB-1995].
@@ -3082,25 +3112,21 @@ class ModelIR:
             tuned = self._tuned.get(name)
             if tuned is not None:
                 handle = handles[configuration]
-                if handle is None:
-                    return None
                 start = self._offsets[name]
                 prior = prior + tuned.log_density(
                     handle.unconstrained[start : start + len(tuned.mean)]
                 )
                 continue
             source = handles[self._reference[name]]
-            if source is None:
-                return None
             assert source.site_terms is not None
+            if name not in source.site_terms:
+                return None
             site_prior, site_jacobian = source.site_terms[name]
             prior = prior + site_prior
             jacobian = jacobian + site_jacobian
         return prior, jacobian
 
-    def _configuration_totals(
-        self, handles: Sequence[ModelHandle | None]
-    ) -> list[Any]:
+    def _configuration_totals(self, handles: Sequence[ModelHandle]) -> list[Any]:
         """Return ``log p_c(u)`` of every configuration, padding included.
 
         ``log p_c(u) = log p(c, x_c, y) + log |J_c| + sum_(s not in c)
@@ -3113,7 +3139,7 @@ class ModelIR:
         totals: list[Any] = []
         for configuration, handle in enumerate(handles):
             padding = self._padding(handles, configuration)
-            if handle is None or padding is None:
+            if handle.failed or padding is None:
                 totals.append(-math.inf)
                 continue
             total = handle.log_prior + handle.log_likelihood + handle.log_jacobian
@@ -3123,13 +3149,14 @@ class ModelIR:
         return totals
 
     def _structure_values(
-        self, handles: Sequence[ModelHandle | None], configuration: int
+        self, handles: Sequence[ModelHandle], configuration: int
     ) -> dict[str, SiteValue]:
         """Return the reported values under one configuration.
 
         Sites the configuration declares take their value there; the other
         sites take the value of their reference configuration (their
-        pseudo-prior draw), or not-a-number if that run failed.
+        pseudo-prior draw), or not-a-number if that run failed before
+        declaring them.
 
         References:
             [EQ-PPL-DYNAMIC-001]. No new equation is introduced.
@@ -3138,11 +3165,11 @@ class ModelIR:
         chosen = handles[configuration]
         result: dict[str, SiteValue] = {}
         for site in self.value_sites:
-            if chosen is not None and site.name in chosen.values:
+            if site.name in chosen.values:
                 result[site.name] = chosen.values[site.name]
                 continue
             source = handles[self._reference[site.name]]
-            if source is not None and site.name in source.values:
+            if site.name in source.values:
                 result[site.name] = source.values[site.name]
             else:
                 result[site.name] = _nan_value(site)
@@ -3150,7 +3177,7 @@ class ModelIR:
 
     def _conditional_from(
         self,
-        handles: Sequence[ModelHandle | None],
+        handles: Sequence[ModelHandle],
         weights: Sequence[float],
     ) -> DiscreteConditional:
         """Assemble the enumeration record of the global configurations.
@@ -3163,7 +3190,7 @@ class ModelIR:
             site for site in self.discrete_sites if site.plate is None
         )
         groups = tuple(
-            tuple(handle.enumeration_log or ()) if handle is not None else ()
+            () if handle.failed else tuple(handle.enumeration_log or ())
             for handle in handles
         )
         return DiscreteConditional(
@@ -3245,7 +3272,7 @@ class ModelIR:
             totals = [primal(total) for total in self._configuration_totals(handles)]
             return self._conditional_from(handles, totals)
         weights: list[float] = []
-        handles_: list[ModelHandle | None] = []
+        handles_: list[ModelHandle] = []
         for configuration in range(len(self.structures)):
             handle = self._run_density(u, configuration, record=True)
             term = handle.discrete_term
@@ -3357,7 +3384,7 @@ class ModelIR:
             best = self._best_configuration(totals)
             handle = handles[best]
             padding = self._padding(handles, best)
-            assert handle is not None and padding is not None
+            assert padding is not None
             prior = handle.log_prior + padding[0]
             jacobian = handle.log_jacobian + padding[1]
             total = log_sum_exp(totals)

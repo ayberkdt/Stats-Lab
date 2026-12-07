@@ -103,6 +103,9 @@ _SQRT2 = math.sqrt(2.0)
 _NORMAL = Normal(0.0, 1.0)
 _NU_GRID = (2.5, 3.0, 4.0, 5.0, 7.0, 10.0, 15.0, 25.0, 50.0, 100.0, 1e3, 1e6)
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
+_LOG_BOX = 5.0
+_SIMPSON_MAX_VARIANCE = 100.0
+_SPREAD_RANGE = (1e-140, 1e140)
 
 
 # ---------------------------------------------------------------------------
@@ -174,8 +177,17 @@ def _backward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[fl
 def _standardize(values: Sequence[float]) -> tuple[float, float, Vector]:
     """Return mean, sample standard deviation and the standardized values.
 
+    The values are first multiplied by a power of two that brings the largest
+    one into ``[0.5, 1)``, which is exact, so that no square underflows or
+    overflows whatever the output magnitude; the standardized values are the
+    same as for the unscaled data wherever that formed them. Predictive
+    variances are squares of the spread (times a standardized variance), so a
+    spread outside ``[1e-140, 1e140]`` is refused: its square would underflow
+    or overflow silently in every prediction.
+
     Raises:
-        ValueError: For fewer than three values or a constant response.
+        ValueError: For fewer than three values, a constant response, or a
+            sample standard deviation outside ``[1e-140, 1e140]``.
 
     References:
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2]. No equation is evaluated.
@@ -185,11 +197,26 @@ def _standardize(values: Sequence[float]) -> tuple[float, float, Vector]:
     count = len(data)
     if count < 3:
         raise ValueError("at least three observations are required")
-    mean = math.fsum(data) / count
-    spread = math.sqrt(math.fsum((v - mean) ** 2 for v in data) / (count - 1))
-    if spread <= 0.0:
+    if min(data) == max(data):
         raise ValueError("values must not be constant")
-    return mean, spread, tuple((v - mean) / spread for v in data)
+    largest = max(abs(v) for v in data)
+    exponent = math.frexp(largest)[1]
+    unit = [math.ldexp(v, -exponent) for v in data]
+    unit_mean = math.fsum(unit) / count
+    unit_spread = math.sqrt(math.fsum((v - unit_mean) ** 2 for v in unit) / (count - 1))
+    if unit_spread <= 0.0:
+        raise ValueError("values must not be constant")
+    low, high = _SPREAD_RANGE
+    try:
+        spread = math.ldexp(unit_spread, exponent)
+    except OverflowError:
+        spread = math.inf
+    if spread > high:
+        raise ValueError(f"values are too large: their spread exceeds {high:g}")
+    if spread < low:
+        raise ValueError(f"values are too small: their spread is below {low:g}")
+    mean = math.ldexp(unit_mean, exponent)
+    return mean, spread, tuple((v - unit_mean) / unit_spread for v in unit)
 
 
 def _check_points(points: Sequence[Sequence[float]], count: int) -> tuple[Vector, ...]:
@@ -842,7 +869,13 @@ class BayesianGPRegression:
             include_noise: Predict a new noisy observation.
 
         Returns:
-            ``q`` with ``P(f(x) <= q) = probability`` to relative ``1e-12``.
+            ``q`` with ``P(f(x) <= q) = probability``. The bisection stops
+            when the bracket is ``1e-13`` times its initial width (about 24
+            component standard deviations plus the spread of the component
+            means), so the error scales with the spread of the mixture and not
+            with an absolute constant: it is below relative ``1e-12`` of ``q``
+            whenever ``|q|`` is not small against that width, and the same at
+            every output scale.
 
         Raises:
             ValueError: If ``probability`` is not in ``(0, 1)``.
@@ -866,15 +899,18 @@ class BayesianGPRegression:
             m + 12.0 * s
             for m, s in zip(prediction.component_means, spreads, strict=True)
         )
-        if high - low <= 0.0:
+        width = high - low
+        if width <= 0.0:
             return low
         for _ in range(200):
             mid = 0.5 * (low + high)
+            if not low < mid < high:
+                break
             if self._cdf(prediction, mid) < probability:
                 low = mid
             else:
                 high = mid
-            if high - low <= 1e-13 * max(1.0, abs(mid)):
+            if high - low <= 1e-13 * width:
                 break
         return 0.5 * (low + high)
 
@@ -1119,7 +1155,9 @@ def validate_emulator_moments(
       intervals [EQ-SUR-GPB-005].
 
     With ``degrees_of_freedom`` the individual and coverage quantiles use the
-    Student-t law instead of the normal law.
+    Student-t law instead of the normal law. ``degrees_of_freedom = inf`` is
+    the limit of a perfectly known variance and is treated as ``None``
+    (chi-square and normal laws).
 
     Failure rules (all listed in ``flags``): any ``|D_i| > 3`` or any
     ``|e_k| > 3``; more than ``expected + 3 sd`` of the ``|D_i|`` (or
@@ -1132,10 +1170,12 @@ def validate_emulator_moments(
     Args:
         observed: Validation outputs.
         mean: Predictive means.
-        covariance: Predictive covariance (symmetric positive definite).
+        covariance: Predictive covariance (symmetric positive definite). The
+            matrix must be symmetric to within ``1e-8`` times
+            ``sqrt(V_ii V_jj)`` in every pair of entries.
         level: Nominal credible level in ``(0, 1)``.
         degrees_of_freedom: Degrees of freedom ``nu > 2`` of an estimated
-            variance, or ``None`` for known hyperparameters.
+            variance (``inf`` allowed), or ``None`` for known hyperparameters.
         alpha: Significance level of the Mahalanobis check.
 
     Returns:
@@ -1143,7 +1183,9 @@ def validate_emulator_moments(
 
     Raises:
         ValueError: For inconsistent sizes, non-positive variances, a
-            covariance that is not positive definite, or invalid levels.
+            covariance that is not symmetric or not positive definite,
+            ``degrees_of_freedom`` that is not greater than 2 (or is ``nan``),
+            or invalid levels.
 
     Equation:
         [EQ-SUR-GPB-003], [EQ-SUR-GPB-004], [EQ-SUR-GPB-005].
@@ -1163,8 +1205,16 @@ def validate_emulator_moments(
         raise ValueError("level and alpha must be in (0, 1)")
     if degrees_of_freedom is not None and not degrees_of_freedom > 2.0:
         raise ValueError("degrees_of_freedom must exceed 2")
+    if degrees_of_freedom is not None and math.isinf(degrees_of_freedom):
+        degrees_of_freedom = None
     if any(covariance[i][i] <= 0.0 for i in range(size)):
         raise ValueError("predictive variances must be positive")
+    for i in range(size):
+        for j in range(i):
+            gap = abs(covariance[i][j] - covariance[j][i])
+            bound = 1e-8 * math.sqrt(covariance[i][i]) * math.sqrt(covariance[j][j])
+            if gap > bound:
+                raise ValueError("covariance must be symmetric")
     residual = [a - b for a, b in zip(y, m, strict=True)]
     errors = tuple(r / math.sqrt(covariance[i][i]) for i, r in enumerate(residual))
     lower = _cholesky(covariance)
@@ -1518,7 +1568,7 @@ def gp_sobol_posterior(
         paths: Number of posterior sample paths.
         relative_jitter: Explicit diagonal jitter of the posterior covariance,
             relative to ``s^2 sigma_f^2`` (the posterior covariance is only
-            positive semi-definite).
+            positive semi-definite); positive and finite.
         max_points: Largest allowed ``N (d + 2)`` (the joint Cholesky factor is
             dense).
         seed: Integer seed or stream.
@@ -1528,7 +1578,8 @@ def gp_sobol_posterior(
 
     Raises:
         TypeError: If ``gp`` is not a :class:`GaussianProcessRegression`.
-        ValueError: For invalid bounds or sizes, a design larger than
+        ValueError: For invalid bounds or sizes, a ``relative_jitter`` that is
+            not positive and finite, a design larger than
             ``max_points``, or a joint covariance that is not positive definite
             even with the jitter (increase ``relative_jitter``).
 
@@ -1551,8 +1602,8 @@ def gp_sobol_posterior(
         raise ValueError("upper must exceed lower in every coordinate")
     if base_samples < 8 or paths < 2:
         raise ValueError("base_samples must be >= 8 and paths >= 2")
-    if relative_jitter <= 0.0:
-        raise ValueError("relative_jitter must be positive")
+    if not 0.0 < relative_jitter < math.inf:
+        raise ValueError("relative_jitter must be positive and finite")
     total_points = base_samples * (dimension + 2)
     if total_points > max_points:
         raise ValueError(f"design has {total_points} points; max_points={max_points}")
@@ -1739,6 +1790,25 @@ def _kernel_matrix(
     return matrix
 
 
+def _sigmoid_expectation_dual(mean: float, spread: float) -> float:
+    """Return ``E[sigmoid(f)]`` for ``f ~ N(mean, spread^2)``, large ``spread``.
+
+    Uses ``E sigmoid(f) = integral sigmoid'(t) P(f >= t) dt`` and the
+    trapezoid rule with step ``1/4`` on ``|t| <= 45``.
+
+    References:
+        [REF-RASMUSSEN-WILLIAMS-2006, Eq. 3.25].
+
+    """
+    total = 0.0
+    for k in range(-180, 181):
+        t = 0.25 * k
+        decay = math.exp(-abs(t))
+        density = decay / (1.0 + decay) ** 2
+        total += density * 0.5 * math.erfc((t - mean) / (spread * math.sqrt(2.0)))
+    return 0.25 * total
+
+
 @dataclass(frozen=True, slots=True)
 class LaplaceGPClassifier:
     """Binary GP classifier with a logistic likelihood (Laplace approximation).
@@ -1855,9 +1925,15 @@ class LaplaceGPClassifier:
     def predict_proba(self, x: Sequence[float]) -> float:
         """Return the predictive probability of class one at ``x``.
 
-        ``pi_* = E[sigmoid(f_*)]`` with ``f_* ~ N(f_bar, v)`` evaluated by
-        composite Simpson quadrature over ``f_bar +/- 9 sqrt(v)`` with 600
-        intervals (absolute error below ``1e-9`` for ``v <= 100``).
+        ``pi_* = E[sigmoid(f_*)]`` with ``f_* ~ N(f_bar, v)``. For
+        ``v <= 100`` it is evaluated by composite Simpson quadrature over
+        ``f_bar +/- 9 sqrt(v)`` with 600 intervals (absolute error below
+        ``1e-9``). For larger ``v`` that grid is too coarse for the sigmoid, and
+        the equivalent form ``pi_* = integral sigmoid'(t) P(f_* >= t) dt`` is
+        evaluated by the trapezoid rule with step ``1/4`` on ``|t| <= 45``,
+        whose error is below ``1e-12`` (the integrand is analytic, so the
+        trapezoid error decays like ``exp(-2 pi^2 / step)``; the truncation
+        error is below ``exp(-45)``).
 
         Args:
             x: Input vector.
@@ -1876,6 +1952,8 @@ class LaplaceGPClassifier:
         if variance <= 0.0:
             return _sigmoid(mean)
         spread = math.sqrt(variance)
+        if variance > _SIMPSON_MAX_VARIANCE:
+            return _sigmoid_expectation_dual(mean, spread)
         intervals = 600
         step = 18.0 * spread / intervals
         total = 0.0
@@ -1929,7 +2007,10 @@ def fit_laplace_gp_classifier(
     Algorithm 3.1 (the logistic log-likelihood is concave in ``f``, so the
     Newton step is well defined). With ``optimize=True`` the log length scales
     and log signal variance maximize the Laplace marginal likelihood
-    [EQ-SUR-GPB-007] by Nelder-Mead inside ``|log| <= 5``.
+    [EQ-SUR-GPB-007] by Nelder-Mead inside ``|log| <= 5``. A starting
+    ``length_scales`` or ``signal_variance`` outside ``[exp(-5), exp(5)]``
+    (about ``0.0067`` to ``148``) is moved to the nearest edge of that box
+    before the search; the returned values always lie inside it.
 
     Args:
         points: Training inputs.
@@ -1937,8 +2018,10 @@ def fit_laplace_gp_classifier(
             classes must occur.
         kernel: Kernel name.
         length_scales: Length scales (one per input); default ``1`` each, or
-            the starting point when ``optimize`` is true.
-        signal_variance: Signal variance (starting value when optimizing).
+            the starting point when ``optimize`` is true (clipped into
+            ``[exp(-5), exp(5)]``).
+        signal_variance: Signal variance (starting value when optimizing,
+            clipped into ``[exp(-5), exp(5)]``).
         optimize: Maximize the approximate marginal likelihood.
         nugget: Explicit diagonal variance of the kernel matrix.
         tolerance: Newton stop on the change of the objective.
@@ -1983,7 +2066,10 @@ def fit_laplace_gp_classifier(
     signs = [2.0 * c - 1.0 for c in codes]
 
     if optimize:
-        start = (*(math.log(s) for s in scales), math.log(signal_variance))
+        start = tuple(
+            min(max(math.log(v), -_LOG_BOX), _LOG_BOX)
+            for v in (*scales, signal_variance)
+        )
         objective = _ClassifierObjective(
             kernel, x, signs, dimension, nugget, tolerance, max_iterations
         )
@@ -1993,7 +2079,7 @@ def fit_laplace_gp_classifier(
             initial_step=0.3,
             tolerance=1e-8,
             max_evaluations=600,
-            bounds=((-5.0, 5.0),) * (dimension + 1),
+            bounds=((-_LOG_BOX, _LOG_BOX),) * (dimension + 1),
         )
         scales = tuple(math.exp(v) for v in result.x[:dimension])
         signal_variance = math.exp(result.x[dimension])
@@ -2077,13 +2163,80 @@ class _ClassifierObjective:
 # ---------------------------------------------------------------------------
 
 
+_STIRLING_SWITCH = 20.0
+_STIRLING_COEFFICIENTS = (
+    1.0 / 12.0,
+    -1.0 / 360.0,
+    1.0 / 1260.0,
+    -1.0 / 1680.0,
+    1.0 / 1188.0,
+    -691.0 / 360360.0,
+)
+
+
+def _stirling_tail(z: float) -> float:
+    """Return ``log Gamma(z) - ((z - 1/2) log z - z + (1/2) log(2 pi))``.
+
+    The asymptotic series ``sum B_2k / (2k (2k - 1) z^(2k-1))`` through
+    ``z^-11``; for ``z >= 20`` the first omitted term is below ``1e-18``.
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Eq. 5.11.1].
+
+    """
+    inverse = 1.0 / z
+    square = inverse * inverse
+    total = 0.0
+    for coefficient in reversed(_STIRLING_COEFFICIENTS):
+        total = total * square + coefficient
+    return total * inverse
+
+
+def _student_t_normalizer(count: int, nu: float) -> float:
+    """Return ``log Gamma((nu+n)/2) - log Gamma(nu/2) - n/2 log((nu-2) pi)``.
+
+    Below ``nu = 40`` the two ``lgamma`` values are subtracted directly (they
+    are at most about 70 in size). Above it the difference is formed from the
+    Stirling series, in which the large ``(n/2) log(nu/2)`` cancels against the
+    last term analytically: with ``a = nu/2`` and ``h = n/2`` the result is
+    ``(a + h - 1/2) log1p(h/a) - h + tail(a + h) - tail(a)
+    - h log(2 pi) - h log1p(-2/nu)``, every term of which is of moderate size
+    and accurate to a few units in the last place for every finite ``nu``; the
+    series truncation error is below ``1e-18``.
+
+    References:
+        [REF-NIST-DLMF-GAMMA, Eq. 5.11.1].
+
+    """
+    half_nu = 0.5 * nu
+    half_count = 0.5 * count
+    if half_nu < _STIRLING_SWITCH:
+        return (
+            math.lgamma(half_nu + half_count)
+            - math.lgamma(half_nu)
+            - half_count * math.log((nu - 2.0) * math.pi)
+        )
+    ratio = half_count / half_nu
+    return (
+        (half_nu + half_count - 0.5) * math.log1p(ratio)
+        - half_count
+        + _stirling_tail(half_nu + half_count)
+        - _stirling_tail(half_nu)
+        - half_count * math.log(2.0 * math.pi)
+        - half_count * math.log1p(-2.0 / nu)
+    )
+
+
 def _student_t_log_likelihood(
     count: int, half_log_det: float, quad: float, nu: float
 ) -> float:
     """Return the multivariate Student-t log density (covariance form).
 
     ``log Gamma((nu+n)/2) - log Gamma(nu/2) - n/2 log((nu-2) pi) - 1/2 log|K|
-    - (nu+n)/2 log(1 + beta/(nu-2))``.
+    - (nu+n)/2 log(1 + beta/(nu-2))``. The gamma terms are evaluated by
+    :func:`_student_t_normalizer`, which stays accurate (to about ``1e-14``
+    relative) up to the largest finite ``nu``, where the plain ``lgamma``
+    difference loses every digit from ``nu`` near ``1e12``.
 
     Equation:
         [EQ-SUR-GPB-009].
@@ -2093,11 +2246,9 @@ def _student_t_log_likelihood(
 
     """
     return (
-        math.lgamma(0.5 * (nu + count))
-        - math.lgamma(0.5 * nu)
-        - 0.5 * count * math.log((nu - 2.0) * math.pi)
+        _student_t_normalizer(count, nu)
         - half_log_det
-        - 0.5 * (nu + count) * math.log1p(quad / (nu - 2.0))
+        - (0.5 * nu + 0.5 * count) * math.log1p(quad / (nu - 2.0))
     )
 
 
@@ -2117,7 +2268,9 @@ def student_t_process_log_marginal_likelihood(
     variance on the diagonal): ``log p(y) = log Gamma((nu+n)/2) - log
     Gamma(nu/2) - (n/2) log((nu-2) pi) - (1/2) log|K| - ((nu+n)/2) log(1 +
     beta/(nu-2))`` with ``beta = y' K^-1 y`` [EQ-SUR-GPB-009]. As ``nu`` grows
-    it tends to the Gaussian log density.
+    it tends to the Gaussian log density; the gamma terms are formed from a
+    Stirling series for ``nu >= 40`` (truncation error below ``1e-18``), so
+    the value is accurate for every finite ``nu`` up to the float limit.
 
     Args:
         points: Inputs.
@@ -2417,7 +2570,8 @@ def box_cox(value: float, warp_lambda: float) -> float:
         The warped value ``z``.
 
     Raises:
-        ValueError: If ``value`` is not positive and finite.
+        ValueError: If ``value`` is not positive and finite, ``warp_lambda``
+            is not finite, or the transform is not representable as a float.
 
     Equation:
         [EQ-SUR-GPB-011].
@@ -2428,9 +2582,17 @@ def box_cox(value: float, warp_lambda: float) -> float:
     """
     if not value > 0.0 or not math.isfinite(value):
         raise ValueError("value must be positive and finite")
+    if not math.isfinite(warp_lambda):
+        raise ValueError("warp_lambda must be finite")
     if abs(warp_lambda) < 1e-12:
         return math.log(value)
-    return math.expm1(warp_lambda * math.log(value)) / warp_lambda
+    try:
+        return math.expm1(warp_lambda * math.log(value)) / warp_lambda
+    except OverflowError:
+        raise ValueError(
+            "the Box-Cox transform is not representable as a float for this "
+            "value and warp_lambda"
+        ) from None
 
 
 def inverse_box_cox(warped: float, warp_lambda: float) -> float:
@@ -2444,8 +2606,10 @@ def inverse_box_cox(warped: float, warp_lambda: float) -> float:
         The response ``y > 0``.
 
     Raises:
-        ValueError: If ``lambda z + 1 <= 0``, i.e. ``z`` lies outside the image
-            of the warp (no positive ``y`` maps to it).
+        ValueError: If ``warped`` or ``warp_lambda`` is not finite, if
+            ``lambda z + 1 <= 0``, i.e. ``z`` lies outside the image of the
+            warp (no positive ``y`` maps to it), or if ``y`` overflows or
+            underflows to zero (not representable as a positive float).
 
     Equation:
         [EQ-SUR-GPB-012].
@@ -2454,12 +2618,27 @@ def inverse_box_cox(warped: float, warp_lambda: float) -> float:
         [REF-BOX-COX-1964], [REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004].
 
     """
-    if abs(warp_lambda) < 1e-12:
-        return math.exp(warped)
-    base = warp_lambda * warped + 1.0
-    if base <= 0.0:
-        raise ValueError("warped value lies outside the image of the Box-Cox map")
-    return math.exp(math.log(base) / warp_lambda)
+    if not math.isfinite(warped):
+        raise ValueError("warped must be finite")
+    if not math.isfinite(warp_lambda):
+        raise ValueError("warp_lambda must be finite")
+    try:
+        if abs(warp_lambda) < 1e-12:
+            result = math.exp(warped)
+        else:
+            base = warp_lambda * warped + 1.0
+            if base <= 0.0:
+                raise ValueError(
+                    "warped value lies outside the image of the Box-Cox map"
+                )
+            result = math.exp(math.log(base) / warp_lambda)
+    except OverflowError:
+        result = math.inf
+    if not 0.0 < result < math.inf:
+        raise ValueError(
+            "the inverse Box-Cox transform is not representable as a positive float"
+        )
+    return result
 
 
 @dataclass(frozen=True, slots=True)

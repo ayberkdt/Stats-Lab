@@ -540,6 +540,9 @@ class GEVFit:
 
         Raises:
             ValueError: If an argument is invalid.
+            ArithmeticError: If the profile deviance at the point estimate
+                already exceeds the critical value (a fit that did not reach
+                a likelihood maximum), so that no endpoint can be bracketed.
 
         Equation:
             [EQ-EVA-PROF-001].
@@ -579,6 +582,13 @@ class GEVFit:
             deviance = 2.0 * (value - best) if math.isfinite(value) else math.inf
             return deviance - critical
 
+        if not excess(estimate) <= 0.0:
+            raise ArithmeticError(
+                "the profile deviance at the point estimate exceeds the "
+                "critical value, so the estimate is not a likelihood maximum "
+                f"and no profile interval exists (fit converged: "
+                f"{self.fit.converged})"
+            )
         lower = _profile_endpoint(excess, estimate, -step)
         upper = _profile_endpoint(excess, estimate, step)
         return ReturnLevel(

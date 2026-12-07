@@ -56,6 +56,7 @@ References:
 from __future__ import annotations
 
 import math
+import operator
 import random
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -87,6 +88,7 @@ _MAX_ALTERNATING = 60
 _MAX_NEWTON = 40
 _MAX_INVERSE_ITERATIONS = 100
 _FLOOR = 1e-7
+_MAX_DESIGN_CONDITION = 1e10
 
 
 def _vector(values: Sequence[float], name: str) -> Vector:
@@ -1052,6 +1054,37 @@ def _solve_theta(matrix: Matrix, rhs: Vector) -> Vector:
     return matvec(inverse_spd(matrix), rhs)
 
 
+def _coefficient_scales(theta: Vector, term: _Joint, p: int, q: int) -> list[float]:
+    """Return the length in which a step of every coefficient is measured.
+
+    The length of a coefficient is the larger of its magnitude and its
+    standard error from the expected information at ``term``. Both carry the
+    unit of the coefficient, so a step divided by it does not depend on the
+    units of the readings or of the references.
+
+    Args:
+        theta: Stacked coefficients.
+        term: The joint terms at ``theta``.
+        p: Number of channels.
+        q: Number of quantities.
+
+    Returns:
+        One positive length per coefficient; 1 for a coefficient whose
+        magnitude and standard error are both zero or not finite.
+
+    References:
+        [EQ-MEAS-CAL-081]. No new equation.
+
+    """
+    try:
+        covariance = inverse_spd(_expected_information(term, p, q))
+        errors = [math.sqrt(max(covariance[a][a], 0.0)) for a in range(len(theta))]
+    except ValueError:
+        errors = [0.0] * len(theta)
+    lengths = [max(abs(v), e) for v, e in zip(theta, errors, strict=True)]
+    return [s if 0.0 < s < math.inf else 1.0 for s in lengths]
+
+
 def joint_eiv_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1067,7 +1100,10 @@ def joint_eiv_gain_fit(
     ``Sigma_x`` (with the stated ``Sigma_e``) by a few alternating exact
     minimisations followed by Newton steps with the observed information
     (Fisher scoring if it is not positive definite), each accepted only if the
-    objective does not increase [EQ-MEAS-CAL-081]. The covariance is the
+    objective does not increase [EQ-MEAS-CAL-081]. A step is measured
+    coefficient by coefficient in units of the larger of the coefficient's
+    magnitude and its standard error, so the stopping rule does not depend
+    on the units of the readings or of the references. The covariance is the
     inverse of the expected information at the estimate, the observed
     information is returned beside it.
 
@@ -1101,12 +1137,16 @@ def joint_eiv_gain_fit(
     start = matrix_gain_fit(xs, ys, error_covariance=se)
     theta = _flatten(start.gain, start.offset)
 
+    lengths = _coefficient_scales(
+        theta, _joint_terms(start.gain, start.offset, xs, ys, sx, se), p, q
+    )
     alternating = 0
     for _ in range(_MAX_ALTERNATING):
         alternating += 1
         new = _alternate(theta, p, q, xs, ys, sx, se)
         change = max(
-            abs(a - b) / max(1.0, abs(a)) for a, b in zip(new, theta, strict=True)
+            abs(a - b) / max(abs(a), s)
+            for a, b, s in zip(new, theta, lengths, strict=True)
         )
         theta = new
         if change < 1e-3:
@@ -1124,8 +1164,10 @@ def joint_eiv_gain_fit(
             step = _solve_theta(info, grad)
         except ValueError:
             step = _solve_theta(_expected_information(term, p, q), grad)
-        scale = max(1.0, max(abs(v) for v in theta))
-        step_size = max(abs(v) for v in step) / scale
+        step_size = max(
+            abs(v) / s
+            for v, s in zip(step, _coefficient_scales(theta, term, p, q), strict=True)
+        )
         if step_size < tol:
             newton += 1
             theta = tuple(a - s for a, s in zip(theta, step, strict=True))
@@ -1458,7 +1500,9 @@ def _check_terms(terms: Sequence[Sequence[int]], q: int) -> tuple[tuple[int, int
         The pairs as tuples.
 
     Raises:
-        ValueError: If a pair is malformed, out of range or repeated.
+        ValueError: If a pair is malformed, an index is not an integer (a
+            float such as ``0.5`` or ``1.0`` is refused, not truncated), or a
+            pair is out of range or repeated.
 
     References:
         [EQ-MEAS-CAL-083]. No mathematical equation is evaluated.
@@ -1471,9 +1515,13 @@ def _check_terms(terms: Sequence[Sequence[int]], q: int) -> tuple[tuple[int, int
         k, level = pair
         if isinstance(k, bool) or isinstance(level, bool):
             raise ValueError("term indices must be integers")
+        try:
+            k, level = operator.index(k), operator.index(level)
+        except TypeError as exc:
+            raise ValueError("term indices must be integers") from exc
         if not 0 <= k <= level < q:
             raise ValueError("term indices must satisfy 0 <= k <= l < q")
-        out.append((int(k), int(level)))
+        out.append((k, level))
     if len(set(out)) != len(out):
         raise ValueError("quadratic terms must not repeat")
     return tuple(out)
@@ -1689,6 +1737,92 @@ class QuadraticGainFit:
         )
 
 
+def _reference_frame(xs: Matrix) -> tuple[Vector, Vector]:
+    """Return the centre and half-range of every reference quantity.
+
+    The fit is computed in ``u = (x - centre) / half``, which lies in
+    ``[-1, 1]`` whatever the position and span of the standards.
+
+    Args:
+        xs: Reference vectors.
+
+    Returns:
+        The mid-ranges and the half-ranges.
+
+    Raises:
+        ValueError: If a quantity takes a single value.
+
+    References:
+        [EQ-MEAS-CAL-083].
+
+    """
+    columns = tuple(zip(*xs, strict=True))
+    lows = tuple(min(c) for c in columns)
+    highs = tuple(max(c) for c in columns)
+    half = tuple(0.5 * hi - 0.5 * lo for lo, hi in zip(lows, highs, strict=True))
+    if any(h == 0.0 for h in half):
+        raise ValueError("the reference vectors do not span the design")
+    return tuple(0.5 * lo + 0.5 * hi for lo, hi in zip(lows, highs, strict=True)), half
+
+
+def _frame_to_reference(
+    centre: Vector, half: Vector, terms: tuple[tuple[int, int], ...], q: int
+) -> Matrix:
+    """Return the map from features of ``u`` to features of ``x``.
+
+    With ``u_k = a_k x_k + b_k``, ``a_k = 1 / half_k`` and
+    ``b_k = -centre_k / half_k``, every feature of ``u`` is a linear
+    combination of the features of ``x``: ``u_k`` of ``x_k`` and ``1``, and
+    ``u_k u_l`` of ``x_k x_l``, ``x_k``, ``x_l`` and ``1``. Row ``t`` holds
+    the combination for feature ``t`` of ``u``, so the coefficients in ``x``
+    are ``A' theta_u`` and ``(X'X)^-1`` in ``x`` is ``A' (U'U)^-1 A``.
+
+    Args:
+        centre: Mid-range of every quantity.
+        half: Half-range of every quantity.
+        terms: Index pairs of the quadratic terms.
+        q: Number of quantities.
+
+    Returns:
+        The ``(q + m + 1)`` square matrix ``A``.
+
+    References:
+        [EQ-MEAS-CAL-083].
+
+    """
+    width = q + len(terms) + 1
+    slope = tuple(1.0 / h for h in half)
+    shift = tuple(-c / h for c, h in zip(centre, half, strict=True))
+    rows = [[0.0] * width for _ in range(width)]
+    for k in range(q):
+        rows[k][k] = slope[k]
+        rows[k][width - 1] = shift[k]
+    for t, (k, level) in enumerate(terms):
+        row = rows[q + t]
+        row[q + t] = slope[k] * slope[level]
+        row[k] += slope[k] * shift[level]
+        row[level] += shift[k] * slope[level]
+        row[width - 1] = shift[k] * shift[level]
+    rows[width - 1][width - 1] = 1.0
+    return _freeze(rows)
+
+
+def _norm_one(matrix: Matrix) -> float:
+    """Return the largest absolute column sum.
+
+    Args:
+        matrix: Rectangular matrix.
+
+    Returns:
+        The induced 1-norm.
+
+    References:
+        [EQ-MEAS-CAL-083]. No mathematical equation is evaluated.
+
+    """
+    return max(math.fsum(abs(row[j]) for row in matrix) for j in range(len(matrix[0])))
+
+
 def quadratic_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1701,10 +1835,19 @@ def quadratic_gain_fit(
     With the augmented design rows ``phi(x_i) = (x_i, x_k x_l, 1)`` collected
     in ``X`` the coefficients of every channel are ``(X'X)^-1 X' y_j`` and
     ``cov(vec B) = Sigma_e kron (X'X)^-1``; without a stated ``Sigma_e`` it is
-    estimated by ``R'R / (n - q - m - 1)`` [EQ-MEAS-CAL-083]. The columns of
-    the design are scaled by their largest entry before the normal equations
-    are formed, which does not change the result and keeps ill-scaled designs
-    solvable. With an empty ``terms`` it is
+    estimated by ``R'R / (n - q - m - 1)`` [EQ-MEAS-CAL-083]. The normal
+    equations are formed in the centred and scaled references
+    ``u = (x - mid) / half`` (``mid`` and ``half`` the mid-range and
+    half-range of every quantity) with the columns of that design scaled by
+    their largest entry, so the fit does not depend on where the standards
+    lie; the coefficients, ``(X'X)^-1`` and the covariance are then
+    transformed back exactly to the original variable (the map ``A'`` with
+    ``u_k u_l`` expanded in ``x_k x_l``, ``x_k``, ``x_l`` and ``1``), and the
+    residuals are taken in ``u``. The fit is refused when the scaled normal
+    matrix has a condition number above ``1e10`` (a relative error of the
+    coefficients of the order ``1e-6`` or worse could not be excluded); well
+    conditioned designs agree with an exact rational solve to better than
+    ``1e-12`` for offsets of ``1e5`` times the span. With an empty ``terms`` it is
     :func:`~uncertis.measurement.calibration.calibration_matrix_gain.matrix_gain_fit`.
 
     Args:
@@ -1721,8 +1864,11 @@ def quadratic_gain_fit(
         The fit.
 
     Raises:
-        ValueError: If the data are invalid, too few, or the design is
-            singular.
+        ValueError: If the data are invalid, too few, the design is singular
+            or ill-conditioned (condition number above ``1e10`` after
+            centring and scaling), a quantity takes a single value, a term
+            index is not an integer, or the coefficients are not
+            representable in the units of the references.
 
     References:
         [EQ-MEAS-CAL-083].
@@ -1737,29 +1883,72 @@ def quadratic_gain_fit(
     need = width if error_covariance is not None else width + 1
     if n < need:
         raise ValueError(f"at least {need} reference standards are required")
-    design = tuple(_features(row, tm) for row in xs)
+    centre, half = _reference_frame(xs)
+    design = tuple(
+        _features(
+            tuple((v - c) / h for v, c, h in zip(row, centre, half, strict=True)), tm
+        )
+        for row in xs
+    )
     scale = tuple(max(abs(row[t]) for row in design) for t in range(width))
     if any(s == 0.0 for s in scale):
         raise ValueError("the reference vectors do not span the design")
     scaled = tuple(tuple(row[t] / scale[t] for t in range(width)) for row in design)
     st = transpose(scaled)
+    gram = matmul(st, scaled)
     try:
-        c_scaled = inverse_spd(matmul(st, scaled))
+        c_scaled = inverse_spd(gram)
     except ValueError as exc:
-        raise ValueError("the reference vectors do not span the design") from exc
-    c_inv = tuple(
+        raise ValueError(
+            "the reference vectors do not span the design "
+            "(the normal matrix is singular or ill-conditioned)"
+        ) from exc
+    condition = _norm_one(gram) * _norm_one(c_scaled)
+    if not condition <= _MAX_DESIGN_CONDITION:
+        raise ValueError(
+            f"the design is ill-conditioned: the normal matrix of the centred and "
+            f"scaled references has condition number {condition:.3g}, above "
+            f"{_MAX_DESIGN_CONDITION:.0e}"
+        )
+    c_ref = tuple(
         tuple(c_scaled[a][b] / (scale[a] * scale[b]) for b in range(width))
         for a in range(width)
     )
     ycols = transpose(ys)
-    coef = tuple(
+    coef_ref = tuple(
         tuple(
             v / s for v, s in zip(matvec(c_scaled, matvec(st, col)), scale, strict=True)
         )
         for col in ycols
     )
-    fitted = tuple(matvec(design, c) for c in coef)
+    fitted = tuple(matvec(design, c) for c in coef_ref)
     resid = tuple(tuple(ycols[j][i] - fitted[j][i] for i in range(n)) for j in range(p))
+    back = _frame_to_reference(centre, half, tm, q)
+    coef = tuple(
+        tuple(
+            math.fsum(c[t] * back[t][s] for t in range(width) if back[t][s] != 0.0)
+            for s in range(width)
+        )
+        for c in coef_ref
+    )
+    c_inv = tuple(
+        tuple(
+            math.fsum(
+                back[t][a] * c_ref[t][r] * back[r][b]
+                for t in range(width)
+                for r in range(width)
+                if back[t][a] != 0.0 and back[r][b] != 0.0
+            )
+            for b in range(width)
+        )
+        for a in range(width)
+    )
+    if not all(math.isfinite(v) for c in coef for v in c) or not all(
+        math.isfinite(v) for row in c_inv for v in row
+    ):
+        raise ValueError(
+            "the coefficients are not representable in the units of the references"
+        )
     dof = n - width
     if error_covariance is None:
         sigma = tuple(
@@ -1803,7 +1992,13 @@ class QuadraticGainInverse(MatrixGainInverse):
     Attributes:
         iterations: Newton iterations performed.
         step_size: Largest scaled change of ``x`` in the last iteration.
-        converged: Whether the last step was below the tolerance.
+        converged: Whether the last step was below the tolerance and, for
+            ``p = q``, the reading is reproduced by the estimate (see
+            :func:`quadratic_gain_inverse_prediction`).
+        reason: Empty when ``converged``; otherwise why the result is not an
+            inverse prediction. The covariance of a result that is not
+            ``converged`` is the first-order formula evaluated at the
+            returned point and is not valid.
 
     References:
         [EQ-MEAS-CAL-084].
@@ -1813,6 +2008,7 @@ class QuadraticGainInverse(MatrixGainInverse):
     iterations: int
     step_size: float
     converged: bool
+    reason: str = ""
 
 
 def _model_terms(
@@ -1874,8 +2070,21 @@ def quadratic_gain_inverse_prediction(
     ``tolerance`` or has stopped shrinking below ``1e-7`` for three
     iterations (the rounding floor of an ill-conditioned problem); for
     ``p = q`` and ``W`` the identity it is Newton's method on
-    ``f(x) = y0``. The iteration starts from the linear inverse of ``G`` and
-    ``b``. By the implicit-function theorem, with
+    ``f(x) = y0``. The scaled step is the largest ``|step_a| / s_a`` with
+    ``s_a = max(|x_a|, l_a)``, where ``l_a = 1 / sqrt(n C_aa)`` is a length
+    in the unit of reference ``a`` taken from the design inverse ``C`` of
+    the fit (the root-mean-square part of that reference not explained by
+    the other columns of the design), so the test does not depend on the
+    unit of the references. For ``p = q`` a root of ``f(x) = y0`` must
+    exist, so the estimate counts as converged only if the reading is
+    reproduced: every ``|r_i|`` is at most ``1e-6 sqrt(Sigma_0,ii)`` plus
+    the rounding allowance
+    ``1e-7 sum_a |J_ia| s_a + 1e-9 max(|y0_i|, |f_i|)``. A
+    stationary point of the objective with a larger residual (a reading
+    outside the range of the calibration, where ``J`` vanishes) returns
+    ``converged=False`` with a ``reason``; for ``p > q`` a residual is the
+    expected least-squares misfit and is not tested. The iteration starts from
+    the linear inverse of ``G`` and ``b``. By the implicit-function theorem, with
     ``A = J'WJ - sum_a (W r)_a H_a``,
     ``dx/d theta_(j, t) = A^-1 ((d phi_t / d x) (W r)_j - J'W_{.j} phi_t)``
     and ``dx/dy0 = A^-1 J'W``, and
@@ -1954,6 +2163,31 @@ def quadratic_gain_inverse_prediction(
         wr = matvec(w, r)
         return math.fsum(a * b for a, b in zip(r, wr, strict=True))
 
+    lengths = []
+    for a in range(q):
+        diagonal = fit.design_inverse[a][a]
+        lengths.append(
+            1.0 / (math.sqrt(fit.n) * math.sqrt(diagonal))
+            if 0.0 < diagonal < math.inf
+            else 0.0
+        )
+
+    def scales(point: Vector) -> list[float]:
+        """Return the length ``s_a`` of each component at a point.
+
+        Args:
+            point: Reference vector.
+
+        Returns:
+            ``max(|x_a|, l_a)``, or 1 for a component in which both are zero.
+
+        References:
+            [EQ-MEAS-CAL-084]. No new equation.
+
+        """
+        out = [max(abs(v), length) for v, length in zip(point, lengths, strict=True)]
+        return [s if 0.0 < s < math.inf else 1.0 for s in out]
+
     iterations = 0
     step_size = math.inf
     stalled = 0
@@ -1981,8 +2215,10 @@ def quadratic_gain_inverse_prediction(
                 step = matvec(inverse_spd(gauss), score)
             except ValueError as exc:
                 raise ValueError("the Jacobian must have full column rank") from exc
-        scale = max(1.0, max(abs(v) for v in x))
-        previous, step_size = step_size, max(abs(v) for v in step) / scale
+        previous, step_size = (
+            step_size,
+            max(abs(v) / s for v, s in zip(step, scales(x), strict=True)),
+        )
         iterations += 1
         if step_size < tol:
             x = tuple(a + s for a, s in zip(x, step, strict=True))
@@ -2006,6 +2242,21 @@ def quadratic_gain_inverse_prediction(
             break
     mean, jac, hess = _model_terms(fit, x)
     r = tuple(a - b for a, b in zip(y0, mean, strict=True))
+    reason = "" if step_size < tol or settled else "the iteration did not converge"
+    if not reason and p == q:
+        final = scales(x)
+        for i in range(p):
+            allowance = (
+                1e-6 * math.sqrt(max(sigma0[i][i], 0.0))
+                + _FLOOR * math.fsum(abs(jac[i][a]) * final[a] for a in range(q))
+                + 1e-9 * max(abs(y0[i]), abs(mean[i]))
+            )
+            if not abs(r[i]) <= allowance:
+                reason = (
+                    f"the reading is not reproduced: residual {r[i]:.6g} of channel "
+                    f"{i} exceeds {allowance:.3g}, so no reference vector gives it"
+                )
+                break
     wr = matvec(w, r)
     jw = matmul(transpose(jac), w)
     full = _freeze(
@@ -2052,7 +2303,8 @@ def quadratic_gain_inverse_prediction(
         dof=fit.dof,
         iterations=iterations,
         step_size=step_size,
-        converged=step_size < tol or settled,
+        converged=not reason,
+        reason=reason,
     )
 
 

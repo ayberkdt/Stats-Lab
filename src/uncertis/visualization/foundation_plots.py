@@ -16,7 +16,7 @@ possible, horizontal hairline grids, and no dual y-axes.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 from uncertis.core import (
@@ -195,6 +195,63 @@ def plot_bernoulli_pmf(distribution: Bernoulli, *, ax: Any | None = None) -> Any
     return axes
 
 
+def _require_integer(value: object, *, name: str) -> int:
+    """Return ``value`` when it is an integer of any sign.
+
+    Args:
+        value: Candidate integer; booleans are rejected.
+        name: Parameter name used in an error message.
+
+    Returns:
+        The validated integer.
+
+    Raises:
+        TypeError: If ``value`` is not an integer.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. This is a software-domain validator and does
+        not evaluate a mathematical equation.
+
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be an integer")
+    return value
+
+
+def _largest_mass_clause(support: Sequence[int], masses: Sequence[float]) -> str:
+    """Say where a mass function is largest, without a peak that is not one.
+
+    Masses within ``1e-9`` of the largest one, relatively, are taken as equal
+    to it: equal masses computed through logarithms differ in the last digits.
+
+    Args:
+        support: The integers of the window, ascending.
+        masses: Their masses, of which the largest is positive.
+
+    Returns:
+        ``"peaks at k = m"`` for one largest mass; otherwise a clause that
+        names the two counts, the run of counts, the whole window or the
+        number of counts that share the largest mass.
+
+    References:
+        [REF-ROSS-2019, Chapter 4]. No equation is evaluated.
+
+    """
+    largest = max(masses)
+    floor = largest * (1.0 - 1e-9)
+    tied = [k for k, mass in zip(support, masses, strict=True) if mass >= floor]
+    first, last = tied[0], tied[-1]
+    if len(tied) == 1:
+        return f"peaks at k = {first}"
+    if len(tied) == 2:
+        return f"is largest at k = {first} and k = {last}"
+    if len(tied) == len(support):
+        return f"is the same at every k from {first} to {last}"
+    if last - first + 1 == len(tied):
+        return f"is largest at every k from {first} to {last}"
+    return f"is largest at {len(tied)} values of k between {first} and {last}"
+
+
 @themed
 def plot_integer_pmf(
     distribution: ProbabilityMassFunction[int],
@@ -207,10 +264,20 @@ def plot_integer_pmf(
 
     The window is explicit because count distributions such as Poisson may have
     infinite support; the subtitle reports the probability mass outside it.
+    Negative integers are admitted, for laws such as a discrete uniform on
+    ``-3..3``; the axis is then labelled "Value k", not "Count k". When
+    every mass in the window is zero (for example far in the tail of a Poisson
+    law, where the masses underflow) the title says that the window holds no
+    representable mass instead of naming a peak. A peak is named only when
+    one count has the largest mass: masses within ``1e-9`` of the largest,
+    relatively, count as equal to it, and the title then names both counts,
+    the run of counts, or says that the mass is the same at every count (a
+    Poisson law with an integer rate ``m`` has equal masses at ``m - 1`` and
+    ``m``; a discrete uniform law has no peak).
 
     Args:
         distribution: Integer-valued object exposing ``pmf``.
-        lower: Inclusive lower display bound.
+        lower: Inclusive lower display bound, of either sign.
         upper: Inclusive upper display bound, not below ``lower``.
         ax: Optional Matplotlib axes; a new axes is created when omitted.
 
@@ -228,8 +295,8 @@ def plot_integer_pmf(
         [REF-ROSS-2019, Chapter 4], [REF-MATPLOTLIB].
 
     """
-    checked_lower = require_non_negative_integer(lower, name="lower")
-    checked_upper = require_non_negative_integer(upper, name="upper")
+    checked_lower = _require_integer(lower, name="lower")
+    checked_upper = _require_integer(upper, name="upper")
     if checked_upper < checked_lower:
         raise ValueError("upper must not be below lower")
     support = tuple(range(checked_lower, checked_upper + 1))
@@ -237,18 +304,30 @@ def plot_integer_pmf(
     axes = new_axes(ax)
     palette = active_palette()
     _lollipops(axes, support, masses, palette.observed)
-    mode = support[max(range(len(masses)), key=lambda index: masses[index])]
     outside = max(0.0, 1.0 - math.fsum(masses))
     axes.set_ylim(0.0, max(masses, default=0.0) * 1.15 or 1.0)
     axes.set_xlim(checked_lower - 0.6, checked_upper + 0.6)
     axes.xaxis.set_major_locator(_integer_locator())
-    axis_labels(axes, "Count k", axis_title("probability_mass"))
-    title_block(
+    axis_labels(
         axes,
-        f"{type(distribution).__name__} mass peaks at k = {mode}",
-        f"Window k = {checked_lower}..{checked_upper}; mass outside the window "
-        f"= {outside:.2g}",
+        "Value k" if checked_lower < 0 else "Count k",
+        axis_title("probability_mass"),
     )
+    name = type(distribution).__name__
+    window = f"Window k = {checked_lower}..{checked_upper}"
+    if max(masses) > 0.0:
+        title_block(
+            axes,
+            f"{name} mass {_largest_mass_clause(support, masses)}",
+            f"{window}; mass outside the window = {outside:.2g}",
+        )
+    else:
+        title_block(
+            axes,
+            f"The window k = {checked_lower}..{checked_upper} holds no "
+            "representable mass",
+            f"{name} masses are zero here; mass outside the window = {outside:.2g}",
+        )
     return axes
 
 
@@ -400,7 +479,10 @@ def plot_continuous_functions(
 
     Density can exceed one while CDF and survival are probabilities, so they
     live in two stacked panels with their own single y-axis instead of a
-    misleading dual-axis overlay.
+    misleading dual-axis overlay. A density that is positive infinity at an
+    evaluation point (for example Gamma with shape below one at zero) is not
+    drawn there: the density axis is limited from the finite values and the
+    subtitle names the points at which the density is infinite.
 
     Args:
         distribution: Continuous law that also exposes a direct survival method.
@@ -415,7 +497,8 @@ def plot_continuous_functions(
 
     Raises:
         TypeError: If bounds or points have invalid types, or survival is absent.
-        ValueError: If bounds are invalid or fewer than two points are requested.
+        ValueError: If bounds are invalid, fewer than two points are requested,
+            or the density is NaN or negative infinity at an evaluation point.
 
     Equation:
         [EQ-DIST-UNIF-001], [EQ-DIST-UNIF-002], [EQ-DIST-EXP-001],
@@ -437,6 +520,9 @@ def plot_continuous_functions(
     step = (checked_upper - checked_lower) / (checked_points - 1)
     xs = tuple(checked_lower + index * step for index in range(checked_points))
     densities = tuple(distribution.pdf(x) for x in xs)
+    for x, density in zip(xs, densities, strict=True):
+        if math.isnan(density) or density == -math.inf:
+            raise ValueError(f"density is not defined at x = {x:g}")
     cdf = tuple(distribution.cdf(x) for x in xs)
     survival = tuple(distribution.sf(x) for x in xs)
     from mpl_toolkits.axes_grid1 import make_axes_locatable
@@ -447,11 +533,20 @@ def plot_continuous_functions(
         "bottom", size="100%", pad=0.35, sharex=density_axes
     )
     new_axes(probability_axes)
-    line(density_axes, xs, densities, color=palette.observed)
+    drawn = tuple((x, d) for x, d in zip(xs, densities, strict=True) if d < math.inf)
+    drawn_xs = tuple(x for x, _ in drawn)
+    drawn_densities = tuple(d for _, d in drawn)
+    unbounded = tuple(x for x, d in zip(xs, densities, strict=True) if d == math.inf)
+    line(density_axes, drawn_xs, drawn_densities, color=palette.observed)
     density_axes.fill_between(
-        xs, 0.0, densities, color=palette.observed, alpha=0.12, linewidth=0.0
+        drawn_xs,
+        0.0,
+        drawn_densities,
+        color=palette.observed,
+        alpha=0.12,
+        linewidth=0.0,
     )
-    density_axes.set_ylim(0.0, max(densities) * 1.12 or 1.0)
+    density_axes.set_ylim(0.0, max(drawn_densities, default=0.0) * 1.12 or 1.0)
     density_axes.tick_params(axis="x", labelbottom=False, length=0)
     density_axes.spines["bottom"].set_visible(False)
     axis_labels(density_axes, y=axis_title("density"))
@@ -466,10 +561,16 @@ def plot_continuous_functions(
             (xs[-1], survival[-1], "survival S(x)", palette.series[1]),
         ),
     )
+    infinite_note = (
+        "; infinite at " + ", ".join(f"x = {x:g}" for x in unbounded) + ", not drawn"
+        if unbounded
+        else ""
+    )
     title_block(
         density_axes,
         f"{type(distribution).__name__}: density, CDF, and survival",
-        "Top: density (not a probability). Bottom: F(x) + S(x) = 1 everywhere",
+        f"Top: density (not a probability{infinite_note}). "
+        "Bottom: F(x) + S(x) = 1 everywhere",
     )
     return density_axes
 
@@ -749,7 +850,10 @@ def plot_normal_pdf(
         The populated Matplotlib axes.
 
     Raises:
-        ValueError: If ``standard_deviations <= 0`` or ``points < 2``.
+        TypeError: If ``standard_deviations`` is not a real number or
+            ``points`` is not an integer.
+        ValueError: If ``standard_deviations`` is not finite, or is not
+            positive, or ``points < 2``.
 
     Equation:
         [EQ-DIST-NORM-001], [EQ-DIST-NORM-002].
@@ -758,16 +862,18 @@ def plot_normal_pdf(
         [REF-CASELLA-BERGER-2002, Section 3.3], [REF-MATPLOTLIB].
 
     """
-    if standard_deviations <= 0.0:
+    half_width = require_finite_real(standard_deviations, name="standard_deviations")
+    if half_width <= 0.0:
         raise ValueError("standard_deviations must be positive")
-    if points < 2:
+    checked_points = _require_integer(points, name="points")
+    if checked_points < 2:
         raise ValueError("points must be at least two")
     axes = new_axes(ax)
     palette = active_palette()
     mu, sigma = distribution.mu, distribution.sigma
-    lower = mu - standard_deviations * sigma
-    step = 2.0 * standard_deviations * sigma / (points - 1)
-    xs = tuple(lower + index * step for index in range(points))
+    lower = mu - half_width * sigma
+    step = 2.0 * half_width * sigma / (checked_points - 1)
+    xs = tuple(lower + index * step for index in range(checked_points))
     ys = tuple(distribution.pdf(x) for x in xs)
     inner = tuple((x, y) for x, y in zip(xs, ys, strict=True) if abs(x - mu) <= sigma)
     axes.fill_between(
@@ -839,6 +945,36 @@ def plot_empirical_cdf(values: Iterable[float], *, ax: Any | None = None) -> Any
     return axes
 
 
+_CDF_ROUNDING_MARGIN = 1e-9
+
+
+def _checked_model_cdf(distribution: CumulativeDistribution, x: float) -> float:
+    """Evaluate a model cdf and refuse a value that is not a probability.
+
+    Args:
+        distribution: Object exposing ``cdf``.
+        x: Evaluation point.
+
+    Returns:
+        The model value at ``x``.
+
+    Raises:
+        ValueError: If the value is not a finite number in ``[0, 1]`` up to a
+            rounding margin of ``1e-9``.
+
+    References:
+        [REF-NIST-GOF]. A distribution function takes values in ``[0, 1]``.
+
+    """
+    value = distribution.cdf(x)
+    if not -_CDF_ROUNDING_MARGIN <= value <= 1.0 + _CDF_ROUNDING_MARGIN:
+        raise ValueError(
+            f"{type(distribution).__name__}.cdf({x:g}) = {value!r} is not a "
+            "probability in [0, 1]"
+        )
+    return value
+
+
 @themed
 def plot_fitted_cdf(
     values: Iterable[float],
@@ -864,7 +1000,11 @@ def plot_fitted_cdf(
 
     Raises:
         TypeError: If observations, distribution, or points have invalid types.
-        ValueError: If observations are invalid or fewer than two points are used.
+        ValueError: If observations are invalid, fewer than two points are
+            used, or the model cdf returns, at a sample point or on the model
+            curve, a value that is not a finite number in [0, 1] (an excess
+            of up to 1e-9 is rounding and is accepted); the message names the
+            model and the first such point.
 
     Equation:
         [EQ-STAT-005], [EQ-INF-GOF-KS-001].
@@ -890,10 +1030,12 @@ def plot_fitted_cdf(
     n = len(sample)
     gap, gap_x, gap_y = 0.0, unique[0], 0.0
     for index, value in enumerate(sample):
-        model_value = distribution.cdf(value)
+        model_value = _checked_model_cdf(distribution, value)
         for candidate in ((index + 1) / n, index / n):
             if abs(candidate - model_value) > gap:
                 gap, gap_x, gap_y = abs(candidate - model_value), value, model_value
+    model_curve = tuple(_checked_model_cdf(distribution, x) for x in xs)
+    model_end = _checked_model_cdf(distribution, upper)
     axes = new_axes(ax)
     palette = active_palette()
     axes.step(
@@ -907,7 +1049,7 @@ def plot_fitted_cdf(
     line(
         axes,
         xs,
-        tuple(distribution.cdf(x) for x in xs),
+        model_curve,
         color=palette.model,
         dashes=FITTED,
     )
@@ -921,7 +1063,7 @@ def plot_fitted_cdf(
             (upper, 1.0, f"empirical (n={n})", palette.observed),
             (
                 upper,
-                distribution.cdf(upper),
+                model_end,
                 f"{type(distribution).__name__} fit",
                 palette.model,
             ),
@@ -958,7 +1100,11 @@ def plot_refinement_convergence(
 
     Raises:
         TypeError: If any refinement argument is not real.
-        ValueError: If refinement assumptions needed by the estimators fail.
+        ValueError: If refinement assumptions needed by the estimators fail,
+            if the two refinement differences have opposite signs (the
+            sequence oscillates and has no monotone order), or if an error
+            against the extrapolated value is zero to working precision and
+            cannot be placed on a logarithmic axis.
         OverflowError: If extrapolation is not representable.
 
     Equation:
@@ -971,12 +1117,22 @@ def plot_refinement_convergence(
     order = observed_order_of_accuracy(
         coarse, medium, fine, refinement_ratio=refinement_ratio
     )
+    if (coarse - medium > 0.0) != (medium - fine > 0.0):
+        raise ValueError(
+            "the sequence oscillates: its two refinement differences have "
+            "opposite signs, so no monotone convergence order exists"
+        )
     extrapolated = richardson_extrapolation(
         medium, fine, refinement_ratio=refinement_ratio, order=order
     )
     ratio = require_finite_real(refinement_ratio, name="refinement_ratio")
     steps = (1.0, 1.0 / ratio, 1.0 / (ratio * ratio))
     errors = tuple(abs(value - extrapolated) for value in (coarse, medium, fine))
+    if 0.0 in errors:
+        raise ValueError(
+            "an error against the extrapolated value is zero to working "
+            "precision and has no position on a logarithmic axis"
+        )
     axes = new_axes(ax)
     palette = active_palette()
     guide_x = (steps[0] * 1.15, steps[-1] / 1.15)
@@ -1006,6 +1162,63 @@ def plot_refinement_convergence(
     return axes
 
 
+def _three_digits(value: float) -> str:
+    """Write a positive number to three significant digits.
+
+    The ``g`` format is used: ``2.5``, ``1230``, and an exponent from
+    ``1e+06`` upwards and below ``0.0001``.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+    """
+    return f"{float(f'{value:.3g}'):g}"
+
+
+def _interval_width_title(
+    confidence: float, sizes: tuple[int, ...], first: float, last: float
+) -> str:
+    """State how the interval width changed between the first and last size.
+
+    The factor is the ratio of the two widths read from the data; a width of
+    zero is named instead of being divided by.
+
+    Args:
+        confidence: Confidence level of the last interval.
+        sizes: Strictly increasing sample sizes.
+        first: Width of the first interval.
+        last: Width of the last interval.
+
+    Returns:
+        A title that says narrows, widens, keeps, or zero width.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+
+    """
+    head = f"The {confidence:.0%} interval"
+    growth = (
+        str(sizes[-1] // sizes[0])
+        if sizes[-1] % sizes[0] == 0
+        else _three_digits(sizes[-1] / sizes[0])
+    )
+    tail = f"as N grows {growth}x"
+    if first == 0.0 and last == 0.0:
+        return f"{head} has zero width at N = {sizes[0]} and N = {sizes[-1]}"
+    if last == 0.0:
+        return f"{head} shrinks to zero width {tail}"
+    if first == 0.0:
+        return f"{head} widens from zero width {tail}"
+    factor = max(first, last) / min(first, last)
+    if math.isinf(factor):
+        factor_text = "by more than 1e308"
+    elif _three_digits(factor) == "1":
+        return f"{head} keeps its width {tail}"
+    else:
+        factor_text = f"{_three_digits(factor)}x"
+    return f"{head} {'narrows' if first > last else 'widens'} {factor_text} {tail}"
+
+
 @themed
 def plot_monte_carlo_convergence(
     estimates: Iterable[MonteCarloEstimate],
@@ -1023,7 +1236,10 @@ def plot_monte_carlo_convergence(
         ax: Optional Matplotlib axes; a new axes is created when omitted.
 
     Returns:
-        Axes with log-sample-size estimate path and confidence band.
+        Axes with log-sample-size estimate path and confidence band. The
+        title states what the interval width did between the first and the
+        last estimate: it narrows or widens by a factor given to three
+        significant digits, keeps its width, or has or reaches zero width.
 
     Raises:
         TypeError: If an item is not a Monte Carlo estimate.
@@ -1062,11 +1278,10 @@ def plot_monte_carlo_convergence(
         reference_line(axes, y=checked_reference, label=reference_label)
     confidence = trace[-1].confidence_interval.confidence
     axis_labels(axes, axis_title("sample_size"), axis_title("estimate"))
-    width_ratio = (uppers[0] - lowers[0]) / max(uppers[-1] - lowers[-1], 1e-300)
+    width_last = uppers[-1] - lowers[-1]
     title_block(
         axes,
-        f"The {confidence:.0%} interval narrows {width_ratio:.0f}x as N grows "
-        f"{sizes[-1] // sizes[0]}x",
+        _interval_width_title(confidence, sizes, uppers[0] - lowers[0], width_last),
         "Line: running Monte Carlo estimate. Band: its reported confidence interval",
     )
     return axes
@@ -1088,13 +1303,15 @@ def plot_efficiency_comparison(
         ax: Optional Matplotlib axes; a new axes is created when omitted.
 
     Returns:
-        Axes showing variance-cost gain per strategy. Infinite gains are
-        rejected because no finite logarithmic position can represent a
-        zero-variance candidate.
+        Axes showing variance-cost gain per strategy. Infinite and zero
+        gains are rejected because no finite logarithmic position can
+        represent a zero-variance candidate or a candidate of no efficiency;
+        a subnormal positive gain is drawn like any other.
 
     Raises:
         TypeError: If an item is not an efficiency comparison.
-        ValueError: If input is empty, baselines differ, or a gain is non-finite.
+        ValueError: If input is empty, baselines differ, or a gain is not a
+            positive finite number; the message names the entry.
 
     Equation:
         [EQ-MC-EFF-001].
@@ -1111,8 +1328,13 @@ def plot_efficiency_comparison(
             raise TypeError(f"comparisons[{index}] must be an EfficiencyComparison")
         if comparison.baseline_label != records[0].baseline_label:
             raise ValueError("all comparisons must share one baseline label")
-        if not math.isfinite(comparison.efficiency_gain):
-            raise ValueError("efficiency gains must be finite for plotting")
+        gain = comparison.efficiency_gain
+        if not (math.isfinite(gain) and gain > 0.0):
+            raise ValueError(
+                f"comparisons[{index}] ({comparison.candidate_label!r}): "
+                "efficiency gains must be finite and positive for a "
+                f"logarithmic axis, got {gain!r}"
+            )
     ordered = sorted(records, key=lambda record: record.efficiency_gain)
     labels = tuple(record.candidate_label for record in ordered)
     gains = tuple(record.efficiency_gain for record in ordered)

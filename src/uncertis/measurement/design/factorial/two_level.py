@@ -173,13 +173,19 @@ class FractionalFactorial:
     defining_words: tuple[str, ...]
 
     @property
-    def resolution(self) -> int:
+    def resolution(self) -> int | None:
         """Return the length of the shortest defining word.
+
+        Returns:
+            The resolution, or ``None`` for a full factorial, which has no
+            defining word.
 
         References:
             [EQ-MEAS-DOE-001], [REF-BOX-HUNTER-1961].
 
         """
+        if not self.defining_words:
+            return None
         return min(len(w.lstrip("+-")) for w in self.defining_words)
 
     @property
@@ -196,10 +202,15 @@ class FractionalFactorial:
     def defining_relation(self) -> str:
         """Return the defining relation as text, for example ``"I = ABCD"``.
 
+        A full factorial has no defining word; its relation is the identity
+        alone, ``"I"``.
+
         References:
             [EQ-MEAS-DOE-001], [REF-BOX-HUNTER-1961].
 
         """
+        if not self.defining_words:
+            return "I"
         words = [w[1:] if w.startswith("+") else w for w in self.defining_words]
         return "I = " + " = ".join(words)
 
@@ -345,11 +356,15 @@ def foldover(
 
     Args:
         rows: Coded design rows.
-        columns: Columns whose signs are reversed in the second half;
-            ``None`` reverses all (full foldover).
+        columns: Zero-based column indices whose signs are reversed in the
+            second half; ``None`` reverses all (full foldover).
 
     Returns:
         The combined rows.
+
+    Raises:
+        TypeError: If ``columns`` is a string or an index is not an integer.
+        ValueError: If an index is not a column of the rows.
 
     References:
         [REF-MONTGOMERY-2017], [REF-BOX-HUNTER-1961]. No mathematical
@@ -357,7 +372,19 @@ def foldover(
 
     """
     width = len(rows[0])
-    flip = set(range(width)) if columns is None else set(columns)
+    if columns is None:
+        flip = set(range(width))
+    else:
+        if isinstance(columns, str):
+            raise TypeError("columns must be a sequence of integer indices")
+        for index in columns:
+            if isinstance(index, bool) or not isinstance(index, int):
+                raise TypeError(f"column index {index!r} is not an integer")
+            if not 0 <= index < width:
+                raise ValueError(
+                    f"column index {index} is not a column of the {width}-column design"
+                )
+        flip = set(columns)
     second = tuple(tuple(-v if j in flip else v for j, v in enumerate(r)) for r in rows)
     return tuple(tuple(float(v) for v in r) for r in rows) + second
 
@@ -400,18 +427,28 @@ def two_level_effects(
     [EQ-MEAS-DOE-002]. The residual standard deviation sequence refits the
     mean plus the largest terms by absolute coefficient.
 
+    The divisor ``n`` equals the sum of squares ``x^T x`` of a column only
+    when every entry is ``-1`` or ``+1``. Rows with other entries (a centre
+    run of zeros, the zero rows of a definitive screening design, the axial
+    points of a central composite design) are therefore refused rather than
+    estimated with the wrong divisor; fit those designs by general least
+    squares.
+
     Args:
         rows: Coded rows with orthogonal ``+-1`` term columns.
         response: One response per row.
         factors: Letters naming the columns; defaults to ``A``, ``B``, ...
-        terms: Effect words to estimate; defaults to every interaction of
-            the factors (the saturated model of a full factorial).
+        terms: Effect words to estimate, each at most once; defaults to every
+            interaction of the factors (the saturated model of a full
+            factorial).
 
     Returns:
         The coefficients, effects and residual SD sequence.
 
     Raises:
-        ValueError: If the requested term columns are not mutually
+        ValueError: If a row entry is not ``-1`` or ``+1``, a term is listed
+            twice (also under another spelling such as ``"AB"`` and
+            ``"BA"``), or the requested term columns are not mutually
             orthogonal (aliased or unbalanced terms).
 
     References:
@@ -423,6 +460,13 @@ def two_level_effects(
     if len(y) != n:
         raise ValueError("one response per row is required")
     names = factors if factors is not None else _letters(len(rows[0]))
+    for i, row in enumerate(rows):
+        for j, entry in enumerate(row):
+            if entry not in (-1.0, 1.0):
+                raise ValueError(
+                    "two_level_effects needs coded rows of -1 and +1 only: "
+                    f"row {i}, column {j} is {entry!r}"
+                )
     if terms is None:
         words = [
             "".join(c)
@@ -431,6 +475,9 @@ def two_level_effects(
         ]
     else:
         words = [_canonical(t) for t in terms if _canonical(t) != "I"]
+        repeated = sorted({w for w in words if words.count(w) > 1})
+        if repeated:
+            raise ValueError(f"terms listed more than once: {', '.join(repeated)}")
     cols = {"I": tuple(1.0 for _ in rows)}
     cols.update({w: effect_column(rows, w, names) for w in words})
     keys = list(cols)
@@ -504,8 +551,11 @@ def lenth_test(contrasts: Sequence[float], level: float = 0.95) -> LenthResult:
         The result; ``active`` lists contrasts beyond the simultaneous margin.
 
     Raises:
-        ValueError: If fewer than three contrasts are given or every
-            contrast is zero.
+        ValueError: If fewer than three contrasts are given, or the pseudo
+            standard error is zero: that happens when every contrast is zero
+            and, more generally, when at least half of the contrasts below
+            ``2.5 s0`` are zero, so that their median is zero and every
+            margin would be zero.
 
     References:
         [EQ-MEAS-DOE-005], [REF-LENTH-1989].
@@ -521,11 +571,12 @@ def lenth_test(contrasts: Sequence[float], level: float = 0.95) -> LenthResult:
     absolute = [abs(v) for v in c]
     s0 = 1.5 * _median(absolute)
     trimmed = [v for v in absolute if v < 2.5 * s0]
-    if s0 == 0.0 or not trimmed:
+    pse = 1.5 * _median(trimmed) if trimmed else 0.0
+    if pse == 0.0:
         raise ValueError(
-            "the pseudo standard error is zero; Lenth's method is undefined"
+            "the pseudo standard error is zero because at least half of the "
+            "contrasts used for it are zero; Lenth's method is undefined"
         )
-    pse = 1.5 * _median(trimmed)
     dof = m / 3.0
     law = StudentT(dof)
     me = law.quantile(0.5 + lev / 2.0) * pse
@@ -790,14 +841,16 @@ class Factor:
             coded: Coded level.
 
         Returns:
-            ``centre + coded * half_range``.
+            ``centre + coded * half_range``. The centre and half range are
+            formed from halves of the bounds, so a range wider than the
+            largest double (``-1e308`` to ``1e308``) does not overflow.
 
         References:
             [EQ-MEAS-DOE-002], [REF-MONTGOMERY-2017].
 
         """
-        centre = 0.5 * (self.low + self.high)
-        half = 0.5 * (self.high - self.low)
+        centre = 0.5 * self.low + 0.5 * self.high
+        half = 0.5 * self.high - 0.5 * self.low
         return centre + require_finite_real(coded, name="coded") * half
 
     def encode(self, value: float) -> float:
@@ -813,9 +866,12 @@ class Factor:
             [EQ-MEAS-DOE-002], [REF-MONTGOMERY-2017].
 
         """
-        centre = 0.5 * (self.low + self.high)
-        half = 0.5 * (self.high - self.low)
-        return (require_finite_real(value, name="value") - centre) / half
+        centre = 0.5 * self.low + 0.5 * self.high
+        half = 0.5 * self.high - 0.5 * self.low
+        shifted = require_finite_real(value, name="value") - centre
+        if math.isinf(shifted):
+            return (0.5 * value - 0.5 * centre) / (0.5 * half)
+        return shifted / half
 
 
 def decode_rows(
@@ -898,6 +954,23 @@ class Estimability:
         return not self.dependent
 
 
+def _unit_scaled(values: Sequence[float]) -> list[float]:
+    """Return ``values`` times the power of two that puts the largest in ``[1/2, 1)``.
+
+    The scaling is exact for entries of the same order and leaves a zero
+    column unchanged.
+
+    References:
+        Project API policy [REF-UNCERTIS-API]. No equation is evaluated.
+
+    """
+    largest = max((abs(v) for v in values), default=0.0)
+    if largest == 0.0:
+        return list(values)
+    exponent = math.frexp(largest)[1]
+    return [math.ldexp(v, -exponent) for v in values]
+
+
 def check_estimability(
     columns: Mapping[str, Sequence[float]], *, rtol: float = 1e-10
 ) -> Estimability:
@@ -906,23 +979,34 @@ def check_estimability(
     Modified Gram-Schmidt in the given order: a column whose residual norm
     falls below ``rtol`` times its own norm is dependent. A block that
     coincides with a treatment (all of one treatment on one day) shows up as
-    a dependent column.
+    a dependent column. Each column is first multiplied by the power of two
+    that brings its largest entry into ``[1/2, 1)``; the decision is
+    unchanged by that scaling, and squares of entries near ``1e-200`` or
+    ``1e200`` neither underflow nor overflow.
 
     Args:
         columns: Named columns of equal length, in model order.
-        rtol: Relative tolerance of the rank decision.
+        rtol: Relative tolerance of the rank decision, finite and
+            non-negative.
 
     Returns:
         The diagnosis.
+
+    Raises:
+        ValueError: If the columns differ in length or ``rtol`` is negative.
 
     References:
         [REF-MONTGOMERY-2017]. No mathematical equation is evaluated.
 
     """
+    tolerance = require_finite_real(rtol, name="rtol")
+    if tolerance < 0.0:
+        raise ValueError("rtol must be non-negative")
     names = list(columns)
     vectors = [[require_finite_real(v, name=k) for v in columns[k]] for k in names]
     if len({len(v) for v in vectors}) > 1:
         raise ValueError("columns must have equal length")
+    vectors = [_unit_scaled(v) for v in vectors]
     basis: list[list[float]] = []
     dependent = []
     for name, v in zip(names, vectors, strict=True):
@@ -932,7 +1016,7 @@ def check_estimability(
             p = math.fsum(x * y for x, y in zip(r, b, strict=True))
             r = [x - p * y for x, y in zip(r, b, strict=True)]
         norm = math.sqrt(math.fsum(x * x for x in r))
-        if norm0 == 0.0 or norm <= rtol * norm0:
+        if norm0 == 0.0 or norm <= tolerance * norm0:
             dependent.append(name)
         else:
             basis.append([x / norm for x in r])
@@ -1263,7 +1347,10 @@ def column_randomization_test(
     strata are given (blocks, or whole plots) [EQ-MEAS-DOE-010]. All
     arrangements are enumerated when there are at most ``max_exact``;
     otherwise ``draws`` random re-assignments are used with the add-one
-    p-value, which is never zero.
+    p-value, which is never zero. Ties are decided within a tolerance of
+    ``1e-9`` times ``2 sum|y| / n``, with no absolute floor, so the p-value
+    does not depend on the scale of the values (``1e-310`` times a sample
+    gives the p-value of the sample).
 
     Args:
         column: The contrast column ``c`` (``+-1`` entries).
@@ -1306,7 +1393,7 @@ def column_randomization_test(
         groups.setdefault(label, []).append(index)
     scale = 2.0 / n
     observed = scale * math.fsum(a * b for a, b in zip(c, y, strict=True))
-    tol = 1e-9 * max(scale * math.fsum(abs(v) for v in y), 1e-300)
+    tol = 1e-9 * scale * math.fsum(abs(v) for v in y)
     total = 1
     for members in groups.values():
         total *= _multiset_count([c[i] for i in members])
