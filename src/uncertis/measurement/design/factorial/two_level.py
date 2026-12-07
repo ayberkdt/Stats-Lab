@@ -1347,11 +1347,10 @@ def column_randomization_test(
     strata are given (blocks, or whole plots) [EQ-MEAS-DOE-010]. All
     arrangements are enumerated when there are at most ``max_exact``;
     otherwise ``draws`` random re-assignments are used with the add-one
-    p-value, which is never zero. Ties are decided within a relative
-    tolerance of ``1e-9`` of the statistic's scale; the values are first
-    multiplied by a power of two, so the p-value does not depend on the
-    scale of the values (``1e-310`` times a sample gives the p-value of the
-    sample). The reported statistic is on the scale of the values.
+    p-value, which is never zero. Ties are decided within a tolerance of
+    ``1e-9`` times ``2 sum|y| / n``, with no absolute floor, so the p-value
+    does not depend on the scale of the values (``1e-310`` times a sample
+    gives the p-value of the sample).
 
     Args:
         column: The contrast column ``c`` (``+-1`` entries).
@@ -1394,9 +1393,6 @@ def column_randomization_test(
         groups.setdefault(label, []).append(index)
     scale = 2.0 / n
     observed = scale * math.fsum(a * b for a, b in zip(c, y, strict=True))
-    shift = math.frexp(max(abs(v) for v in y))[1] if any(y) else 0
-    y = [math.ldexp(v, -shift) for v in y]
-    compared = scale * math.fsum(a * b for a, b in zip(c, y, strict=True))
     tol = 1e-9 * scale * math.fsum(abs(v) for v in y)
     total = 1
     for members in groups.values():
@@ -1416,10 +1412,10 @@ def column_randomization_test(
 
         """
         if alternative == "two-sided":
-            return abs(value) >= abs(compared) - tol
+            return abs(value) >= abs(observed) - tol
         if alternative == "greater":
-            return value >= compared - tol
-        return value <= compared + tol
+            return value >= observed - tol
+        return value <= observed + tol
 
     if total <= max_exact:
         sums = [0.0]

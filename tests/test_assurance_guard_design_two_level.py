@@ -204,6 +204,7 @@ class FoldoverColumns(unittest.TestCase):
             ([2], ValueError),
             ([-1], ValueError),
             ("0", TypeError),
+            ("", TypeError),
             (("A",), TypeError),
             ([0.0], TypeError),
             ([True], TypeError),
