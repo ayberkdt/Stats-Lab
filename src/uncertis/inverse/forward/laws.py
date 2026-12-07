@@ -1610,7 +1610,10 @@ class MaximumLikelihoodResult:
         iterations: Number of accepted steps.
         converged: Whether the decrement tolerance was met.
         stop_reason: ``"decrement_tolerance"``, ``"max_iterations"``,
-            ``"line_search_failed"`` or ``"linear_solve_failed"``.
+            ``"line_search_failed"``, ``"linear_solve_failed"`` or
+            ``"ascent_direction"`` (the solved step has a decrement below
+            ``-tolerance * (1 + |Phi|)``, so it increases the objective; the
+            iterate is not a solution).
         history: The accepted steps.
         linear_iterations: Total LSQR iterations.
 
@@ -1671,8 +1674,9 @@ def maximum_likelihood_linear(
         reference: ``x_ref``; zero by default.
         initial: Starting point (``x_ref`` by default); must be feasible.
         max_iterations: Maximum number of steps.
-        tolerance: Stop when the decrement ``-g'd`` is at most
-            ``tolerance * (1 + |Phi|)``.
+        tolerance: Stop with convergence when the decrement ``-g'd`` lies
+            within ``tolerance * (1 + |Phi|)`` of zero; a decrement below
+            ``-tolerance * (1 + |Phi|)`` is a failure (``"ascent_direction"``).
 
     Returns:
         :class:`MaximumLikelihoodResult`.
@@ -1795,12 +1799,13 @@ def maximum_likelihood_linear(
         direction = [c - p for c, p in zip(candidate, x, strict=True)]
         grad = gradient(x)
         decrement = -math.fsum(g * d for g, d in zip(grad, direction, strict=True))
-        if decrement <= tolerance * (1.0 + abs(objective)):
+        rounding = tolerance * (1.0 + abs(objective))
+        if decrement < -rounding:
+            stop_reason = "ascent_direction"
+            break
+        if decrement <= rounding:
             stop_reason = "decrement_tolerance"
             converged = True
-            break
-        if decrement < 0.0:
-            stop_reason = "line_search_failed"
             break
         step = 1.0
         accepted = False

@@ -179,6 +179,18 @@ def _line_search_options(
     return c1, f, _posint(tries, "max_backtracks")
 
 
+class _NonfiniteDerivative(Exception):
+    """A derivative callback returned a non-finite value inside an inner solve.
+
+    Raised by the solver callbacks and caught by the solver loop, which then
+    stops with the documented ``"nonfinite"`` status.
+
+    References:
+        [EQ-INV-NLX-001].
+
+    """
+
+
 class _Evaluator:
     """Counted whitened residual, ``jvp`` and ``vjp`` of a validated problem.
 
@@ -269,6 +281,8 @@ class _Evaluator:
         out = tuple(float(a) for a in self.model.jvp(x, v))
         if len(out) != self.m:
             raise ValueError(f"jvp must have length {self.m}, got {len(out)}")
+        if not _all_finite(out):
+            raise _NonfiniteDerivative("jvp returned a non-finite value")
         return out
 
     def vjp(self, x: Vector, w: Vector) -> Vector:
@@ -282,6 +296,21 @@ class _Evaluator:
         out = tuple(float(a) for a in self.model.vjp(x, w))
         if len(out) != self.n:
             raise ValueError(f"vjp must have length {self.n}, got {len(out)}")
+        return out
+
+    def vjp_inner(self, x: Vector, w: Vector) -> Vector:
+        """Return ``J(x)' w`` inside an inner solve; non-finite output raises.
+
+        Raises:
+            _NonfiniteDerivative: If the output is not finite.
+
+        References:
+            [EQ-INV-NLX-001].
+
+        """
+        out = self.vjp(x, w)
+        if not _all_finite(out):
+            raise _NonfiniteDerivative("vjp returned a non-finite value")
         return out
 
     def counts(self) -> ModelCounts:
@@ -578,57 +607,67 @@ def bounded_gauss_newton(
 
         p = [0.0] * n
         inner = 0
-        if free_idx:
+        try:
+            if free_idx:
 
-            def forward(
-                q: Vector, _x: Vector = x, _free: list[int] = free_idx
-            ) -> Vector:
-                """Apply ``W J`` restricted to the free variables.
+                def forward(
+                    q: Vector, _x: Vector = x, _free: list[int] = free_idx
+                ) -> Vector:
+                    """Apply ``W J`` restricted to the free variables.
 
-                References:
-                    [EQ-INV-NLX-002].
+                    References:
+                        [EQ-INV-NLX-002].
 
-                """
-                full = [0.0] * n
-                for j, i in enumerate(_free):
-                    full[i] = q[j]
-                return ev.whiten(ev.jvp(_x, tuple(full)))
+                    """
+                    full = [0.0] * n
+                    for j, i in enumerate(_free):
+                        full[i] = q[j]
+                    return ev.whiten(ev.jvp(_x, tuple(full)))
 
-            def adjoint(
-                u: Vector, _x: Vector = x, _free: list[int] = free_idx
-            ) -> Vector:
-                """Apply the transpose of the restricted ``W J``.
+                def adjoint(
+                    u: Vector, _x: Vector = x, _free: list[int] = free_idx
+                ) -> Vector:
+                    """Apply the transpose of the restricted ``W J``.
 
-                References:
-                    [EQ-INV-NLX-002].
+                    References:
+                        [EQ-INV-NLX-002].
 
-                """
-                full = ev.vjp(_x, ev.whiten_transpose(u))
-                return tuple(full[i] for i in _free)
+                    """
+                    full = ev.vjp_inner(_x, ev.whiten_transpose(u))
+                    return tuple(full[i] for i in _free)
 
-            operator = CallbackOperator((ev.m, len(free_idx)), forward, adjoint)
-            sol = lsqr(
-                operator,
-                tuple(-a for a in e),
-                atol=tol,
-                btol=tol,
-                condition_limit=1e12,
-                max_iterations=inner_cap,
+                operator = CallbackOperator((ev.m, len(free_idx)), forward, adjoint)
+                sol = lsqr(
+                    operator,
+                    tuple(-a for a in e),
+                    atol=tol,
+                    btol=tol,
+                    condition_limit=1e12,
+                    max_iterations=inner_cap,
+                )
+                inner = sol.iterations
+                inner_total += inner
+                for j, i in enumerate(free_idx):
+                    p[i] = sol.solution[j]
+            if active:
+                ga = [0.0] * n
+                for i in active:
+                    ga[i] = g[i]
+                gav = tuple(ga)
+                bga = ev.whiten(ev.jvp(x, gav))
+                denom = dot(bga, bga)
+                scale = dot(gav, gav) / denom if denom > 0.0 else 1.0
+                for i in active:
+                    p[i] = -scale * g[i]
+        except _NonfiniteDerivative:
+            reason = "nonfinite"
+            history.append(
+                BoundedGaussNewtonIteration(
+                    accepted, phi, math.nan, len(active), 0.0, 0.0, (), inner
+                )
             )
-            inner = sol.iterations
-            inner_total += inner
-            for j, i in enumerate(free_idx):
-                p[i] = sol.solution[j]
-        if active:
-            ga = [0.0] * n
-            for i in active:
-                ga[i] = g[i]
-            gav = tuple(ga)
-            bga = ev.whiten(ev.jvp(x, gav))
-            denom = dot(bga, bga)
-            scale = dot(gav, gav) / denom if denom > 0.0 else 1.0
-            for i in active:
-                p[i] = -scale * g[i]
+            g = (math.nan,) * n
+            break
         direction = tuple(p)
         slope = dot(g, direction)
         rejected: list[float] = []
@@ -999,16 +1038,23 @@ def robust_gauss_newton(
 
             """
             scaled = tuple(a * b for a, b in zip(_root, u, strict=True))
-            return ev.vjp(_x, ev.whiten_transpose(scaled))
+            return ev.vjp_inner(_x, ev.whiten_transpose(scaled))
 
-        sol = lsqr(
-            CallbackOperator((m, n), forward, adjoint),
-            tuple(-a * b for a, b in zip(root, e, strict=True)),
-            atol=tol,
-            btol=tol,
-            condition_limit=1e12,
-            max_iterations=inner_cap,
-        )
+        try:
+            sol = lsqr(
+                CallbackOperator((m, n), forward, adjoint),
+                tuple(-a * b for a, b in zip(root, e, strict=True)),
+                atol=tol,
+                btol=tol,
+                condition_limit=1e12,
+                max_iterations=inner_cap,
+            )
+        except _NonfiniteDerivative:
+            reason = "nonfinite"
+            history.append(
+                RobustGaussNewtonIteration(accepted, phi, math.nan, down, 0, 0, (), 0)
+            )
+            break
         inner_total += sol.iterations
         direction = sol.solution
         slope = dot(g, direction)

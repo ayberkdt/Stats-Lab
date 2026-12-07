@@ -319,8 +319,10 @@ def simulate_summary(
 
     Raises:
         SimulationFailure: If the simulator or summary raises
-            ``ValueError``/``ArithmeticError`` or returns a non-finite value.
-        ValueError: If the summary is empty (a contract violation).
+            ``ValueError``/``ArithmeticError`` or returns a non-finite value;
+            the call is counted in ``ledger.failures``.
+        ValueError: If the summary is empty (a contract violation raised by
+            this function, not counted as a simulation failure).
 
     References:
         [EQ-INV-SBI-003].
@@ -337,18 +339,18 @@ def simulate_summary(
             if contract.summary is None
             else tuple(float(v) for v in contract.summary(data))
         )
-        if not values:
-            raise ValueError("summary must be non-empty")
         if not all(math.isfinite(v) for v in values):
             raise SimulationFailure("summary returned a non-finite value")
     except SimulationFailure:
         if ledger is not None:
             ledger.failures += 1
         raise
-    except ArithmeticError as error:
+    except (ValueError, ArithmeticError) as error:
         if ledger is not None:
             ledger.failures += 1
         raise SimulationFailure(f"simulation raised {error!r}") from error
+    if not values:
+        raise ValueError("summary must be non-empty")
     return values
 
 
