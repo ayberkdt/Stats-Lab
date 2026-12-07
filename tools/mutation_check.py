@@ -4106,6 +4106,351 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "is not above the stated error of the result"
         ),
     ),
+    Mutant(
+        name="adr0497_dot_partial_sum_overflow_raised",
+        path="uncertis/numerics/linalg/dense.py",
+        old=(
+            "    except (OverflowError, ValueError):\n"
+            "        return _scaled_dot(left, right)\n"
+        ),
+        new=("    except ValueError:\n        return _scaled_dot(left, right)\n"),
+        tests=("test_assurance_guard_overflow.DotOverflowTests",),
+        origin="defect 1 of ADR-0497",
+        meaning=(
+            "an inner product whose partial sum leaves the double "
+            "range raises OverflowError although the sum is "
+            "representable"
+        ),
+    ),
+    Mutant(
+        name="adr0497_dot_opposite_overflows_raised",
+        path="uncertis/numerics/linalg/dense.py",
+        old=(
+            "    except (OverflowError, ValueError):\n"
+            "        return _scaled_dot(left, right)\n"
+        ),
+        new=("    except OverflowError:\n        return _scaled_dot(left, right)\n"),
+        tests=("test_assurance_guard_overflow.DotOverflowTests",),
+        origin="defect 1 of ADR-0497",
+        meaning=(
+            "two products beyond the range with opposite signs raise "
+            "ValueError from the summation"
+        ),
+    ),
+    Mutant(
+        name="adr0497_dot_single_overflow_returned_as_infinite",
+        path="uncertis/numerics/linalg/dense.py",
+        old=(
+            "    if math.isinf(total):\n"
+            "        return _scaled_dot(left, right)\n"
+            "    return total\n"
+        ),
+        new="    return total\n",
+        tests=("test_assurance_guard_range_edge.SingleProductOverflow",),
+        origin="defect 1 of ADR-0497",
+        meaning=(
+            "one product beyond the range makes a representable inner product infinite"
+        ),
+    ),
+    Mutant(
+        name="adr0497_scaled_dot_terms_not_shifted",
+        path="uncertis/numerics/linalg/dense.py",
+        old="math.ldexp(m, e - shift)",
+        new="math.ldexp(m, e)",
+        tests=(
+            "test_assurance_guard_overflow.DotOverflowTests",
+            "test_assurance_guard_range_edge.SingleProductOverflow",
+        ),
+        origin="defect 1 of ADR-0497",
+        meaning=("the scaled inner product sums unscaled terms and overflows again"),
+    ),
+    Mutant(
+        name="adr0497_triangular_row_not_reevaluated",
+        path="uncertis/numerics/linalg/dense.py",
+        old=(
+            "    if math.isfinite(total):\n"
+            "        return total\n"
+            "    return _product_sum_at_the_range_edge(coefficients, "
+            "values)\n"
+        ),
+        new="    return total\n",
+        tests=(
+            "test_assurance_guard_range_edge.TriangularSolveAtTheRangeEdge",
+            "test_assurance_guard_linalg.SubnormalSystems",
+        ),
+        origin="defect 2 of ADR-0497",
+        meaning=(
+            "a row of a triangular solve that meets an overflowed "
+            "component or an overflowing sum returns nan"
+        ),
+    ),
+    Mutant(
+        name="adr0497_triangular_zero_coefficient_times_infinity",
+        path="uncertis/numerics/linalg/dense.py",
+        old=(
+            "        if c == 0.0:\n"
+            "            continue\n"
+            "        if math.isfinite(c) and math.isfinite(v):\n"
+        ),
+        new="        if math.isfinite(c) and math.isfinite(v):\n",
+        tests=("test_assurance_guard_linalg.SubnormalSystems",),
+        origin="defect 2 of ADR-0497",
+        meaning=(
+            "a zero coefficient times an overflowed component is nan, "
+            "so one component beyond the range poisons the others"
+        ),
+    ),
+    Mutant(
+        name="adr0497_triangular_opposite_infinities_given_a_sign",
+        path="uncertis/numerics/linalg/dense.py",
+        old=("    if up and down:\n        return math.nan\n"),
+        new="",
+        tests=("test_assurance_guard_range_edge.TriangularSolveAtTheRangeEdge",),
+        origin="defect 2 of ADR-0497",
+        meaning=(
+            "the difference of two overflowed components is returned as an infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0497_bfgs_difference_error_squared",
+        path="uncertis/numerics/optimize/unconstrained/bfgs.py",
+        old=("        return math.hypot(*(magnitude / h for h in steps))\n"),
+        new=(
+            "        return math.sqrt(math.fsum((magnitude / h) ** 2 for h in steps))\n"
+        ),
+        tests=("test_assurance_guard_overflow.DifferenceGradientOverflowTests",),
+        origin="defect 3 of ADR-0497",
+        meaning=(
+            "the rounding error of a difference gradient is squared "
+            "out of range and the minimisation raises OverflowError"
+        ),
+    ),
+    Mutant(
+        name="adr0497_bfgs_infinite_slope_searched",
+        path="uncertis/numerics/optimize/unconstrained/bfgs.py",
+        old="        if math.isinf(slope):\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_overflow.DifferenceGradientOverflowTests",),
+        origin="defect 3 of ADR-0497",
+        meaning=(
+            "a slope beyond the range goes to the line search and the "
+            "failure is reported as a stall with an infinite predicted "
+            "decrease"
+        ),
+    ),
+    Mutant(
+        name="adr0497_bfgs_infinite_difference_error_accepted",
+        path="uncertis/numerics/optimize/unconstrained/bfgs.py",
+        old=(
+            "    if resolution is None or math.isfinite(resolution(x, "
+            "value)):\n"
+            "        return None\n"
+        ),
+        new=("    if True:\n        return None\n"),
+        tests=("test_assurance_guard_overflow.DifferenceGradientOverflowTests",),
+        origin="defect 3 of ADR-0497",
+        meaning=(
+            "an infinite rounding error of the difference gradient "
+            "accepts any gradient as converged"
+        ),
+    ),
+    Mutant(
+        name="adr0497_manifold_lbfgs_subnormal_curvature_pair_stored",
+        path="uncertis/numerics/optimize/manifold/lbfgs.py",
+        old=("    if sy > threshold * ns * ny and math.isfinite(1.0 / sy):\n"),
+        new="    if sy > threshold * ns * ny:\n",
+        tests=("test_assurance_guard_overflow.LBFGSNonfiniteDirectionTests",),
+        origin="defect 4 of ADR-0497",
+        meaning=(
+            "a pair whose curvature has no finite reciprocal is stored "
+            "and the two-loop direction is nan"
+        ),
+    ),
+    Mutant(
+        name="adr0497_manifold_lbfgs_nonfinite_direction_projected",
+        path="uncertis/numerics/optimize/manifold/lbfgs.py",
+        old="            if all(math.isfinite(c) for c in d):\n",
+        new="            if True:\n",
+        tests=("test_assurance_guard_overflow.LBFGSNonfiniteDirectionTests",),
+        origin="defect 4 of ADR-0497",
+        meaning=(
+            "a direction that is not finite is handed to the "
+            "projection, which raises ValueError"
+        ),
+    ),
+    Mutant(
+        name="adr0497_restoration_nonfinite_entry_point_iterated",
+        path="uncertis/numerics/optimize/constrained/filter_line_search.py",
+        old="    if not usable and not success:\n",
+        new="    if False and not success:\n",
+        tests=("test_assurance_guard_constrained.RestorationNonFiniteReason",),
+        origin="defect 5 of ADR-0497",
+        meaning=(
+            "a restoration that starts from values that are not finite "
+            "ends without the reason that says so"
+        ),
+    ),
+    Mutant(
+        name="adr0497_restoration_nonfinite_trial_not_recorded",
+        path="uncertis/numerics/optimize/constrained/filter_line_search.py",
+        old=("            nonfinite = not _all_finite(new_resid, new_rows)\n"),
+        new="            nonfinite = False\n",
+        tests=("test_assurance_guard_constrained.RestorationNonFiniteReason",),
+        origin="defect 5 of ADR-0497",
+        meaning=(
+            "a restoration that runs out of damping on trials that are "
+            "not finite blames the damping"
+        ),
+    ),
+    Mutant(
+        name="adr0497_interior_point_nonfinite_product_refined",
+        path="uncertis/numerics/optimize/constrained/interior_point.py",
+        old=(
+            "        if not all(math.isfinite(t) for t in terms):\n"
+            "            return None\n"
+        ),
+        new=("        if False:\n            return None\n"),
+        tests=("test_assurance_guard_constrained.InteriorPointOverflowingStep",),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "the refinement of an overflowed Newton step hands a nan "
+            "residual to the solver, which raises ValueError"
+        ),
+    ),
+    Mutant(
+        name="adr0497_sparse_interior_point_nonfinite_solution_refined",
+        path="uncertis/numerics/optimize/constrained/interior_point_sparse.py",
+        old="        if all(math.isfinite(v) for v in z):\n",
+        new="        if True:\n",
+        tests=("test_assurance_guard_constrained.SparseInteriorPointOverflowingStep",),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "the sparse direct route multiplies the matrix by a "
+            "solution that is not finite and raises ValueError"
+        ),
+    ),
+    Mutant(
+        name="adr0497_matrix_free_overflowing_right_hand_side_solved",
+        path="uncertis/numerics/optimize/constrained/interior_point_sparse.py",
+        old="        if not preconditioned_fits(rhs):\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_qp_overflow.MatrixFreeOverflow",),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "the matrix-free route preconditions a right-hand side "
+            "beyond the range and the operator layer raises ValueError"
+        ),
+    ),
+    Mutant(
+        name="adr0497_equality_qp_nonfinite_solution_checked",
+        path="uncertis/numerics/optimize/convex/equality_qp.py",
+        old=("    if not all(math.isfinite(v) for v in (*x, *lam_kept)):\n"),
+        new="    if False:\n",
+        tests=("test_assurance_guard_qp_overflow.EqualityQPOverflow",),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "an equality-constrained QP whose solution overflows "
+            "raises ValueError from the check of its residual"
+        ),
+    ),
+    Mutant(
+        name="adr0497_indefinite_solve_overflow_not_named",
+        path="uncertis/numerics/linalg/kkt.py",
+        old=(
+            "    if not all(math.isfinite(v) for v in x):\n"
+            "        raise SolutionOverflowError(\n"
+        ),
+        new=("    if False:\n        raise SolutionOverflowError(\n"),
+        tests=(
+            "test_assurance_guard_qp_overflow.LinearAlgebraOverflow",
+            "test_assurance_guard_qp_overflow.EqualityQPOverflow",
+        ),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "a symmetric indefinite solve whose solution overflows "
+            "raises a ValueError about its right-hand side"
+        ),
+    ),
+    Mutant(
+        name="adr0497_convex_qp_overflowing_face_taken_further",
+        path="uncertis/numerics/optimize/convex/inequality_qp.py",
+        old=(
+            '        if result.status == "nonfinite":\n'
+            '            return _Face("breakdown", '
+            'reason="solution_not_finite")\n'
+        ),
+        new="",
+        tests=("test_assurance_guard_qp_overflow.ConvexQPOverflow",),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "a face whose solution overflows falls through to the "
+            "eigenvalue route and the start is returned as the "
+            "minimiser"
+        ),
+    ),
+    Mutant(
+        name="adr0497_sqp_overflowing_subproblem_retried",
+        path="uncertis/numerics/optimize/constrained/sqp.py",
+        old="                if _qp_not_finite(qp):\n",
+        new="                if False:\n",
+        tests=("test_assurance_guard_qp_overflow.SQPOverflow",),
+        origin="defect 6 of ADR-0497",
+        meaning=(
+            "an SQP step whose subproblem overflows is retried with "
+            "shifts and reported as a breakdown"
+        ),
+    ),
+    Mutant(
+        name="adr0497_provider_truth_value_entry_accepted",
+        path="uncertis/numerics/autodiff/capabilities.py",
+        old=(
+            "        if isinstance(item, bool) or not isinstance(item, "
+            "numbers.Real | Decimal):\n"
+        ),
+        new="        if not isinstance(item, numbers.Real | Decimal):\n",
+        tests=("test_assurance_guard_linalg.NonNumericProductEntries",),
+        origin="defect 7 of ADR-0497",
+        meaning=(
+            "a truth value inside the sequence a derivative callback "
+            "returns is taken as the number one"
+        ),
+    ),
+    Mutant(
+        name="adr0497_provider_callback_entries_coerced",
+        path="uncertis/numerics/autodiff/capabilities.py",
+        old='            return _real_entries(raw, "the callback")\n',
+        new="            return tuple(float(item) for item in raw)\n",
+        tests=("test_assurance_guard_linalg.NonNumericProductEntries",),
+        origin="defect 7 of ADR-0497",
+        meaning=(
+            "text inside the sequence a derivative callback returns is "
+            "parsed as a number"
+        ),
+    ),
+    Mutant(
+        name="adr0497_difference_provider_entries_coerced",
+        path="uncertis/numerics/autodiff/capabilities.py",
+        old=('        out = list(_real_entries(result, "the value callback"))\n'),
+        new="        out = [float(item) for item in result]\n",
+        tests=("test_assurance_guard_linalg.NonNumericProductEntries",),
+        origin="defect 7 of ADR-0497",
+        meaning=(
+            "text or a truth value returned by the value callback of a "
+            "difference provider is parsed as a number"
+        ),
+    ),
+    Mutant(
+        name="adr0497_minres_qlp_zero_vector_norm_is_nan",
+        path="uncertis/numerics/linalg/minres_qlp.py",
+        old=("        if value == 0.0 and not any(vector):\n            return 0.0\n"),
+        new="",
+        tests=("test_assurance_guard_linalg.MinresQlpPreconditionedExactSolve",),
+        origin="defect 8 of ADR-0497",
+        meaning=(
+            "the preconditioned norm of a zero residual is nan and an "
+            "exactly solved system is reported as a breakdown"
+        ),
+    ),
     # --- end of the numerical assurance block ---
 )
 
