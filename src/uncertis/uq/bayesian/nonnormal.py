@@ -35,6 +35,7 @@ from __future__ import annotations
 import bisect
 import math
 import random
+import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from statistics import NormalDist, median, stdev
@@ -63,6 +64,7 @@ _LAWS = ("student-t", "laplace", "rectangular")
 _ORDER = 8
 _PANEL = 0.5
 _SCAN_STEP = 0.5
+_SCAN_MIN_POINTS = 5
 _DROP_NATS = 45.0
 _CELL_ORDER = 4
 _TAIL_TOLERANCE = 1e-13
@@ -70,6 +72,7 @@ _W_MAX = 50.0
 _SCAN_POINTS = 1000
 _EDGE = 1e-12
 _SQRT_PI = math.sqrt(math.pi)
+_EDGE_ROOM = 0.5
 
 
 @dataclass(frozen=True)
@@ -306,6 +309,29 @@ def _composite(
     return out
 
 
+def _scan_grid(start: float, end: float) -> list[float]:
+    """Return the scan points of ``log sigma`` on ``[start, end]``.
+
+    The ends are included. The spacing is at most the scan step, and there are
+    at least five points, so that a prior support narrower than the step still
+    has interior points: the ends themselves lie outside an open support,
+    where the prior density is zero.
+
+    Args:
+        start: Lower end.
+        end: Upper end, above ``start``.
+
+    Returns:
+        The points in increasing order.
+
+    References:
+        [EQ-MEAS-GUM-070]. No mathematical equation is evaluated.
+
+    """
+    count = max(_SCAN_MIN_POINTS, math.ceil((end - start) / _SCAN_STEP) + 1)
+    return [start + (end - start) * i / (count - 1) for i in range(count)]
+
+
 def _tail_exponent(
     law: ErrorLaw,
     count: int,
@@ -374,14 +400,17 @@ class _Joint:
         self.inv_nu = 1.0 / law.df if law.kind == "student-t" else 0.0
         self.points: tuple[float, ...] = ()
         self.consts: tuple[float, ...] = ()
-        self.invs: tuple[float, ...] = ()
+        self.sigmas: tuple[float, ...] = ()
 
-    def kernel(self, mu: float, inv_sigma: float) -> float:
+    def kernel(self, mu: float, sigma: float) -> float:
         """Return ``sum log f_kernel((x_i - mu) / sigma)``.
+
+        The standardized error is formed by a division, so that a scale near
+        the ends of the double range does not need its reciprocal.
 
         Args:
             mu: Location.
-            inv_sigma: Reciprocal of the scale.
+            sigma: Scale, positive.
 
         Returns:
             The log likelihood without constants.
@@ -396,10 +425,10 @@ class _Joint:
         if self.law.kind == "student-t":
             total = 0.0
             for x in self.xs:
-                z = (x - mu) * inv_sigma
+                z = (x - mu) / sigma
                 total += math.log1p(z * z * self.inv_nu)
             return -self.half * total
-        return -math.fsum(abs(x - mu) for x in self.xs) * inv_sigma
+        return -math.fsum(abs(x - mu) / sigma for x in self.xs)
 
     def sigma_part(self, u: float) -> float:
         """Return the part of the log joint that depends on ``u`` only.
@@ -419,12 +448,29 @@ class _Joint:
         """
         total = -self.n * u
         if isinstance(self.scale, ScalePrior):
-            try:
-                sigma = math.exp(u)
-            except OverflowError:
-                return -math.inf
-            return total + self.scale.log_density(sigma) + u
+            return total + self.scale.log_density(self.sigma_of(u)) + u
         return total
+
+    def sigma_of(self, u: float) -> float:
+        """Return the scale at the node ``u``.
+
+        Args:
+            u: Logarithm of the scale.
+
+        Returns:
+            The known scale itself, or ``exp(u)`` (zero or infinite when it
+            leaves the double range) for a scale prior.
+
+        References:
+            [EQ-MEAS-GUM-070]. No mathematical equation is evaluated.
+
+        """
+        if not isinstance(self.scale, ScalePrior):
+            return float(self.scale)
+        try:
+            return math.exp(u)
+        except OverflowError:
+            return math.inf
 
     def log_joint(self, mu: float, u: float) -> float:
         """Return the log joint density of ``(mu, u)`` up to a constant.
@@ -444,9 +490,9 @@ class _Joint:
 
         """
         part = self.sigma_part(u)
-        if part == -math.inf or -u > 700.0:
+        if part == -math.inf:
             return -math.inf
-        return part + self.prior.log_density(mu) + self.kernel(mu, math.exp(-u))
+        return part + self.prior.log_density(mu) + self.kernel(mu, self.sigma_of(u))
 
     def set_nodes(self, nodes: Sequence[tuple[float, float]], reference: float) -> None:
         """Store the quadrature nodes of ``u`` with their constants.
@@ -464,7 +510,7 @@ class _Joint:
         self.consts = tuple(
             self.sigma_part(u) + math.log(w) - reference for u, w in keep
         )
-        self.invs = tuple(math.exp(-u) for u in self.points)
+        self.sigmas = tuple(self.sigma_of(u) for u in self.points)
 
     def marginal(self, mu: float) -> float:
         """Return the unnormalized marginal density of ``mu``.
@@ -484,8 +530,8 @@ class _Joint:
         """
         lp = self.prior.log_density(mu)
         total = 0.0
-        for const, inv in zip(self.consts, self.invs, strict=True):
-            total += math.exp(const + lp + self.kernel(mu, inv))
+        for const, sigma in zip(self.consts, self.sigmas, strict=True):
+            total += math.exp(const + lp + self.kernel(mu, sigma))
         return total
 
 
@@ -530,8 +576,8 @@ def _scale_nodes(
         end = min(end, math.log(prior.upper))
     if not start < end:
         raise ValueError("the prior support is too far from the readings")
-    count = max(2, math.ceil((end - start) / _SCAN_STEP) + 1)
-    grid = [start + (end - start) * i / (count - 1) for i in range(count)]
+    grid = _scan_grid(start, end)
+    count = len(grid)
     prof = []
     for u in grid:
         best = max(joint.log_joint(mu, u) for mu in centre_candidates)
@@ -1025,10 +1071,22 @@ def location_posterior(
     Returns:
         The posterior.
 
+    The problem is scale free: readings and a known scale multiplied by ``s``
+    give the distribution function of the original problem at the point
+    divided by ``s``, for every ``s`` for which the tabulation can be
+    represented. The cells near the centre are about ``s_mu / cells_per_unit``
+    wide (``s_mu`` the scale of the location, the scale divided by the square
+    root of the number of readings, for an unknown scale that of the readings),
+    and a scale for which they would fall below the smallest normal double is
+    refused. At the other end, a grid that would pass the largest double is
+    cut short; ``truncated_mass`` then reports the mass beyond it.
+
     Raises:
         ValueError: For a rectangular law (use :func:`rectangular_posterior`),
-            a non-positive known scale, too few readings, or an improper
-            posterior (tail exponent at most one).
+            a non-positive known scale, too few readings, an improper
+            posterior (tail exponent at most one), a scale of the location
+            below ``cells_per_unit`` times the smallest normal double, or
+            readings so close to the largest double that no grid fits.
 
     Equation:
         [EQ-MEAS-GUM-070], [EQ-MEAS-GUM-071].
@@ -1070,6 +1128,13 @@ def location_posterior(
         s_mu = 1.0 / math.sqrt(prec)
     else:
         centre = c
+    smallest = sys.float_info.min * cells_per_unit
+    if s_mu < smallest:
+        raise ValueError(
+            f"the scale of the location, {s_mu:.3g}, is below {smallest:.3g}: "
+            "the cells of the tabulation would fall below the smallest normal "
+            "double and the posterior cannot be represented"
+        )
     joint = _Joint(xs, law, scale, pri)
     if unknown:
         ordered = sorted(xs)
@@ -1084,18 +1149,25 @@ def location_posterior(
         joint.set_nodes([(u0, 1.0)], joint.log_joint(centre, u0))
     top = joint.marginal(centre)
     power = 3.0 if exponent > 3.0 else 2.0 if exponent > 2.0 else 1.0
-    extent = 8.0
-    while extent < _W_MAX:
+    room = _EDGE_ROOM * (sys.float_info.max - abs(centre))
+    limit = min(_W_MAX, math.asinh(room / s_mu))
+    if limit < 1.0:
+        raise ValueError(
+            "the readings are too close to the largest double for a "
+            "tabulation of the posterior"
+        )
+    extent = min(8.0, limit)
+    while extent < limit:
         ok = True
         for sign in (-1.0, 1.0):
-            dist = s_mu * math.sinh(extent)
-            val = joint.marginal(centre + sign * dist)
-            if val * dist**power > _TAIL_TOLERANCE * top * s_mu**power:
+            reach = math.sinh(extent)
+            val = joint.marginal(centre + sign * s_mu * reach)
+            if val * reach**power > _TAIL_TOLERANCE * top:
                 ok = False
         if ok:
             break
         extent += 2.0
-    extent = min(extent, _W_MAX)
+    extent = min(extent, limit)
     steps = math.ceil(2.0 * extent * cells_per_unit)
     steps += steps % 2
     ws = [-extent + 2.0 * extent * k / steps for k in range(steps + 1)]
@@ -1113,15 +1185,19 @@ def location_posterior(
         mass = 0.0
         for g, wg in zip(nodes_g, weights_g, strict=True):
             x = mid + half * g
-            f = joint.marginal(x) * half * wg
+            f = joint.marginal(x) * (half / s_mu) * wg
             mass += f
-            first += f * (x - centre)
-            second += f * (x - centre) ** 2
+            offset = (x - centre) / s_mu
+            first += f * offset
+            second += f * offset * offset
         masses.append(mass)
-    total = math.fsum(masses)
+    unit_total = math.fsum(masses)
+    total = unit_total * s_mu
+    if not (math.isfinite(total) and total > 0.0 and math.isfinite(unit_total)):
+        raise ValueError("the tabulated posterior mass is not a finite positive number")
     cumulative = [0.0]
     for m in masses:
-        cumulative.append(cumulative[-1] + m / total)
+        cumulative.append(cumulative[-1] + m / unit_total)
     density = [joint.marginal(x) / total for x in edges]
     decay = min(exponent, 60.0) - 1.0
     truncated = min(
@@ -1132,9 +1208,9 @@ def location_posterior(
     mean: float | None = None
     sd: float | None = None
     if exponent > 2.0:
-        mean = centre + first / total
+        mean = centre + s_mu * (first / unit_total)
     if exponent > 3.0:
-        sd = math.sqrt(max(0.0, second / total - (first / total) ** 2))
+        sd = s_mu * math.sqrt(max(0.0, second / unit_total - (first / unit_total) ** 2))
     return LocationPosterior(
         law,
         n,
@@ -1573,8 +1649,8 @@ def _unknown_window(
         end = min(end, math.log(t_support[1]))
     if not start < end:
         raise ValueError("the prior support is too far from the readings")
-    count = max(2, math.ceil((end - start) / _SCAN_STEP) + 1)
-    grid = [start + (end - start) * i / (count - 1) for i in range(count)]
+    grid = _scan_grid(start, end)
+    count = len(grid)
     base = []
     for v in grid:
         lp = prior.log_density(radius + math.exp(v))

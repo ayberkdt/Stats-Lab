@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Any
 
@@ -859,7 +859,8 @@ class ImplicitPropagation:
     """Result of propagating uncertainty through ``F(y, x) = 0``.
 
     Args:
-        converged: Whether Newton's method met the residual tolerance.
+        converged: Whether Newton's method met the residual tolerance with
+            a last step that is small against the iterate.
         estimate: Solution ``y``; the last iterate when not converged.
         covariance: ``J S J^T`` with ``J = -F_y^{-1} F_x``; ``None`` when
             not converged or ``F_y`` is singular.
@@ -870,6 +871,10 @@ class ImplicitPropagation:
         residual_norm: ``max |F(y, x)|`` at the estimate.
         condition_estimate: ``max |R_ii| / min |R_ii|`` of the QR factor of
             ``F_y``, a lower bound on its 2-norm condition number.
+        diagnostic: Why Newton's method gave up (a singular ``F_y``, an
+            iterate or residual outside the double range, a last step that
+            is not small, an exhausted budget); empty when converged. Not a
+            constructor argument.
 
     References:
         [EQ-MEAS-GUM-005].
@@ -885,6 +890,37 @@ class ImplicitPropagation:
     iterations: int
     residual_norm: float
     condition_estimate: float
+    diagnostic: str = field(default="", init=False)
+
+
+def _unresolved(
+    y: Sequence[float],
+    iterations: int,
+    residual_norm: float,
+    condition: float,
+    diagnostic: str,
+) -> ImplicitPropagation:
+    """Return a result of a Newton iteration that did not converge.
+
+    Args:
+        y: Last finite iterate.
+        iterations: Newton steps taken.
+        residual_norm: ``max |F|`` at ``y``.
+        condition: Condition estimate of ``F_y`` at ``y``.
+        diagnostic: Reason for giving up.
+
+    Returns:
+        A result without covariance, uncertainties, correlation or Jacobian.
+
+    References:
+        [EQ-MEAS-GUM-005]. No mathematical equation is evaluated.
+
+    """
+    result = ImplicitPropagation(
+        False, tuple(y), None, None, None, None, iterations, residual_norm, condition
+    )
+    object.__setattr__(result, "diagnostic", diagnostic)
+    return result
 
 
 def implicit_propagation(
@@ -901,6 +937,17 @@ def implicit_propagation(
     The starting point selects the branch when several roots exist; the
     solver tolerance is numerical and separate from the uncertainty.
 
+    Newton's method is accepted as converged only when two tests hold at the
+    same iterate: the residual ``max |F|`` is at most ``tolerance (1 + max
+    |y|)``, and the last Newton step ``max |dy|`` is at most
+    ``sqrt(tolerance) (1 + max |y|)``. The residual test alone is not enough:
+    the factor ``1 + max |y|`` grows with an iterate that runs away, so a
+    diverging sequence would pass it. A runaway sequence takes steps that are
+    as large as its iterate, so it never meets the step test, while a
+    convergent one has steps that shrink with the error (the square root is
+    the size of the last step of a quadratically convergent sequence whose
+    residual has just reached the tolerance).
+
     Args:
         residual: ``F(y, x)`` returning one value per unknown, written with
             arithmetic operators and :class:`uncertis.numerics.admath`.
@@ -908,12 +955,16 @@ def implicit_propagation(
         x: Input estimates.
         covariance: Input covariance.
         tolerance: Convergence threshold on ``max |F|``, scaled by
-            ``1 + max |y|``.
+            ``1 + max |y|``; its square root is the threshold of the last
+            step, scaled the same way.
         max_iterations: Newton iteration budget.
 
     Returns:
         The solution, its covariance and diagnostics; an unresolved result
-        (``converged=False``) instead of an exception when Newton fails.
+        (``converged=False``, the reason in ``diagnostic``, the last finite
+        iterate as ``estimate``, no covariance) instead of an exception when
+        Newton fails: a singular ``F_y``, a step or residual outside the
+        double range, an iteration that does not settle within the budget.
 
     Raises:
         ValueError: If the shapes disagree.
@@ -947,38 +998,62 @@ def implicit_propagation(
         """
         return jacobian(lambda z: tuple(residual(z, xs)), point)
 
+    step_tol = math.sqrt(max(tol, 0.0))
     iterations = 0
     current = list(residual(y, xs))
     if len(current) != m:
         raise ValueError("the residual must return one value per unknown")
     converged = norm(current) <= tol * (1.0 + max(abs(v) for v in y))
+    diagnostic = ""
     while not converged and iterations < max_iterations:
-        qr = householder_qr(fy(y))
-        if not qr.full_rank:
+        try:
+            qr = householder_qr(fy(y))
+            if not qr.full_rank:
+                diagnostic = "the Jacobian dF/dy is singular at the iterate"
+                break
+            step = qr.solve(tuple(-float(v) for v in current))
+            candidate = [y[i] + step[i] for i in range(m)]
+            trial = list(residual(candidate, xs))
+            if not all(math.isfinite(v) for v in candidate) or not all(
+                math.isfinite(float(v)) for v in trial
+            ):
+                raise OverflowError
+        except OverflowError:
+            diagnostic = "the Newton iterate left the double range"
             break
-        step = qr.solve(tuple(-float(v) for v in current))
-        y = [y[i] + step[i] for i in range(m)]
+        size = max(abs(float(v)) for v in step)
+        y, current = candidate, trial
         iterations += 1
-        current = list(residual(y, xs))
-        if not all(math.isfinite(float(v)) for v in current):
-            break
-        converged = norm(current) <= tol * (1.0 + max(abs(v) for v in y))
-    jy = fy(y)
-    qr = householder_qr(jy)
+        scale = 1.0 + max(abs(v) for v in y)
+        converged = norm(current) <= tol * scale and size <= step_tol * scale
+    if not converged and not diagnostic:
+        if norm(current) <= tol * (1.0 + max(abs(v) for v in y)):
+            diagnostic = "the last Newton step is not small against the iterate"
+        else:
+            diagnostic = "Newton's method did not settle within the iteration budget"
+    try:
+        jy = fy(y)
+        qr = householder_qr(jy)
+    except OverflowError:
+        return _unresolved(
+            y,
+            iterations,
+            norm(current),
+            math.inf,
+            "the Jacobian dF/dy left the double range",
+        )
     diag = [abs(qr.r[i][i]) for i in range(m)]
     condition = max(diag) / min(diag) if min(diag) > 0.0 else math.inf
     residual_norm = norm(current)
-    if not converged or not qr.full_rank:
-        return ImplicitPropagation(
-            False,
-            tuple(y),
-            None,
-            None,
-            None,
-            None,
+    if not converged:
+        return _unresolved(y, iterations, residual_norm, condition, diagnostic)
+    if not qr.full_rank:
+        return _unresolved(
+            y,
             iterations,
             residual_norm,
             condition,
+            "the Jacobian dF/dy is singular at the solution",
         )
     jx = jacobian(lambda z: tuple(residual(y, z)), xs)
     columns = [qr.solve(tuple(-jx[k][i] for k in range(m))) for i in range(n)]
