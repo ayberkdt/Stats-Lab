@@ -195,6 +195,29 @@ def plot_bernoulli_pmf(distribution: Bernoulli, *, ax: Any | None = None) -> Any
     return axes
 
 
+def _require_integer(value: object, *, name: str) -> int:
+    """Return ``value`` when it is an integer of any sign.
+
+    Args:
+        value: Candidate integer; booleans are rejected.
+        name: Parameter name used in an error message.
+
+    Returns:
+        The validated integer.
+
+    Raises:
+        TypeError: If ``value`` is not an integer.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. This is a software-domain validator and does
+        not evaluate a mathematical equation.
+
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"{name} must be an integer")
+    return value
+
+
 @themed
 def plot_integer_pmf(
     distribution: ProbabilityMassFunction[int],
@@ -207,10 +230,14 @@ def plot_integer_pmf(
 
     The window is explicit because count distributions such as Poisson may have
     infinite support; the subtitle reports the probability mass outside it.
+    Negative integers are admitted, for laws such as a discrete uniform on
+    ``-3..3``. When every mass in the window is zero (for example far in the
+    tail of a Poisson law, where the masses underflow) the title says that the
+    window holds no representable mass instead of naming a peak.
 
     Args:
         distribution: Integer-valued object exposing ``pmf``.
-        lower: Inclusive lower display bound.
+        lower: Inclusive lower display bound, of either sign.
         upper: Inclusive upper display bound, not below ``lower``.
         ax: Optional Matplotlib axes; a new axes is created when omitted.
 
@@ -228,8 +255,8 @@ def plot_integer_pmf(
         [REF-ROSS-2019, Chapter 4], [REF-MATPLOTLIB].
 
     """
-    checked_lower = require_non_negative_integer(lower, name="lower")
-    checked_upper = require_non_negative_integer(upper, name="upper")
+    checked_lower = _require_integer(lower, name="lower")
+    checked_upper = _require_integer(upper, name="upper")
     if checked_upper < checked_lower:
         raise ValueError("upper must not be below lower")
     support = tuple(range(checked_lower, checked_upper + 1))
@@ -243,12 +270,21 @@ def plot_integer_pmf(
     axes.set_xlim(checked_lower - 0.6, checked_upper + 0.6)
     axes.xaxis.set_major_locator(_integer_locator())
     axis_labels(axes, "Count k", axis_title("probability_mass"))
-    title_block(
-        axes,
-        f"{type(distribution).__name__} mass peaks at k = {mode}",
-        f"Window k = {checked_lower}..{checked_upper}; mass outside the window "
-        f"= {outside:.2g}",
-    )
+    name = type(distribution).__name__
+    window = f"Window k = {checked_lower}..{checked_upper}"
+    if max(masses) > 0.0:
+        title_block(
+            axes,
+            f"{name} mass peaks at k = {mode}",
+            f"{window}; mass outside the window = {outside:.2g}",
+        )
+    else:
+        title_block(
+            axes,
+            f"The window k = {checked_lower}..{checked_upper} holds no "
+            "representable mass",
+            f"{name} masses are zero here; mass outside the window = {outside:.2g}",
+        )
     return axes
 
 

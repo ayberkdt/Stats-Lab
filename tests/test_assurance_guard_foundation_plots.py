@@ -407,5 +407,73 @@ class EfficiencyGainTests(_FigureCase):
         self.assertIn("B is 4x as efficient as plain", _text(axes))
 
 
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class IntegerPmfWindowTests(_FigureCase):
+    """Integer windows may be negative, and an empty window claims no peak."""
+
+    def test_negative_window_of_a_discrete_uniform_law(self) -> None:
+        """DiscreteUniform(-3, 3) has seven masses 1/7, so the axis tops at 1.15/7."""
+        from uncertis.stats.distributions import DiscreteUniform
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(DiscreteUniform(-3, 3), lower=-3, upper=3)
+        self.assertAlmostEqual(axes.get_ylim()[1] / (1.15 / 7.0), 1.0, delta=1e-12)
+        self.assertEqual(axes.get_xlim(), (-3.6, 3.6))
+        self.assertIn("Window k = -3..3", _text(axes))
+
+    def test_window_that_straddles_zero_is_a_window(self) -> None:
+        """Bounds -2 and 2 of the same law keep five equal masses of 1/7."""
+        from uncertis.stats.distributions import DiscreteUniform
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(DiscreteUniform(-3, 3), lower=-2, upper=2)
+        self.assertAlmostEqual(axes.get_ylim()[1] / (1.15 / 7.0), 1.0, delta=1e-12)
+        self.assertIn("mass outside the window = 0.29", _text(axes))
+
+    def test_bounds_that_are_not_integers_are_still_refused(self) -> None:
+        """Floats and booleans stay a TypeError, and upper below lower a ValueError."""
+        from uncertis.stats.distributions import DiscreteUniform
+        from uncertis.visualization import foundation_plots as fp
+
+        law = DiscreteUniform(-3, 3)
+        for bad in (2.5, True, "1"):
+            with self.subTest(lower=bad):
+                with self.assertRaisesRegex(TypeError, "lower must be an integer"):
+                    fp.plot_integer_pmf(law, lower=bad, upper=3)  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, "upper must be an integer"):
+            fp.plot_integer_pmf(law, lower=-3, upper=1.5)  # type: ignore[arg-type]
+        with self.assertRaisesRegex(ValueError, "upper must not be below lower"):
+            fp.plot_integer_pmf(law, lower=0, upper=-1)
+
+    def test_window_with_no_representable_mass_claims_no_peak(self) -> None:
+        """Poisson(1) masses e^-1 / k! are below 1e-300 for k >= 200 and underflow."""
+        from uncertis.stats.distributions import Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        for lower in (200, 400, 800):
+            with self.subTest(lower=lower):
+                axes = fp.plot_integer_pmf(Poisson(1.0), lower=lower, upper=lower + 10)
+                text = _text(axes)
+                self.assertNotIn("peaks", text)
+                self.assertIn("holds no representable mass", text)
+                self.assertIn("mass outside the window = 1", text)
+
+    def test_window_with_small_but_representable_mass_keeps_its_peak(self) -> None:
+        """Poisson(1) at k = 150 has mass e^-1 / 150! of about 1e-263: representable."""
+        from uncertis.stats.distributions import Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(Poisson(1.0), lower=150, upper=155)
+        self.assertIn("Poisson mass peaks at k = 150", _text(axes))
+
+    def test_ordinary_window_peaks_at_the_mode(self) -> None:
+        """Poisson(4.5) masses e^-4.5 4.5^k / k! peak at k = 4 (0.190 against 0.171)."""
+        from uncertis.stats.distributions import Poisson
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_integer_pmf(Poisson(4.5), lower=0, upper=12)
+        self.assertIn("Poisson mass peaks at k = 4", _text(axes))
+
+
 if __name__ == "__main__":
     unittest.main()
