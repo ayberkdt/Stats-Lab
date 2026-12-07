@@ -375,6 +375,23 @@ class MultiOutputGuardTests(unittest.TestCase):
         self.assertEqual(len(fit.noise_variances), 2)
         self.assertTrue(all(v > 0.0 for v in fit.noise_variances))
 
+    def test_best_of_several_starts_is_not_worse_than_the_first(self) -> None:
+        """The returned evidence is the maximum over the starts.
+
+        The first start is shared by every restart count, so the evidence with
+        five starts cannot be below the evidence with one start.
+        """
+        options = {"max_iterations": 5, "seed": 3}
+        one = fit_multi_output_gp(
+            self.inputs, self.values, _KERNEL, restarts=1, **options
+        )
+        five = fit_multi_output_gp(
+            self.inputs, self.values, _KERNEL, restarts=5, **options
+        )
+        self.assertGreaterEqual(
+            five.log_marginal_likelihood, one.log_marginal_likelihood
+        )
+
     def test_singular_matrix_at_every_start_is_reported(self) -> None:
         """Four identical inputs with a 1e-300 nugget and noise never factor."""
         same = [[(0.5,)] * 4, [(0.5,)] * 4]
