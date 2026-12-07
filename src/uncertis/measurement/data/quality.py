@@ -37,6 +37,7 @@ from statistics import median
 from typing import Any
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.comparison.agreement import _correlation
 from uncertis.numerics.linalg import symmetric_eigen
 
 __all__ = [
@@ -477,7 +478,10 @@ def pairwise_correlation(rows: Sequence[Sequence[float | None]]) -> PairwiseCorr
 
     Returns:
         The correlation matrix and the pair counts. The matrix need not be
-        positive semidefinite; check it with :func:`check_covariance`.
+        positive semidefinite; check it with :func:`check_covariance`. An
+        entry is ``nan`` when fewer than two rows are complete for the pair
+        or one of the two columns is constant over them; a value does not
+        depend on the scale or the origin of either column.
 
     References:
         [EQ-MEAS-QC-005].
@@ -503,12 +507,8 @@ def pairwise_correlation(rows: Sequence[Sequence[float | None]]) -> PairwiseCorr
             if len(pairs) < 2:
                 mat[a][b] = math.nan
                 continue
-            ma = math.fsum(u for u, _ in pairs) / len(pairs)
-            mb = math.fsum(v for _, v in pairs) / len(pairs)
-            sab = math.fsum((u - ma) * (v - mb) for u, v in pairs)
-            saa = math.fsum((u - ma) ** 2 for u, _ in pairs)
-            sbb = math.fsum((v - mb) ** 2 for _, v in pairs)
-            mat[a][b] = sab / math.sqrt(saa * sbb) if saa > 0 and sbb > 0 else math.nan
+            value = _correlation([u for u, _ in pairs], [v for _, v in pairs])
+            mat[a][b] = math.nan if value is None else value
     return PairwiseCorrelation(
         tuple(tuple(r) for r in mat), tuple(tuple(r) for r in counts)
     )

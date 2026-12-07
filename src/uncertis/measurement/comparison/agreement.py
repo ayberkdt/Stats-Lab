@@ -18,6 +18,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis.core import require_finite_real, require_probability
+from uncertis.stats.descriptive.descriptive import (
+    _corrected_cross_sum,
+    _scaled_moments,
+)
 from uncertis.stats.distributions import StudentT
 
 __all__ = [
@@ -58,8 +62,41 @@ def _pairs(
     return xs, ys
 
 
+def _correlation(xs: Sequence[float], ys: Sequence[float]) -> float | None:
+    """Return Pearson's correlation of two paired finite samples.
+
+    Each sample is centred on its refined mean and its deviations are divided
+    by a power of two near their largest magnitude before any product is
+    formed, so the value does not depend on the scale or the origin of either
+    sample, whatever their magnitude. The cross sum carries the usual
+    correction for the rounding of the centres.
+
+    Args:
+        xs: First sample, at least two values.
+        ys: Second sample, paired with ``xs``.
+
+    Returns:
+        The correlation, clipped to ``[-1, 1]``, or ``None`` if a sample is
+        constant.
+
+    References:
+        [EQ-MEAS-AGR-002] (its denominator terms),
+        [REF-CHAN-GOLUB-LEVEQUE-1983].
+
+    """
+    x_scaled, x_total, _ = _scaled_moments(tuple(xs))
+    y_scaled, y_total, _ = _scaled_moments(tuple(ys))
+    if x_total == 0.0 or y_total == 0.0:
+        return None
+    cross = _corrected_cross_sum(x_scaled, y_scaled)
+    return max(-1.0, min(1.0, cross / (math.sqrt(x_total) * math.sqrt(y_total))))
+
+
 def pearson_correlation(a: Sequence[float], b: Sequence[float]) -> float:
     """Return Pearson's correlation of two paired samples.
+
+    The value does not depend on a positive scale or on a shift of either
+    sample, for samples of any magnitude.
 
     Args:
         a: First sample.
@@ -76,14 +113,10 @@ def pearson_correlation(a: Sequence[float], b: Sequence[float]) -> float:
 
     """
     xs, ys = _pairs(a, b, 2)
-    n = len(xs)
-    mx, my = math.fsum(xs) / n, math.fsum(ys) / n
-    sxy = math.fsum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True))
-    sxx = math.fsum((x - mx) ** 2 for x in xs)
-    syy = math.fsum((y - my) ** 2 for y in ys)
-    if sxx == 0.0 or syy == 0.0:
+    value = _correlation(xs, ys)
+    if value is None:
         raise ValueError("a constant sample has no correlation")
-    return sxy / math.sqrt(sxx * syy)
+    return value
 
 
 def concordance_correlation(a: Sequence[float], b: Sequence[float]) -> float:
