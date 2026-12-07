@@ -1016,7 +1016,11 @@ def plot_refinement_convergence(
 
     Raises:
         TypeError: If any refinement argument is not real.
-        ValueError: If refinement assumptions needed by the estimators fail.
+        ValueError: If refinement assumptions needed by the estimators fail,
+            if the two refinement differences have opposite signs (the
+            sequence oscillates and has no monotone order), or if an error
+            against the extrapolated value is zero to working precision and
+            cannot be placed on a logarithmic axis.
         OverflowError: If extrapolation is not representable.
 
     Equation:
@@ -1029,12 +1033,22 @@ def plot_refinement_convergence(
     order = observed_order_of_accuracy(
         coarse, medium, fine, refinement_ratio=refinement_ratio
     )
+    if (coarse - medium > 0.0) != (medium - fine > 0.0):
+        raise ValueError(
+            "the sequence oscillates: its two refinement differences have "
+            "opposite signs, so no monotone convergence order exists"
+        )
     extrapolated = richardson_extrapolation(
         medium, fine, refinement_ratio=refinement_ratio, order=order
     )
     ratio = require_finite_real(refinement_ratio, name="refinement_ratio")
     steps = (1.0, 1.0 / ratio, 1.0 / (ratio * ratio))
     errors = tuple(abs(value - extrapolated) for value in (coarse, medium, fine))
+    if 0.0 in errors:
+        raise ValueError(
+            "an error against the extrapolated value is zero to working "
+            "precision and has no position on a logarithmic axis"
+        )
     axes = new_axes(ax)
     palette = active_palette()
     guide_x = (steps[0] * 1.15, steps[-1] / 1.15)

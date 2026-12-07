@@ -321,5 +321,41 @@ class FittedCdfModelValueTests(_FigureCase):
         self.assertIn("The Normal fit stays within D = 0.175 of the data", _text(axes))
 
 
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class RefinementConvergenceTests(_FigureCase):
+    """The order claim needs a monotone triple and errors that a log axis can show."""
+
+    def test_oscillating_triples_are_refused(self) -> None:
+        """1/3 + (2/3)(-1/2)^k gives 1, 0, 1/2: differences -1 and 1/2 change sign."""
+        from uncertis.visualization import foundation_plots as fp
+
+        for scale in (1.0, -1.0, 1e-8, 1e150, 1e300):
+            for triple in ((1.0, 0.0, 0.5), (0.0, 1.0, 0.5)):
+                with self.subTest(scale=scale, triple=triple):
+                    values = tuple(scale * v for v in triple)
+                    with self.assertRaisesRegex(ValueError, "oscillates"):
+                        fp.plot_refinement_convergence(*values)
+
+    def test_monotone_triples_keep_their_claim(self) -> None:
+        """Differences 0.3, 0.075 (ratio 4, r = 2) give p = 2 and the limit 1."""
+        from uncertis.visualization import foundation_plots as fp
+
+        for sign in (1.0, -1.0):
+            with self.subTest(sign=sign):
+                axes = fp.plot_refinement_convergence(
+                    sign * 1.4, sign * 1.1, sign * 1.025
+                )
+                text = _text(axes)
+                self.assertIn("Error falls with observed order p = 2.00", text)
+                self.assertIn(f"QoI* = {sign:g}", text)
+
+    def test_zero_error_is_not_put_on_a_logarithmic_axis(self) -> None:
+        """Fine = medium + 2^-52 gives p = 51; the correction is far below 1 ulp."""
+        from uncertis.visualization import foundation_plots as fp
+
+        with self.assertRaisesRegex(ValueError, "zero to working precision"):
+            fp.plot_refinement_convergence(1.0, 1.5, 1.5 + 2.0**-52)
+
+
 if __name__ == "__main__":
     unittest.main()
