@@ -401,6 +401,34 @@ class EmulatorMomentsInputTests(unittest.TestCase):
                 )
                 self.assertAlmostEqual(result.mahalanobis, 4.0 / 3.0, delta=1e-9)
 
+    def test_symmetry_tolerance_follows_the_covariance_scale(self) -> None:
+        """The same relative gap is judged the same at every covariance scale.
+
+        Observations and covariance scaled by ``s`` and ``s^2`` leave the
+        Mahalanobis distance unchanged. A product of two variances underflows
+        for ``s^2`` below about ``1e-162`` and overflows above ``1e154``; the
+        tolerance must not be formed from it.
+        """
+        for exponent in (-150, -100, -80, 0, 80, 100, 150):
+            scale = 10.0**exponent
+            variance = scale * scale
+            observed = (scale, scale)
+            with self.subTest(exponent=exponent, kind="rounding"):
+                gap = 4.0 * math.ulp(0.5 * variance)
+                result = validate_emulator_moments(
+                    observed,
+                    self.MEAN,
+                    ((variance, 0.5 * variance), (0.5 * variance + gap, variance)),
+                )
+                self.assertAlmostEqual(result.mahalanobis, 4.0 / 3.0, delta=1e-9)
+            with self.subTest(exponent=exponent, kind="asymmetric"):
+                with self.assertRaisesRegex(ValueError, "symmetric"):
+                    validate_emulator_moments(
+                        observed,
+                        self.MEAN,
+                        ((variance, 0.5 * variance), (0.2 * variance, variance)),
+                    )
+
 
 class ClassifierStartTests(unittest.TestCase):
     """``optimize=True`` must accept every positive starting point."""

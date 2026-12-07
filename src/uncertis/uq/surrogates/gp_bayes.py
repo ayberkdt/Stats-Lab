@@ -1212,7 +1212,8 @@ def validate_emulator_moments(
     for i in range(size):
         for j in range(i):
             gap = abs(covariance[i][j] - covariance[j][i])
-            if gap > 1e-8 * math.sqrt(covariance[i][i] * covariance[j][j]):
+            bound = 1e-8 * math.sqrt(covariance[i][i]) * math.sqrt(covariance[j][j])
+            if gap > bound:
                 raise ValueError("covariance must be symmetric")
     residual = [a - b for a, b in zip(y, m, strict=True)]
     errors = tuple(r / math.sqrt(covariance[i][i]) for i, r in enumerate(residual))
