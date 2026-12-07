@@ -400,7 +400,10 @@ def plot_continuous_functions(
 
     Density can exceed one while CDF and survival are probabilities, so they
     live in two stacked panels with their own single y-axis instead of a
-    misleading dual-axis overlay.
+    misleading dual-axis overlay. A density that is positive infinity at an
+    evaluation point (for example Gamma with shape below one at zero) is not
+    drawn there: the density axis is limited from the finite values and the
+    subtitle names the points at which the density is infinite.
 
     Args:
         distribution: Continuous law that also exposes a direct survival method.
@@ -415,7 +418,8 @@ def plot_continuous_functions(
 
     Raises:
         TypeError: If bounds or points have invalid types, or survival is absent.
-        ValueError: If bounds are invalid or fewer than two points are requested.
+        ValueError: If bounds are invalid, fewer than two points are requested,
+            or the density is NaN or negative infinity at an evaluation point.
 
     Equation:
         [EQ-DIST-UNIF-001], [EQ-DIST-UNIF-002], [EQ-DIST-EXP-001],
@@ -437,6 +441,9 @@ def plot_continuous_functions(
     step = (checked_upper - checked_lower) / (checked_points - 1)
     xs = tuple(checked_lower + index * step for index in range(checked_points))
     densities = tuple(distribution.pdf(x) for x in xs)
+    for x, density in zip(xs, densities, strict=True):
+        if math.isnan(density) or density == -math.inf:
+            raise ValueError(f"density is not defined at x = {x:g}")
     cdf = tuple(distribution.cdf(x) for x in xs)
     survival = tuple(distribution.sf(x) for x in xs)
     from mpl_toolkits.axes_grid1 import make_axes_locatable
@@ -447,11 +454,20 @@ def plot_continuous_functions(
         "bottom", size="100%", pad=0.35, sharex=density_axes
     )
     new_axes(probability_axes)
-    line(density_axes, xs, densities, color=palette.observed)
+    drawn = tuple((x, d) for x, d in zip(xs, densities, strict=True) if d < math.inf)
+    drawn_xs = tuple(x for x, _ in drawn)
+    drawn_densities = tuple(d for _, d in drawn)
+    unbounded = tuple(x for x, d in zip(xs, densities, strict=True) if d == math.inf)
+    line(density_axes, drawn_xs, drawn_densities, color=palette.observed)
     density_axes.fill_between(
-        xs, 0.0, densities, color=palette.observed, alpha=0.12, linewidth=0.0
+        drawn_xs,
+        0.0,
+        drawn_densities,
+        color=palette.observed,
+        alpha=0.12,
+        linewidth=0.0,
     )
-    density_axes.set_ylim(0.0, max(densities) * 1.12 or 1.0)
+    density_axes.set_ylim(0.0, max(drawn_densities, default=0.0) * 1.12 or 1.0)
     density_axes.tick_params(axis="x", labelbottom=False, length=0)
     density_axes.spines["bottom"].set_visible(False)
     axis_labels(density_axes, y=axis_title("density"))
@@ -466,10 +482,16 @@ def plot_continuous_functions(
             (xs[-1], survival[-1], "survival S(x)", palette.series[1]),
         ),
     )
+    infinite_note = (
+        "; infinite at " + ", ".join(f"x = {x:g}" for x in unbounded) + ", not drawn"
+        if unbounded
+        else ""
+    )
     title_block(
         density_axes,
         f"{type(distribution).__name__}: density, CDF, and survival",
-        "Top: density (not a probability). Bottom: F(x) + S(x) = 1 everywhere",
+        f"Top: density (not a probability{infinite_note}). "
+        "Bottom: F(x) + S(x) = 1 everywhere",
     )
     return density_axes
 
