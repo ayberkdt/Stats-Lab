@@ -144,6 +144,9 @@ class JointTable:
         Args:
             variables: Variable order used by the count keys.
             counts: Non-negative count (or weight) of each observed assignment.
+                Only the ratios matter: the counts are rescaled by a power of
+                two before they are added, so very large or very small
+                weights do not overflow or underflow.
             domains: Optional domains; by default each domain lists the values
                 in order of first appearance in ``counts``.
 
@@ -166,9 +169,14 @@ class JointTable:
             checked_counts[key] = require_non_negative_finite_real(
                 value, name=f"count{key!r}"
             )
-        total = math.fsum(checked_counts.values())
-        if total <= 0.0:
+        largest = max(checked_counts.values(), default=0.0)
+        if not largest > 0.0:
             raise ValueError("counts must have a positive total")
+        exponent = math.frexp(largest)[1]
+        checked_counts = {
+            key: math.ldexp(value, -exponent) for key, value in checked_counts.items()
+        }
+        total = math.fsum(checked_counts.values())
         if domains is None:
             inferred: dict[str, list[Hashable]] = {name: [] for name in names}
             for key in checked_counts:
@@ -365,8 +373,14 @@ class DiscreteCausalModel:
         Raises:
             TypeError: If a probability is not real or a name is invalid.
             ValueError: If keys disagree, a table row is missing or extra, a
-                row has the wrong length, is negative, or does not sum to one.
+                row has the wrong length, is negative, or does not sum to one
+                within ``1e-9``.
             CyclicGraphError: If the parent lists contain a cycle.
+
+        Note:
+            A row whose sum differs from one by at most ``1e-9`` is accepted
+            and divided by its sum, so that the stored rows sum to one up to
+            rounding and the products of the rows form a normalized joint law.
 
         References:
             [REF-PEARL-2009, Section 1.3]. No equation is evaluated.
@@ -412,6 +426,8 @@ class DiscreteCausalModel:
                 total = math.fsum(values)
                 if abs(total - 1.0) > NORMALIZATION_TOLERANCE:
                     raise ValueError(f"row {key!r} of {name!r} sums to {total}")
+                if total != 1.0:
+                    values = tuple(v / total for v in values)
                 rows[key] = values
             checked_tables[name] = MappingProxyType(rows)
         object.__setattr__(self, "graph", graph)
@@ -798,7 +814,8 @@ def compare_naive_and_adjusted(
         control: Treatment value of the control arm.
 
     Returns:
-        Both risk differences and a reversal flag.
+        Both risk differences and a reversal flag. The flag compares the
+        signs of the two differences, so it does not depend on their size.
 
     Raises:
         KeyError: If a variable is unknown.
@@ -812,7 +829,10 @@ def compare_naive_and_adjusted(
         [REF-PEARL-2009, Section 6.1], [REF-HERNAN-ROBINS-2020, Chapter 2].
 
     """
-    if outcome_value not in joint.domains.get(outcome, ()):
+    for variable in (treatment, outcome):
+        if variable not in joint.domains:
+            raise KeyError(f"unknown variable {variable!r}")
+    if outcome_value not in joint.domains[outcome]:
         raise ValueError(f"{outcome_value!r} is not a value of {outcome!r}")
     naive_t = joint.conditional(outcome, {treatment: treated})[outcome_value]
     naive_c = joint.conditional(outcome, {treatment: control})[outcome_value]
@@ -832,5 +852,6 @@ def compare_naive_and_adjusted(
         adjusted_control=adjusted_c,
         naive_difference=naive_difference,
         adjusted_difference=adjusted_difference,
-        reversal=naive_difference * adjusted_difference < 0.0,
+        reversal=(naive_difference < 0.0 < adjusted_difference)
+        or (adjusted_difference < 0.0 < naive_difference),
     )
