@@ -47,6 +47,18 @@ the mathematics re-derived.
   reference changed by `1e-5` (quadrature) or one per cent (optimization)
   must be rejected.
 
+### Fixed (reference precision of nine test modules)
+
+- Nine test modules set the working precision of `mpmath` once, at
+  import. The precision is one setting of the process, so a module that
+  ran earlier and changed it inside a test lowered the precision of their
+  references: `tests/test_assurance_discrete_pmf.py` failed
+  `test_deviance_term` after `tests/test_assurance_box_tails.py` in one
+  process, with a correct library value. Each of the nine modules sets its
+  precision again in `setUpModule`, and
+  `tests/test_assurance_reference_precision.py` requires that of every
+  test module that sets it at import. No library code changes.
+
 ### Fixed (guard branches of the numerical core at the edge of the double range, ADR-0497)
 
 - `numerics.linalg.dense.dot` raised `OverflowError` when a partial sum

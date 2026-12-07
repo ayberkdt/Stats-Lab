@@ -33,7 +33,19 @@ try:
 except ImportError as error:  # the high-precision references need mpmath
     raise unittest.SkipTest("mpmath is not installed") from error
 
-mp.mp.dps = 100
+_REFERENCE_DIGITS = 100
+
+
+def setUpModule() -> None:
+    """Set the reference precision again when the tests of this module start.
+
+    The precision is one setting of the process, and a module that ran
+    earlier may have changed it since this one was imported.
+    """
+    mp.mp.dps = _REFERENCE_DIGITS
+
+
+mp.mp.dps = _REFERENCE_DIGITS
 M = mp.mpf
 LOG_TOL = 1e-12
 REL_TOL = 1e-12
