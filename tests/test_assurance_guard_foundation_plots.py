@@ -357,5 +357,55 @@ class RefinementConvergenceTests(_FigureCase):
             fp.plot_refinement_convergence(1.0, 1.5, 1.5 + 2.0**-52)
 
 
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class EfficiencyGainTests(_FigureCase):
+    """A gain needs a position on a logarithmic axis: positive and finite."""
+
+    @staticmethod
+    def _comparison(label: str, gain: float) -> Any:
+        """Return a comparison of candidate ``label`` against ``plain``."""
+        from uncertis.uq.monte_carlo import EfficiencyComparison
+
+        return EfficiencyComparison("plain", label, 1.0, 1.0, gain)
+
+    def test_gains_without_a_logarithm_are_refused_by_entry(self) -> None:
+        """Zero and infinite gains are refused and the entry is named."""
+        from uncertis.visualization import foundation_plots as fp
+
+        for gain in (0.0, math.inf):
+            with self.subTest(gain=gain):
+                with self.assertRaisesRegex(
+                    ValueError, r"comparisons\[1\] \('dead'\).*finite and positive"
+                ):
+                    fp.plot_efficiency_comparison(
+                        [self._comparison("ok", 2.0), self._comparison("dead", gain)]
+                    )
+
+    def test_subnormal_gain_is_drawn_without_warnings(self) -> None:
+        """Positive subnormal gains have a logarithm; the title reads the data."""
+        import warnings
+
+        from uncertis.visualization import foundation_plots as fp
+
+        for gain in (1e-310, 5e-324):
+            with self.subTest(gain=gain):
+                with warnings.catch_warnings():
+                    warnings.simplefilter("error")
+                    axes = fp.plot_efficiency_comparison(
+                        [self._comparison("tiny", gain)]
+                    )
+                    axes.figure.canvas.draw()
+                self.assertIn(f"Tiny is {gain:.3g}x as efficient", _text(axes))
+
+    def test_ordinary_gains_still_give_the_best_candidate_title(self) -> None:
+        """Gains 0.5 and 4 give 'B is 4x as efficient as plain'."""
+        from uncertis.visualization import foundation_plots as fp
+
+        axes = fp.plot_efficiency_comparison(
+            [self._comparison("a", 0.5), self._comparison("b", 4.0)]
+        )
+        self.assertIn("B is 4x as efficient as plain", _text(axes))
+
+
 if __name__ == "__main__":
     unittest.main()

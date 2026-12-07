@@ -1216,13 +1216,15 @@ def plot_efficiency_comparison(
         ax: Optional Matplotlib axes; a new axes is created when omitted.
 
     Returns:
-        Axes showing variance-cost gain per strategy. Infinite gains are
-        rejected because no finite logarithmic position can represent a
-        zero-variance candidate.
+        Axes showing variance-cost gain per strategy. Infinite and zero
+        gains are rejected because no finite logarithmic position can
+        represent a zero-variance candidate or a candidate of no efficiency;
+        a subnormal positive gain is drawn like any other.
 
     Raises:
         TypeError: If an item is not an efficiency comparison.
-        ValueError: If input is empty, baselines differ, or a gain is non-finite.
+        ValueError: If input is empty, baselines differ, or a gain is not a
+            positive finite number; the message names the entry.
 
     Equation:
         [EQ-MC-EFF-001].
@@ -1239,8 +1241,13 @@ def plot_efficiency_comparison(
             raise TypeError(f"comparisons[{index}] must be an EfficiencyComparison")
         if comparison.baseline_label != records[0].baseline_label:
             raise ValueError("all comparisons must share one baseline label")
-        if not math.isfinite(comparison.efficiency_gain):
-            raise ValueError("efficiency gains must be finite for plotting")
+        gain = comparison.efficiency_gain
+        if not (math.isfinite(gain) and gain > 0.0):
+            raise ValueError(
+                f"comparisons[{index}] ({comparison.candidate_label!r}): "
+                "efficiency gains must be finite and positive for a "
+                f"logarithmic axis, got {gain!r}"
+            )
     ordered = sorted(records, key=lambda record: record.efficiency_gain)
     labels = tuple(record.candidate_label for record in ordered)
     gains = tuple(record.efficiency_gain for record in ordered)
