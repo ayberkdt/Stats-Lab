@@ -199,6 +199,61 @@ class TinyAndDeepWindowTests(unittest.TestCase):
         )
 
 
+class HalfLineDeepTailScaleTests(unittest.TestCase):
+    """A deep-tail half line is inverted alike at every scale of the base law.
+
+    ``Normal(0, s)`` beyond ``38.5 s`` is the same law for every ``s`` up to
+    the unit of length, so its quantiles divided by ``s`` are one set of
+    numbers. The references are the standard normal distribution function at
+    450 digits and the inverse Mills ratio ``phi(a) / S(a)`` for the mean.
+    """
+
+    SCALES = (1e-200, 1e-100, 1e-40, 1e-20, 1e-10, 1e-5, 1.0, 1e5, 1e10, 1e100)
+    PROBABILITIES = (0.1, 0.5, 0.9)
+    CUT = 38.5
+
+    def test_upper_half_line(self) -> None:
+        """``F_T(Q_T(p)) = p`` and ``S_T(isf(q)) = q`` beyond ``38.5 s``."""
+        tail = 1 - normal_cdf(self.CUT)
+        for scale in self.SCALES:
+            law = Truncated(Normal(0.0, scale), self.CUT * scale, math.inf)
+            for p in self.PROBABILITIES:
+                with self.subTest(scale=scale, probability=p):
+                    bound = TOLERANCE * min(p, 1 - p)
+                    x = law.quantile(p)
+                    reference = 1 - (1 - normal_cdf(x / scale)) / tail
+                    self.assertLess(abs(reference - p), bound)
+                    y = law.isf(p)
+                    reference = (1 - normal_cdf(y / scale)) / tail
+                    self.assertLess(abs(reference - p), bound)
+
+    def test_lower_half_line(self) -> None:
+        """``F_T(Q_T(p)) = p`` and ``S_T(isf(q)) = q`` below ``-38.5 s``."""
+        tail = normal_cdf(-self.CUT)
+        for scale in self.SCALES:
+            law = Truncated(Normal(0.0, scale), -math.inf, -self.CUT * scale)
+            for p in self.PROBABILITIES:
+                with self.subTest(scale=scale, probability=p):
+                    bound = TOLERANCE * min(p, 1 - p)
+                    x = law.quantile(p)
+                    reference = normal_cdf(x / scale) / tail
+                    self.assertLess(abs(reference - p), bound)
+                    y = law.isf(p)
+                    reference = 1 - normal_cdf(y / scale) / tail
+                    self.assertLess(abs(reference - p), bound)
+
+    def test_mean_of_both_half_lines(self) -> None:
+        """The mean is ``-/+ s phi(38.5) / S(38.5)`` at every scale."""
+        cut = mpmath.mpf(self.CUT)
+        mills = float(mpmath.npdf(cut) / (1 - mpmath.ncdf(cut)))
+        for scale in self.SCALES:
+            with self.subTest(scale=scale):
+                upper = Truncated(Normal(0.0, scale), self.CUT * scale, math.inf)
+                lower = Truncated(Normal(0.0, scale), -math.inf, -self.CUT * scale)
+                self.assertAlmostEqual(upper.mean / scale, mills, delta=1e-7 * mills)
+                self.assertAlmostEqual(lower.mean / scale, -mills, delta=1e-7 * mills)
+
+
 class TinyWindowQuantileTests(unittest.TestCase):
     """The quantile and moments of a window with a flat density."""
 

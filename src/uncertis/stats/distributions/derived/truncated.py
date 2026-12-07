@@ -640,8 +640,14 @@ class Truncated(ContinuousDistribution):
         method is run on the monotone residual ``F_T(x) / p - 1`` (or
         ``1 - S_T(x) / q``) over a map of ``[0, 1]`` onto the window, so a
         window of width ``1e-300`` is resolved as well as one of width ``1``. A
-        half-infinite window is mapped with ``x = lower + s t / (1 - t)`` (or
-        the mirror image), ``s = max(1, |bound|)``.
+        half-infinite window is mapped from its finite bound, ``x = lower +
+        s t / (1 - t)`` or ``x = upper - s t / (1 - t)``, so that the mass
+        next to the bound sits at small ``t``, where the root finder works
+        to a relative tolerance. The length ``s`` is the larger of ``|bound|``
+        and the interquartile range of the base law (1 if neither is a
+        positive finite number): it follows the unit of length of the law, so
+        ``Normal(0, 1e-40)`` beyond ``38.5e-40`` is inverted like
+        ``Normal(0, 1)`` beyond ``38.5``.
 
         Args:
             probability: Probability in ``(0, 1)``.
@@ -669,11 +675,18 @@ class Truncated(ContinuousDistribution):
             upper = support_high
         both = math.isfinite(lower) and math.isfinite(upper)
         width = upper - lower
-        anchor = lower if math.isfinite(lower) else upper
-        scale = max(1.0, abs(anchor))
+        # Only the upper bound is finite: the map runs downwards from it.
+        reverse = not math.isfinite(lower)
+        anchor = upper if reverse else lower
+        spread = 0.5 * float(self.base.quantile(0.75)) - 0.5 * float(
+            self.base.quantile(0.25)
+        )
+        scale = max(abs(anchor), 2.0 * spread if math.isfinite(spread) else 0.0)
+        if not 0.0 < scale < math.inf:
+            scale = 1.0
 
         def point(t: float) -> float:
-            """Map ``t`` in ``[0, 1]`` increasingly onto the window.
+            """Map ``t`` in ``[0, 1]`` monotonically onto the window.
 
             References:
                 [REF-BRENT-1973, Chapter 4]. No new equation.
@@ -685,14 +698,14 @@ class Truncated(ContinuousDistribution):
                     if math.isfinite(width)
                     else (lower * (1.0 - t) + upper * t)
                 )
-            elif math.isfinite(lower):
-                x = lower + scale * t / (1.0 - t) if t < 1.0 else math.inf
+            elif reverse:
+                x = upper - scale * t / (1.0 - t) if t < 1.0 else -math.inf
             else:
-                x = upper - scale * (1.0 - t) / t if t > 0.0 else -math.inf
+                x = lower + scale * t / (1.0 - t) if t < 1.0 else math.inf
             return min(max(x, lower), upper)
 
         def residual(t: float) -> float:
-            """Return the increasing residual at ``t``.
+            """Return the residual at ``t``, increasing in ``t``.
 
             References:
                 [REF-BRENT-1973, Chapter 4]. No new equation.
@@ -701,16 +714,19 @@ class Truncated(ContinuousDistribution):
             x = point(t)
             if upper_tail:
                 value = 0.0 if x == math.inf else 1.0 if x == -math.inf else self.sf(x)
-                return 1.0 - value / probability
-            value = 1.0 if x == math.inf else 0.0 if x == -math.inf else self.cdf(x)
-            return value / probability - 1.0
+                increasing_in_x = 1.0 - value / probability
+            else:
+                value = 1.0 if x == math.inf else 0.0 if x == -math.inf else self.cdf(x)
+                increasing_in_x = value / probability - 1.0
+            return -increasing_in_x if reverse else increasing_in_x
 
+        first, last = (upper, lower) if reverse else (lower, upper)
         r_low = residual(0.0)
         r_high = residual(1.0)
         if r_low >= 0.0:
-            return lower if math.isfinite(lower) else point(0.0)
+            return first if math.isfinite(first) else point(0.0)
         if r_high <= 0.0:
-            return upper if math.isfinite(upper) else point(1.0)
+            return last if math.isfinite(last) else point(1.0)
         t = brent_increasing(residual, 0.0, 1.0, r_low, r_high)
         return point(t)
 
