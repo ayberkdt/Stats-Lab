@@ -74,9 +74,11 @@ from __future__ import annotations
 
 import itertools
 import math
+import numbers
 import random
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 
 from uncertis.core.solver_status import (
     BREAKDOWN,
@@ -288,10 +290,43 @@ class _BadShape(Exception):
     """
 
 
+def _real_entries(items: Iterable[object], who: str) -> tuple[float, ...]:
+    """Convert the entries of a callback result to floats.
+
+    An entry must be a real number: an ``int``, a ``float``, any type
+    registered as :class:`numbers.Real` (numpy floats and integers,
+    :class:`fractions.Fraction`) or a :class:`decimal.Decimal`. A truth value,
+    a string or any other object is a programming error in the callback and is
+    refused instead of being coerced by ``float()``.
+
+    Args:
+        items: The entries returned by the callback.
+        who: Name of the callback for the message.
+
+    Returns:
+        The entries as floats.
+
+    Raises:
+        _BadShape: If an entry is not a real number.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    out = []
+    for item in items:
+        if isinstance(item, bool) or not isinstance(item, numbers.Real | Decimal):
+            raise _BadShape(f"{who} returned a non-numeric entry")
+        out.append(float(item))
+    return tuple(out)
+
+
 class ProductProvider:
     """Wrap derivative callbacks and declare which products exist.
 
-    Callback signatures (``x`` is a tuple of ``dimension`` floats):
+    Callback signatures (``x`` is a tuple of ``dimension`` floats; an entry
+    that is not a real number, such as a string or a truth value, is reported
+    as ``"invalid_structure"``):
 
     * ``value(x)`` returns a float (``outputs == 1``) or a sequence of
       ``outputs`` floats;
@@ -574,10 +609,7 @@ class ProductProvider:
                 raise _BadShape(
                     f"the callback returned {len(raw)} entries, expected {out_length}"
                 )
-            try:
-                return tuple(float(item) for item in raw)
-            except (TypeError, ValueError) as error:
-                raise _BadShape("the callback returned a non-numeric entry") from error
+            return _real_entries(raw, "the callback")
 
         try:
             if self._context is None:
@@ -939,7 +971,7 @@ def _as_floats(result: object, length: int) -> list[float]:
     if isinstance(result, int | float) and not isinstance(result, bool):
         out = [float(result)]
     elif isinstance(result, Sequence) and not isinstance(result, str | bytes):
-        out = [float(item) for item in result]
+        out = list(_real_entries(result, "the value callback"))
     else:
         raise _BadShape("the value callback must return a number or a sequence")
     if len(out) != length:

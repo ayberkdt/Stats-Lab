@@ -437,6 +437,10 @@ def minres_qlp(
     def pnorm(vector: Sequence[float]) -> float:
         """Return ``sqrt(v' M^-1 v)`` (Euclidean norm without ``P``).
 
+        The norm of the zero vector is ``0`` for every ``M^-1``; for another
+        vector a form that is not positive and finite (an indefinite
+        ``M^-1``) gives ``nan``.
+
         References:
             [REF-CHOI-PAIGE-SAUNDERS-2011, Section 7]. No equation evaluated.
 
@@ -444,6 +448,8 @@ def minres_qlp(
         if pre is None:
             return _norm(vector)
         value = _dot(vector, pre.matvec(vector))
+        if value == 0.0 and not any(vector):
+            return 0.0
         return math.sqrt(value) if value > 0.0 and math.isfinite(value) else nan
 
     if not any(b):

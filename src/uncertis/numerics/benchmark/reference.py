@@ -187,11 +187,15 @@ def _tolerance(precision: int) -> Decimal:
 def _magnitude_digits(value: Decimal) -> int:
     """Return extra digits needed to resolve an absolute error of size ``value``.
 
+    The count is the number of digits before the decimal point plus one guard
+    digit: ``10`` and ``100`` need one digit more than ``9.99``, because
+    ``floor(log10 |value|)`` is used and not the ceiling.
+
     Args:
         value: Magnitude of a quantity whose absolute error matters.
 
     Returns:
-        ``max(0, ceil(log10 |value|)) + 1``.
+        ``max(0, floor(log10 |value|) + 1) + 1``, and ``1`` for ``value == 0``.
 
     References:
         [REF-PYTHON-DECIMAL]. No mathematical equation is evaluated.

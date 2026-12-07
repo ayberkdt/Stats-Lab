@@ -694,6 +694,34 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
     )
 
 
+def _product_sum(coefficients: Iterable[float], values: Iterable[float]) -> float:
+    """Return the exactly rounded sum of ``c_j v_j`` for a triangular solve.
+
+    A coefficient that is exactly zero contributes exactly zero: when an
+    earlier component overflowed to ``inf`` its true value is finite and the
+    term is ``0 * v_j = 0``, not the ``nan`` that ``0.0 * inf`` gives in
+    floating point. The terms with a zero coefficient are therefore left out
+    when the plain sum is ``nan``; otherwise the plain sum is returned
+    unchanged.
+
+    Args:
+        coefficients: Matrix entries of one row.
+        values: Components of the solution already found.
+
+    Returns:
+        ``fsum`` of the products.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.1]. No equation is evaluated.
+
+    """
+    pairs = tuple(zip(coefficients, values, strict=False))
+    total = math.fsum(c * v for c, v in pairs)
+    if total == total:
+        return total
+    return math.fsum(c * v for c, v in pairs if c != 0.0)
+
+
 def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``L x = b`` by forward substitution.
 
@@ -725,7 +753,7 @@ def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
             raise ValueError("triangular matrix is singular")
         # ``solution`` holds exactly ``row`` entries and ``lower_row`` at least
         # ``row + 1``, so ``map`` pairs ``lower[row][:row]`` with ``solution``.
-        residual = target - math.fsum(map(mul, lower_row, solution))
+        residual = target - _product_sum(lower_row, solution)
         solution.append(residual / pivot)
     return tuple(solution)
 
@@ -766,9 +794,7 @@ def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
                 upper[row][column] * solution[column] for column in range(row + 1, size)
             )
         else:
-            residual = right_hand_side[row] - math.fsum(
-                map(mul, tail, solution[row + 1 :])
-            )
+            residual = right_hand_side[row] - _product_sum(tail, solution[row + 1 :])
         solution[row] = residual / pivot
     return tuple(solution)
 
