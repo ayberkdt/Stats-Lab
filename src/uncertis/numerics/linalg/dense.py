@@ -8,7 +8,7 @@ hidden jitter. Accumulations use :func:`math.fsum` to limit cancellation.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Sized
+from collections.abc import Iterable, Sequence, Sized
 from dataclasses import dataclass
 from operator import mul
 
@@ -176,15 +176,16 @@ def dot(left: Vector, right: Vector) -> float:
         right: Finite vector of equal length.
 
     Returns:
-        ``sum_i left_i right_i``. When the products or their partial sums leave
-        the double range (``math.fsum`` then raises) the sum is evaluated
-        again on terms scaled by an exact power of two: the result is the
-        correctly rounded sum of the products, each rounded as ``left_i *
-        right_i`` would be with an unbounded exponent range, with terms below
-        ``2**-2000`` times the largest one possibly rounded to a subnormal or
-        dropped. An inner product that
-        exceeds the double range is returned as ``inf`` or ``-inf``, not
-        raised.
+        ``sum_i left_i right_i``. When a product or a partial sum leaves the
+        double range (``math.fsum`` then raises or returns an infinity) the
+        sum is evaluated again on terms scaled by an exact power of two: the
+        result is the correctly rounded sum of the products, each rounded as
+        ``left_i * right_i`` would be with an unbounded exponent range, with
+        terms below ``2**-2000`` times the largest one possibly rounded to a
+        subnormal or dropped. An inner product that exceeds the double range
+        is returned as ``inf`` or ``-inf``, not raised; one that is
+        representable is returned as a finite number even when a single
+        product is not.
 
     Raises:
         ValueError: If lengths differ.
@@ -196,9 +197,12 @@ def dot(left: Vector, right: Vector) -> float:
     if len(left) != len(right):
         raise ValueError("vectors must have equal length")
     try:
-        return math.fsum(map(mul, left, right))
+        total = math.fsum(map(mul, left, right))
     except (OverflowError, ValueError):
         return _scaled_dot(left, right)
+    if math.isinf(total):
+        return _scaled_dot(left, right)
+    return total
 
 
 def _scaled_dot(left: Vector, right: Vector) -> float:
@@ -737,32 +741,78 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
     )
 
 
-def _product_sum(coefficients: Iterable[float], values: Iterable[float]) -> float:
+def _product_sum(coefficients: Sequence[float], values: Sequence[float]) -> float:
     """Return the exactly rounded sum of ``c_j v_j`` for a triangular solve.
 
-    A coefficient that is exactly zero contributes exactly zero: when an
-    earlier component overflowed to ``inf`` its true value is finite and the
-    term is ``0 * v_j = 0``, not the ``nan`` that ``0.0 * inf`` gives in
-    floating point. The terms with a zero coefficient are therefore left out
-    when the plain sum is ``nan``; otherwise the plain sum is returned
-    unchanged.
+    A finite sum of the products is returned as ``math.fsum`` gives it. When
+    that sum is not finite or cannot be formed, the row is evaluated term by
+    term (see ``_product_sum_at_the_range_edge``), so that a row of finite
+    coefficients never raises.
 
     Args:
-        coefficients: Matrix entries of one row.
+        coefficients: Matrix entries of one row; entries beyond the length of
+            ``values`` are ignored.
         values: Components of the solution already found.
 
     Returns:
-        ``fsum`` of the products.
+        The sum of the products, an infinity, or ``nan``.
 
     References:
         [REF-GOLUB-VANLOAN-2013, Section 3.1]. No equation is evaluated.
 
     """
-    pairs = tuple(zip(coefficients, values, strict=False))
-    total = math.fsum(c * v for c, v in pairs)
-    if total == total:
+    try:
+        total = math.fsum(map(mul, coefficients, values))
+    except (OverflowError, ValueError):
+        total = math.nan
+    if math.isfinite(total):
         return total
-    return math.fsum(c * v for c, v in pairs if c != 0.0)
+    return _product_sum_at_the_range_edge(coefficients, values)
+
+
+def _product_sum_at_the_range_edge(
+    coefficients: Sequence[float], values: Sequence[float]
+) -> float:
+    """Return ``sum_j c_j v_j`` when components or products left the double range.
+
+    Three rules, in this order. A coefficient that is exactly zero
+    contributes exactly zero: a component that overflowed to an infinity has
+    a finite true value, and ``0 * v_j`` is ``0``, not the ``nan`` of
+    ``0.0 * inf``. A component that is an infinity contributes an infinity of
+    the sign of ``c_j v_j``; terms of both signs leave the sum without a
+    stated value (``nan``), as does a component that is ``nan``. The
+    remaining terms are finite and are summed by ``dot``, which scales
+    products and partial sums beyond the range and returns an infinity only
+    when their sum is not representable.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 3.1]. No equation is evaluated.
+
+    """
+    finite_coefficients: list[float] = []
+    finite_values: list[float] = []
+    up = down = False
+    for c, v in zip(coefficients, values, strict=False):
+        if c == 0.0:
+            continue
+        if math.isfinite(c) and math.isfinite(v):
+            finite_coefficients.append(c)
+            finite_values.append(v)
+            continue
+        product = c * v
+        if product != product:
+            return math.nan
+        if product > 0.0:
+            up = True
+        else:
+            down = True
+    if up and down:
+        return math.nan
+    if up:
+        return math.inf
+    if down:
+        return -math.inf
+    return dot(tuple(finite_coefficients), tuple(finite_values))
 
 
 def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
@@ -773,7 +823,11 @@ def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
         right_hand_side: Vector of matching length.
 
     Returns:
-        Solution vector.
+        Solution vector. A component beyond the double range is an infinity
+        of its sign; it does not disturb a row whose coefficient for it is
+        exactly zero, and a row that needs the difference of two such
+        components gives ``nan``. Products and partial sums beyond the range
+        are scaled, so finite input never raises an overflow error.
 
     Raises:
         ValueError: If the right-hand side does not have one entry per row
@@ -809,7 +863,11 @@ def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
         right_hand_side: Vector of matching length.
 
     Returns:
-        Solution vector.
+        Solution vector. A component beyond the double range is an infinity
+        of its sign; it does not disturb a row whose coefficient for it is
+        exactly zero, and a row that needs the difference of two such
+        components gives ``nan``. Products and partial sums beyond the range
+        are scaled, so finite input never raises an overflow error.
 
     Raises:
         ValueError: If the right-hand side does not have one entry per row
