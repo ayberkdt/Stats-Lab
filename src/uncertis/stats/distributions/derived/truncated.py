@@ -673,7 +673,12 @@ class Truncated(ContinuousDistribution):
         scale = max(1.0, abs(anchor))
 
         def point(t: float) -> float:
-            """Map ``t`` in ``[0, 1]`` increasingly onto the window."""
+            """Map ``t`` in ``[0, 1]`` increasingly onto the window.
+
+            References:
+                [REF-BRENT-1973, Chapter 4]. No new equation.
+
+            """
             if both:
                 x = (
                     lower + t * width
@@ -687,7 +692,12 @@ class Truncated(ContinuousDistribution):
             return min(max(x, lower), upper)
 
         def residual(t: float) -> float:
-            """Return the increasing residual at ``t``."""
+            """Return the increasing residual at ``t``.
+
+            References:
+                [REF-BRENT-1973, Chapter 4]. No new equation.
+
+            """
             x = point(t)
             if upper_tail:
                 value = 0.0 if x == math.inf else 1.0 if x == -math.inf else self.sf(x)
