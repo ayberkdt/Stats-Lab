@@ -390,6 +390,14 @@ class ProportionalEIVFit:
         return self.slope * require_finite_real(response, name="response")
 
 
+_NO_POSITIVE_RATIO = (
+    "proportional_eiv_fit is restricted to positive slopes and there is no "
+    "positive ratio x / response (x from {lo_x!r} to {hi_x!r}, response from "
+    "{lo_r!r} to {hi_r!r}); a negative or zero slope is not fitted, so the "
+    "slope is not identified"
+)
+
+
 def _eiv_objective(
     beta: float,
     x: Sequence[float],
@@ -493,7 +501,11 @@ def _eiv_slope(
             return brent_root(derivative, lo, hi, tolerance=1e-18).root
     ratios = [xi / ri for xi, ri in zip(x, r, strict=True) if xi / ri > 0.0]
     if not ratios:
-        raise ValueError("no positive ratio x / response; the slope is not identified")
+        raise ValueError(
+            _NO_POSITIVE_RATIO.format(
+                lo_x=min(x), hi_x=max(x), lo_r=min(r), hi_r=max(r)
+            )
+        )
     lo_s, hi_s = 0.5 * min(ratios), 2.0 * max(ratios)
     grid = [lo_s * (hi_s / lo_s) ** (i / 400.0) for i in range(401)]
     values = [derivative(g) for g in grid]
@@ -522,8 +534,25 @@ def proportional_eiv_fit(
     (u(x_j)^2 + beta^2 u(r_j)^2)``. Dropping the intercept is a recorded
     model choice, not a default; the function does not fit one.
 
+    The data are rescaled internally (``x`` and ``u_x`` by the largest
+    ``|x|``, the response and ``u_response`` by the largest response, then
+    both uncertainties by their common largest value), so a rescaled copy of
+    a problem that works gives the rescaled slope, uncertainty and fitted
+    values; only a result outside the floating-point range (for example a
+    criterion above ``1e308`` for uncertainties of order ``1e-160`` relative
+    to the data) is refused.
+
+    The routine is restricted to positive slopes: the minimum of ``S`` is
+    sought among ``beta > 0`` (from half the smallest to twice the largest
+    positive ratio ``x_j / r_j``), the setting of positive amounts and
+    positive responses. Data without a positive ratio ``x_j / r_j`` (for
+    example every ``x_j`` negative or zero) are refused instead of being fitted
+    with a negative slope; with ratios of both signs only the positive slopes
+    are searched.
+
     Args:
-        x: First coordinate (for example amount fractions).
+        x: First coordinate (for example amount fractions); at least one
+            ``x_j`` must be positive.
         u_x: Positive standard uncertainties of ``x``.
         response: Positive responses ``r_j``.
         u_response: Positive standard uncertainties of the responses.
@@ -534,7 +563,11 @@ def proportional_eiv_fit(
 
     Raises:
         ValueError: If the inputs differ in length, a response or an
-            uncertainty is not positive, or no minimum exists.
+            uncertainty is not positive, no ratio ``x / response`` is
+            positive (the message says that the routine is restricted to
+            positive slopes and gives the data ranges), no minimum exists,
+            or the slope, its uncertainty or the criterion is outside the
+            floating-point range.
 
     References:
         [EQ-MEAS-CAL-008], [REF-POSSOLO-2015].
@@ -545,23 +578,53 @@ def proportional_eiv_fit(
     n = len(xs)
     if not len(rs) == len(ux) == len(ur) == n or n < 2:
         raise ValueError("at least two points and equal lengths are required")
-    beta = _eiv_slope(xs, ux, rs, ur, None)
-    s_min = _eiv_objective(beta, xs, ux, rs, ur)
+    if not any(a / b > 0.0 for a, b in zip(xs, rs, strict=True)):
+        raise ValueError(
+            _NO_POSITIVE_RATIO.format(
+                lo_x=min(xs), hi_x=max(xs), lo_r=min(rs), hi_r=max(rs)
+            )
+        )
+    reach_x = max(abs(v) for v in xs) or 1.0
+    reach_r = max(rs)
+    xn, rn = [v / reach_x for v in xs], [v / reach_r for v in rs]
+    uxn, urn = [v / reach_x for v in ux], [v / reach_r for v in ur]
+    q = max(*uxn, *urn)
+    uxn, urn = [v / q for v in uxn], [v / q for v in urn]
+    beta = _eiv_slope(xn, uxn, rn, urn, None)
+    s_min = _eiv_objective(beta, xn, uxn, rn, urn)
     h = 1e-3 * beta
     second = (
-        _eiv_objective(beta + h, xs, ux, rs, ur)
+        _eiv_objective(beta + h, xn, uxn, rn, urn)
         - 2.0 * s_min
-        + _eiv_objective(beta - h, xs, ux, rs, ur)
+        + _eiv_objective(beta - h, xn, uxn, rn, urn)
     ) / (h * h)
+    if not second > 0.0:
+        raise ValueError(
+            "the profiled criterion has no positive curvature at its minimum"
+        )
     rho, xi = [], []
-    for xj, a, rj, b in zip(xs, ux, rs, ur, strict=True):
+    for xj, a, rj, b in zip(xn, uxn, rn, urn, strict=True):
         wx, wr = beta / (a * a), 1.0 / (b * b)
         r_hat = (wx * xj + wr * rj) / (beta * wx + wr)
-        rho.append(r_hat)
-        xi.append(beta * r_hat)
-    return ProportionalEIVFit(
-        beta, s_min, n - 1, tuple(xi), tuple(rho), math.sqrt(2.0 / second)
-    )
+        rho.append(reach_r * r_hat)
+        xi.append(reach_x * beta * r_hat)
+    slope = beta * reach_x / reach_r
+    u_slope = q * (reach_x / reach_r) * math.sqrt(2.0 / second)
+    objective = s_min / q / q
+    if not (
+        math.isfinite(slope)
+        and math.isfinite(u_slope)
+        and math.isfinite(objective)
+        and (objective > 0.0 or s_min == 0.0)
+        and all(math.isfinite(v) for v in (*rho, *xi))
+    ):
+        raise ValueError(
+            "the slope, its uncertainty or the criterion is outside the "
+            f"floating-point range (largest |x| {reach_x:.3g}, largest response "
+            f"{reach_r:.3g}, largest uncertainty {q * max(reach_x, reach_r):.3g}); "
+            "rescale the data"
+        )
+    return ProportionalEIVFit(slope, objective, n - 1, tuple(xi), tuple(rho), u_slope)
 
 
 @dataclass(frozen=True)
@@ -614,7 +677,12 @@ def proportional_eiv_monte_carlo(
         The standard deviation and interval of the simulated slopes.
 
     Raises:
-        ValueError: If the lengths or counts are invalid.
+        ValueError: If the lengths or counts are invalid, or if the slope of a
+            simulated data set cannot be refitted (every ratio ``x / r`` of
+            that data set is non-positive or the criterion has no interior
+            minimum, which happens when the uncertainties are large relative
+            to the data); the message names the data set. No replicate is
+            dropped or replaced.
 
     References:
         [EQ-MEAS-CAL-008], [REF-POSSOLO-2015].
@@ -635,7 +703,17 @@ def proportional_eiv_monte_carlo(
             m + s * gen.gauss(0.0, 1.0)
             for m, s in zip(fit.fitted_response, ur, strict=True)
         ]
-        slopes.append(_eiv_slope(xs, ux, rs, ur, (0.97 * fit.slope, 1.03 * fit.slope)))
+        try:
+            slopes.append(
+                _eiv_slope(xs, ux, rs, ur, (0.97 * fit.slope, 1.03 * fit.slope))
+            )
+        except ValueError as exc:
+            raise ValueError(
+                f"the slope of simulated data set {len(slopes) + 1} of "
+                f"{int(replicates)} could not be refitted ({exc}); u_x and "
+                "u_response are too large relative to the data for the "
+                "simulated slopes to be defined"
+            ) from exc
     m = math.fsum(slopes) / len(slopes)
     sd = math.sqrt(math.fsum((s - m) ** 2 for s in slopes) / (len(slopes) - 1))
     lo = quantile(slopes, 0.5 * (1.0 - p))
@@ -779,15 +857,23 @@ def real_polynomial_roots(coefficients: Sequence[float]) -> tuple[float, ...]:
 
     The roots are bracketed between the real roots of the derivative and
     found by Brent's method, so each simple real root is located to
-    floating-point resolution. A root at a critical point (even
-    multiplicity) is returned when the polynomial vanishes there to
-    ``1e-12`` of its coefficient scale.
+    floating-point resolution. One rule decides what is a multiple root: a
+    critical point (a root of the derivative) at which the polynomial
+    vanishes to ``1e-12 max |c_k|`` is a root, and every root found next to
+    it, between it and the neighbouring critical points where the polynomial
+    stays within that same tolerance, belongs to the same cluster. A cluster
+    is reported once, at its critical point of smallest ``|f|``. A double
+    root such as ``(t - 0.1)^2`` written with rounded coefficients, whose
+    evaluated sign changes on either side of the critical point, is thus one
+    root, not two, and so is a triple root; roots separated by a critical
+    point at which the polynomial exceeds the tolerance stay separate.
 
     Args:
         coefficients: ``c_0 ... c_n`` with ``c_n != 0``.
 
     Returns:
-        The distinct real roots, ascending.
+        The distinct real roots, ascending, each multiple root or cluster
+        once.
 
     Raises:
         ValueError: If the leading coefficient is zero or the list is empty.
@@ -837,12 +923,22 @@ def real_polynomial_roots(coefficients: Sequence[float]) -> tuple[float, ...]:
                 found.append(
                     brent_root(lambda t: value(t, cs), a, b, tolerance=1e-15).root
                 )
-        for p in crit:
-            if abs(value(p, cs)) <= tol and not any(
-                abs(p - r) < 1e-9 * (1 + abs(p)) for r in found
-            ):
-                found.append(p)
-        return sorted(found)
+        flat = [p for p in crit if abs(value(p, cs)) <= tol]
+        points = sorted(set(found) | set(flat))
+        clusters: list[list[float]] = []
+        for p in points:
+            between = [q for q in crit if clusters and clusters[-1][-1] <= q <= p]
+            if between and all(q in flat for q in between):
+                clusters[-1].append(p)
+            else:
+                clusters.append([p])
+        out: list[float] = []
+        for members in clusters:
+            kept = [p for p in members if p in flat]
+            out.append(
+                min(kept, key=lambda p: abs(value(p, cs))) if kept else members[0]
+            )
+        return out
 
     roots = roots_of(c)
     distinct: list[float] = []
@@ -982,16 +1078,19 @@ def poisson_jeffreys_posterior(
     """Return the exact posterior of a Poisson mean from a frequency table.
 
     Args:
-        values: Distinct counts per region.
-        frequencies: Number of regions with each count.
+        values: Distinct counts per region; integers, or floats with an
+            integral value.
+        frequencies: Number of regions with each count; integers, or floats
+            with an integral value.
         level: Credibility of the equal-tailed interval.
 
     Returns:
         The posterior ``Gamma(s + 1/2, m)`` and its summaries.
 
     Raises:
-        ValueError: If the table is empty, lengths differ or a value or
-            frequency is negative.
+        ValueError: If the table is empty, lengths differ, a value or
+            frequency is negative or not an integer (a count is never
+            truncated), or no region is tabulated.
 
     References:
         [EQ-MEAS-CAL-010], [REF-POSSOLO-2015].
@@ -1000,20 +1099,16 @@ def poisson_jeffreys_posterior(
     p = _check_level(level)
     if len(values) != len(frequencies) or not values:
         raise ValueError("values and frequencies must be non-empty and equal in length")
-    if any(int(v) < 0 for v in values) or any(int(f) < 0 for f in frequencies):
+    vs = _integer_counts(values, "values")
+    fs = _integer_counts(frequencies, "frequencies")
+    if any(v < 0 for v in vs) or any(f < 0 for f in fs):
         raise ValueError("counts and frequencies must be non-negative")
-    m = sum(int(f) for f in frequencies)
-    s = sum(int(v) * int(f) for v, f in zip(values, frequencies, strict=True))
+    m = sum(fs)
+    s = sum(v * f for v, f in zip(vs, fs, strict=True))
     if m < 1:
         raise ValueError("at least one region is required")
     mean = s / m
-    var = (
-        math.fsum(
-            int(f) * (int(v) - mean) ** 2
-            for v, f in zip(values, frequencies, strict=True)
-        )
-        / m
-    )
+    var = math.fsum(f * (v - mean) ** 2 for v, f in zip(vs, fs, strict=True)) / m
     dist = Gamma(s + 0.5, float(m))
     interval = (dist.quantile(0.5 * (1.0 - p)), dist.quantile(0.5 * (1.0 + p)))
     return PoissonJeffreysPosterior(
@@ -1062,30 +1157,48 @@ def poisson_goodness_of_fit(
     ``min_expected``.
 
     Args:
-        values: Consecutive counts ``0 ... K``.
-        frequencies: Number of regions per count.
+        values: Consecutive counts ``0 ... K``; integers, or floats with an
+            integral value.
+        frequencies: Number of regions per count; non-negative integers, or
+            floats with an integral value.
         min_expected: Smallest allowed expected frequency per class.
 
     Returns:
         The statistic, degrees of freedom and p value.
 
     Raises:
-        ValueError: If the table is not ``0 ... K`` or too few classes remain.
+        ValueError: If the table is not ``0 ... K``, a count or frequency is
+            not an integer, a frequency is negative, the frequencies sum to
+            zero, every region has count zero (the sample mean is zero, the
+            fitted Poisson law is degenerate) or too few classes remain.
 
     References:
         [EQ-MEAS-CAL-010].
 
     """
-    if [int(v) for v in values] != list(range(len(values))) or len(values) < 3:
+    if len(values) != len(frequencies):
+        raise ValueError("values and frequencies must have equal length")
+    vs = _integer_counts(values, "values")
+    fs = _integer_counts(frequencies, "frequencies")
+    if vs != list(range(len(vs))) or len(vs) < 3:
         raise ValueError("values must be consecutive counts 0 ... K with K >= 2")
-    m = sum(int(f) for f in frequencies)
-    mean = sum(int(v) * int(f) for v, f in zip(values, frequencies, strict=True)) / m
+    if any(f < 0 for f in fs):
+        raise ValueError("frequencies must be non-negative")
+    m = sum(fs)
+    if m < 1:
+        raise ValueError("frequencies must not all be zero: no region is tabulated")
+    mean = sum(v * f for v, f in zip(vs, fs, strict=True)) / m
+    if mean <= 0.0:
+        raise ValueError(
+            "the sample mean is zero (every region has count 0): the fitted "
+            "Poisson law is degenerate, so the test is not defined"
+        )
     top = len(values) - 1
     pmf = [
         math.exp(-mean + k * math.log(mean) - math.lgamma(k + 1)) for k in range(top)
     ]
     exp_cls = [m * q for q in pmf] + [m * (1.0 - math.fsum(pmf))]
-    obs_cls = [float(f) for f in frequencies]
+    obs_cls = [float(f) for f in fs]
     bounds: list[tuple[int, int | None]] = [(k, k) for k in range(top)] + [(top, None)]
     while len(exp_cls) > 2 and exp_cls[0] < min_expected:
         e0, o0, b0 = exp_cls.pop(0), obs_cls.pop(0), bounds.pop(0)
@@ -1529,46 +1642,78 @@ class LogisticRatioFit:
 def logistic_ratio_fit(x: Sequence[float], y: Sequence[int]) -> LogisticRatioFit:
     """Fit a logistic regression and report the ratio ``-a / b``.
 
+    The model is fitted in the covariate ``(x - mean) / max |x - mean|``, so
+    a rescaled copy of a problem that works (``x`` multiplied by any factor)
+    gives the rescaled ratio, the rescaled covariance and the same
+    ``z_slope`` and log-likelihood. Only a result outside the floating-point
+    range (for example a variance of the slope above ``1e308`` when ``x`` is
+    of the order of ``1e-160``) is refused, with a message that gives the
+    magnitude of ``x``.
+
     Args:
         x: Covariate values (for example impact velocities).
-        y: Zero-one outcomes with both values present.
+        y: Zero-one outcomes with both values present; integers, booleans
+            or floats equal to 0.0 or 1.0 (a fractional outcome is refused,
+            not truncated).
 
     Returns:
         The fit, with the delta-method uncertainty of the ratio.
 
     Raises:
         ValueError: If the data are invalid or the maximum-likelihood
-            estimate does not exist (separation) or the slope is zero.
+            estimate does not exist (separation) or the slope is zero, or
+            every ``x`` is equal, or the fitted slope, covariance or ratio
+            in the units of ``x`` is outside the floating-point range.
 
     References:
         [EQ-MEAS-CAL-011], [REF-MCCULLAGH-NELDER-1989], [REF-FIELLER-1954].
 
     """
     xs = _reals(x, "x")
-    ys = tuple(int(v) for v in y)
+    ys = tuple(_integer_counts(y, "y"))
     if len(xs) != len(ys) or len(xs) < 3 or any(v not in (0, 1) for v in ys):
         raise ValueError("x and y must have equal length and y must be zero or one")
     if len(set(ys)) < 2:
         raise ValueError("both outcomes must occur")
-    c = math.fsum(xs) / len(xs)
-    xc = [xi - c for xi in xs]
-    a_c, b, cov_c, ok = _logistic_newton(xc, ys, (0.0, 0.0), 100)
-    if not ok or b == 0.0:
+    n = len(xs)
+    c = math.fsum(xi / n for xi in xs)
+    span = max(abs(xi - c) for xi in xs)
+    if span == 0.0:
+        raise ValueError(
+            "all x are equal: the slope of the logistic model is not identified"
+        )
+    t = [(xi - c) / span for xi in xs]
+    a_c, b_s, cov_s, ok = _logistic_newton(t, ys, (0.0, 0.0), 100)
+    if not ok or b_s == 0.0:
         raise ValueError("no finite maximum-likelihood estimate (separation?)")
-    a = a_c - b * c
-    v_cc, v_cb, v_bb = cov_c
-    v_aa = v_cc + c * c * v_bb - 2.0 * c * v_cb
-    v_ab = v_cb - c * v_bb
-    ratio = -a / b
-    var_ratio = v_aa / b**2 + a * a * v_bb / b**4 - 2.0 * a * v_ab / b**3
-    ll = _logistic_loglik([a_c + b * xi for xi in xc], ys)
+    v_cc, v_cb, v_bb_s = cov_s
+    shift = c / span
+    b = b_s / span
+    a = a_c - b_s * shift
+    v_bb = v_bb_s / span / span
+    v_aa = v_cc + shift * shift * v_bb_s - 2.0 * shift * v_cb
+    v_ab = (v_cb - shift * v_bb_s) / span
+    ratio_t = -a_c / b_s
+    var_ratio_t = (
+        v_cc / b_s**2 + a_c * a_c * v_bb_s / b_s**4 - 2.0 * a_c * v_cb / b_s**3
+    )
+    ratio = c + span * ratio_t
+    u_ratio = span * math.sqrt(var_ratio_t)
+    outputs = (a, b, v_aa, v_ab, v_bb, ratio, u_ratio)
+    if not all(math.isfinite(v) for v in outputs) or v_bb <= 0.0 or u_ratio < 0.0:
+        raise ValueError(
+            f"x has magnitude {max(abs(v) for v in xs):.3g} and spread {span:.3g}: "
+            "the fitted slope, covariance or ratio in the units of x is outside "
+            "the floating-point range; rescale x"
+        )
+    ll = _logistic_loglik([a_c + b_s * ti for ti in t], ys)
     return LogisticRatioFit(
         a,
         b,
         (v_aa, v_ab, v_bb),
         ratio,
-        math.sqrt(var_ratio),
-        b / math.sqrt(v_bb),
+        u_ratio,
+        b_s / math.sqrt(v_bb_s),
         ll,
         xs,
         ys,
@@ -1845,6 +1990,10 @@ class GuentherPossoloMonteCarlo:
         interval: Equal-tailed interval of the total at ``level``.
         level: Coverage of ``interval``.
         replicates: Number of simulated calibrations.
+        unconverged_refits: How many of the refits met neither of the
+            optimizer's tolerances (``converged`` false). Their last iterate
+            is used like the others; a large count means the standard
+            deviations and interval rest on unfinished refits.
 
     References:
         [EQ-MEAS-CAL-012], [REF-POSSOLO-2015].
@@ -1856,6 +2005,7 @@ class GuentherPossoloMonteCarlo:
     interval: tuple[float, float]
     level: float
     replicates: int
+    unconverged_refits: int = 0
 
 
 def guenther_possolo_monte_carlo(
@@ -1890,7 +2040,8 @@ def guenther_possolo_monte_carlo(
         seed: Seed or stream; ``None`` is not reproducible.
 
     Returns:
-        The calibration-only and total standard deviations and the interval.
+        The calibration-only and total standard deviations and the interval,
+        and the number of refits that did not meet the optimizer's tolerance.
 
     Raises:
         ValueError: If the lengths or counts are invalid.
@@ -1909,6 +2060,7 @@ def guenther_possolo_monte_carlo(
     gen = resolve_stream(seed).generator()
     nu = fit.ratio_dof
     cal: list[float] = []
+    unconverged = 0
     for _ in range(int(replicates)):
         ur_star = [u * math.sqrt(gen.gammavariate(0.5 * nu, 2.0) / nu) for u in ur]
         c_star = [
@@ -1920,6 +2072,7 @@ def guenther_possolo_monte_carlo(
             for rho, u in zip(fit.true_ratios, ur_star, strict=True)
         ]
         refit = guenther_possolo_fit(c_star, uc, r_star, ur, nu, start=fit)
+        unconverged += 0 if refit.converged else 1
         r0 = unknown_ratio + u_unknown_ratio * gen.gauss(0.0, 1.0)
         cal.append(refit.amount_fraction(r0))
     total = [v + us * gen.gauss(0.0, 1.0) for v in cal]
@@ -1940,6 +2093,7 @@ def guenther_possolo_monte_carlo(
         (quantile(total, 0.5 * (1.0 - p)), quantile(total, 0.5 * (1.0 + p))),
         p,
         len(total),
+        unconverged,
     )
 
 
@@ -2011,20 +2165,29 @@ def origin_line_fit(
     degrees of freedom; ``u(beta)`` follows from the sensitivity
     coefficients ``c_i = w_i x_i / sum w x^2`` and the effective degrees of
     freedom from the Welch-Satterthwaite formula. The choice of weighting is
-    part of the measurement model and is recorded in the result.
+    part of the measurement model and is recorded in the result. The
+    computation is done in units of the largest ``|x|`` and of the largest
+    contribution ``c_i u_i``, so that a rescaled copy of a problem that works
+    (``x`` or ``repeat_sd`` multiplied by any factor) gives the rescaled
+    answer; only a result outside the floating-point range is refused.
 
     Args:
-        x: Reference values (exact).
+        x: Reference values (exact), not all zero.
         mean_response: Mean indication at each level.
         repeat_sd: Positive repeat standard deviations.
-        repeats: Number of indications per level (at least two).
+        repeats: Number of indications per level (at least two); integers,
+            or floats with an integral value.
         weighting: ``"observations"`` or ``"inverse-variance"``.
 
     Returns:
         The slope, its standard uncertainty and effective degrees of freedom.
 
     Raises:
-        ValueError: If the inputs are inconsistent or the weighting unknown.
+        ValueError: If the inputs are inconsistent (unequal lengths, fewer
+            than two levels, a repeat count below two or not an integer,
+            every ``x`` zero), the weighting is unknown, or the slope or its
+            uncertainty lies outside the floating-point range (the message
+            gives the magnitudes of ``x`` and ``repeat_sd``).
 
     References:
         [EQ-MEAS-CAL-013], [REF-JCGM-GUM-5-2026], [REF-WELCH-1947],
@@ -2033,24 +2196,49 @@ def origin_line_fit(
     """
     xs, ys = _reals(x, "x"), _reals(mean_response, "mean_response")
     sd = _positive(repeat_sd, "repeat_sd")
-    ns = [int(k) for k in repeats]
+    ns = _integer_counts(repeats, "repeats")
     if not len(xs) == len(ys) == len(sd) == len(ns) or len(xs) < 2 or min(ns) < 2:
         raise ValueError("equal lengths, two levels and two repeats each are required")
+    if all(a == 0.0 for a in xs):
+        raise ValueError("x must not be all zero: the slope is not identified")
     u = [s / math.sqrt(k) for s, k in zip(sd, ns, strict=True)]
     if weighting == "observations":
         w = [float(k) for k in ns]
     elif weighting == "inverse-variance":
-        w = [1.0 / (a * a) for a in u]
+        floor = min(u)
+        w = [(floor / a) ** 2 for a in u]
     else:
         raise ValueError("weighting must be 'observations' or 'inverse-variance'")
-    sxx = math.fsum(wi * a * a for wi, a in zip(w, xs, strict=True))
-    beta = math.fsum(wi * a * b for wi, a, b in zip(w, xs, ys, strict=True)) / sxx
-    coef = [wi * a / sxx for wi, a in zip(w, xs, strict=True)]
-    var = math.fsum((ci * ui) ** 2 for ci, ui in zip(coef, u, strict=True))
-    denom = math.fsum(
-        (ci * ui) ** 4 / (k - 1) for ci, ui, k in zip(coef, u, ns, strict=True)
+    reach = max(abs(a) for a in xs)
+    xn = [a / reach for a in xs]
+    sxx = math.fsum(wi * a * a for wi, a in zip(w, xn, strict=True))
+    if sxx == 0.0:
+        raise ValueError(
+            "the weights of the levels with x != 0 underflow relative to the "
+            "others (repeat_sd spans too wide a range): the slope is not "
+            "identified in floating point"
+        )
+    beta = (
+        math.fsum(wi * a * b for wi, a, b in zip(w, xn, ys, strict=True)) / sxx / reach
     )
-    return OriginLineFit(weighting, beta, math.sqrt(var), var * var / denom)
+    terms = [wi * a / sxx * ui for wi, a, ui in zip(w, xn, u, strict=True)]
+    top = max(abs(t) for t in terms)
+    if top == 0.0:
+        raise ValueError(
+            "the contributions of the levels underflow (repeat_sd and x are "
+            "too small together): u(slope) is not representable"
+        )
+    rel = [t / top for t in terms]
+    var_rel = math.fsum(t * t for t in rel)
+    denom = math.fsum(t**4 / (k - 1) for t, k in zip(rel, ns, strict=True))
+    u_beta = top / reach * math.sqrt(var_rel)
+    if not (math.isfinite(beta) and math.isfinite(u_beta)):
+        raise ValueError(
+            f"the slope or its uncertainty is outside the floating-point range "
+            f"(largest |x| {reach:.3g}, largest repeat_sd {max(sd):.3g}); "
+            "rescale x or repeat_sd"
+        )
+    return OriginLineFit(weighting, beta, u_beta, var_rel * var_rel / denom)
 
 
 @dataclass(frozen=True)
@@ -2072,6 +2260,199 @@ class ScalarPosterior:
     sd: float
     interval: tuple[float, float]
     level: float
+
+
+_WINDOW_DROP = 50.0
+_SCAN_OCTAVES = range(-3, 41)
+
+
+def _integer_count(value: float, name: str) -> int:
+    """Return ``value`` as an integer count, refusing a fractional one.
+
+    Args:
+        value: A count; an integer, a boolean or a float with an integral
+            value.
+        name: Name used in error messages.
+
+    Returns:
+        The count as an ``int``.
+
+    Raises:
+        ValueError: If ``value`` is not finite or has a fractional part.
+
+    References:
+        [REF-JCGM-100-2008]. No mathematical equation is evaluated.
+
+    """
+    if isinstance(value, bool):
+        return int(value)
+    v = require_finite_real(value, name=name)
+    if v != math.floor(v):
+        raise ValueError(f"{name} must be integers; got {v!r}")
+    return int(v)
+
+
+def _integer_counts(values: Sequence[float], name: str) -> list[int]:
+    """Return a list of integer counts.
+
+    Args:
+        values: Counts; integers or floats with integral values.
+        name: Name used in error messages.
+
+    Returns:
+        The counts as ``int``.
+
+    Raises:
+        ValueError: If a value is not finite or has a fractional part.
+
+    References:
+        [REF-JCGM-100-2008]. No mathematical equation is evaluated.
+
+    """
+    return [_integer_count(v, name) for v in values]
+
+
+def _locate_posterior(
+    log_density: Callable[[float], float],
+    anchors: Sequence[float],
+    scales: Sequence[float],
+    bracket: tuple[float, float],
+) -> tuple[float, float, list[float], list[float]]:
+    """Return the global mode of ``log_density`` on ``bracket`` and a scan.
+
+    The log density is not assumed unimodal. It is sampled at every anchor
+    and at ``anchor -/+ scale 2^j`` for every scale and ``j = -3 .. 40``
+    inside the bracket, so that a feature of any of the given widths near any
+    anchor is seen; the best sample is then refined by golden section between
+    its neighbours.
+
+    Args:
+        log_density: The unnormalised log posterior.
+        anchors: Locations where a factor of the density is centred.
+        scales: Widths of the factors.
+        bracket: An interval that contains every local maximum.
+
+    Returns:
+        The mode, the log density there, the sorted sample points and the log
+        density at each.
+
+    References:
+        [EQ-MEAS-CAL-014].
+
+    """
+    a, b = bracket
+    points = {a, b}
+    for c in anchors:
+        if a <= c <= b:
+            points.add(c)
+        for s in scales:
+            for j in _SCAN_OCTAVES:
+                step = s * 2.0**j
+                for t in (c - step, c + step):
+                    if a <= t <= b:
+                        points.add(t)
+    grid = sorted(points)
+    values = [log_density(t) for t in grid]
+    best = max(range(len(grid)), key=values.__getitem__)
+    lo, hi = grid[max(best - 1, 0)], grid[min(best + 1, len(grid) - 1)]
+    mode, top = grid[best], values[best]
+    golden = 0.5 * (math.sqrt(5.0) - 1.0)
+    x1, x2 = hi - golden * (hi - lo), lo + golden * (hi - lo)
+    f1, f2 = log_density(x1), log_density(x2)
+    for _ in range(120):
+        if f1 < f2:
+            lo, x1, f1 = x1, x2, f2
+            x2 = lo + golden * (hi - lo)
+            f2 = log_density(x2)
+        else:
+            hi, x2, f2 = x2, x1, f1
+            x1 = hi - golden * (hi - lo)
+            f1 = log_density(x1)
+    for t, v in ((x1, f1), (x2, f2)):
+        if v > top:
+            mode, top = t, v
+    return mode, top, grid, values
+
+
+def _posterior_edge(
+    log_density: Callable[[float], float],
+    inside: float,
+    direction: float,
+    floor: float,
+    step: float,
+) -> float:
+    """Return the point beyond ``inside`` where ``log_density`` crosses ``floor``.
+
+    The step doubles from ``step`` until the log density is below ``floor``
+    (an overflow of the density counts as below), then bisection places the
+    crossing.
+
+    Args:
+        log_density: The unnormalised log posterior.
+        inside: A point with ``log_density(inside) >= floor``.
+        direction: ``+1.0`` or ``-1.0``.
+        floor: The level that defines the edge.
+        step: The first step.
+
+    Returns:
+        The edge.
+
+    Raises:
+        ValueError: If the log density does not fall below ``floor``.
+
+    References:
+        [EQ-MEAS-CAL-014].
+
+    """
+
+    def gap(t: float) -> float:
+        """Return ``log_density(t) - floor``, ``-inf`` where it overflows.
+
+        References:
+            [EQ-MEAS-CAL-014].
+
+        """
+        try:
+            return log_density(t) - floor
+        except OverflowError:
+            return -math.inf
+
+    h = step
+    for _ in range(400):
+        probe = inside + direction * h
+        if gap(probe) < 0.0:
+            near, far = inside, probe
+            for _ in range(100):
+                mid = 0.5 * (near + far)
+                if gap(mid) < 0.0:
+                    far = mid
+                else:
+                    near = mid
+            return far
+        inside = probe
+        h *= 2.0
+    raise ValueError("the posterior is not contained in the integration window")
+
+
+def _below(log_density: Callable[[float], float], t: float, floor: float) -> bool:
+    """Return whether ``log_density(t)`` is below ``floor`` (overflow counts).
+
+    Args:
+        log_density: The unnormalised log posterior.
+        t: The point.
+        floor: The level.
+
+    Returns:
+        ``True`` if the log density at ``t`` is below ``floor``.
+
+    References:
+        [EQ-MEAS-CAL-014].
+
+    """
+    try:
+        return log_density(t) < floor
+    except OverflowError:
+        return True
 
 
 def origin_line_posterior(
@@ -2096,26 +2477,49 @@ def origin_line_posterior(
     prior the prior ``1 / sigma_i^2`` gives ``prod_i Q_i^(-n_i / 2)``. The
     one-dimensional integrals are done by adaptive quadrature.
 
+    The integration window is placed from the posterior itself. Every local
+    maximum of the log density lies between the smallest and the largest of
+    ``prior_mean`` and the level slopes ``ybar_i / x_i``, because outside
+    that interval every factor decreases away from it. The log density is
+    sampled there at geometric distances from each of those points and from
+    the least-squares slope, in units of the prior sd, of the uncertainty of
+    the least-squares slope and of the width of each level's factor, and the
+    best sample is refined to the global mode (the log density is not assumed
+    unimodal). The window
+    runs on each side to where the log density has dropped by 50 below its
+    value at the mode, the integration is split at the centres of the
+    factors, and the mean and the standard deviation are taken about the
+    mode, so that a prior many orders of magnitude narrower or wider than the
+    data, or centred far from the data fit, is resolved. The routine refuses
+    when the log density does not keep falling beyond the window or when a
+    panel of the quadrature does not converge.
+
     Args:
-        x: Reference values.
+        x: Reference values (not all zero).
         mean_response: Mean indication per level.
         repeat_sd: Positive repeat standard deviations.
-        repeats: Indications per level (at least two).
+        repeats: Indications per level (at least two); integers, or floats
+            with an integral value.
         prior_mean: Mean of the normal prior of ``beta``.
         prior_sd: Positive standard deviation of that prior.
-        variance_prior_shape: Shape ``a`` of the inverse-gamma prior on the
-            variances, or ``None`` for the non-informative prior.
-        variance_prior_scale_factor: ``b_i = factor * s_i^2``. Taking the
-            prior scale from the observed data double counts them; the
-            argument exists to reproduce a published illustration.
+        variance_prior_shape: Positive shape ``a`` of the inverse-gamma prior
+            on the variances, or ``None`` for the non-informative prior.
+        variance_prior_scale_factor: Positive factor in ``b_i = factor *
+            s_i^2``. Taking the prior scale from the observed data double
+            counts them; the argument exists to reproduce a published
+            illustration.
         level: Credibility of the interval.
 
     Returns:
         Mean, standard deviation and equal-tailed interval.
 
     Raises:
-        ValueError: If the inputs are inconsistent or the posterior is not
-            contained in the integration window.
+        ValueError: If the inputs are inconsistent (unequal lengths, fewer
+            than two levels, a repeat count below two or not an integer,
+            every ``x`` zero, a non-positive ``prior_sd``,
+            ``variance_prior_shape`` or ``variance_prior_scale_factor``), or
+            if the posterior is not contained in the integration window or
+            the quadrature does not converge.
 
     References:
         [EQ-MEAS-CAL-014], [REF-JCGM-GUM-5-2026].
@@ -2123,13 +2527,50 @@ def origin_line_posterior(
     """
     xs, ys = _reals(x, "x"), _reals(mean_response, "mean_response")
     sd = _positive(repeat_sd, "repeat_sd")
-    ns = [int(k) for k in repeats]
+    ns = _integer_counts(repeats, "repeats")
     m0 = require_finite_real(prior_mean, name="prior_mean")
     s0 = require_finite_real(prior_sd, name="prior_sd")
     p = _check_level(level)
-    if not len(xs) == len(ys) == len(sd) == len(ns) or min(ns) < 2 or s0 <= 0.0:
-        raise ValueError("inconsistent inputs")
-    shape = None if variance_prior_shape is None else float(variance_prior_shape)
+    if not len(xs) == len(ys) == len(sd) == len(ns) or len(xs) < 2 or min(ns) < 2:
+        raise ValueError(
+            "inconsistent inputs: equal lengths, two levels and two repeats each "
+            "are required"
+        )
+    if s0 <= 0.0:
+        raise ValueError("inconsistent inputs: prior_sd must be positive")
+    shape = None
+    if variance_prior_shape is not None:
+        shape = require_finite_real(variance_prior_shape, name="variance_prior_shape")
+        if shape <= 0.0:
+            raise ValueError("variance_prior_shape must be positive")
+    factor = require_finite_real(
+        variance_prior_scale_factor, name="variance_prior_scale_factor"
+    )
+    if factor <= 0.0:
+        raise ValueError("variance_prior_scale_factor must be positive")
+    if all(xi == 0.0 for xi in xs):
+        raise ValueError("x must not be all zero: the slope is not identified")
+
+    def log_density_about(origin: float, delta: float) -> float:
+        """Return the unnormalised log posterior of ``origin + delta``.
+
+        The residuals ``y_i - (origin + delta) x_i`` and the prior offset are
+        formed from ``origin`` and ``delta`` separately, so that a ``delta``
+        far smaller than ``origin`` is not rounded away.
+
+        References:
+            [EQ-MEAS-CAL-014].
+
+        """
+        total = -0.5 * (((origin - m0) + delta) / s0) ** 2
+        for xi, yi, si, k in zip(xs, ys, sd, ns, strict=True):
+            q = (k - 1) * si * si + k * ((yi - origin * xi) - delta * xi) ** 2
+            if shape is None:
+                total -= 0.5 * k * math.log(q)
+            else:
+                b = factor * si * si
+                total -= (shape + 0.5 * k) * math.log(b + 0.5 * q)
+        return total
 
     def log_density(beta: float) -> float:
         """Return the unnormalised log posterior of ``beta``.
@@ -2138,60 +2579,115 @@ def origin_line_posterior(
             [EQ-MEAS-CAL-014].
 
         """
-        total = -0.5 * ((beta - m0) / s0) ** 2
-        for xi, yi, si, k in zip(xs, ys, sd, ns, strict=True):
-            q = (k - 1) * si * si + k * (yi - beta * xi) ** 2
-            if shape is None:
-                total -= 0.5 * k * math.log(q)
-            else:
-                b = variance_prior_scale_factor * si * si
-                total -= (shape + 0.5 * k) * math.log(b + 0.5 * q)
-        return total
+        return log_density_about(beta, 0.0)
 
     centre = origin_line_fit(xs, ys, sd, ns, weighting="inverse-variance")
-    half = 40.0 * centre.standard_uncertainty
-    lo, hi = centre.slope - half, centre.slope + half
-    ref = log_density(centre.slope)
-
-    def f(beta: float) -> float:
-        """Return the unnormalised posterior density relative to the mode.
-
-        References:
-            [EQ-MEAS-CAL-014].
-
-        """
-        return math.exp(log_density(beta) - ref)
-
-    if f(lo) > 1e-10 or f(hi) > 1e-10:
-        raise ValueError("the posterior is not contained in the integration window")
-
-    def mass(a: float, b: float) -> float:
-        """Integrate the unnormalised density over ``[a, b]``.
-
-        References:
-            [EQ-MEAS-CAL-014].
-
-        """
-        return integrate(f, a, b, abs_tol=1e-16, rel_tol=1e-12).value
-
-    z = mass(lo, hi)
-    mean = integrate(lambda b: b * f(b), lo, hi, abs_tol=1e-16, rel_tol=1e-12).value / z
-    var = (
-        integrate(
-            lambda b: (b - mean) ** 2 * f(b), lo, hi, abs_tol=1e-16, rel_tol=1e-12
-        ).value
-        / z
+    anchors = [m0, centre.slope]
+    scales = {s0, centre.standard_uncertainty}
+    for xi, yi, si, k in zip(xs, ys, sd, ns, strict=True):
+        if xi != 0.0:
+            anchors.append(yi / xi)
+            b_i = 0.0 if shape is None else factor * si * si
+            ratio = (b_i + 0.5 * (k - 1) * si * si) / (0.5 * k * xi * xi)
+            scales.add(math.sqrt(ratio))
+    octaves: dict[int, float] = {}
+    for s in scales:
+        if 0.0 < s < math.inf:
+            octaves.setdefault(round(math.log2(s)), s)
+    scale_list = sorted(octaves.values())
+    bracket = (min(anchors), max(anchors))
+    mode, top, grid, values = _locate_posterior(
+        log_density, anchors, scale_list, bracket
     )
+    floor = top - _WINDOW_DROP
+    kept = [t for t, v in zip(grid, values, strict=True) if v >= floor]
+    lo = _posterior_edge(log_density, min(kept + [mode]), -1.0, floor, scale_list[0])
+    hi = _posterior_edge(log_density, max(kept + [mode]), 1.0, floor, scale_list[0])
+    for edge in (lo, hi):
+        for reach in (2.0, 4.0):
+            if not _below(log_density, mode + reach * (edge - mode), floor):
+                raise ValueError(
+                    "the posterior is not contained in the integration window"
+                )
 
-    def cdf_gap(target: float) -> Callable[[float], float]:
-        """Return ``t -> CDF(t) - target``.
+    width = (hi - lo) / (2.0 * math.sqrt(2.0 * _WINDOW_DROP))
+
+    def density(t: float) -> float:
+        """Return the posterior density at ``mode + width t``, 1 at the mode.
 
         References:
             [EQ-MEAS-CAL-014].
 
         """
-        return lambda t: (mass(lo, t) / z if t > lo else 0.0) - target
+        return math.exp(log_density_about(mode, width * t) - top)
 
-    left = brent_root(cdf_gap(0.5 * (1.0 - p)), lo, hi, tolerance=1e-14).root
-    right = brent_root(cdf_gap(0.5 * (1.0 + p)), lo, hi, tolerance=1e-14).root
-    return ScalarPosterior(mean, math.sqrt(var), (left, right), p)
+    def mass(g: Callable[[float], float], a: float, b: float) -> float:
+        """Integrate ``g(t) density(t)`` over ``[a, b]``.
+
+        References:
+            [EQ-MEAS-CAL-014].
+
+        """
+        result = integrate(
+            lambda t: g(t) * density(t),
+            a,
+            b,
+            abs_tol=1e-16 * (b - a),
+            rel_tol=1e-12,
+        )
+        if not result.converged:
+            raise ValueError("the quadrature of the posterior did not converge")
+        return result.value
+
+    t_lo, t_hi = (lo - mode) / width, (hi - mode) / width
+    cuts = sorted(
+        {t_lo, t_hi, 0.0} | {(c - mode) / width for c in anchors if lo < c < hi}
+    )
+    knots = [cuts[0]]
+    for t in cuts[1:]:
+        if t - knots[-1] > 1e-9:
+            knots.append(t)
+    panels = list(zip(knots, knots[1:], strict=False))
+
+    def one(t: float) -> float:
+        """Return 1, the weight of the normalisation integral.
+
+        References:
+            [EQ-MEAS-CAL-014].
+
+        """
+        return 1.0
+
+    parts = [mass(one, a, b) for a, b in panels]
+    z = math.fsum(parts)
+    mean_t = math.fsum(mass(lambda t: t, a, b) for a, b in panels) / z
+    var_t = math.fsum(mass(lambda t: (t - mean_t) ** 2, a, b) for a, b in panels) / z
+
+    def quantile_t(target: float) -> float:
+        """Return the ``t`` where the posterior distribution function is ``target``.
+
+        References:
+            [EQ-MEAS-CAL-014].
+
+        """
+        need = target * z
+        before = 0.0
+        index = len(panels) - 1
+        for i, part in enumerate(parts):
+            if before + part >= need:
+                index = i
+                break
+            before += part
+        a, b = panels[index]
+        return brent_root(
+            lambda t: before + (mass(one, a, t) if t > a else 0.0) - need,
+            a,
+            b,
+            tolerance=1e-14,
+        ).root
+
+    left = mode + width * quantile_t(0.5 * (1.0 - p))
+    right = mode + width * quantile_t(0.5 * (1.0 + p))
+    return ScalarPosterior(
+        mode + width * mean_t, width * math.sqrt(var_t), (left, right), p
+    )
