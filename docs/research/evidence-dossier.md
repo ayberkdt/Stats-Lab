@@ -35,7 +35,7 @@ except where a routine says otherwise.
 | Certified reference values (NIST StRD: nonlinear, linear, ANOVA, univariate) | same document, certified-reference results; `python tools/nist_strd_check.py <dir>` on the public data files | present, with per-setting counts of pass, declared failure, silent failure and crash; the data files are not redistributed |
 | Oracles that do not depend on the library | `docs/oracle-coverage.md`, `docs/oracle-registry.json` (each entry carries an evidence grade A to E) | present; entries without a grade are listed as such |
 | Parity with other implementations at stated versions | `docs/research/distribution-tail-parity.md`; `tests/test_optimization_reference_parity.py`, `tests/test_quadrature_reference_parity.py`, `tests/test_distribution_tail_parity.py` | present for those three areas only |
-| Defects found by the assurance programme, with the wrong value before and the value after | the decision records ADR-0478 to ADR-0496, each with a verification table | present |
+| Defects found by the assurance programme, with the wrong value before and the value after | the decision records ADR-0478 to ADR-0497, each with a verification table | present |
 | Mutation checks (a known defect is installed and the matched tests must fail) | `python tools/mutation_check.py`; `tests/oracle_mutations.py` | present for a small set of mutants; no mutation score for the code base has been measured |
 | Statement and branch coverage | none | not measured |
 | Accuracy against cost across methods | `docs/benchmarks.md`, `benchmarks/results/` | present for the benchmarked cases; not a general accuracy and cost frontier |

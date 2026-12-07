@@ -13,7 +13,8 @@
   "ADR-0491": 1,
   "ADR-0494": 9,
   "ADR-0495": 6,
-  "ADR-0496": 8
+  "ADR-0496": 8,
+  "ADR-0497": 11
  },
  "findings": [
   {
@@ -1721,6 +1722,171 @@
     "tests/test_assurance_box_tails.py"
    ],
    "note": ""
+  },
+  {
+   "id": "ADR-0497.1",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Inner product at the edge of the range",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": "riemannian_trust_region on the sphere still raises ValueError from the projection for a gradient of 1.5e308; the message does not name the overflow."
+  },
+  {
+   "id": "ADR-0497.2",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Triangular solves with a component beyond the range",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.3",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "BFGS with an objective of very large scale",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.4",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Riemannian L-BFGS and a curvature without a reciprocal",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.5",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Restoration names the wrong reason",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.6",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A step that overflows in the constrained and quadratic solvers",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.7",
+   "record": "ADR-0497",
+   "severity": "P2",
+   "status": "declared",
+   "title": "The same step on the matrix-free route",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": "A preconditioned right-hand side that overflows is reported as nonfinite; an overflow inside the MINRES iteration is still raised by the operator layer, and the module docstring says so."
+  },
+  {
+   "id": "ADR-0497.8",
+   "record": "ADR-0497",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Text and truth values accepted as numbers",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.9",
+   "record": "ADR-0497",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "MINRES-QLP reports an exactly solved system as a breakdown",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.10",
+   "record": "ADR-0497",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Docstring of `_magnitude_digits`",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0497.11",
+   "record": "ADR-0497",
+   "severity": "P1",
+   "status": "partial",
+   "title": "A difference step far below the scale of the variables",
+   "tests": [
+    "tests/test_assurance_guard_overflow.py",
+    "tests/test_assurance_guard_range_edge.py",
+    "tests/test_assurance_guard_linalg.py",
+    "tests/test_assurance_guard_constrained.py",
+    "tests/test_assurance_guard_qp_overflow.py"
+   ],
+   "note": "An infinite rounding error of the difference gradient is refused. A finite one far above the tolerance still accepts a zero difference gradient at the start; the rule belongs to the stopping tests of ADR-0494, item 8."
   }
  ]
 }

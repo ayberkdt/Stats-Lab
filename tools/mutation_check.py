@@ -4335,7 +4335,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old="        if not preconditioned_fits(rhs):\n",
         new="        if False:\n",
         tests=("test_assurance_guard_qp_overflow.MatrixFreeOverflow",),
-        origin="defect 6 of ADR-0497",
+        origin="defect 7 of ADR-0497",
         meaning=(
             "the matrix-free route preconditions a right-hand side "
             "beyond the range and the operator layer raises ValueError"
@@ -4409,7 +4409,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
         new="        if not isinstance(item, numbers.Real | Decimal):\n",
         tests=("test_assurance_guard_linalg.NonNumericProductEntries",),
-        origin="defect 7 of ADR-0497",
+        origin="defect 8 of ADR-0497",
         meaning=(
             "a truth value inside the sequence a derivative callback "
             "returns is taken as the number one"
@@ -4421,7 +4421,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old='            return _real_entries(raw, "the callback")\n',
         new="            return tuple(float(item) for item in raw)\n",
         tests=("test_assurance_guard_linalg.NonNumericProductEntries",),
-        origin="defect 7 of ADR-0497",
+        origin="defect 8 of ADR-0497",
         meaning=(
             "text inside the sequence a derivative callback returns is "
             "parsed as a number"
@@ -4433,7 +4433,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old=('        out = list(_real_entries(result, "the value callback"))\n'),
         new="        out = [float(item) for item in result]\n",
         tests=("test_assurance_guard_linalg.NonNumericProductEntries",),
-        origin="defect 7 of ADR-0497",
+        origin="defect 8 of ADR-0497",
         meaning=(
             "text or a truth value returned by the value callback of a "
             "difference provider is parsed as a number"
@@ -4445,7 +4445,7 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old=("        if value == 0.0 and not any(vector):\n            return 0.0\n"),
         new="",
         tests=("test_assurance_guard_linalg.MinresQlpPreconditionedExactSolve",),
-        origin="defect 8 of ADR-0497",
+        origin="defect 9 of ADR-0497",
         meaning=(
             "the preconditioned norm of a zero residual is nan and an "
             "exactly solved system is reported as a breakdown"

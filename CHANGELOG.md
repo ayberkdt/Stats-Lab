@@ -47,6 +47,59 @@ the mathematics re-derived.
   reference changed by `1e-5` (quadrature) or one per cent (optimization)
   must be rejected.
 
+### Fixed (guard branches of the numerical core at the edge of the double range, ADR-0497)
+
+- `numerics.linalg.dense.dot` raised `OverflowError` when a partial sum
+  of the products left the double range, also where the inner product is
+  a double (`(1e154, 1e154, -1e154) . (1e154, 1e154, 1e154)` is `1e308`),
+  raised `ValueError` when two products overflowed with opposite signs,
+  and returned an infinity when one product overflowed although the sum
+  is representable. Such a sum is now evaluated again on terms scaled by
+  a power of two; a result beyond the range is an infinity of its sign.
+  Every input whose first sum is finite returns the same double as
+  before.
+- `solve_lower`, `solve_upper` and the solves built on them: a component
+  of the solution beyond the range no longer turns the others into `nan`
+  through a zero coefficient (`lu_solve(((1e-310, 0), (0, 1e-310)),
+  (0, 1))` returned `(nan, inf)` and now returns `(0.0, inf)`), and a row
+  whose products or partial sums leave the range no longer raises.
+  `solve_linear_checked` of a subnormal diagonal matrix returns its
+  result (`limit_reached`, no error bound) where it stopped with
+  "condition_estimate must not be NaN".
+- `minimize_bfgs` with a difference gradient raised `OverflowError` for
+  an objective of scale `1e170` and above. A slope or a rounding error of
+  the difference gradient that is not representable now ends the run
+  with `converged=False` and a message that names it; an infinite
+  rounding error is no longer accepted as a met gradient test.
+- `riemannian_lbfgs` stored a pair whose curvature `<s, y>` is subnormal
+  when the threshold is zero and then raised "z[0] must be finite". The
+  pair is skipped, and a two-loop direction that is not finite resets the
+  memory.
+- `restore_feasibility` reported "the damping grew beyond 1e12" or a
+  stationary violation for constraint values or a Jacobian that are not
+  finite. The reason now says that they are not finite.
+- A Newton or quadratic-programming step that overflows for finite data
+  (gradient `1e200`, Hessian `1e-250`) raised `ValueError` with a message
+  about an argument. `minimize_interior_point`,
+  `minimize_interior_point_sparse` and `minimize_sqp` now end with the
+  status `"nonfinite"` and the last finite iterate, `solve_equality_qp`
+  returns `"nonfinite"`, `solve_convex_qp` returns `"breakdown"` with the
+  reason `"solution_not_finite"`, and `solve_symmetric_indefinite` raises
+  the new `SolutionOverflowError`, a subclass of `ValueError`. On the
+  matrix-free route an overflow inside the MINRES iteration is still
+  raised by the operator layer.
+- `ProductProvider` and `finite_difference_provider` accepted text and
+  truth values inside the sequence a callback returns (`["1.5"]`,
+  `[True]`). Such an entry is now reported as `"invalid_structure"`.
+- `minres_qlp` with a preconditioner reported an exactly solved system as
+  a breakdown (`2 I x = (1, 0)` with an identity preconditioner), because
+  the preconditioned norm of the zero residual was `nan`. It converges.
+- The docstring of the reference-digit helper `_magnitude_digits` states
+  what the code computes.
+- Boundary tests for the guard branches of `numerics` and `core` that the
+  suite did not execute (`tests/test_assurance_cov_*.py`, 37 files). The
+  branch coverage of the two packages is 98.12 per cent against 89.45.
+
 ### Fixed (lot risks of correlated items and rectangle probabilities in the tail, ADR-0496)
 
 - `engineering.risk.lot_global_risks` lost the producer's risk of a block

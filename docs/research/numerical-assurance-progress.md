@@ -166,6 +166,27 @@ tests that use them is in
 33 Lean files; 36 rows have no independent test, 27 of them because no
 library function uses the statement).
 
+## Guard branches of the numerical core (ADR-0497)
+
+A branch coverage run of the whole suite left 874 of the 8,282 branches of
+`numerics` and `core` unexecuted. Boundary tests were written for the
+guards among them (`tests/test_assurance_cov_*.py`, 37 files: 698 passed
+with 230 subtests on Windows; 687 passed and 11 skipped on Linux without
+SciPy). Writing a test for a guard means stating what the routine must do
+there, and in eleven places the routine did something else. Each was
+reproduced on the previous code before any change. Ten have a test that
+fails on that code; item 11 is recorded and left open.
+
+| Record | Area | Findings (P0 / P1 / P2 / P3) | Tests (passed, subtests) | Status |
+|---|---|---|---|---|
+| ADR-0497 | Inner products and triangular solves at the edge of the double range, BFGS and Riemannian L-BFGS with quantities that are not representable, reasons given by the restoration, overflowing steps of the interior-point, SQP and quadratic-programming solvers, entries of callback results, preconditioned MINRES-QLP on a solved system | 11 (0 / 2 / 7 / 2) | `test_assurance_guard_overflow` 19, 717; `_guard_range_edge` 13, 407; `_guard_linalg` 28, 53; `_guard_constrained` 13, 50; `_guard_qp_overflow` 12, 50 | nine `fixed`; the matrix-free route `declared` (item 7); the acceptance of a zero difference gradient at the start `partial` (item 11, below) |
+
+No value changes for input away from the edge of the range: `dot` and the
+triangular solves return the same double wherever the first sum is finite,
+and 1,129 existing tests that use them pass unchanged. One public name is
+new, `numerics.linalg.kkt.SolutionOverflowError`, a subclass of
+`ValueError`.
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the
@@ -335,6 +356,39 @@ independent check and its review point.
   first is a wrong convergence report of severity P1 and counts against
   the release rule. A scale-free default changes every existing call and
   is a decision of its own.
+- **A zero difference gradient accepted at the start (ADR-0497, item
+  11).** `minimize_bfgs` with a difference gradient accepts
+  `||g|| <= r`, where `r` is the rounding error of that gradient. When the
+  difference step is far below the scale of the variables the objective
+  does not change over it, the gradient is zero and the start is returned
+  with `converged=True`: `(x - 1)^2` from zero with `typical_scale=1e-12`
+  ends at zero with `r = 36.7`. The message gives the resolution; the flag
+  does not. An infinite `r` is now refused. This is a wrong convergence
+  report of severity P1 and counts against the release rule; it belongs to
+  the decision on the stopping tests in the item above, because a start at
+  an optimum with a large objective value is accepted by the same rule.
+- **Overflow inside the matrix-free iteration (ADR-0497, item 7).**
+  `minimize_interior_point_sparse(..., route="matrix_free")` reports a
+  preconditioned right-hand side that overflows as `"nonfinite"`. A
+  product that overflows later, inside the MINRES iteration (a Hessian of
+  `1e-200` with a gradient of `1e200`), is still raised by the operator
+  layer as `ValueError`.
+- **Projection of a gradient beyond the range (ADR-0497).**
+  `riemannian_trust_region` on the sphere at `(1, 1, 1) / sqrt(3)` with a
+  gradient of `(1.5e308, 1.5e308, 1.5e308)` raises `ValueError` "u[0] must
+  be finite" from the projection. The type is the documented one; the
+  message does not name the overflow.
+- **Guard branches without a test (ADR-0497).** 156 of the 8,282 branches
+  of `numerics` and `core` were not executed by the suite with the
+  boundary tests either. For 95 of them the
+  author of the boundary tests gave a reason why no input reaches them or
+  why no test was constructed; those reasons have not been reviewed by a
+  second person. Six guards added by ADR-0497 have no input that reaches
+  them and no mutant: the `nan` of the preconditioned norm for an
+  indefinite preconditioner, the norm test of a finite L-BFGS direction,
+  the non-finite refinement candidate of the sparse and of the symmetric
+  indefinite solve, the overflow of the elastic subproblem of SQP and the
+  preconditioned residual of the matrix-free refinement.
 - **Conformity risks that are bounded, not computed (ADR-0495).** For
   four and more components a small specific risk of a general polyhedron
   is the upper bound `sum_i Q(c_i)`; it is sharp when one face carries the
