@@ -334,14 +334,20 @@ class NoFailureObservedTests(unittest.TestCase):
                 direction=(1.0, 0.0),
                 seed=5,
             )
-        # Values printed by the estimators before the no-failure handling existed.
-        self.assertEqual(result.probability, 9.998587928617627e-10)
-        self.assertEqual(result.standard_error, 1.0901977121909066e-10)
+        # Values printed by the estimators before the no-failure handling
+        # existed. They pass through the exponential and the logarithm of the
+        # C library, whose last bit differs between platforms, so they are
+        # compared to twelve digits.
+        for got, old in (
+            (result.probability, 9.998587928617627e-10),
+            (result.standard_error, 1.0901977121909066e-10),
+            (lines.probability, 9.865876420282626e-10),
+            (curved.probability, 2.1893154745127506e-07),
+            (curved.standard_error, 9.874177098977787e-09),
+        ):
+            self.assertLessEqual(abs(got - old), 1e-12 * old)
         self.assertEqual(result.failures, 270)
-        self.assertEqual(lines.probability, 9.865876420282626e-10)
         self.assertEqual(lines.standard_error, 0.0)
-        self.assertEqual(curved.probability, 2.1893154745127506e-07)
-        self.assertEqual(curved.standard_error, 9.874177098977787e-09)
 
 
 if __name__ == "__main__":

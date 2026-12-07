@@ -116,7 +116,7 @@ let through. Each was reproduced before the change.
 | C27 | Regularized `fit_gaussian_process` reports `converged=False` on Linux at a point that is stationary to the rounding noise of the objective | P2 | Yes, in a Linux container | `minimize_bfgs(objective_noise=...)`, stated by the fit | `fixed` |
 | C28 | A guide example quotes four decimals of a Bayesian optimization result that the budget resolves to three | P3 | Yes, Windows and Linux | Example shows the resolved digits | `fixed` |
 
-## Second audit and science wave (ADR-0481 to ADR-0494)
+## Second audit and science wave (ADR-0481 to ADR-0496)
 
 The second pass probed the routines that consume the core: quadrature and
 ODE steps, special functions and distributions, uncertainty propagation,
@@ -131,15 +131,17 @@ Context section.
 |---|---|---|---|---|
 | ADR-0481 | Quadrature, Gauss rules, eigenvalues, spline, ODE steps | 12 (1 / 2 / 6 / 3) | `test_assurance_quadrature_support` 16, 92; `_gauss_rules` 10, 79; `_eigen_scale` 14, 135; `_smoothing_spline` 21, 109; `_ode_events` 14, 31; `_ode_adaptive` 23 | `fixed`; a peak or an event narrower than the sample spacing stays undetectable and is documented |
 | ADR-0482 | Incomplete gamma and beta, discrete mass functions, log tails, quantile ends, F log-density | 10 (0 / 8 / 2 / 0) | `test_assurance_incomplete_gamma_beta` 13, 58; `_discrete_pmf` 23; `_log_tails` 24, 635; `_quantile_endpoints` 14, 69; `_f_density_ends` 5, 264 | `fixed`, two items `partial` (below) |
-| ADR-0484 | GUM propagation, covariance validity, Sobol estimators | 6 (0 / 3 / 3 / 0) | `test_assurance_gum_scale` 13, 32; `_sobol_estimators` 9, 88 | `fixed` |
-| ADR-0485 | Regression scale and offset, t tests, Student t and F tails | 8 (0 / 3 / 5 / 1) | `test_assurance_regression_scale` 11, 27; `_t_tests` 11, 63; `_sampling_tails` 7, 211 | `fixed`; fits outside response scales `1e-150` to `1e150` are refused |
-| ADR-0486 | Kalman filter and smoother, particle filter, truncated SVD, conjugate updates | 8 (0 / 1 / 7 / 0) | `test_assurance_kalman_conditioning` 21; `_inverse_bayes` 11, 158 | `fixed` except the diffuse prior, which is `declared` (warning) |
+| ADR-0484 | GUM propagation, covariance validity, Sobol estimators | 6 (0 / 3 / 3 / 0) | `test_assurance_gum_scale` 14, 32; `_sobol_estimators` 9, 88 | `fixed` |
+| ADR-0485 | Regression scale and offset, t tests, Student t and F tails | 8 (0 / 3 / 5 / 1) | `test_assurance_regression_scale` 11, 27; `_t_tests` 12, 66; `_sampling_tails` 7, 211 | `fixed`; fits outside response scales `1e-150` to `1e150` are refused |
+| ADR-0486 | Kalman filter and smoother, particle filter, truncated SVD, conjugate updates | 8 (0 / 1 / 7 / 0) | `test_assurance_kalman_conditioning` 21; `_inverse_bayes` 12, 161 | `fixed` except the diffuse prior, which is `declared` (warning) |
 | ADR-0487 | FORM saddle points, bivariate normal tails, sampling runs without a failure | 4 (0 / 2 / 2 / 0) | `test_assurance_reliability_checks` 17, 147 | `fixed` |
 | ADR-0488 | Cache keys, seed folding, comparison caveats, strict records | 6 (0 / 0 / 4 / 2) | `test_assurance_workflow_integrity` 35 | `fixed` |
-| ADR-0489 | Measurement utilities at extreme scale, calibration lines, conformity risks in the far tail, global consumer and producer risks | 14 (0 / 10 / 4 / 0) | `test_assurance_measurement_scale` 22, 80; `_calibration_scale` 20, 88; `_conformity_tails` 19, 336; `_global_risks` 11, 31 | `fixed`; the region risks are `partial` (a general polyhedron is unchanged) and the ellipsoid global risks are `partial` (a case whose acceptance region is five times the tolerance region ends with `converged=False` and a negative producer's risk) |
+| ADR-0489 | Measurement utilities at extreme scale, calibration lines, conformity risks in the far tail, global consumer and producer risks | 14 (0 / 10 / 4 / 0) | `test_assurance_measurement_scale` 26, 87; `_calibration_scale` 24, 98; `_conformity_tails` 19, 336; `_global_risks` 23, 66 (with ADR-0496) | `fixed`; the two items left `partial` here (the general polyhedron and the ellipsoid with a much wider acceptance region) are repaired by ADR-0495, and the correlated block that had no independent reference by ADR-0496 |
 | ADR-0490 | Collision probability scale, coast arc, nozzle and entry limits | 6 (0 / 1 / 2 / 3) | `test_assurance_aerospace_checks` 21, 219 | `fixed` or `declared` (warnings) |
-| ADR-0491 | Nelder-Mead convergence in a valley without a minimiser | 1 (0 / 1 / 0 / 0) | `test_assurance_nelder_mead` 10 | `fixed` |
+| ADR-0491 | Nelder-Mead convergence in a valley without a minimiser | 1 (0 / 1 / 0 / 0) | `test_assurance_nelder_mead` 12 | `fixed` |
 | ADR-0494 | Normal tail, admissible maps, streaming moments at extreme scale, exactly consistent fits, stopping rules of five solvers (the core observations left open above) | 9 (0 / 2 / 6 / 1) | `test_assurance_core_remainder` 26, 44; `test_streaming_state` 38, 216 | six `fixed`; the LSQR condition-limit stop `declared`; two `open` without a failing test (below) |
+| ADR-0495 | Specific and global risks of a general polyhedron in the tail, ellipsoid global risks with a much wider acceptance region, stated resolution of the planar nested rule | 6 (0 / 4 / 1 / 1) | `test_assurance_polyhedron_tails` 26, 81; `test_assurance_ellipsoid_wide_acceptance` 4, 8 | `fixed` for `k <= 3`; for `k >= 4` a small specific risk is an upper bound and the smaller of two global tail risks is bounded (`declared`); the planar rule's resolution is `declared` |
+| ADR-0496 | Lot risks of a block of correlated items in the tail and between `1e-8` and `1e-4` of the minuend, stated error of the lot risks, rectangle probability beyond 7.5 standard deviations and with a wide interval before a tail coordinate | 8 (0 / 4 / 4 / 0) | `test_assurance_global_risks` 23, 66 (with ADR-0489); `test_assurance_box_tails` 11, 24 | seven `fixed`; a difference of a block of three or more items `declared` (error estimate, guide) |
 
 Two further records add evidence, not repairs.
 
@@ -333,6 +335,36 @@ independent check and its review point.
   first is a wrong convergence report of severity P1 and counts against
   the release rule. A scale-free default changes every existing call and
   is a decision of its own.
+- **Conformity risks that are bounded, not computed (ADR-0495).** For
+  four and more components a small specific risk of a general polyhedron
+  is the upper bound `sum_i Q(c_i)`; it is sharp when one face carries the
+  risk and overstates otherwise. The smaller of two global risks of a
+  polyhedron far in the tail is returned with an error field that covers
+  it, not as a value. `region_global_risks` does not resolve a risk below
+  about `5e-15`.
+- **Lot risks of three or more items in one block (ADR-0496).** A risk
+  that stays a difference has 13 nodes per level for three items at the
+  default size: for an error standard deviation of `0.3` and limits at
+  three process standard deviations the producer's risk `5.99e-3` is
+  returned as `3.56e-4` with an error estimate of `5.3e-2`. The estimate
+  covers the error and the guide states the limit. The sum of positive
+  terms, which the consumer's risk of the same case takes because its
+  difference is negative, is `0.1 %` off; using it wherever a difference
+  is not above its stated error is the candidate repair.
+- **Rectangle probability, what the order of the coordinates does not
+  cover (ADR-0496).** `normal_box_probability` moves the coordinates that
+  exclude the mean to the front. A rectangle whose coordinates all contain
+  the mean keeps the given order; the bound of the mass outside the
+  windows, at most `6.4e-14` per outer level, states what such a case can
+  lose. The bound is absolute, so the error estimate of a probability far
+  below it is not a relative accuracy. The lattice rule has no tail
+  references.
+- **Angular error of the ellipsoid integral (ADR-0489, ADR-0495).**
+  `converged` of `ellipsoid_global_risks` covers the radial integrals
+  only. In the three-component case with an acceptance region five times
+  the tolerance region the producer's risk is `7.9e-22`, `2.07e-21`,
+  `2.30e-21` and `1.89e-21` at the angular orders 8, 10, 12 and 16, with
+  `converged=True` at the first two.
 - **Weighted moments of data at extreme scale.** `WeightedRunningMoments`
   returns a variance of `inf` for four values near `1e160`, where
   `RunningMoments` now refuses; its saved state is repaired for extreme

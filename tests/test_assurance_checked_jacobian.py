@@ -115,6 +115,22 @@ class SmoothCases(unittest.TestCase):
                 [x],
             )
 
+    def test_oscillation_whose_first_steps_span_several_wavelengths(self) -> None:
+        """0.62 sin(2.92 x / 1e-9): coarse quotients agree without being right."""
+        for x in (-4.16e-10, 1e-10, 3.3e-10):
+            self._check(
+                lambda v: (0.62 * math.sin(2.92 * v[0] / 1e-9),),
+                lambda v: [
+                    [
+                        mpf(0.62)
+                        * mpf(2.92)
+                        / mpf(1e-9)
+                        * mp.cos(mpf(2.92) * v[0] / mpf(1e-9))
+                    ]
+                ],
+                [x],
+            )
+
     def test_mixed_scale_residual(self) -> None:
         """Three residuals of two unknowns twelve decades apart."""
 

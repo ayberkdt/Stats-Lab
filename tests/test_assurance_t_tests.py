@@ -266,6 +266,55 @@ class NearOneConfidenceTest(unittest.TestCase):
             abs((got.upper - mean) - (mean - got.lower)), 1e-9 * (got.upper - mean)
         )
 
+    @staticmethod
+    def _t3_critical(confidence: float) -> mpmath.mpf:
+        """Return the two-sided critical value of Student's t with 3 degrees.
+
+        The survival function of the law with three degrees of freedom has the
+        closed form ``1/2 - (u / (1 + u^2) + atan u) / pi`` with ``u = t / sqrt(3)``;
+        it is inverted at 100 digits from the tail ``(1 - c) / 2``.
+        """
+        mpmath.mp.dps = 100
+        tail = (1 - mpmath.mpf(confidence)) / 2
+
+        def survival(t: mpmath.mpf) -> mpmath.mpf:
+            """Return the upper tail probability at ``t``."""
+            u = t / mpmath.sqrt(3)
+            return mpmath.mpf(1) / 2 - (u / (1 + u * u) + mpmath.atan(u)) / mpmath.pi
+
+        low, high = mpmath.mpf(1), mpmath.mpf(10) ** 7
+        for _ in range(400):
+            mid = (low + high) / 2
+            if survival(mid) > tail:
+                low = mid
+            else:
+                high = mid
+        return (low + high) / 2
+
+    def test_t_intervals_use_the_tail_probability(self) -> None:
+        """The t-test and t mean intervals take their critical value from the tail."""
+        xs = [1.0, 2.0, 4.0, 8.0]
+        mean = sum(xs) / 4
+        sd = float(mpmath.sqrt(sum((mpmath.mpf(v) - mean) ** 2 for v in xs) / 3))
+        for confidence in (0.95, 1 - 1e-6, 1 - 1e-12):
+            half = float(self._t3_critical(confidence)) * sd / 2.0
+            with self.subTest(confidence=confidence):
+                mean_interval = student_t_mean_confidence_interval(
+                    xs, confidence=confidence
+                )
+                self.assertLessEqual(
+                    abs(mean_interval.upper - (mean + half)), 1e-9 * half
+                )
+                test_interval = one_sample_t_test(
+                    xs, confidence=confidence
+                ).confidence_interval
+                self.assertLessEqual(
+                    abs(test_interval.upper - (mean + half)), 1e-9 * half
+                )
+                self.assertLessEqual(
+                    abs(test_interval.lower - (mean - half)), 1e-9 * half
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

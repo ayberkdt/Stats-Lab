@@ -142,8 +142,10 @@ class BoxProbability:
         value: The probability.
         error_estimate: Estimated absolute error of ``value``. For the tensor
             rule it is the difference to a rule with three quarters of the
-            nodes; for the lattice it is the standard error of the shifted
-            copies. Neither is a guaranteed bound.
+            nodes, in :func:`normal_box_probability` plus a bound of the mass
+            outside the windows of the levels; for the lattice it is the
+            standard error of the shifted copies. Neither is a guaranteed
+            bound.
         method: ``"tensor"``, ``"lattice"`` or ``"closed form"``.
         evaluations: Number of integrand evaluations.
         dimension: Dimension of the vector.
@@ -158,6 +160,140 @@ class BoxProbability:
     method: str
     evaluations: int
     dimension: int
+
+
+def _window(a: float, b: float, wide: bool) -> tuple[float, float]:
+    """Return the part of a conditional interval that an outer level integrates.
+
+    Args:
+        a: Lower conditional limit.
+        b: Upper conditional limit, above ``a``.
+        wide: Keep the whole mass of an interval far in a tail.
+
+    Returns:
+        The interval cut at 7.5 standard deviations or, when ``wide`` is true,
+        at 7.5 beyond zero or beyond the limit nearer to zero: the weight
+        ``exp(-t^2 / 2)`` of a limit beyond zero falls by ``exp(-28)`` in the
+        next 7.5 units past the limit, so an interval far in a tail keeps its
+        mass in the window instead of being cut away [EQ-MEAS-CONF-040].
+
+    References:
+        [EQ-MEAS-CONF-040].
+
+    """
+    if wide:
+        a = max(a, -_TRUNCATION if b >= 0.0 else -math.hypot(b, _TRUNCATION))
+        b = min(b, _TRUNCATION if a <= 0.0 else math.hypot(a, _TRUNCATION))
+    else:
+        a = max(a, -_TRUNCATION)
+        b = min(b, _TRUNCATION)
+    return a, b
+
+
+def _outside_window(
+    chol: list[list[float]],
+    lower: Sequence[float],
+    upper: Sequence[float],
+    nodes_per_level: int,
+    wide: bool,
+) -> float:
+    """Return a bound of the probability that the windows of the rule omit.
+
+    Args:
+        chol: Lower Cholesky factor of the covariance.
+        lower: Lower limits of the centred vector.
+        upper: Upper limits of the centred vector.
+        nodes_per_level: Gauss-Legendre nodes per outer level.
+        wide: Window of the outer levels (see :func:`_window`).
+
+    Returns:
+        ``B_1`` of ``B_i = M_i + int phi(z_i) B_{i+1} dz_i`` over the window
+        of level ``i``, with ``M_i`` the standard normal mass of the
+        conditional interval outside its window and ``B_d = 0``. The inner
+        integral is a probability, so the part of the value that level ``i``
+        omits is at most ``M_i``; the integrals over the windows use the rule
+        of the probability itself (derived here, [EQ-MEAS-CONF-040]).
+
+    References:
+        [EQ-MEAS-CONF-040].
+
+    """
+    d = len(chol)
+    nodes, weights = _legendre_rule(nodes_per_level)
+    z = [0.0] * d
+
+    def level(i: int) -> float:
+        """Return the bound of the mass omitted from level ``i`` onwards.
+
+        References:
+            [EQ-MEAS-CONF-040].
+
+        """
+        if i == d - 1:
+            return 0.0
+        row = chol[i]
+        shift = 0.0
+        for j in range(i):
+            shift += row[j] * z[j]
+        a = (lower[i] - shift) / row[i]
+        b = (upper[i] - shift) / row[i]
+        if not b > a:
+            return 0.0
+        lo, hi = _window(a, b, wide)
+        if not hi > lo:
+            return _interval_mass(a, b)
+        outside = 0.0
+        if lo > a:
+            outside += _interval_mass(a, lo)
+        if hi < b:
+            outside += _interval_mass(hi, b)
+        if i == d - 2:
+            return outside
+        half = 0.5 * (hi - lo)
+        mid = 0.5 * (lo + hi)
+        total = 0.0
+        for x, w in zip(nodes, weights, strict=True):
+            t = mid + half * x
+            z[i] = t
+            total += w * math.exp(-0.5 * t * t) * level(i + 1)
+        return outside + half * total / _SQRT_2PI
+
+    return level(0)
+
+
+def _tail_first(
+    lower: Sequence[float], upper: Sequence[float], scale: Sequence[float]
+) -> list[int]:
+    """Return the coordinates with a limit, those that exclude the mean first.
+
+    Args:
+        lower: Lower limits of the centred vector.
+        upper: Upper limits of the centred vector.
+        scale: Standard deviations of the coordinates.
+
+    Returns:
+        The indices of the coordinates with at least one finite limit: first
+        those whose interval does not contain zero, the one whose nearer
+        limit is the most standard deviations away first, then the others in
+        the given order. A coordinate without a limit is integrated exactly
+        by leaving it out, and every order gives the same probability; this
+        one conditions the wide intervals on the tail values instead of
+        cutting them at 7.5 standard deviations of their own law, where the
+        mass that goes with a correlated tail value is missed. It is a rule
+        chosen here, not a result of the literature, and it does not prove
+        that no window cuts mass: :func:`_outside_window` bounds what is cut
+        [EQ-MEAS-CONF-040].
+
+    References:
+        [EQ-MEAS-CONF-040].
+
+    """
+    depth = [max(lower[i], -upper[i]) / scale[i] for i in range(len(scale))]
+    kept = [i for i in range(len(scale)) if lower[i] > -math.inf or upper[i] < math.inf]
+    tail = sorted(
+        (i for i in kept if depth[i] > 0.0), key=depth.__getitem__, reverse=True
+    )
+    return tail + [i for i in kept if not depth[i] > 0.0]
 
 
 def _tensor(
@@ -178,10 +314,8 @@ def _tensor(
 
     Returns:
         ``int phi(z_1) ... phi(z_{d-1}) [Phi(b_d) - Phi(a_d)] dz`` over the
-        conditional limits, each truncated at 7.5 standard deviations or,
-        when ``wide`` is true, at 7.5 standard deviations beyond zero or
-        beyond the limit nearer to zero, with the last level exact
-        [EQ-MEAS-CONF-040].
+        conditional limits, each cut to the window of :func:`_window`, with
+        the last level exact [EQ-MEAS-CONF-040].
 
     References:
         [EQ-MEAS-CONF-040].
@@ -208,15 +342,7 @@ def _tensor(
             return 0.0
         if i == d - 1:
             return _interval_mass(a, b)
-        # with ``wide``: the weight exp(-t^2/2) of a limit beyond zero falls by
-        # exp(-28) in the next 7.5 units past the limit, so a region far in a
-        # tail keeps its whole mass in the window instead of being cut at 7.5
-        if wide:
-            a = max(a, -_TRUNCATION if b >= 0.0 else -math.hypot(b, _TRUNCATION))
-            b = min(b, _TRUNCATION if a <= 0.0 else math.hypot(a, _TRUNCATION))
-        else:
-            a = max(a, -_TRUNCATION)
-            b = min(b, _TRUNCATION)
+        a, b = _window(a, b, wide)
         if not b > a:
             return 0.0
         half = 0.5 * (b - a)
@@ -328,6 +454,7 @@ def _box_probability(
     lattice_points: int = 4093,
     lattice_copies: int = 8,
     wide: bool = False,
+    arrange: bool = False,
 ) -> BoxProbability:
     """Return ``P(lower <= X <= upper)`` for ``X ~ N(mean, covariance)``.
 
@@ -355,7 +482,10 @@ def _box_probability(
             (the sizes with a stored generator).
         lattice_copies: Number of shifted copies, at least 2.
         wide: Window of the outer levels of the tensor rule (see
-            :func:`_tensor`).
+            :func:`_window`).
+        arrange: Leave out the coordinates without a limit, integrate those
+            that exclude the mean first (see :func:`_tail_first`) and add the
+            bound of :func:`_outside_window` to the error of the tensor rule.
 
     Returns:
         The probability, its error estimate and the rule used.
@@ -386,11 +516,20 @@ def _box_probability(
         centred_lo.append(lo - m)
         centred_hi.append(hi - m)
     chol = _cholesky(covariance)
-    if d == 1:
+    if arrange:
+        scale = [math.sqrt(covariance[i][i]) for i in range(d)]
+        places = _tail_first(centred_lo, centred_hi, scale)
+        if not places:
+            return BoxProbability(1.0, 0.0, "closed form", 1, d)
+        if places != list(range(d)):
+            centred_lo = [centred_lo[i] for i in places]
+            centred_hi = [centred_hi[i] for i in places]
+            chol = _cholesky([[covariance[a][b] for b in places] for a in places])
+    if len(chol) == 1:
         s = chol[0][0]
         value = _interval_mass(centred_lo[0] / s, centred_hi[0] / s)
-        return BoxProbability(value, 0.0, "closed form", 1, 1)
-    levels = d - 1
+        return BoxProbability(value, 0.0, "closed form", 1, d)
+    levels = len(chol) - 1
     fit = int(max_evaluations ** (1.0 / levels) + 1e-9)
     nodes = min(order, fit)
     if nodes >= 10:
@@ -398,7 +537,10 @@ def _box_probability(
         coarse = max(4, round(0.75 * nodes))
         other = _tensor(chol, centred_lo, centred_hi, coarse, wide)
         count = nodes**levels + coarse**levels
-        return BoxProbability(value, abs(value - other), "tensor", count, d)
+        error = abs(value - other)
+        if arrange:
+            error += _outside_window(chol, centred_lo, centred_hi, nodes, wide)
+        return BoxProbability(value, error, "tensor", count, d)
     value, error = _lattice(
         chol, centred_lo, centred_hi, lattice_points, lattice_copies
     )
@@ -435,6 +577,19 @@ def normal_box_probability(
     used and its error is the standard error of the copies. A dimension one
     problem is a difference of two distribution functions.
 
+    A coordinate without a limit is left out, which integrates it exactly,
+    and the coordinates whose interval excludes the mean are integrated
+    first, the deepest in its tail first. Each outer level of the tensor rule
+    covers 7.5 standard deviations of its conditional law, or 7.5 beyond the
+    limit nearer to its mean when the interval excludes that mean, so a
+    rectangle far in a tail keeps its probability. A wide interval that is
+    integrated before a correlated coordinate can still lose the mass that
+    goes with values beyond its window; the mass outside the windows is
+    bounded level by level and the bound is part of ``error_estimate`` of the
+    tensor rule, at most ``6.4e-14`` per outer level. The bound takes the
+    inner probability as one, so for a probability far below it the error
+    estimate is not a relative accuracy.
+
     Args:
         mean: Mean vector.
         covariance: Symmetric positive definite covariance.
@@ -449,7 +604,9 @@ def normal_box_probability(
         lattice_copies: Number of shifted copies, at least 2.
 
     Returns:
-        The probability, its error estimate and the rule used.
+        The probability, its error estimate and the rule used; ``dimension``
+        is that of the vector, and the number of evaluations that of the
+        coordinates with a limit.
 
     Raises:
         ValueError: If the sizes disagree, a limit pair is reversed or not
@@ -469,6 +626,8 @@ def normal_box_probability(
         max_evaluations=max_evaluations,
         lattice_points=lattice_points,
         lattice_copies=lattice_copies,
+        wide=True,
+        arrange=True,
     )
 
 
@@ -675,7 +834,10 @@ class LotGlobalRisks:
             For a block of one item it is the error estimate of the
             quadrature of each risk plus a rounding allowance; for a block of
             several items it is the sum of the error estimates of the
-            rectangle probabilities involved, a heuristic and not a bound.
+            rectangle probabilities involved and, for a risk that is a
+            difference of two of them, of the mass that the windows of the
+            nested rule may omit (``6.4e-14`` per outer level); a heuristic
+            and not a bound.
         methods: The rule used for each independent block, in block order.
         blocks: Item indices of each independent block.
 
@@ -766,16 +928,55 @@ def _limit_vector(
 
 
 _CANCELLATION = 1e-4
-_LEAVING_FLOOR = 1e-8
-"""Largest risk of a block that is recomputed from disjoint regions.
+"""Largest ratio of a block risk to its minuend recomputed from disjoint regions.
 
-A difference of two rectangle probabilities has an absolute error of about
-``1e-11`` (the errors of the two terms largely cancel), while a rectangle
-probability computed on its own has a relative error of up to ``1e-3`` when
-the error of the reading is small against the process; on 60 correlated
-pairs the difference is the better of the two above ``1e-8``.
+A difference of two rectangle probabilities carries the mass that the windows
+of the nested rule omit, up to ``1.3e-13`` in a pair, so a risk of ``1e-8``
+keeps five digits. The sum of the probabilities of the disjoint regions has
+no subtraction, but its nested rule has to resolve the step of the acceptance
+probability at the limit, which costs digits when the error of the reading is
+small against the process and the items are correlated. Below this ratio both
+are computed and the one with the smaller stated error is returned.
+"""
+_WINDOW_LOSS = 6.4e-14
+"""Largest mass that one outer level of the nested rule leaves outside its window.
+
+An outer level integrates a standard normal variable over at most 7.5 standard
+deviations beyond zero, so it omits up to ``2 Phi(-7.5) = 6.4e-14`` of the
+probability [EQ-MEAS-CONF-040]. The comparison of two orders does not see the
+omission, which is therefore added to the error of a difference.
+"""
+_TAIL_WINDOW_LOSS = 6.2e-13
+"""Largest fraction of its mass that an outer level in a tail leaves outside its window.
+
+An interval beyond zero with the nearer limit ``a`` is cut at
+``sqrt(a^2 + 7.5^2)``, which omits the fraction
+``Q(sqrt(a^2 + 56.25)) / Q(a) <= exp(-28.125) = 6.1e-13`` of the level, with
+``Q`` the upper tail of the standard normal law; an interval across zero omits
+less (``2 Phi(-7.5)`` of at least a half). The comparison of two orders does
+not see it, so the probability of a region in a tail carries this fraction per
+outer level in its error [EQ-MEAS-CONF-040].
 """
 _EPS = 2.220446049250313e-16
+
+
+def _window_loss(*parts: BoxProbability) -> float:
+    """Return the mass that the windows of the nested rule may have omitted.
+
+    Args:
+        parts: Rectangle probabilities that enter one difference.
+
+    Returns:
+        ``6.4e-14`` for each outer level of each probability computed by the
+        nested rule; nothing for a closed form or for the lattice rule, which
+        maps the whole range of each variable.
+
+    References:
+        [EQ-MEAS-CONF-040].
+
+    """
+    levels = sum(p.dimension - 1 for p in parts if p.method == "tensor")
+    return _WINDOW_LOSS * levels
 
 
 def _product_error(values: Sequence[float], errors: Sequence[float]) -> float:
@@ -823,11 +1024,14 @@ def _block_parts(
     integrals of positive integrands. A larger block uses the rectangle
     probabilities of :func:`normal_box_probability`; its risks are the
     differences ``P(accept) - P(accept and conform)`` and
-    ``P(conform) - P(accept and conform)`` unless such a difference is below
-    a ten-thousandth of its minuend and below ``1e-8``, where it is replaced
-    by the sum of probabilities of disjoint regions (the first item whose true
-    value, or reading, leaves its interval, on one side), all of positive
-    terms [EQ-MEAS-CONF-041].
+    ``P(conform) - P(accept and conform)``. When such a difference is below
+    a ten-thousandth of its minuend, the sum of probabilities of disjoint
+    regions (the first item whose true value, or reading, leaves its
+    interval, on one side), all of positive terms, is computed as well
+    [EQ-MEAS-CONF-041]; it replaces the difference when its stated error is
+    the smaller of the two or the difference does not exceed its own error.
+    The error of a difference includes the mass that the windows of the
+    nested rule may omit (:func:`_window_loss`).
 
     Args:
         model: The lot model.
@@ -893,8 +1097,8 @@ def _block_parts(
         return values, errors, "adaptive"
     sq, se = model.covariances(idx)
     sy = [[sq[i][j] + se[i][j] for j in range(m)] for i in range(m)]
-    acc = _box_probability(mu, sy, a_lo, a_hi, wide=True, **options)
-    conf = _box_probability(mu, sq, t_lo, t_hi, wide=True, **options)
+    acc = _box_probability(mu, sy, a_lo, a_hi, wide=True, arrange=False, **options)
+    conf = _box_probability(mu, sq, t_lo, t_hi, wide=True, arrange=False, **options)
     # vector (q_1, y_1, q_2, y_2, ...): cov(q_i, q_j) = Sq, cov(q_i, y_j) = Sq,
     # cov(y_i, y_j) = Sq + Se
     cov = [[0.0] * (2 * m) for _ in range(2 * m)]
@@ -907,19 +1111,25 @@ def _block_parts(
     joint_mean = [v for x in mu for v in (x, x)]
     joint_lo = [v for i in range(m) for v in (t_lo[i], a_lo[i])]
     joint_hi = [v for i in range(m) for v in (t_hi[i], a_hi[i])]
-    joint = _box_probability(joint_mean, cov, joint_lo, joint_hi, wide=True, **options)
+    joint = _box_probability(
+        joint_mean, cov, joint_lo, joint_hi, wide=True, arrange=False, **options
+    )
     consumer = acc.value - joint.value
-    e_c = acc.error_estimate + joint.error_estimate
-    if consumer < min(_CANCELLATION * acc.value, _LEAVING_FLOOR):
-        consumer, e_c = _leaving_risk(
+    e_c = acc.error_estimate + joint.error_estimate + _window_loss(acc, joint)
+    if consumer < _CANCELLATION * acc.value:
+        pieces, e_pieces = _leaving_risk(
             joint_mean, cov, t_lo, t_hi, a_lo, a_hi, True, options
         )
+        if e_pieces <= e_c or consumer <= e_c:
+            consumer, e_c = pieces, e_pieces
     producer = conf.value - joint.value
-    e_p = conf.error_estimate + joint.error_estimate
-    if producer < min(_CANCELLATION * conf.value, _LEAVING_FLOOR):
-        producer, e_p = _leaving_risk(
+    e_p = conf.error_estimate + joint.error_estimate + _window_loss(conf, joint)
+    if producer < _CANCELLATION * conf.value:
+        pieces, e_pieces = _leaving_risk(
             joint_mean, cov, t_lo, t_hi, a_lo, a_hi, False, options
         )
+        if e_pieces <= e_p or producer <= e_p:
+            producer, e_p = pieces, e_pieces
     values = (acc.value, conf.value, joint.value, consumer, producer)
     errors = (
         acc.error_estimate,
@@ -951,6 +1161,22 @@ def _leaving_risk(
     so no probability is subtracted. The producer's risk is the same with the
     roles of the true values and the readings exchanged [EQ-MEAS-CONF-041].
 
+    The rectangle rule integrates its coordinates in the order given, each
+    level over a window of 7.5 standard deviations of its conditional law.
+    In each piece the item that leaves its interval comes first: behind a
+    correlated item whose interval reaches beyond 7.5 standard deviations,
+    the mass that goes with a value in the tail lies outside the window of
+    that item's level (a correlation of 0.5 and limits at 9 lose ``1.5e-4``
+    of the risk). Within the item the coordinate that leaves comes before
+    its partner: for the producer's risk the reading is placed before the
+    true value, because a true value in tolerance with a reading beyond the
+    limit lies within a few measurement standard deviations of that limit, a
+    part of the tolerance interval that a rule over the whole interval does
+    not sample. A coordinate without a limit (the true value, or the
+    reading, of an item after the one that leaves) is left out of the
+    vector, which integrates it exactly and leaves the rule more nodes for
+    the others.
+
     Args:
         joint_mean: Mean of the interleaved vector ``(q_1, y_1, ...)``.
         cov: Its covariance.
@@ -963,7 +1189,9 @@ def _leaving_risk(
         options: Keyword options of :func:`normal_box_probability`.
 
     Returns:
-        The risk and the sum of the error estimates of the pieces.
+        The risk and the sum of the error estimates of the pieces, each
+        with the fraction of the piece that the windows of the nested rule may
+        omit (``6.2e-13`` per outer level).
 
     References:
         [EQ-MEAS-CONF-041], [EQ-MEAS-CONF-040].
@@ -993,11 +1221,29 @@ def _leaving_risk(
                 else:
                     lower.extend((fixed[0], moving[0]))
                     upper.extend((fixed[1], moving[1]))
+            # the item that leaves comes first, so that the levels of the
+            # other items are centred on what its tail value implies; within
+            # it the coordinate that leaves is integrated before its partner:
+            # given a reading beyond the limit the true value is confined
+            # near the limit, whereas a rule over the whole tolerance
+            # interval has no node there
+            first = [2 * i, 2 * i + 1] if consumer else [2 * i + 1, 2 * i]
+            order = first + [a for a in range(2 * m) if a not in first]
+            # a coordinate without a limit is integrated exactly by its absence
+            order = [a for a in order if lower[a] > -math.inf or upper[a] < math.inf]
             piece = _box_probability(
-                joint_mean, cov, lower, upper, wide=True, **options
+                [joint_mean[a] for a in order],
+                [[cov[a][b] for b in order] for a in order],
+                [lower[a] for a in order],
+                [upper[a] for a in order],
+                wide=True,
+                arrange=False,
+                **options,
             )
             value += piece.value
             error += piece.error_estimate
+            if piece.method == "tensor":
+                error += _TAIL_WINDOW_LOSS * (piece.dimension - 1) * piece.value
     return value, error
 
 
@@ -1055,14 +1301,17 @@ def _plain_lot_risks(
         lattice_copies: Number of shifted copies of the lattice rule.
 
     Returns:
-        The risks, the probabilities, a heuristic error estimate and the
-        rules used.
+        The risks, the probabilities, a heuristic error estimate (the
+        estimates of the rectangle probabilities and the mass that the
+        windows of the nested rule may omit, see :func:`_window_loss`) and
+        the rules used.
 
     References:
         [EQ-MEAS-CONF-041], [REF-JCGM-106-2012, Section 9.5.2].
 
     """
     p_acc = p_conf = p_joint = 1.0
+    window = 0.0
     parts: list[tuple[float, float, float, float, float, float]] = []
     methods: list[str] = []
     blocks = _blocks(model)
@@ -1079,8 +1328,10 @@ def _plain_lot_risks(
         sy = [[sq[i][j] + se[i][j] for j in range(m)] for i in range(m)]
         t_lo, t_hi = [lo[i] for i in idx], [hi[i] for i in idx]
         a_lo, a_hi = [alo[i] for i in idx], [ahi[i] for i in idx]
-        acc = normal_box_probability(mu, sy, a_lo, a_hi, **options)
-        conf = normal_box_probability(mu, sq, t_lo, t_hi, **options)
+        acc = _box_probability(mu, sy, a_lo, a_hi, wide=False, arrange=False, **options)
+        conf = _box_probability(
+            mu, sq, t_lo, t_hi, wide=False, arrange=False, **options
+        )
         # vector (q_1, y_1, q_2, y_2, ...): cov(q_i, q_j) = Sq, cov(q_i, y_j) = Sq,
         # cov(y_i, y_j) = Sq + Se
         cov = [[0.0] * (2 * m) for _ in range(2 * m)]
@@ -1093,7 +1344,9 @@ def _plain_lot_risks(
         joint_mean = [v for x in mu for v in (x, x)]
         joint_lo = [v for i in range(m) for v in (t_lo[i], a_lo[i])]
         joint_hi = [v for i in range(m) for v in (t_hi[i], a_hi[i])]
-        joint = normal_box_probability(joint_mean, cov, joint_lo, joint_hi, **options)
+        joint = _box_probability(
+            joint_mean, cov, joint_lo, joint_hi, wide=False, arrange=False, **options
+        )
         parts.append(
             (
                 acc.value,
@@ -1108,7 +1361,9 @@ def _plain_lot_risks(
         p_acc *= acc.value
         p_conf *= conf.value
         p_joint *= joint.value
-    error = 0.0
+        # the windows of the nested rule: once for each of the two differences
+        window += _window_loss(acc, joint) + _window_loss(conf, joint)
+    error = window
     for b, part in enumerate(parts):
         others_acc = others_conf = others_joint = 1.0
         for c, other in enumerate(parts):

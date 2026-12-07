@@ -84,6 +84,32 @@ class DegreesOfEquivalenceDominantLab(unittest.TestCase):
                 self.assertGreater(fit.tau2, 0.0)
                 self._check(x, u, "DL")
 
+    def test_maximum_likelihood_uses_the_observed_information(self) -> None:
+        """With ML and a positive tau the uncertainty of the mean is the observed one.
+
+        The deviation variance is ``v_i - 2 w_i v_i + u(mu)^2`` with the
+        reported ``u(mu)``, which differs from ``1 / sum(1 / v_j)`` here by
+        1.3%; it is evaluated in exact rational arithmetic.
+        """
+        x = [10.0, 10.5, 9.4, 10.2]
+        u = [0.2, 0.1, 0.2, 0.1]
+        fit = consensus_value(x, u, method="ML")
+        self.assertGreater(fit.tau2, 0.0)
+        v = [Fraction(a) ** 2 + Fraction(fit.tau2) for a in u]
+        total = sum(1 / a for a in v)
+        self.assertGreater(abs(Fraction(fit.u_mu) ** 2 - 1 / total) * total, 0.005)
+        for i, item in enumerate(degrees_of_equivalence(fit)):
+            exact = v[i] - 2 / total + Fraction(fit.u_mu) ** 2
+            observed = Fraction(item.standard_uncertainty) ** 2
+            with self.subTest(index=i):
+                self.assertLessEqual(float(abs(observed - exact) / exact), 2.5e-12)
+
+    def test_unrepresentable_uncertainty_is_refused(self) -> None:
+        """A deviation whose uncertainty is not a positive double is refused."""
+        fit = consensus_value([10.0] * 4, [1e-160, 1.0, 1.0, 1.0], method="FE")
+        with self.assertRaisesRegex(ValueError, "not representable"):
+            degrees_of_equivalence(fit)
+
     def test_scale_invariance(self) -> None:
         """Scaling values and uncertainties scales every uncertainty."""
         base_x = [10.0, 10.5, 9.4, 10.2]
@@ -310,6 +336,24 @@ class DesignCriteriaUnits(unittest.TestCase):
                         ),
                         1e-14,
                     )
+
+    def test_column_scales_far_below_rounding(self) -> None:
+        """Columns that differ by 1e16 to 1e20 keep the smallest eigenvalue.
+
+        The rotations stop on the cosine of the angle between two columns; a
+        test relative to the larger column would stop at the first sweep.
+        """
+        for s in (1e-16, 1e-18, 1e-20):
+            with self.subTest(s=s):
+                rows = [[1.0, x * s] for x in self._X]
+                self._compare(rows, [1.0] * 4)
+
+    def test_underflowing_entry_is_refused(self) -> None:
+        """Rows of size 1e-170 make the information matrix underflow: refused."""
+        rows = [[1e-170, 1e-170 * x] for x in self._X]
+        with self.assertRaises(ValueError) as caught:
+            linear_design_criteria(rows, [1.0] * 4, [0, 1, 2, 3])
+        self.assertIn("underflows", str(caught.exception))
 
     def test_unrepresentable_criterion_is_refused(self) -> None:
         """A trace that exceeds the double range is a ValueError, not inf."""

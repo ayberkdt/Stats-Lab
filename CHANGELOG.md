@@ -47,6 +47,87 @@ the mathematics re-derived.
   reference changed by `1e-5` (quadrature) or one per cent (optimization)
   must be rejected.
 
+### Fixed (lot risks of correlated items and rectangle probabilities in the tail, ADR-0496)
+
+- `engineering.risk.lot_global_risks` lost the producer's risk of a block
+  of two or more items far in the tail: for two items with error standard
+  deviation `0.1` and limits at `8` process standard deviations it
+  returned `6.02e-21` for `1.469e-15` with an error estimate of `2.4e-27`.
+  The reading of the item that leaves its interval is now integrated
+  first.
+- A block of correlated items with limits beyond `7.5` process standard
+  deviations lost part of both risks (correlation `0.9`, error standard
+  deviation `0.3`, limits at `9`: `46 %` and `75 %` low). The item that
+  leaves is integrated before the other items, and a coordinate without a
+  limit is left out. Over 31 pairs with independent references the
+  largest relative error fell from `0.98` to `4.6e-9`.
+- A block risk between `1e-8` and `1e-4` of its minuend was a difference
+  of rectangle probabilities with an absolute error of about `1.3e-13`
+  (relative `2.9e-4` at a risk of `9.7e-12`). Below `1e-4` of the minuend
+  the difference and the sum of positive terms are both computed and the
+  one with the smaller stated error is returned. Such a call takes about
+  three times as long.
+- `error_estimate` of a lot risk now contains the mass outside the windows
+  of the nested rule (`6.4e-14` per outer level of a difference). It
+  covered the true error in 14 of 54 reference pairs and covers it in all
+  of them now; for risks of ordinary size it grows from about `2e-15` to
+  about `5e-13`.
+- `engineering.risk.normal_box_probability` returned `0.0` with an error
+  estimate of `0.0` for a rectangle beyond `7.5` standard deviations
+  (`P(X_1 >= 8)` of a correlated pair, `6.22e-16`), and lost mass when a
+  wide interval preceded a correlated coordinate in a tail (`3.7e-5` to
+  all of the value, depending on the order of the coordinates). A
+  coordinate without a limit is now left out, the coordinates whose
+  interval excludes the mean are integrated first, the deepest in its tail
+  first, and each level covers `7.5` standard deviations beyond the limit
+  nearer to its mean. The mass outside the windows is bounded level by
+  level and added to `error_estimate` (a square of half width `9`:
+  `6.4e-14` instead of `6.7e-16`). Rectangles around the mean keep their
+  values.
+- Not changed: a risk of a block of three or more items that stays a
+  difference is limited by the nodes per level (13 for three items at the
+  default size); its error estimate covers the error.
+
+### Fixed (conformity risks of polyhedra and ellipsoids in the tail, ADR-0495)
+
+- `polyhedron_specific_risk` took the risk of a general polyhedron as
+  `1 - P` of a lattice estimate and lost it in the tail: of 39 test regions
+  with a risk below `1e-6`, 26 returned `0.0` (a polygon with the risk
+  `1.865e-13` among them), and the stated `risk_resolution` was below the
+  error in 11 of 64 cases. In two and three dimensions the complement is
+  now integrated face by face from positive terms when the difference does
+  not resolve the risk; the largest relative error over the same regions
+  is `3.4e-13`. In four and more dimensions a small risk is reported as
+  the upper bound `sum_i Q(c_i)` of the normal tails of the faces, with
+  the distance to the lower bound `max_i Q(c_i)` as its resolution.
+- `polyhedron_global_risks` returned negative risks and wrong risks with a
+  standard error of zero where the lattice has no point (tolerance 6,
+  acceptance 6.5, error standard deviation 0.1: consumer `8.29e-14` for
+  `1.874e-9`, producer `-1.874e-9`). Each risk is now held between
+  `max(0, own - other)` and `own`, the two probabilities of leaving the
+  regions; no risk is negative, the error field is the distance of the
+  bounds where the lattice is blind, and in at most three dimensions the
+  larger risk is computed. The smaller of two risks far in the tail is
+  bounded, not computed.
+- `ellipsoid_global_risks` with an acceptance region five times the
+  tolerance region, three components: the default call stopped on its node
+  budget with `converged=False` and a producer's risk of `3.9e-7` (the
+  value computed now is `2.07e-21`), and a radial order of 6 returned
+  `-0.0458` with `converged=True`. Only the smaller risk is now
+  integrated; the larger is the smaller plus the exact difference
+  `P(accept) - P(conform)`; a difference that the plain rule makes
+  negative is zero with `converged=False`. Six discs with producer's risks
+  from `3.1e-8` to `1.27e-59` agree with an independent series to
+  `1.2e-14` relative. `converged` still does not cover the angular rule.
+- `region_global_risks` documents that a risk below about `5e-15` is not
+  resolved (each normal variable is truncated at eight standard
+  deviations) and returns zero where rounding made a difference negative.
+- Ordinary specific risks of polygons and of polyhedra in three dimensions
+  move by the old lattice error, toward the exact value (largest absolute
+  error `9.7e-6` before, `1.6e-15` after, on the polygons of the review).
+  A call in three dimensions that needs the face-wise integral takes about
+  twice as long.
+
 ### Fixed (core tails, scales, streaming moments and exact fits, ADR-0494)
 
 - `core._scalar.normal_cdf` lost three digits in the lower tail (relative

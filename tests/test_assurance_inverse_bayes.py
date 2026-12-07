@@ -22,7 +22,10 @@ import unittest
 from fractions import Fraction
 
 from uncertis.engineering.risk.decision.value_of_information import beta_binomial_pmf
-from uncertis.engineering.risk.lot.sequential import _log_beta_binomial
+from uncertis.engineering.risk.lot.sequential import (
+    _beta_binomial_cdf,
+    _log_beta_binomial,
+)
 from uncertis.inverse.linear.regularization import tikhonov, truncated_svd
 from uncertis.uq.bayesian.type_a import (
     NormalInverseGamma,
@@ -232,6 +235,20 @@ class BetaBinomialMass(unittest.TestCase):
                 value = _log_beta_binomial(m, n, a, b)
                 bound = max(LOG_ATOL, LOG_RTOL * abs(float(reference)))
                 self.assertLessEqual(abs(value - float(reference)), bound)
+
+    def test_cdf_sums_the_accurate_masses(self):
+        """The lot-inspection distribution function keeps the accuracy of the mass.
+
+        With both shapes equal to one every mass is ``1 / (n + 1)``, so the sum
+        up to ``k`` is ``(k + 1) / (n + 1)`` exactly; a log-gamma sum would
+        carry a relative error of about ``1e-3`` at ``n = 1e12``.
+        """
+        n = 10**12
+        for upto in (0, 1, 7):
+            with self.subTest(upto=upto):
+                exact = (upto + 1) / (n + 1)
+                value = _beta_binomial_cdf(upto, n, 1.0, 1.0)
+                self.assertLessEqual(abs(value - exact), 1e-9 * exact)
 
     def test_shapes_far_above_the_counts(self):
         """The log mass keeps its accuracy when the shapes dwarf the counts."""

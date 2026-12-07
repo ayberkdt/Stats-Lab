@@ -349,6 +349,23 @@ class YorkScaleTest(unittest.TestCase):
                 self.assertLessEqual(_rel(fit.slope, ref["slope"]), 1e-12)
                 self.assertLessEqual(_rel(fit.objective, ref["S"]), 1e-10)
 
+    def test_both_units_far_below_one(self) -> None:
+        """References and indications of size 1e-100 to 1e-200 are rescaled.
+
+        Without the exact power of two the squares underflow and the
+        iteration divides by zero.
+        """
+        for kx, kz in ((-150, -150), (-150, -100), (-100, -150), (-200, -150)):
+            sx, sz = 10.0**kx, 10.0**kz
+            x = [v * sx for v in BX]
+            z = [v * sz for v in BZ]
+            ux, uz = [0.3 * sx] * 6, [0.2 * sz] * 6
+            with self.subTest(x_scale=sx, z_scale=sz):
+                fit = york_line(x, z, ux, uz)
+                ref = _decimal_york(x, z, ux, uz)
+                self.assertTrue(fit.converged)
+                self.assertLessEqual(_rel(fit.slope, ref["slope"]), 1e-12)
+
     def test_constant_ux_half(self) -> None:
         """u_x = 0.5 with u_z = 0.2 sc over fifteen decades."""
         self._check([0.5] * 6, 0.2)
@@ -483,6 +500,48 @@ class IntervalOffsetTest(unittest.TestCase):
                 self.assertLessEqual(_rel(iv.fieller.bounds[0], bounds[0]), TOLERANCE)
                 self.assertLessEqual(_rel(iv.fieller.bounds[1], bounds[1]), TOLERANCE)
 
+    def test_bounds_about_the_mean_with_an_inexact_mean(self) -> None:
+        """References whose mean is not a double still give the exact bounds.
+
+        The mean of ``off + (0.1, 0.7, 1.3, 2.9, 4.1, 5.3)`` is rounded at
+        ``off = 1e12``; the sum of squares must still come from deviations of
+        the exact mean.
+        """
+        base = [0.1, 0.7, 1.3, 2.9, 4.1, 5.3]
+        for off in (1e9, 1e12):
+            x = [v + off for v in base]
+            lower, upper = _exact_interval(x, BZ, 9.0)
+            mean = sum(Fraction(v) for v in x) / len(x)
+            with localcontext() as ctx:
+                ctx.prec = 60
+                mean_d = Decimal(mean.numerator) / Decimal(mean.denominator)
+                bounds = (lower - mean_d, upper - mean_d)
+            iv = calibration_inverse_interval(x, BZ, 9.0)
+            assert iv.fieller is not None
+            with self.subTest(offset=off):
+                self.assertLessEqual(_rel(iv.fieller.bounds[0], bounds[0]), TOLERANCE)
+                self.assertLessEqual(_rel(iv.fieller.bounds[1], bounds[1]), TOLERANCE)
+
+    def test_bounds_about_the_mean_at_a_coarse_offset(self) -> None:
+        """References at 1e15 still give the exact bounds about their mean.
+
+        The spacing of doubles there is 0.125, so the rounded mean is far from
+        the exact one; deviations must be taken from the exact mean for the sum
+        of squares, and the bounds about the mean must still be exact.
+        """
+        base = [0.1, 0.7, 1.3, 2.9, 4.1, 5.3]
+        x = [v + 1e15 for v in base]
+        lower, upper = _exact_interval(x, BZ, 9.0)
+        mean = sum(Fraction(v) for v in x) / len(x)
+        with localcontext() as ctx:
+            ctx.prec = 60
+            mean_d = Decimal(mean.numerator) / Decimal(mean.denominator)
+            bounds = (lower - mean_d, upper - mean_d)
+        iv = calibration_inverse_interval(x, BZ, 9.0)
+        assert iv.fieller is not None
+        self.assertLessEqual(_rel(iv.fieller.bounds[0], bounds[0]), TOLERANCE)
+        self.assertLessEqual(_rel(iv.fieller.bounds[1], bounds[1]), TOLERANCE)
+
     def test_multiple_use_offset(self) -> None:
         """The multiple-use limits shift by the offset."""
         base = calibration_inverse_interval(BX, BZ, 9.0, multiple_use=(0.9, 0.1))
@@ -517,6 +576,22 @@ class IntervalScaleTest(unittest.TestCase):
                 self.assertLess(iv.lower, iv.upper)
                 self.assertLessEqual(_rel(iv.lower, lower), 1e-12)
                 self.assertLessEqual(_rel(iv.upper, upper), 1e-12)
+
+    def test_leading_coefficient_is_reported_in_response_units(self) -> None:
+        """The Fieller leading coefficient scales with the square of the unit of z."""
+        base = calibration_inverse_interval(BX, BZ, 9.0).fieller
+        assert base is not None
+        for k in (-150, -100, 100, 150):
+            sc = 10.0**k
+            z = [v * sc for v in BZ]
+            iv = calibration_inverse_interval(BX, z, 9.0 * sc)
+            assert iv.fieller is not None
+            with self.subTest(scale=sc):
+                got = iv.fieller.leading_coefficient / (sc * sc)
+                self.assertLessEqual(
+                    abs(got - base.leading_coefficient),
+                    1e-10 * abs(base.leading_coefficient),
+                )
 
     def test_moderate_scales_are_not_refused(self) -> None:
         """Scales that keep every reported quantity representable succeed."""

@@ -263,37 +263,55 @@ class RunningMomentsExtremeScaleTests(unittest.TestCase):
                 RunningMoments.from_state(broken)
 
     def test_ordinary_data_are_bit_identical_to_the_unscaled_code(self) -> None:
-        """1000 seeded pushes at four scales give the digest of the old code."""
-        rng = random.Random(20260101)
+        """1000 seeded pushes at four scales give the digest of the old code.
+
+        The data are sums of three uniform variates, formed with additions and
+        multiplications only, and the digest covers the quantities computed
+        with ``+ - * /`` and ``sqrt``, so it does not depend on the C library.
+        The skewness takes a power ``M_2^(3/2)`` from that library and is
+        compared to rounding instead.
+        """
+        rng = random.Random(20261207)
         parts: list[str] = []
+        skewness: list[float] = []
         for scale in (1.0, 1e-30, 1e30, 1e12):
             whole = RunningMoments()
             halves = (RunningMoments(), RunningMoments())
             for i in range(1000):
-                x = rng.gauss(0, 1) * scale + rng.choice([0, 5 * scale])
+                x = (rng.random() + rng.random() + rng.random() - 1.5) * scale
+                x += rng.choice([0, 5 * scale])
                 whole.push(x)
                 halves[i % 2].push(x)
             merged = halves[0].merge(halves[1])
             for acc in (whole, merged):
-                state = acc.to_state()
                 parts += [
                     acc.mean.hex(),
                     acc.variance().hex(),
-                    acc.skewness().hex(),
                     acc.excess_kurtosis().hex(),
                     acc.standard_deviation().hex(),
                     acc.standard_error().hex(),
-                    str(state["m2"]),
-                    str(state["m3"]),
-                    str(state["m4"]),
-                    str(state["mean"]),
+                    acc.sum_of_squared_deviations.hex(),
                 ]
+                skewness.append(acc.skewness())
         digest = hashlib.sha256("|".join(parts).encode()).hexdigest()
         # Computed once with the accumulator before the scale was introduced.
         self.assertEqual(
             digest,
-            "0c0295286b83b3515df8cdd63924069e973557175966cb2b7d05fae6d27a90e5",
+            "c7ec4ab64a2092060e8617ab391765c93149d2550b7c5c9c6b24908e718d1626",
         )
+        # The same run of the earlier accumulator.
+        earlier = (
+            0.04342669528296616,
+            0.04342669528296614,
+            -0.07237482865186626,
+            -0.07237482865186613,
+            0.01389500255980662,
+            0.01389500255980643,
+            0.028679299162409237,
+            0.0286792991624093,
+        )
+        for got, old in zip(skewness, earlier, strict=True):
+            self.assertLessEqual(abs(got - old), 4e-16 * abs(old))
 
 
 # State written by the accumulator before the weight exponent was stored:

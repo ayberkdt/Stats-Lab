@@ -11,7 +11,9 @@
   "ADR-0489": 14,
   "ADR-0490": 6,
   "ADR-0491": 1,
-  "ADR-0494": 9
+  "ADR-0494": 9,
+  "ADR-0495": 6,
+  "ADR-0496": 8
  },
  "findings": [
   {
@@ -1307,7 +1309,7 @@
    "id": "ADR-0489.10",
    "record": "ADR-0489",
    "severity": "P1",
-   "status": "partial",
+   "status": "fixed",
    "title": "Region risks in the tail",
    "tests": [
     "tests/test_assurance_measurement_scale.py",
@@ -1315,7 +1317,7 @@
     "tests/test_assurance_global_risks.py",
     "tests/test_assurance_calibration_scale.py"
    ],
-   "note": "Only boxes are computed on the side of the tail. A general polyhedron is unchanged: the half-plane x + y <= 10 still returns 6.77e-14 for 7.69e-13."
+   "note": "Boxes here; the general polyhedron by ADR-0495."
   },
   {
    "id": "ADR-0489.11",
@@ -1343,7 +1345,7 @@
     "tests/test_assurance_global_risks.py",
     "tests/test_assurance_calibration_scale.py"
    ],
-   "note": ""
+   "note": "A block of two or more items in the tail (producer's risk, correlated items with limits beyond 7.5 standard deviations) by ADR-0496."
   },
   {
    "id": "ADR-0489.13",
@@ -1363,7 +1365,7 @@
    "id": "ADR-0489.14",
    "record": "ADR-0489",
    "severity": "P1",
-   "status": "partial",
+   "status": "fixed",
    "title": "`ellipsoid_global_risks`",
    "tests": [
     "tests/test_assurance_measurement_scale.py",
@@ -1371,7 +1373,7 @@
     "tests/test_assurance_global_risks.py",
     "tests/test_assurance_calibration_scale.py"
    ],
-   "note": "A case whose acceptance region is five times the tolerance region is not computed: it exhausts max_evaluations, returns converged=False and the values of the fixed-node rule, among them a negative producer's risk. The angular error is not part of converged."
+   "note": "The case of a much wider acceptance region by ADR-0495. The angular error is not part of converged."
   },
   {
    "id": "ADR-0490.1",
@@ -1551,6 +1553,174 @@
    "title": "Two optimizers report a failure at a correct point when the objective is large",
    "tests": [],
    "note": "minimize_sqp and, in one case, minimize_bfgs report a failure at a correct point when the objective is multiplied by 1e8 or 1e12."
+  },
+  {
+   "id": "ADR-0495.1",
+   "record": "ADR-0495",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`polyhedron_specific_risk` lost the risk of a general polyhedron in the tail",
+   "tests": [
+    "tests/test_assurance_polyhedron_tails.py",
+    "tests/test_assurance_ellipsoid_wide_acceptance.py"
+   ],
+   "note": "Face-wise integral for two and three components. For four and more a small risk is the upper bound of the normal tails of the faces, with the distance of the bounds as its resolution."
+  },
+  {
+   "id": "ADR-0495.2",
+   "record": "ADR-0495",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`risk_resolution` was below the error",
+   "tests": [
+    "tests/test_assurance_polyhedron_tails.py",
+    "tests/test_assurance_ellipsoid_wide_acceptance.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0495.3",
+   "record": "ADR-0495",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`polyhedron_global_risks` returned negative and wrong risks with a standard error of zero",
+   "tests": [
+    "tests/test_assurance_polyhedron_tails.py",
+    "tests/test_assurance_ellipsoid_wide_acceptance.py"
+   ],
+   "note": "No negative risk. The smaller of two risks far in the tail is bounded by its error field, not computed."
+  },
+  {
+   "id": "ADR-0495.4",
+   "record": "ADR-0495",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`ellipsoid_global_risks` with an acceptance region much wider than the tolerance region",
+   "tests": [
+    "tests/test_assurance_polyhedron_tails.py",
+    "tests/test_assurance_ellipsoid_wide_acceptance.py"
+   ],
+   "note": "converged covers the radial integrals, not the angular rule."
+  },
+  {
+   "id": "ADR-0495.5",
+   "record": "ADR-0495",
+   "severity": "P2",
+   "status": "declared",
+   "title": "`region_global_risks` did not state its resolution",
+   "tests": [
+    "tests/test_assurance_polyhedron_tails.py",
+    "tests/test_assurance_ellipsoid_wide_acceptance.py"
+   ],
+   "note": "A risk below about 5e-15 is not resolved by the nested rule of the planar regions; the docstrings say so and no risk is negative."
+  },
+  {
+   "id": "ADR-0495.6",
+   "record": "ADR-0495",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A test of recorded digests failed under Python 3.11",
+   "tests": [
+    "tests/test_assurance_polyhedron_tails.py",
+    "tests/test_assurance_ellipsoid_wide_acceptance.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.1",
+   "record": "ADR-0496",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "The producer's risk of a block was lost in the far tail",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.2",
+   "record": "ADR-0496",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A correlated block with limits beyond 7.5 process standard deviations lost part of both risks",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.3",
+   "record": "ADR-0496",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A risk between `1e-8` and `1e-4` of its minuend was a difference of rectangle probabilities",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.4",
+   "record": "ADR-0496",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The stated error was below the true error",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.5",
+   "record": "ADR-0496",
+   "severity": "P2",
+   "status": "declared",
+   "title": "A block of three or more items has few nodes per level",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": "A block of three or more items has six or more coordinates and few nodes per level; the error estimate covers the error and the guide states the limit."
+  },
+  {
+   "id": "ADR-0496.6",
+   "record": "ADR-0496",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "`normal_box_probability` returned zero for a region beyond 7.5 standard deviations",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.7",
+   "record": "ADR-0496",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A wide interval before a correlated tail coordinate lost mass",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0496.8",
+   "record": "ADR-0496",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The error estimate of `normal_box_probability` did not contain the windows",
+   "tests": [
+    "tests/test_assurance_global_risks.py",
+    "tests/test_assurance_box_tails.py"
+   ],
+   "note": ""
   }
  ]
 }

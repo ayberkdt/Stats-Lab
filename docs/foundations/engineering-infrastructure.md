@@ -1508,7 +1508,7 @@ oracles = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(oracles)
 registry = json.loads((root / "docs" / "oracle-registry.json").read_text(encoding="utf-8"))
 entries = {e["id"]: e for e in registry["entries"]}
-len(entries)  # 25
+len(entries)  # 27
 entries["AF-05"]["evidence_axes"]  # ['E1', 'E2', 'E3*']
 entries["AF-14"]["evidence_axes"]  # ['E1']
 entries["CALIB-SC-01"]["evidence_axes"]  # ['E4']
@@ -2445,7 +2445,7 @@ h1["source"]["location_named_in_reference_entry"]  # False
 (h1["consumers"][0]["file"], h1["consumers"][0]["value_link"])  # ('tests/test_uq_gum_examples.py', 'literal_match')
 [t for c in tn["consumers"] for t in c["tolerances"] if t.startswith("via assertRel")]  # ['via assertRel: tol=1e-12', 'via assertRel: tol=1e-3']
 section["producer"]["found_third_party_imports"]  # ['mpmath', 'numpy', 'scipy']
-len(registry["entries"])  # 25
+len(registry["entries"])  # 27
 ```
 
 ## 36. Fewer probes for the trace with deflation

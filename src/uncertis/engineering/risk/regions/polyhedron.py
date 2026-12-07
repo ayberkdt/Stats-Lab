@@ -488,14 +488,22 @@ class PolyhedronSpecificRisk:
         accepted: Whether the reading lies in the acceptance polyhedron, or
             ``None`` when none was given.
         error_estimate: Standard error of the conformance probability.
-        risk_resolution: Absolute error that ``consumer_risk`` may carry. A
-            box under an uncorrelated posterior is evaluated as the
-            complement of a product of side probabilities, with a relative
-            accuracy of a few units of rounding down to the smallest
-            representable risk. For any other polyhedron the risk is
-            ``1 - P`` of a lattice estimate and the resolution is the larger
-            of the rounding of ``1`` and three standard errors; a
-            ``consumer_risk`` not above it is not resolved.
+        risk_resolution: Absolute error that ``consumer_risk`` may carry; a
+            ``consumer_risk`` not above it is not resolved. A box under an
+            uncorrelated posterior is the complement of a product of side
+            probabilities, with a relative accuracy of a few units of
+            rounding down to the smallest representable risk. For any other
+            polyhedron the risk is either ``1 - P`` of a lattice estimate,
+            with the larger of the rounding of ``1`` and three standard
+            errors, or the sum of the probabilities of the disjoint pieces of
+            the complement, one per face, with three standard errors carried
+            through the outer integral, the quadrature error estimates and a
+            few units of rounding of the value; the second is used when its
+            resolution is the smaller. These are estimates, not bounds. In
+            four or more dimensions the second is replaced by the sum of the
+            normal tails of the faces, an upper bound of the risk, and the
+            resolution is its distance from the largest of them, a lower
+            bound.
 
     References:
         [EQ-MEAS-CONF-081].
@@ -571,6 +579,570 @@ def _box_split(
     return inside, (1.0 if full else -math.expm1(log_keep))
 
 
+_SQRT2 = math.sqrt(2.0)
+_SQRT_TWO_PI = math.sqrt(2.0 * math.pi)
+# A face is treated as parallel to the face of its piece when the length of the
+# component of its unit normal orthogonal to that face is at most this number.
+_PARALLEL = 1e-12
+# Gauss-Kronrod 7/15 rule on [-1, 1] (nodes, Kronrod weights, Gauss weights of
+# the nodes with odd index and of the centre).
+_GK_NODES = (
+    0.991455371120812639206854697526329,
+    0.949107912342758524526189684047851,
+    0.864864423359769072789712788640926,
+    0.741531185599394439863864773280788,
+    0.586087235467691130294144838258730,
+    0.405845151377397166906606412076961,
+    0.207784955007898467600689403773245,
+)
+_GK_WEIGHTS = (
+    0.022935322010529224963732008058970,
+    0.063092092629978553290700663189204,
+    0.104790010322250183839876322541518,
+    0.140653259715525918745189590510238,
+    0.169004726639267902826583426598550,
+    0.190350578064785409913256402421014,
+    0.204432940075298892414161999234649,
+)
+_GK_CENTRE = 0.209482141084727828012999174891714
+_G_WEIGHTS = (
+    0.129484966168869693270611432679082,
+    0.279705391489276667901467771423780,
+    0.381830050505118944950369775488975,
+)
+_G_CENTRE = 0.417959183673469387755102040816327
+# Five-point Gauss-Legendre rule on [-1, 1] for narrow intervals.
+_GL5 = (
+    (0.0, 0.5688888888888889),
+    (0.5384693101056831, 0.4786286704993665),
+    (-0.5384693101056831, 0.4786286704993665),
+    (0.9061798459386640, 0.2369268850561891),
+    (-0.9061798459386640, 0.2369268850561891),
+)
+# Relative tolerance and largest number of panels of the outer integral over the
+# face coordinate, for an inner factor in closed form (two dimensions) and for an
+# inner factor that is itself a face-wise complement (three or more dimensions).
+_OUTER_PLANE = (1e-12, 120)
+_OUTER_SPACE = (1e-12, 48)
+# The face-wise complement is tried when the resolution of ``1 - P`` exceeds
+# this fraction of the risk; two dimensions are cheap, more are not.
+_TAIL_TRIGGER_PLANE = 1e-9
+_TAIL_TRIGGER_SPACE = 1e-2
+# Largest dimension in which the face-wise complement is computed. Its cost
+# grows by a factor of the number of faces times the nodes of one outer
+# integral with every dimension: seconds in three dimensions, minutes in four.
+_SPLIT_DIMENSION = 3
+
+Face = tuple[Vec, float]
+
+
+def _normal_upper(x: float) -> float:
+    """Return the standard normal upper tail ``Q(x) = 1 - Phi(x)``.
+
+    Args:
+        x: Argument, possibly infinite.
+
+    Returns:
+        ``Q(x)`` through the complementary error function, accurate in the
+        tail.
+
+    References:
+        [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+        evaluated beyond the normal distribution function.
+
+    """
+    return 0.5 * math.erfc(x / _SQRT2)
+
+
+def _normal_mass(a: float, b: float) -> float:
+    """Return the standard normal mass of ``(a, b)`` with its relative accuracy.
+
+    Args:
+        a: Lower limit, possibly ``-inf``.
+        b: Upper limit, possibly ``inf``.
+
+    Returns:
+        ``Phi(b) - Phi(a)``, zero when ``b <= a``. A difference of tail
+        probabilities on one side of zero loses digits when the limits are
+        close, so a narrow interval is integrated by a five-point rule
+        instead; the relative accuracy is a few units of rounding.
+
+    References:
+        [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+        evaluated beyond the normal distribution function.
+
+    """
+    if not b > a:
+        return 0.0
+    if b <= 0.0:
+        a, b = -b, -a
+    if a >= 0.0:
+        width = b - a
+        if width * (1.0 + a) < 0.05:
+            half = 0.5 * width
+            mid = a + half
+            acc = math.fsum(w * math.exp(-0.5 * (mid + half * x) ** 2) for x, w in _GL5)
+            return half * acc / _SQRT_TWO_PI
+        return _normal_upper(a) - _normal_upper(b)
+    return _phi(b) - _phi(a)
+
+
+def _kronrod(
+    f: Callable[[float], tuple[float, float]], a: float, b: float
+) -> tuple[float, float, float]:
+    """Return a Gauss-Kronrod 7/15 estimate on ``[a, b]`` of a pair of integrands.
+
+    Args:
+        f: Function returning the pair ``(value, spread)`` of two integrands.
+        a: Lower limit.
+        b: Upper limit above ``a``.
+
+    Returns:
+        The 15-point estimate of the first integral, the absolute difference
+        to the 7-point estimate (the error estimate) and the 15-point
+        estimate of the second integral.
+
+    References:
+        [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+        evaluated beyond a quadrature rule.
+
+    """
+    mid = 0.5 * (a + b)
+    half = 0.5 * (b - a)
+    c1, c2 = f(mid)
+    kron = [_GK_CENTRE * c1]
+    gauss = [_G_CENTRE * c1]
+    second = [_GK_CENTRE * c2]
+    for j, (x, w) in enumerate(zip(_GK_NODES, _GK_WEIGHTS, strict=True)):
+        for sign in (-1.0, 1.0):
+            v1, v2 = f(mid + sign * half * x)
+            kron.append(w * v1)
+            second.append(w * v2)
+            if j % 2 == 1:
+                gauss.append(_G_WEIGHTS[j // 2] * v1)
+    value = half * math.fsum(kron)
+    return value, abs(value - half * math.fsum(gauss)), half * math.fsum(second)
+
+
+def _adaptive(
+    f: Callable[[float], tuple[float, float]],
+    edges: Sequence[float],
+    rtol: float,
+    panels: int,
+) -> tuple[float, float, float]:
+    """Return the integral of a pair of integrands by adaptive Gauss-Kronrod rules.
+
+    Args:
+        f: Function returning ``(value, spread)``.
+        edges: Increasing panel limits where the integrand may have a kink.
+        rtol: Relative tolerance of the first integral.
+        panels: Largest number of panels.
+
+    Returns:
+        The first integral, the sum of the error estimates of its panels
+        (not a bound) and the second integral.
+
+    References:
+        [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+        evaluated beyond a quadrature rule.
+
+    """
+    parts = [
+        (a, b, *_kronrod(f, a, b)) for a, b in zip(edges[:-1], edges[1:], strict=True)
+    ]
+    while True:
+        total = math.fsum(p[2] for p in parts)
+        error = math.fsum(p[3] for p in parts)
+        if error <= rtol * abs(total) or len(parts) >= panels:
+            return total, error, math.fsum(p[4] for p in parts)
+        worst = max(range(len(parts)), key=lambda n: parts[n][3])
+        a, b = parts[worst][0], parts[worst][1]
+        m = 0.5 * (a + b)
+        parts[worst : worst + 1] = [
+            (a, m, *_kronrod(f, a, m)),
+            (m, b, *_kronrod(f, m, b)),
+        ]
+
+
+def _complement_basis(u: Vec) -> list[Vec]:
+    """Return an orthonormal basis of the hyperplane orthogonal to a unit vector.
+
+    Args:
+        u: Unit vector of length ``k >= 2``.
+
+    Returns:
+        ``k - 1`` orthonormal vectors orthogonal to ``u``, from the
+        coordinate vectors by two passes of Gram-Schmidt.
+
+    References:
+        [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+        evaluated beyond an orthogonal basis.
+
+    """
+    k = len(u)
+    pivot = max(range(k), key=lambda j: abs(u[j]))
+    basis: list[Vec] = []
+    for j in range(k):
+        if j == pivot:
+            continue
+        v = [1.0 if i == j else 0.0 for i in range(k)]
+        for _ in range(2):
+            for q in (u, *basis):
+                dot = math.fsum(x * y for x, y in zip(v, q, strict=True))
+                v = [x - dot * y for x, y in zip(v, q, strict=True)]
+        norm = math.sqrt(math.fsum(x * x for x in v))
+        basis.append(tuple(x / norm for x in v))
+    return basis
+
+
+class _FacePiece:
+    """The piece of the complement that leaves through one face first.
+
+    With the law standardised and every face written as ``u'z <= c`` with a
+    unit normal, the piece of face ``i`` is ``{u_i'z > c_i and u_j'z <= c_j
+    for j < i}``. In the coordinate ``t = u_i'z`` and the ``k - 1`` coordinates
+    ``w`` orthogonal to ``u_i`` (independent of ``t`` and standard normal) the
+    face ``j`` reads ``v_j'w <= (c_j - rho_j t) / s_j`` with ``rho_j = u_j'u_i``
+    and ``s_j = |u_j - rho_j u_i|``; a face with ``s_j`` at most ``_PARALLEL``
+    only limits ``t``.
+
+    Args:
+        face: Unit normal and offset ``(u_i, c_i)``.
+        earlier: The faces ``j < i``.
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+
+    def __init__(self, face: Face, earlier: Sequence[Face]) -> None:
+        """Reduce the earlier faces to limits of ``t`` and inner inequalities.
+
+        References:
+            [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+            evaluated beyond the change of coordinates.
+
+        """
+        u, c = face
+        k = len(u)
+        self.k = k
+        self.low = c
+        self.high = math.inf
+        self.slack = 0.0
+        self.rows: list[Vec] = []
+        self.lines: list[tuple[float, float, float]] = []
+        basis = _complement_basis(u) if k >= 3 else []
+        for v, d in earlier:
+            rho = math.fsum(x * y for x, y in zip(u, v, strict=True))
+            sigma = 1.0
+            comps: list[float] = []
+            if k == 1:
+                s = 0.0
+            elif k == 2:
+                w = v[1] * u[0] - v[0] * u[1]
+                s = abs(w)
+                sigma = 1.0 if w > 0.0 else -1.0
+            else:
+                comps = [
+                    math.fsum(x * y for x, y in zip(q, v, strict=True)) for q in basis
+                ]
+                s = math.sqrt(math.fsum(x * x for x in comps))
+            if s <= _PARALLEL:
+                if rho > 0.0:
+                    self.high = min(self.high, d / rho)
+                else:
+                    self.low = max(self.low, d / rho)
+                self.slack = max(self.slack, s)
+                continue
+            self.lines.append((sigma, d / s, -rho / s))
+            if k >= 3:
+                self.rows.append(tuple(x / s for x in comps))
+
+    @property
+    def empty(self) -> bool:
+        """Return whether the window of ``t`` is empty.
+
+        References:
+            [EQ-MEAS-CONF-081]. No mathematical equation is evaluated.
+
+        """
+        return not self.high > self.low
+
+    def inner(self, t: float) -> tuple[float, float]:
+        """Return the probability of the inner polyhedron at ``t`` and its spread.
+
+        Args:
+            t: Value of the coordinate of the face.
+
+        Returns:
+            For two dimensions the exact mass of the interval left for the
+            orthogonal coordinate and zero. Otherwise ``1`` minus the
+            face-wise complement of the inner polyhedron in ``k - 1``
+            dimensions under the standard normal law, with the estimated
+            absolute error of that complement: the inner value is needed to
+            an absolute accuracy only, because it multiplies the density.
+
+        References:
+            [EQ-MEAS-CONF-081].
+
+        """
+        if self.k == 2:
+            lo, hi = -math.inf, math.inf
+            for sigma, alpha, beta in self.lines:
+                r = alpha + beta * t
+                if sigma > 0.0:
+                    hi = min(hi, r)
+                else:
+                    lo = max(lo, -r)
+            return _normal_mass(lo, hi), 0.0
+        inner = sorted(
+            (
+                (row, alpha + beta * t)
+                for row, (_, alpha, beta) in zip(self.rows, self.lines, strict=True)
+            ),
+            key=lambda f: f[1],
+        )
+        risk, error, _ = _split_risk(inner)
+        return min(max(1.0 - risk, 0.0), 1.0), error + 2.0 * _EPS
+
+    def kinks(self, start: float, stop: float) -> list[float]:
+        """Return the values of ``t`` in ``(start, stop)`` where the inner factor kinks.
+
+        Args:
+            start: Lower end of the window.
+            stop: Upper end of the window.
+
+        Returns:
+            For two dimensions the abscissae where two of the bounds of the
+            interval for the orthogonal coordinate cross; empty otherwise.
+
+        References:
+            [EQ-MEAS-CONF-081]. No mathematical equation of the registry is
+            evaluated beyond the crossing of two lines.
+
+        """
+        out: list[float] = []
+        if self.k != 2:
+            return out
+        for n, (sa, aa, ba) in enumerate(self.lines):
+            for sb, ab, bb in self.lines[n + 1 :]:
+                slope = sb * bb - sa * ba
+                if slope != 0.0:
+                    t = (sa * aa - sb * ab) / slope
+                    if start < t < stop:
+                        out.append(t)
+        return out
+
+
+def _piece_integral(piece: _FacePiece) -> tuple[float, float, float]:
+    """Return the probability of one piece with its quadrature and inner errors.
+
+    Args:
+        piece: The piece of the complement of one face.
+
+    Returns:
+        ``(value, quadrature error, inner error)`` of
+        ``int phi(t) F(t) dt`` over the window of ``t``, where ``F`` is the
+        probability of the inner polyhedron. The integrand is positive; the
+        outer integral starts at the lower end ``t0`` of the window, is
+        written in ``x = t - t0`` with the factor ``phi(t0)`` taken out, and
+        stops where the normal density is below ``1e-21`` of its start
+        [EQ-MEAS-CONF-081].
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+    t0 = piece.low
+    if not piece.lines:
+        return _normal_mass(t0, piece.high), 0.0, 0.0
+    stop = min(piece.high, math.sqrt(max(t0, 0.0) ** 2 + 100.0))
+    if not stop > t0:
+        return 0.0, 0.0, 0.0
+    span = stop - t0
+    if t0 > 0.0:
+        scale = math.exp(-0.5 * t0 * t0) / _SQRT_TWO_PI
+
+        def weight(x: float) -> float:
+            """Return ``phi(t0 + x) / phi(t0)``.
+
+            References:
+                [EQ-MEAS-CONF-081]. No mathematical equation is evaluated
+                beyond the normal density.
+
+            """
+            return math.exp(-t0 * x - 0.5 * x * x)
+
+    else:
+        scale = 1.0
+
+        def weight(x: float) -> float:
+            """Return ``phi(t0 + x)``.
+
+            References:
+                [EQ-MEAS-CONF-081]. No mathematical equation is evaluated
+                beyond the normal density.
+
+            """
+            return math.exp(-0.5 * (t0 + x) ** 2) / _SQRT_TWO_PI
+
+    def integrand(x: float) -> tuple[float, float]:
+        """Return the weighted inner probability and its weighted spread.
+
+        References:
+            [EQ-MEAS-CONF-081]. No mathematical equation is evaluated
+            beyond the normal density.
+
+        """
+        value, spread = piece.inner(t0 + x)
+        w = weight(x)
+        return value * w, spread * w
+
+    cuts = {0.0, span}
+    cuts.update(span * 0.5**n for n in range(1, 6))
+    cuts.update(t - t0 for t in piece.kinks(t0, stop))
+    rtol, panels = _OUTER_PLANE if piece.k == 2 else _OUTER_SPACE
+    value, error, spread = _adaptive(integrand, sorted(cuts), rtol, panels)
+    return scale * value, scale * error, scale * spread
+
+
+def _faces(
+    mean: Vec, covariance: Mat, rows: Sequence[Vec], offsets: Sequence[float]
+) -> list[Face]:
+    """Return the faces of a polyhedron in the standardised coordinates.
+
+    Args:
+        mean: Mean of the normal vector.
+        covariance: Symmetric positive definite covariance.
+        rows: Inequality normals.
+        offsets: Right-hand sides.
+
+    Returns:
+        ``(u, c)`` with ``u'z <= c`` for ``X = m + C z``, ``u`` of unit length,
+        sorted by increasing ``c`` (stable) [EQ-MEAS-CONF-080].
+
+    References:
+        [EQ-MEAS-CONF-080].
+
+    """
+    d = len(mean)
+    low = cholesky(covariance)
+    faces: list[Face] = []
+    for a, b in zip(rows, offsets, strict=True):
+        g = tuple(math.fsum(low[i][j] * a[i] for i in range(j, d)) for j in range(d))
+        norm = math.sqrt(math.fsum(x * x for x in g))
+        h = b - math.fsum(a[i] * mean[i] for i in range(d))
+        faces.append((tuple(x / norm for x in g), h / norm))
+    faces.sort(key=lambda f: f[1])
+    return faces
+
+
+def _split_risk(faces: Sequence[Face], /) -> tuple[float, float, float]:
+    """Return the probability of the complement of standardised faces.
+
+    The complement of ``{z : u_i'z <= c_i}`` under the standard normal law is
+    the disjoint union of the pieces of the faces taken in the given order,
+    which should be one of increasing ``c``; the probability of the piece of
+    face ``i`` is ``int_{t > c_i} phi(t) F_i(t) dt`` with ``F_i`` the
+    probability of the polyhedron of the earlier faces in one dimension less
+    under the conditional law given ``u_i'z = t``. Every term is positive, so
+    a small risk keeps its relative accuracy [EQ-MEAS-CONF-081].
+
+    Args:
+        faces: Unit normals and offsets ``(u_i, c_i)``.
+
+    Returns:
+        ``(risk, error, resolution)``: the probability of the complement, the
+        sum of the quadrature error estimates and of the inner errors carried
+        through the outer integral, and the absolute error the value may
+        carry (three inner errors, the quadrature error estimates, the
+        neglected tilt of nearly parallel faces, the rounding of the
+        standardised offsets, which moves a tail probability by about
+        ``c^2`` units of rounding, and a few units of rounding of the
+        value); none of them is a bound.
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+    values: list[float] = []
+    quad = 0.0
+    spread = 0.0
+    tilt = 0.0
+    for n, face in enumerate(faces):
+        piece = _FacePiece(face, faces[:n])
+        if piece.empty:
+            continue
+        value, error, spr = _piece_integral(piece)
+        values.append(value)
+        quad += error
+        spread += spr
+        lean = 1.0 + abs(piece.low)
+        tilt += (4.0 * piece.slack + 8.0 * _EPS * lean) * lean * value
+    risk = min(math.fsum(values), 1.0)
+    return (
+        risk,
+        quad + spread,
+        quad + 3.0 * spread + tilt + 16.0 * _EPS * risk,
+    )
+
+
+def _complement_risk(
+    mean: Vec, covariance: Mat, rows: Sequence[Vec], offsets: Sequence[float]
+) -> tuple[float, float, float]:
+    """Return the probability of the complement of a polyhedron without subtraction.
+
+    Args:
+        mean: Mean of the normal vector.
+        covariance: Symmetric positive definite covariance.
+        rows: Inequality normals.
+        offsets: Right-hand sides.
+
+    Returns:
+        ``(risk, error, resolution)`` of the disjoint pieces of the
+        complement, one per face, as in :func:`_split_risk`.
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+    return _split_risk(_faces(mean, covariance, rows, offsets))
+
+
+def _union_bracket(
+    mean: Vec, covariance: Mat, rows: Sequence[Vec], offsets: Sequence[float]
+) -> tuple[float, float, float]:
+    """Return a lower and an upper bound of the probability of the complement.
+
+    The complement of a polyhedron is the union of the half-spaces beyond its
+    faces, so its probability is at least the largest and at most the sum of
+    the normal tails ``Q(c_i)`` of the standardised offsets
+    [EQ-MEAS-CONF-081]. Both bounds hold in every dimension and cost one tail
+    per face; they are close when one face carries the risk.
+
+    Args:
+        mean: Mean of the normal vector.
+        covariance: Symmetric positive definite covariance.
+        rows: Inequality normals.
+        offsets: Right-hand sides.
+
+    Returns:
+        ``(lower, upper, rounding)`` with ``upper`` at most one. The rounding
+        of a standardised offset moves a tail by about ``c^2`` units of
+        rounding; the bounds do not include it, and ``rounding`` is that
+        allowance for the upper bound.
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+    faces = _faces(mean, covariance, rows, offsets)
+    tails = [_normal_upper(c) for _, c in faces]
+    upper = min(math.fsum(tails), 1.0)
+    lean = 1.0 + abs(faces[0][1])
+    return max(tails), upper, 8.0 * _EPS * lean * lean * upper
+
+
 def polyhedron_specific_risk(
     reading: Sequence[float],
     tolerance_region: Polyhedron,
@@ -588,10 +1160,34 @@ def polyhedron_specific_risk(
     without a prior; the specific consumer's risk is ``1 - P(q in T | y)`` and
     the producer's is ``P(q in T | y)`` [EQ-MEAS-CONF-081]. A box under an
     uncorrelated posterior has the closed form of a product of side
-    probabilities and its risk keeps its relative accuracy far into the tail;
-    for any other polyhedron the risk is ``1 - P`` of a lattice estimate, and
-    ``risk_resolution`` gives the absolute size below which it is not
-    resolved.
+    probabilities and its risk keeps its relative accuracy far into the tail.
+    For any other polyhedron the risk is first ``1 - P`` of a lattice
+    estimate; when the resolution of that difference exceeds a fraction
+    ``tau`` of the risk (``tau = 1e-9`` for ``k <= 2``, ``1e-2`` for
+    ``k >= 3``, where the next evaluation is dearer), the complement is also
+    computed face by face from positive integrands (the disjoint pieces
+    ``{a_i'q > b_i, a_j'q <= b_j for j < i}``, one outer integral each over
+    the standardised coordinate of the face, with the inner factor in closed
+    form for ``k = 2`` and the same construction one dimension lower for
+    ``k >= 3``), and that value
+    replaces the difference when its resolution is the smaller. Then the
+    conformance probability is ``1 - consumer_risk`` and ``error_estimate``
+    is the quadrature and lattice error estimate of the risk. A
+    ``risk_resolution`` is an estimate of the absolute error, not a bound;
+    a ``consumer_risk`` not above it is not resolved.
+
+    The face-wise complement is computed for ``k <= 3`` only: one more
+    dimension multiplies its cost by the number of faces times the nodes of
+    an outer integral (minutes for a call with ``k = 4``). For ``k >= 4``
+    the same test of the difference leads to the two bounds
+    ``max_i Q(c_i) <= risk <= sum_i Q(c_i)`` of the normal tails of the
+    standardised offsets of the faces. When they are closer together than
+    the resolution of the difference, or the difference lies outside them,
+    ``consumer_risk`` is the upper bound, which errs on the side of the
+    consumer, and ``risk_resolution`` and ``error_estimate`` are the
+    distance between the bounds with an allowance for the rounding of the
+    offsets, so the risk lies in
+    ``[consumer_risk - risk_resolution, consumer_risk]`` up to that rounding.
 
     Args:
         reading: The reading ``y`` in ``R^k``.
@@ -643,16 +1239,141 @@ def polyhedron_specific_risk(
         lattice_points,
         lattice_copies,
     )
+    risk, resolution = 1.0 - p.value, max(_EPS, 3.0 * p.error_estimate)
+    k_trigger = _TAIL_TRIGGER_PLANE if k <= 2 else _TAIL_TRIGGER_SPACE
+    if resolution > k_trigger * risk and k <= _SPLIT_DIMENSION:
+        tail, estimate, tail_resolution = _complement_risk(
+            m,
+            s,
+            tolerance_region.normals,
+            tolerance_region.offsets,
+        )
+        if tail_resolution < resolution:
+            return PolyhedronSpecificRisk(
+                m, s, 1.0 - tail, tail, 1.0 - tail, accepted, estimate, tail_resolution
+            )
+    elif resolution > k_trigger * risk:
+        lower, upper, rounding = _union_bracket(
+            m, s, tolerance_region.normals, tolerance_region.offsets
+        )
+        width = upper - lower + rounding
+        if width < resolution or not lower <= risk <= upper:
+            return PolyhedronSpecificRisk(
+                m, s, 1.0 - upper, upper, 1.0 - upper, accepted, width, width
+            )
     return PolyhedronSpecificRisk(
-        m,
-        s,
-        p.value,
-        1.0 - p.value,
-        p.value,
-        accepted,
-        p.error_estimate,
-        max(_EPS, 3.0 * p.error_estimate),
+        m, s, p.value, risk, p.value, accepted, p.error_estimate, resolution
     )
+
+
+def _outside_bounds(
+    mean: Vec,
+    covariance: Mat,
+    region: Polyhedron,
+    sharp: bool,
+) -> tuple[float, float, float | None]:
+    """Return bounds of the probability that a normal vector leaves a polyhedron.
+
+    Args:
+        mean: Mean of the normal vector.
+        covariance: Symmetric positive definite covariance.
+        region: The polyhedron.
+        sharp: Whether to compute the face-wise complement, which is done in
+            at most three dimensions.
+
+    Returns:
+        ``(lower, upper, value)``. Without ``sharp`` the bounds are the
+        largest and the sum of the normal tails of the faces, widened by the
+        rounding allowance, and ``value`` is ``None``. With it they are the
+        face-wise complement less and plus its resolution, and ``value`` is
+        that complement [EQ-MEAS-CONF-081].
+
+    References:
+        [EQ-MEAS-CONF-081].
+
+    """
+    if sharp:
+        value, _, resolution = _complement_risk(
+            mean, covariance, region.normals, region.offsets
+        )
+        return max(value - resolution, 0.0), min(value + resolution, 1.0), value
+    lower, upper, rounding = _union_bracket(
+        mean, covariance, region.normals, region.offsets
+    )
+    return max(lower - rounding, 0.0), min(upper + rounding, 1.0), None
+
+
+def _bounded_risks(
+    plain: tuple[float, float, float, float],
+    outside_tolerance: tuple[float, float, float | None],
+    outside_acceptance: tuple[float, float, float | None],
+    floor: float,
+) -> tuple[float, float, float, float]:
+    """Return the global risks held inside their bounds, with their errors.
+
+    The consumer's risk is at most ``P(q outside T)`` and the producer's at
+    most ``P(y outside A)``, and their difference is the difference of those
+    two probabilities, because ``P(accept) - P(conform)`` is
+    [EQ-MEAS-CONF-082]. So each risk lies between ``max(0, own - other)`` and
+    ``own``, with ``own`` and ``other`` the two outside probabilities, and
+    the larger risk is the smaller one plus the difference.
+
+    Args:
+        plain: Consumer's and producer's risk as differences of lattice
+            estimates and their standard errors.
+        outside_tolerance: Bounds and, if computed, value of
+            ``P(q outside T)`` from :func:`_outside_bounds`.
+        outside_acceptance: The same for ``P(y outside A)``.
+        floor: Probability below which the lattice has no point to see a
+            region, one over its number of points.
+
+    Returns:
+        ``(consumer, producer, error_consumer, error_producer)``. A value
+        outside its bounds is moved to the nearer one, and its error is then
+        the larger of its standard error and the distance moved, at most the
+        distance between the bounds. A risk whose upper bound is below
+        ``floor`` cannot be resolved by the lattice: its error is the
+        distance between its bounds, and when the two outside probabilities
+        were computed the other risk is that risk plus their difference,
+        with the error of the risk and of the difference.
+
+    References:
+        [EQ-MEAS-CONF-082].
+
+    """
+    consumer, producer, err_c, err_p = plain
+    low_t, up_t, risk_t = outside_tolerance
+    low_a, up_a, risk_a = outside_acceptance
+    bounds_c = (max(low_t - up_a, 0.0), up_t)
+    bounds_p = (max(low_a - up_t, 0.0), up_a)
+
+    def held(
+        value: float, error: float, bounds: tuple[float, float]
+    ) -> tuple[float, float]:
+        """Return a value moved into its bounds and its error.
+
+        References:
+            [EQ-MEAS-CONF-082]. No mathematical equation is evaluated.
+
+        """
+        inside = min(max(value, bounds[0]), bounds[1])
+        width = bounds[1] - bounds[0]
+        if bounds[1] < floor:
+            return inside, width
+        if inside != value:
+            return inside, min(width, max(error, abs(inside - value)))
+        return inside, error
+
+    consumer, err_c = held(consumer, err_c, bounds_c)
+    producer, err_p = held(producer, err_p, bounds_p)
+    if risk_t is not None and risk_a is not None:
+        gap = risk_t - risk_a
+        slack = (up_t - low_t + up_a - low_a) / 2.0
+        if up_a <= up_t and gap >= 0.0:
+            consumer, err_c = producer + gap, err_p + slack
+        elif up_t < up_a and gap <= 0.0:
+            producer, err_p = consumer - gap, err_c + slack
+    return consumer, producer, err_c, err_p
 
 
 @dataclass(frozen=True)
@@ -668,8 +1389,10 @@ class PolyhedronGlobalRisks:
         conditional_consumer_risk: ``consumer_risk / probability_accept``
             (``nan`` when the item is never accepted).
         error_consumer: Standard error of ``consumer_risk`` (the two
-            standard errors of its terms added in quadrature).
-        error_producer: Standard error of ``producer_risk`` in the same way.
+            standard errors of its terms added in quadrature); where the
+            lattice cannot resolve the risk, the distance between the
+            bounds of the risk (see :func:`polyhedron_global_risks`).
+        error_producer: The same for ``producer_risk``.
         error_joint: Standard error of ``accept_and_conform``.
 
     References:
@@ -708,6 +1431,25 @@ def polyhedron_global_risks(
     [Sigma_q, Sigma_q]]`` [EQ-MEAS-CONF-082]. The consumer's risk is
     ``P(accept) - P(accept and conform)`` and the producer's is
     ``P(conform) - P(accept and conform)``.
+
+    A difference of lattice estimates does not resolve a small risk, and the
+    lattice has no point in a region of probability below one over its
+    number of points, where its standard error is zero although the value is
+    wrong. Each risk is therefore held between bounds that need no lattice:
+    the consumer's risk is at most ``P(q outside T)``, the producer's at
+    most ``P(y outside A)``, and their difference equals the difference of
+    those two probabilities. A value outside its bounds is moved to the
+    nearer one, so no risk is negative, and its error is then the larger of
+    its standard error and the distance moved, at most the distance between
+    the bounds. When the upper bound of a risk is below one over the
+    number of lattice points, its error is the distance between
+    its bounds; in at most three dimensions the two outside probabilities
+    are then computed face by face (as for the specific risk) and the other
+    risk is that risk plus their difference. In four or more dimensions the
+    bounds are the largest and the sum of the normal tails of the faces. A
+    risk not above its error is not resolved; the smaller of two risks far
+    in the tail is bounded, not computed. ``accept_and_conform`` and the two
+    probabilities stay the lattice estimates.
 
     Args:
         tolerance: Tolerance polyhedron ``T``.
@@ -755,8 +1497,21 @@ def polyhedron_global_risks(
         for i in range(k)
     )
     both = _probability(mu + mu, cov, rows, offsets, lattice_points, lattice_copies)
-    consumer = p_acc.value - both.value
-    producer = p_conf.value - both.value
+    plain = (
+        p_acc.value - both.value,
+        p_conf.value - both.value,
+        math.hypot(p_acc.error_estimate, both.error_estimate),
+        math.hypot(p_conf.error_estimate, both.error_estimate),
+    )
+    floor = 1.0 / (lattice_points * lattice_copies)
+    out_t = _outside_bounds(mu, sq, tolerance, False)
+    out_a = _outside_bounds(mu, sy, acceptance, False)
+    if min(out_t[1], out_a[1]) < floor and k <= _SPLIT_DIMENSION:
+        out_t = _outside_bounds(mu, sq, tolerance, True)
+        out_a = _outside_bounds(mu, sy, acceptance, True)
+    consumer, producer, error_consumer, error_producer = _bounded_risks(
+        plain, out_t, out_a, floor
+    )
     return PolyhedronGlobalRisks(
         consumer,
         producer,
@@ -764,7 +1519,7 @@ def polyhedron_global_risks(
         p_conf.value,
         both.value,
         consumer / p_acc.value if p_acc.value > 0.0 else float("nan"),
-        math.hypot(p_acc.error_estimate, both.error_estimate),
-        math.hypot(p_conf.error_estimate, both.error_estimate),
+        error_consumer,
+        error_producer,
         both.error_estimate,
     )

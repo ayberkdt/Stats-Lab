@@ -57,10 +57,11 @@ from uncertis.uq.sensitivity import estimate_sobol_indices
 # (CPython with the Microsoft C runtime). ``math.exp``, ``math.log`` and the
 # other libm functions may differ in the last bit under another C library,
 # which changes a digest; the in-run comparisons with the reference code hold
-# on every platform.
+# on every platform. The builtin ``sum`` of floats is compensated from
+# Python 3.12 on, so three of the workloads have another last bit under 3.11.
 recorded_platform_only = unittest.skipUnless(
-    sys.platform == "win32",
-    "golden digests were recorded with the Windows C runtime",
+    sys.platform == "win32" and sys.version_info >= (3, 12),
+    "golden digests were recorded with the Windows C runtime, Python 3.12 or later",
 )
 
 # ---------------------------------------------------------------- references

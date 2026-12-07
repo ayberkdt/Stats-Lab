@@ -1144,8 +1144,10 @@ class RegionGlobalRisks:
     """Global consumer's and producer's risks of an acceptance region.
 
     Args:
-        consumer_risk: ``P(accept and not conform)``.
-        producer_risk: ``P(reject and conform)``.
+        consumer_risk: ``P(accept and not conform)``, a difference of two
+            probabilities; a value not above about ``5e-15`` is not resolved
+            (see :func:`region_global_risks`).
+        producer_risk: ``P(reject and conform)``, in the same way.
         probability_accept: ``P(y in A)``.
         probability_conform: ``P(q in T)``.
         accept_and_conform: ``P(y in A and q in T)``.
@@ -1284,6 +1286,17 @@ def region_global_risks(
     risk is ``P(accept) - P(accept and conform)`` and the producer's is
     ``P(conform) - P(accept and conform)``.
 
+    Each probability is a quadrature over eight standard deviations, so it
+    falls short of its value by up to ``1.3e-15`` per level of integration,
+    and the risks are differences of such probabilities: a risk carries an
+    absolute error of up to about ``5e-15`` besides the error of the rule,
+    and a risk not above that value is not resolved. A small risk far in the
+    tail is reported near ``1e-15`` whatever its true size. A difference
+    that rounding makes negative is returned as zero. For polygons,
+    :func:`~uncertis.engineering.risk.regions.polyhedron.polyhedron_global_risks`
+    holds each risk inside bounds that keep their relative accuracy in the
+    tail.
+
     Args:
         tolerance: Tolerance region ``T``.
         acceptance: Acceptance region ``A``.
@@ -1314,14 +1327,14 @@ def region_global_risks(
     p_acc = _mass(acceptance, mu, sy, order, 1)
     p_conf = _mass(tolerance, mu, sq, order, 1)
     both = _joint(acceptance, tolerance, mu, sq, se, order, 1)
-    consumer = p_acc - both
+    consumer = max(p_acc - both, 0.0)
     err = float("nan")
     if estimate_error:
         both2 = _joint(acceptance, tolerance, mu, sq, se, order, 2)
         err = abs(both2 - both)
     return RegionGlobalRisks(
         consumer,
-        p_conf - both,
+        max(p_conf - both, 0.0),
         p_acc,
         p_conf,
         both,

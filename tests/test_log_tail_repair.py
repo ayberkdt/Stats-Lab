@@ -310,6 +310,13 @@ def log_sum_exp(values: list[float]) -> float:
     return top + math.log(math.fsum(math.exp(v - top) for v in values))
 
 
+# Laws whose log tail no longer takes the frozen route: the Pareto law forms
+# ``log(x / x_m)`` with ``log1p`` near the scale (ADR-0482). On the grid, where
+# the quotient is exact, the two routes agree to the last bits of the two
+# library functions, which is not the same bit on every platform.
+REROUTED = frozenset({"Pareto"})
+
+
 class BitwisePreservationTests(unittest.TestCase):
     """Outputs in the ordinary range are exactly those of the previous route.
 
@@ -336,6 +343,13 @@ class BitwisePreservationTests(unittest.TestCase):
                     new = float(getattr(law, method)(x))
                     old = frozen(law, method)(x)
                     compared += 1
+                    if type(law).__name__ in REROUTED:
+                        self.assertLessEqual(
+                            abs(new - old),
+                            4.0 * 2.0**-52 * abs(old),
+                            f"{name} {method}({x!r}): {new!r} != {old!r}",
+                        )
+                        continue
                     self.assertTrue(
                         same_bits(new, old),
                         f"{name} {method}({x!r}): {new!r} != {old!r}",

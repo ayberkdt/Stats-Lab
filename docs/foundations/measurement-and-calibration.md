@@ -12548,7 +12548,7 @@ wide.producer_risk  # 0.109538
 reading = polyhedron_specific_risk(
     [0.4, 0.2, -0.1], tolerance, error, prior_mean=mean, prior_covariance=process
 )
-reading.conformance_probability  # 0.999618
+reading.conformance_probability  # 0.999604
 
 # a lot of 40 items, at most 4 nonconforming, flags with detection 0.9 and false alarm 0.05
 model = LotInspectionModel(40, 4, 1.0, 9.0, 0.9, 0.05)

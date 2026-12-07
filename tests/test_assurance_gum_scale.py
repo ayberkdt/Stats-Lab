@@ -119,6 +119,16 @@ class CovarianceValidity(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "positive semidefinite"):
             self._diff([[0.0, 1.0], [1.0, 1.0]])
 
+    def test_negative_second_order_variance_is_refused(self) -> None:
+        """A negative output variance beyond rounding is refused, not clipped.
+
+        For ``y = x - x^3`` at zero with ``u = 1`` the first-order variance is 1
+        and the second-order terms are ``-6``, so the closed-form sum ``-5`` is
+        negative; the former code reported a standard uncertainty of zero.
+        """
+        with self.assertRaisesRegex(ValueError, "variance of output 0 is negative"):
+            propagate_gum(lambda x: x[0] - x[0] ** 3, [0.0], [[1.0]], order=2)
+
     def test_perfect_correlation_accepted(self) -> None:
         """A singular covariance from perfectly correlated inputs is accepted."""
         cov = [[1.0, 1.0], [1.0, 1.0]]

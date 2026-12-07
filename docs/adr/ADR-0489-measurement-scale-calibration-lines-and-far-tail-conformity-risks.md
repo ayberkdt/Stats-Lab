@@ -361,9 +361,9 @@ Global risks.
   below `1e-8` of each risk, the rest is the angular estimate at
   `angular_order=8`, which is not part of `converged`; the consumer's risk
   is not known to better than that.
-- Not changed. A general polyhedron (a face that is not parallel to an
-  axis, or a correlated posterior) still takes `1 - P` from a lattice
-  estimate. Its values are those of the old code; they remain wrong in the
+- Not changed here, repaired by ADR-0495. A general polyhedron (a face
+  that is not parallel to an axis, or a correlated posterior) still takes
+  `1 - P` from a lattice estimate. Its values are those of the old code; they remain wrong in the
   tail (see the table), and the new `risk_resolution`, three standard
   errors, is smaller than the true error in three of eight cases run (two
   tilted half-planes and one tilted square). The same
@@ -379,8 +379,9 @@ Global risks.
   fixed-node rule when its radial nodes are cut by an eighth) was
   calibrated on two-dimensional discs; anisotropic regions and three or
   more components have no independent reference for the rule. A correlated
-  block of two or more items with a lot risk below `1e-8` has no
-  independent reference either: the tests compare independent items. The
+  block of two or more items with a lot risk below `1e-8` had no
+  independent reference either: the tests compared independent items.
+  ADR-0496 built the references and repaired what they showed. The
   angular error of the ellipsoid integral is reported but not part of
   `converged`. `gls_line` with a reference covariance reaches `1.9e-7`
   relative against the exact minimiser on the 240 seeded problems, not

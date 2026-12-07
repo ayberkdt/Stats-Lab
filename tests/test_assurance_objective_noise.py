@@ -17,8 +17,14 @@ from __future__ import annotations
 
 import math
 import unittest
+from unittest import mock
 
 from uncertis.numerics.optimize import minimize_bfgs
+from uncertis.uq.surrogates import gaussian_process as gp_module
+from uncertis.uq.surrogates.gaussian_process import (
+    GaussianProcessRegularization,
+    fit_gaussian_process,
+)
 
 _A = ((3.0, 1.0), (1.0, 2.0))
 _CENTRE = (0.5, -0.25)
@@ -191,6 +197,51 @@ class StatedObjectiveNoiseTests(unittest.TestCase):
                         gradient_tolerance=1e-10,
                         objective_noise=lambda x, value, bad=bad: bad,
                     )
+
+    def test_stated_error_is_accepted_when_the_line_search_ends(self) -> None:
+        """A large stated error accepts a linear objective after a curvature update.
+
+        ``x + 2 y`` from ``(1e15, 1e15)`` reaches the step tolerance after one
+        update of the model; the decrease it predicts is below the stated
+        error, which is the caller's statement and is not checked.
+        """
+        result = minimize_bfgs(
+            lambda x: x[0] + 2.0 * x[1], [1e15, 1e15], objective_noise=1e300
+        )
+        self.assertTrue(result.converged, result.message)
+        self.assertIn("stated rounding error", result.message)
+
+
+class GaussianProcessStatesItsNoiseTests(unittest.TestCase):
+    """The regularized fit passes its rounding noise to the optimizer."""
+
+    @staticmethod
+    def _noise_arguments(regularization):
+        """Return the ``objective_noise`` arguments of every optimizer call."""
+        points = [(0.1 * k,) for k in range(12)]
+        values = [math.sin(3.0 * p[0]) for p in points]
+        seen = []
+
+        def spy(*args, **kwargs):
+            """Record the keyword and delegate to the optimizer."""
+            seen.append(kwargs.get("objective_noise"))
+            return minimize_bfgs(*args, **kwargs)
+
+        with mock.patch.object(gp_module, "minimize_bfgs", spy):
+            fit_gaussian_process(points, values, seed=1, regularization=regularization)
+        return seen
+
+    def test_regularized_fit_states_the_noise(self) -> None:
+        """Every optimizer run of the regularized fit receives a noise function."""
+        seen = self._noise_arguments(GaussianProcessRegularization())
+        self.assertTrue(seen)
+        self.assertTrue(all(callable(entry) for entry in seen))
+
+    def test_unregularized_fit_states_nothing(self) -> None:
+        """Without regularization the condition number is unbounded: no statement."""
+        seen = self._noise_arguments(None)
+        self.assertTrue(seen)
+        self.assertTrue(all(entry is None for entry in seen))
 
 
 if __name__ == "__main__":

@@ -883,6 +883,7 @@ def all_specs() -> list[FamilySpec]:
 # Classes exported from ``uncertis.stats.distributions`` that are not laws.
 NON_LAW_EXPORTS = frozenset(
     {
+        "CheckedTail",
         "ContinuousDistribution",
         "DiscreteDistribution",
         "FiniteSupport",

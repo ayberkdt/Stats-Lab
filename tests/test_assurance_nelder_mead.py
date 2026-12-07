@@ -203,6 +203,42 @@ class RefusalsAndUnitsTests(unittest.TestCase):
             self.assertIn("limit", result.message)
         self.assertTrue(math.isfinite(full.value))
 
+    def test_budget_ending_while_a_restart_confirms_says_so(self) -> None:
+        """The message names the confirmation that the budget cut short.
+
+        References:
+            [REF-NELDER-MEAD-1965]. Closed form.
+
+        """
+        full = minimize_nelder_mead(rosenbrock, [-1.2, 1.0])
+        result = minimize_nelder_mead(
+            rosenbrock, [-1.2, 1.0], max_evaluations=full.evaluations - 60
+        )
+        self.assertFalse(result.converged)
+        self.assertIn("confirming the simplex tolerance", result.message)
+
+    def test_restart_with_a_different_value_is_not_a_confirmation(self) -> None:
+        """A restart whose value differs by more than the tolerance is not enough.
+
+        ``(x - 1)^2 + 1e-6 sqrt(|y - 3|)`` has a cusp in ``y`` that the first
+        simplex test passes while the restart still lowers the value; the
+        result is confirmed only by a later restart that reproduces it.
+
+        References:
+            [REF-NELDER-MEAD-1965]. Closed form.
+
+        """
+
+        def cusp(point: tuple[float, ...]) -> float:
+            """Return the objective with a cusp in the second coordinate."""
+            return (point[0] - 1.0) ** 2 + 1e-6 * math.sqrt(
+                abs(point[1] - 3.0) + 1e-300
+            )
+
+        result = minimize_nelder_mead(cusp, [5.0, 50.0])
+        self.assertTrue(result.converged, result.message)
+        self.assertIn("confirmed by 3 restarts", result.message)
+
 
 if __name__ == "__main__":
     unittest.main()

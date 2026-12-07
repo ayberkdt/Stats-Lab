@@ -19,13 +19,35 @@ incomplete gamma functions
 with ``pi0 = u^2 / (s^2 + u^2)``, ``x = R^2 / (2 u^2)`` and
 ``y = R^2 (1 / (2 s^2) + 1 / (2 u^2))``; the tabulated values were produced
 from these series at 30 digits and are all sums of positive terms.
+
+For two items with correlated true values (``_CORRELATED_PAIRS``: unit
+variances, correlation ``rho``, independent errors of standard deviation
+``u``, limits ``|.| <= L``) the references are integrals over the true values
+only, because the readings are independent given them. With
+``g(q) = P(|q + e| <= L)`` and ``T = [-L, L]``,
+
+    producer = int_T phi(q2) (1 - g(q2)) P(q1 in T | q2) dq2
+             + int_T phi(q2) g(q2) int_T phi(q1 | q2) (1 - g(q1)) dq1 dq2,
+    consumer = int_{q2 not in T} phi(q2) g(q2) int phi(q1 | q2) g(q1) dq1 dq2
+             + int_T phi(q2) g(q2) int_{q1 not in T} phi(q1 | q2) g(q1) dq1 dq2.
+
+Every term is positive and the tails come from ``erfc``. The integrals were
+evaluated in double precision by composite Gauss-Legendre rules on panels
+refined toward the limits and toward the centre of the conditional density;
+rules of 10 and of 16 nodes per panel agree to ``3e-15`` relative or better
+on every row, and at zero correlation the same code reproduces the product
+form of the single-item table to ``4e-15``.
 """
 
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 from uncertis.engineering.risk import global_conformity_risks
+from uncertis.engineering.risk.conformity import scalar as scalar_module
+from uncertis.engineering.risk.lot import correlated as lot_module
 from uncertis.engineering.risk.lot.correlated import LotModel, lot_global_risks
 from uncertis.engineering.risk.regions.ellipsoid import Ellipsoid
 from uncertis.engineering.risk.regions.ellipsoid_global import ellipsoid_global_risks
@@ -62,6 +84,7 @@ _SINGLE = (
     (1.0, 0.01, 13.0, 5.895911325377769381632981e-40, 6.94008597328036154805932e-40),
     (1.0, 1.0, 13.0, 5.748111805359979935171459e-39, 3.842148327120647469227183e-20),
     (1.0, 0.1, 2.0, 0.003809551070393287789238967, 0.004892029697050383653222837),
+    (1.0, 0.08, 2.0, 0.003122203997986031332754183, 0.003814383529808286527727878),
     (0.1, 0.01, 1.0, 3.663145699113699123997448e-24, 1.3547692176845950323273e-23),
     (1.0, 0.5, 2.0, 0.01238874930782329896512358, 0.04052675553176753820243144),
     (1.0, 0.1, 8.0, 2.625432178329517422640596e-16, 7.346120183321674781304705e-16),
@@ -206,6 +229,220 @@ class LotGlobalRisksFarTail(unittest.TestCase):
         self.assertLess(_relative(result.consumer_risk, consumer), 1e-6)
         self.assertLess(_relative(result.producer_risk, producer), 1e-6)
 
+    def test_weakly_coupled_pair_keeps_the_far_tail_consumer_risk(self) -> None:
+        """The consumer's risk of a two-item block keeps its relative accuracy.
+
+        The difference of rectangle probabilities cancels to 1e-16 of its
+        minuend here; the block must take the risk from disjoint regions.
+        """
+        rho = 1e-12
+        coupled = ((1.0, rho), (rho, 1.0))
+        for sp, um, half in ((1.0, 0.1, 8.0), (1.0, 0.2, 10.0), (1.0, 1.0, 9.0)):
+            with self.subTest(sp=sp, um=um, half=half):
+                model = LotModel((0.0, 0.0), (sp, sp), coupled, (um, um), _IDENTITY2)
+                result = lot_global_risks(model, lower=-half, upper=half)
+                self.assertEqual(result.blocks, ((0, 1),))
+                consumer, _ = self._lot_reference(sp, um, half)
+                self.assertLess(_relative(result.consumer_risk, consumer), 1e-8)
+
+    def test_weakly_coupled_pair_keeps_the_far_tail_producer_risk(self) -> None:
+        """The producer's risk of a two-item block keeps its relative accuracy.
+
+        A rejected item whose true value conforms has its true value within a
+        few measurement standard deviations of the limit. A rule that
+        integrates the true value over the whole tolerance interval before
+        the reading has no node there and returns ``6e-21`` for ``1.47e-15``.
+        """
+        rho = 1e-12
+        coupled = ((1.0, rho), (rho, 1.0))
+        for sp, um, half in (
+            (1.0, 0.3, 6.0),
+            (1.0, 0.1, 8.0),
+            (1.0, 0.2, 10.0),
+            (1.0, 1.0, 9.0),
+        ):
+            with self.subTest(sp=sp, um=um, half=half):
+                model = LotModel((0.0, 0.0), (sp, sp), coupled, (um, um), _IDENTITY2)
+                result = lot_global_risks(model, lower=-half, upper=half)
+                self.assertEqual(result.blocks, ((0, 1),))
+                _, producer = self._lot_reference(sp, um, half)
+                self.assertLess(_relative(result.producer_risk, producer), 1e-8)
+
+    def test_far_tail_error_of_a_pair_is_covered(self) -> None:
+        """The stated error of a two-item block covers its error in the tail.
+
+        A sum of rectangle probabilities of regions in a tail agrees with the
+        reference to about ``1e-13`` relative; the comparison of two orders of
+        the rule reported a tenth of that or less.
+        """
+        rho = 1e-12
+        coupled = ((1.0, rho), (rho, 1.0))
+        for sp, um, half in _LOT_ITEMS:
+            with self.subTest(sp=sp, um=um, half=half):
+                model = LotModel((0.0, 0.0), (sp, sp), coupled, (um, um), _IDENTITY2)
+                result = lot_global_risks(model, lower=-half, upper=half)
+                consumer, producer = self._lot_reference(sp, um, half)
+                error = abs(mpmath.mpf(result.consumer_risk) - consumer) + abs(
+                    mpmath.mpf(result.producer_risk) - producer
+                )
+                self.assertLessEqual(float(error), result.error_estimate)
+                # the estimate qualifies both risks together
+                larger = max(result.consumer_risk, result.producer_risk)
+                self.assertLess(result.error_estimate, 1e-9 * larger)
+
+    def test_block_of_three_keeps_both_far_tail_risks(self) -> None:
+        """Three weakly coupled items: both risks follow the product form.
+
+        Six coordinates leave the nested rule few nodes per level, so the
+        risks agree to a few per cent; the reported error must cover that.
+        """
+        rho = 1e-12
+        coupled = ((1.0, rho, rho), (rho, 1.0, rho), (rho, rho, 1.0))
+        identity = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+        for sp, um, half in ((1.0, 0.1, 8.0), (1.0, 1.0, 9.0)):
+            with self.subTest(sp=sp, um=um, half=half):
+                model = LotModel((0.0,) * 3, (sp,) * 3, coupled, (um,) * 3, identity)
+                result = lot_global_risks(model, lower=-half, upper=half)
+                self.assertEqual(result.blocks, ((0, 1, 2),))
+                c1, p1 = _single(sp, um, half)
+                s = mpmath.sqrt(mpmath.mpf(sp) ** 2 + mpmath.mpf(um) ** 2)
+                accept = 1 - 2 * _phi(-mpmath.mpf(half) / s)
+                conform = 1 - 2 * _phi(-mpmath.mpf(half) / mpmath.mpf(sp))
+                consumer = accept**3 - (accept - c1) ** 3
+                producer = conform**3 - (conform - p1) ** 3
+                self.assertLess(_relative(result.consumer_risk, consumer), 0.05)
+                self.assertLess(_relative(result.producer_risk, producer), 0.05)
+                self.assertLessEqual(
+                    abs(mpmath.mpf(result.consumer_risk) - consumer)
+                    + abs(mpmath.mpf(result.producer_risk) - producer),
+                    result.error_estimate,
+                )
+
+
+# (rho, measurement_sd, half-width, consumer's risk, producer's risk) of a
+# pair of items; see the module docstring for the integrals behind the values
+_CORRELATED_PAIRS = (
+    (0.5, 0.5, 3.0, 0.0015435448787130086, 0.010496339136085815),
+    (0.5, 0.3, 4.0, 3.418238817583863e-05, 0.00016161562904451834),
+    (0.5, 0.1, 4.0, 1.6707961012115116e-05, 2.7696069077047827e-05),
+    (0.5, 0.3, 5.0, 3.44804842932271e-07, 2.545691789433334e-06),
+    (0.5, 0.1, 5.0, 1.7802309785773737e-07, 3.3492504244727904e-07),
+    (0.5, 0.03, 5.0, 6.483065023105609e-08, 7.82609772901372e-08),
+    (0.5, 0.3, 6.0, 1.2774396226441211e-09, 1.550151535419929e-08),
+    (0.5, 0.1, 6.0, 6.93604833525045e-10, 1.4857064185263393e-09),
+    (0.5, 0.1, 8.0, 5.250850044827882e-16, 1.4692214371884015e-15),
+    (0.5, 1.0, 9.0, 2.0630885742926066e-19, 3.932319872875331e-10),
+    (0.9, 0.2, 7.0, 1.3259736358122643e-12, 9.450673449974745e-12),
+    (-0.7, 0.3, 8.0, 8.870520410387551e-16, 3.483263736108063e-14),
+    (-0.7, 1.0, 6.0, 1.5816357827327538e-09, 4.413098173033475e-05),
+    (0.5, 0.2, 10.0, 1.0178320652331496e-23, 1.9228726873022385e-22),
+    (0.3, 0.2, 7.0, 1.479253326768596e-12, 9.745658140519132e-12),
+    (0.99, 0.3, 5.0, 1.1850959856264423e-07, 2.2702184726362454e-06),
+)
+
+
+class CorrelatedPairRisks(unittest.TestCase):
+    """A block of two correlated items keeps its accuracy at every level."""
+
+    def test_both_risks_agree_with_the_reference(self) -> None:
+        """Risks from 1e-2 to 1e-19 agree to 1e-8 relative, errors are covered.
+
+        Three things are checked together. A risk between ``1e-8`` and a
+        ten-thousandth of its minuend is no longer a difference of rectangle
+        probabilities (``rho = 0.5``, ``u = 0.3``, ``L = 5``: off by
+        ``1.9e-7``). With limits beyond 7.5 process standard deviations the
+        item that leaves its interval is integrated first; behind another
+        item its conditional mass lies outside the window of that item's
+        level (``rho = 0.5``, ``u = 1``, ``L = 9``: off by ``1.5e-4``). The
+        stated error covers the true one.
+        """
+        for rho, um, half, consumer, producer in _CORRELATED_PAIRS:
+            with self.subTest(rho=rho, um=um, half=half):
+                coupled = ((1.0, rho), (rho, 1.0))
+                model = LotModel((0.0, 0.0), (1.0, 1.0), coupled, (um, um), _IDENTITY2)
+                result = lot_global_risks(model, lower=-half, upper=half)
+                self.assertEqual(result.blocks, ((0, 1),))
+                self.assertLess(_relative(result.consumer_risk, consumer), 1e-8)
+                self.assertLess(_relative(result.producer_risk, producer), 1e-8)
+                error = abs(result.consumer_risk - consumer) + abs(
+                    result.producer_risk - producer
+                )
+                self.assertLessEqual(error, result.error_estimate)
+
+
+class BlockRuleSelection(unittest.TestCase):
+    """Below a ten-thousandth of its minuend a block risk has two estimates.
+
+    The difference of rectangle probabilities and the sum over disjoint
+    regions are both computed; the one with the smaller stated error is
+    returned, and the sum whenever the difference does not exceed its own
+    error. The sum is replaced by a stub here so that each branch is reached.
+    """
+
+    @staticmethod
+    def _risks(half: float, um: float, pieces: tuple[float, float]):
+        """Return the lot risks of a correlated pair with a stubbed sum."""
+        coupled = ((1.0, 0.5), (0.5, 1.0))
+        model = LotModel((0.0, 0.0), (1.0, 1.0), coupled, (um, um), _IDENTITY2)
+        with mock.patch.object(lot_module, "_leaving_risk", return_value=pieces):
+            return lot_global_risks(model, lower=-half, upper=half)
+
+    def test_smaller_stated_error_takes_the_sum(self) -> None:
+        """A sum with a smaller error than the difference is returned."""
+        result = self._risks(5.0, 0.3, (1.25e-7, 1e-20))
+        self.assertEqual(result.consumer_risk, 1.25e-7)
+        self.assertEqual(result.producer_risk, 1.25e-7)
+        self.assertLess(result.error_estimate, 1e-18)
+
+    def test_larger_stated_error_keeps_the_difference(self) -> None:
+        """A sum with a larger error than the difference is not returned."""
+        result = self._risks(5.0, 0.3, (1.25e-7, 1e-3))
+        self.assertLess(_relative(result.consumer_risk, 3.44804842932271e-07), 1e-5)
+        self.assertLess(_relative(result.producer_risk, 2.545691789433334e-06), 1e-5)
+        self.assertLess(result.error_estimate, 1e-11)
+
+    def test_unresolved_difference_takes_the_sum(self) -> None:
+        """A difference within its own error gives way whatever the sum states."""
+        result = self._risks(8.0, 0.1, (5e-16, 1e-3))
+        self.assertEqual(result.consumer_risk, 5e-16)
+        self.assertEqual(result.producer_risk, 5e-16)
+
+
+class LotDifferenceErrorEstimate(unittest.TestCase):
+    """The error of a difference of rectangle probabilities is reported.
+
+    Each outer level of the nested rule integrates over at most 7.5 standard
+    deviations beyond zero and omits up to ``2 Phi(-7.5) = 6.4e-14`` of the
+    probability. A comparison of two orders does not see this: a pair with
+    ``u = 0.3`` and limits at 3 was off by ``9.7e-14`` in both risks together
+    with a stated error of ``2.1e-15``.
+    """
+
+    def _check(self, um: float, half: float) -> None:
+        """Compare the stated error of a weakly coupled pair with the true one."""
+        rho = 1e-12
+        coupled = ((1.0, rho), (rho, 1.0))
+        model = LotModel((0.0, 0.0), (1.0, 1.0), coupled, (um, um), _IDENTITY2)
+        result = lot_global_risks(model, lower=-half, upper=half)
+        self.assertEqual(result.blocks, ((0, 1),))
+        consumer, producer = LotGlobalRisksFarTail._lot_reference(1.0, um, half)
+        error = abs(mpmath.mpf(result.consumer_risk) - consumer) + abs(
+            mpmath.mpf(result.producer_risk) - producer
+        )
+        self.assertLessEqual(float(error), result.error_estimate)
+        # the allowance stays far below the risks it qualifies
+        self.assertLess(result.error_estimate, 1e-9 * result.consumer_risk)
+
+    def test_plain_difference_states_the_window(self) -> None:
+        """Both risks above 1e-5 and an error of at least a tenth of the process."""
+        for um, half in ((0.3, 3.0), (0.5, 3.0), (0.1, 2.0), (0.5, 2.0)):
+            with self.subTest(um=um, half=half):
+                self._check(um, half)
+
+    def test_block_difference_states_the_window(self) -> None:
+        """An error below a tenth of the process takes the block rule."""
+        self._check(0.08, 2.0)
+
 
 # (radius, measurement_sd, consumer's risk, producer's risk) for q ~ N(0, I)
 _DISC_TABLE = (
@@ -268,6 +505,27 @@ class EllipsoidGlobalRisksFarTail(unittest.TestCase):
         """A mixture cut at three terms cannot meet the relative target."""
         result = _disc_risks(7.0, 0.3, max_terms=3)
         self.assertFalse(result.converged)
+
+
+class UnresolvedTailIntegralTests(unittest.TestCase):
+    """A tail integral that is not resolved is refused, not returned."""
+
+    def test_resolved_integral_matches_the_closed_form(self) -> None:
+        """``int exp(-x^2) dx`` over ``[-1, 1]`` is ``sqrt(pi) erf(1)``."""
+        value, error = scalar_module._log_concave_integral(
+            lambda x: -x * x, -1.0, 1.0, 0.1
+        )
+        self.assertAlmostEqual(value, 1.4936482656248541, delta=1e-12)
+        self.assertLess(error, 1e-9 * value)
+
+    def test_unconverged_pieces_raise(self) -> None:
+        """Pieces that report no convergence make the whole integral refused."""
+        unresolved = SimpleNamespace(
+            value=1.0, error_estimate=1e-3, converged=False, nonzero_samples=5
+        )
+        with mock.patch.object(scalar_module, "integrate", return_value=unresolved):
+            with self.assertRaisesRegex(ValueError, "did not converge"):
+                scalar_module._log_concave_integral(lambda x: -x * x, -1.0, 1.0, 0.1)
 
 
 if __name__ == "__main__":
