@@ -475,5 +475,60 @@ class IntegerPmfWindowTests(_FigureCase):
         self.assertIn("Poisson mass peaks at k = 4", _text(axes))
 
 
+@unittest.skipUnless(HAS_MATPLOTLIB, "matplotlib is optional")
+class NormalPdfArgumentTests(_FigureCase):
+    """Arguments of the normal density figure are refused by name."""
+
+    def test_half_width_that_is_not_a_finite_positive_number(self) -> None:
+        """NaN and infinity are not finite; zero and negatives are not positive."""
+        from uncertis.stats.distributions import Normal
+        from uncertis.visualization import foundation_plots as fp
+
+        law = Normal(0.0, 1.0)
+        for bad in (math.nan, math.inf, -math.inf):
+            with self.subTest(standard_deviations=bad):
+                with self.assertRaisesRegex(
+                    ValueError, "standard_deviations must be finite"
+                ):
+                    fp.plot_normal_pdf(law, standard_deviations=bad)
+        for bad in (0.0, -1.0):
+            with self.subTest(standard_deviations=bad):
+                with self.assertRaisesRegex(ValueError, "must be positive"):
+                    fp.plot_normal_pdf(law, standard_deviations=bad)
+        with self.assertRaisesRegex(TypeError, "standard_deviations must be a real"):
+            fp.plot_normal_pdf(law, standard_deviations="3")  # type: ignore[arg-type]
+
+    def test_point_count_that_is_not_an_integer_of_at_least_two(self) -> None:
+        """2.5 and True are a TypeError naming points; 1, 0 and -3 a ValueError."""
+        from uncertis.stats.distributions import Normal
+        from uncertis.visualization import foundation_plots as fp
+
+        law = Normal(0.0, 1.0)
+        for bad in (2.5, True, "5"):
+            with self.subTest(points=bad):
+                with self.assertRaisesRegex(TypeError, "points must be an integer"):
+                    fp.plot_normal_pdf(law, points=bad)  # type: ignore[arg-type]
+        for bad in (1, 0, -3):
+            with self.subTest(points=bad):
+                with self.assertRaisesRegex(ValueError, "points must be at least two"):
+                    fp.plot_normal_pdf(law, points=bad)
+
+    def test_valid_arguments_still_draw_the_requested_grid(self) -> None:
+        """Integer half-widths and small grids draw `points` samples."""
+        from uncertis.stats.distributions import Normal
+        from uncertis.visualization import foundation_plots as fp
+
+        for points in (2, 3, 401):
+            for width in (0.5, 3, 4.0):
+                with self.subTest(points=points, width=width):
+                    axes = fp.plot_normal_pdf(
+                        Normal(1.0, 2.0), standard_deviations=width, points=points
+                    )
+                    xs = axes.lines[0].get_xdata()
+                    self.assertEqual(len(xs), points)
+                    self.assertAlmostEqual(float(xs[0]), 1.0 - 2.0 * width, places=12)
+                    self.assertAlmostEqual(float(xs[-1]), 1.0 + 2.0 * width, places=12)
+
+
 if __name__ == "__main__":
     unittest.main()

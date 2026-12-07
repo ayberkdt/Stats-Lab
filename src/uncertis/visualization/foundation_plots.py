@@ -807,7 +807,10 @@ def plot_normal_pdf(
         The populated Matplotlib axes.
 
     Raises:
-        ValueError: If ``standard_deviations <= 0`` or ``points < 2``.
+        TypeError: If ``standard_deviations`` is not a real number or
+            ``points`` is not an integer.
+        ValueError: If ``standard_deviations`` is not finite, or is not
+            positive, or ``points < 2``.
 
     Equation:
         [EQ-DIST-NORM-001], [EQ-DIST-NORM-002].
@@ -816,16 +819,18 @@ def plot_normal_pdf(
         [REF-CASELLA-BERGER-2002, Section 3.3], [REF-MATPLOTLIB].
 
     """
-    if standard_deviations <= 0.0:
+    half_width = require_finite_real(standard_deviations, name="standard_deviations")
+    if half_width <= 0.0:
         raise ValueError("standard_deviations must be positive")
-    if points < 2:
+    checked_points = _require_integer(points, name="points")
+    if checked_points < 2:
         raise ValueError("points must be at least two")
     axes = new_axes(ax)
     palette = active_palette()
     mu, sigma = distribution.mu, distribution.sigma
-    lower = mu - standard_deviations * sigma
-    step = 2.0 * standard_deviations * sigma / (points - 1)
-    xs = tuple(lower + index * step for index in range(points))
+    lower = mu - half_width * sigma
+    step = 2.0 * half_width * sigma / (checked_points - 1)
+    xs = tuple(lower + index * step for index in range(checked_points))
     ys = tuple(distribution.pdf(x) for x in xs)
     inner = tuple((x, y) for x, y in zip(xs, ys, strict=True) if abs(x - mu) <= sigma)
     axes.fill_between(
