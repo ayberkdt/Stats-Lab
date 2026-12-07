@@ -70,6 +70,124 @@ the mathematics re-derived.
   `tests/test_assurance_reference_precision.py` requires that of every
   test module that sets it at import. No library code changes.
 
+### Fixed (surrogate and statistics routines whose answer changed with the unit of the data, ADR-0499)
+
+- `uq.surrogates.gp_bayes`: the predictive quantile of `fit_bayesian_gp`
+  stopped its bisection at an absolute width of `1e-13`, so for outputs
+  of order `1e-12` the median came back at a predictive probability of
+  `0.75`; the width is now relative to the spread of the mixture.
+  `student_t_process_log_marginal_likelihood` lost its normalizer to
+  cancellation for many degrees of freedom (`-149.46` at `nu = 1e18`
+  where the Gaussian limit is `-6.82045`). `predict_proba` keeps its
+  documented error of `1e-9` at a large latent variance.
+  `validate_emulator_moments` accepts infinite degrees of freedom and
+  refuses an asymmetric covariance. Outputs whose standard deviation is
+  outside `[1e-140, 1e140]` are refused by name by `fit_bayesian_gp` and
+  `fit_student_t_process`.
+- `uq.surrogates.reduced_order`: `fit_pod` gave NaN energy fractions and
+  rank 1 for snapshots of order `1e160`; `fit_sindy` returned the zero
+  model, reported as converged, for states of order `1e-170`. Both work
+  in scaled units now. `ReducedModel.simulate` reports a run that leaves
+  the double range instead of raising, `eigen_general` scales its matrix
+  by a power of two, and `select_operator_inference_regularization` names
+  a shape error as such.
+- `uq.surrogates.physics_informed`: `fit_pinn_1d` reported
+  `converged=True` with a loss of zero when no term of the loss was
+  active; it now refuses, as documented. Malformed domains, empty
+  DeepONet inputs, targets of order `1e-170` and a physics model that
+  returns NaN get messages that name the argument.
+- `stats.descriptive.streaming`: `RunningCovariance.correlation` of
+  perfectly correlated readings of order `1e160` returned `-1.0`; an
+  overflowed co-moment is now refused by name. The mean of subnormal
+  readings stays inside their range, the weighted mean of `1.7e308` and
+  `-1.7e308` is `0` (it was `-inf`), `from_state` reads every state that
+  `to_state` writes, and `wilson_interval` accepts a confidence one
+  rounding below one.
+- `stats.distributions.derived.truncated`: windows of positive mass in a
+  deep tail or of tiny width (`Truncated(Normal(0, 1), 40, 41)`, a width
+  of `1e-17`) were refused as having zero probability; they are built
+  from the logarithmic mass. On the window `(0, 1e-15)` the median was
+  `5.57e-16` and the variance `1.02e-31`; they are `5e-16` and `8.33e-32`.
+- `stats.inference.bayesian.elicitation`: the variance of a narrow
+  log-uniform background bin was negative (`-4.99e-9` for `(1, 1 + 1e-8)`).
+  A fitted uniform law that does not contain a stated value is refused.
+  Fits, pools and Cooke weights work at magnitudes of `1e-200` and
+  `1e200`, and the pool of normal laws checks `tail` and `panels_per_law`.
+- `stats.causal.discrete`: a model whose rows are inside the documented
+  tolerance of one is usable (its rows are normalised); the
+  Simpson-reversal flag reads signs, not a product that underflows;
+  `JointTable.from_counts` takes counts of `1e308`; an unknown outcome
+  variable raises `KeyError`.
+- `log` and `log1p` of a jet at the edge of the domain raise `ValueError`.
+  The Hamiltonian sampler reports why a gradient callback failed and
+  refuses `metric="unit"` with an `initial_inverse_metric`.
+
+### Fixed (calibration, design, instrument and figure routines that were wrong away from the origin, ADR-0500)
+
+- `measurement.design.optimal.classical`: values and certificates were
+  wrong for points away from zero. The D criterion of a cubic on
+  `1000, ..., 1010` was `13.1208` (exact `12.9901`), and
+  `d_optimal_design` returned `converged=True` after one iteration with a
+  satisfied equivalence check whose maximum, `3.80`, is below the number
+  of parameters. The designs are now factorised by QR in a scaled basis.
+  A design too ill-conditioned to certify is refused: a condition number
+  above `1e14` for the log determinant, above `1e10` for variances, the
+  A, E and I criteria and certificates. `ExactDesign` refuses repeated
+  points, `condensed` keeps a weight equal to the threshold, and
+  `exchange_exact_design` is about three times slower.
+- `measurement.design.factorial.two_level`: `two_level_effects` divided by
+  the run count for rows with zeros (a coefficient of `2.4` for a true
+  `3.0` with a centre run); rows with entries other than `-1` and `+1`
+  are refused. Duplicate terms are refused. `lenth_test` refuses a pseudo
+  standard error of zero, which it returned with every large contrast
+  marked active. `foldover` checks its columns, the resolution of a full
+  factorial is `None`, `check_estimability` and `Factor.decode` work at
+  extreme scales, and the randomization test has no absolute tie floor.
+- `measurement.calibration.calibration_gain_quadratic`:
+  `quadratic_gain_fit` was wrong away from zero without a warning (a
+  quadratic coefficient of `0.011231` for `0.01` at an offset of `1e4`,
+  `1.53e-5` at `1e5`); it fits in centred and scaled references and
+  refuses a condition number above `1e10`.
+  `quadratic_gain_inverse_prediction` reported `converged=True` for a
+  reading that no reference gives, and stopped after one step for
+  references of order `1e-12`; it converges only when the reading is
+  reproduced, measures its step in the unit of the references and
+  explains a failure in the new field `QuadraticGainInverse.reason`.
+  `joint_eiv_gain_fit` measures its step against the standard errors of
+  the coefficients. Term indices must be integers.
+- `measurement.calibration.calibration_models`: `origin_line_posterior`
+  returned a wrong interval for a prior narrower than the likelihood
+  (`(0.99802, 1.51998)` where the interval is `(0.99802, 1.00194)`); the
+  posterior is located before it is integrated. `real_polynomial_roots`
+  reports a multiple root once. Counts that are not integers are refused
+  where they were truncated. The variance prior is validated. Logistic,
+  errors-in-variables and origin-line fits work on rescaled data.
+  `GuentherPossoloMonteCarlo` has the new field `unconverged_refits`.
+- `measurement.signal.instruments`: `resolution_assessment` counted
+  `[0.5, 1.5, 2.5]` with a step of one as two codes; `quantize` put a
+  reading one rounding below a bin edge into the next bin;
+  `rotation_matrix` returned `cos(angle)` times the identity for an axis
+  of magnitude `1e200`. A clipped quantizer saturates for a reading of
+  `1e300`, a probability support of more than one million codes is
+  refused, and `fit_latent`, `PolynomialResponse.inverse`,
+  `ExposureOperator`, `affine_observation_covariance`, `Backlash` and
+  `simulate` check their arguments.
+- `inverse.sampling.local_approximation`: an invalid `step` is named as
+  `step`; `local_weighted_fit` forms distances without squaring unscaled
+  differences, so length scales from `1e-300` to `1e300` give the same
+  fit.
+- `visualization.foundation_plots`: `plot_refinement_convergence` claimed
+  an observed order for an oscillating triple and now refuses it;
+  `plot_continuous_functions` draws a density that is infinite at a
+  bound; the title of `plot_monte_carlo_convergence` says whether the
+  interval narrows, widens or has zero width; `plot_fitted_cdf` refuses
+  model values outside `[0, 1]`; `plot_efficiency_comparison` refuses a
+  gain of zero; `plot_integer_pmf` admits negative integers, claims no
+  peak in a window without representable mass and names a peak only when
+  one count has the largest mass (`Poisson(1.0)` on `0, ..., 3` was
+  titled with a peak at `k = 1`, although the masses at 0 and 1 are
+  equal).
+
 ### Fixed (results that claim more than was computed in the consumer packages, ADR-0498)
 
 - `uq.gum.propagation.implicit_propagation` reported a Newton iterate

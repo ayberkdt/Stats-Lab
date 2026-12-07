@@ -15,7 +15,9 @@
   "ADR-0495": 6,
   "ADR-0496": 8,
   "ADR-0497": 11,
-  "ADR-0498": 20
+  "ADR-0498": 20,
+  "ADR-0499": 40,
+  "ADR-0500": 37
  },
  "findings": [
   {
@@ -2286,6 +2288,1355 @@
     "tests/test_assurance_guard_plots.py",
     "tests/test_assurance_guard_ppl_padding.py",
     "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.1",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "Predictive quantiles of small outputs",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.2",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "The Student-t process likelihood for many degrees of freedom",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.3",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Infinite degrees of freedom and an asymmetric covariance in `validate_emulator_moments`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.4",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A classifier start outside the search box",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.5",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "declared",
+   "title": "Standardising outputs of extreme magnitude",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": "Outputs whose sample standard deviation lies outside [1e-140, 1e140] are refused by name, not fitted; this includes outputs of order 1e-160 and 1e150 that were fitted before."
+  },
+  {
+   "id": "ADR-0499.6",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Box-Cox arguments",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.7",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`gp_sobol_posterior(relative_jitter=nan)`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.8",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The class probability at a large latent variance",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.9",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`fit_pod` at large and small snapshots",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.10",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`fit_sindy` returned the zero model for small states",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": "The threshold of fit_sindy stays absolute on the coefficients, as documented; at a state scale of 1e100 and above the constant column keeps a coefficient of rounding size."
+  },
+  {
+   "id": "ADR-0499.11",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`fit_pinn_1d` converged on a loss that is identically zero",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.12",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A malformed domain of `fit_pinn_1d`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.13",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`ReducedModel.simulate` let an overflow escape",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.14",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`select_operator_inference_regularization` named the wrong reason",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.15",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`eigen_general` of small and large matrices",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.16",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`rbf_dictionary` with a width of `1e-200`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.17",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Empty inputs of `fit_deeponet`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.18",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`deeponet_relative_error` of small targets",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.19",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A physics model that returns NaN in `fit_residual_hybrid`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.20",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Malformed test sets of `compare_physics_ml_hybrid`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.21",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "declared",
+   "title": "The correlation of perfectly correlated data changed sign",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": "A correlation or covariance whose co-moments overflow, or whose variance underflows while the data vary, is refused by name, not computed."
+  },
+  {
+   "id": "ADR-0499.22",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The mean of subnormal data left the data range",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.23",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The weighted mean overflowed where the plain one does not",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.24",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A state the accumulator wrote could not be read back",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.25",
+   "record": "ADR-0499",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A truncated law on a tiny or deep-tail window was refused",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": "Normal(0, 1e200).variance raises OverflowError, so a truncated law of it cannot be built."
+  },
+  {
+   "id": "ADR-0499.26",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "Wrong quantile and moments on a tiny window",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.27",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A confidence just below one in the Wilson interval",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.28",
+   "record": "ADR-0499",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A log-uniform bin with a negative variance",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.29",
+   "record": "ADR-0499",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A fitted uniform law that does not contain a stated value",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.30",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The Simpson-reversal flag for small rates",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.31",
+   "record": "ADR-0499",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A causal model that the constructor accepts and no method can use",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.32",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`fit_from_quantiles` at extreme magnitudes",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.33",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Opinion pools whose weights or scales are large or small",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": "Weights that span more than the double range are refused by name."
+  },
+  {
+   "id": "ADR-0499.34",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Cooke's method at extreme magnitudes",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": "An intrinsic range that overflows is refused by name, not computed."
+  },
+  {
+   "id": "ADR-0499.35",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Arguments of the pool of normal laws that were not checked",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.36",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`JointTable.from_counts` with counts of `1e308`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.37",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "An unknown outcome variable in `compare_naive_and_adjusted`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.38",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "The logarithm of a jet at the edge of the domain",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.39",
+   "record": "ADR-0499",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The Hamiltonian sampler hid why a gradient is unusable",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0499.40",
+   "record": "ADR-0499",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`metric=\"unit\"` with `initial_inverse_metric`",
+   "tests": [
+    "tests/test_assurance_guard_causal_discrete.py",
+    "tests/test_assurance_guard_elicitation.py",
+    "tests/test_assurance_guard_gp_bayes.py",
+    "tests/test_assurance_guard_jet_hamiltonian.py",
+    "tests/test_assurance_guard_physics_informed.py",
+    "tests/test_assurance_guard_reduced_order.py",
+    "tests/test_assurance_guard_streaming.py",
+    "tests/test_assurance_guard_truncated.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.1",
+   "record": "ADR-0500",
+   "severity": "P1",
+   "status": "fixed",
+   "title": "A density that is infinite at a bound stopped the figure",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.2",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The Monte Carlo title said \"narrows\" whatever the interval did",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.3",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A fitted distribution function that is not a probability was drawn",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.4",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A convergence order for a sequence that oscillates",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "Only the figure refuses an oscillating triple; the order routine of uq.verification still returns an order for it."
+  },
+  {
+   "id": "ADR-0500.5",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "An efficiency gain of zero",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "Gains of 1e295 and above draw with an overflow warning of matplotlib."
+  },
+  {
+   "id": "ADR-0500.6",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The window of an integer mass function",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.7",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Arguments of `plot_normal_pdf`",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.8",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "The slope posterior of a line through the origin with a tight prior",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.9",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A double root was reported once or twice",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "Two roots of a monic quadratic closer than about 2e-6 at max|c| = 1 are one cluster."
+  },
+  {
+   "id": "ADR-0500.10",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Arithmetic errors in place of refusals",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.11",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Counts that are not integers were truncated",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.12",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The variance prior was not validated",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.13",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`proportional_eiv_fit` and negative slopes",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "The method still fits positive slopes only; the restriction is stated."
+  },
+  {
+   "id": "ADR-0500.14",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Fits that failed on a rescaled copy of data they fit",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "origin_line_posterior, the profile and bootstrap methods of the logistic fit and the errors-in-variables Monte Carlo were not made free of the unit of the data."
+  },
+  {
+   "id": "ADR-0500.15",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Monte Carlo refits that did not converge were not reported",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "For 100 refits with 50 degrees of freedom and an uncertainty of 0.01, 36 did not converge; they are counted, the tolerance was not examined."
+  },
+  {
+   "id": "ADR-0500.16",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "Optimal-design values and certificates away from the origin",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "Condition limits 1e14 (log determinant) and 1e10 (variances, A, E, I, certificates); a condition number of 1/(p eps) or more is reported as singular. The error of a returned log determinant reaches 4e-4 for the quartic on 3000..3010."
+  },
+  {
+   "id": "ADR-0500.17",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "declared",
+   "title": "Effects of a design with entries other than -1 and +1",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "Rows with entries other than -1 and +1 (centre runs, definitive screening designs) are refused; their effects are not estimated."
+  },
+  {
+   "id": "ADR-0500.18",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "A term listed twice",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.19",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "A pseudo standard error of zero reported as a result",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.20",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`foldover` ignored invalid columns",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.21",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "A full factorial as a fraction",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.22",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`check_estimability` at extreme column scales",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.23",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Wide factor ranges and tiny responses",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.24",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Exact designs with repeated points and a ragged basis",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.25",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`condensed` dropped a weight equal to the threshold",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.26",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Unnamed failures of the basis and the criterion",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.27",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`quadratic_gain_fit` away from the origin",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "A design with a condition number above 1e10 in centred and scaled variables is refused."
+  },
+  {
+   "id": "ADR-0500.28",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "Inverse prediction reported convergence where no reference gives the reading",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.29",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Term indices were truncated",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.30",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "`rotation_matrix` for an axis of extreme magnitude",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.31",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "Distinct codes counted with rounding to even",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.32",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Quantizer edges, saturation and the range of codes",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": "A probability support of more than 1e6 codes (a standard deviation above about 12800 steps) is refused, not enumerated."
+  },
+  {
+   "id": "ADR-0500.33",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`PolynomialResponse.inverse`",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.34",
+   "record": "ADR-0500",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "Arguments of the instrument models that were not checked",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.35",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "Local approximation: a wrong name and squared distances",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.36",
+   "record": "ADR-0500",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "Inverse prediction stopped by the unit of the reference",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0500.37",
+   "record": "ADR-0500",
+   "severity": "P2",
+   "status": "fixed",
+   "title": "The joint errors-in-variables fit stopped by the unit of the coefficients",
+   "tests": [
+    "tests/test_assurance_guard_calibration_models.py",
+    "tests/test_assurance_guard_calibration_quadratic.py",
+    "tests/test_assurance_guard_design_optimal.py",
+    "tests/test_assurance_guard_design_two_level.py",
+    "tests/test_assurance_guard_foundation_plots.py",
+    "tests/test_assurance_guard_instruments.py",
+    "tests/test_assurance_guard_local_approximation.py"
    ],
    "note": ""
   }

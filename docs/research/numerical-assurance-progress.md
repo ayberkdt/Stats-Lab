@@ -209,6 +209,31 @@ finite density at points where it returned `-inf`; `draw_dataset` counts
 a simulator `ValueError` as a failure. One field is new,
 `ImplicitPropagation.diagnostic`.
 
+## Line-by-line reading of the modules behind the guards (ADR-0499, ADR-0500)
+
+The boundary tests of ADR-0497 and ADR-0498 kept finding the same faults:
+a quantity squared before it is scaled, a tolerance with an absolute
+floor, a least-squares problem solved in the monomial basis of the raw
+values, a success flag for something the routine had not established.
+Sixteen modules behind those guards were therefore read line by line.
+Each finding was reproduced on the previous code before any change and
+has a test that fails on it. The eight test files of ADR-0499 hold 162
+tests with 4475 subtests, the seven of ADR-0500 217 tests with 1607
+subtests.
+
+| Record | Area | Findings (P0 / P1 / P2 / P3) | Tests (passed, subtests) | Status |
+|---|---|---|---|---|
+| ADR-0499 | Bayesian and Student-t Gaussian processes, proper orthogonal decomposition, sparse regression of dynamics, physics-informed networks, streaming accumulators, truncated laws, expert elicitation, discrete causal tables, jets, the Hamiltonian sampler | 40 (8 / 3 / 14 / 15) | `test_assurance_guard_gp_bayes` 31, 243; `_guard_reduced_order` 22, 111; `_guard_physics_informed` 12, 18; `_guard_streaming` 27, 3631; `_guard_truncated` 18, 279; `_guard_elicitation` 27, 133; `_guard_causal_discrete` 13, 30; `_guard_jet_hamiltonian` 12, 30 | thirty-eight `fixed`, two `declared` (outputs outside the working range of the standardisation; a correlation whose co-moments overflow) |
+| ADR-0500 | Foundation figures, calibration models, two-level and optimal designs, quadratic gain calibration, instrument models, the local approximation sampler | 37 (9 / 1 / 16 / 11) | `test_assurance_guard_foundation_plots` 43, 57; `_guard_calibration_models` 43, 153; `_guard_design_optimal` 27, 157; `_guard_design_two_level` 26, 57; `_guard_calibration_quadratic` 23, 159; `_guard_instruments` 43, 987; `_guard_local_approximation` 12, 37 | thirty-six `fixed`, one `declared` (effects of rows with entries other than -1 and +1) |
+
+83 mutants of the repaired lines of ADR-0499 and
+109 of ADR-0500 are registered in `tools/mutation_check.py`
+and all are killed. New fields: `QuadraticGainInverse.reason`,
+`GuentherPossoloMonteCarlo.unconverged_refits`;
+`FractionalFactorial.resolution` can be `None`. Calls that returned a
+number and are now refused, and the reverse, are listed in the
+consequences of the two records.
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the
@@ -463,6 +488,43 @@ workflow.
   gradient of `(1.5e308, 1.5e308, 1.5e308)` raises `ValueError` "u[0] must
   be finite" from the projection. The type is the documented one; the
   message does not name the overflow.
+- **What the repairs of ADR-0499 and ADR-0500 leave.** Limits that are
+  stated: a log determinant of an optimal design is certified up to a
+  condition number of `1e14` and variances and certificates up to `1e10`,
+  and a design at `1 / (p eps)` or beyond is reported as singular although
+  it may not be in exact arithmetic; `quadratic_gain_fit` refuses a
+  condition number above `1e10` in centred variables; a quantizer whose
+  noise spans more than one million codes is refused; `fit_sindy` keeps
+  an absolute threshold; `proportional_eiv_fit` fits positive slopes
+  only; `two_level_effects` refuses centre runs and definitive screening
+  rows. Not repaired: `fit_gaussian_process` raises a bare
+  `OverflowError` for outputs of order `1e160` and `fit_warped_gp` is
+  refused by it with "values are constant" at `1e300` and `1e-300`; the
+  inputs of a Bayesian Gaussian process multiplied by `1e200` are refused
+  with a message about the initial point; `distill_sparse_regression`
+  raises a bare `OverflowError`; `split_rhat`, `effective_sample_size`
+  and `monte_carlo_standard_error` return NaN for chains of order
+  `1e-170` and raise `OverflowError` at `1e160`;
+  `triangular_from_quantiles` does not reproduce its statements for a law
+  of width `1e-250`; the reliability variance of the weighted accumulator
+  cancels for a weight far below the others; `Normal(0, 1e200).variance`
+  raises `OverflowError`; the order routine of `uq.verification` still
+  returns an order for an oscillating triple; `origin_line_posterior`, the
+  profile and bootstrap methods of the logistic fit and the
+  errors-in-variables Monte Carlo are not free of the unit of the data;
+  36 of 100 refits of `guenther_possolo_monte_carlo` did not converge in
+  one configuration, which is now counted and was not examined. One of
+  the two mutants of the unit-free step of
+  `quadratic_gain_inverse_prediction` is killed by a single subtest.
+  The slope posterior loses accuracy without a refusal when the repeat
+  standard deviations approach the rounding of the readings (a relative
+  error of `7e-4` in the posterior standard deviation at `2^-40` of the
+  readings, 9 % at `2^-48`). Three changes of `origin_line_posterior`
+  have no test and no mutant: the scan without the prior standard
+  deviation among its scales, the tail check removed, and the residual
+  formed from the sum of the mode and the offset; no input was found on
+  which they change a result, and that has not been reviewed by a second
+  person.
 - **What the repairs of ADR-0498 leave.** `implicit_propagation` of
   `y^4 = 1e300` from a start far below the root ends unresolved; it does
   not converge. Its finite-difference derivative options return a zero
