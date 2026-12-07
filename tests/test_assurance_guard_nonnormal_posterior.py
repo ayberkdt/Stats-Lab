@@ -264,7 +264,7 @@ class ExtremeScaleTests(unittest.TestCase):
             0
         ]
 
-    def test_unit_problem_matches_the_value_of_the_report(self) -> None:
+    def test_unit_problem_reference_value(self) -> None:
         """The quadrature gives 0.2542635 for the unit problem to its accuracy."""
         self.assertAlmostEqual(self.unit_cdf(), 0.25426350901418854, delta=1e-7)
 

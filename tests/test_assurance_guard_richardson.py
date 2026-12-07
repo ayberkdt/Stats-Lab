@@ -29,7 +29,7 @@ class RichardsonExtrapolationUnusablePairs(unittest.TestCase):
     """A ratio and an order whose factor cannot be told from one are refused."""
 
     def test_vanishing_order_with_unit_ratio_is_an_overflow_error(self) -> None:
-        """The reported reproducer gives OverflowError for every tiny order."""
+        """The smallest ratio above one gives OverflowError for every tiny order."""
         for order in (1e-300, 1e-310, 1e-320, 5e-324):
             with self.subTest(order=order):
                 with self.assertRaises(OverflowError):

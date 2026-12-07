@@ -4451,6 +4451,584 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "exactly solved system is reported as a breakdown"
         ),
     ),
+    Mutant(
+        name="adr0498_newton_accepts_without_the_step_test",
+        path="uncertis/uq/gum/propagation.py",
+        old=(
+            "        converged = norm(current) <= tol * scale and size "
+            "<= step_tol * scale\n"
+        ),
+        new="        converged = norm(current) <= tol * scale\n",
+        tests=("test_assurance_guard_implicit_propagation.DivergedIterateTests",),
+        origin="defect 1 of ADR-0498",
+        meaning=(
+            "a runaway Newton sequence passes the residual test scaled "
+            "by its own iterate and is reported converged"
+        ),
+    ),
+    Mutant(
+        name="adr0498_newton_step_threshold_is_the_residual_tolerance",
+        path="uncertis/uq/gum/propagation.py",
+        old="    step_tol = math.sqrt(max(tol, 0.0))\n",
+        new="    step_tol = tol\n",
+        tests=("test_assurance_guard_implicit_propagation.ConvergingNeighbourTests",),
+        origin="defect 1 of ADR-0498",
+        meaning=(
+            "the last step is held to the residual tolerance, so a "
+            "linearly convergent double root stops later than "
+            "documented"
+        ),
+    ),
+    Mutant(
+        name="adr0498_newton_overflow_escapes",
+        path="uncertis/uq/gum/propagation.py",
+        old=(
+            "        except OverflowError:\n"
+            '            diagnostic = "the Newton iterate left the '
+            'double range"\n'
+        ),
+        new=(
+            "        except ZeroDivisionError:\n"
+            '            diagnostic = "the Newton iterate left the '
+            'double range"\n'
+        ),
+        tests=("test_assurance_guard_implicit_propagation.OverflowingStepTests",),
+        origin="defect 2 of ADR-0498",
+        meaning=(
+            "an overflow inside a Newton step raises instead of ending "
+            "with an unresolved result"
+        ),
+    ),
+    Mutant(
+        name="adr0498_newton_nonfinite_iterate_accepted",
+        path="uncertis/uq/gum/propagation.py",
+        old=(
+            "            if not all(math.isfinite(v) for v in "
+            "candidate) or not all(\n"
+            "                math.isfinite(float(v)) for v in trial\n"
+            "            ):\n"
+        ),
+        new="            if False:\n",
+        tests=("test_assurance_guard_implicit_propagation.OverflowingStepTests",),
+        origin="defect 2 of ADR-0498",
+        meaning="a non-finite iterate or residual replaces the last finite iterate",
+    ),
+    Mutant(
+        name="adr0498_scale_scan_two_points",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="_SCAN_MIN_POINTS = 5\n",
+        new="_SCAN_MIN_POINTS = 2\n",
+        tests=("test_assurance_guard_nonnormal_posterior.NarrowScalePriorTests",),
+        origin="defect 3 of ADR-0498",
+        meaning=(
+            "a scale prior narrower than the scan step is scanned at "
+            "its two ends only, where the density is zero"
+        ),
+    ),
+    Mutant(
+        name="adr0498_tiny_location_scale_not_refused",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="    smallest = sys.float_info.min * cells_per_unit\n",
+        new="    smallest = 0.0\n",
+        tests=("test_assurance_guard_nonnormal_posterior.ExtremeScaleTests",),
+        origin="defect 4 of ADR-0498",
+        meaning=(
+            "a scale whose cells fall below the smallest normal double "
+            "is tabulated instead of refused"
+        ),
+    ),
+    Mutant(
+        name="adr0498_cell_mass_in_units_of_the_readings",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="            f = joint.marginal(x) * (half / s_mu) * wg\n",
+        new="            f = joint.marginal(x) * half * wg\n",
+        tests=("test_assurance_guard_nonnormal_posterior.ExtremeScaleTests",),
+        origin="defect 4 of ADR-0498",
+        meaning=(
+            "the cell masses carry the scale of the readings and leave "
+            "the double range with it"
+        ),
+    ),
+    Mutant(
+        name="adr0498_moment_offsets_in_units_of_the_readings",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="            offset = (x - centre) / s_mu\n",
+        new="            offset = x - centre\n",
+        tests=("test_assurance_guard_nonnormal_posterior.ExtremeScaleTests",),
+        origin="defect 4 of ADR-0498",
+        meaning=(
+            "the moments are accumulated from offsets that are not "
+            "divided by the scale of the location"
+        ),
+    ),
+    Mutant(
+        name="adr0498_grid_passes_the_largest_double",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="    limit = min(_W_MAX, math.asinh(room / s_mu))\n",
+        new="    limit = _W_MAX\n",
+        tests=("test_assurance_guard_nonnormal_posterior.HugeReadingTests",),
+        origin="defect 5 of ADR-0498",
+        meaning="the tabulation grid of a huge reading runs past the largest double",
+    ),
+    Mutant(
+        name="adr0498_no_room_for_a_grid_not_refused",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="    if limit < 1.0:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_nonnormal_posterior.ExtremeScaleTests",),
+        origin="defect 5 of ADR-0498",
+        meaning=(
+            "readings at the top of the double range are tabulated on "
+            "a grid with no room"
+        ),
+    ),
+    Mutant(
+        name="adr0498_scale_node_overflow_raises",
+        path="uncertis/uq/bayesian/nonnormal.py",
+        old="            return total + self.scale.log_density(self.sigma_of(u)) + u\n",
+        new="            return total + self.scale.log_density(math.exp(u)) + u\n",
+        tests=("test_assurance_guard_nonnormal_posterior.HugeReadingTests",),
+        origin="defect 5 of ADR-0498",
+        meaning=(
+            "a scan node of the scale above the double range raises "
+            "instead of carrying no mass"
+        ),
+    ),
+    Mutant(
+        name="adr0498_rank_cap_hidden_by_other_stop_reasons",
+        path="uncertis/inverse/function_space/matrix_free.py",
+        old=(
+            "        elif cap is not None and above > cap:\n"
+            '            reason = "rank_cap"\n'
+        ),
+        new='        elif False:\n            reason = "rank_cap"\n',
+        tests=("test_assurance_guard_inverse.CappedRankBoundTest",),
+        origin="defect 6 of ADR-0498",
+        meaning=(
+            "a rank cap that drops informed directions is reported as "
+            "a finished spectrum"
+        ),
+    ),
+    Mutant(
+        name="adr0498_restarted_search_decides_the_rank_early",
+        path="uncertis/inverse/function_space/matrix_free.py",
+        old='        if restarted and not breakdown:\n            reason = ""\n',
+        new='        if False:\n            reason = ""\n',
+        tests=("test_assurance_guard_inverse.LanczosRepeatedEigenvalueTest",),
+        origin="defect 7 of ADR-0498",
+        meaning=(
+            "an unfinished restarted search decides the rank from "
+            "blocks that are not ordered by eigenvalue"
+        ),
+    ),
+    Mutant(
+        name="adr0498_lanczos_breakdown_read_as_complete",
+        path="uncertis/inverse/function_space/matrix_free.py",
+        old="        if len(found) >= r or (block.breakdown and block_above == 0):\n",
+        new="        if len(found) >= r or block.breakdown:\n",
+        tests=("test_assurance_guard_inverse.LanczosRepeatedEigenvalueTest",),
+        origin="defect 7 of ADR-0498",
+        meaning=(
+            "a Lanczos breakdown on a repeated eigenvalue is read as "
+            "every direction found"
+        ),
+    ),
+    Mutant(
+        name="adr0498_evidence_bound_without_the_omitted_terms",
+        path="uncertis/inverse/sampling/laplace.py",
+        old="    if lis.converged and len(computed) >= problem.dimension:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_inverse.CappedRankBoundTest",),
+        origin="defect 6 of ADR-0498",
+        meaning=(
+            "the truncation bound of the evidence does not hold the "
+            "omitted computed eigenvalues"
+        ),
+    ),
+    Mutant(
+        name="adr0498_evidence_bound_of_a_capped_bracketed_search",
+        path="uncertis/inverse/sampling/laplace.py",
+        old="    elif lis.bracketed and lis.capped:\n",
+        new="    elif False:\n",
+        tests=("test_assurance_guard_inverse.CappedRankBoundTest",),
+        origin="defect 6 of ADR-0498",
+        meaning=(
+            "the bound of a capped search counts the dropped "
+            "directions at the threshold only"
+        ),
+    ),
+    Mutant(
+        name="adr0498_stage_silent_about_the_rank_cap",
+        path="uncertis/workflow/inverse_study.py",
+        old='        if approx.lis_stop_reason == "rank_cap":\n',
+        new="        if False:\n",
+        tests=("test_assurance_guard_inverse.CappedRankBoundTest",),
+        origin="defect 6 of ADR-0498",
+        meaning=(
+            "the Laplace stage does not warn that the rank cap dropped "
+            "informed directions"
+        ),
+    ),
+    Mutant(
+        name="adr0498_ascent_direction_reported_converged",
+        path="uncertis/inverse/forward/laws.py",
+        old="        if decrement < -rounding:\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_inverse.AscentDirectionTest",),
+        origin="defect 8 of ADR-0498",
+        meaning=(
+            "a step that increases the objective satisfies the "
+            "decrement test and is reported as convergence"
+        ),
+    ),
+    Mutant(
+        name="adr0498_decrement_test_shifted_below_zero",
+        path="uncertis/inverse/forward/laws.py",
+        old="        if decrement <= rounding:\n",
+        new="        if decrement <= -rounding:\n",
+        tests=("test_assurance_guard_inverse.AscentDirectionTest",),
+        origin="defect 8 of ADR-0498",
+        meaning="a decrement within rounding of zero is no longer convergence",
+    ),
+    Mutant(
+        name="adr0498_nonfinite_jvp_raises",
+        path="uncertis/inverse/nonlinear/constrained.py",
+        old=(
+            "        if not _all_finite(out):\n"
+            '            raise _NonfiniteDerivative("jvp'
+        ),
+        new='        if False:\n            raise _NonfiniteDerivative("jvp',
+        tests=("test_assurance_guard_inverse.NonfiniteDerivativeStatusTest",),
+        origin="defect 9 of ADR-0498",
+        meaning=(
+            "a non-finite forward derivative raises from the inner "
+            "solve instead of ending with the documented status"
+        ),
+    ),
+    Mutant(
+        name="adr0498_nonfinite_inner_vjp_raises",
+        path="uncertis/inverse/nonlinear/constrained.py",
+        old=(
+            "        if not _all_finite(out):\n"
+            '            raise _NonfiniteDerivative("vjp'
+        ),
+        new='        if False:\n            raise _NonfiniteDerivative("vjp',
+        tests=("test_assurance_guard_inverse.NonfiniteDerivativeStatusTest",),
+        origin="defect 9 of ADR-0498",
+        meaning=(
+            "a non-finite adjoint derivative inside the inner solve "
+            "raises instead of ending with the documented status"
+        ),
+    ),
+    Mutant(
+        name="adr0498_simulator_value_error_not_counted",
+        path="uncertis/inverse/sampling/sbi.py",
+        old=(
+            "    except (ValueError, ArithmeticError) as error:\n"
+            "        if ledger is not None:\n"
+        ),
+        new="    except ArithmeticError as error:\n        if ledger is not None:\n",
+        tests=("test_assurance_guard_inverse.SimulatorValueErrorTest",),
+        origin="defect 10 of ADR-0498",
+        meaning="a ValueError of the simulator escapes the failure policy uncounted",
+    ),
+    Mutant(
+        name="adr0498_empty_summary_counted_as_simulation_failure",
+        path="uncertis/inverse/sampling/sbi.py",
+        old=(
+            "    if not values:\n"
+            '        raise ValueError("summary must be non-empty")\n'
+        ),
+        new=(
+            "    if not values:\n"
+            '        raise SimulationFailure("summary must be '
+            'non-empty")\n'
+        ),
+        tests=("test_assurance_guard_inverse.SimulatorValueErrorTest",),
+        origin="defect 10 of ADR-0498",
+        meaning=(
+            "an empty summary, a contract violation, is turned into a "
+            "simulation failure"
+        ),
+    ),
+    Mutant(
+        name="adr0498_failed_configuration_keeps_weight",
+        path="uncertis/stats/inference/ppl/_program.py",
+        old="            if handle.failed or padding is None:\n",
+        new="            if padding is None:\n",
+        tests=("test_assurance_guard_ppl_padding.PaddingSurvivesLaterFailureTest",),
+        origin="defect 11 of ADR-0498",
+        meaning=(
+            "a configuration whose run failed is given a weight from its partial terms"
+        ),
+    ),
+    Mutant(
+        name="adr0498_failed_run_flag_not_set",
+        path="uncertis/stats/inference/ppl/_program.py",
+        old=(
+            "                handle.failed = True\n            handles.append(handle)\n"
+        ),
+        new="                pass\n            handles.append(handle)\n",
+        tests=("test_assurance_guard_ppl_padding.PaddingSurvivesLaterFailureTest",),
+        origin="defect 11 of ADR-0498",
+        meaning="a numerically failed configuration is not marked as failed",
+    ),
+    Mutant(
+        name="adr0498_padding_reads_an_undeclared_site",
+        path="uncertis/stats/inference/ppl/_program.py",
+        old=(
+            "            if name not in source.site_terms:\n"
+            "                return None\n"
+        ),
+        new="            if False:\n                return None\n",
+        tests=("test_assurance_guard_ppl_padding.DeclarationFailureStillDropsTest",),
+        origin="defect 11 of ADR-0498",
+        meaning="padding reads the term of a site whose own declaration failed",
+    ),
+    Mutant(
+        name="adr0498_maxent_start_collapse_called_constant",
+        path="uncertis/stats/distributions/derived/maximum_entropy.py",
+        old=(
+            "                if any(\n"
+            "                    all(row[m] == grid.centred[0][m] for "
+            "row in grid.centred)\n"
+            "                    for m in range(len(multipliers))\n"
+            "                ):\n"
+        ),
+        new="                if True:\n",
+        tests=(
+            "test_assurance_guard_maximum_entropy_refusals.StartMultiplierRefusalTest",
+        ),
+        origin="defect 12 of ADR-0498",
+        meaning=(
+            "a start that concentrates the density on one node is "
+            "reported as a constant constraint"
+        ),
+    ),
+    Mutant(
+        name="adr0498_maxent_nonfinite_integrand_passes",
+        path="uncertis/stats/distributions/derived/maximum_entropy.py",
+        old=(
+            "        if not math.isfinite(value):\n"
+            "            raise _OutOfRange\n"
+            "        return value\n"
+        ),
+        new="        return value\n",
+        tests=(
+            "test_assurance_guard_maximum_entropy_refusals.ExpectRefusalTest",
+            "test_assurance_guard_maximum_entropy_refusals.OutOfRangeMagnitudeTest",
+        ),
+        origin="defect 12 of ADR-0498",
+        meaning=(
+            "a non-finite integrand reaches the quadrature and leaks "
+            "its internal message"
+        ),
+    ),
+    Mutant(
+        name="adr0498_maxent_nonfinite_panel_magnitude_passes",
+        path="uncertis/stats/distributions/derived/maximum_entropy.py",
+        old=(
+            "    if not all(math.isfinite(magnitude) for magnitude in "
+            "magnitudes):\n"
+            "        raise _OutOfRange\n"
+        ),
+        new="",
+        tests=("test_assurance_guard_maximum_entropy_refusals.ExpectRefusalTest",),
+        origin="defect 12 of ADR-0498",
+        meaning=(
+            "an overflowing panel magnitude reaches the tolerance of the quadrature"
+        ),
+    ),
+    Mutant(
+        name="adr0498_maxent_overflow_of_the_solution_not_converted",
+        path="uncertis/stats/distributions/derived/maximum_entropy.py",
+        old=(
+            "        except _OutOfRange:\n"
+            "            raise ValueError(\n"
+            '                "the normalization'
+        ),
+        new=(
+            "        except KeyError:\n"
+            "            raise ValueError(\n"
+            '                "the normalization'
+        ),
+        tests=(
+            "test_assurance_guard_maximum_entropy_refusals.OutOfRangeMagnitudeTest",
+        ),
+        origin="defect 12 of ADR-0498",
+        meaning=(
+            "an overflow of the final normalization leaves the fit as "
+            "a private exception"
+        ),
+    ),
+    Mutant(
+        name="adr0498_maxent_integrand_overflow_not_caught",
+        path="uncertis/stats/distributions/derived/maximum_entropy.py",
+        old="        except OverflowError:\n            raise _OutOfRange from None\n",
+        new="        except KeyError:\n            raise _OutOfRange from None\n",
+        tests=("test_assurance_guard_maximum_entropy_refusals.ExpectRefusalTest",),
+        origin="defect 12 of ADR-0498",
+        meaning="an integrand that raises OverflowError escapes as a bare overflow",
+    ),
+    Mutant(
+        name="adr0498_maxent_expect_leaks_private_exception",
+        path="uncertis/stats/distributions/derived/maximum_entropy.py",
+        old=(
+            "        except _OutOfRange:\n"
+            "            raise ValueError(\n"
+            '                "the function passed'
+        ),
+        new=(
+            "        except KeyError:\n"
+            "            raise ValueError(\n"
+            '                "the function passed'
+        ),
+        tests=("test_assurance_guard_maximum_entropy_refusals.ExpectRefusalTest",),
+        origin="defect 12 of ADR-0498",
+        meaning=(
+            "the expectation of a non-finite function raises a private "
+            "exception instead of the documented one"
+        ),
+    ),
+    Mutant(
+        name="adr0498_subsonic_mach_bracket_floor",
+        path="uncertis/engineering/aerospace/nozzle_cooling.py",
+        old="    low = math.exp(power * math.log(2.0 / (g + 1.0)) - target)\n",
+        new="    low = 1e-9\n",
+        tests=("test_assurance_guard_nozzle_mach.SubsonicMachLargeRatios",),
+        origin="defect 13 of ADR-0498",
+        meaning=(
+            "the subsonic Mach search starts from a fixed floor and "
+            "returns the floor for large area ratios"
+        ),
+    ),
+    Mutant(
+        name="adr0498_subsonic_mach_underflow_not_refused",
+        path="uncertis/engineering/aerospace/nozzle_cooling.py",
+        old="    if low == 0.0:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_nozzle_mach.SubsonicMachUnderflow",),
+        origin="defect 13 of ADR-0498",
+        meaning="an area ratio whose subsonic Mach number underflows is not refused",
+    ),
+    Mutant(
+        name="adr0498_gev_profile_without_maximum_not_refused",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="        if not excess(estimate) <= 0.0:\n",
+        new="        if False:\n",
+        tests=(
+            "test_assurance_guard_engineering_risk.ProfileReturnLevelOfUnconvergedFit",
+        ),
+        origin="defect 14 of ADR-0498",
+        meaning=(
+            "the profile interval of a fit without a likelihood "
+            "maximum ends in a bare bracket error"
+        ),
+    ),
+    Mutant(
+        name="adr0498_posterior_spread_squares_its_arguments",
+        path="uncertis/engineering/risk/conformity/_shared.py",
+        old="    return small / math.sqrt(1.0 + ratio * ratio)\n",
+        new=(
+            "    return math.sqrt(sd_now * sd_now * noise_sd * "
+            "noise_sd / (sd_now * sd_now + noise_sd * noise_sd))\n"
+        ),
+        tests=(
+            "test_assurance_guard_engineering_risk.PosteriorSpreadAfterAReading",
+            "test_assurance_guard_engineering_risk.TwoSidedRetestNoiseScale",
+            "test_assurance_guard_engineering_risk.VectorBestRetestNoiseScale",
+        ),
+        origin="defect 15 of ADR-0498",
+        meaning=(
+            "the spread after a reading is formed from squares that "
+            "underflow or overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0498_posterior_spread_smaller_and_larger_swapped",
+        path="uncertis/engineering/risk/conformity/_shared.py",
+        old="    small, large = min(sd_now, noise_sd), max(sd_now, noise_sd)\n",
+        new="    small, large = max(sd_now, noise_sd), min(sd_now, noise_sd)\n",
+        tests=("test_assurance_guard_engineering_risk.PosteriorSpreadAfterAReading",),
+        origin="defect 15 of ADR-0498",
+        meaning="the spread after a reading divides the larger spread by the smaller",
+    ),
+    Mutant(
+        name="adr0498_held_basals_follow_the_decays",
+        path="uncertis/uq/surrogates/latent_force.py",
+        old="        if basals_held:\n            b = b0\n",
+        new="        if False:\n            b = b0\n",
+        tests=("test_assurance_guard_latent_force_fixed.HeldBasalsStayExactly",),
+        origin="defect 16 of ADR-0498",
+        meaning="basal rates named as fixed move with the free decay rates",
+    ),
+    Mutant(
+        name="adr0498_held_basals_gradient_keeps_conversion",
+        path="uncertis/uq/surrogates/latent_force.py",
+        old="        if not basals_held:\n            for c in range(count):\n",
+        new="        if True:\n            for c in range(count):\n",
+        tests=("test_assurance_guard_latent_force_fixed.HeldBasalsStayExactly",),
+        origin="defect 16 of ADR-0498",
+        meaning=(
+            "the decay gradient with held basals carries the term of "
+            "the equilibrium parametrisation"
+        ),
+    ),
+    Mutant(
+        name="adr0498_richardson_zero_denominator_unguarded",
+        path="uncertis/uq/verification/solution.py",
+        old="    if denominator == 0.0:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_richardson.RichardsonExtrapolationUnusablePairs",),
+        origin="defect 17 of ADR-0498",
+        meaning=(
+            "a refinement factor that underflows to zero ends in a division by zero"
+        ),
+    ),
+    Mutant(
+        name="adr0498_richardson_factor_by_power_minus_one",
+        path="uncertis/uq/verification/solution.py",
+        old="math.expm1(checked_order * math.log(ratio))",
+        new="(math.pow(ratio, checked_order) - 1.0)",
+        tests=(
+            "test_assurance_guard_richardson.RichardsonExtrapolationUnusablePairs",
+            "test_assurance_guard_richardson.RichardsonExtrapolationUsualPairs",
+        ),
+        origin="defect 17 of ADR-0498",
+        meaning="the refinement factor is formed with cancellation near a ratio of one",
+    ),
+    Mutant(
+        name="adr0498_design_point_samples_dimension_unchecked",
+        path="uncertis/visualization/reliability_plots.py",
+        old="        if any(len(p) != 2 for p in rows):\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_plots.DesignPointSamplesDimension",),
+        origin="defect 18 of ADR-0498",
+        meaning=(
+            "samples of the wrong dimension reach the coordinate read "
+            "of the design-point figure"
+        ),
+    ),
+    Mutant(
+        name="adr0498_ak_mcs_ring_caption_without_rings",
+        path="uncertis/visualization/reliability_plots.py",
+        old="    elif flagged:\n        smallest",
+        new="    else:\n        smallest",
+        tests=("test_assurance_guard_plots.AkMcsLowestZero",),
+        origin="defect 19 of ADR-0498",
+        meaning=(
+            "the ring caption takes the minimum of an empty set when no point is ringed"
+        ),
+    ),
+    Mutant(
+        name="adr0498_tail_figure_announces_absent_dots",
+        path="uncertis/visualization/stage_plots.py",
+        old='    dots = ""\n',
+        new='    dots = " · dots: empirical"\n',
+        tests=("test_assurance_guard_plots.TailAnalysisDotCaption",),
+        origin="defect 20 of ADR-0498",
+        meaning="the subtitle of the tail figure names dots that are not drawn",
+    ),
     # --- end of the numerical assurance block ---
 )
 
