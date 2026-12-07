@@ -842,7 +842,13 @@ class BayesianGPRegression:
             include_noise: Predict a new noisy observation.
 
         Returns:
-            ``q`` with ``P(f(x) <= q) = probability`` to relative ``1e-12``.
+            ``q`` with ``P(f(x) <= q) = probability``. The bisection stops
+            when the bracket is ``1e-13`` times its initial width (about 24
+            component standard deviations plus the spread of the component
+            means), so the error scales with the spread of the mixture and not
+            with an absolute constant: it is below relative ``1e-12`` of ``q``
+            whenever ``|q|`` is not small against that width, and the same at
+            every output scale.
 
         Raises:
             ValueError: If ``probability`` is not in ``(0, 1)``.
@@ -866,15 +872,18 @@ class BayesianGPRegression:
             m + 12.0 * s
             for m, s in zip(prediction.component_means, spreads, strict=True)
         )
-        if high - low <= 0.0:
+        width = high - low
+        if width <= 0.0:
             return low
         for _ in range(200):
             mid = 0.5 * (low + high)
+            if not low < mid < high:
+                break
             if self._cdf(prediction, mid) < probability:
                 low = mid
             else:
                 high = mid
-            if high - low <= 1e-13 * max(1.0, abs(mid)):
+            if high - low <= 1e-13 * width:
                 break
         return 0.5 * (low + high)
 
@@ -1119,7 +1128,9 @@ def validate_emulator_moments(
       intervals [EQ-SUR-GPB-005].
 
     With ``degrees_of_freedom`` the individual and coverage quantiles use the
-    Student-t law instead of the normal law.
+    Student-t law instead of the normal law. ``degrees_of_freedom = inf`` is
+    the limit of a perfectly known variance and is treated as ``None``
+    (chi-square and normal laws).
 
     Failure rules (all listed in ``flags``): any ``|D_i| > 3`` or any
     ``|e_k| > 3``; more than ``expected + 3 sd`` of the ``|D_i|`` (or
@@ -1132,10 +1143,12 @@ def validate_emulator_moments(
     Args:
         observed: Validation outputs.
         mean: Predictive means.
-        covariance: Predictive covariance (symmetric positive definite).
+        covariance: Predictive covariance (symmetric positive definite). The
+            matrix must be symmetric to within ``1e-8`` times
+            ``sqrt(V_ii V_jj)`` in every pair of entries.
         level: Nominal credible level in ``(0, 1)``.
         degrees_of_freedom: Degrees of freedom ``nu > 2`` of an estimated
-            variance, or ``None`` for known hyperparameters.
+            variance (``inf`` allowed), or ``None`` for known hyperparameters.
         alpha: Significance level of the Mahalanobis check.
 
     Returns:
@@ -1143,7 +1156,9 @@ def validate_emulator_moments(
 
     Raises:
         ValueError: For inconsistent sizes, non-positive variances, a
-            covariance that is not positive definite, or invalid levels.
+            covariance that is not symmetric or not positive definite,
+            ``degrees_of_freedom`` that is not greater than 2 (or is ``nan``),
+            or invalid levels.
 
     Equation:
         [EQ-SUR-GPB-003], [EQ-SUR-GPB-004], [EQ-SUR-GPB-005].
@@ -1163,8 +1178,15 @@ def validate_emulator_moments(
         raise ValueError("level and alpha must be in (0, 1)")
     if degrees_of_freedom is not None and not degrees_of_freedom > 2.0:
         raise ValueError("degrees_of_freedom must exceed 2")
+    if degrees_of_freedom is not None and math.isinf(degrees_of_freedom):
+        degrees_of_freedom = None
     if any(covariance[i][i] <= 0.0 for i in range(size)):
         raise ValueError("predictive variances must be positive")
+    for i in range(size):
+        for j in range(i):
+            gap = abs(covariance[i][j] - covariance[j][i])
+            if gap > 1e-8 * math.sqrt(covariance[i][i] * covariance[j][j]):
+                raise ValueError("covariance must be symmetric")
     residual = [a - b for a, b in zip(y, m, strict=True)]
     errors = tuple(r / math.sqrt(covariance[i][i]) for i, r in enumerate(residual))
     lower = _cholesky(covariance)
@@ -2077,13 +2099,80 @@ class _ClassifierObjective:
 # ---------------------------------------------------------------------------
 
 
+_STIRLING_SWITCH = 20.0
+_STIRLING_COEFFICIENTS = (
+    1.0 / 12.0,
+    -1.0 / 360.0,
+    1.0 / 1260.0,
+    -1.0 / 1680.0,
+    1.0 / 1188.0,
+    -691.0 / 360360.0,
+)
+
+
+def _stirling_tail(z: float) -> float:
+    """Return ``log Gamma(z) - ((z - 1/2) log z - z + (1/2) log(2 pi))``.
+
+    The asymptotic series ``sum B_2k / (2k (2k - 1) z^(2k-1))`` through
+    ``z^-11``; for ``z >= 20`` the first omitted term is below ``1e-18``.
+
+    References:
+        [REF-ABRAMOWITZ-STEGUN-1964, Eq. 6.1.40].
+
+    """
+    inverse = 1.0 / z
+    square = inverse * inverse
+    total = 0.0
+    for coefficient in reversed(_STIRLING_COEFFICIENTS):
+        total = total * square + coefficient
+    return total * inverse
+
+
+def _student_t_normalizer(count: int, nu: float) -> float:
+    """Return ``log Gamma((nu+n)/2) - log Gamma(nu/2) - n/2 log((nu-2) pi)``.
+
+    Below ``nu = 40`` the two ``lgamma`` values are subtracted directly (they
+    are at most about 70 in size). Above it the difference is formed from the
+    Stirling series, in which the large ``(n/2) log(nu/2)`` cancels against the
+    last term analytically: with ``a = nu/2`` and ``h = n/2`` the result is
+    ``(a + h - 1/2) log1p(h/a) - h + tail(a + h) - tail(a)
+    - h log(2 pi) - h log1p(-2/nu)``, every term of which is of moderate size
+    and accurate to a few units in the last place for every finite ``nu``; the
+    series truncation error is below ``1e-18``.
+
+    References:
+        [REF-ABRAMOWITZ-STEGUN-1964, Eq. 6.1.40].
+
+    """
+    half_nu = 0.5 * nu
+    half_count = 0.5 * count
+    if half_nu < _STIRLING_SWITCH:
+        return (
+            math.lgamma(half_nu + half_count)
+            - math.lgamma(half_nu)
+            - half_count * math.log((nu - 2.0) * math.pi)
+        )
+    ratio = half_count / half_nu
+    return (
+        (half_nu + half_count - 0.5) * math.log1p(ratio)
+        - half_count
+        + _stirling_tail(half_nu + half_count)
+        - _stirling_tail(half_nu)
+        - half_count * math.log(2.0 * math.pi)
+        - half_count * math.log1p(-2.0 / nu)
+    )
+
+
 def _student_t_log_likelihood(
     count: int, half_log_det: float, quad: float, nu: float
 ) -> float:
     """Return the multivariate Student-t log density (covariance form).
 
     ``log Gamma((nu+n)/2) - log Gamma(nu/2) - n/2 log((nu-2) pi) - 1/2 log|K|
-    - (nu+n)/2 log(1 + beta/(nu-2))``.
+    - (nu+n)/2 log(1 + beta/(nu-2))``. The gamma terms are evaluated by
+    :func:`_student_t_normalizer`, which stays accurate (to about ``1e-14``
+    relative) up to the largest finite ``nu``, where the plain ``lgamma``
+    difference loses every digit from ``nu`` near ``1e12``.
 
     Equation:
         [EQ-SUR-GPB-009].
@@ -2093,11 +2182,9 @@ def _student_t_log_likelihood(
 
     """
     return (
-        math.lgamma(0.5 * (nu + count))
-        - math.lgamma(0.5 * nu)
-        - 0.5 * count * math.log((nu - 2.0) * math.pi)
+        _student_t_normalizer(count, nu)
         - half_log_det
-        - 0.5 * (nu + count) * math.log1p(quad / (nu - 2.0))
+        - (0.5 * nu + 0.5 * count) * math.log1p(quad / (nu - 2.0))
     )
 
 
@@ -2117,7 +2204,9 @@ def student_t_process_log_marginal_likelihood(
     variance on the diagonal): ``log p(y) = log Gamma((nu+n)/2) - log
     Gamma(nu/2) - (n/2) log((nu-2) pi) - (1/2) log|K| - ((nu+n)/2) log(1 +
     beta/(nu-2))`` with ``beta = y' K^-1 y`` [EQ-SUR-GPB-009]. As ``nu`` grows
-    it tends to the Gaussian log density.
+    it tends to the Gaussian log density; the gamma terms are formed from a
+    Stirling series for ``nu >= 40`` (truncation error below ``1e-18``), so
+    the value is accurate for every finite ``nu`` up to the float limit.
 
     Args:
         points: Inputs.
