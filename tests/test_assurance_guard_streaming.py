@@ -29,6 +29,7 @@ from fractions import Fraction
 
 from uncertis.stats.descriptive.accumulator_state import AccumulatorStateError
 from uncertis.stats.descriptive.streaming import (
+    ExceedanceCounter,
     RunningCovariance,
     RunningMoments,
     WeightedRunningMoments,
@@ -276,6 +277,19 @@ class SubnormalMeanTests(unittest.TestCase):
                 )
                 self.check(merged, ks)
 
+    def test_restored_mean_rounded_beyond_the_maximum_is_clamped(self) -> None:
+        """A state may hold a mean just outside the data (rounding is allowed).
+
+        The reader accepts a mean within a relative ``1e-6`` of the spread of
+        the extremes; the mean read back is still held to the extremes, whose
+        exact values the state carries.
+
+        """
+        state = json.loads(json.dumps(RunningMoments([1.0, 2.0, 3.0]).to_state()))
+        state["mean"] = (2.0 + 1e-9).hex()
+        restored = RunningMoments.from_state(state)
+        self.assertEqual(restored.mean, 3.0)
+
     def test_ordinary_data_keep_the_exact_mean(self) -> None:
         """Data far from the subnormal range are not moved."""
         for scale in (1e-200, 1.0, 1e200):
@@ -432,6 +446,64 @@ class StateRoundTripTests(unittest.TestCase):
         state["comoment"][0][1] = state["comoment"][1][0] = (1e-100).hex()
         with self.assertRaisesRegex(AccumulatorStateError, "Cauchy-Schwarz"):
             RunningCovariance.from_state(state)
+
+
+def pytest_importorskip():
+    """Return ``mpmath`` or skip the calling test when it is not installed."""
+    try:
+        import mpmath
+    except ImportError as error:
+        raise unittest.SkipTest("mpmath is not installed") from error
+    return mpmath
+
+
+class WilsonIntervalLevelTests(unittest.TestCase):
+    """The Wilson interval accepts every confidence level below one."""
+
+    @staticmethod
+    def reference(events: int, trials: int, level: float) -> tuple[float, float]:
+        """Return the Wilson interval from ``mpmath`` at 60 digits.
+
+        The critical value is ``sqrt(2) erfinv(level)`` of the exact double
+        ``level``; the interval is ``(p + z^2 / 2n) / (1 + z^2 / n) +-
+        z sqrt(p (1 - p) / n + z^2 / 4n^2) / (1 + z^2 / n)``.
+
+        """
+        mpmath = pytest_importorskip()
+        mpmath.mp.dps = 60
+        z = mpmath.sqrt(2) * mpmath.erfinv(mpmath.mpf(level))
+        p = mpmath.mpf(events) / trials
+        denominator = 1 + z * z / trials
+        centre = (p + z * z / (2 * trials)) / denominator
+        half = (
+            z
+            * mpmath.sqrt(p * (1 - p) / trials + z * z / (4 * trials**2))
+            / denominator
+        )
+        return float(max(centre - half, 0)), float(min(centre + half, 1))
+
+    def test_levels_within_rounding_of_one(self) -> None:
+        """``0.9999999999999999`` once raised an internal error."""
+        for level in (0.9999999999999999, 1.0 - 2.0**-53, 1.0 - 2.0**-52, 0.999999):
+            for events, trials in ((3, 10), (1, 5), (50, 100)):
+                with self.subTest(level=level, events=events, trials=trials):
+                    counter = ExceedanceCounter()
+                    for index in range(trials):
+                        counter.push(index < events)
+                    low, high = counter.wilson_interval(confidence=level)
+                    want_low, want_high = self.reference(events, trials, level)
+                    self.assertAlmostEqual(low, want_low, delta=1e-9)
+                    self.assertAlmostEqual(high, want_high, delta=1e-9)
+
+    def test_ordinary_levels_are_unchanged(self) -> None:
+        """The usual 95 percent interval of 3 events in 10 trials."""
+        counter = ExceedanceCounter()
+        for index in range(10):
+            counter.push(index < 3)
+        low, high = counter.wilson_interval()
+        want_low, want_high = self.reference(3, 10, 0.95)
+        self.assertAlmostEqual(low, want_low, delta=1e-12)
+        self.assertAlmostEqual(high, want_high, delta=1e-12)
 
 
 if __name__ == "__main__":

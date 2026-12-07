@@ -3450,7 +3450,9 @@ class ExceedanceCounter:
         :mod:`uncertis.stats.inference`.
 
         Args:
-            confidence: Nominal two-sided level strictly between zero and one.
+            confidence: Nominal two-sided level strictly between zero and one;
+                a level closer to one than the double spacing allows for
+                ``0.5 + 0.5 * confidence`` is handled through the lower tail.
 
         Returns:
             ``(lower, upper)`` clipped to ``[0, 1]``.
@@ -3470,7 +3472,14 @@ class ExceedanceCounter:
             raise ValueError("confidence must be strictly between zero and one")
         n = self._trials
         estimate = self.proportion
-        critical = NormalDist().inv_cdf(0.5 + 0.5 * level)
+        upper_probability = 0.5 + 0.5 * level
+        if upper_probability < 1.0:
+            critical = NormalDist().inv_cdf(upper_probability)
+        else:
+            # ``0.5 + 0.5 * level`` rounds to one for a level within an
+            # eighth of the spacing of one; the critical value is then taken
+            # from the lower tail, which is exact.
+            critical = -NormalDist().inv_cdf(0.5 * (1.0 - level))
         squared = critical**2
         denominator = 1.0 + squared / n
         center = (estimate + squared / (2.0 * n)) / denominator
