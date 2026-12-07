@@ -1467,6 +1467,9 @@ _WEIGHT_SCALE_FIELDS = (
     "scaled_s",
 )
 
+_PAIR_FIELD = ("scaled_pair_weight",)
+_CANCELLATION_LIMIT = 1e-3
+
 _WEIGHT_KEEP_LIMIT = 256
 _WEIGHT_REBASE_LIMIT = 400
 
@@ -1632,11 +1635,34 @@ def _recentred_mean(shift: float, mean: float, half_step: float) -> tuple[float,
     return absolute, 0.0
 
 
+def _pair_weight_from_sums(weight: float, weight_sq: float) -> float:
+    """Return ``sum_{i<j} w_i w_j = (W^2 - V) / 2`` from the two totals.
+
+    Used only for a state written before the pair sum was kept; the
+    subtraction can cancel when one weight dominates, which is the defect the
+    running sum avoids.
+
+    Args:
+        weight: Weight total ``W`` in the kept units.
+        weight_sq: Squared-weight total ``V`` in the same units.
+
+    Returns:
+        The non-negative pair sum.
+
+    References:
+        [REF-WEST-1979]. No equation is evaluated.
+
+    """
+    return max(0.5 * (weight * weight - weight_sq), 0.0)
+
+
 class WeightedRunningMoments:
     """Mergeable one-pass weighted mean and variance (West's algorithm).
 
     Stores the weight total ``W = sum w_i``, the squared-weight total
-    ``V = sum w_i^2``, the weighted mean, and
+    ``V = sum w_i^2``, the pair sum ``P = sum_{i<j} w_i w_j`` (so that
+    ``W^2 - V = 2 P``, accumulated as a sum of positive terms because the
+    difference cancels when one weight dominates), the weighted mean, and
     ``S = sum w_i (x_i - mean)^2`` [EQ-STAT-STREAM-004]. Weights of extreme
     magnitude are kept internally divided by a power of two, so the mean,
     every variance convention except ``"frequency"`` (whose denominator
@@ -1665,6 +1691,7 @@ class WeightedRunningMoments:
         "_shift",
         "_weight",
         "_weight_sq",
+        "_pairs",
         "_wexp",
         "_mean",
         "_s",
@@ -1698,6 +1725,7 @@ class WeightedRunningMoments:
         self._shift = 0.0
         self._weight = 0.0
         self._weight_sq = 0.0
+        self._pairs = 0.0
         self._wexp = 0
         self._mean = 0.0
         self._s = 0.0
@@ -1770,6 +1798,7 @@ class WeightedRunningMoments:
         self._s += old_weight * delta * r
         self._weight = new_weight
         self._weight_sq += w * w
+        self._pairs += w * old_weight
 
     def _rebase(self, exponent: int) -> None:
         """Re-express the stored weight sums relative to ``2**exponent``.
@@ -1787,6 +1816,7 @@ class WeightedRunningMoments:
         shift = self._wexp - exponent
         self._weight = _rescale(self._weight, shift)
         self._weight_sq = _rescale(self._weight_sq, 2 * shift)
+        self._pairs = _rescale(self._pairs, 2 * shift)
         self._s = _rescale(self._s, shift)
         self._wexp = exponent
 
@@ -1828,6 +1858,7 @@ class WeightedRunningMoments:
             result._shift = source._shift
             result._weight = source._weight
             result._weight_sq = source._weight_sq
+            result._pairs = source._pairs
             result._wexp = source._wexp
             result._mean = source._mean
             result._s = source._s
@@ -1860,6 +1891,11 @@ class WeightedRunningMoments:
         result._weight = total
         result._weight_sq = _rescale(self._weight_sq, 2 * shift_a) + _rescale(
             other._weight_sq, 2 * shift_b
+        )
+        result._pairs = (
+            _rescale(self._pairs, 2 * shift_a)
+            + _rescale(other._pairs, 2 * shift_b)
+            + w_a * w_b
         )
         result._mean = shifted_mean
         result._s = (
@@ -1949,7 +1985,11 @@ class WeightedRunningMoments:
             [EQ-STAT-STREAM-009]. No equation is evaluated.
 
         """
-        _restore_slots(self, state, {**_POLICY_DEFAULTS, "_wexp": 0})
+        _restore_slots(
+            self, state, {**_POLICY_DEFAULTS, "_wexp": 0, "_pairs": math.nan}
+        )
+        if math.isnan(self._pairs):
+            self._pairs = _pair_weight_from_sums(self._weight, self._weight_sq)
 
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
@@ -1988,7 +2028,16 @@ class WeightedRunningMoments:
             ``scaled_squared_weight`` and ``scaled_s``, which restore the
             accumulator exactly; the four fields are written together or not
             at all, and a state without them (written before they existed, or
-            with weights of ordinary size) is read as before.
+            with weights of ordinary size) is read as before. The pair sum is
+            written as ``scaled_pair_weight`` (in the kept units, equal to the
+            unscaled sum when there is no ``weight_exponent``) when the
+            accumulator keeps scaled weights, or when ``(W^2 - V) / 2``
+            would lose accuracy (the pair sum is below one thousandth of
+            ``W^2 / 2``) and differs from it; a state without the field is
+            read with the pair sum derived as ``(W^2 - V) / 2``, which is
+            accurate except when one weight dominates, and a restored
+            accumulator of comparable ordinary weights can differ from the
+            saved one in the last bit of its reliability variance.
 
         Equation:
             [EQ-STAT-STREAM-012].
@@ -2011,6 +2060,12 @@ class WeightedRunningMoments:
             "s": encode_float(_rescale(self._s, self._wexp)),
             "excluded": _excluded_state(self._excluded),
         }
+        derived = _pair_weight_from_sums(self._weight, self._weight_sq)
+        if self._pairs != derived and (
+            self._wexp != 0
+            or 2.0 * self._pairs < _CANCELLATION_LIMIT * (self._weight * self._weight)
+        ):
+            state["scaled_pair_weight"] = encode_float(self._pairs)
         if self._wexp:
             state["weight_exponent"] = self._wexp
             state["scaled_total_weight"] = encode_float(self._weight)
@@ -2035,7 +2090,8 @@ class WeightedRunningMoments:
                 pushes and merges (a negative count, weight total or weighted
                 sum of squares, non-zero moments with a zero weight total, a
                 weight total with no observation, a sum of squared weights
-                above the square of the total, signed zeros, a count above
+                above the square of the total, a pair sum that is negative or
+                disagrees with the two totals, signed zeros, a count above
                 ``2**63``, exclusions under ``"raise"``). ``"inf"``, ``"-inf"``
                 and ``"nan"`` are accepted for the weight total, the sum of
                 squared weights, the mean and ``s``, which can overflow.
@@ -2047,6 +2103,7 @@ class WeightedRunningMoments:
             [EQ-STAT-STREAM-012].
 
         """
+        state, pair_extra = _split_optional(state, _PAIR_FIELD)
         state, extras = _split_optional(state, _WEIGHT_SCALE_FIELDS)
         reader = StateReader(
             state, _WEIGHTED_FIELDS, type_name="WeightedRunningMoments"
@@ -2098,6 +2155,17 @@ class WeightedRunningMoments:
                         name, f"does not match the unscaled field, got {kept!r}"
                     )
             weight, weight_sq, s = scaled
+        pairs: float | None = None
+        if pair_extra:
+            pairs = decode_float(
+                pair_extra["scaled_pair_weight"],
+                name="state['scaled_pair_weight']",
+                allow_nonfinite=True,
+            )
+            if pairs < 0.0:
+                raise reader.refuse(
+                    "scaled_pair_weight", f"must be non-negative, got {pairs!r}"
+                )
         for name, value in (
             ("total_weight", weight),
             ("total_squared_weight", weight_sq),
@@ -2116,6 +2184,11 @@ class WeightedRunningMoments:
                     raise reader.refuse(
                         name, f"must be +0.0 when total_weight is 0.0, got {value!r}"
                     )
+            if pairs is not None and not _plus_zero(pairs):
+                raise reader.refuse(
+                    "scaled_pair_weight",
+                    f"must be +0.0 when total_weight is 0.0, got {pairs!r}",
+                )
         else:
             if count == 0:
                 raise reader.refuse(
@@ -2130,6 +2203,19 @@ class WeightedRunningMoments:
                     "total_squared_weight",
                     f"must not exceed total_weight squared, got {weight_sq!r}",
                 )
+            if (
+                pairs is not None
+                and math.isfinite(weight)
+                and math.isfinite(weight_sq)
+                and math.isfinite(pairs)
+                and abs(weight * weight - weight_sq - 2.0 * pairs)
+                > 1e-6 * weight * weight + _rounding_floor(count)
+            ):
+                raise reader.refuse(
+                    "scaled_pair_weight",
+                    "does not match total_weight and total_squared_weight, "
+                    f"got {pairs!r}",
+                )
         result = cls(nonfinite=policy)
         result._count = count
         result._shift = shift
@@ -2143,6 +2229,11 @@ class WeightedRunningMoments:
             result._weight = _rescale(weight, -result._wexp)
             result._weight_sq = _rescale(weight_sq, -2 * result._wexp)
             result._s = _rescale(s, -result._wexp)
+        result._pairs = (
+            _pair_weight_from_sums(result._weight, result._weight_sq)
+            if pairs is None
+            else (pairs if extras else _rescale(pairs, -2 * result._wexp))
+        )
         result._mean = mean
         result._excluded = excluded
         return result
@@ -2210,7 +2301,11 @@ class WeightedRunningMoments:
         as repeat counts and divides by ``W - 1``; ``"reliability"`` treats
         weights as relative precisions and divides by ``W - sum w^2 / W``,
         which is unbiased for independent values with a common variance.
-        Population and reliability variances, like the mean and the effective
+        The reliability denominator is ``W - V / W``; where that subtraction
+        would cancel (the pair sum ``P = sum_{i<j} w_i w_j`` is below one
+        thousandth of ``W^2 / 2``, because one weight dominates) it is formed
+        as ``2 P / W`` instead, which has no cancellation. Population and
+        reliability variances, like the mean and the effective
         sample size, are unchanged by a common factor of the weights;
         ``"frequency"`` is not, because its denominator ``W - 1`` is in
         absolute units.
@@ -2223,8 +2318,10 @@ class WeightedRunningMoments:
 
         Raises:
             ValueError: If ``kind`` is unknown, the denominator is not
-                positive, or the variance exceeds the largest double (``S``
-                overflowed or the quotient does).
+                positive (for the reliability kind this holds only for a
+                single observation with weight, or when all the weight is on
+                one observation), or the variance exceeds the largest double
+                (``S`` overflowed or the quotient does).
 
         Equation:
             [EQ-STAT-STREAM-004].
@@ -2241,6 +2338,8 @@ class WeightedRunningMoments:
             denominator = self._weight - _rescale(1.0, -self._wexp)
         elif kind == "reliability":
             denominator = self._weight - self._weight_sq / self._weight
+            if 2.0 * self._pairs < _CANCELLATION_LIMIT * (self._weight * self._weight):
+                denominator = 2.0 * self._pairs / self._weight
         else:
             raise ValueError("kind must be 'population', 'frequency', or 'reliability'")
         if denominator <= 0.0:
