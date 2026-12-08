@@ -10674,6 +10674,338 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "a fit made the old way keeps its value but is given a wrong covariance"
         ),
     ),
+    Mutant(
+        name="adr0501_common_mean_data_not_scaled",
+        path="uncertis/measurement/inference/imputation_stacked_lr.py",
+        old=(
+            "    scaled = [[math.ldexp(v, -exponent) for v in row] for row in data]\n"
+        ),
+        new="    exponent = 0\n    scaled = data\n",
+        tests=("test_assurance_guard_common_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the common-mean fit of data in a very large or very small "
+            "unit overflows or loses its digits because the data are no "
+            "longer divided by a power of two"
+        ),
+    ),
+    Mutant(
+        name="adr0501_common_mean_log_det_unit_lost",
+        path="uncertis/measurement/inference/imputation_stacked_lr.py",
+        old=("    log_det = log_det_spd(cov) + 2.0 * p * exponent * math.log(2.0)\n"),
+        new="    log_det = log_det_spd(cov)\n",
+        tests=("test_assurance_guard_common_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the log-likelihoods of the common-mean fit change with the "
+            "unit of the data because the scaling is not put back into "
+            "the log-determinant"
+        ),
+    ),
+    Mutant(
+        name="adr0501_common_mean_origin_shift_lost",
+        path="uncertis/measurement/inference/imputation_stacked_lr.py",
+        old="    shift = list(data[0])\n",
+        new="    shift = [0.0] * p\n",
+        tests=("test_assurance_guard_common_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the common-mean fit of data far from zero loses its digits "
+            "because the moments are no longer formed about the first row"
+        ),
+    ),
+    Mutant(
+        name="adr0501_common_mean_difference_from_rounded_means",
+        path="uncertis/measurement/inference/imputation_stacked_lr.py",
+        old=(
+            "            ones_p[j] * ((shift[i] - shift[j]) + (offset[i] "
+            "- offset[j]))\n"
+        ),
+        new=(
+            "            ones_p[j] * ((shift[i] + offset[i]) - (shift[j] "
+            "+ offset[j]))\n"
+        ),
+        tests=("test_assurance_guard_common_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the common mean of data with a large offset is wrong in its "
+            "last digits because the means are added before they are "
+            "subtracted"
+        ),
+    ),
+    Mutant(
+        name="adr0501_common_mean_covariance_unit_sign",
+        path="uncertis/measurement/inference/imputation_stacked_lr.py",
+        old="    twice = 2 * exponent\n",
+        new="    twice = -2 * exponent\n",
+        tests=("test_assurance_guard_common_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the covariance of the common-mean fit is given in the wrong "
+            "unit, scaled the opposite way, whenever the data are not of "
+            "order one"
+        ),
+    ),
+    Mutant(
+        name="adr0501_common_mean_overflow_unnamed",
+        path="uncertis/measurement/inference/imputation_stacked_lr.py",
+        old=(
+            '    except OverflowError:\n        raise ValueError(\n            f"{name}'
+        ),
+        new=(
+            "    except ZeroDivisionError:\n        raise "
+            'ValueError(\n            f"{name}'
+        ),
+        tests=("test_assurance_guard_common_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a covariance that is not a finite double raises an "
+            "unrelated overflow error instead of a message that names "
+            "the covariance"
+        ),
+    ),
+    Mutant(
+        name="adr0501_concordance_interval_unit_not_removed",
+        path="uncertis/measurement/comparison/proficiency.py",
+        old="    xs, ys = _common_unit_scaled(xs, ys)\n",
+        new="",
+        tests=("test_assurance_guard_concordance_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the concordance interval of readings in a very large or "
+            "very small unit overflows or loses its digits because the "
+            "readings are not scaled"
+        ),
+    ),
+    Mutant(
+        name="adr0501_concordance_interval_scaled_up",
+        path="uncertis/measurement/comparison/proficiency.py",
+        old="        [math.ldexp(v, -exponent) for v in xs],\n",
+        new="        [math.ldexp(v, exponent) for v in xs],\n",
+        tests=("test_assurance_guard_concordance_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the concordance interval of large readings overflows "
+            "because the first sample is multiplied by the power of two "
+            "instead of divided"
+        ),
+    ),
+    Mutant(
+        name="adr0501_concordance_second_sample_unscaled",
+        path="uncertis/measurement/comparison/proficiency.py",
+        old="        [math.ldexp(v, -exponent) for v in ys],\n",
+        new="        [v for v in ys],\n",
+        tests=("test_assurance_guard_concordance_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the concordance interval is wrong when the two samples are "
+            "in a large unit because only the first sample is scaled"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ellipse_outer_unit_zero",
+        path="uncertis/engineering/aerospace/ascent.py",
+        old="    outer = _exponent_of_largest([*xs, *ys])\n",
+        new="    outer = 0\n",
+        tests=("test_assurance_guard_dispersion_ellipse_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the dispersion ellipse of samples in a very large or very "
+            "small unit overflows or underflows because no common "
+            "scaling is applied"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ellipse_x_not_scaled",
+        path="uncertis/engineering/aerospace/ascent.py",
+        old="    xs = [math.ldexp(v, -outer) for v in xs]\n",
+        new="",
+        tests=("test_assurance_guard_dispersion_ellipse_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the dispersion ellipse is distorted when the samples are in "
+            "a large unit because the first coordinate is not scaled "
+            "like the second"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ellipse_centre_not_scaled_back",
+        path="uncertis/engineering/aerospace/ascent.py",
+        old="        (math.ldexp(mx, outer), math.ldexp(my, outer)),\n",
+        new="        (mx, my),\n",
+        tests=("test_assurance_guard_dispersion_ellipse_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the centre of the dispersion ellipse is returned in the "
+            "scaled unit instead of the unit of the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ellipse_major_axis_unit_sign",
+        path="uncertis/engineering/aerospace/ascent.py",
+        old="_unscaled_semi_axis(k * math.sqrt(lam1), outer)",
+        new="_unscaled_semi_axis(k * math.sqrt(lam1), -outer)",
+        tests=("test_assurance_guard_dispersion_ellipse_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the major semi-axis of the dispersion ellipse is scaled "
+            "back the wrong way, so it is wrong by a power of two squared"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ellipse_infinite_axis_accepted",
+        path="uncertis/engineering/aerospace/ascent.py",
+        old="    if not 0.0 < axis < math.inf:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_dispersion_ellipse_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a dispersion ellipse whose semi-axis is not a finite "
+            "positive double is returned instead of refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ellipse_overflow_not_converted",
+        path="uncertis/engineering/aerospace/ascent.py",
+        old="    except OverflowError:\n        axis = math.inf\n",
+        new="    except ZeroDivisionError:\n        axis = math.inf\n",
+        tests=("test_assurance_guard_dispersion_ellipse_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a semi-axis that overflows raises an unrelated overflow "
+            "error instead of the message that the semi-axis is not "
+            "representable"
+        ),
+    ),
+    Mutant(
+        name="adr0501_l_moments_centring_removed",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="    deviations = [x - centre for x in ordered]\n",
+        new="    deviations = list(ordered)\n",
+        tests=("test_assurance_guard_extremes_scale.LMomentsOffsetTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the higher sample L-moments of data with a large offset "
+            "lose their digits because the deviations from the median "
+            "are not formed"
+        ),
+    ),
+    Mutant(
+        name="adr0501_l_moments_mean_from_deviations",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="        math.fsum(ordered) / n,\n",
+        new="        b[0],\n",
+        tests=("test_assurance_guard_extremes_scale.LMomentsOffsetTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the first sample L-moment, the mean, is wrong by the offset "
+            "because it is read from the centred sums"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mean_residual_life_not_scaled",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="    exponent = math.frexp(max(excess))[1]\n",
+        new="    exponent = 0\n",
+        tests=("test_assurance_guard_extremes_scale.MeanResidualLifeScaleTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the mean residual life of excesses of very large size "
+            "overflows in the squares because the excesses are not "
+            "divided by a power of two"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mean_residual_life_scaled_up",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="    scaled = [math.ldexp(e, -exponent) for e in excess]\n",
+        new="    scaled = [math.ldexp(e, exponent) for e in excess]\n",
+        tests=("test_assurance_guard_extremes_scale.MeanResidualLifeScaleTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the mean residual life of large excesses overflows because "
+            "the excesses are multiplied by the power of two instead of "
+            "divided"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mean_residual_life_upper_not_scaled_back",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="        upper = math.ldexp(mean + half, exponent)\n",
+        new="        upper = mean + half\n",
+        tests=("test_assurance_guard_extremes_scale.MeanResidualLifeScaleTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the upper confidence limit of the mean residual life is "
+            "returned in the scaled unit while the mean and the lower "
+            "limit are in the unit of the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mean_residual_life_infinite_excess_accepted",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old="    if not all(math.isfinite(e) for e in excess):\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_extremes_scale.MeanResidualLifeScaleTest",),
+        origin="ADR-0501",
+        meaning=(
+            "an excess that is not a finite double is accepted and gives "
+            "a nan or infinite mean residual life instead of an error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mean_residual_life_overflow_unnamed",
+        path="uncertis/engineering/risk/hazard/extremes.py",
+        old=(
+            "    except OverflowError:\n        raise "
+            'ValueError(\n            "a confidence limit'
+        ),
+        new=(
+            "    except ZeroDivisionError:\n        raise "
+            'ValueError(\n            "a confidence limit'
+        ),
+        tests=("test_assurance_guard_extremes_scale.MeanResidualLifeScaleTest",),
+        origin="ADR-0501",
+        meaning=(
+            "a confidence limit that overflows raises an unrelated "
+            "overflow error instead of a message that names the limit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_location_centring_removed",
+        path="uncertis/stats/inference/regression/robust.py",
+        old="    sample = [x - origin for x in raw]\n",
+        new="    sample = list(raw)\n    origin = 0.0\n",
+        tests=("test_assurance_guard_robust_location_offset",),
+        origin="ADR-0501",
+        meaning=(
+            "the robust location of data far from zero loses its digits "
+            "because the sample is not centred before the iteration"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_location_origin_not_added_back",
+        path="uncertis/stats/inference/regression/robust.py",
+        old="    mu += origin\n",
+        new="",
+        tests=("test_assurance_guard_robust_location_offset",),
+        origin="ADR-0501",
+        meaning=(
+            "the robust location is returned relative to the centring "
+            "point instead of in the unit and origin of the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_location_origin_subtracted",
+        path="uncertis/stats/inference/regression/robust.py",
+        old="    mu += origin\n",
+        new="    mu -= origin\n",
+        tests=("test_assurance_guard_robust_location_offset",),
+        origin="ADR-0501",
+        meaning=(
+            "the robust location is shifted the wrong way by twice the centring point"
+        ),
+    ),
     # --- end of the numerical assurance block ---
 )
 
