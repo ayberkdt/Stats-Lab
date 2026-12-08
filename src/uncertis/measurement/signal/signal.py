@@ -2,11 +2,12 @@
 
 Offline kernels for uniformly sampled records, standard library only:
 
-- the discrete Fourier transform with a stated convention, a radix-2 FFT
-  and a direct reference, the inverse and the Parseval residual
+- the discrete Fourier transform of a record of any length with a stated
+  convention, a direct reference, the inverse and the Parseval residual
   [EQ-MEAS-SIG-001]; the sums are computed by
-  :mod:`uncertis.numerics.transforms`, which has the transforms for other
-  lengths, other scale conventions and plans that are kept;
+  :mod:`uncertis.numerics.transforms` (a power of two by its radix-2
+  kernel, any other length by the kernel its planner chooses), which also
+  has the other scale conventions and plans that are kept;
 - the periodic Hann window with its coherent gain and equivalent noise
   bandwidth [EQ-MEAS-SIG-002];
 - one-sided power spectral densities in quantity squared per hertz by the
@@ -136,23 +137,26 @@ def _complex_samples(values: Sequence[complex], name: str) -> list[complex]:
 def _transform_method(n: int, method: str) -> str:
     """Return the method of ``uncertis.numerics.transforms`` for a selector.
 
-    The three selectors of this module keep their meaning: ``"fft"`` is the
-    radix-2 transform, ``"direct"`` the defining sum, and ``"auto"`` the
-    first for a power-of-two length and the second otherwise.
+    ``"fft"`` is the radix-2 transform and ``"direct"`` the defining sum, as
+    they always were. ``"auto"`` is the radix-2 transform for a power-of-two
+    length, as before, and for every other length the kernel that the
+    transform package plans (mixed radix for a smooth length, Bluestein's
+    algorithm otherwise), where it used to be the defining sum.
 
     Args:
         n: Transform length, at least one.
         method: ``"auto"``, ``"direct"`` or ``"fft"``.
 
     Returns:
-        ``"radix2"`` or ``"direct"``.
+        ``"radix2"``, ``"direct"`` or ``"auto"``.
 
     Raises:
         ValueError: If the selector is unknown, or ``"fft"`` is requested
             for a length that is not a power of two.
 
     References:
-        [EQ-MEAS-SIG-001]. No mathematical equation is evaluated.
+        [EQ-MEAS-SIG-001], [EQ-NUM-FFT-007]. No mathematical equation is
+        evaluated.
 
     """
     if method not in ("auto", "direct", "fft"):
@@ -160,7 +164,37 @@ def _transform_method(n: int, method: str) -> str:
     pow2 = n & (n - 1) == 0
     if method == "fft" and not pow2:
         raise ValueError("the radix-2 FFT needs a power-of-two length")
-    return "radix2" if method == "fft" or (method == "auto" and pow2) else "direct"
+    if method == "direct":
+        return "direct"
+    return "radix2" if pow2 else "auto"
+
+
+def _hermitian_half(spectrum: list[complex]) -> list[complex] | None:
+    """Return bins ``0 .. N // 2`` of an exactly Hermitian spectrum.
+
+    Args:
+        spectrum: ``N`` finite coefficients.
+
+    Returns:
+        The first ``N // 2 + 1`` coefficients when ``X_k == conj(X_(N-k))``
+        holds exactly for every ``k`` (so that bin 0 and, for even ``N``,
+        bin ``N / 2`` are real): the spectrum of a real record. ``None``
+        otherwise.
+
+    References:
+        [EQ-MEAS-SIG-001], [EQ-NUM-FFT-006]. No mathematical equation is
+        evaluated.
+
+    """
+    n = len(spectrum)
+    if spectrum[0].imag != 0.0:
+        return None
+    if n % 2 == 0 and spectrum[n // 2].imag != 0.0:
+        return None
+    for k in range(1, (n + 1) // 2):
+        if spectrum[k] != spectrum[n - k].conjugate():
+            return None
+    return spectrum[: n // 2 + 1]
 
 
 def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
@@ -168,15 +202,18 @@ def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
 
     No scale factor is applied in the forward direction; the inverse
     divides by ``N``. The sums are computed by
-    :mod:`uncertis.numerics.transforms`, which also offers a fast transform
-    for lengths that are not powers of two; the selectors here keep their
-    meaning.
+    :mod:`uncertis.numerics.transforms`, whose kernels cost ``O(N log N)``
+    at every length. The spectrum of a real record is Hermitian exactly:
+    bin 0 and, for even ``N``, bin ``N / 2`` have a zero imaginary part and
+    bin ``N - k`` is the conjugate of bin ``k``.
 
     Args:
         x: Samples, non-empty.
-        method: ``"direct"`` (O(N^2) reference, any length), ``"fft"``
-            (radix-2, length a power of two) or ``"auto"`` (the FFT for
-            powers of two, the direct sum otherwise).
+        method: ``"auto"`` (a fast transform at every length: radix-2 for a
+            power of two, mixed radix or Bluestein's algorithm otherwise),
+            ``"direct"`` (the defining sum, ``O(N^2)``, any length) or
+            ``"fft"`` (radix-2 only; refuses a length that is not a power
+            of two).
 
     Returns:
         The ``N`` complex coefficients, bin ``k`` at ``k fs / N`` hertz.
@@ -195,11 +232,26 @@ def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
 
     """
     data = _complex_samples(x, "x")
-    return _transforms.fft(data, method=_transform_method(len(data), method))
+    chosen = _transform_method(len(data), method)
+    if chosen == "auto" and all(value.imag == 0.0 for value in data):
+        # A real record goes to the real kernel, half the work, and the
+        # other half of the spectrum is its conjugate: the symmetry is then
+        # exact, as it is for the defining sum and for the radix-2 kernel,
+        # where a complex kernel of another length leaves rounding in the
+        # imaginary part of the Nyquist bin.
+        half = _transforms.rfft([value.real for value in data])
+        mirror = half[(len(data) - 1) // 2 : 0 : -1]
+        return half + tuple(value.conjugate() for value in mirror)
+    return _transforms.fft(data, method=chosen)
 
 
 def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the inverse transform ``x_n = (1/N) sum_k X_k e^(+2 pi i k n / N)``.
+
+    The inverse of an exactly Hermitian spectrum (that of a real record)
+    has zero imaginary parts, exactly, at every length that is not a power
+    of two and with ``"direct"``; the radix-2 kernel leaves rounding there,
+    as it always did.
 
     Args:
         spectrum: Coefficients ``X_k``, non-empty.
@@ -224,7 +276,13 @@ def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex,
     # The refusals keep the wording they had, which names the argument
     # ``x`` of the forward transform.
     data = _complex_samples(spectrum, "x")
-    return _transforms.ifft(data, method=_transform_method(len(data), method))
+    chosen = _transform_method(len(data), method)
+    if chosen == "auto":
+        half = _hermitian_half(data)
+        if half is not None:
+            samples = _transforms.irfft(half, len(data))
+            return tuple(complex(value) for value in samples)
+    return _transforms.ifft(data, method=chosen)
 
 
 def rfft(x: Sequence[float]) -> tuple[complex, ...]:

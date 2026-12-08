@@ -21,7 +21,8 @@ Three structures keep ``apply``, ``solve`` and ``log_det`` cheaper
 - **symmetric Toeplitz**, ``T_ij = t_|i-j|`` (a stationary series on a
   regular grid). The solve is the Levinson recursion in ``O(n^2)`` and the
   determinant is the product of the prediction-error variances that the
-  recursion produces.
+  recursion produces; the product is a convolution, ``O(n log n)`` by
+  :class:`uncertis.numerics.transforms.ToeplitzOperator`.
 
 A linear goal ``g' theta`` of the readings has variance ``g' Sigma g``
 (:func:`goal_variance`), which needs only ``apply``. The trace of ``Sigma`` or
@@ -75,6 +76,7 @@ from uncertis.numerics.linalg import (
     cholesky_solve,
     hutchinson_trace,
 )
+from uncertis.numerics.transforms import ToeplitzOperator
 
 __all__ = [
     "BlockDiagonalMatrix",
@@ -399,6 +401,7 @@ class SymmetricToeplitz:
             raise ValueError("first_column[0] must be positive")
         self._t = column
         self._cache: float | None = None
+        self._operator: ToeplitzOperator | None = None
 
     @property
     def dimension(self) -> int:
@@ -411,7 +414,16 @@ class SymmetricToeplitz:
         return len(self._t)
 
     def apply(self, vector: Sequence[float]) -> Vector:
-        """Return ``T v`` in ``O(n^2)`` without forming ``T``.
+        """Return ``T v`` without forming ``T``.
+
+        The product is that of
+        :class:`uncertis.numerics.transforms.ToeplitzOperator`: at small
+        orders the defining sum, each row summed by ``math.fsum``; above
+        them a circular convolution of a length at least ``2 n - 1``, which
+        costs ``O(n log n)`` and whose rounding error is of the order of the
+        unit roundoff times ``||t||_2 ||v||_2`` in every entry, instead of
+        times the products of that row. The transform of the sequence is
+        kept between calls.
 
         Args:
             vector: Finite vector of length ``n``.
@@ -419,16 +431,19 @@ class SymmetricToeplitz:
         Returns:
             The product.
 
+        Raises:
+            ValueError: If the vector has the wrong length or is not finite.
+            OverflowError: If an entry of the product is not representable
+                in binary64.
+
         References:
-            [EQ-MEAS-COV-003].
+            [EQ-MEAS-COV-003], [EQ-NUM-TOEP-001].
 
         """
         v = _vector(vector, self.dimension, "vector")
-        t = self._t
-        n = len(t)
-        return tuple(
-            math.fsum(t[abs(i - j)] * v[j] for j in range(n)) for i in range(n)
-        )
+        if self._operator is None:
+            self._operator = ToeplitzOperator(self._t)
+        return tuple(self._operator.matvec(v))
 
     def _levinson(self, b: Vector) -> tuple[Vector, float]:
         """Run the Levinson recursion for ``T x = b``.
