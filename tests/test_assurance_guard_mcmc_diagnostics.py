@@ -706,5 +706,36 @@ class DampedNewtonStep(unittest.TestCase):
         self.assertEqual(evaluations, 41)
 
 
+class NewtonPointOutsideTheSupport(unittest.TestCase):
+    """A mode that the Newton steps cannot reach is not given as found."""
+
+    def test_no_admissible_step_keeps_the_point_and_is_not_converged(self) -> None:
+        """The density vanishes beyond ``1e-6`` of the start; the mode is ``5e7`` away.
+
+        BFGS stops at the start, because the gradient norm ``5e-9`` is below
+        its absolute tolerance. The Newton decrement there is ``0.25``, and
+        every trial of the damped step, down to ``2**-40`` of the full step
+        (``4.5e-5``), lies outside the support.
+        """
+        scale = 1e8
+        start = 0.5 * scale
+
+        def log_density(x):
+            """Return a Gaussian log-density on a window about the start."""
+            value = x[0]
+            if value - start > 1e-6 or start - value > 1e-6:
+                return -math.inf
+            return -0.5 * (value / scale) * (value / scale)
+
+        for option in ("auto", "autodiff", "reverse"):
+            with self.subTest(gradient=option):
+                result = laplace_approximation(log_density, (start,), gradient=option)
+                self.assertFalse(result.converged)
+                self.assertEqual(result.mode, (start,))
+                self.assertAlmostEqual(
+                    result.covariance[0][0] / scale**2, 1.0, delta=1e-9
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
