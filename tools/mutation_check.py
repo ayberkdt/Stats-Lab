@@ -11774,6 +11774,165 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "belongs to is used for a fit that holds other coefficients"
         ),
     ),
+    Mutant(
+        name="adr0501_campaign_rebuilt_fit_without_centre",
+        path="uncertis/workflow/campaign.py",
+        old='        data.get("centre"),\n',
+        new="        None,\n",
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the line rebuilt from a calibrate event has no centre, so "
+            "the inference of a campaign is refused for reference values "
+            "far from zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_rebuilt_fit_intercept_at_zero",
+        path="uncertis/workflow/campaign.py",
+        old='        data.get("centred_intercept"),\n',
+        new='        data.get("intercept"),\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the line rebuilt from a calibrate event takes its intercept "
+            "at zero as the value at the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_rebuilt_fit_covariance_at_zero",
+        path="uncertis/workflow/campaign.py",
+        old='        matrix(data.get("centred_covariance")),\n',
+        new='        matrix(data.get("covariance")),\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the line rebuilt from a calibrate event takes the "
+            "covariance at zero as the centred one, which cancels for "
+            "reference values far from zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_old_record_needs_centre",
+        path="uncertis/workflow/campaign.py",
+        old='        data.get("centre"),\n',
+        new='        data["centre"],\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a calibrate event written before the centre was stored cannot be read"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_old_record_needs_centred_intercept",
+        path="uncertis/workflow/campaign.py",
+        old='        data.get("centred_intercept"),\n',
+        new='        data["centred_intercept"],\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a calibrate event written before the centred intercept was "
+            "stored cannot be read"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_old_record_needs_centred_covariance",
+        path="uncertis/workflow/campaign.py",
+        old='        matrix(data.get("centred_covariance")),\n',
+        new='        matrix(data["centred_covariance"]),\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a calibrate event written before the centred covariance was "
+            "stored cannot be read"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_stored_fit_without_centre",
+        path="uncertis/workflow/campaign.py",
+        old='        "centre": fit.centre,\n',
+        new='        "centre": None,\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the calibrate event does not store the centre of the line, "
+            "so a campaign cannot infer for reference values far from "
+            "zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_stored_fit_intercept_at_zero",
+        path="uncertis/workflow/campaign.py",
+        old='        "centred_intercept": fit.centred_intercept,\n',
+        new='        "centred_intercept": fit.intercept,\n',
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the calibrate event stores the intercept at zero as the "
+            "value of the line at the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_stored_fit_covariance_at_zero",
+        path="uncertis/workflow/campaign.py",
+        old="            else [list(r) for r in fit.centred_covariance]\n",
+        new="            else [list(r) for r in fit.covariance]\n",
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the calibrate event stores the covariance at zero as the "
+            "centred covariance"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_stored_fit_centred_covariance_lost",
+        path="uncertis/workflow/campaign.py",
+        old="            if fit.centred_covariance is None\n",
+        new="            if fit.centred_covariance is not None\n",
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the calibrate event stores no centred covariance although the fit has one"
+        ),
+    ),
+    Mutant(
+        name="adr0501_campaign_inference_monte_carlo_dropped",
+        path="uncertis/workflow/campaign.py",
+        old=(
+            "            found = "
+            "fit.inverse_prediction(\n                "
+            "indication,\n                u_indication,\n                "
+            "monte_carlo_draws=monte_carlo_draws,\n"
+        ),
+        new=(
+            "            found = "
+            "fit.inverse_prediction(\n                "
+            "indication,\n                u_indication,\n                "
+            "monte_carlo_draws=0,\n"
+        ),
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=("the Monte Carlo check of a campaign inference is silently left out"),
+    ),
+    Mutant(
+        name="adr0501_campaign_inference_coefficients_at_zero",
+        path="uncertis/workflow/campaign.py",
+        old=(
+            "            found = fit.inverse_prediction(\n                indication,\n"
+        ),
+        new=(
+            "            found = StraightLineFit(fit.method, fit.slope, "
+            "fit.intercept, fit.covariance, "
+            "fit.standard_error_convention, fit.objective, "
+            "fit.dof).inverse_prediction(\n                indication,\n"
+        ),
+        tests=("test_assurance_guard_campaign_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inference of a campaign uses the coefficients at zero "
+            "only and is refused for reference values far from zero"
+        ),
+    ),
     # --- end of the numerical assurance block ---
 )
 
