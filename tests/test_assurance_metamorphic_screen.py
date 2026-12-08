@@ -300,6 +300,57 @@ class RunTests(unittest.TestCase):
                 "expected, not flagged: uncertis.core._scalar.not_there", out.getvalue()
             )
 
+    def test_expected_file_separates_compared_and_uncompared_names(self) -> None:
+        """A name after ``?`` is read as not compared; comments are dropped."""
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            listed = Path(folder) / "expected.txt"
+            listed.write_text(
+                "a.f  # a named refusal\n\n# a comment\n"
+                "? b.slow  # near the limit\n?c.g\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                screen._expected(str(listed)), ({"a.f"}, {"b.slow", "c.g"})
+            )
+
+    def test_a_run_that_matches_has_no_difference(self) -> None:
+        """The expected set and nothing abandoned give no line."""
+        self.assertEqual(screen.compare_with_expected({"a.f"}, [], {"a.f"}, set()), [])
+
+    def test_each_kind_of_difference_is_named(self) -> None:
+        """A new flag, a missing flag and a call without a result each get a line."""
+        lines = screen.compare_with_expected(
+            {"a.f", "a.new"}, ["b.slow"], {"a.f", "a.gone"}, set()
+        )
+        self.assertEqual(
+            lines,
+            [
+                "not expected: a.new",
+                "expected, not flagged: a.gone",
+                "no result, not listed with '?': b.slow",
+            ],
+        )
+
+    def test_an_uncompared_name_may_be_flagged_pass_or_not_return(self) -> None:
+        """Any of the three outcomes of an uncompared function is accepted."""
+        uncompared = {"b.slow"}
+        self.assertEqual(
+            screen.compare_with_expected({"b.slow"}, [], set(), uncompared), []
+        )
+        self.assertEqual(screen.compare_with_expected(set(), [], set(), uncompared), [])
+        self.assertEqual(
+            screen.compare_with_expected(set(), ["b.slow"], set(), uncompared), []
+        )
+
+    def test_an_uncompared_name_does_not_excuse_another_function(self) -> None:
+        """Only the listed name is exempt."""
+        lines = screen.compare_with_expected({"a.new"}, ["c.slow"], set(), {"b.slow"})
+        self.assertEqual(
+            lines, ["not expected: a.new", "no result, not listed with '?': c.slow"]
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

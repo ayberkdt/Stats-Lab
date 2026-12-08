@@ -43,7 +43,11 @@ Usage::
 
 The exit status is 0 when the screen ran, whatever it found; with
 ``--expect FILE`` it is 1 when the set of flagged functions differs from the
-names listed in ``FILE`` (one qualified name per line, ``#`` comments).
+names listed in ``FILE`` (one qualified name per line, ``#`` comments), or
+when a call did not return within the limit. A name written after ``?`` is
+not compared: the function may be flagged, pass, or not return in time. This
+is for a fit whose duration is near the limit, so that the verdict would
+depend on the machine.
 """
 
 from __future__ import annotations
@@ -493,14 +497,49 @@ def run(
     return report
 
 
-def _expected(path: str) -> set[str]:
+def _expected(path: str) -> tuple[set[str], set[str]]:
+    """Return the names expected to be flagged and the names not compared."""
     names = set()
+    uncompared = set()
     with open(path, encoding="utf-8") as handle:
         for line in handle:
             text = line.split("#", 1)[0].strip()
-            if text:
+            if text.startswith("?"):
+                uncompared.add(text[1:].strip())
+            elif text:
                 names.add(text)
-    return names
+    return names, uncompared
+
+
+def compare_with_expected(
+    flagged: set[str],
+    abandoned: Sequence[str],
+    expected: set[str],
+    uncompared: set[str],
+) -> list[str]:
+    """Return the differences between a run and the expected names.
+
+    Args:
+        flagged: Functions with a deviation.
+        abandoned: Functions whose call did not return within the limit.
+        expected: Names that are expected to be flagged.
+        uncompared: Names whose verdict is not compared.
+
+    Returns:
+        One line per difference; empty when the run is the expected one.
+
+    """
+    lines = [
+        f"not expected: {name}" for name in sorted(flagged - expected - uncompared)
+    ]
+    lines.extend(
+        f"expected, not flagged: {name}" for name in sorted(expected - flagged)
+    )
+    lines.extend(
+        f"no result, not listed with '?': {name}"
+        for name in sorted(set(abandoned) - uncompared)
+    )
+    return lines
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -552,13 +591,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
     status = 0
     if options.expect:
-        expected = _expected(options.expect)
-        flagged = set(by_function)
-        for name in sorted(flagged - expected):
-            print(f"not expected: {name}")
-        for name in sorted(expected - flagged):
-            print(f"expected, not flagged: {name}")
-        status = 0 if flagged == expected and not report.abandoned else 1
+        expected, uncompared = _expected(options.expect)
+        differences = compare_with_expected(
+            set(by_function), report.abandoned, expected, uncompared
+        )
+        for line in differences:
+            print(line)
+        status = 1 if differences else 0
     sys.stdout.flush()
     return status
 
