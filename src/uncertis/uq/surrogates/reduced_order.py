@@ -2216,14 +2216,15 @@ class EDMDResult:
         """Evaluate the ``index``-th approximate Koopman eigenfunction.
 
         Args:
-            index: Eigenpair index.
+            index: Eigenpair index, from ``0`` to ``len(eigenvectors) - 1``.
             state: State vector.
 
         Returns:
             ``psi(state)' xi_index``.
 
         Raises:
-            IndexError: If ``index`` is out of range.
+            IndexError: If ``index`` is out of range; a negative index is
+                refused, not counted from the end.
 
         Equation:
             [EQ-SUR-ROM-008].
@@ -2232,6 +2233,11 @@ class EDMDResult:
             [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015].
 
         """
+        if not 0 <= index < len(self.eigenvectors):
+            raise IndexError(
+                f"eigenpair index {index} is out of range for "
+                f"{len(self.eigenvectors)} eigenpairs"
+            )
         lifted = self.dictionary(state)
         xi = self.eigenvectors[index]
         return sum((p * c for p, c in zip(lifted, xi, strict=True)), 0j)

@@ -1156,7 +1156,8 @@ class SparseDistillation:
             ``sum_k c_k prod_i x_i^e_ki`` over the retained terms.
 
         Raises:
-            ValueError: If ``x`` has the wrong length.
+            ValueError: If ``x`` has the wrong length, or a monomial or the
+                sum overflows at this point.
 
         References:
             [EQ-SUR-PIML-005].
@@ -1165,11 +1166,59 @@ class SparseDistillation:
         point = _finite_vector(x, "x")
         if len(point) != len(self.exponents[0]):
             raise ValueError("x has the wrong length")
-        return math.fsum(
-            self.coefficients[k]
-            * math.prod(v**e for v, e in zip(point, self.exponents[k], strict=True))
-            for k in self.active
+        try:
+            value = math.fsum(
+                self.coefficients[k] * _monomial(point, self.exponents[k])
+                for k in self.active
+            )
+        except (OverflowError, ValueError) as error:
+            raise ValueError(
+                "the polynomial overflows at this point: a term is not representable"
+            ) from error
+        if not math.isfinite(value):
+            raise ValueError("the polynomial overflows at this point")
+        return value
+
+
+def _monomial(point: Sequence[float], exponent: Sequence[int]) -> float:
+    """Return ``prod_i point_i ** exponent_i``, refusing an overflow by name.
+
+    Raises:
+        ValueError: If a power or the product overflows; the message gives
+            the total degree of the monomial.
+
+    References:
+        [EQ-SUR-PIML-005].
+
+    """
+    try:
+        value = math.prod(v**e for v, e in zip(point, exponent, strict=True))
+    except OverflowError:
+        value = math.inf
+    if not math.isfinite(value):
+        raise ValueError(
+            f"a monomial of degree {sum(exponent)} (exponents {tuple(exponent)}) "
+            "overflows the floating-point range; rescale the inputs to order one"
         )
+    return value
+
+
+def _scaled_back(value: float, exponent: int, what: str) -> float:
+    """Return ``value * 2**exponent``, refusing a result beyond the float range.
+
+    Raises:
+        ValueError: If the result overflows.
+
+    References:
+        [EQ-SUR-PIML-005].
+
+    """
+    try:
+        return math.ldexp(value, exponent)
+    except OverflowError:
+        raise ValueError(
+            f"{what} is not representable as a float; rescale the inputs to order one"
+        ) from None
 
 
 def distill_sparse_regression(
@@ -1188,7 +1237,11 @@ def distill_sparse_regression(
     Householder-QR least squares, removes the terms with ``|c| < threshold``
     and refits the rest until the active set stops changing
     [EQ-SUR-PIML-005]. The threshold is in the units of the target per unit
-    of the monomial, so inputs should be of order one.
+    of the monomial, so inputs should be of order one. The fit is carried out
+    on the targets divided by a power of two near their largest magnitude (and
+    the threshold divided alike), so the active set does not depend on a
+    positive scale of the targets and the coefficients scale with them over
+    the whole float range.
 
     Args:
         inputs: Sample points (rows), e.g. states visited by the trajectory.
@@ -1205,7 +1258,9 @@ def distill_sparse_regression(
         TypeError: For invalid argument types.
         ValueError: If the data are ragged, non-finite, too few for the
             library, the library is numerically rank deficient on the active
-            set, or every term is pruned.
+            set, every term is pruned, a monomial of the library overflows
+            the float range for some input (the message gives its degree), or
+            a coefficient is not representable as a float.
 
     Equation:
         [EQ-SUR-PIML-005].
@@ -1250,12 +1305,16 @@ def distill_sparse_regression(
     if len(rows) <= len(exponents):
         raise ValueError("need more samples than library terms")
     library = tuple(
-        tuple(
-            math.prod(v**e for v, e in zip(row, exponent, strict=True))
-            for exponent in exponents
-        )
-        for row in rows
+        tuple(_monomial(row, exponent) for exponent in exponents) for row in rows
     )
+    peak = max(abs(v) for v in y)
+    shift = -math.frexp(peak)[1] if peak > 0.0 else 0
+    y_unit = tuple(math.ldexp(v, shift) for v in y)
+    try:
+        cut_unit = math.ldexp(cut, shift)
+    except OverflowError:
+        cut_unit = math.inf
+    cut_unit = max(cut_unit, 5e-324)
     active = list(range(len(exponents)))
     converged = False
     rounds = 0
@@ -1271,12 +1330,18 @@ def distill_sparse_regression(
         factor = householder_qr(sub)
         if not factor.full_rank:
             raise ValueError("the monomial library is rank deficient on the data")
-        return tuple(factor.solve(y))
+        solution = tuple(factor.solve(y_unit))
+        if not all(math.isfinite(c) for c in solution):
+            raise ValueError(
+                "a fitted coefficient is not representable as a float; "
+                "rescale the inputs to order one"
+            )
+        return solution
 
     for _ in range(limit):
         rounds += 1
         fitted = refit(active)
-        keep = [k for k, c in zip(active, fitted, strict=True) if abs(c) >= cut]
+        keep = [k for k, c in zip(active, fitted, strict=True) if abs(c) >= cut_unit]
         if len(keep) == len(active):
             converged = True
             break
@@ -1287,13 +1352,18 @@ def distill_sparse_regression(
     coefficients = [0.0] * len(exponents)
     for k, c in zip(active, final, strict=True):
         coefficients[k] = c
-    misfit = math.sqrt(
+    misfit_unit = math.sqrt(
         math.fsum(
             (math.fsum(coefficients[k] * row[k] for k in active) - target) ** 2
-            for row, target in zip(library, y, strict=True)
+            for row, target in zip(library, y_unit, strict=True)
         )
         / len(y)
     )
+    misfit = _scaled_back(misfit_unit, -shift, "the residual")
+    coefficients = [
+        _scaled_back(c, -shift, f"the coefficient of {names[k]}")
+        for k, c in enumerate(coefficients)
+    ]
     return SparseDistillation(
         names=tuple(names),
         exponents=tuple(exponents),

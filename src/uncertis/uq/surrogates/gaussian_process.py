@@ -455,6 +455,51 @@ def _split_parameters(
     return signal, scales, extra
 
 
+def _scaled_back(value: float, exponent: int, what: str) -> float:
+    """Return ``value * 2**exponent``, refusing a result beyond the float range.
+
+    Raises:
+        ValueError: If the result overflows.
+
+    References:
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2]. No equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, exponent)
+    except OverflowError:
+        raise ValueError(
+            f"{what} exceeds the largest representable float; the outputs are "
+            "too large to standardize"
+        ) from None
+
+
+def _require_length_scale_start(ranges: Sequence[float]) -> None:
+    """Refuse inputs whose spread puts the first length scale outside the box.
+
+    The first start takes half of each input's spread as length scale, and
+    the search is confined to ``|log ell| <= 25``; an input whose spread is
+    outside ``[2 exp(-25), 2 exp(25)]`` cannot be fitted without rescaling.
+
+    Raises:
+        ValueError: Naming the input, its spread and the supported spread.
+
+    References:
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4]. No equation is evaluated.
+
+    """
+    cap = _LOG_PARAMETER_BOUND
+    low, high = 2.0 * math.exp(-cap), 2.0 * math.exp(cap)
+    for axis, width in enumerate(ranges):
+        if not low <= width <= high:
+            raise ValueError(
+                f"input {axis} has spread {width:.3g}, outside the "
+                f"[{low:.3g}, {high:.3g}] that the length-scale box "
+                f"|log length scale| <= {cap:g} supports; rescale the input "
+                "to a spread of order one"
+            )
+
+
 def _fast_cholesky(matrix: list[list[float]]) -> list[list[float]]:
     """Return the lower Cholesky factor as row lists (Cholesky-Banachiewicz).
 
@@ -1145,13 +1190,64 @@ class GaussianProcessRegression:
                 new observation rather than of the latent function).
 
         Returns:
-            Predictive mean and variance in original units.
+            Predictive mean and variance in original units. The variance
+            is ``output_scale**2`` times a standardized variance, so it is
+            ``inf`` when that exceeds the largest float (outputs of size
+            above about ``1e154``) and ``0.0`` when it underflows (below
+            about ``1e-154``); :meth:`predict_with_standard_deviation`
+            returns the deviation, which is representable over the whole
+            range of the outputs.
 
         Equation:
             [EQ-SUR-GP-003].
 
         References:
             [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1].
+
+        """
+        mean, variance = self._predict_standardized(x, include_noise)
+        return (
+            self.output_mean + self.output_scale * mean,
+            self.output_scale * self.output_scale * variance,
+        )
+
+    def predict_with_standard_deviation(
+        self, x: Sequence[float], *, include_noise: bool = False
+    ) -> tuple[float, float]:
+        """Return the predictive mean and standard deviation at one input.
+
+        The deviation is ``output_scale sqrt(max(sigma^2, 0))`` with the
+        standardized variance of :meth:`predict_with_variance`, so it scales
+        with the outputs from ``1e-300`` to ``1e300`` where the variance
+        would overflow or underflow.
+
+        Args:
+            x: Input vector.
+            include_noise: Add the diagonal noise variance.
+
+        Returns:
+            Predictive mean and standard deviation in original units.
+
+        Equation:
+            [EQ-SUR-GP-003].
+
+        References:
+            [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1].
+
+        """
+        mean, variance = self._predict_standardized(x, include_noise)
+        return (
+            self.output_mean + self.output_scale * mean,
+            self.output_scale * math.sqrt(variance),
+        )
+
+    def _predict_standardized(
+        self, x: Sequence[float], include_noise: bool
+    ) -> tuple[float, float]:
+        """Return the standardized predictive mean and non-negative variance.
+
+        References:
+            [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 2.1]. No new equation.
 
         """
         point = as_vector(x, name="x")
@@ -1170,10 +1266,7 @@ class GaussianProcessRegression:
         variance = signal - math.fsum(map(mul, whitened, whitened))
         if include_noise:
             variance += noise
-        return (
-            self.output_mean + self.output_scale * mean,
-            self.output_scale**2 * max(variance, 0.0),
-        )
+        return mean, max(variance, 0.0)
 
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean at one input.
@@ -1225,15 +1318,17 @@ class GaussianProcessRegression:
             standardized = (self.values[i] - self.output_mean) / self.output_scale
             loo_mean = standardized - alpha[i] / diagonal
             means.append(self.output_mean + self.output_scale * loo_mean)
-            variances.append(self.output_scale**2 / diagonal)
+            variances.append(self.output_scale * self.output_scale / diagonal)
             residuals.append(self.values[i] - means[-1])
-        center = math.fsum(self.values) / count
-        spread = math.fsum((v - center) ** 2 for v in self.values) / (count - 1)
+        shift = -math.frexp(max(abs(v) for v in self.values))[1]
+        unit_values = [math.ldexp(v, shift) for v in self.values]
+        center = math.fsum(unit_values) / count
+        spread = math.fsum((v - center) ** 2 for v in unit_values) / (count - 1)
         return GaussianProcessLOO(
             tuple(means),
             tuple(variances),
             tuple(residuals),
-            math.fsum(r * r for r in residuals) / count / spread,
+            math.fsum(math.ldexp(r, shift) ** 2 for r in residuals) / count / spread,
         )
 
 
@@ -1373,6 +1468,12 @@ def fit_gaussian_process(
 ) -> GaussianProcessRegression:
     """Fit a zero-mean GP to standardized outputs by maximum marginal likelihood.
 
+    The outputs are standardized with a mean and deviation formed after one
+    exact power-of-two rescaling of the values, so the fit, the predictions
+    and the leave-one-out errors are equivariant under a positive scale of
+    the outputs wherever those are finite, and the log marginal likelihood in
+    original units changes by ``-n log s``.
+
     The first start uses ``sigma_f^2 = 1`` (standardized units), length scales
     equal to half of each input's range, and ``sigma_n^2 = 1e-4`` when noise is
     estimated (or ``initial_log_parameters``). Further starts perturb the log
@@ -1436,7 +1537,13 @@ def fit_gaussian_process(
     Raises:
         TypeError: If ``regularization`` has the wrong type.
         ValueError: If inputs are invalid or no start yields a positive
-            definite kernel matrix.
+            definite kernel matrix; if the values are all equal; if the
+            standardization of the values exceeds the float range (values
+            of the order of ``1e308``); or if the spread of an input is
+            outside ``[2 exp(-25), 2 exp(25)]``, about ``2.8e-11`` to
+            ``1.4e11``, the range for which half the spread is a length scale
+            inside the box ``|log length scale| <= 25``. Inputs outside it
+            must be rescaled; the refusal comes before any optimization.
 
     Equation:
         [EQ-SUR-GP-001], [EQ-SUR-GP-002], [EQ-SUR-GP-004], [EQ-SUR-GP-006].
@@ -1465,11 +1572,18 @@ def fit_gaussian_process(
     if isinstance(restarts, bool) or not isinstance(restarts, int) or restarts < 1:
         raise ValueError("restarts must be a positive integer")
     count = len(y)
-    mean = math.fsum(y) / count
-    scale = math.sqrt(math.fsum((v - mean) ** 2 for v in y) / (count - 1))
-    if scale <= 0.0:
+    shift = -math.frexp(max(abs(v) for v in y))[1]
+    unit = tuple(math.ldexp(v, shift) for v in y)
+    unit_mean = math.fsum(unit) / count
+    unit_scale = math.sqrt(math.fsum((v - unit_mean) ** 2 for v in unit) / (count - 1))
+    if unit_scale <= 0.0:
         raise ValueError("values are constant; nothing to regress")
-    targets = tuple((v - mean) / scale for v in y)
+    targets = tuple((v - unit_mean) / unit_scale for v in unit)
+    mean = _scaled_back(unit_mean, -shift, "the mean of the values")
+    scale = _scaled_back(unit_scale, -shift, "the standard deviation of the values")
+    _scaled_back(
+        max(abs(v - unit_mean) for v in unit), -shift, "the spread of the values"
+    )
     ranges = []
     for axis in range(dimension):
         column = [point[axis] for point in x]
@@ -1483,6 +1597,8 @@ def fit_gaussian_process(
         first = (0.0, *(math.log(0.5 * width) for width in ranges)) + (
             (math.log(1e-4),) if estimate_noise else ()
         )
+    if initial_log_parameters is None:
+        _require_length_scale_start(ranges)
     _split_parameters(first, dimension, estimate_noise)
     generator = resolve_stream(seed).child("gp-restarts").generator()
     starts = [first]
