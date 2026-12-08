@@ -475,7 +475,9 @@ def kendall_tau(first: Iterable[object], second: Iterable[object]) -> float:
     ``tau_b = (n_c - n_d) / sqrt((n_0 - n_1)(n_0 - n_2))`` over all
     ``n_0 = n(n-1)/2`` pairs, with ``n_c``/``n_d`` concordant/discordant
     pairs and ``n_1``/``n_2`` pairs tied in the first/second sample. Without
-    ties it equals tau-a. The direct pair count costs ``O(n^2)``.
+    ties it equals tau-a. The direct pair count costs ``O(n^2)``. A pair is
+    classified from the signs of its two differences, not from their
+    product, so the statistic does not depend on the units of the samples.
 
     Args:
         first: At least two finite observations.
@@ -513,10 +515,11 @@ def kendall_tau(first: Iterable[object], second: Iterable[object]) -> float:
                 tied_first += 1
             if db == 0.0:
                 tied_second += 1
-            product = da * db
-            if product > 0.0:
+            if da == 0.0 or db == 0.0:
+                continue
+            if (da > 0.0) == (db > 0.0):
                 concordant += 1
-            elif product < 0.0:
+            else:
                 discordant += 1
     pairs = count * (count - 1) // 2
     denominator = math.sqrt((pairs - tied_first) * (pairs - tied_second))

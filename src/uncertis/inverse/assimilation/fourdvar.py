@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis.core._checks import positive_int as _positive_int
+from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core._dense import symmetric_part as _symmetric
 from uncertis.numerics import (
     AutodiffUnsupportedError,
@@ -952,7 +953,7 @@ def _norm(vector: Sequence[float]) -> float:
         [REF-GOLUB-VANLOAN-2013, Section 2.2]. No equation is evaluated.
 
     """
-    return math.sqrt(math.fsum(v * v for v in vector))
+    return _euclidean_norm(vector)
 
 
 def _bfgs_result(

@@ -85,6 +85,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis.core._dense import dot as _dot
+from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core.random_streams import RandomStream
 from uncertis.inverse.gaussian.linear import low_rank_posterior
 from uncertis.inverse.gaussian.qoi_covariance import qoi_low_rank_covariance
@@ -121,7 +122,7 @@ def _norm(vector: Sequence[float]) -> float:
         [EQ-INV-GOAL-002].
 
     """
-    return math.sqrt(math.fsum(x * x for x in vector))
+    return _euclidean_norm(vector)
 
 
 def _has_solve(value: object) -> bool:
