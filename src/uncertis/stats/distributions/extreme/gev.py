@@ -608,9 +608,7 @@ class GeneralizedExtremeValue(ContinuousDistribution):
                 raise OverflowError(
                     "GeneralizedExtremeValue variance exceeds float range"
                 ) from error
-        return max(
-            finite_or_overflow(factor, "GeneralizedExtremeValue", "variance"), 0.0
-        )
+        return max(factor, 0.0)
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

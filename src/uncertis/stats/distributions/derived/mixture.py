@@ -390,7 +390,7 @@ class Mixture(ContinuousDistribution):
 
         """
         variance = float(self.variance)
-        return self._central_moment(order) / variance ** (0.5 * order)
+        return self._central_moment(order) / math.pow(variance, 0.5 * order)
 
     @property
     def entropy(self) -> float:

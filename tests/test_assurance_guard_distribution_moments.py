@@ -414,10 +414,17 @@ class VarianceRangeRuleTests(unittest.TestCase):
 
     def test_fisher_f_with_huge_degrees_of_freedom(self) -> None:
         """No intermediate square: the variance stays ``2 / nu1`` at huge ``nu2``."""
-        for nu2 in (1e10, 1e100, 1e200, 1e300):
-            with self.subTest(nu2=nu2):
-                law = FisherF(5.0, nu2)
-                n1, n2 = mp(5.0), mp(nu2)
+        for nu1, nu2 in (
+            (5.0, 1e10),
+            (5.0, 1e100),
+            (5.0, 1e200),
+            (5.0, 1e300),
+            (1e200, 1e200),
+            (1e300, 1e300),
+        ):
+            with self.subTest(nu1=nu1, nu2=nu2):
+                law = FisherF(nu1, nu2)
+                n1, n2 = mp(nu1), mp(nu2)
                 expected = 2 * n2**2 * (n1 + n2 - 2) / (n1 * (n2 - 2) ** 2 * (n2 - 4))
                 self.assertLessEqual(_relative_error(law.variance, expected), 8 * EPS)
                 self.assertLessEqual(
