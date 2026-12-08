@@ -16,6 +16,7 @@ assurance capabilities.
 | [programme-ledger.md](programme-ledger.md) | Objectives, tasks, verification and benchmark requirements, acceptance criteria and open research questions, one row per item |
 | [literature-review.md](literature-review.md) | Sources with their identifiers, whether each was read, and which problems are established and which are open |
 | [stage-a-report.md](stage-a-report.md) | What stage A implemented, verified, did not run and found, with the file or command behind each statement |
+| [stage-b-report.md](stage-b-report.md) | The same for stage B, with benchmarks A to C; the measured values are in [benchmark-stage-b.json](benchmark-stage-b.json), written by [tools/benchmark_stage_b.py](tools/benchmark_stage_b.py) |
 
 ## Stages and gates
 
@@ -42,6 +43,8 @@ severities are those of ADR-0481).
   use, and the count of registered mutants is given next to it.
 - A benchmark that was not run is written `NOT_RUN`. No wall-clock number is
   recorded from a loaded machine without saying so.
+- Stages A and B are delivered; their reports state what stays open. Stage C
+  has not started.
 - A source that was not opened is marked as not read, and no claim about its
   content is made beyond its bibliographic record.
 - A method is called new only after a literature search; none is so called in

@@ -1,0 +1,335 @@
+{
+  "python": "3.12.1",
+  "implementation": "CPython",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "logical_cpus": 12,
+  "machine_load": "shared laptop under load from other work: processor load sampled at 6 to 100 percent just before the run (five samples: 52, 49, 6, 100, 90), 0.6 GB of 15.9 GB memory free, eight other Python processes",
+  "timer": "time.perf_counter, smallest of the repetitions",
+  "repeats": 5,
+  "A_flow_map": {
+    "problem": "Duffing oscillator, 2 states, RK4, 80 steps of 0.05",
+    "samples_timed": 200,
+    "seconds_per_sample_direct": 0.0007347815000684932,
+    "rhs_evaluations_per_direct_sample": 320,
+    "by_order": [
+      {
+        "order": 1,
+        "coefficients_per_component": 3,
+        "rhs_evaluations": 320,
+        "construction_seconds": 0.03285920000053011,
+        "seconds_per_sample_map": 2.5676499935798346e-05,
+        "samples_to_amortize": 47,
+        "largest_difference_by_radius": {
+          "0.01": 8.060772595763765e-05,
+          "0.05": 0.0020435812525352315,
+          "0.2": 0.03421880530197807,
+          "0.5": 0.2262507122976472
+        }
+      },
+      {
+        "order": 2,
+        "coefficients_per_component": 6,
+        "rhs_evaluations": 320,
+        "construction_seconds": 0.03571719999308698,
+        "seconds_per_sample_map": 2.1125000057509168e-05,
+        "samples_to_amortize": 51,
+        "largest_difference_by_radius": {
+          "0.01": 5.186673122103969e-07,
+          "0.05": 6.619308365862775e-05,
+          "0.2": 0.0045021535082026,
+          "0.5": 0.073219125772501
+        }
+      },
+      {
+        "order": 3,
+        "coefficients_per_component": 10,
+        "rhs_evaluations": 320,
+        "construction_seconds": 0.050861800002167,
+        "seconds_per_sample_map": 2.4669499980518593e-05,
+        "samples_to_amortize": 72,
+        "largest_difference_by_radius": {
+          "0.01": 3.2343987488303583e-09,
+          "0.05": 2.0694775825225165e-06,
+          "0.2": 0.0005694668749199883,
+          "0.5": 0.02395663123099298
+        }
+      },
+      {
+        "order": 4,
+        "coefficients_per_component": 15,
+        "rhs_evaluations": 320,
+        "construction_seconds": 0.10496369999600574,
+        "seconds_per_sample_map": 7.92514999920968e-05,
+        "samples_to_amortize": 161,
+        "largest_difference_by_radius": {
+          "0.01": 2.362593454208195e-11,
+          "0.05": 7.617068642495894e-08,
+          "0.2": 8.624362940057306e-05,
+          "0.5": 0.00944678006854871
+        }
+      },
+      {
+        "order": 6,
+        "coefficients_per_component": 28,
+        "rhs_evaluations": 320,
+        "construction_seconds": 0.1256332999910228,
+        "seconds_per_sample_map": 9.60309999936726e-05,
+        "samples_to_amortize": 197,
+        "largest_difference_by_radius": {
+          "0.01": 9.992007221626409e-16,
+          "0.05": 4.584799206952539e-11,
+          "0.2": 9.451302361851432e-07,
+          "0.5": 0.000866809477388486
+        }
+      }
+    ],
+    "note": "the difference is between the map and the same integrator, so it is the truncation of the polynomial, not the error of the integrator"
+  },
+  "B_sparse_derivatives": {
+    "problem": "tridiagonal nonlinear residual, square, unique solution",
+    "jacobian_by_size": [
+      {
+        "unknowns": 30,
+        "dense_tangents": 30,
+        "dense_seconds": 0.002127999992808327,
+        "sparse_tangents": 3,
+        "sparse_seconds_pattern_known": 0.0076102999883005396,
+        "sparse_seconds_first_point_with_detection": 0.016335399996023625,
+        "largest_entry_difference": 0.0,
+        "stored_entries": 88
+      },
+      {
+        "unknowns": 60,
+        "dense_tangents": 60,
+        "dense_seconds": 0.002945999993244186,
+        "sparse_tangents": 3,
+        "sparse_seconds_pattern_known": 0.011452799997641705,
+        "sparse_seconds_first_point_with_detection": 0.024834999989252537,
+        "largest_entry_difference": 0.0,
+        "stored_entries": 178
+      },
+      {
+        "unknowns": 120,
+        "dense_tangents": 120,
+        "dense_seconds": 0.02024000001256354,
+        "sparse_tangents": 3,
+        "sparse_seconds_pattern_known": 0.028213650002726354,
+        "sparse_seconds_first_point_with_detection": 0.04535919998306781,
+        "largest_entry_difference": 0.0,
+        "stored_entries": 358
+      },
+      {
+        "unknowns": 240,
+        "dense_tangents": 240,
+        "dense_seconds": 0.028597500000614673,
+        "sparse_tangents": 3,
+        "sparse_seconds_pattern_known": 0.04559530000551604,
+        "sparse_seconds_first_point_with_detection": 0.054107199975987896,
+        "largest_entry_difference": 0.0,
+        "stored_entries": 718
+      },
+      {
+        "unknowns": 480,
+        "dense_tangents": 480,
+        "dense_seconds": 0.09505319999880157,
+        "sparse_tangents": 3,
+        "sparse_seconds_pattern_known": 0.15586894999432843,
+        "sparse_seconds_first_point_with_detection": 0.16433840000536293,
+        "largest_entry_difference": 0.0,
+        "stored_entries": 1438
+      },
+      {
+        "unknowns": 960,
+        "dense_tangents": 960,
+        "dense_seconds": 0.7059922000044025,
+        "sparse_tangents": 3,
+        "sparse_seconds_pattern_known": 0.18493999999191146,
+        "sparse_seconds_first_point_with_detection": 0.4878127999836579,
+        "largest_entry_difference": 0.0,
+        "stored_entries": 2878
+      }
+    ],
+    "least_squares_by_size": [
+      {
+        "unknowns": 30,
+        "sparse": {
+          "converged": true,
+          "iterations": 3,
+          "jacobians": 4,
+          "derivative_sweeps": 12,
+          "products_with_the_stored_matrix": 197,
+          "seconds": 0.04652489998261444
+        },
+        "matrix_free": {
+          "converged": true,
+          "iterations": 3,
+          "derivative_sweeps": 197,
+          "seconds": 0.13078890001634136
+        },
+        "dense": {
+          "converged": true,
+          "iterations": 4,
+          "jacobians": 5,
+          "tangents": 150,
+          "seconds": 0.01030760002322495
+        },
+        "largest_solution_difference_sparse_matrix_free": 2.220446049250313e-16,
+        "largest_solution_difference_sparse_dense": 2.670064169763009e-11
+      },
+      {
+        "unknowns": 60,
+        "sparse": {
+          "converged": true,
+          "iterations": 3,
+          "jacobians": 4,
+          "derivative_sweeps": 12,
+          "products_with_the_stored_matrix": 325,
+          "seconds": 0.10618619999149814
+        },
+        "matrix_free": {
+          "converged": true,
+          "iterations": 3,
+          "derivative_sweeps": 325,
+          "seconds": 0.4373766000207979
+        },
+        "dense": {
+          "converged": true,
+          "iterations": 4,
+          "jacobians": 5,
+          "tangents": 300,
+          "seconds": 0.06009659997653216
+        },
+        "largest_solution_difference_sparse_matrix_free": 2.220446049250313e-16,
+        "largest_solution_difference_sparse_dense": 2.670064169763009e-11
+      },
+      {
+        "unknowns": 120,
+        "sparse": {
+          "converged": true,
+          "iterations": 3,
+          "jacobians": 4,
+          "derivative_sweeps": 12,
+          "products_with_the_stored_matrix": 341,
+          "seconds": 0.2071083000046201
+        },
+        "matrix_free": {
+          "converged": true,
+          "iterations": 3,
+          "derivative_sweeps": 341,
+          "seconds": 1.0249492999864742
+        },
+        "dense": {
+          "converged": true,
+          "iterations": 4,
+          "jacobians": 5,
+          "tangents": 600,
+          "seconds": 0.3623876000056043
+        },
+        "largest_solution_difference_sparse_matrix_free": 2.220446049250313e-16,
+        "largest_solution_difference_sparse_dense": 2.6836755040449134e-11
+      }
+    ],
+    "note": "both Jacobian routes evaluate the residual once: the dense forward mode with as many tangents as there are unknowns, the compressed route with one tangent per color. The three least-squares solvers differ in how the step is solved; iteration counts are reported, not equated"
+  },
+  "C_gaussian_process": {
+    "problem": "Matern 3/2, irregular times, noise variance 0.05",
+    "state_dimension": 2,
+    "by_size": [
+      {
+        "observations": 100,
+        "filter": {
+          "value": -45.885033437783925,
+          "seconds": 0.0038604000001214445,
+          "peak_bytes": 7432
+        },
+        "semiseparable": {
+          "value": -45.88503343778389,
+          "seconds": 0.006322900007944554,
+          "peak_bytes": 70305
+        },
+        "difference_filter_semiseparable": 3.552713678800501e-14,
+        "dense": {
+          "value": -45.885033437783946,
+          "seconds": 0.3677486999949906,
+          "peak_bytes": 625388
+        },
+        "difference_filter_dense": 2.1316282072803006e-14,
+        "difference_semiseparable_dense": 5.684341886080802e-14
+      },
+      {
+        "observations": 200,
+        "filter": {
+          "value": -91.04485100205044,
+          "seconds": 0.007483999972464517,
+          "peak_bytes": 9640
+        },
+        "semiseparable": {
+          "value": -91.0448510020504,
+          "seconds": 0.02624830001150258,
+          "peak_bytes": 142787
+        },
+        "difference_filter_semiseparable": 4.263256414560601e-14,
+        "dense": {
+          "value": -91.04485100205031,
+          "seconds": 1.6022980000125244,
+          "peak_bytes": 2453108
+        },
+        "difference_filter_dense": 1.2789769243681803e-13,
+        "difference_semiseparable_dense": 8.526512829121202e-14
+      },
+      {
+        "observations": 400,
+        "filter": {
+          "value": -222.99777058687874,
+          "seconds": 0.019424499972956255,
+          "peak_bytes": 20692
+        },
+        "semiseparable": {
+          "value": -222.99777058687886,
+          "seconds": 0.019619900005636737,
+          "peak_bytes": 289896
+        },
+        "difference_filter_semiseparable": 1.1368683772161603e-13,
+        "dense": {
+          "value": -222.99777058687943,
+          "seconds": 8.33844069999759,
+          "peak_bytes": 9701932
+        },
+        "difference_filter_dense": 6.821210263296962e-13,
+        "difference_semiseparable_dense": 5.684341886080801e-13
+      },
+      {
+        "observations": 1000,
+        "filter": {
+          "value": -584.7503466374484,
+          "seconds": 0.025591400015400723,
+          "peak_bytes": 67092
+        },
+        "semiseparable": {
+          "value": -584.7503466374469,
+          "seconds": 0.0434155999973882,
+          "peak_bytes": 735496
+        },
+        "difference_filter_semiseparable": 1.4779288903810084e-12,
+        "dense": "NOT_RUN: cubic cost in pure Python"
+      },
+      {
+        "observations": 4000,
+        "filter": {
+          "value": -1932.3395530618345,
+          "seconds": 0.10604729998158291,
+          "peak_bytes": 283860
+        },
+        "semiseparable": {
+          "value": -1932.3395530618345,
+          "seconds": 0.17812769999727607,
+          "peak_bytes": 2944632
+        },
+        "difference_filter_semiseparable": 0.0,
+        "dense": "NOT_RUN: cubic cost in pure Python"
+      }
+    ],
+    "note": "peak_bytes is the peak of Python allocations traced by tracemalloc during one evaluation, measured in a separate run from the timing"
+  }
+}
