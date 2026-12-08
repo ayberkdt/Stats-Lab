@@ -9604,3 +9604,49 @@ state-space form of the Matern family. Metadata checked against Crossref
 (2026-12-08; the record spells the second author "Sarkka"). The article
 itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived
 in the equation registry and checked against the dense formulas.
+
+## REF-STOCKHAM-1966
+
+Thomas G. Stockham. "High-speed convolution and correlation." *Proceedings
+of the April 26-28, 1966, Spring Joint Computer Conference* (AFIPS '66
+Spring), from page 229. ACM, 1966. DOI:
+[10.1145/1464182.1464209](https://doi.org/10.1145/1464182.1464209).
+Cited for the attribution of convolution and correlation by fast transforms
+and of convolving a long record in sections. Metadata matched against
+Crossref (2026-12-08); the text was not read. The identities used are
+derived in [EQ-NUM-CONV-002] and [EQ-NUM-CONV-003] and checked against exact
+sums.
+
+## REF-STRANG-1986
+
+Gilbert Strang. "A proposal for Toeplitz matrix calculations." *Studies in
+Applied Mathematics* 74(2), 171-176, 1986. DOI:
+[10.1002/sapm1986742171](https://doi.org/10.1002/sapm1986742171).
+Cited for the circulant preconditioner that copies the central diagonals of
+a Toeplitz matrix. Metadata matched against Crossref (2026-12-08); the
+article was not read. The definition used is the one stated in
+[REF-CHAN-NG-1996] and is written out in [EQ-NUM-TOEP-002].
+
+## REF-CHAN-1988
+
+Tony F. Chan. "An optimal circulant preconditioner for Toeplitz systems."
+*SIAM Journal on Scientific and Statistical Computing* 9(4), 766-771, 1988.
+DOI: [10.1137/0909051](https://doi.org/10.1137/0909051).
+Cited for the circulant matrix nearest to a Toeplitz matrix in the Frobenius
+norm. Metadata matched against Crossref (2026-12-08); the article was not
+read. The formula is the one stated in [REF-CHAN-NG-1996]; its optimality is
+checked in rational arithmetic by the tests of [EQ-NUM-TOEP-002].
+
+## REF-CHAN-NG-1996
+
+Raymond H. Chan and Michael K. Ng. "Conjugate gradient methods for Toeplitz
+systems." *SIAM Review* 38(3), 427-482, 1996. DOI:
+[10.1137/S0036144594276474](https://doi.org/10.1137/S0036144594276474).
+Cited for the definitions of Strang's and of T. Chan's circulant
+preconditioners and for the statement that a preconditioned conjugate
+gradient iteration on a Toeplitz system costs `O(n log n)` per step. Metadata
+matched against Crossref (2026-12-08). Read as a text extraction of the
+preprint (Australian National University technical report TR-CS-95-07), not
+of the published article, and in part only: the two definitions and the
+norms each minimizes. Its theorems on the clustering of the preconditioned
+spectrum are not restated in this library; iteration counts are measured.

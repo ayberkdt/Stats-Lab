@@ -13291,11 +13291,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0510_signal_auto_selector_takes_radix_two",
         path="uncertis/measurement/signal/signal.py",
-        old=(
-            '    return "radix2" if method == "fft" or '
-            '(method == "auto" and pow2) else "direct"\n'
-        ),
-        new='    return "radix2" if method != "direct" else "direct"\n',
+        old='    return "radix2" if pow2 else "auto"\n',
+        new='    return "radix2"\n',
         tests=("test_assurance_fourier_scale.SelectorMeaningTests",),
         origin="ADR-0510: compatibility of the selectors",
         meaning='"auto" asks for the radix-2 transform at any length',
@@ -13321,17 +13318,449 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0510_signal_idft_takes_the_forward_transform",
         path="uncertis/measurement/signal/signal.py",
-        old=(
-            "    return _transforms.ifft(data, "
-            "method=_transform_method(len(data), method))\n"
-        ),
-        new=(
-            "    return _transforms.fft(data, "
-            "method=_transform_method(len(data), method))\n"
-        ),
+        old="    return _transforms.ifft(data, method=chosen)\n",
+        new="    return _transforms.fft(data, method=chosen)\n",
         tests=("test_assurance_fourier_scale.SelectorMeaningTests",),
         origin="ADR-0510: compatibility of the wrappers",
         meaning="idft returns the forward sums, unscaled",
+    ),
+    Mutant(
+        name="adr0511_wrap_free_length_ignores_the_overlap",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="    return max(m, n, stop, m + n - 1 - start)\n",
+        new="    return max(m, n)\n",
+        tests=("test_numerics_convolution.LinearConvolutionTests",),
+        origin="ADR-0511: zero-padding of a linear convolution",
+        meaning="the circular length holds the longer sequence only, so "
+        "the tail of the product wraps onto its head",
+    ),
+    Mutant(
+        name="adr0511_same_mode_starts_one_index_late",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="        start = (n - 1) // 2\n",
+        new="        start = n // 2\n",
+        tests=("test_numerics_convolution.LinearConvolutionTests",),
+        origin="ADR-0511: output modes",
+        meaning='"same" is centred one sample late for an even second length',
+    ),
+    Mutant(
+        name="adr0511_valid_mode_drops_its_first_output",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="    return min(m, n) - 1, max(m, n)\n",
+        new="    return min(m, n), max(m, n)\n",
+        tests=("test_numerics_convolution.LinearConvolutionTests",),
+        origin="ADR-0511: output modes",
+        meaning='"valid" starts one output after the first complete overlap',
+    ),
+    Mutant(
+        name="adr0511_overlap_add_drops_the_tails",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="        length = len(block) + n - 1\n",
+        new="        length = len(block)\n",
+        tests=("test_numerics_convolution.LinearConvolutionTests",),
+        origin="ADR-0511: block convolution",
+        meaning="the tail of each block product is not added to the next block",
+    ),
+    Mutant(
+        name="adr0511_overlap_save_history_one_sample_long",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="    padded = _zeros(n - 1, real) + a\n",
+        new="    padded = _zeros(n, real) + a\n",
+        tests=("test_numerics_convolution.LinearConvolutionTests",),
+        origin="ADR-0511: block convolution",
+        meaning="overlap-save keeps one sample of history too many, "
+        "which delays the output by one",
+    ),
+    Mutant(
+        name="adr0511_direct_sum_is_a_running_sum",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="        total = math.fsum(map(mul, left, right))\n",
+        new="        total = 0.0\n"
+        "        for term in map(mul, left, right):\n"
+        "            total += term\n",
+        tests=("test_numerics_convolution.DynamicRangeTests",),
+        origin="ADR-0511: accuracy of the direct sum",
+        meaning="the products of an output are added one after another, "
+        "so a small term next to a cancelling pair is lost",
+    ),
+    Mutant(
+        name="adr0511_scale_of_the_second_sequence_not_restored",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="    return _restore_all(values, real, shift_a + shift_b)\n",
+        new="    return _restore_all(values, real, shift_a)\n",
+        tests=("test_numerics_convolution.ScaleTests",),
+        origin="ADR-0511: rescaling by powers of two",
+        meaning="the binary exponent removed from the second sequence is "
+        "not put back",
+    ),
+    Mutant(
+        name="adr0511_no_rescaling_before_a_transform",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="_SAFE_EXPONENT = 256\n",
+        new="_SAFE_EXPONENT = 4096\n",
+        tests=("test_numerics_convolution.ScaleTests",),
+        origin="ADR-0511: rescaling by powers of two",
+        meaning="sequences near the edges of the range reach the transform "
+        "unscaled and their products overflow or underflow inside it",
+    ),
+    Mutant(
+        name="adr0511_circular_direct_sum_rotated",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="        return [_dot(a, doubled[n - 1 - k : 2 * n - 1 - k]) "
+        "for k in range(n)]\n",
+        new="        return [_dot(a, doubled[n - k : 2 * n - k]) "
+        "for k in range(n)]\n",
+        tests=("test_numerics_convolution.CircularConvolutionTests",),
+        origin="ADR-0511: circular convolution",
+        meaning="the direct circular sum is rotated by one index",
+    ),
+    Mutant(
+        name="adr0511_complex_product_keeps_the_sign_of_the_imaginary_parts",
+        path="uncertis/numerics/transforms/convolution.py",
+        old="    a_minus = [-value for value in a_imag]\n",
+        new="    a_minus = list(a_imag)\n",
+        count=2,
+        tests=(
+            "test_numerics_convolution.LinearConvolutionTests",
+            "test_numerics_convolution.CircularConvolutionTests",
+        ),
+        origin="ADR-0511: complex sequences",
+        meaning="the real part of a complex product adds the product of "
+        "the imaginary parts where it must subtract it",
+    ),
+    Mutant(
+        name="adr0511_correlation_lag_axis_reversed",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="        return _direct_range(first, flipped, real, start, stop)\n",
+        new="        return _direct_range(first, flipped, real, start, stop)[::-1]\n",
+        tests=("test_numerics_correlation.CrossCorrelationTests",),
+        origin="ADR-0511: lag convention",
+        meaning="a positive lag is reported where the negative one belongs",
+    ),
+    Mutant(
+        name="adr0511_correlation_second_record_not_conjugated",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="[value.conjugate() for value in reversed(other)]",
+        new="[value for value in reversed(other)]",
+        tests=("test_numerics_correlation.CrossCorrelationTests",),
+        origin="ADR-0511: complex records",
+        meaning="the second record enters a correlation without its conjugate",
+    ),
+    Mutant(
+        name="adr0511_correlation_padding_ignores_the_lags",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="    size = _padded_length(_wrap_free_length(m, n, start, stop), real)\n",
+        new="    size = _padded_length(max(m, n), real)\n",
+        tests=("test_numerics_correlation.PaddingTests",),
+        origin="ADR-0511: zero-padding of a correlation",
+        meaning="the transform is as long as the record, so the largest "
+        "lags receive the wrapped products of the smallest",
+    ),
+    Mutant(
+        name="adr0511_biased_normalization_divides_by_n_minus_one",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="        values = [value / m for value in values]\n",
+        new="        values = [value / (m - 1) for value in values]\n",
+        tests=(
+            "test_numerics_correlation.NormalizationTests",
+            "test_numerics_correlation.CovarianceTests",
+        ),
+        origin="ADR-0511: normalizations",
+        meaning='"biased" divides by n - 1 instead of n',
+    ),
+    Mutant(
+        name="adr0511_unbiased_normalization_ignores_the_lag",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="value / (m - abs(k)) for value, k in",
+        new="value / m for value, k in",
+        tests=("test_numerics_correlation.NormalizationTests",),
+        origin="ADR-0511: normalizations",
+        meaning='"unbiased" divides by n at every lag',
+    ),
+    Mutant(
+        name="adr0511_covariance_keeps_the_mean",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="        scaled = [_centred(record, real) for record in scaled]\n",
+        new="        scaled = list(scaled)\n",
+        tests=("test_numerics_correlation.CovarianceTests",),
+        origin="ADR-0511: covariance sequences",
+        meaning="a covariance is computed without subtracting the sample means",
+    ),
+    Mutant(
+        name="adr0511_missing_second_record_is_an_autocorrelation",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="    if single:\n        second: _Samples | None = None\n",
+        new="    if single or y is None:\n        second: _Samples | None = None\n",
+        tests=("test_numerics_correlation.ValidationTests",),
+        origin="ADR-0511: validation",
+        meaning="a cross-correlation without its second record is answered "
+        "on the lag axis of an autocorrelation instead of being refused",
+    ),
+    Mutant(
+        name="adr0511_max_lag_one_beyond_the_record",
+        path="uncertis/numerics/transforms/correlation.py",
+        old="    if not 0 <= max_lag <= limit:\n",
+        new="    if not 0 <= max_lag <= limit + 1:\n",
+        tests=("test_numerics_correlation.ValidationTests",),
+        origin="ADR-0511: validation",
+        meaning="a lag with no overlapping samples is accepted",
+    ),
+    Mutant(
+        name="adr0512_circulant_transpose_is_the_matrix",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        conjugated = [value.conjugate() for value in self._spectrum]\n",
+        new="        conjugated = list(self._spectrum)\n",
+        tests=("test_numerics_structured_operators.CirculantProductTests",),
+        origin="ADR-0512: adjoint of a circulant operator",
+        meaning="the transpose by transforms multiplies by the eigenvalues "
+        "instead of their conjugates",
+    ),
+    Mutant(
+        name="adr0512_circulant_direct_transpose_is_the_matrix",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        self._flipped = [column[0]] + column[:0:-1]\n",
+        new="        self._flipped = list(column)\n",
+        tests=("test_numerics_structured_operators.CirculantProductTests",),
+        origin="ADR-0512: adjoint of a circulant operator",
+        meaning="the direct transpose uses the first column unreversed",
+    ),
+    Mutant(
+        name="adr0512_circulant_eigenvalue_tail_not_conjugated",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        tail = [value.conjugate() for value in "
+        "half[(n - 1) // 2 : 0 : -1]]\n",
+        new="        tail = list(half[(n - 1) // 2 : 0 : -1])\n",
+        tests=("test_numerics_structured_operators.CirculantSpectrumTests",),
+        origin="ADR-0512: eigenvalues of a circulant matrix",
+        meaning="the upper half of the spectrum is mirrored without conjugation",
+    ),
+    Mutant(
+        name="adr0512_singular_circulant_is_solved",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="            if smallest <= margin:\n",
+        new="            if smallest < 0.0:\n",
+        tests=("test_numerics_structured_operators.CirculantSpectrumTests",),
+        origin="ADR-0512: refusal of a singular system",
+        meaning="an eigenvalue that is zero to working precision is inverted",
+    ),
+    Mutant(
+        name="adr0512_tikhonov_parameter_not_squared",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        square = alpha * alpha\n",
+        new="        square = alpha\n",
+        tests=("test_numerics_structured_operators.CirculantSpectrumTests",),
+        origin="ADR-0512: regularized solve",
+        meaning="the filter divides by |lambda|^2 + alpha instead of "
+        "|lambda|^2 + alpha^2",
+    ),
+    Mutant(
+        name="adr0512_vanishing_regularization_is_accepted",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="            if regularization > 0.0:\n",
+        new="            if False:\n",
+        tests=("test_numerics_structured_operators.CirculantSpectrumTests",),
+        origin="ADR-0512: regularized solve",
+        meaning="a regularization that underflows against the matrix is "
+        "silently replaced by the exact solve",
+    ),
+    Mutant(
+        name="adr0512_inverse_of_a_symmetric_circulant_not_symmetrized",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        if self.is_symmetric:\n"
+        "            for j in range(1, (n + 1) // 2):\n",
+        new="        if False:\n            for j in range(1, (n + 1) // 2):\n",
+        tests=("test_numerics_structured_operators.CirculantSpectrumTests",),
+        origin="ADR-0512: circulant preconditioners",
+        meaning="the inverse of a symmetric circulant is symmetric up to "
+        "rounding only",
+    ),
+    Mutant(
+        name="adr0512_semidefinite_circulant_covariance_is_accepted",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        if not smallest > margin:\n",
+        new="        if smallest < 0.0:\n",
+        tests=("test_numerics_structured_operators.CirculantCovarianceTests",),
+        origin="ADR-0512: positive definiteness",
+        meaning="a covariance with a zero eigenvalue passes the check",
+    ),
+    Mutant(
+        name="adr0512_asymmetric_circulant_covariance_is_accepted",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        if not _is_symmetric(column):\n",
+        new="        if False:\n",
+        tests=("test_numerics_structured_operators.CirculantCovarianceTests",),
+        origin="ADR-0512: positive definiteness",
+        meaning="a first column that is not symmetric is taken as a covariance",
+    ),
+    Mutant(
+        name="adr0512_log_determinant_counts_paired_eigenvalues_once",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        total = math.fsum(logs) + math.fsum(doubled)\n",
+        new="        total = math.fsum(logs)\n",
+        tests=("test_numerics_structured_operators.CirculantCovarianceTests",),
+        origin="ADR-0512: log-determinant",
+        meaning="the eigenvalues that occur twice are counted once",
+    ),
+    Mutant(
+        name="adr0512_log_determinant_scale_not_times_the_order",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        return total + n * self._shift * math.log(2.0)\n",
+        new="        return total + self._shift * math.log(2.0)\n",
+        tests=("test_numerics_structured_operators.CirculantCovarianceTests",),
+        origin="ADR-0512: log-determinant",
+        meaning="the binary exponent of the covariance enters the "
+        "log-determinant once instead of n times",
+    ),
+    Mutant(
+        name="adr0512_square_root_of_an_odd_exponent",
+        path="uncertis/numerics/transforms/circulant.py",
+        old="        return [value * root_two for value in self._root], "
+        "(self._shift - 1) // 2\n",
+        new="        return self._root, (self._shift - 1) // 2\n",
+        tests=("test_numerics_structured_operators.CirculantCovarianceTests",),
+        origin="ADR-0512: covariance factor",
+        meaning="the factor of a covariance with an odd binary exponent "
+        "loses a factor of the square root of two",
+    ),
+    Mutant(
+        name="adr0512_toeplitz_product_one_row_late",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="        return self._transformed(vector, False)"
+        "[columns - 1 : rows + columns - 1]\n",
+        new="        return self._transformed(vector, False)"
+        "[columns : rows + columns]\n",
+        tests=("test_numerics_structured_operators.ToeplitzProductTests",),
+        origin="ADR-0512: Toeplitz product by embedding",
+        meaning="the rows of the product are read one place late in the "
+        "circular convolution",
+    ),
+    Mutant(
+        name="adr0512_toeplitz_transpose_reads_the_head",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="        return values[-(columns - 1) :] + values[:1]\n",
+        new="        return values[:columns]\n",
+        tests=("test_numerics_structured_operators.ToeplitzProductTests",),
+        origin="ADR-0512: adjoint of a Toeplitz operator",
+        meaning="the transpose reads the head of the circular correlation "
+        "instead of its wrapped tail",
+    ),
+    Mutant(
+        name="adr0512_toeplitz_transpose_not_conjugated",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="        if conjugate:\n",
+        new="        if False:\n",
+        tests=("test_numerics_structured_operators.ToeplitzProductTests",),
+        origin="ADR-0512: adjoint of a Toeplitz operator",
+        meaning="the transpose multiplies by the spectrum of the generating "
+        "sequence instead of its conjugate",
+    ),
+    Mutant(
+        name="adr0512_toeplitz_embedding_too_short",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="        size = _padded_length(rows + columns - 1, True)\n",
+        new="        size = _padded_length(max(rows, columns), True)\n",
+        tests=("test_numerics_structured_operators.ToeplitzProductTests",),
+        origin="ADR-0512: Toeplitz product by embedding",
+        meaning="the circulant embedding is as long as the matrix, so "
+        "the two triangles alias",
+    ),
+    Mutant(
+        name="adr0512_toeplitz_direct_transpose_is_the_matrix",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="        self._reversed = generator[::-1]\n",
+        new="        self._reversed = generator\n",
+        tests=("test_numerics_structured_operators.ToeplitzProductTests",),
+        origin="ADR-0512: adjoint of a Toeplitz operator",
+        meaning="the direct transpose convolves with the generating "
+        "sequence unreversed",
+    ),
+    Mutant(
+        name="adr0512_strang_keeps_the_toeplitz_column",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="[upper[n - j] for j in range(half + 1, n)]",
+        new="[lower[j] for j in range(half + 1, n)]",
+        tests=("test_numerics_structured_operators.CirculantApproximationTests",),
+        origin="ADR-0512: circulant approximations",
+        meaning="Strang's circulant takes the first column of the Toeplitz "
+        "matrix whole, without wrapping the central diagonals",
+    ),
+    Mutant(
+        name="adr0512_chan_weights_exchanged",
+        path="uncertis/numerics/transforms/toeplitz.py",
+        old="        ((n - j) / n) * lower[j] + (j / n) * upper[n - j] "
+        "for j in range(1, n)\n",
+        new="        (j / n) * lower[j] + ((n - j) / n) * upper[n - j] "
+        "for j in range(1, n)\n",
+        tests=("test_numerics_structured_operators.CirculantApproximationTests",),
+        origin="ADR-0512: circulant approximations",
+        meaning="T. Chan's weights of the two diagonals are exchanged",
+    ),
+    Mutant(
+        name="adr0513_signal_auto_selector_stays_the_defining_sum",
+        path="uncertis/measurement/signal/signal.py",
+        old='    return "radix2" if pow2 else "auto"\n',
+        new='    return "radix2" if pow2 else "direct"\n',
+        tests=("test_assurance_fourier_consumers.AutoSelectorTests",),
+        origin="ADR-0513: the signal selectors",
+        meaning='"auto" is still the defining sum where the length is not '
+        "a power of two",
+    ),
+    Mutant(
+        name="adr0513_signal_power_of_two_leaves_the_radix_two_kernel",
+        path="uncertis/measurement/signal/signal.py",
+        old='    return "radix2" if pow2 else "auto"\n',
+        new='    return "auto"\n',
+        tests=("test_assurance_fourier_consumers.AutoSelectorTests",),
+        origin="ADR-0513: the signal selectors",
+        meaning="a power-of-two length no longer returns the bits of the "
+        "radix-2 kernel",
+    ),
+    Mutant(
+        name="adr0513_real_record_takes_the_complex_kernel",
+        path="uncertis/measurement/signal/signal.py",
+        old='    if chosen == "auto" and all(value.imag == 0.0 for value in data):\n',
+        new="    if False:\n",
+        tests=("test_assurance_fourier_consumers.AutoSelectorTests",),
+        origin="ADR-0513: Hermitian symmetry of a real record",
+        meaning="the spectrum of a real record is Hermitian to rounding only",
+    ),
+    Mutant(
+        name="adr0513_mirrored_half_not_conjugated",
+        path="uncertis/measurement/signal/signal.py",
+        old="        return half + tuple(value.conjugate() for value in mirror)\n",
+        new="        return half + tuple(mirror)\n",
+        tests=("test_assurance_fourier_consumers.AutoSelectorTests",),
+        origin="ADR-0513: Hermitian symmetry of a real record",
+        meaning="the negative frequencies repeat the positive ones "
+        "without conjugation",
+    ),
+    Mutant(
+        name="adr0513_mirrored_half_repeats_the_nyquist_bin",
+        path="uncertis/measurement/signal/signal.py",
+        old="        mirror = half[(len(data) - 1) // 2 : 0 : -1]\n",
+        new="        mirror = half[len(data) // 2 : 0 : -1]\n",
+        tests=("test_assurance_fourier_consumers.AutoSelectorTests",),
+        origin="ADR-0513: Hermitian symmetry of a real record",
+        meaning="an even length gets its Nyquist bin twice",
+    ),
+    Mutant(
+        name="adr0513_inverse_takes_equal_real_parts_as_hermitian",
+        path="uncertis/measurement/signal/signal.py",
+        old="        if spectrum[k] != spectrum[n - k].conjugate():\n",
+        new="        if spectrum[k].real != spectrum[n - k].real:\n",
+        tests=("test_assurance_fourier_consumers.AutoSelectorTests",),
+        origin="ADR-0513: Hermitian symmetry of a real record",
+        meaning="a spectrum that is not Hermitian is inverted by the real "
+        "kernel, which drops its antisymmetric part",
+    ),
+    Mutant(
+        name="adr0513_toeplitz_covariance_product_stays_the_direct_sum",
+        path="uncertis/measurement/inference/structured_covariance.py",
+        old="            self._operator = ToeplitzOperator(self._t)\n",
+        new='            self._operator = ToeplitzOperator(self._t, method="direct")\n',
+        tests=("test_assurance_fourier_consumers.ToeplitzProductTests",),
+        origin="ADR-0513: product of a symmetric Toeplitz covariance",
+        meaning="the product keeps its quadratic cost at every order",
     ),
 )
 

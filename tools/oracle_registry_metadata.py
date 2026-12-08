@@ -56,6 +56,14 @@ UNREGISTERED_DATA_FILES: dict[str, str] = {
     "benchmarks/results/dense_perf.json": (
         "performance record; no test uses it as an expected value"
     ),
+    "benchmarks/results/fourier_structured.json": (
+        "performance record (ADR-0511 to ADR-0513); no test uses it as an "
+        "expected value"
+    ),
+    "benchmarks/results/fourier_structured_crossovers.json": (
+        "performance record (ADR-0511 to ADR-0513); no test uses it as an "
+        "expected value"
+    ),
     "benchmarks/results/measurement-full-newer.json": (
         "benchmark record; no test uses it as an expected value"
     ),

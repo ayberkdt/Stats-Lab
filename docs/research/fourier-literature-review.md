@@ -25,7 +25,10 @@ Each source carries one of three classes.
 Consequences for the code and its documentation:
 
 - The identities implemented in `uncertis.numerics.transforms` are stated in
-  `docs/equation-registry.md` (`EQ-NUM-FFT-001` to `EQ-NUM-FFT-009`) in a
+  `docs/equation-registry.md` (`EQ-NUM-FFT-001` to `EQ-NUM-FFT-009`, and for
+  the second stage `EQ-NUM-CONV-001` to `EQ-NUM-CONV-005`, `EQ-NUM-CORR-001`
+  to `EQ-NUM-CORR-003`, `EQ-NUM-CIRC-001`, `EQ-NUM-CIRC-002`,
+  `EQ-NUM-TOEP-001` and `EQ-NUM-TOEP-002`) in a
   form that can be checked by substitution, and the implementation is tested
   against the defining sum in exact integer arithmetic. The sources below are
   cited for attribution of the ideas. A citation of a *Bibliographic* source
@@ -52,6 +55,12 @@ Consequences for the code and its documentation:
 | NumPy, `numpy.fft` reference and 1.17.0 release notes | Software documentation | Read (page extraction) | The three normalisation modes `backward`, `ortho`, `forward`, adopted here with the same meaning; the 1.17 notes state the change of backend to pocketfft and the use of Bluestein for prime lengths. |
 | Swarztrauber, "Vectorizing the FFTs", in *Parallel Computations* | Academic Press, 1982 | Unverified | Named in FFTPACK documentation as its description; title wording and pages not confirmed. |
 | PocketFFT, C version | Software | Unverified | Could not be reached; its relation to the C++ version is not asserted. |
+
+## 1a. Convolution and correlation by transforms
+
+| Source | Record | Class | Use here |
+| --- | --- | --- | --- |
+| Stockham, "High-speed convolution and correlation" | Proceedings of the Spring Joint Computer Conference (AFIPS '66 Spring), first page 229, 1966, doi:10.1145/1464182.1464209; last page not confirmed | Bibliographic | Attribution of convolution and correlation by transforms and of convolving a long record in sections. The identities used are derived in `EQ-NUM-CONV-002` and `EQ-NUM-CONV-003` and checked against exact sums. |
 
 ## 2. Rounding error and summation
 
@@ -124,10 +133,10 @@ A later study of it has to start by reading the paper itself.
 | Levinson, "The Wiener (root mean square) error criterion in filter design and prediction" | Stud. Appl. Math. (J. Math. Phys.) 25, 261–278, 1946, doi:10.1002/sapm1946251261 | Bibliographic | The recursion already used by the Toeplitz solver in this library. |
 | Durbin, "The fitting of time-series models" | Rev. Inst. Int. Stat. 28(3), first page 233, 1960, doi:10.2307/1401322 | Bibliographic | As above. |
 | Trench, "An algorithm for the inversion of finite Toeplitz matrices" | J. SIAM 12(3), 515–522, 1964, doi:10.1137/0112045 | Bibliographic | Background. |
-| Strang, "A proposal for Toeplitz matrix calculations" | Stud. Appl. Math. 74(2), 171–176, 1986, doi:10.1002/sapm1986742171 | Bibliographic | Circulant preconditioning; candidate for a later stage. |
-| T. Chan, "An optimal circulant preconditioner for Toeplitz systems" | SIAM J. Sci. Stat. Comput. 9(4), 766–771, 1988, doi:10.1137/0909051 | Bibliographic | As above. |
+| Strang, "A proposal for Toeplitz matrix calculations" | Stud. Appl. Math. 74(2), 171–176, 1986, doi:10.1002/sapm1986742171 | Bibliographic | Attribution of the circulant approximation that copies the central diagonals (`strang_circulant`). The definition used is the one stated in the Chan and Ng survey below; it is written out in `EQ-NUM-TOEP-002`. |
+| T. Chan, "An optimal circulant preconditioner for Toeplitz systems" | SIAM J. Sci. Stat. Comput. 9(4), 766–771, 1988, doi:10.1137/0909051 | Bibliographic | Attribution of the circulant matrix nearest in the Frobenius norm (`chan_circulant`). The formula is the one stated in the Chan and Ng survey below; its optimality is checked in rational arithmetic by the tests. |
 | R. Chan and Strang, "Toeplitz equations by conjugate gradients with circulant preconditioner" | SIAM J. Sci. Stat. Comput. 10(1), 104–119, 1989, doi:10.1137/0910009 | Bibliographic | As above. |
-| Chan and Ng, "Conjugate gradient methods for Toeplitz systems" | SIAM Rev. 38(3), 427–482, 1996, doi:10.1137/S0036144594276474 | Bibliographic | Survey; to be read before a preconditioner is designed. |
+| Chan and Ng, "Conjugate gradient methods for Toeplitz systems" | SIAM Rev. 38(3), 427–482, 1996, doi:10.1137/S0036144594276474 | Read in part: a text extraction of the preprint (Australian National University technical report TR-CS-95-07), not of the published article | The definitions of the two circulant approximations and the norm each minimizes. Its theorems on the clustering of the preconditioned spectrum are not restated or relied on; iteration counts are measured. |
 | Gray, "Toeplitz and circulant matrices: a review" | Found. Trends Commun. Inf. Theory 2(3), 155–239; year 2005 in the index record | Bibliographic | The text could not be obtained in readable form; statements about circulant eigenvalues and asymptotic equivalence are not taken from it. |
 | Ubaru, Chen and Saad, "Fast estimation of tr(f(A)) via stochastic Lanczos quadrature" | SIAM J. Matrix Anal. Appl. 38(4), 1075–1099, 2017, doi:10.1137/16M1104974 | Bibliographic | The trace estimator already in the library, which a fast Toeplitz product would serve. |
 | Chan and Jin, *An Introduction to Iterative Toeplitz Solvers* | SIAM, 2007 | Unverified | Catalogue listings only. |
@@ -185,6 +194,29 @@ Left for later, with the reason:
 - Split-radix and operation-count refinements: same reason.
 - Every application of sections 4 to 8: each needs its own source read before
   design, as marked in the tables.
+
+## 9a. What the second stage takes from the literature, and what it leaves
+
+Taken, with the class of the supporting source:
+
+- convolution and correlation by transforms, and in sections (Stockham,
+  bibliographic; the identities are in the equation registry and are checked
+  against exact sums);
+- the two circulant approximations of a Toeplitz matrix (Strang and T. Chan,
+  bibliographic; the definitions from the preprint of the Chan and Ng
+  survey, read in part);
+- the lag convention of a cross-correlation and the sample autocovariance
+  (textbook definitions; the texts registered for them were not reopened).
+
+Left, with the reason:
+
+- every theorem on the spectrum of a preconditioned Toeplitz matrix: the
+  survey was read for its definitions only, so the library states iteration
+  counts that it measured and no rate;
+- R. Chan's and Strang's 1989 analysis, Gray's review, and the monographs
+  of section 6: not read;
+- circulant embedding of a Toeplitz covariance (section 5): not implemented,
+  and its sources are still to be read before it is designed.
 
 ## 10. Records that differ from common citations
 

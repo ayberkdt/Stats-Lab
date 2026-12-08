@@ -25,9 +25,10 @@ with the version at the base commit): 9 in
 `uncertis.numerics.differential_algebra`, 3 of them also exported from
 `uncertis.numerics`, 7 in `uncertis.numerics.linalg`, 7 in
 `uncertis.numerics.optimize` and 11 in `uncertis.uq.surrogates`. All 37 carry
-the experimental label. The generated API reference counts 7096 public names
-against 7059 (`docs/api-reference.md`, `README.md` at the base commit), and
-the equation registry 3459 entries against 3436. No existing solver, filter
+the experimental label. At the commit of this stage the generated API
+reference counts 7096 public names against 7059 (`docs/api-reference.md`,
+`README.md` at the base commit), and the equation registry 3459 entries
+against 3436. No existing solver, filter
 or Gaussian process was changed.
 
 Three deviations from the ledger as it stood before the stage:
