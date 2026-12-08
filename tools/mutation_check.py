@@ -12456,6 +12456,503 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         origin="ADR-0560",
         meaning="the Jacobian of a map is returned with rows and columns exchanged",
     ),
+    # --- structure-exploiting computation, stage B: flow maps and moments ---
+    Mutant(
+        name="structure_flow_heun_weight",
+        path="uncertis/numerics/differential_algebra/flow.py",
+        old="y = [a + half * (k + q) for a, k, q in zip(y, k1, k2, strict=True)]",
+        new="y = [a + h * (k + q) for a, k, q in zip(y, k1, k2, strict=True)]",
+        tests=(
+            "test_differential_algebra_flow.FlowOracleEqualityTests",
+            "test_differential_algebra_flow.FlowConvergenceTests",
+        ),
+        origin="ADR-0561",
+        meaning="Heun's step adds the full step times the sum of the two slopes",
+    ),
+    Mutant(
+        name="structure_flow_rk4_weights",
+        path="uncertis/numerics/differential_algebra/flow.py",
+        old="a + sixth * (k + two * q + two * r + s)",
+        new="a + sixth * (k + q + two * r + s)",
+        tests=(
+            "test_differential_algebra_flow.FlowOracleEqualityTests",
+            "test_differential_algebra_flow.FlowConvergenceTests",
+        ),
+        origin="ADR-0561",
+        meaning=(
+            "the second stage of the Runge-Kutta step has weight 1/6 instead of "
+            "1/3"
+        ),
+    ),
+    Mutant(
+        name="structure_flow_rk4_midpoint_time",
+        path="uncertis/numerics/differential_algebra/flow.py",
+        old="            middle = t + half\n",
+        new="            middle = t\n",
+        tests=(
+            "test_differential_algebra_flow.FlowOracleEqualityTests",
+            "test_differential_algebra_flow.FlowLinearClosedFormTests",
+        ),
+        origin="ADR-0561",
+        meaning=(
+            "the middle stages evaluate the right-hand side at the start of the "
+            "step"
+        ),
+    ),
+    Mutant(
+        name="structure_flow_richardson_divisor",
+        path="uncertis/numerics/differential_algebra/flow.py",
+        old="    scale = float(2**q - 1)\n",
+        new="    scale = float(2**q)\n",
+        tests=(
+            "test_differential_algebra_flow.FlowStepHalvingTests",
+        ),
+        origin="ADR-0561",
+        meaning="the step-halving estimate divides by 2^q instead of 2^q - 1",
+    ),
+    Mutant(
+        name="structure_flow_step_error_is_not_named",
+        path="uncertis/numerics/differential_algebra/flow.py",
+        old="raise _named_step(error, index, mesh[index - 1], mesh[index]) from error",
+        new="raise",
+        tests=(
+            "test_differential_algebra_flow.FlowValidationTests",
+        ),
+        origin="ADR-0561",
+        meaning="an arithmetic failure inside a step is raised without the step",
+    ),
+    Mutant(
+        name="structure_flow_tensor_keeps_parameter_indices",
+        path="uncertis/numerics/differential_algebra/flow.py",
+        old="                if all(index < n for index in indices)\n",
+        new="",
+        tests=(
+            "test_differential_algebra_flow.FlowDerivativeReadoutTests",
+        ),
+        origin="ADR-0561",
+        meaning=(
+            "the state transition tensor also returns the derivatives in the "
+            "parameters"
+        ),
+    ),
+    Mutant(
+        name="structure_moments_stein_factor",
+        path="uncertis/numerics/differential_algebra/moments.py",
+        old="terms.append(matrix[first][j] * power * moments[inner])",
+        new="terms.append(matrix[first][j] * moments[inner])",
+        tests=(
+            "test_differential_algebra_flow.GaussianMonomialMomentTests",
+        ),
+        origin="ADR-0561",
+        meaning=(
+            "the recursion of the Gaussian moments omits the exponent of the "
+            "lowered variable"
+        ),
+    ),
+    Mutant(
+        name="structure_moments_covariance_keeps_the_mean",
+        path="uncertis/numerics/differential_algebra/moments.py",
+        old="entry = product - mean_k[i] * mean_k[j]",
+        new="entry = product",
+        tests=(
+            "test_differential_algebra_flow.GaussianMomentsOfMapTests",
+        ),
+        origin="ADR-0561",
+        meaning="the covariance of a polynomial map is its second moment",
+    ),
+    Mutant(
+        name="structure_moments_asymmetric_covariance_accepted",
+        path="uncertis/numerics/differential_algebra/moments.py",
+        old="            if matrix[i][j] != matrix[j][i]:\n",
+        new="            if False:\n",
+        tests=(
+            "test_differential_algebra_flow.GaussianMonomialMomentTests",
+            "test_differential_algebra_flow.GaussianMomentsOfMapTests",
+        ),
+        origin="ADR-0561",
+        meaning="a covariance that is not symmetric is used as given",
+    ),
+    # --- structure-exploiting computation, stage B: semiseparable, state-space GP ---
+    Mutant(
+        name="structure_semisep_matvec_skips_the_transition",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="carry = _apply(self._transitions[index], carry, exact)",
+        new="pass",
+        tests=(
+            "test_semiseparable.TestSemiseparableEntries",
+        ),
+        origin="ADR-0562",
+        meaning="the forward sweep of the product does not apply the transition",
+    ),
+    Mutant(
+        name="structure_semisep_weight_forgets_the_schur_term",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="(v - s) / pivot for v, s in zip(self._right[index], image, strict=True)",
+        new="v / pivot for v, s in zip(self._right[index], image, strict=True)",
+        tests=(
+            "test_semiseparable.TestSemiseparableFactorization",
+        ),
+        origin="ADR-0562",
+        meaning="the generator of the factor is v / D instead of (v - S u) / D",
+    ),
+    Mutant(
+        name="structure_semisep_update_drops_the_pivot",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="[schur[p][q] + pivot * weight[p] * weight[q] for q in range(rank)]",
+        new="[schur[p][q] + weight[p] * weight[q] for q in range(rank)]",
+        tests=(
+            "test_semiseparable.TestSemiseparableFactorization",
+        ),
+        origin="ADR-0562",
+        meaning="the recursion matrix gains w w' instead of D w w'",
+    ),
+    Mutant(
+        name="structure_semisep_rounding_residue_is_a_pivot",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="                if abs(cast(float, pivot)) <= level:\n",
+        new="                if False:\n",
+        tests=(
+            "test_semiseparable.TestSemiseparableNumericalSingularity",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "a pivot of rounding size is divided by, so a singular matrix is "
+            "factored"
+        ),
+    ),
+    Mutant(
+        name="structure_semisep_forward_solve_skips_the_transition",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="carry = _apply(self.transitions[index], carry, exact)",
+        new="pass",
+        tests=(
+            "test_semiseparable.TestSemiseparableFactorization",
+        ),
+        origin="ADR-0562",
+        meaning="the forward substitution does not apply the transition",
+    ),
+    Mutant(
+        name="structure_semisep_condition_bound_inverted",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="return float(max(self.pivots) / min(self.pivots))",
+        new="return float(min(self.pivots) / max(self.pivots))",
+        tests=(
+            "test_semiseparable.TestSemiseparableFactorization",
+            "test_semiseparable.TestSemiseparableConditioning",
+        ),
+        origin="ADR-0562",
+        meaning="the lower bound of the condition number is its reciprocal",
+    ),
+    Mutant(
+        name="structure_semisep_nonpositive_pivot_accepted",
+        path="uncertis/numerics/linalg/semiseparable.py",
+        old="            if require_positive_definite and not pivot > 0:\n",
+        new="            if False:\n",
+        tests=(
+            "test_semiseparable.TestSemiseparableFactorization",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "an indefinite matrix is factored where positive definiteness is "
+            "required"
+        ),
+    ),
+    Mutant(
+        name="structure_lti_noise_without_the_transpose",
+        path="uncertis/numerics/linalg/lyapunov.py",
+        old="product = _matmul(upper, transposed, use_exact)",
+        new="product = _matmul(upper, transition, use_exact)",
+        tests=(
+            "test_semiseparable.TestDiscretization",
+        ),
+        origin="ADR-0562",
+        meaning="the accumulated noise covariance is B A instead of B A'",
+    ),
+    Mutant(
+        name="structure_lti_block_sign",
+        path="uncertis/numerics/linalg/lyapunov.py",
+        old="block[size + i][size + j] = -f[j][i] * h",
+        new="block[size + i][size + j] = f[j][i] * h",
+        tests=(
+            "test_semiseparable.TestDiscretization",
+        ),
+        origin="ADR-0562",
+        meaning="the lower block of the Van Loan matrix is F' instead of -F'",
+    ),
+    Mutant(
+        name="structure_lti_one_squaring_short",
+        path="uncertis/numerics/linalg/lyapunov.py",
+        old="    for _ in range(squarings):\n",
+        new="    for _ in range(max(0, squarings - 1)):\n",
+        tests=(
+            "test_semiseparable.TestMatrixExponential",
+        ),
+        origin="ADR-0562",
+        meaning="the scaled exponential is squared one time too few",
+    ),
+    Mutant(
+        name="structure_lti_indefinite_stationary_covariance_returned",
+        path="uncertis/numerics/linalg/lyapunov.py",
+        old="    if defect > 0:\n",
+        new="    if False:\n",
+        tests=(
+            "test_semiseparable.TestLyapunov",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "a Lyapunov solution that is not positive semidefinite is returned "
+            "as a covariance"
+        ),
+    ),
+    Mutant(
+        name="structure_ssgp_derivative_covariance_sign",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="sign = -1.0 if ((i - j) // 2) % 2 else 1.0",
+        new="sign = 1.0",
+        tests=(
+            "test_state_space_gp.TestMaternKernel",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "the covariances of the derivatives of a Matern process all have "
+            "one sign"
+        ),
+    ),
+    Mutant(
+        name="structure_ssgp_transition_without_decay",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="return [[decay * value for value in row] for row in result]",
+        new="return [[value for value in row] for row in result]",
+        tests=(
+            "test_state_space_gp.TestMaternKernel",
+        ),
+        origin="ADR-0562",
+        meaning="the Matern transition omits the factor exp(-lambda d)",
+    ),
+    Mutant(
+        name="structure_ssgp_product_covariance_order",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="stationary = _kron(stationary, part[1])",
+        new="stationary = _kron(part[1], stationary)",
+        tests=(
+            "test_state_space_gp.TestCombinedKernels",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "the stationary covariance of a product kernel has its Kronecker "
+            "factors exchanged"
+        ),
+    ),
+    Mutant(
+        name="structure_ssgp_prediction_forgets_the_prior",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="[p + m for p, m in zip(base, row, strict=True)]",
+        new="[m for p, m in zip(base, row, strict=True)]",
+        tests=(
+            "test_state_space_gp.TestLogLikelihood",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "the predicted covariance is A (C - P) A' without the stationary "
+            "covariance"
+        ),
+    ),
+    Mutant(
+        name="structure_ssgp_noiseless_repetition_reaches_the_filter",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old=(
+            '    if noise != 0.0:\n'
+            '        return\n'
+            '    previous: float | None = None\n'
+        ),
+        new=(
+            '    if True:\n'
+            '        return\n'
+            '    previous: float | None = None\n'
+        ),
+        tests=(
+            "test_state_space_gp.TestRefusals",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "two noiseless observations at one time are not refused before the "
+            "recursion"
+        ),
+    ),
+    Mutant(
+        name="structure_ssgp_innovation_residue_accepted",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="            if check and not innovation_variance > level:\n",
+        new="            if check and not innovation_variance > 0.0:\n",
+        tests=(
+            "test_state_space_gp.TestRefusals",
+        ),
+        origin="ADR-0562",
+        meaning="an innovation variance of rounding size is divided by",
+    ),
+    Mutant(
+        name="structure_ssgp_gain_transposed",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="gain = [[columns[i][k] for k in range(size)] for i in range(size)]",
+        new="gain = [[columns[k][i] for k in range(size)] for i in range(size)]",
+        tests=(
+            "test_state_space_gp.TestPosterior",
+        ),
+        origin="ADR-0562",
+        meaning="the smoother gain is transposed",
+    ),
+    Mutant(
+        name="structure_ssgp_likelihood_constant",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old=(
+            '                _LOG_TWO_PI\n'
+            '                + admath.log(innovation_variance)\n'
+        ),
+        new=(
+            '                0.0\n'
+            '                + admath.log(innovation_variance)\n'
+        ),
+        tests=(
+            "test_state_space_gp.TestLogLikelihood",
+        ),
+        origin="ADR-0562",
+        meaning="the filter likelihood omits n/2 log(2 pi)",
+    ),
+    Mutant(
+        name="structure_ssgp_semiseparable_generator",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="right = [float(v) for v in _matvec(stationary, measurement)]",
+        new="right = [float(v) for v in measurement]",
+        tests=(
+            "test_state_space_gp.TestSemiseparableCovariance",
+        ),
+        origin="ADR-0562",
+        meaning="the right generator of the covariance matrix is h instead of P h",
+    ),
+    Mutant(
+        name="structure_ssgp_infinite_smoothness",
+        path="uncertis/uq/surrogates/state_space_gp.py",
+        old="    if not math.isfinite(nu):\n",
+        new="    if False:\n",
+        tests=(
+            "test_state_space_gp.TestMaternKernel",
+        ),
+        origin="ADR-0562",
+        meaning=(
+            "an infinite smoothness raises an overflow error instead of a value "
+            "error"
+        ),
+    ),
+    # --- structure-exploiting computation, stage B: sparse derivatives in solvers ---
+    Mutant(
+        name="structure_spd_pattern_never_detected_again",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old="if self._pattern is None or self._value_dependent:",
+        new="if self._pattern is None:",
+        tests=(
+            "test_sparse_derivative_solvers.JacobianProviderTests",
+            "test_sparse_derivative_solvers.HessianProviderTests",
+            "test_sparse_derivative_solvers.WeightedHessianProviderTests",
+        ),
+        count=3,
+        origin="ADR-0563",
+        meaning="the pattern of one branch is reused at a point on another branch",
+    ),
+    Mutant(
+        name="structure_spd_cache_ignores_the_point",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old="if self._key == point and self._last is not None:",
+        new="if self._last is not None:",
+        tests=(
+            "test_sparse_derivative_solvers.JacobianProviderTests",
+            "test_sparse_derivative_solvers.HessianProviderTests",
+        ),
+        count=2,
+        origin="ADR-0563",
+        meaning="a new point returns the matrix of the previous point",
+    ),
+    Mutant(
+        name="structure_spd_vjp_is_the_forward_product",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old="return tuple(matrix.rmatvec(vector))",
+        new="return tuple(matrix.matvec(vector))",
+        tests=(
+            "test_sparse_derivative_solvers.JacobianProviderTests",
+        ),
+        origin="ADR-0563",
+        meaning="the adjoint product is J w instead of J' w",
+    ),
+    Mutant(
+        name="structure_spd_sweeps_of_the_last_jacobian",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old="derivative_sweeps=provider.derivative_sweeps,",
+        new="derivative_sweeps=final.forward_directions + final.reverse_sweeps,",
+        tests=(
+            "test_sparse_derivative_solvers.LeastSquaresTests",
+        ),
+        origin="ADR-0563",
+        meaning="the result reports the sweeps of the last Jacobian as the total",
+    ),
+    Mutant(
+        name="structure_spd_equality_block_takes_the_inequality",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old='"equality", equality, point, linear_equality, method, order',
+        new='"equality", inequality or equality, point, linear_equality, method, order',
+        tests=(
+            "test_sparse_derivative_solvers.InteriorPointProblemTests",
+        ),
+        origin="ADR-0563",
+        meaning="the equality block is built from the inequality function",
+    ),
+    Mutant(
+        name="structure_spd_supplied_pattern_unchecked",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old='check="detect",',
+        new='check="none",',
+        tests=(
+            "test_sparse_derivative_solvers.JacobianProviderTests",
+            "test_sparse_derivative_solvers.HessianProviderTests",
+        ),
+        count=2,
+        origin="ADR-0563",
+        meaning="a supplied pattern that lacks an entry is used without the check",
+    ),
+    Mutant(
+        name="structure_spd_affine_rows_get_a_hessian",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old=(
+            '        None\n'
+            '        if linear\n'
+            '        else SparseWeightedHessianProvider'
+        ),
+        new=(
+            '        None\n'
+            '        if False\n'
+            '        else SparseWeightedHessianProvider'
+        ),
+        tests=(
+            "test_sparse_derivative_solvers.InteriorPointProblemTests",
+        ),
+        origin="ADR-0563",
+        meaning="rows declared affine still get a weighted Hessian provider",
+    ),
+    Mutant(
+        name="structure_spd_residual_is_called_function",
+        path="uncertis/numerics/optimize/sparse_derivatives.py",
+        old=(
+            '    if not callable(residual):\n'
+            '        raise TypeError("residual must be callable")\n'
+        ),
+        new="",
+        tests=(
+            "test_sparse_derivative_solvers.ValidationTests",
+        ),
+        origin="ADR-0563",
+        meaning=(
+            "a residual that is not callable is reported under another argument "
+            "name"
+        ),
+    ),
     # --- end of the structure-exploiting computation block ---
     Mutant(
         name="adr0510_root_of_unity_sign",
