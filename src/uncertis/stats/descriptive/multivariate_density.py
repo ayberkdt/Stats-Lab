@@ -180,7 +180,12 @@ def _restore_covariance(
     """
 
     def restore(value: float, exponent: int) -> float:
-        """Return ``value * 2**exponent`` with IEEE overflow to infinity."""
+        """Return ``value * 2**exponent`` with IEEE overflow to infinity.
+
+        References:
+            [EQ-STAT-KDE-006]. No new equation.
+
+        """
         try:
             return math.ldexp(value, exponent)
         except OverflowError:
