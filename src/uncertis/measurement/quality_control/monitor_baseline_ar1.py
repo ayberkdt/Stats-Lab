@@ -586,10 +586,11 @@ def _standardise(x: Sequence[float]) -> tuple[float, int, list[float]]:
     """Return a record as ``centre + 2^e z`` with ``z`` of order one.
 
     The record is first scaled by an exact power of two so that its sum
-    cannot overflow, the centre is the compensated mean corrected by the mean
-    of the deviations, and the deviations are divided by an exact power of
-    two that brings the largest to ``[0.5, 1)``. A common offset or a unit of
-    any size therefore does not reach the arithmetic of the fit.
+    cannot overflow, the centre is the compensated mean, and the deviations
+    are divided by an exact power of two that brings the largest to
+    ``[0.5, 1)``. A common offset or a unit of any size therefore does not
+    reach the arithmetic of the fit. The deviations need not average to zero
+    to the last digit: the search re-centres them.
 
     Args:
         x: Validated readings.
@@ -606,9 +607,6 @@ def _standardise(x: Sequence[float]) -> tuple[float, int, list[float]]:
     unit = [math.ldexp(v, -top) for v in x]
     mean = math.fsum(unit) / n
     dev = [v - mean for v in unit]
-    shift = math.fsum(dev) / n
-    mean += shift
-    dev = [d - shift for d in dev]
     big = max(abs(d) for d in dev)
     low = math.frexp(big)[1] if big > 0.0 else 0
     return math.ldexp(mean, top), top + low, [math.ldexp(d, -low) for d in dev]

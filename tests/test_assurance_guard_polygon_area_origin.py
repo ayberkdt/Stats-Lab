@@ -164,6 +164,22 @@ class PolygonAreaOriginTests(unittest.TestCase):
                     ]
                     self.assertEqual(polygon_area(moved).area, math.ldexp(6.0, a + b))
 
+    def test_long_thin_triangle_whose_coordinate_products_overflow(self) -> None:
+        """A thin triangle keeps its area when the products of its coordinates overflow.
+
+        The vertices ``(0, 0)``, ``(L, L)`` and ``(L, L (1 - 2^-50))`` span
+        ``L^2 = 2^(2a)``, beyond the double range for ``a >= 512``, while the
+        signed area ``-L^2 2^-51`` is representable. It is clockwise.
+        """
+        for a in (512, 520, 530):
+            with self.subTest(a=a):
+                big = math.ldexp(1.0, a)
+                thin = big - math.ldexp(1.0, a - 50)
+                result = polygon_area([(0.0, 0.0), (big, big), (big, thin)])
+                self.assertEqual(result.area, math.ldexp(1.0, 2 * a - 51))
+                self.assertEqual(result.signed_area, -result.area)
+                self.assertEqual(result.orientation, "clockwise")
+
     def test_area_beyond_the_double_range_is_refused(self) -> None:
         """An area above the largest double is refused with its reason."""
         for a, b in ((531, 531), (700, 700), (1000, 100)):
