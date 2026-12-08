@@ -223,7 +223,7 @@ class GaussianLogEProcessTests(unittest.TestCase):
         for exponent, offset in ((0, 0.0), (-600, 0.0), (600, 0.0), (0, 2.0**40)):
             values = moved(offset, exponent)
             with self.subTest(exponent=exponent, offset=offset):
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, "must differ from mu0"):
                     gaussian_t_log_e_process(values, values[0])
 
 
