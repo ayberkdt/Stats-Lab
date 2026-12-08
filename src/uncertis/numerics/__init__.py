@@ -88,6 +88,13 @@ Main entry points:
         for a vector function with checked composition; no bound on the
         truncation error (experimental; ADR-0560). The whole vocabulary
         is in ``uncertis.numerics.differential_algebra``.
+    ``flow_expansion``, ``gaussian_moments_of_map``: the Taylor map of
+        the discrete flow of an explicit one-step integrator in the
+        initial state and in parameters (``FlowExpansion``), and the
+        mean and covariance of a Gaussian under a polynomial map without
+        sampling; the discretization error of the integrator and the
+        truncation error of the polynomial are not bounded
+        (experimental; ADR-0561).
     ``sparse_jacobian``, ``sparse_hessian``: a sparse Jacobian or Hessian
         from a detected or supplied ``SparsityPattern`` in as many
         derivative sweeps as a coloring needs, with the counts in the
@@ -226,9 +233,12 @@ from uncertis.numerics.checked import (
     solve_linear_checked,
 )
 from uncertis.numerics.differential_algebra import (
+    FlowExpansion,
     MonomialBasis,
     TaylorMap,
     TruncatedSeries,
+    flow_expansion,
+    gaussian_moments_of_map,
     monomial_basis,
     series_variables,
     taylor_expand,
@@ -455,12 +465,15 @@ __all__ = [
     "value_and_vjp",
     "value_gradient_and_hessian",
     "vector_jacobian_product",
+    "FlowExpansion",
     "MonomialBasis",
     "SparsityPattern",
     "TaylorMap",
     "TruncatedSeries",
     "acyclic_coloring",
     "column_coloring",
+    "flow_expansion",
+    "gaussian_moments_of_map",
     "hessian_sparsity",
     "jacobian_sparsity",
     "monomial_basis",
