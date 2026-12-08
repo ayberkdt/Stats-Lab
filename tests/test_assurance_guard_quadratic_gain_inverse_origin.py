@@ -50,7 +50,7 @@ TERMS = [(0, 0)]
 READING = 7.0
 READING_VARIANCE = 1e-4
 ESTIMATE_TOLERANCE = 1e-9
-COVARIANCE_TOLERANCE = 1e-5
+COVARIANCE_TOLERANCE = 1e-12
 
 
 def exact_inverse(reading: float, variance: float) -> tuple[Fraction, Fraction]:
@@ -182,6 +182,26 @@ class DefaultStartTests(unittest.TestCase):
                     relative(inv.covariance[0][0], variance), COVARIANCE_TOLERANCE
                 )
 
+    def test_reading_far_above_the_references_takes_the_near_root(self) -> None:
+        """A reading well beyond the last reference reaches the root above them.
+
+        The fitted parabola reaches 100 near ``t = 51.2`` and again near
+        ``t = -96.2``; the start must lead to the first, at every offset.
+        """
+        t_star, variance = exact_inverse(100.0, READING_VARIANCE)
+        for offset in (0.0, 2.0**10, -(2.0**10), 2.0**30):
+            with self.subTest(offset=offset):
+                fit = quadratic_gain_fit(moved(offset), Y, TERMS)
+                inv = quadratic_gain_inverse_prediction(
+                    fit, [100.0], [[READING_VARIANCE]]
+                )
+                self.assertTrue(inv.converged, inv.reason)
+                error = abs(Fraction(inv.x[0]) - Fraction(offset) - t_star)
+                self.assertLessEqual(error, max(math.ulp(offset), 1e-10))
+                self.assertLess(
+                    relative(inv.covariance[0][0], variance), COVARIANCE_TOLERANCE
+                )
+
     def test_explicit_start_is_used_as_given(self) -> None:
         """A start near the root still reaches the same root at an offset."""
         t_star, _ = exact_inverse(READING, READING_VARIANCE)
@@ -190,6 +210,20 @@ class DefaultStartTests(unittest.TestCase):
             fit, [READING], [[READING_VARIANCE]], start=[1024.0 + 5.0]
         )
         self.assertLess(relative(inv.x[0] - 1024.0, t_star), ESTIMATE_TOLERANCE)
+
+    def test_start_at_the_centre_without_the_centred_model(self) -> None:
+        """With the centre but no centred model the start is still among them."""
+        t_star, variance = exact_inverse(READING, READING_VARIANCE)
+        for offset in (2.0**5, 2.0**10, -(2.0**10)):
+            with self.subTest(offset=offset):
+                fit = quadratic_gain_fit(moved(offset), Y, TERMS)
+                fit = dataclasses.replace(fit, centred=None)
+                inv = quadratic_gain_inverse_prediction(
+                    fit, [READING], [[READING_VARIANCE]]
+                )
+                self.assertTrue(inv.converged, inv.reason)
+                self.assertLess(relative(inv.x[0] - offset, t_star), ESTIMATE_TOLERANCE)
+                self.assertLess(relative(inv.covariance[0][0], variance), 1e-4)
 
     def test_fit_records_the_centre_of_the_references(self) -> None:
         """The fit carries the mid-range of its references."""
@@ -212,6 +246,105 @@ class DefaultStartTests(unittest.TestCase):
         self.assertEqual(fit.coefficients, bare.coefficients)
         self.assertEqual(fit.covariance, bare.covariance)
         self.assertTrue(math.isfinite(fit.offset[0]))
+
+
+class FarFromZeroTests(unittest.TestCase):
+    """References far from zero give the unmoved covariance and a finite answer."""
+
+    OFFSETS = (2.0**16, 2.0**20, 2.0**26, 2.0**30, 2.0**40, -(2.0**40))
+
+    def check(self, offset: float, start: list[float] | None) -> None:
+        """Compare one call at an offset with the exact unmoved answer.
+
+        Args:
+            offset: The constant added to the references.
+            start: The starting vector or ``None`` for the default.
+
+        References:
+            [EQ-MEAS-CAL-084]. Exact values from :func:`exact_inverse`.
+
+        """
+        t_star, variance = exact_inverse(READING, READING_VARIANCE)
+        fit = quadratic_gain_fit(moved(offset), Y, TERMS)
+        inv = quadratic_gain_inverse_prediction(
+            fit, [READING], [[READING_VARIANCE]], start=start
+        )
+        self.assertTrue(inv.converged, inv.reason)
+        spacing = max(math.ulp(offset), 1e-11)
+        error = abs(Fraction(inv.x[0]) - Fraction(offset) - t_star)
+        self.assertLessEqual(error, spacing)
+        self.assertLess(relative(inv.covariance[0][0], variance), COVARIANCE_TOLERANCE)
+
+    def test_default_start(self) -> None:
+        """The default call returns the estimate to a spacing and the covariance."""
+        for offset in self.OFFSETS:
+            with self.subTest(offset=offset):
+                self.check(offset, None)
+
+    def test_start_near_the_root(self) -> None:
+        """A start given near the root gives the same answer at every offset."""
+        for offset in self.OFFSETS:
+            with self.subTest(offset=offset):
+                self.check(offset, [offset + 5.0])
+
+    def test_no_bare_domain_error(self) -> None:
+        """No offset in the range raises, and the covariance is a positive number."""
+        for offset in self.OFFSETS:
+            with self.subTest(offset=offset):
+                fit = quadratic_gain_fit(moved(offset), Y, TERMS)
+                inv = quadratic_gain_inverse_prediction(
+                    fit, [READING], [[READING_VARIANCE]], start=[offset + 5.0]
+                )
+                self.assertGreater(inv.covariance[0][0], 0.0)
+
+    def test_parameter_jacobian_is_with_respect_to_the_stacked_coefficients(
+        self,
+    ) -> None:
+        """The reported Jacobian is ``-phi(x) / f'(x)`` for ``(x, x^2, 1)``."""
+        for offset in (0.0, 2.0**10, 2.0**20):
+            with self.subTest(offset=offset):
+                fit = quadratic_gain_fit(moved(offset), Y, TERMS)
+                inv = quadratic_gain_inverse_prediction(
+                    fit, [READING], [[READING_VARIANCE]]
+                )
+                x = inv.x[0]
+                slope = fit.jacobian([x])[0][0]
+                expected = (-x / slope, -x * x / slope, -1.0 / slope)
+                for got, want in zip(inv.parameter_jacobian[0], expected, strict=True):
+                    self.assertAlmostEqual(got / want, 1.0, delta=1e-7)
+
+    def test_centred_model_is_the_model_of_the_unmoved_references(self) -> None:
+        """The centred part of a moved fit predicts like the unmoved fit."""
+        unmoved = quadratic_gain_fit(T, Y, TERMS)
+        for offset in (2.0**20, 2.0**40):
+            fit = quadratic_gain_fit(moved(offset), Y, TERMS)
+            self.assertIsNotNone(fit.centred)
+            for t in (0.0, 5.0, 12.0):
+                with self.subTest(offset=offset, t=t):
+                    got = fit.centred.predict([t - 6.0])[0]  # type: ignore[union-attr]
+                    self.assertAlmostEqual(got, unmoved.predict([t])[0], delta=1e-9)
+
+    def test_replaced_coefficients_are_not_overridden_by_the_centred_part(
+        self,
+    ) -> None:
+        """A fit whose offset was replaced is inverted with the new offset."""
+        fit = quadratic_gain_fit(T, Y, TERMS)
+        shifted = dataclasses.replace(fit, offset=(fit.offset[0] + 0.5,))
+        plain = dataclasses.replace(shifted, centred=None)
+        got = quadratic_gain_inverse_prediction(shifted, [READING], [[1e-4]])
+        want = quadratic_gain_inverse_prediction(plain, [READING], [[1e-4]])
+        self.assertEqual(got.x, want.x)
+        t_star, _ = exact_inverse(READING, READING_VARIANCE)
+        self.assertGreater(abs(got.x[0] - float(t_star)), 0.1)
+
+    def test_fit_without_the_centred_model_is_handled_as_before(self) -> None:
+        """A fit with no centred part inverts at offset zero as the unmoved fit."""
+        t_star, variance = exact_inverse(READING, READING_VARIANCE)
+        fit = dataclasses.replace(quadratic_gain_fit(T, Y, TERMS), centred=None)
+        inv = quadratic_gain_inverse_prediction(fit, [READING], [[READING_VARIANCE]])
+        self.assertTrue(inv.converged, inv.reason)
+        self.assertLess(relative(inv.x[0], t_star), ESTIMATE_TOLERANCE)
+        self.assertLess(relative(inv.covariance[0][0], variance), 1e-5)
 
 
 if __name__ == "__main__":

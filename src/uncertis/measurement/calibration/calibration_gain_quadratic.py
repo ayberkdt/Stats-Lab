@@ -1600,6 +1600,14 @@ class QuadraticGainFit:
         centre: The mid-range of every reference quantity that the fit used as
             the centre of its frame, in the units of the data; empty when the
             fit was not built by :func:`quadratic_gain_fit`.
+        centred: The same model written about the centre,
+            ``y = G_c (x - m) + Q_c(x - m) + b_c``, as a fit whose coefficients,
+            covariance and design inverse are those of the features of
+            ``x - m`` (the fit in the reference frame scaled by the half-ranges
+            only, with no transformation of the stacked covariance at zero);
+            ``None`` when absent. The inverse prediction iterates and
+            propagates in ``x - m``, where the coefficients and their
+            covariance do not carry the size of the references.
 
     References:
         [EQ-MEAS-CAL-083].
@@ -1617,6 +1625,7 @@ class QuadraticGainFit:
     n: int
     dof: int
     centre: Vector = ()
+    centred: QuadraticGainFit | None = None
 
     @property
     def n_channels(self) -> int:
@@ -1827,6 +1836,84 @@ def _norm_one(matrix: Matrix) -> float:
     return max(math.fsum(abs(row[j]) for row in matrix) for j in range(len(matrix[0])))
 
 
+def _centred_fit(
+    coef_ref: Matrix,
+    c_ref: Matrix,
+    half: Vector,
+    terms: tuple[tuple[int, int], ...],
+    sigma: Matrix,
+    error_covariance: Sequence[Sequence[float]] | None,
+    n: int,
+    dof: int,
+) -> QuadraticGainFit | None:
+    """Return the fit about the centre, in the features of ``x - centre``.
+
+    The fit in the reference frame has the features ``(u, u_k u_l, 1)`` with
+    ``u = (x - centre) / half``, and ``x - centre = half u``, so the feature
+    ``d_k`` of ``d = x - centre`` is ``half_k u_k`` and ``d_k d_l`` is
+    ``half_k half_l u_k u_l``. The coefficients are those of the frame divided
+    by these factors and ``(X'X)^-1`` is the frame inverse divided by them on
+    both sides; no other transformation is made, so nothing of the size of the
+    centre enters.
+
+    Args:
+        coef_ref: Coefficients of every channel in the frame features.
+        c_ref: ``(U'U)^-1`` of the frame features.
+        half: Half-range of every quantity.
+        terms: Index pairs of the quadratic terms.
+        sigma: ``Sigma_e``, stated or estimated.
+        error_covariance: The stated covariance or ``None``.
+        n: Number of reference standards.
+        dof: Degrees of freedom.
+
+    Returns:
+        The centred fit, or ``None`` when its coefficients are not
+        representable.
+
+    References:
+        [EQ-MEAS-CAL-083].
+
+    """
+    q = len(half)
+    factor = (
+        [half[k] for k in range(q)]
+        + [half[k] * half[level] for k, level in terms]
+        + [1.0]
+    )
+    width = len(factor)
+    coef = tuple(tuple(c[t] / factor[t] for t in range(width)) for c in coef_ref)
+    c_inv = tuple(
+        tuple(c_ref[a][b] / (factor[a] * factor[b]) for b in range(width))
+        for a in range(width)
+    )
+    p = len(coef)
+    cov = tuple(
+        tuple(sigma[j][m] * c_inv[k][s] for m in range(p) for s in range(width))
+        for j in range(p)
+        for k in range(width)
+    )
+    finite = (
+        all(math.isfinite(v) for c in coef for v in c)
+        and all(math.isfinite(v) for row in c_inv for v in row)
+        and all(math.isfinite(v) for row in cov for v in row)
+    )
+    if not finite:
+        return None
+    mq = len(terms)
+    return QuadraticGainFit(
+        gain=tuple(tuple(c[:q]) for c in coef),
+        quadratic=tuple(tuple(c[q : q + mq]) for c in coef),
+        offset=tuple(c[q + mq] for c in coef),
+        terms=terms,
+        covariance=cov,
+        error_covariance=sigma,
+        error_known=error_covariance is not None,
+        design_inverse=c_inv,
+        n=n,
+        dof=dof,
+    )
+
+
 def quadratic_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1964,12 +2051,13 @@ def quadratic_gain_fit(
         )
     else:
         sigma = _symmetric(error_covariance, p, "error_covariance")
+    mq = len(tm)
+    centred = _centred_fit(coef_ref, c_ref, half, tm, sigma, error_covariance, n, dof)
     cov = tuple(
         tuple(sigma[j][m] * c_inv[k][s] for m in range(p) for s in range(width))
         for j in range(p)
         for k in range(width)
     )
-    mq = len(tm)
     return QuadraticGainFit(
         gain=tuple(tuple(c[:q]) for c in coef),
         quadratic=tuple(tuple(c[q : q + mq]) for c in coef),
@@ -1982,6 +2070,7 @@ def quadratic_gain_fit(
         n=n,
         dof=dof,
         centre=centre,
+        centred=centred,
     )
 
 
@@ -2054,16 +2143,69 @@ def _model_terms(
     return mean, jac, tuple(hess)
 
 
-def _centre_start(fit: QuadraticGainFit, y0: Vector, w: Matrix) -> Vector:
-    """Return the point from which the inverse iteration starts.
+def _centred_model(fit: QuadraticGainFit) -> QuadraticGainFit:
+    """Return the model the inverse iteration runs on, in ``x - centre``.
 
-    With the centre ``m`` of the references known, one Gauss-Newton step of the
-    model taken at ``m``, ``m + (J'WJ)^-1 J'W (y0 - f(m))``. Otherwise, or if
-    ``J'WJ`` at the centre is not positive definite, the linear inverse of
-    ``G`` and ``b``.
+    That is the centred part of the fit when it has one and still agrees with
+    the coefficients about zero: the value, the gradient and the quadratic
+    coefficients of the model at the centre, formed from ``gain``,
+    ``quadratic`` and ``offset``, must match the centred ones to
+    ``1e-8`` of the size of the terms that make them up. A fit whose
+    coefficients were replaced after it was built (``dataclasses.replace``)
+    no longer agrees, and the fit itself, in ``x``, is returned.
 
     Args:
         fit: The calibration fit.
+
+    Returns:
+        The centred part, or the fit itself.
+
+    References:
+        [EQ-MEAS-CAL-084]. No new equation.
+
+    """
+    model, centre = fit.centred, fit.centre
+    q = fit.n_inputs
+    if model is None or len(centre) != q or model.terms != fit.terms:
+        return fit
+    if model.n_channels != fit.n_channels or model.n_inputs != q:
+        return fit
+    phi = _features(centre, fit.terms)
+    dphi = _feature_gradient(centre, fit.terms)
+    mean, jac, _ = _model_terms(fit, centre)
+    for j, row in enumerate(fit.coefficients):
+        parts = [abs(c * f) for c, f in zip(row, phi, strict=True)]
+        pairs = [(mean[j], model.offset[j], parts)]
+        for a in range(q):
+            pairs.append(
+                (
+                    jac[j][a],
+                    model.gain[j][a],
+                    [abs(row[t] * dphi[t][a]) for t in range(len(row))],
+                )
+            )
+        for t in range(fit.n_terms):
+            pairs.append((fit.quadratic[j][t], model.quadratic[j][t], [0.0]))
+        for have, want, terms in pairs:
+            size = max(math.fsum(terms), abs(have), abs(want))
+            if not abs(have - want) <= 1e-8 * size:
+                return fit
+    return model
+
+
+def _centre_start(
+    fit: QuadraticGainFit, centre: Vector, y0: Vector, w: Matrix
+) -> Vector:
+    """Return the point from which the inverse iteration starts.
+
+    With a centre ``m`` given (a vector of ``q`` values), one Gauss-Newton step
+    of the model taken at ``m``, ``m + (J'WJ)^-1 J'W (y0 - f(m))``. Otherwise,
+    or if ``J'WJ`` at the centre is not positive definite, the linear inverse
+    of ``G`` and ``b``.
+
+    Args:
+        fit: The model to invert.
+        centre: The point at which the step is taken; empty for none.
         y0: The new reading.
         w: The weight matrix.
 
@@ -2077,8 +2219,8 @@ def _centre_start(fit: QuadraticGainFit, y0: Vector, w: Matrix) -> Vector:
         [EQ-MEAS-CAL-084].
 
     """
-    if len(fit.centre) == fit.n_inputs:
-        mean, jac, _ = _model_terms(fit, fit.centre)
+    if len(centre) == fit.n_inputs:
+        mean, jac, _ = _model_terms(fit, centre)
         jw = matmul(transpose(jac), w)
         r = tuple(a - b for a, b in zip(y0, mean, strict=True))
         try:
@@ -2086,7 +2228,7 @@ def _centre_start(fit: QuadraticGainFit, y0: Vector, w: Matrix) -> Vector:
         except ValueError:
             pass
         else:
-            return tuple(a + s for a, s in zip(fit.centre, step, strict=True))
+            return tuple(a + s for a, s in zip(centre, step, strict=True))
     gw0 = matmul(transpose(fit.gain), w)
     try:
         a0 = inverse_spd(matmul(gw0, fit.gain))
@@ -2138,7 +2280,18 @@ def quadratic_gain_inverse_prediction(
     at ``x = 0`` points away from them when the vertex of the parabola lies
     between zero and the references); when ``J'WJ`` at the centre is not
     positive definite, and for a fit without a centre, the start is the linear
-    inverse of ``G`` and ``b``. By the implicit-function theorem, with
+    inverse of ``G`` and ``b``. When the fit carries the model about its centre
+    (every fit of :func:`quadratic_gain_fit` does) and that model still agrees
+    with ``gain``, ``quadratic`` and ``offset`` (see
+    :attr:`QuadraticGainFit.centred`), the iteration, the step test, the
+    residual test and the covariance are all formed in ``d = x - m``, with the
+    coefficients and the covariance of that model, and ``m`` is added to the
+    estimate at the end; the estimate is then good to the spacing of the
+    doubles at ``m`` and the covariance does not depend on the offset or on
+    the unit of the references. ``parameter_jacobian`` is reported with
+    respect to the coefficients about zero in either case. A fit whose
+    coefficients were replaced after it was built is handled about zero, as a
+    fit without the centred model. By the implicit-function theorem, with
     ``A = J'WJ - sum_a (W r)_a H_a``,
     ``dx/d theta_(j, t) = A^-1 ((d phi_t / d x) (W r)_j - J'W_{.j} phi_t)``
     and ``dx/dy0 = A^-1 J'W``, and
@@ -2186,12 +2339,18 @@ def quadratic_gain_inverse_prediction(
                 "new_covariance must be positive definite when p > q and no "
                 "weights are given"
             ) from exc
+    model = _centred_model(fit)
+    centred = model is not fit
+    shift = fit.centre if centred else (0.0,) * q
     if start is None:
-        x = _centre_start(fit, y0, w)
+        x = _centre_start(model, (0.0,) * q if centred else fit.centre, y0, w)
     else:
-        x = _vector(start, "start")
-        if len(x) != q:
+        given = _vector(start, "start")
+        if len(given) != q:
             raise ValueError("start must have one value per input")
+        x = given
+        if centred:
+            x = tuple(a - b for a, b in zip(given, shift, strict=True))
 
     def objective(point: Vector) -> float:
         """Return ``r' W r`` at a point.
@@ -2206,16 +2365,16 @@ def quadratic_gain_inverse_prediction(
             [EQ-MEAS-CAL-084].
 
         """
-        mean = fit.predict(point)
+        mean = model.predict(point)
         r = tuple(a - b for a, b in zip(y0, mean, strict=True))
         wr = matvec(w, r)
         return math.fsum(a * b for a, b in zip(r, wr, strict=True))
 
     lengths = []
     for a in range(q):
-        diagonal = fit.design_inverse[a][a]
+        diagonal = model.design_inverse[a][a]
         lengths.append(
-            1.0 / (math.sqrt(fit.n) * math.sqrt(diagonal))
+            1.0 / (math.sqrt(model.n) * math.sqrt(diagonal))
             if 0.0 < diagonal < math.inf
             else 0.0
         )
@@ -2241,7 +2400,7 @@ def quadratic_gain_inverse_prediction(
     stalled = 0
     settled = False
     for _ in range(_MAX_INVERSE_ITERATIONS):
-        mean, jac, hess = _model_terms(fit, x)
+        mean, jac, hess = _model_terms(model, x)
         r = tuple(a - b for a, b in zip(y0, mean, strict=True))
         wr = matvec(w, r)
         jw = matmul(transpose(jac), w)
@@ -2288,7 +2447,7 @@ def quadratic_gain_inverse_prediction(
             factor *= 0.5
         if not moved:
             break
-    mean, jac, hess = _model_terms(fit, x)
+    mean, jac, hess = _model_terms(model, x)
     r = tuple(a - b for a, b in zip(y0, mean, strict=True))
     reason = "" if step_size < tol or settled else "the iteration did not converge"
     if not reason and p == q:
@@ -2331,7 +2490,19 @@ def quadratic_gain_inverse_prediction(
             cols.append(matvec(a_inv, v))
     pjac = transpose(tuple(cols))
     reading = matmul(a_inv, jw)
-    cov_theta = matmul(matmul(pjac, fit.covariance), transpose(pjac))
+    cov_theta = matmul(matmul(pjac, model.covariance), transpose(pjac))
+    if centred:
+        phi = _features(tuple(a + b for a, b in zip(x, shift, strict=True)), fit.terms)
+        dphi = _feature_gradient(
+            tuple(a + b for a, b in zip(x, shift, strict=True)), fit.terms
+        )
+        cols = []
+        for j in range(p):
+            for t in range(width):
+                v = tuple(dphi[t][a] * wr[j] - jw[a][j] * phi[t] for a in range(q))
+                cols.append(matvec(a_inv, v))
+        pjac = transpose(tuple(cols))
+        x = tuple(a + b for a, b in zip(x, shift, strict=True))
     cov_y = matmul(matmul(reading, sigma0), transpose(reading))
     cov = tuple(
         tuple(
