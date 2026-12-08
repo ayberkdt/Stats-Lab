@@ -28,7 +28,7 @@ from the predicted one by more than a relative `1e-7`, wherever the
 predicted one is a normal double, is reported.
 
 On the code before ADR-0501 the screen called 357 functions and
-reported 79 of them. The defects among them are the subject of
+reported 80 of them. The defects among them are the subject of
 ADR-0501. The others showed what a report can mean besides a defect:
 
 - **A refusal that names its reason.** A variance of data at `2^531` is
@@ -110,11 +110,11 @@ root of a sum on one line finds 196 such expressions in 122 modules.
 ## Consequences
 
 - On the repaired code the screen calls 357 functions and reports
-  52; the expected file lists them:
+  53; the expected file lists them:
   17 refusals that name the quantity,
   25 under the declared range of sums of squares, 1 with a narrower range,
   2 counts or values left by a search, 2 whose argument is not a sample,
-  5 with a loss in proportion to the offset.
+  6 with a loss in proportion to the offset.
   Three fits are not called:
   `select_distribution`, `fit_deep_ensemble`, `fit_bayesian_gp`.
 - The screen covers a function only if it can supply its required
@@ -127,6 +127,15 @@ root of a sum on one line finds 196 such expressions in 122 modules.
   a relative `2e-5` at an offset of `2^40`; with the present samples
   they are not, and `robust_location` was (ADR-0501, item 41). A
   verdict of the screen holds for its sample.
+- The screen supplies a seed to every function that takes one, also when
+  the seed has a default. Before it did, `fit_student_t_process`, whose
+  default seed draws from the operating system, was reported in one run
+  of the same code and passed in the next: of twelve unseeded fits of
+  the same data one ended at another optimum of the likelihood. With
+  the seed `permutation_test` is reported, at an offset of `2^40` only,
+  and is listed: its p-value moves from `0.8971` to `0.9009` because
+  relabelings within `16 eps max|x|` of the observed statistic count as
+  ties, as the function states, and that band is `0.004` there.
 - The relative tolerance of `1e-7` does not see a loss of fewer than nine
   digits.
 - The screen of all packages takes about two minutes and is not part of
@@ -165,6 +174,7 @@ are those at an offset of `2^40` unless the line says otherwise:
 - `dft`: a bin away from zero frequency by 1e-6 at 2^30 and by 1e-3 at 2^40: the offset times the rounding of the roots of unity.
 - `rfft`: as dft.
 - `shapiro_wilk_test`: the statistic by 4e-6.
+- `permutation_test`: the p-value by 4e-3 (0.8971 and 0.9009): relabelings within 16 eps max|x| of the observed statistic count as ties, as the function states, and that band is 0.004 at 2^40.
 
 Open defects, reproduced and not repaired by this record:
 
@@ -172,13 +182,14 @@ None.
 
 ## Verification
 
-- `tests/test_assurance_metamorphic_screen.py`: 24 passed.
+- `tests/test_assurance_metamorphic_screen.py`: 27 passed.
   The tests of `--expect` pin each kind of difference, that a name
-  after `?` excuses that function only and is not called, and that a
-  sample does not depend on the order of first use.
+  after `?` excuses that function only and is not called, that a
+  sample does not depend on the order of first use, and that a function
+  with a default seed is called with one.
 - The screen of every package on the code before ADR-0501 and on the
-  repaired code, with the same tool: 79 of 357 functions
-  reported before, 52 of 357 after.
+  repaired code, with the same tool: 80 of 357 functions
+  reported before, 53 of 357 after.
 - `python tools/metamorphic_screen.py <every package> --expect
   docs/research/metamorphic-screen-expected.txt` exits with status zero
   on the repaired code.

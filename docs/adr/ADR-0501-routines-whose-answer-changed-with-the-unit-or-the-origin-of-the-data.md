@@ -25,8 +25,9 @@ ordinary magnitudes, for time stamps, coordinates on a geographic grid,
 frequencies near a carrier or temperatures in kelvin, and the result looks
 like any other number.
 
-Forty-two defects are recorded, in the order of the packages; the last
-eight were found on the repaired code.
+Forty-six defects are recorded, in the order of the packages; the last
+twelve were found on the repaired code, and the last two are not
+repaired.
 
 ### Distributions
 
@@ -334,6 +335,65 @@ eight were found on the repaired code.
     `2^-332`. With the data moved by `2^40` an entry of the restricted
     covariance was `5.1266072` where it is `5.1265994`, a loss in
     proportion to the offset.
+43. **Inverse prediction from a straight line whose references lie far
+    from zero (P0).** `measurement.calibration.inverse_prediction`
+    takes the slope, the intercept at zero and their covariance, and
+    propagates them through a gradient of the size of the reference
+    values, as the function of item 36 did. For twelve references
+    `0, 1, ..., 11` and readings on a line of slope `0.7`, `ols_line`
+    followed by `inverse_prediction` for a reading of `3.5` with standard
+    uncertainty `0.1` gives a standard uncertainty of `0.145724`. With
+    the references moved by `2^20` the result agrees to seven digits; at
+    `2^26` it is low by one part in a thousand, at `2^30` it is
+    `0.101808`, and at `2^40` it is low by eight parts in a thousand. No
+    error is raised, and the code before this record returns the same
+    values. The three numbers that the function is given cannot carry
+    the answer once the references are far from zero. The screen does
+    not call the function, because it takes coefficients and not a
+    sample; the case was found by repeating the check of item 36 on the
+    straight-line fit.
+    `holdout_check` calls the function with the coefficients of its
+    fit. `multichannel_inverse_prediction` and
+    `correlated_standards_study` call it with coefficients at zero of
+    their own: for two channels on the same references the first
+    returned a standard uncertainty high by `5.6e-4` at `2^26`, and the
+    second, with a shared standard error, one that is `1.50` times the
+    unmoved one at `2^30`.
+44. **Inverse prediction of the quadratic gain model away from zero
+    (P0).** `quadratic_gain_inverse_prediction` started its iteration
+    from the linear inverse of the gain and the offset, which is the
+    tangent of the fitted model at zero. For twelve references
+    `0, 1, ..., 10, 12`, readings near `1.5 + 0.9 x + 0.02 x^2` and a new
+    reading of `7.0` the estimate is `5.44871` with standard uncertainty
+    `0.013009`; the vertex of the fitted parabola is at `-24.3`. With the
+    references moved by `8`, `16` or `24` the estimate moves with them.
+    Moved by `32`, by `273.15` or by `1000`, the default call returned the
+    other root of the parabola, `54.07` below the offset and outside the
+    range of the references, with a standard uncertainty of `1.894` and
+    `converged=True`: zero is then on the far side of the vertex, and the
+    tangent there points away from the references. Given a start near
+    the references the call returned the right root at `2^10`. Farther
+    out, with such a start, it raised a bare
+    `ValueError: math domain error` from `2^16` to `2^26`, and at `2^30`
+    it returned an estimate off by `2.5` and a standard uncertainty
+    `9.6e8` times the unmoved one, with `converged=True`. A full
+    quadratic in `x` is a full quadratic in `x - c`, so the estimate has
+    to move with the references and its uncertainty must not change.
+    Found by repeating the check of item 43 on the other inverse
+    predictions.
+45. **Cubic gain fit away from zero (P1, open).** `cubic_gain_fit` with
+    one cubic and one quadratic term fits the twelve references at zero
+    and moved by `2^5`. Moved by `2^10` and beyond it raises `the
+    reference vectors do not span the design`, with a pivot of the size
+    of the rounding error against a rank threshold of `1e-12`, although
+    the design has the same rank at every offset.
+46. **Joint inverse prediction from several channels far from zero (P2,
+    open).** `joint_inverse_prediction` propagates the coefficients at
+    zero of the multichannel fit through a gradient of its own. For two
+    channels on the twelve references its standard uncertainty is the
+    unmoved one to `1.3e-7` at `2^20`, high by `6.5e-6` at `2^23` and low
+    by `1.9e-5` at `2^26`, without an error; at `2^30` the fit is
+    refused.
 
 ## Decision
 
@@ -599,6 +659,60 @@ eight were found on the repaired code.
     determinant. A covariance that is not a finite double in the unit of
     the data raises `ValueError` and names it; for data of unit spread
     that is the case from about `2^511`.
+43. `StraightLineFit` carries three further fields: `centre`, an
+    abscissa near the references; `centred_intercept`, the value of the
+    line there; and `centred_covariance`, the covariance of the slope
+    and of that value. `ols_line` and `york_line` form them from the
+    centred sums they already hold, and `deming_line`, which gives no
+    covariance, fills the first two. `inverse_prediction` takes the
+    keyword `centre`, the abscissa at which its intercept and covariance
+    are given; with the default of zero every result is the previous one
+    bit for bit. Through the centred fields the uncertainty of the
+    example is the exact one to `7.6e-17` at every offset up to `2^50`,
+    and the estimate lies within the spacing of doubles there. A call
+    whose coefficient terms cancel to less than `2^-40` of the sum of
+    their magnitudes is refused with a message that names the keyword,
+    because forty of the fifty-three bits are then lost; the test is on
+    a ratio and does not depend on the unit of either axis. For the
+    example the plain call is answered at `2^20`, with a relative error
+    of `1.8e-7`, and refused from `2^22`. The new method
+    `StraightLineFit.inverse_prediction(z, u_z)` uses the coefficients
+    at zero while they pass that test, so that its results near zero are
+    those of the plain call bit for bit, and the centred fields when the
+    plain call is refused; `holdout_check` calls it.
+    `multichannel_inverse_prediction` and `correlated_standards_study`
+    hold no centred description: for the examples of the context they
+    are refused from `2^26`, where they returned a wrong value, and the
+    message names fields that their fits do not have.
+44. `QuadraticGainFit` carries three further fields: `centre`, the
+    mid-range of the references; `centred`, the same model written in
+    `x - centre`, with its coefficients, covariance and design inverse
+    taken from the frame in which the fit is computed and not from the
+    covariance about zero; and `centred_source`, the gain, quadratic
+    coefficients, offset and covariance that the fit returned with it.
+    Without a `start`, the iteration begins with one Gauss-Newton step
+    taken at the centre, which lies among the references whatever
+    their offset. The iteration, its step and residual tests and the
+    covariance are formed in `x - centre`, and the centre is added to
+    the estimate at the end. For the example the default call returns
+    the root among the references at every offset from `8` to `2^30`,
+    and the tests compare the covariance with exact rational
+    arithmetic to a relative `1e-12` and the estimate to the spacing
+    of doubles at offsets up to `2^40`. The centred model stands for
+    the fit only while the fit holds exactly the values of
+    `centred_source`: a fit in which a coefficient or the covariance
+    was replaced, and a fit built by hand, are handled about zero as
+    before. A first form of the repair compared the two models to
+    `1e-8` of the size of their terms instead; at an offset of `2^20`
+    it ignored a gain replaced by one part in `1e9`, which moved the
+    estimate by `26`, and a replaced covariance at any offset. Only one
+    channel, one input and the term `(0, 0)` were tested with moved
+    references.
+45. Not repaired by this record. The fit has to form its design about
+    the centre of the references, as `quadratic_gain_fit` does. The
+    finding is open in the ledger and counts against the release rule.
+46. Not repaired by this record. The remedy is that of item 43 for the
+    fit of several channels. The finding is open in the ledger.
 
 ## Consequences
 
@@ -626,7 +740,10 @@ was lost. Changes that a caller can see:
 - **Dataclass fields with defaults.** `MultivariateKernelDensity` has the
   private field `_shifts`, `WarpedGPRegression` the field
   `scale_exponent`, `MatrixGainFit` the fields `centre`,
-  `centred_offset`, `centred_offset_error` and `centred_covariance`, and
+  `centred_offset`, `centred_offset_error` and `centred_covariance`,
+  `StraightLineFit` the fields `centre`, `centred_intercept` and
+  `centred_covariance`, `QuadraticGainFit` the fields `centre`,
+  `centred` and `centred_source`, and
   the saved state of `WeightedRunningMoments` the optional entry
   `scaled_pair_weight`. Each has a default that means the previous
   behaviour, so earlier constructions and saved states load.
@@ -643,6 +760,25 @@ was lost. Changes that a caller can see:
   before, later and without naming the input. The second interval is
   narrow enough to meet in practice (a pressure in pascal, a frequency in
   hertz); the inputs have to be rescaled, or a prior given.
+- **Inverse prediction from a straight line.** `inverse_prediction` has
+  the keyword `centre`, and `StraightLineFit.inverse_prediction` is new.
+  The plain call with coefficients at zero is refused where its terms
+  cancel beyond forty bits; for references whose distance from zero is
+  more than a few million times their spread it returned a wrong
+  uncertainty before. Between the origin and that refusal it loses
+  digits in proportion to the offset, as before. `holdout_check` is
+  answered about the centre there; `multichannel_inverse_prediction`,
+  `correlated_standards_study` and any caller that passes coefficients
+  at zero are refused, and have to subtract a constant near the
+  references before fitting.
+- **Inverse prediction of the quadratic gain model.** Without a `start`
+  the iteration begins at the centre of the references and not at
+  zero, and it runs in `x - centre`. Where the previous start led to
+  the same root, the estimate agrees with the previous one to the
+  tolerance of the iteration, not bit for bit. Where the fitted
+  parabola has its vertex between zero and the references, the call
+  now returns the root among the references and returned the other
+  one before.
 - **Indices.** `EDMDResult.eigenfunction` no longer accepts a negative
   index.
 - **Last digits.** `skewness` moves by about one unit in the last place at
@@ -669,11 +805,19 @@ Measured on the repaired code:
   `cdf(0) = 0.0`; the mean is right.
 - The mixture, empirical, truncated and maximum-entropy laws keep
   `std = sqrt(variance)`.
-- The inverse predictions of the quadratic and cubic gain models, and the
-  fits that the errors-in-variables, quadratic, readings and
-  separate-covariance modules convert to a `MatrixGainFit`, carry no
+- Items 45 and 46: the cubic gain fit and the joint inverse prediction
+  of several channels. The inverse prediction of the cubic gain model
+  could not be examined beyond an offset of `2^5`, because its fit is
+  refused; it builds a quadratic fit without a centre and takes the
+  previous path. A quadratic gain fit with several inputs or more
+  channels than inputs was not run with moved references.
+- The fits that the errors-in-variables, quadratic, readings and
+  separate-covariance modules convert to a `MatrixGainFit` carry no
   centre and take the previous path of the inverse prediction. They have
   not been examined with data far from zero.
+- The inference of a measurement campaign calls the plain inverse
+  prediction with the coefficients of its fit and was not examined
+  far from zero; the refusal of item 43 reaches it.
 - With the readings moved as well as the references, the variance of
   item 36 agrees with the unmoved one to a relative `5e-8` at `2^30` and
   `5e-5` at `2^40`, which is a loss in proportion to the offset.
@@ -691,6 +835,12 @@ Measured on the repaired code:
   observation is rounded at the offset. The mean excess at each
   threshold it returns is the exact one to `2e-16`, before and after
   this record.
+- `impute_normal_rows` keeps the moments that item 42 replaced in
+  `fit_common_mean`. For twelve rows multiplied by `2^332` it raises
+  "observed-row covariance is not positive definite", at `2^531`
+  "-inf + inf in fsum" and at `2^-332` `ZeroDivisionError`. At `2^100`
+  and at offsets up to `2^40` its draws follow the data to the rounding
+  of the moved values. The screen does not call it.
 - `concordance_interval` at an offset of `2^40` differs from the
   unmoved value in its seventh digit, a loss in proportion to the
   offset.
@@ -703,9 +853,7 @@ examined: `fit_from_quantiles` with quantile statements near `1e200`;
 `uq.monte_carlo.stein.estimate_zero_variance` and `central_hessian` at
 extreme units; the Laplace approximation of `stats.inference` at scales of
 `1e-100` and below; `ar1_score` and `ar1_observed_information` called
-directly on a record at an extreme unit; `impute_normal_rows`, which
-keeps the moments that item 42 replaced in `fit_common_mean`;
-`concordance_interval` for two samples whose magnitudes differ by more
+directly on a record at an extreme unit; `concordance_interval` for two samples whose magnitudes differ by more
 than about `2^511`; the default thresholds of `mean_residual_life` for
 data near the largest double; `fit_common_mean` where a covariance is
 subnormal; the variance of `dispersion_ellipse` for data whose offset
@@ -713,7 +861,8 @@ is far above its spread.
 
 ## Verification
 
-"Before" is the code preceding this record. Each test file was run
+"Before" is the code preceding this record; for the five files of items
+37 to 42 it is the code with items 1 to 34 repaired. Each test file was run
 against both trees with the same command. Failed counts include failed
 subtests; a subtest that passes is counted with the passed ones. An error
 in the "before" column is a test class whose set-up calls a method that
@@ -746,6 +895,7 @@ repair of item 11 did not.
 | `tests/test_assurance_guard_huber_origin.py` | 9 failed, 5 passed, 6 subtests | 6 passed, 14 subtests |
 | `tests/test_assurance_guard_incomplete_normal_origin.py` | 37 failed, 9 passed, 13 subtests | 10 passed, 49 subtests |
 | `tests/test_assurance_guard_kernel_regression_origin.py` | 71 failed, 10 passed, 30 subtests | 11 passed, 100 subtests |
+| `tests/test_assurance_guard_line_inverse_origin.py` | 62 failed, 20 passed, 13 subtests | 34 passed, 69 subtests |
 | `tests/test_assurance_guard_line_posterior.py` | 12 failed, 6 passed, 12 subtests | 6 passed, 24 subtests |
 | `tests/test_assurance_guard_matrix_gain_inverse_origin.py` | 18 failed, 8 passed, 16 subtests | 9 passed, 33 subtests |
 | `tests/test_assurance_guard_matrix_gain_origin.py` | 33 failed, 10 passed, 16 subtests | 11 passed, 48 subtests |
@@ -756,6 +906,7 @@ repair of item 11 did not.
 | `tests/test_assurance_guard_multivariate_kde_scale.py` | 16 failed, 10 passed, 41 subtests | 12 passed, 55 subtests |
 | `tests/test_assurance_guard_observed_order.py` | 5 failed, 6 passed, 25 subtests | 9 passed, 27 subtests |
 | `tests/test_assurance_guard_polygon_area_origin.py` | 77 failed, 8 passed, 252 subtests | 9 passed, 328 subtests |
+| `tests/test_assurance_guard_quadratic_gain_inverse_origin.py` | 37 failed, 11 passed, 9 subtests | 19 passed, 44 subtests |
 | `tests/test_assurance_guard_quantile_types.py` | 38 failed, 6 passed, 411 subtests | 6 passed, 449 subtests |
 | `tests/test_assurance_guard_rank_correlation.py` | 10 failed, 7 passed, 14 subtests | 9 passed, 22 subtests |
 | `tests/test_assurance_guard_reliability_variance.py` | 49 failed, 12 passed, 19 subtests | 15 passed, 65 subtests |
@@ -771,17 +922,17 @@ repair of item 11 did not.
 
 Further checks:
 
-- The 37 test files that existed before items 35 and 36, on Linux under
-  Python 3.11 and under Python 3.13: 399 passed and 5850 subtests passed
-  under each.
-- 233 mutants of the repaired lines are registered in
+- The 45 test files of the table and the tests of the screen, on Linux
+  under Python 3.11 and under Python 3.13: 514 passed and
+  6136 subtests passed under each.
+- 290 mutants of the repaired lines are registered in
   `tools/mutation_check.py` under names that begin with `adr0501_`. Each
   was run against the tests named for it, and each is killed. Eleven
   further mutants are not registered; the progress document describes
   them.
 - The screen of ADR-0502 with the same tool on the code before this
-  record and on the repaired code: 79 of 357 functions reported before,
-  52 of 357 after.
+  record and on the repaired code: 80 of 357 functions reported before,
+  53 of 357 after.
 - The whole suite on Windows and on Linux is run on the commit that
   reaches the main branch; the gate status of the progress document
   gives its totals and the commit.

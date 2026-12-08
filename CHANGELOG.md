@@ -122,6 +122,18 @@ the mathematics re-derived.
   readings multiplied by `2^332` or `2^-332`, and `fit_common_mean`
   refused such data as not positive definite and lost six digits of a
   covariance at an offset of `2^40`.
+  `ols_line` followed by `inverse_prediction` returned a standard
+  uncertainty of `0.1018` for `0.1457` when the references were moved by
+  `2^30`: `StraightLineFit` has three new fields with defaults that hold
+  the line about a centre, `inverse_prediction` has the keyword `centre`
+  and refuses coefficients at zero whose terms cancel beyond forty bits,
+  and `StraightLineFit.inverse_prediction`, which `holdout_check` now
+  calls, is new. `quadratic_gain_inverse_prediction` returned a root of
+  the fitted parabola outside the range of the references, with
+  `converged=True`, for twelve references moved by `32` or more; it
+  starts at the centre of the references, and `QuadraticGainFit` has
+  three new fields with defaults that hold the model about that
+  centre.
 - `uq`: the variance of the slope of `straight_line_posterior` was wrong
   in the fourth digit at an offset of `2^40`. `kendall_tau` was `0.0` for data multiplied
   by `2^-600`. `observed_order_of_accuracy` is finite when a difference
