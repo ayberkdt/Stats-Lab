@@ -2144,6 +2144,52 @@ def dispersion_intervals(
     return tuple(out)
 
 
+def _exponent_of_largest(values: Sequence[float]) -> int:
+    """Return the binary exponent of the largest absolute value, or 0 if all are 0.
+
+    Args:
+        values: Finite reals.
+
+    Returns:
+        ``e`` with ``2**(e-1) <= max |v| < 2**e``; ``0`` when every value is zero.
+
+    References:
+        [EQ-AERO-ASC-008]. No equation is evaluated.
+
+    """
+    largest = max(abs(v) for v in values)
+    return math.frexp(largest)[1] if largest > 0.0 else 0
+
+
+def _unscaled_semi_axis(value: float, exponent: int) -> float:
+    """Return ``value * 2**exponent`` or refuse if it is not a positive double.
+
+    Args:
+        value: Positive semi-axis in the scaled unit.
+        exponent: Binary exponent of the unit.
+
+    Returns:
+        The semi-axis in the unit of the data.
+
+    Raises:
+        ValueError: If the product overflows or underflows to zero.
+
+    References:
+        [EQ-AERO-ASC-008]. No equation is evaluated.
+
+    """
+    try:
+        axis = math.ldexp(value, exponent)
+    except OverflowError:
+        axis = math.inf
+    if not 0.0 < axis < math.inf:
+        raise ValueError(
+            "the semi-axis of the ellipse is not a finite positive double "
+            "in the unit of the data"
+        )
+    return axis
+
+
 @dataclass(frozen=True, slots=True)
 class DispersionEllipse:
     """Gaussian dispersion ellipse of two outputs.
@@ -2179,7 +2225,9 @@ def dispersion_ellipse(
     The ellipse ``(z - m)^T S^{-1} (z - m) = k^2`` with sample mean ``m`` and
     covariance ``S`` has probability ``coverage`` under a bivariate normal law
     when ``k^2 = -2 ln(1 - coverage)`` (``k = 3.44`` at 99.73%, larger than
-    the 1-D value 3).
+    the 1-D value 3). The covariance is formed from deviations after both
+    samples are divided by exact powers of two, so the semi-axes follow the
+    unit of the data wherever they are finite doubles.
 
     Args:
         x: First output samples.
@@ -2191,8 +2239,9 @@ def dispersion_ellipse(
 
     Raises:
         TypeError: If a value is not a real number.
-        ValueError: If lengths differ, are too short, or the covariance is
-            singular.
+        ValueError: If lengths differ, are too short, the covariance is
+            singular, or a semi-axis is not a finite positive double in the
+            unit of the data.
 
     Equation:
         [EQ-AERO-ASC-008].
@@ -2207,11 +2256,16 @@ def dispersion_ellipse(
     if n != len(ys) or n < 3:
         raise ValueError("x and y need equal length >= 3")
     cover = _check_coverage(coverage)
+    outer = _exponent_of_largest([*xs, *ys])
+    xs = [math.ldexp(v, -outer) for v in xs]
+    ys = [math.ldexp(v, -outer) for v in ys]
     mx = math.fsum(xs) / n
     my = math.fsum(ys) / n
-    sxx = math.fsum((a - mx) ** 2 for a in xs) / (n - 1)
-    syy = math.fsum((b - my) ** 2 for b in ys) / (n - 1)
-    sxy = math.fsum((a - mx) * (b - my) for a, b in zip(xs, ys, strict=True)) / (n - 1)
+    dx = [a - mx for a in xs]
+    dy = [b - my for b in ys]
+    sxx = math.fsum(a * a for a in dx) / (n - 1)
+    syy = math.fsum(b * b for b in dy) / (n - 1)
+    sxy = math.fsum(a * b for a, b in zip(dx, dy, strict=True)) / (n - 1)
     det = sxx * syy - sxy * sxy
     if sxx <= 0.0 or syy <= 0.0 or det <= 1e-14 * sxx * syy:
         raise ValueError("sample covariance is singular")
@@ -2223,15 +2277,16 @@ def dispersion_ellipse(
     angle = 0.5 * math.atan2(2.0 * sxy, sxx - syy)
     inside = sum(
         1
-        for a, b in zip(xs, ys, strict=True)
-        if (syy * (a - mx) ** 2 - 2.0 * sxy * (a - mx) * (b - my) + sxx * (b - my) ** 2)
-        / det
-        <= k2
+        for a, b in zip(dx, dy, strict=True)
+        if (syy * a**2 - 2.0 * sxy * a * b + sxx * b**2) / det <= k2
     )
     k = math.sqrt(k2)
     return DispersionEllipse(
-        (mx, my),
-        (k * math.sqrt(lam1), k * math.sqrt(lam2)),
+        (math.ldexp(mx, outer), math.ldexp(my, outer)),
+        (
+            _unscaled_semi_axis(k * math.sqrt(lam1), outer),
+            _unscaled_semi_axis(k * math.sqrt(lam2), outer),
+        ),
         angle,
         k,
         cover,
