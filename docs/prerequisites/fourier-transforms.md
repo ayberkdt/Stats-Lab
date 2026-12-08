@@ -5,7 +5,9 @@ a stationary field all reduce to one operation: the discrete Fourier
 transform of a finite sequence. This guide covers
 `uncertis.numerics.transforms`: the transform of a sequence of any length, its
 inverse, the transform of a real signal, the three scale conventions, and the
-plan that says which algorithm ran. The package is experimental.
+plan that says which algorithm ran; then what is built on the transform:
+convolution, correlation, circulant and Toeplitz operators and a covariance on
+a ring (sections 8 to 11). The package is experimental.
 
 Every snippet below was executed; the block after it is its exact output, and
 `tests/test_prerequisite_guides.py` re-runs all of them. Snippets share one
@@ -15,7 +17,8 @@ not depend on the platform's sine and cosine.
 
 Background: the convention is [EQ-NUM-FFT-001]; the algorithms are
 [EQ-NUM-FFT-003] (mixed radices) and [EQ-NUM-FFT-005] (any length by a
-convolution); the sources and what was read of each are in
+convolution); sections 8 to 11 rest on [EQ-NUM-CONV-001], [EQ-NUM-CORR-001],
+[EQ-NUM-CIRC-001] and [EQ-NUM-TOEP-001]; the sources and what was read of each are in
 `docs/research/fourier-literature-review.md`.
 
 ## 1. The convention: which bin, which sign, which scale
@@ -229,6 +232,243 @@ and returns tuples as usual; without it the same call raises `ImportError`
 naming the optional extra. The default backend needs only the standard
 library.
 
+## 8. Convolution: one sum, three routes, and a plan that names the route
+
+`convolve(a, b)` returns `c_k = sum_j a_j b_(k-j)` [EQ-NUM-CONV-001], the
+coefficients of the product of two polynomials. `mode` keeps all of it
+(`"full"`), the part aligned with `a` (`"same"`), or the part in which the
+shorter sequence lies wholly inside the longer one (`"valid"`).
+
+```python
+from uncertis.numerics.transforms import convolve, plan_convolution
+
+a = [1.0, 2.0, 3.0, 4.0]
+difference = [1.0, 0.0, -1.0]
+print(convolve(a, difference))
+print(convolve(a, difference, mode="same"), convolve(a, difference, mode="valid"))
+```
+
+```text
+(1.0, 2.0, 2.0, 2.0, -3.0, -4.0)
+(2.0, 2.0, 2.0, -3.0) (2.0, 2.0)
+```
+
+The same numbers can be computed as the sum itself, by one transform of a
+padded length [EQ-NUM-CONV-002], or in blocks when one sequence is much
+shorter than the other [EQ-NUM-CONV-003]. The result does not say which ran,
+so the plan does, before anything is computed:
+
+```python
+for first, second in ((16, 16), (4096, 4096), (100000, 64)):
+    plan = plan_convolution(first, second)
+    print(first, second, plan.method, plan.transform_length, plan.block)
+print(plan_convolution(600, 600, method="fft").transform_length)
+```
+
+```text
+16 16 direct None None
+4096 4096 fft 8192 None
+100000 64 overlap_add 512 449
+1280
+```
+
+A product of 600 by 600 samples needs a circular length of at least 1199;
+the plan takes 1280, not the next power of two. The routes do not promise
+the same thing
+[EQ-NUM-CONV-004]. The sum bounds the error of an output by the rounding of
+that output's own terms. A transform spreads an error of the order of the
+unit roundoff times the two norms over every output, so it does not resolve
+an output far below that level and does not return integers for integer
+input. `method="direct"` asks for the first promise:
+
+```python
+cancelling = [1e16, 1.0, -1e16, 1.0]
+ones = [1.0, 1.0, 1.0, 1.0]
+print(convolve(cancelling, ones, method="direct")[2:4])
+```
+
+```text
+(1.0, 2.0)
+```
+
+Outputs 2 and 3 are `1e16 + 1 - 1e16` and that plus one. A running sum
+returns `0.0` and `1.0` for them.
+
+## 9. Correlation: where the lag goes
+
+`cross_correlation(x, y)` returns `r_xy[k] = sum_n x[n + k] conj(y[n])`
+[EQ-NUM-CORR-001]: the lag is on the first record. When `x` is `y` delayed
+by three samples, the peak is at lag `+3`. A result is a bare sequence, so
+read the lag of an item from `correlation_lags` instead of counting.
+
+```python
+from uncertis.numerics.transforms import (
+    autocorrelation,
+    autocovariance,
+    correlation_lags,
+    cross_correlation,
+)
+
+pulse = [0.0, 1.0, 3.0, -2.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0]
+delayed = [0.0, 0.0, 0.0] + pulse[:-3]
+values = cross_correlation(delayed, pulse)
+lags = correlation_lags(len(delayed), len(pulse))
+peak = max(range(len(values)), key=lambda item: values[item])
+print(lags[0], lags[-1], lags[peak], values[peak])
+exchanged = cross_correlation(pulse, delayed)
+print(lags[max(range(len(exchanged)), key=lambda item: exchanged[item])])
+```
+
+```text
+-9 9 3 14.25
+-3
+```
+
+The covariances remove the sample means first, and `normalization` chooses
+the divisor [EQ-NUM-CORR-002]; the default of `autocovariance` is the usual
+sample autocovariance, divided by `n`.
+
+```python
+record = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]
+print(autocovariance(record, max_lag=1))
+print(autocovariance(record, max_lag=1, normalization="coefficient"))
+```
+
+```text
+(4.0, 1.625)
+(1.0, 0.40625)
+```
+
+An autocorrelation by a transform is the inverse transform of the squared
+moduli, and the transform must be longer than the record
+[EQ-NUM-CORR-003]. With the record's own length it returns the circular
+sequence, in which the end of the record meets its beginning:
+
+```python
+ramp = [1.0, 2.0, 3.0, 4.0]
+by_hand = ifft([abs(value) ** 2 for value in fft(ramp)])
+print(round(by_hand[1].real, 9), autocorrelation(ramp, max_lag=1)[1])
+```
+
+```text
+24.0 20.0
+```
+
+`24` is `1*2 + 2*3 + 3*4 + 4*1`; the lagged sum of the record is `20`.
+
+## 10. Circulant and Toeplitz matrices: what a transform diagonalises
+
+A circulant matrix `C_ij = c_((i-j) mod n)` is diagonal in the Fourier
+basis, whatever its first column: its eigenvalues are the transform of that
+column [EQ-NUM-CIRC-001]. A product, a solve and a determinant therefore
+cost transforms.
+
+```python
+from uncertis.numerics.transforms import CirculantOperator
+
+ring = CirculantOperator([4.0, 1.0, 0.0, 1.0])
+print([round(value.real, 9) for value in ring.eigenvalues()])
+product = ring.matvec([1.0, 2.0, 3.0, 4.0])
+print(product, [round(value, 9) for value in ring.solve(product)])
+```
+
+```text
+[6.0, 4.0, 2.0, 4.0]
+(10.0, 12.0, 18.0, 20.0) [1.0, 2.0, 3.0, 4.0]
+```
+
+A Toeplitz matrix `T_ij = t_(i-j)` is constant along its diagonals but does
+not wrap around, and no transform diagonalises it. What a transform gives
+is the product, by embedding the matrix in a longer circular convolution
+[EQ-NUM-TOEP-001]. A solve is then an iteration, and what it costs is the
+number of products it needs. That number is not a property of the fast
+product: read it from the solver.
+
+```python
+from uncertis.numerics.linalg import conjugate_gradient
+from uncertis.numerics.transforms import ToeplitzOperator, chan_circulant
+
+order = 256
+column = [2.0] + [(1.0 + lag) ** -1.5 for lag in range(1, order)]
+toeplitz = ToeplitzOperator(column)
+rhs = [1.0] * order
+plain = conjugate_gradient(toeplitz, rhs, tolerance=1e-10)
+helped = conjugate_gradient(
+    toeplitz,
+    rhs,
+    tolerance=1e-10,
+    preconditioner=chan_circulant(toeplitz).inverse(),
+)
+print(plain.converged, helped.converged, helped.iterations < plain.iterations)
+gap = max(abs(p - q) for p, q in zip(plain.solution, helped.solution))
+print(gap < 1e-8, hasattr(toeplitz, "eigenvalues"))
+```
+
+```text
+True True True
+True False
+```
+
+`chan_circulant` returns the circulant matrix nearest to the Toeplitz one in
+the Frobenius norm, and `strang_circulant` the one that copies its central
+diagonals [EQ-NUM-TOEP-002]. Each is an approximation, and its inverse is a
+preconditioner, not a solve. Neither is guaranteed to help, and one of them
+can fail outright on a matrix that is positive definite:
+
+```python
+from uncertis.numerics.transforms import strang_circulant
+
+second_difference = ToeplitzOperator([2.0, -1.0] + [0.0] * 6)
+strang = strang_circulant(second_difference)
+chan = chan_circulant(second_difference)
+print(strang.eigenvalues()[0], round(min(v.real for v in chan.eigenvalues()), 9))
+try:
+    strang.inverse()
+except ValueError:
+    print("refused: the circulant matrix is singular")
+```
+
+```text
+0j 0.25
+refused: the circulant matrix is singular
+```
+
+## 11. A covariance on a ring
+
+A stationary process on `n` equally spaced points of a ring has a symmetric
+circulant covariance. `CirculantCovariance` is its factor: whitening,
+sampling, the quadratic form and the log-determinant, each by two
+transforms, with no iteration and no estimator [EQ-NUM-CIRC-002].
+
+```python
+from uncertis.numerics.transforms import CirculantCovariance
+
+covariance = CirculantCovariance([4.0, 1.0, 0.0, 1.0])
+print(round(math.exp(covariance.log_det()), 6))
+print(round(covariance.quadratic_form([1.0, 0.0, 0.0, 0.0]) * 24, 9))
+noise = [1.0, -1.0, 0.5, 2.0]
+draw = covariance.unwhiten(noise)
+print([round(value, 9) for value in covariance.whiten(draw)])
+try:
+    CirculantCovariance([1.0, 1.0, 1.0, 1.0])
+except ValueError:
+    print("refused: not positive definite")
+```
+
+```text
+192.0
+7.0
+[1.0, -1.0, 0.5, 2.0]
+refused: not positive definite
+```
+
+The determinant is the product of the eigenvalues `6 * 4 * 2 * 4`, and the
+quadratic form of the first unit vector is the first entry of the inverse,
+`7 / 24`. A matrix that is not positive definite to working precision is
+refused; nothing is added to its diagonal. The covariance of a process on an
+interval is Toeplitz, not circulant: treating it as circulant is an
+approximation that this class does not make for you.
+
 ## Choosing a call
 
 | Situation | Call |
@@ -237,6 +477,11 @@ library.
 | A real signal | `rfft(x)`, `irfft(X, n)` |
 | Many transforms of one length | `plan_fft(n, repeats=...)`, then `plan.fft(x)` |
 | A reference value to compare with | `fft(x, method="direct")` |
+| A convolution, a moving sum, a polynomial product | `convolve(a, b, mode=...)`; `plan_convolution` for the route |
+| Small outputs that must be accurate relative to themselves | `convolve(a, b, method="direct")` |
+| Lagged products of one or two records | `autocovariance`, `cross_correlation`, with `correlation_lags` |
+| A stationary covariance on a ring | `CirculantCovariance(first_column)` |
+| Products with a Toeplitz matrix, and a solve | `ToeplitzOperator`, then `conjugate_gradient`, with `chan_circulant(...).inverse()` as a preconditioner to try |
 | Spectral densities, windows, coherence | `uncertis.measurement.signal` |
 | Irregularly sampled data | not this transform; `measurement.lomb_scargle` |
 
@@ -255,3 +500,17 @@ library.
   know.
 - The work model that chooses between kernels is a model of cost, not a
   measurement: `plan.work` is not a time.
+- A convolution by transforms does not resolve an output far below the
+  unit roundoff times the two norms, and does not return integers for
+  integer input (section 8).
+- The lag of `cross_correlation(x, y)` is on `x`; exchanging the records
+  reverses the lag axis (section 9).
+- `ifft(abs(fft(x))**2)` of the record's own length is the circular
+  autocorrelation, not the lagged sums of the record (section 9).
+- The transform of the first column is the spectrum of a circulant matrix
+  only. A Toeplitz matrix has products by transforms, not eigenvalues
+  (section 10).
+- A fast product does not make a solve fast: count the iterations. A
+  circulant preconditioner can fail to exist (section 10).
+- `CirculantCovariance` adds nothing to the diagonal of a matrix that is not
+  positive definite; it refuses it (section 11).

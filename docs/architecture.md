@@ -108,7 +108,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `numerics` | Deterministic quadrature and numerical diagnostics | Probability models |
 | `numerics.linalg` | Dense Cholesky, triangular, LU, Jacobi eigen, log-determinants; the dense-backend boundary | Statistical meaning |
 | `numerics.optimize` | BFGS, Nelder-Mead, Levenberg-Marquardt, Brent, finite differences | Likelihoods or limit states |
-| `numerics.transforms` | Discrete Fourier transforms of any length, the real transform, plans and the optional NumPy backend | Windows, spectral densities, units of frequency |
+| `numerics.transforms` | Discrete Fourier transforms of any length, the real transform, plans and the optional NumPy backend; convolution and correlation of finite sequences; circulant and Toeplitz operators and a circulant covariance | Windows, spectral densities, units of frequency, Toeplitz solves, state-space covariances |
 | `uq.sampling` | MC, Latin hypercube, Halton, Sobol designs on the unit cube | Marginal transformations |
 | `stats.probability` | Sets, counting, probability rules, random-variable algebra | Inference or plotting |
 | `stats.descriptive` | Descriptive, order, and rank statistics | Distribution implementations |
@@ -156,7 +156,9 @@ A scan of the import statements finds these same-layer imports between
 packages (importer to imported):
 
 - layer 0: `numerics.linalg`, `numerics.transforms` and `numerics` import the
-  validation helpers of `core`;
+  validation helpers of `core`; `numerics.transforms` imports the operator and
+  covariance-factor base classes of `numerics.linalg`, and nothing of
+  `numerics.linalg` imports `numerics.transforms`;
 - layer 1: `stats.distributions` to `numerics.optimize`, `stats.probability` to
   `stats.distributions`, `uq.sampling` to `stats.distributions`, `stats.descriptive` to
   `stats.distributions` and to `numerics.optimize`;

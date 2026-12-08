@@ -65,6 +65,85 @@ the mathematics re-derived.
 - No wall-clock or memory measurement was made. Bounded remainders, star
   bicoloring and consumers of the two packages are not part of this entry.
 
+### Added (convolution, correlation, circulant and Toeplitz operators, ADR-0511, ADR-0512)
+
+- `numerics.transforms.convolve` and `circular_convolve` (experimental, as
+  the package is): the linear convolution of two finite sequences with the
+  modes `"full"`, `"same"` and `"valid"`, and the circular one. Four routes:
+  the defining sum with `math.fsum`, one transform of a padded length, and
+  overlap-add and overlap-save for a short sequence against a long one.
+  `"auto"` takes the cheapest by a work model, and `plan_convolution`
+  reports the route, the transform length and the block before anything is
+  computed; a forced route is used or refused, never replaced. The padded
+  length is derived from the outputs wanted, so nothing wraps around, and
+  is not always a power of two: 600 by 600 samples use 1280.
+- The two routes do not promise the same accuracy, and the documentation
+  says so: the sum bounds the error of an output by the rounding of that
+  output's own products; a transform leaves an error of the order of the
+  unit roundoff times the two norms in every output, does not resolve an
+  output far below that, and does not return integers for integer input.
+- `cross_correlation`, `autocorrelation`, `cross_covariance`,
+  `autocovariance` with the normalizations `"none"`, `"biased"`,
+  `"unbiased"` and `"coefficient"`, and `correlation_lags`. The lag is on
+  the first record: a first record that is the second one delayed by `d`
+  samples peaks at lag `+d`. An autocorrelation by a transform pads to at
+  least `n + max_lag`.
+- `CirculantOperator` and `ToeplitzOperator`, operators of
+  `numerics.linalg` with `O(n)` storage. The circulant one has eigenvalues,
+  a solve, a Tikhonov-filtered solve and an inverse; a singular matrix is
+  refused. The Toeplitz one, rectangular or square, has products only: a
+  transform does not diagonalize it, and a solve is
+  `numerics.linalg.conjugate_gradient` on the operator.
+- `strang_circulant` and `chan_circulant`: two circulant approximations of
+  a square Toeplitz operator, whose inverses are preconditioners. Whether
+  one helps is read from the iteration counts of the solver; Strang's can
+  be singular for a positive definite matrix and is then refused.
+- `CirculantCovariance`: the covariance of a stationary process on a ring
+  as a covariance factor (whitening, sampling, quadratic form,
+  log-determinant), each operation by two transforms. A matrix that is not
+  positive definite to working precision is refused; nothing is added to
+  its diagonal.
+- Finite input gives a finite result or `OverflowError` in all of them.
+- Guide `docs/prerequisites/fourier-transforms.md`, sections 8 to 11;
+  equations `EQ-NUM-CONV-001` to `EQ-NUM-CONV-005`, `EQ-NUM-CORR-001` to
+  `EQ-NUM-CORR-003`, `EQ-NUM-CIRC-001`, `EQ-NUM-CIRC-002`, `EQ-NUM-TOEP-001`
+  and `EQ-NUM-TOEP-002`; benchmark `benchmarks/fourier_structured.py` with
+  its results in `benchmarks/results/fourier_structured.json`.
+
+### Changed (transforms of `measurement.signal` at lengths that are not a power of two, ADR-0513)
+
+- `method="auto"` of `measurement.dft`, `idft` and `rfft` runs the planned
+  kernel of `numerics.transforms` at every length that is not a power of
+  two, where it ran the defining sum, `N^2` operations. The estimators
+  built on them follow without a change of their own: `welch_psd`,
+  `cross_spectrum`, `stft` and its inverse, the multitaper estimators,
+  `wiener_deconvolution`, `spectral_derivative`, `periodic_shift`. A power
+  of two keeps the radix-2 kernel and its results bit for bit; `"fft"` and
+  `"direct"` mean what they meant.
+- Results at the other lengths change in their last digits: by at most
+  `9e-16` of the largest value of an output in the calls measured
+  (ADR-0513 has the table). The spectrum of a real record is still
+  Hermitian exactly and the inverse of such a spectrum still real exactly.
+  The error of a bin is now bounded relative to the whole record and not to
+  that bin's own terms; `method="direct"` keeps the former.
+- `SymmetricToeplitz.apply` is the product of
+  `numerics.transforms.ToeplitzOperator`: the defining sum at small orders,
+  bit for bit as before, and two transforms above. `solve` and `log_det`
+  are unchanged.
+- Measured on one machine under load (58 to 97 per cent of twelve logical processors busy with other work; Python 3.12.1, standard
+  library backend), medians: `welch_psd` of 1000 samples about 95 times
+  faster than by the previous route, `wiener_deconvolution` of 1000 samples
+  about 53 times, `SymmetricToeplitz.apply` at order 2000 about 65 times.
+  The numbers belong to that run; `docs/research/fourier-stage-b-report.md`
+  has the conditions and the quartiles.
+
+### Fixed (`SymmetricToeplitz.apply` at the edge of the range, ADR-0513)
+
+- `SymmetricToeplitz.apply` returned `inf` entries without an error when a
+  product left the binary64 range
+  (`SymmetricToeplitz([1e200, 1e200]).apply([1e200, 1e200])`). It now
+  raises `OverflowError`.
+
 ### Added (discrete Fourier transforms of any length, ADR-0510)
 
 - `numerics.transforms`, a new experimental package of the numerical
@@ -111,6 +190,8 @@ the mathematics re-derived.
   radix-2 transform, any other length the defining sum, and `"fft"` refuses
   a length that is not a power of two with the same message. Results of the
   defining sum differ from the previous ones in the last digits.
+  ADR-0513 (above) then moves `"auto"` to the fast kernels at the other
+  lengths.
 
 ### Added (numerical evidence record, ADR-0493)
 

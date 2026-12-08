@@ -3,7 +3,9 @@
 Date: 2026-12-08. State of the code: the tree before
 `uncertis.numerics.transforms` existed. Entries that name `_fft_pow2` and
 `_dft_direct` describe that state; what changed afterwards is recorded in
-[ADR-0510](../adr/ADR-0510-discrete-fourier-transforms-of-any-length.md).
+[ADR-0510](../adr/ADR-0510-discrete-fourier-transforms-of-any-length.md) and
+in the section "State after ADR-0511 to ADR-0513" below. The entries
+themselves were not rewritten.
 
 This ledger lists the functions of the library that compute a discrete
 Fourier transform, evaluate a Fourier sum by hand, or work with a structure
@@ -111,6 +113,35 @@ Findings that correct an expectation:
   `measurement/dynamics/timing_uncertainty.py`.
 - The heat-flux operator `SlabFluxOperator` is block Toeplitz only for
   `sample_every = 1`.
+
+## State after ADR-0511 to ADR-0513
+
+Three records acted on this inventory. What follows names the entries they
+touch; every other entry describes the code as it still is.
+
+- The transform core (`measurement.signal.signal.dft`, `idft`, `rfft`):
+  `"auto"` is the planned kernel of `uncertis.numerics.transforms` at every
+  length that is not a power of two
+  ([ADR-0513](../adr/ADR-0513-fast-kernels-behind-the-signal-transforms-and-the-toeplitz-product.md)).
+  The twenty call sites listed under "Consumers" in those entries follow,
+  with no change of their own code. The change of their results was
+  measured and is tabulated in that record.
+- `SymmetricToeplitz.apply`: the product is that of
+  `numerics.transforms.ToeplitzOperator` (same record). Point 10 of its
+  entry expected a change at the `1e-16` level; the measured one is at most
+  `7.1e-16` of the largest entry at orders 100 to 2000, and none at order 8,
+  where the defining sum still runs. `solve` and `log_det` are unchanged.
+- The operator interfaces: `CirculantOperator` and `ToeplitzOperator` are
+  operators of `numerics.linalg`
+  ([ADR-0512](../adr/ADR-0512-circulant-and-toeplitz-operators-and-a-circulant-covariance.md)).
+- Convolution and correlation kernels exist
+  ([ADR-0511](../adr/ADR-0511-convolution-and-correlation-of-finite-sequences.md));
+  no function of this inventory was moved to them. The autocovariances of
+  `stats.timeseries` and of the effective-sample-size estimators, the
+  harmonic sums of the Fourier amplitude sensitivity test, the kernel
+  density sums, the psi-weight autocovariance of the ARMA likelihood, the
+  block-Toeplitz heat-flux operator and `Convolution1DOperator` keep their
+  loops.
 
 ## Signal analysis (`measurement/signal`)
 

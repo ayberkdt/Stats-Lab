@@ -5021,19 +5021,40 @@
   "uncertis.numerics.transforms": {
    "ACCURACIES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "BACKENDS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "CIRCULAR_METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "CONVOLUTION_METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "CONVOLUTION_MODES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "CORRELATION_METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "CORRELATION_NORMALIZATIONS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "CirculantCovariance": {"kind": "class", "signature": "(first_column, *, backend='python')", "stability": "experimental"},
+   "CirculantOperator": {"kind": "class", "signature": "(first_column, *, method='auto', backend='python')", "stability": "experimental"},
+   "ConvolutionPlan": {"kind": "class", "signature": "(first_length, second_length, mode, real, method, start, stop, transform_length, block, work)", "stability": "experimental"},
    "METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "NORMS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "PlanCacheInfo": {"kind": "class", "signature": "(plans, table_entries, max_plans, max_table_entries)", "stability": "experimental"},
    "RealTransformPlan": {"kind": "class", "signature": "(length, method, backend, complex_length, work, table_entries, _kernel)", "stability": "experimental"},
+   "ToeplitzOperator": {"kind": "class", "signature": "(first_column, first_row=None, *, method='auto', backend='python')", "stability": "experimental"},
    "TransformPlan": {"kind": "class", "signature": "(length, method, backend, radices, convolution_length, work, table_entries, _kernel)", "stability": "experimental"},
+   "autocorrelation": {"kind": "function", "signature": "(x, *, max_lag=None, normalization='none', method='auto', backend='python')", "stability": "experimental"},
+   "autocovariance": {"kind": "function", "signature": "(x, *, max_lag=None, normalization='biased', method='auto', backend='python')", "stability": "experimental"},
+   "chan_circulant": {"kind": "function", "signature": "(operator)", "stability": "experimental"},
+   "circular_convolve": {"kind": "function", "signature": "(a, b, *, method='auto', backend='python')", "stability": "experimental"},
+   "circular_method": {"kind": "function", "signature": "(length, *, real=True, method='auto')", "stability": "experimental"},
    "clear_plan_cache": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "convolve": {"kind": "function", "signature": "(a, b, *, mode='full', method='auto', block=None, backend='python')", "stability": "experimental"},
+   "correlation_lags": {"kind": "function", "signature": "(first_length, second_length=None, *, max_lag=None)", "stability": "experimental"},
+   "correlation_method": {"kind": "function", "signature": "(first_length, second_length=None, *, max_lag=None, real=True, method='auto')", "stability": "experimental"},
+   "cross_correlation": {"kind": "function", "signature": "(x, y, *, max_lag=None, normalization='none', method='auto', backend='python')", "stability": "experimental"},
+   "cross_covariance": {"kind": "function", "signature": "(x, y, *, max_lag=None, normalization='biased', method='auto', backend='python')", "stability": "experimental"},
    "fft": {"kind": "function", "signature": "(x, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
    "ifft": {"kind": "function", "signature": "(spectrum, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
    "irfft": {"kind": "function", "signature": "(spectrum, n, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
    "plan_cache_info": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "plan_convolution": {"kind": "function", "signature": "(first_length, second_length, *, mode='full', method='auto', real=True, block=None)", "stability": "experimental"},
    "plan_fft": {"kind": "function", "signature": "(n, *, method='auto', backend='python', repeats=1, accuracy='standard')", "stability": "experimental"},
    "plan_rfft": {"kind": "function", "signature": "(n, *, method='auto', backend='python', repeats=1, accuracy='standard')", "stability": "experimental"},
-   "rfft": {"kind": "function", "signature": "(x, *, method='auto', norm='backward', backend='python')", "stability": "experimental"}
+   "rfft": {"kind": "function", "signature": "(x, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
+   "strang_circulant": {"kind": "function", "signature": "(operator)", "stability": "experimental"}
   },
   "uncertis.stats.causal": {
    "AdjustmentComparison": {"kind": "class", "signature": "(outcome_value, naive_treated, naive_control, adjusted_treated, adjusted_control, naive_difference, adjusted_difference, reversal)", "stability": "experimental"},
@@ -7142,6 +7163,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7059,
+ "public_names": 7080,
  "schema": 1
 }

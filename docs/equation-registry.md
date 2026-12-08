@@ -18817,6 +18817,258 @@ With `m = max_n max(|Re x_n|, |Im x_n|) > 0` and `e` such that `m 2^(-e)` lies i
 - Source: model stated here; planning as a step separate from the transform
   is attributed to [REF-FRIGO-JOHNSON-2005].
 
+### EQ-NUM-CONV-001 — Linear convolution and its output modes
+
+`c_k = sum_j a_j b_(k-j)`, `k = 0 .. M + N - 2`, the sum over `max(0, k - N + 1) <= j <= min(k, M - 1)`; `"full"` returns every `c_k`, `"same"` the `M` outputs from `k = (N - 1) // 2`, `"valid"` the outputs `k = min(M, N) - 1 .. max(M, N) - 1`.
+
+- Domain: finite sequences of lengths `M, N >= 1`, real or complex. One
+  complex item makes the computation complex.
+- Meaning: the coefficients of the product of the two polynomials. `"same"`
+  is aligned with the first argument, so that a symmetric second argument of
+  odd length is centred on each sample; `"valid"` keeps the `|M - N| + 1`
+  outputs in which the shorter sequence lies wholly inside the longer one.
+  `(1, 2, 3) * (0, 1, 1/2)` is `(0, 1, 5/2, 4, 3/2)`.
+- Code: `numerics.transforms.convolve`, `numerics.transforms.plan_convolution`.
+- Source: definition.
+
+### EQ-NUM-CONV-002 — Circular convolution and the length that does not wrap
+
+`(a (*) b)_k = sum_j a_j b_((k-j) mod L) = F^-1[F[a] F[b]]_k`; for sequences padded with zeros to a length `L` the result is `c_k + c_(k+L)`, so output `k` equals the linear `c_k` when `k + L > M + N - 2`, and a range `start <= k < stop` is free of wrapped terms for `L >= max(M, N, stop, M + N - 1 - start)`.
+
+- Domain: `L >= max(M, N)`; `F` is the forward transform of
+  [EQ-NUM-FFT-001] and `F^-1` its scaled inverse.
+- Meaning: three transforms of length `L` (two when one spectrum is kept,
+  as an operator does) replace `M N` products. The padded length is the even
+  5-smooth length of least modelled work between the bound above and the
+  next power of two: a product of 600 and 600 samples needs at least 1199
+  and uses 1280, not 2048, while one of 1000 and 1000 samples uses 2048,
+  which the model puts below 2000. A length below the bound adds the tail of the product
+  to its head; the tests compare with the exact sum at lengths where a
+  transform as long as the longer sequence would do so.
+- Code: `numerics.transforms.circular_convolve`,
+  `numerics.transforms.convolve` with `method="fft"`.
+- Source: the convolution theorem of the discrete Fourier transform; fast
+  convolution by transforms is attributed to [REF-STOCKHAM-1966].
+
+### EQ-NUM-CONV-003 — Convolution in blocks: overlap-add and overlap-save
+
+With a transform length `L >= N` and the block length `B = L - N + 1`: overlap-add cuts `a` into blocks `a^(i)` of `B` samples and sums `c = sum_i shift_(iB)(a^(i) * b)`, each block product of `B + N - 1 <= L` samples; overlap-save transforms windows of `L` samples that advance by `B` over `a` preceded by `N - 1` zeros and keeps the last `B` outputs of each circular product.
+
+- Domain: `b` the shorter sequence, `N <= L`. The automatic block length is
+  the multiple of a power of two by 1, 3 or 5 with `L >= 2 N` of least
+  modelled work, never above the single-transform length.
+- Meaning: the spectrum of the short sequence is computed once and every
+  block costs two transforms of one moderate length, so the cost grows with
+  `M` and not with `M log M`, and the memory of the transforms is that of
+  one block. In overlap-add the tails of adjacent block products overlap by
+  `N - 1` samples and are added; in overlap-save the first `N - 1` outputs
+  of a circular product are the wrapped ones and are discarded. Both return
+  the full convolution; the same accuracy statement as one transform
+  applies.
+- Code: `numerics.transforms.convolve` with `method="overlap_add"` or
+  `"overlap_save"`.
+- Source: sectioned convolution is attributed to [REF-STOCKHAM-1966]; the
+  two decompositions follow from linearity and from [EQ-NUM-CONV-002].
+
+### EQ-NUM-CONV-004 — Accuracy of the routes and scaling by powers of two
+
+Direct: `|fl(c_k) - c_k| <= 2 u sum_j |a_j| |b_(k-j)|` plus one subnormal spacing per term, with `u = 2^-53`. Transform routes: an error of the order of `u log2(L) ||a||_2 ||b||_2` in every output.
+
+- Domain: the direct bound assumes that `math.fsum` returns the correctly
+  rounded sum of the rounded products (see [EQ-NUM-FFT-008] for what the
+  Python documentation states); the transform statement is the normwise
+  error of two forward transforms, a pointwise product and an inverse, with
+  no proved constant.
+- Meaning: the direct sum resolves an output that is small because its
+  terms are small, and returns the remainder of a cancellation; a transform
+  route does not resolve outputs far below `u ||a||_2 ||b||_2` and does not
+  return integers for integer input. A product or a partial sum of the
+  direct route that leaves the binary64 range is recomputed on mantissas
+  and binary exponents (`math.frexp`), so a representable output is returned
+  although an intermediate is not. Before a transform route each sequence
+  whose largest component has a binary exponent outside `[-256, 256]` is
+  multiplied by the exact power of two that brings that component into
+  `[1/2, 1)` and the exponents are restored on the result. An output that is
+  not representable raises `OverflowError`; `inf` and `nan` are never
+  returned for finite input.
+- Code: `numerics.transforms.convolve`,
+  `numerics.transforms.circular_convolve` and every function built on them.
+- Source: the bound of a sum of rounded products is in [REF-HIGHAM-2002];
+  the scaling is that of [EQ-NUM-FFT-007] applied to two sequences.
+
+### EQ-NUM-CONV-005 — Work model and choice of route
+
+`W_direct = u_p P + u_o K` (times `u_c` for complex sequences), with `P` the number of products of the `K` wanted outputs; `W_fft = 3 (T(L) + u_t) + u_s L`; `W_block = (T(L_b) + u_t) + ceil(M / B) (2 (T(L_b) + u_t) + u_b L_b)`; `"auto"` takes the least of the three, the direct sum on ties.
+
+- Domain: `T(L)` is the modelled work of one transform of length `L` from
+  [EQ-NUM-FFT-009] (of the half-length complex transform plus a pointwise
+  pass for an even real length). The units `u` are ratios of
+  interpreter-level costs relative to one radix-2 butterfly, fitted to
+  timings on one machine.
+- Meaning: the model decides only which of several correct routes runs, and
+  the plan reports the decision (`method`, `transform_length`, `block`,
+  `work`) before anything is computed; a forced method is honoured or
+  refused, never replaced. The crossover lengths that the model implies are
+  compared with measured ones in the benchmark of the stage report; the
+  units are not run times and no run time is derived from them. The same
+  comparison, with two transforms where a spectrum is kept, chooses between
+  the direct and the transform product of a circulant and of a Toeplitz
+  operator, and of a correlation.
+- Code: `numerics.transforms.plan_convolution`,
+  `numerics.transforms.circular_method`,
+  `numerics.transforms.correlation_method`.
+- Source: model stated here.
+
+### EQ-NUM-CORR-001 — Cross-correlation and the lag convention
+
+`r_xy[k] = sum_n x[n + k] conj(y[n])`, `k = -(N - 1) .. M - 1`; equivalently the convolution of `x` with the conjugated and reversed `y`, at index `k + N - 1`.
+
+- Domain: finite records of lengths `M` and `N`; the sum runs over the `n`
+  for which both indices exist. `r_xx[-k] = conj(r_xx[k])`.
+- Meaning: the lag is carried by the first record. When `x` is `y` delayed
+  by `d` samples the sequence peaks at `k = +d`; exchanging the records
+  moves the peak to `-d`. Item `i` of a result belongs to the lag
+  `correlation_lags(M, N, max_lag)[i]`, so the orientation is never left to
+  the reader. `numpy.correlate(x, y, "full")` uses the same convention and
+  is an optional cross-check of the tests, not their reference.
+- Code: `numerics.transforms.cross_correlation`,
+  `numerics.transforms.autocorrelation`, `numerics.transforms.correlation_lags`.
+- Source: definition; the convention is that of [REF-PERCIVAL-WALDEN-1993]
+  for the lag on the first argument (text not reopened for this entry).
+
+### EQ-NUM-CORR-002 — Covariance sequences and normalizations
+
+`c_xy[k] = s_k sum_n (x[n + k] - mean x) conj(y[n] - mean y)`; `s_k = 1` (`"none"`), `1 / n` (`"biased"`), `1 / (n - |k|)` (`"unbiased"`), or `1 / sqrt(c_xx[0] c_yy[0])` evaluated without a scale (`"coefficient"`).
+
+- Domain: the two middle scales and every covariance need records of one
+  length `n`; a correlation (no mean removed) with `"none"` or
+  `"coefficient"` accepts two lengths. `"coefficient"` refuses a record that
+  is identically zero, or constant when the means are removed.
+- Meaning: `"biased"` is the usual sample autocovariance, whose sequence is
+  positive semidefinite (its transform is a squared modulus divided by `n`);
+  `"unbiased"` removes the bias of each lag at the price of that property
+  and of a variance that grows with the lag. With `"coefficient"` the
+  sequence of one record is exactly 1 at lag 0, because the divisor is the
+  computed value at lag 0, and the cross sequence is at most 1 in modulus by
+  the Cauchy-Schwarz inequality up to rounding; a common power of two in a
+  record cancels exactly. For `(2, 4, 4, 4, 5, 5, 7, 9)` the biased
+  autocovariances at lags 0 and 1 are `4` and `13/8`.
+- Code: `numerics.transforms.autocovariance`,
+  `numerics.transforms.cross_covariance`, and the `normalization` argument
+  of the two correlation functions.
+- Source: [REF-BROCKWELL-DAVIS-2016] (sample autocovariance function; text
+  not reopened for this entry); the identities above are checked by the
+  tests in rational arithmetic.
+
+### EQ-NUM-CORR-003 — Autocorrelation by one transform
+
+`r_xx[k] = F^-1[ |F[x_pad]|^2 ]_k` for `0 <= k <= K`, with `x_pad` the record padded with zeros to a length `L >= n + K`.
+
+- Domain: `0 <= K <= n - 1`. One forward transform, one inverse.
+- Meaning: the inverse transform of the squared moduli is the circular
+  autocorrelation of the padded record, `r[k] + r[k - L]`; the second term
+  vanishes for `k <= K` exactly when `L >= n + K`. With `L = n` the
+  largest lags of a constant record would return `n` instead of `n - k`,
+  which is the case the tests use. Every lag carries an error of the order
+  of `u log2(L) ||x||_2^2`: the lags near `n - 1`, which are sums of few
+  products, are less accurate relative to their own size than by the direct
+  sum.
+- Code: `numerics.transforms.autocorrelation` and
+  `numerics.transforms.autocovariance` with `method="fft"`.
+- Source: [EQ-NUM-CONV-002] with `b` the conjugated reversed record.
+
+### EQ-NUM-CIRC-001 — Circulant matrix: eigenvalues, product, solve and filter
+
+`C_ij = c_((i-j) mod n)`; `C = F^-1 diag(lambda) F` with `lambda_k = sum_j c_j exp(-2 pi i j k / n)`; `C x = F^-1[lambda F[x]]`, `C' x = F^-1[conj(lambda) F[x]]`, `C^-1 b = F^-1[F[b] / lambda]`, and the Tikhonov solution `(C'C + alpha^2 I)^-1 C' b = F^-1[conj(lambda) F[b] / (|lambda|^2 + alpha^2)]`.
+
+- Domain: real first column of length `n`. A symmetric matrix,
+  `c_j = c_(n-j)`, has real eigenvalues with `lambda_k = lambda_(n-k)`; they
+  are returned with zero imaginary parts. The exact solve refuses a matrix
+  whose smallest `|lambda_k|` is at most `4 eps (floor(log2 n) + 2) sum_j
+  |c_j|`, a margin above the rounding of the computed eigenvalues and not a
+  proved bound.
+- Meaning: the eigenvector of `lambda_k` is the Fourier vector
+  `exp(+2 pi i j k / n) / sqrt(n)`, whatever the first column, so a product,
+  a solve or a filter costs two transforms of length `n`. The matrix with
+  the rows `(4, 1, 0, 1)` and their rotations has the eigenvalues
+  `6, 4, 2, 4`. This holds for circulant matrices only: the transform of
+  the first column of a Toeplitz matrix is not its spectrum
+  ([EQ-NUM-TOEP-001], [EQ-NUM-TOEP-002]). The inverse of a circulant matrix
+  is circulant; for a symmetric matrix the two halves of its computed first
+  column are averaged, so the operator handed to a Krylov method as a
+  preconditioner is symmetric exactly.
+- Code: `numerics.transforms.CirculantOperator` (`matvec`, `rmatvec`,
+  `eigenvalues`, `solve`, `inverse`).
+- Source: [REF-GOLUB-VANLOAN-2013] (circulant systems; section not opened in
+  this work). The identities are checked against the dense matrix in
+  rational arithmetic and against rational elimination. The filter factors
+  of Tikhonov regularization are those of [REF-HANSEN-2008] with the
+  eigenvalues in place of the singular values.
+
+### EQ-NUM-CIRC-002 — Circulant covariance: square root, whitening and log-determinant
+
+For a symmetric positive definite circulant `Gamma` with eigenvalues `lambda_k > 0`: `Gamma^(1/2) = F^-1 diag(sqrt(lambda)) F`, `Gamma^-1 r = F^-1[F[r] / lambda]`, `r' Gamma^-1 r = ||Gamma^(-1/2) r||^2`, `log det Gamma = sum_k log lambda_k`, and `Gamma^(1/2) z ~ N(0, Gamma)` for `z ~ N(0, I)`.
+
+- Domain: `c_j = c_(n-j)` exactly and every computed eigenvalue above the
+  margin of [EQ-NUM-CIRC-001]. A matrix that fails is refused; nothing is
+  added to its diagonal.
+- Meaning: the covariance of a stationary process on `n` equally spaced
+  points of a ring. The factor is the symmetric square root, so whitening
+  and its transpose are one map; each of the operations above costs two
+  transforms and is exact up to their rounding, with no iteration and no
+  estimator. A binary exponent removed from the first column enters the
+  log-determinant `n` times and the factor as half its value, an odd one
+  through a factor `sqrt(2)`. The covariance of a process on an interval is
+  a Toeplitz matrix, not a circulant one; treating it as circulant is an
+  approximation whose error this class does not measure.
+- Code: `numerics.transforms.CirculantCovariance`.
+- Source: follows from [EQ-NUM-CIRC-001]; the results are checked against
+  the dense Cholesky factor of `numerics.linalg.DenseCovariance` and a
+  seeded sampling study.
+
+### EQ-NUM-TOEP-001 — Toeplitz product by embedding in a circular convolution
+
+`T_ij = t_(i-j)`, `i = 0 .. m - 1`, `j = 0 .. n - 1`; with the generating sequence `g = (t_(-(n-1)), .., t_0, .., t_(m-1))`: `(T x)_i = (g * x)_(i + n - 1)` and `(T' y)_j = sum_i t_(i-j) y_i`, the correlation of `g` with `y`.
+
+- Domain: any `m, n >= 1`; `m + n - 1` stored numbers. The transform route
+  uses a circular length `L >= m + n - 1`, with which the wanted outputs are
+  free of wrapped terms by [EQ-NUM-CONV-002].
+- Meaning: the product reads rows `n - 1 .. m + n - 2` of a convolution, in
+  which the generating sequence and the vector overlap completely. The
+  transform of `g` is kept, so a product costs two transforms; the transpose
+  multiplies by its conjugate and reads the wrapped tail of the circular
+  correlation. A circular length below `m + n - 1` aliases the two triangles
+  of the matrix. The cost of a product is `O((m + n) log(m + n))`; nothing
+  follows from that for the cost of a solve, which depends on the number of
+  products an iteration needs.
+- Code: `numerics.transforms.ToeplitzOperator`;
+  `measurement.inference.structured_covariance.SymmetricToeplitz.apply`.
+- Source: definition and [EQ-NUM-CONV-002].
+
+### EQ-NUM-TOEP-002 — Circulant approximations of a Toeplitz matrix
+
+Strang: `s_j = t_j` for `0 <= j <= n // 2`, `s_j = t_(j-n)` for `n // 2 < j < n`. T. Chan: `c_j = ((n - j) t_j + j t_(j-n)) / n`, the minimizer of `||C - T||_F` over all circulant matrices.
+
+- Domain: square `T`. Either result is a circulant matrix and not `T`.
+- Meaning: Strang's matrix copies the central diagonals and wraps them
+  around, so it differs from `T` only in two corners. In T. Chan's matrix
+  entry `c_j` fills `n - j` places on diagonal `j` of `T` and `j` places on
+  diagonal `j - n`, and the least-squares value is their mean; its
+  eigenvalues are the Rayleigh quotients of `T` with the Fourier vectors, so
+  it is positive definite when `T` is symmetric positive definite. Strang's
+  matrix has no such guarantee: for `T = tridiag(-1, 2, -1)`, which is
+  positive definite, it is the periodic second difference and has the
+  eigenvalue zero, while T. Chan's has the smallest eigenvalue `2 / n` (both
+  computed by the tests). Whether either inverse helps a conjugate gradient
+  iteration on a given matrix is read from the iteration counts that the
+  solver reports.
+- Code: `numerics.transforms.strang_circulant`,
+  `numerics.transforms.chan_circulant`.
+- Source: [REF-STRANG-1986], [REF-CHAN-1988]; the definitions and the
+  optimality statement as given in the survey [REF-CHAN-NG-1996], read in
+  its preprint form. The Frobenius optimality and the corner structure are
+  checked here in rational arithmetic.
+
 ### EQ-LAB-PARA-001 — Drag-free landing abscissa
 
 `y = x_0 + s_p sqrt(2 z_a / g)`.
@@ -38023,7 +38275,7 @@ For distinct rows `a, b, c` and distinct columns `p, q, r`: `y_aq = y_bp` and `y
 `T_ij = t_|i-j|`, `r_k = t_k / t_0`; with reflection coefficients `a_k` of the Levinson-Durbin recursion, `v_0 = 1`, `v_k = v_{k-1} (1 - a_k^2)`; `log det T = n ln t_0 + sum_{k=1}^{n-1} ln v_k`. The solve of `T x = b` extends the order-`k` solution by `mu_k = (b_k / t_0 - sum_j r_j x_{k-j}) / v_k`.
 
 - Domain: `t_0 > 0` and a positive definite matrix; the recursion refuses the sequence when `|a_k|` reaches one.
-- Meaning: an `O(n^2)` solve and the determinant without forming the matrix. A damped cosine of order 9 matches the dense Cholesky to 1e-10 in the solve and the log-determinant. For an AR(1) series with innovation variance `sigma^2` and `rho = 0.6`, `n = 8`, the log-determinant equals `n ln(sigma^2 / (1 - rho^2)) + (n - 1) ln(1 - rho^2)` to 1e-12 and the inverse is `(1 / sigma^2)` times the tridiagonal matrix with `1 + rho^2` inside, 1 in the two corners and `-rho` beside the diagonal. The sequence `(1, 2, 0)` is refused.
+- Meaning: an `O(n^2)` solve and the determinant without forming the matrix; the product `T v` is that of [EQ-NUM-TOEP-001], `O(n log n)`. A damped cosine of order 9 matches the dense Cholesky to 1e-10 in the solve and the log-determinant. For an AR(1) series with innovation variance `sigma^2` and `rho = 0.6`, `n = 8`, the log-determinant equals `n ln(sigma^2 / (1 - rho^2)) + (n - 1) ln(1 - rho^2)` to 1e-12 and the inverse is `(1 / sigma^2)` times the tridiagonal matrix with `1 + rho^2` inside, 1 in the two corners and `-rho` beside the diagonal. The sequence `(1, 2, 0)` is refused.
 - Code: `measurement.inference.structured_covariance.SymmetricToeplitz`.
 - Source: the Levinson and Durbin recursions as given in [REF-GOLUB-VANLOAN-2013] (section not opened in this work; the recursion is checked against the dense factorization and the AR(1) closed forms above). Experimental, no novelty is claimed.
 
@@ -41874,7 +42126,7 @@ For fixed `phi`: `mu_hat = (x_1 + sum e_t / (1 + phi)) / (1 + (n-1)(1 - phi)/(1 
 `X_k = sum_(n=0)^(N-1) x_n exp(-2 pi i k n / N)`; `x_n = (1/N) sum_k X_k exp(+2 pi i k n / N)`; `sum_n |x_n|^2 = (1/N) sum_k |X_k|^2`.
 
 - Domain: finite samples at a uniform interval; bin `k` is at `k fs / N` hertz; no scale factor in the forward direction.
-- Meaning: `1 + 3 cos(2 pi 5 n / 64)` gives `X_0 = 64` and `X_5 = X_59 = 96`, every other bin zero, and a Parseval residual of zero to rounding. A radix-2 decimation-in-time FFT is used for powers of two and the direct sum (exact index reduction of the angle) otherwise. The FFT is not valid for irregularly sampled data.
+- Meaning: `1 + 3 cos(2 pi 5 n / 64)` gives `X_0 = 64` and `X_5 = X_59 = 96`, every other bin zero, and a Parseval residual of zero to rounding. A radix-2 decimation-in-time FFT is used for powers of two; every other length takes the mixed-radix or the chirp kernel of [EQ-NUM-FFT-009] by default and the direct sum (exact index reduction of the angle) on request. The spectrum of a real record is Hermitian exactly, and the inverse of an exactly Hermitian spectrum has zero imaginary parts, at every length that does not take the radix-2 kernel. The FFT is not valid for irregularly sampled data.
 - Code: `measurement.signal.signal.dft`, `measurement.signal.signal.idft`, `measurement.signal.signal.rfft`, `measurement.signal.signal.parseval_residual`.
 - Source: definition; radix-2 algorithm of [REF-COOLEY-TUKEY-1965].
 

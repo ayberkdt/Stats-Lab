@@ -109,11 +109,14 @@ evaluation policy.
 Fourier transform of a sequence of any length with its sign and scale
 conventions, the plan that reports the algorithm that ran, the direct sum as
 the reference, the transform of a real signal, and behaviour at the ends of
-the floating-point range.
+the floating-point range; then what is built on the transform: convolution
+by three routes and the plan that names the one that ran, the lag convention
+of a correlation, circulant and Toeplitz operators with a preconditioned
+solve whose cost is read from the solver, and a covariance on a ring.
 
 - Requires: none
 - Lab: none; snippets run in [`tests/test_documentation_examples.py`](../tests/test_documentation_examples.py) and [`tests/test_numerics_transforms.py`](../tests/test_numerics_transforms.py)
-- Decision record: [ADR-0510](adr/ADR-0510-discrete-fourier-transforms-of-any-length.md)
+- Decision record: [ADR-0510](adr/ADR-0510-discrete-fourier-transforms-of-any-length.md), [ADR-0511](adr/ADR-0511-convolution-and-correlation-of-finite-sequences.md), [ADR-0512](adr/ADR-0512-circulant-and-toeplitz-operators-and-a-circulant-covariance.md), [ADR-0513](adr/ADR-0513-fast-kernels-behind-the-signal-transforms-and-the-toeplitz-product.md)
 
 ## Track P — Probability
 
