@@ -56,7 +56,19 @@ except ImportError as error:  # the high-precision references need mpmath
 
 F = Fraction
 EPS = 2.0**-52
-mpmath.mp.dps = 40
+REFERENCE_DIGITS = 40
+mpmath.mp.dps = REFERENCE_DIGITS
+
+
+def setUpModule() -> None:
+    """Set the reference precision again when the tests of this module start.
+
+    The precision is one setting of the process, and a module that ran
+    earlier may have changed it since this one was imported.
+    """
+    mpmath.mp.dps = REFERENCE_DIGITS
+
+
 LOG_TWO_PI = mpmath.log(2 * mpmath.pi)
 
 
