@@ -211,9 +211,9 @@ class BlandAltmanOriginTests(AgreementCase):
         """Readings of opposite sign near the largest float give a ``ValueError``."""
         a = [1.5e308, -1.5e308, 0.0, 1.0]
         b = [-1.5e308, 1.5e308, 0.0, 2.0]
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "difference"):
             bland_altman(a, b)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "difference"):
             concordance_correlation(a, b)
 
     def test_equal_levels_are_still_refused(self) -> None:
