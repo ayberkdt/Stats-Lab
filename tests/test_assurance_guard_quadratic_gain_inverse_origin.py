@@ -337,6 +337,44 @@ class FarFromZeroTests(unittest.TestCase):
         t_star, _ = exact_inverse(READING, READING_VARIANCE)
         self.assertGreater(abs(got.x[0] - float(t_star)), 0.1)
 
+    def test_small_replacement_far_from_zero_is_not_overridden(self) -> None:
+        """A gain changed by one part in ``1e9`` at ``2**20`` is the one inverted."""
+        fit = quadratic_gain_fit(moved(2.0**20), Y, TERMS)
+        changed = dataclasses.replace(fit, gain=((fit.gain[0][0] * (1.0 + 1e-9),),))
+        plain = dataclasses.replace(changed, centred=None)
+        start = [2.0**20 + 5.0]
+        got = quadratic_gain_inverse_prediction(
+            changed, [READING], [[1e-4]], start=start
+        )
+        want = quadratic_gain_inverse_prediction(
+            plain, [READING], [[1e-4]], start=start
+        )
+        self.assertEqual(got.x, want.x)
+        self.assertEqual(got.converged, want.converged)
+
+    def test_replaced_covariance_is_the_one_propagated(self) -> None:
+        """Doubling the coefficient covariance doubles its part of the result."""
+        fit = quadratic_gain_fit(T, Y, TERMS)
+        doubled = dataclasses.replace(
+            fit, covariance=tuple(tuple(2.0 * v for v in row) for row in fit.covariance)
+        )
+        base = quadratic_gain_inverse_prediction(fit, [READING], [[0.0]])
+        got = quadratic_gain_inverse_prediction(doubled, [READING], [[0.0]])
+        self.assertAlmostEqual(
+            got.covariance[0][0] / base.covariance[0][0], 2.0, delta=1e-9
+        )
+
+    def test_fit_without_a_source_is_handled_about_zero(self) -> None:
+        """A centred part with no record of its coefficients is not used."""
+        fit = quadratic_gain_fit(T, Y, TERMS)
+        loose = dataclasses.replace(
+            fit, centred_source=None, offset=(fit.offset[0] + 0.5,)
+        )
+        plain = dataclasses.replace(loose, centred=None)
+        got = quadratic_gain_inverse_prediction(loose, [READING], [[1e-4]])
+        want = quadratic_gain_inverse_prediction(plain, [READING], [[1e-4]])
+        self.assertEqual(got.x, want.x)
+
     def test_fit_without_the_centred_model_is_handled_as_before(self) -> None:
         """A fit with no centred part inverts at offset zero as the unmoved fit."""
         t_star, variance = exact_inverse(READING, READING_VARIANCE)

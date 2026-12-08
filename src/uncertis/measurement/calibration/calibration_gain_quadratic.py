@@ -1608,6 +1608,12 @@ class QuadraticGainFit:
             ``None`` when absent. The inverse prediction iterates and
             propagates in ``x - m``, where the coefficients and their
             covariance do not carry the size of the references.
+        centred_source: The ``gain``, ``quadratic``, ``offset`` and
+            ``covariance`` that :func:`quadratic_gain_fit` returned together
+            with ``centred``; ``None`` when absent. The centred model stands
+            for the fit only while the fit holds exactly these values, so a
+            fit whose coefficients or covariance were replaced afterwards is
+            handled about zero.
 
     References:
         [EQ-MEAS-CAL-083].
@@ -1626,6 +1632,7 @@ class QuadraticGainFit:
     dof: int
     centre: Vector = ()
     centred: QuadraticGainFit | None = None
+    centred_source: tuple[Matrix, Matrix, Vector, Matrix] | None = None
 
     @property
     def n_channels(self) -> int:
@@ -2058,10 +2065,13 @@ def quadratic_gain_fit(
         for j in range(p)
         for k in range(width)
     )
+    gain = tuple(tuple(c[:q]) for c in coef)
+    quadratic = tuple(tuple(c[q : q + mq]) for c in coef)
+    offset = tuple(c[q + mq] for c in coef)
     return QuadraticGainFit(
-        gain=tuple(tuple(c[:q]) for c in coef),
-        quadratic=tuple(tuple(c[q : q + mq]) for c in coef),
-        offset=tuple(c[q + mq] for c in coef),
+        gain=gain,
+        quadratic=quadratic,
+        offset=offset,
         terms=tm,
         covariance=cov,
         error_covariance=sigma,
@@ -2071,6 +2081,7 @@ def quadratic_gain_fit(
         dof=dof,
         centre=centre,
         centred=centred,
+        centred_source=(gain, quadratic, offset, cov),
     )
 
 
@@ -2146,13 +2157,12 @@ def _model_terms(
 def _centred_model(fit: QuadraticGainFit) -> QuadraticGainFit:
     """Return the model the inverse iteration runs on, in ``x - centre``.
 
-    That is the centred part of the fit when it has one and still agrees with
-    the coefficients about zero: the value, the gradient and the quadratic
-    coefficients of the model at the centre, formed from ``gain``,
-    ``quadratic`` and ``offset``, must match the centred ones to
-    ``1e-8`` of the size of the terms that make them up. A fit whose
-    coefficients were replaced after it was built (``dataclasses.replace``)
-    no longer agrees, and the fit itself, in ``x``, is returned.
+    That is the centred part of the fit when it has one and the fit still
+    holds the ``gain``, ``quadratic``, ``offset`` and ``covariance`` it was
+    built with (``centred_source``), compared for equality. A fit in which
+    one of them was replaced afterwards (``dataclasses.replace``) is no
+    longer described by its centred part, and the fit itself, in ``x``, is
+    returned.
 
     Args:
         fit: The calibration fit.
@@ -2170,26 +2180,9 @@ def _centred_model(fit: QuadraticGainFit) -> QuadraticGainFit:
         return fit
     if model.n_channels != fit.n_channels or model.n_inputs != q:
         return fit
-    phi = _features(centre, fit.terms)
-    dphi = _feature_gradient(centre, fit.terms)
-    mean, jac, _ = _model_terms(fit, centre)
-    for j, row in enumerate(fit.coefficients):
-        parts = [abs(c * f) for c, f in zip(row, phi, strict=True)]
-        pairs = [(mean[j], model.offset[j], parts)]
-        for a in range(q):
-            pairs.append(
-                (
-                    jac[j][a],
-                    model.gain[j][a],
-                    [abs(row[t] * dphi[t][a]) for t in range(len(row))],
-                )
-            )
-        for t in range(fit.n_terms):
-            pairs.append((fit.quadratic[j][t], model.quadratic[j][t], [0.0]))
-        for have, want, terms in pairs:
-            size = max(math.fsum(terms), abs(have), abs(want))
-            if not abs(have - want) <= 1e-8 * size:
-                return fit
+    held = (fit.gain, fit.quadratic, fit.offset, fit.covariance)
+    if fit.centred_source is None or held != fit.centred_source:
+        return fit
     return model
 
 
@@ -2281,9 +2274,9 @@ def quadratic_gain_inverse_prediction(
     between zero and the references); when ``J'WJ`` at the centre is not
     positive definite, and for a fit without a centre, the start is the linear
     inverse of ``G`` and ``b``. When the fit carries the model about its centre
-    (every fit of :func:`quadratic_gain_fit` does) and that model still agrees
-    with ``gain``, ``quadratic`` and ``offset`` (see
-    :attr:`QuadraticGainFit.centred`), the iteration, the step test, the
+    (every fit of :func:`quadratic_gain_fit` does) and still holds the
+    coefficients and the covariance it was built with (see
+    :attr:`QuadraticGainFit.centred_source`), the iteration, the step test, the
     residual test and the covariance are all formed in ``d = x - m``, with the
     coefficients and the covariance of that model, and ``m`` is added to the
     estimate at the end; the estimate is then good to the spacing of the
