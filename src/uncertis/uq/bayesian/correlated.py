@@ -389,7 +389,10 @@ def straight_line_posterior(
     prior on ``(a, b)`` the posterior is Gaussian with mean the least-squares
     fit and covariance ``sigma^2 (X' X)^-1``. If ``sigma`` is omitted the
     residual standard deviation with ``n - 2`` degrees of freedom replaces it
-    (a plug-in Gaussian approximation of the bivariate ``t`` posterior).
+    (a plug-in Gaussian approximation of the bivariate ``t`` posterior). The
+    residuals are formed from the deviations of both coordinates from their
+    means, so the slope and its variance do not depend on a common offset of
+    the abscissae; the intercept, an extrapolation to zero, does.
 
     Args:
         x: Abscissae, at least two distinct values.
@@ -429,7 +432,8 @@ def straight_line_posterior(
         if n < 3:
             raise ValueError("at least three points are needed to estimate sigma")
         rss = math.fsum(
-            (v - intercept - slope * u) ** 2 for u, v in zip(xs, ys, strict=True)
+            ((v - ybar) - slope * (u - xbar)) ** 2
+            for u, v in zip(xs, ys, strict=True)
         )
         var = rss / (n - 2)
     else:
