@@ -14,6 +14,75 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (polynomial flow maps and moments of polynomial maps, ADR-0561)
+
+- `numerics.differential_algebra` (experimental): `flow_expansion` runs
+  explicit Euler, Heun's method or the classical Runge-Kutta method on
+  truncated series and returns, as a `FlowExpansion`, the Taylor map of the
+  discrete flow in the initial state and, optionally, in parameters, on a
+  uniform or supplied mesh (forward or backward). `state_transition_matrix`,
+  `parameter_sensitivity`, `state_transition_tensor` of any order up to the
+  truncation order, and `propagate` for a displacement. What is expanded is
+  the map the integrator computes; the coefficients carry the discretization
+  error of the method, which is not bounded. `flow_step_halving` reports the
+  change of the coefficients of each degree when every step is halved, with
+  the Richardson estimate for the order of the method, labelled an estimate.
+  An arithmetic failure inside a step is raised with the step named.
+  `flow_expansion`, `FlowExpansion` and `gaussian_moments_of_map` are
+  also exported from `uncertis.numerics`.
+- `gaussian_monomial_moments` and `gaussian_moments_of_map`: moments of a
+  centred Gaussian under a polynomial by the recursion Stein's identity
+  gives on monomials, exact in rational arithmetic and without sampling;
+  mean and covariance of the image under a `TaylorMap`, with the same two
+  quantities for every lower truncation order. The moments are exact for the
+  polynomial and say nothing about the function it approximates.
+
+### Added (semiseparable operators and state-space Gaussian processes, ADR-0562)
+
+- `numerics.linalg` (experimental): `SymmetricSemiseparable`, a symmetric
+  semiseparable-plus-diagonal matrix in generator form with optional
+  transitions, with `matvec`, `entry`, `to_dense` and `factor`;
+  `SemiseparableLDL` with `solve`, `solve_lower`, `determinant`,
+  `log_determinant`, `inertia` and `condition_lower_bound`. Every operation
+  costs `O(n r^2)` and none forms the matrix; `exact=True` runs them in
+  rational arithmetic. The factorization takes no pivots and adds nothing to
+  the diagonal: a zero pivot, a pivot not above the rounding error of its
+  own evaluation, and (unless indefinite matrices are admitted) a
+  nonpositive pivot are refused with the pivot named.
+- `matrix_exponential`, `discretize_linear_sde`,
+  `solve_continuous_lyapunov`, `stationary_covariance` and
+  `lyapunov_residual` for linear time-invariant stochastic systems of small
+  state dimension. The exponential returns no error bound.
+  `stationary_covariance` refuses a solution that is not positive
+  semidefinite.
+- `uq.surrogates` (experimental): Gaussian process regression on a line in
+  a number of operations proportional to the number of observations.
+  `matern_kernel` (smoothness `1/2` to `13/2`), `sum_kernel` and
+  `product_kernel` build kernels in state-space form;
+  `state_space_gp_log_likelihood` and
+  `state_space_gp_log_likelihood_gradient` use a Kalman filter,
+  `state_space_gp_posterior` a Rauch-Tung-Striebel smoother, and
+  `semiseparable_gp_covariance` with `semiseparable_gp_log_likelihood` a
+  second route through the semiseparable factorization. The routes are
+  exact reformulations of the dense computation. Times may be unsorted and
+  repeated and values missing. Two observations at one time with a zero
+  noise variance, and an innovation variance of rounding size, are refused
+  and not regularized.
+
+### Added (sparse derivatives as providers of the solvers, ADR-0563)
+
+- `numerics.optimize` (experimental): `SparseJacobianProvider`,
+  `SparseHessianProvider` and `SparseWeightedHessianProvider` detect a
+  sparsity pattern once and return compressed sparse Jacobians and Hessians
+  at successive points in as many derivative sweeps as the coloring has
+  colors; a function with data-dependent branches is detected again at every
+  point. `sparse_least_squares` runs the matrix-free Levenberg-Marquardt
+  solver with products of the assembled sparse Jacobian, and
+  `sparse_derivative_problem` declares a `SparseNonlinearProblem` for the
+  sparse interior-point method from the objective and constraint functions
+  alone. The providers count assembled matrices, sweeps, detections and
+  products. No solver was changed.
+
 ### Added (truncated power series and sparse derivatives, ADR-0560)
 
 - `numerics.differential_algebra` (experimental): `TruncatedSeries`, a

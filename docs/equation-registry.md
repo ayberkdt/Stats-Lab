@@ -43675,3 +43675,210 @@ With an acyclic coloring `c` and `B = H S`, for a vertex `i` and a color `b != c
 - Meaning: fewer colors than a star coloring in general (2 against 3 on a chain). Each subtraction adds rounding error of the size of the larger term, and the error is carried along the tree: on a chain whose couplings fall from `1e8` to `1e-8` the entries of size `1e-8` are returned with a relative error of order one, while the absolute error stays near the rounding of the largest entry. Direct recovery [EQ-AD-COMPRESS-003] does not have this loss.
 - Code: `numerics.autodiff.sparse.recover_hessian_substitution`, `numerics.autodiff.sparse.sparse_hessian`.
 - Source: derived here (ADR-0560) from the forest property; substitution methods are classical (Powell and Toint 1979; Gebremedhin, Tarafdar, Pothen and Walther 2009), the first not read, the second read in part. The error statement is a measurement of this implementation, recorded in a test.
+
+### EQ-DA-FLOW-001 — Taylor expansion of a discrete flow by series arithmetic
+
+Let `y_(k+1) = Phi(t_k, y_k, h_k; theta)` be one step of an explicit one-step method on a fixed mesh `t_0, ..., t_N` and `Psi_N = Phi_(N-1) o ... o Phi_0` the discrete flow. Run with the truncated power series `y0 + dy` and `theta + dtheta` of order `p` in place of the numbers, the same sequence of operations returns `T_p Psi_N`, the Taylor polynomial of order `p` of `Psi_N` at `(y0, theta)`: `Psi_N(y0 + dy, theta + dtheta) = sum_(|alpha| <= p) c_alpha (dy, dtheta)^alpha + O(|(dy, dtheta)|^(p + 1))`. The steps offered are explicit Euler (order 1), Heun's method (order 2) and the classical Runge-Kutta method (order 4).
+
+- Domain: the right-hand side is built from ring operations and functions analytic at the values they take along the reference trajectory; the mesh is fixed before the expansion and does not depend on the displacement. In rational arithmetic the coefficients are exact; in floating point they carry the rounding of [EQ-DA-PRODUCT-001] and [EQ-DA-FUNCTION-001].
+- Meaning: what is expanded is the map the integrator computes. Each coefficient differs from the coefficient of the flow of the differential equation by a discretization error of the order of the method, which is not bounded here ([EQ-DA-FLOW-002] estimates it). The number of coefficients per component is `C(d + p, p)` with `d` the number of state variables plus parameters.
+- Code: `numerics.differential_algebra.flow_expansion`, `numerics.differential_algebra.FlowExpansion`, `numerics.differential_algebra.FLOW_METHODS`, `numerics.differential_algebra.FLOW_METHOD_ORDERS`.
+- Source: derived here (ADR-0561) as [EQ-DA-MAP-001] applied to the finite program of the integrator; the chain rule for a composition of maps is [EQ-DA-COMPOSE-001]. The three methods are the classical ones as given in [REF-HAIRER-NORSETT-WANNER-1993] (not consulted for this record; their orders are measured in a test). The use of truncated series in integrators is treated in [REF-BERZ-1999] and, for orbit uncertainty, in [REF-PARK-SCHEERES-2006]; neither was read. Checked against the forward-mode Jacobian of the same integrator and against rational cases worked by hand.
+
+### EQ-DA-FLOW-002 — Change of the coefficients under step halving
+
+For a method of order `q` on a mesh with steps `h` and on the mesh with every step halved, a coefficient of the expansion satisfies `c(h) = c* + K h^q + O(h^(q + 1))` with `c*` the coefficient of the flow of the differential equation. Then `c(h) - c(h/2) = K h^q (1 - 2^(-q)) + O(h^(q + 1))`, and the error of the finer expansion is estimated by `|c(h) - c(h/2)| / (2^q - 1)`. The largest such value over the coefficients of each total degree is reported.
+
+- Domain: the right-hand side is smooth enough for the expansion of the global error to hold for the coefficient in question, and both meshes are in the asymptotic range.
+- Meaning: an estimate, not a bound. A mesh that resolves the reference trajectory can be outside the asymptotic range for the coefficients of high degree; there the estimate is unreliable and usually too small.
+- Code: `numerics.differential_algebra.flow_step_halving`, `numerics.differential_algebra.FlowRefinement`.
+- Source: Richardson extrapolation of the global error, a classical device treated in [REF-HAIRER-NORSETT-WANNER-1993] (not consulted for this record). That the derivatives of the discrete flow have an expansion of the same form is assumed, not proved here; the observed order of the coefficients is measured in a test.
+
+### EQ-DA-STT-001 — State transition matrix and tensors from the coefficients
+
+With `c_(i, alpha)` the coefficient of `dy^alpha` in component `i` of [EQ-DA-FLOW-001], the partial derivative of the discrete flow is `d^k Psi_i / (d y0_(j1) ... d y0_(jk)) = alpha! c_(i, alpha)`, with `alpha` the exponent that counts the occurrences of each index in `(j1, ..., jk)` and `alpha! = prod_j alpha_j!`. For `k = 1` this is the state transition matrix `Phi_ij = d Psi_i / d y0_j`; the same with a parameter index gives the parameter sensitivity. A displacement is propagated by evaluating the polynomial: `dy(t_N) = sum_(1 <= |alpha| <= p) c_alpha (dy0, dtheta)^alpha`.
+
+- Domain: `1 <= k <= p`. The tensors are symmetric in their lower indices, so one entry per nondecreasing index tuple is stored.
+- Meaning: the first-order term is the linear propagation; the terms of higher order are the corrections a linear covariance propagation omits. The polynomial is accurate near the reference trajectory only, and nothing here gives the distance at which it stops being so.
+- Code: `numerics.differential_algebra.FlowExpansion.state_transition_matrix`, `numerics.differential_algebra.FlowExpansion.parameter_sensitivity`, `numerics.differential_algebra.FlowExpansion.state_transition_tensor`, `numerics.differential_algebra.FlowExpansion.propagate`.
+- Source: [EQ-DA-SERIES-001] and [EQ-DA-DERIVATIVE-001] applied to [EQ-DA-FLOW-001]. State transition tensors are the subject of [REF-PARK-SCHEERES-2006], not read.
+
+### EQ-DA-MOMENT-001 — Moments of Gaussian monomials by Stein's identity
+
+For `dx ~ N(0, P)` and a smooth `h` of polynomial growth, `E[dx_i h(dx)] = sum_j P_ij E[d h / d dx_j]`. With `h = dx^(alpha - e_i)` for an exponent `alpha` with `alpha_i >= 1`: `E[dx^alpha] = sum_j P_ij (alpha - e_i)_j E[dx^(alpha - e_i - e_j)]`, with `E[1] = 1`. Moments of odd total degree vanish. The recursion goes down by two in the total degree and uses additions and multiplications only.
+
+- Domain: `P` symmetric positive semidefinite; a singular `P` is admissible. In rational arithmetic the moments are exact.
+- Meaning: the same numbers as the sum over pairings of Isserlis' theorem, without enumerating the `(2m - 1)!!` pairings of a moment of degree `2m`. For one variable it gives `E[dx^(2m)] = (2m - 1)!! P^m`.
+- Code: `numerics.differential_algebra.gaussian_monomial_moments`.
+- Source: the identity is named after [REF-STEIN-1981] (not consulted for this record); it is one integration by parts against the Gaussian density and is derived here (ADR-0561). The pairing formula is [REF-ISSERLIS-1918], not read. Checked against the closed forms for one variable and against the pairing sum computed independently in rational arithmetic.
+
+### EQ-DA-MOMENT-002 — Mean and covariance of a polynomial map of a Gaussian
+
+For a map with components `g_i(dx) = sum_(|alpha| <= p) c_(i, alpha) dx^alpha` and `dx ~ N(0, P)`: `m_i = E[g_i] = sum_alpha c_(i, alpha) E[dx^alpha]` and `C_ik = Cov(g_i, g_k) = sum_(alpha, beta) c_(i, alpha) c_(k, beta) E[dx^(alpha + beta)] - m_i m_k`, with the moments of [EQ-DA-MOMENT-001] up to total degree `2p`. The same sums restricted to `|alpha|, |beta| <= q` give the mean and covariance of the truncation of order `q <= p`.
+
+- Domain: as for [EQ-DA-MOMENT-001]. The cost is `C(d + 2p, 2p)` monomial moments and a double sum over the coefficients of two components.
+- Meaning: exact for the polynomial, with no sampling. The difference between these moments and the moments of the function the polynomial approximates is the effect of the truncation and is not bounded; the moments by truncation order are an indication of it, not an error estimate. For `q = 1` the covariance is the linear propagation `J P J'`.
+- Code: `numerics.differential_algebra.gaussian_moments_of_map`, `numerics.differential_algebra.PolynomialMoments`.
+- Source: linearity of the expectation, derived here (ADR-0561). Nonlinear propagation of Gaussian statistics through a Taylor expansion of the flow is the subject of [REF-PARK-SCHEERES-2006], not read. Checked against closed forms for quadratic and exponential maps and against the linear propagation.
+
+### EQ-LINALG-SEMISEP-001 — Symmetric semiseparable-plus-diagonal matrix in generator form
+
+With a diagonal `a_i`, vectors `u_i`, `v_j` of length `r` and matrices `T_k` of size `r` (`k = 1, ..., n - 1`, the transition from position `k` to `k + 1`): `A_ii = a_i` and, for `i > j`, `A_ij = A_ji = u_i' T_(i-1) T_(i-2) ... T_j v_j`. Without transitions every `T_k` is the identity and `A_ij = u_i' v_j`.
+
+- Domain: any real generators; the matrix is symmetric by construction. Every submatrix of the strictly lower triangle has rank at most `r`.
+- Meaning: `n (2 r + 1) + (n - 1) r^2` numbers describe a full `n x n` matrix. `r` is the length of the generators, an upper bound of the semiseparability rank and not the rank of the matrix.
+- Code: `numerics.linalg.SymmetricSemiseparable`, `numerics.linalg.SymmetricSemiseparable.entry`, `numerics.linalg.SymmetricSemiseparable.to_dense`.
+- Source: the class of matrices with separable generators and transitions is that of [REF-EIDELMAN-GOHBERG-1999] (quasiseparable generators), not read; the symmetric special case and its notation are set here (ADR-0562).
+
+### EQ-LINALG-SEMISEP-002 — Product with a vector in two sweeps
+
+`(A x)_i = a_i x_i + u_i' f_i + v_i' g_i` with the forward recursion `f_1 = 0`, `f_(i+1) = T_i (f_i + v_i x_i)` and the backward recursion `g_n = 0`, `g_(i-1) = T_(i-1)' (g_i + u_i x_i)`.
+
+- Domain: as for [EQ-LINALG-SEMISEP-001]. `O(n r^2)` operations, `O(n r)` without transitions.
+- Meaning: `f_i = sum_(j < i) T_(i-1) ... T_j v_j x_j` carries the part of `x` before position `i` and `g_i = sum_(j > i) (T_(j-1) ... T_i)' u_j x_j` the part after it. The `n x n` matrix is never formed.
+- Code: `numerics.linalg.SymmetricSemiseparable.matvec`, `numerics.linalg.SymmetricSemiseparable.rmatvec`.
+- Source: derived here (ADR-0562) from [EQ-LINALG-SEMISEP-001] by collecting the terms of each row. Checked against the dense product in rational arithmetic.
+
+### EQ-LINALG-SEMISEP-003 — `L D L'` factorization on the generators
+
+`A = L D L'` with `D = diag(D_1, ..., D_n)` and `L` unit lower triangular with `L_ij = u_i' T_(i-1) ... T_j w_j` for `i > j`, where `S_1 = 0` and, for `j = 1, ..., n`: `D_j = a_j - u_j' S_j u_j`, `w_j = (v_j - S_j u_j) / D_j`, `S_(j+1) = T_j (S_j + D_j w_j w_j') T_j'`.
+
+- Domain: every leading principal minor of `A` is nonzero. No pivots are taken and nothing is added to the diagonal: a zero pivot is refused, and so is a nonpositive one unless indefinite matrices are admitted explicitly. In floating point the evaluation of `D_j` has a rounding error of up to `(r^2 + 2) eps (|a_j| + sum_pq |u_p S_pq u_q|)` with `S_j` taken as exact; a pivot not above that level is refused as singular to working precision, whatever its sign.
+- Meaning: `S_j` is the `r x r` matrix `sum_(k < j) (T_(j-1) ... T_k w_k) D_k (T_(j-1) ... T_k w_k)'`, so the factor has the same generators `u_i` and `T_k` as the matrix and the cost is `O(n r^2)`. For a positive definite `A` the factorization is the Cholesky factorization in root-free form and is backward stable; for an indefinite `A` without pivoting no statement about the growth of rounding errors is made.
+- Code: `numerics.linalg.SymmetricSemiseparable.factor`, `numerics.linalg.SemiseparableLDL`.
+- Source: derived here (ADR-0562) by matching `(L D L')_ij` with [EQ-LINALG-SEMISEP-001] for `i >= j`. A Cholesky factorization of semiseparable-plus-diagonal covariance matrices in linear time is the subject of [REF-FOREMAN-MACKEY-2017], not read: the recursion here was not taken from it. Backward stability of the Cholesky factorization is a standard result, see [REF-HIGHAM-2002] (not consulted for this record). Checked against a dense factorization in rational arithmetic.
+
+### EQ-LINALG-SEMISEP-004 — Solution, determinant and inertia from the factorization
+
+Forward substitution `L z = b`: `z_i = b_i - u_i' f_i`, `f_1 = 0`, `f_(i+1) = T_i (f_i + w_i z_i)`. Backward substitution `L' x = D^-1 z`: `x_i = z_i / D_i - w_i' g_i`, `g_n = 0`, `g_(i-1) = T_(i-1)' (g_i + u_i x_i)`. Then `A x = b`, `det A = prod_j D_j`, `log det A = sum_j log D_j` for positive pivots, and the numbers of positive and negative pivots are the inertia of `A`.
+
+- Domain: as for [EQ-LINALG-SEMISEP-003]. The logarithm of the determinant is defined for positive pivots and refused otherwise.
+- Meaning: `O(n r^2)` operations per right-hand side after the factorization. The determinant of a large matrix overflows or underflows in floating point; the sum of the logarithms does not.
+- Code: `numerics.linalg.SemiseparableLDL.solve`, `numerics.linalg.SemiseparableLDL.solve_lower`, `numerics.linalg.SemiseparableLDL.determinant`, `numerics.linalg.SemiseparableLDL.log_determinant`, `numerics.linalg.SemiseparableLDL.inertia`.
+- Source: derived here (ADR-0562) from [EQ-LINALG-SEMISEP-003]; the inertia statement is Sylvester's law of inertia, a standard result, see [REF-GOLUB-VANLOAN-2013] (not consulted for this record). Checked against dense solves and determinants in rational arithmetic.
+
+### EQ-LINALG-SEMISEP-005 — Lower bound of the condition number from the pivots
+
+For a symmetric positive definite `A = L D L'` with unit lower triangular `L`: `lambda_min(A) <= D_j <= lambda_max(A)` for every `j`, hence `max_j D_j / min_j D_j <= cond_2(A)`.
+
+- Domain: `A` positive definite.
+- Meaning: a large ratio proves ill conditioning; a small ratio proves nothing.
+- Code: `numerics.linalg.SemiseparableLDL.condition_lower_bound`.
+- Source: derived here (ADR-0562). With `A_j` the leading block of order `j`, `D_j` is the Schur complement of `A_(j-1)` in `A_j`, so `D_j <= a_j <= lambda_max(A)`; and `1 / D_j = e_j' A_j^-1 e_j <= 1 / lambda_min(A_j) <= 1 / lambda_min(A)` by eigenvalue interlacing for leading blocks of a symmetric matrix, a standard result, see [REF-GOLUB-VANLOAN-2013] (not consulted for this record).
+
+### EQ-LINALG-LTI-001 — Matrix exponential by scaling, Taylor polynomial and squaring
+
+`exp(M) = (sum_(k=0)^(18) (M / 2^s)^k / k!)^(2^s)` with `s` the smallest nonnegative integer for which the infinity norm of `M / 2^s` is below `1/2`. For a nilpotent matrix `exp(M) = sum_(k=0)^(n-1) M^k / k!` exactly.
+
+- Domain: a square real matrix. In rational arithmetic only the nilpotent case is offered, because the exponential of a rational matrix is not rational in general.
+- Meaning: the truncation error of the polynomial is below `(1/2)^19 / 19!` relative to the scaled exponential and is negligible in double precision; the error of the result is dominated by rounding, which the `s` squarings can amplify for a strongly nonnormal matrix. No error bound is returned.
+- Code: `numerics.linalg.matrix_exponential`.
+- Source: scaling and squaring with a Taylor polynomial, among the methods surveyed in [REF-MOLER-VAN-LOAN-2003] (not consulted for this record). The truncation bound is the tail of the exponential series for a norm below `1/2`. Checked against a multiprecision exponential.
+
+### EQ-LINALG-LTI-002 — Discretization of a linear stochastic differential equation
+
+For `dx = F x dt + dw` with `E[dw dw'] = Q_c dt` and a step `h`: `x(t + h) = A x(t) + q`, `q ~ N(0, Q)`, with `A = exp(F h)` and `Q = int_0^h exp(F s) Q_c exp(F' s) ds`. Both follow from one exponential of a block matrix: `exp([[F, Q_c], [0, -F']] h) = [[A, B], [0, (A')^-1]]` and `Q = B A'`.
+
+- Domain: `F` square, `Q_c` symmetric of the same size, `h > 0`.
+- Meaning: `Q` is computed without a difference of nearly equal matrices. For a stationary system `Q = P - A P A'` ([EQ-LINALG-LTI-003]), which loses digits by cancellation for a small step.
+- Code: `numerics.linalg.discretize_linear_sde`.
+- Source: the block form is due to [REF-VAN-LOAN-1978], not read; it is verified here (ADR-0562) by differentiating the block exponential with respect to `h`. Checked in rational arithmetic on a nilpotent drift and against multiprecision quadrature.
+
+### EQ-LINALG-LTI-003 — Continuous Lyapunov equation and stationary covariance
+
+`F P + P F' + Q_c = 0`, solved as a linear system in the `n (n + 1) / 2` entries of the symmetric unknown `P`. For a stable `F` the solution is the stationary covariance `P = int_0^inf exp(F s) Q_c exp(F' s) ds`, and `Q(h) = P - A(h) P A(h)'` for the quantities of [EQ-LINALG-LTI-002].
+
+- Domain: a unique solution exists exactly when no two eigenvalues of `F` sum to zero; a singular system is refused. The solution is a covariance when `F` is stable and `Q_c` is positive semidefinite; a solution that is not positive semidefinite is refused where a covariance is asked for.
+- Meaning: meant for the state dimension of a model, not for the number of observations: the dense system has `O(n^2)` unknowns and costs `O(n^6)` operations.
+- Code: `numerics.linalg.solve_continuous_lyapunov`, `numerics.linalg.stationary_covariance`, `numerics.linalg.lyapunov_residual`.
+- Source: the stationary covariance of a linear stochastic differential equation is treated in [REF-SARKKA-2013] (not consulted for this record); the condition of unique solvability is the spectrum of the Kronecker sum `F (x) I + I (x) F`, whose eigenvalues are the pairwise sums. Checked in rational arithmetic by the residual.
+
+### EQ-SUR-SSGP-001 — Covariance function of a stationary state-space model
+
+For `dx = F x dt + dw` with stable `F`, stationary covariance `P` ([EQ-LINALG-LTI-003]) and the observed component `f = h' x`: `k(tau) = Cov(f(t + tau), f(t)) = h' exp(F |tau|) P h`.
+
+- Domain: `F` stable; `tau` real.
+- Meaning: a stationary Gaussian process whose spectral density is a rational function has such a form with a state of finite dimension, and its covariance at ordered times is Markov in the state.
+- Code: `uq.surrogates.StateSpaceKernel`, `uq.surrogates.StateSpaceKernel.covariance`, `uq.surrogates.StateSpaceModel`.
+- Source: the state-space form of temporal Gaussian process regression is the subject of [REF-HARTIKAINEN-SARKKA-2010], not read. The formula follows from `Cov(x(t + tau), x(t)) = exp(F tau) P` for `tau >= 0`, derived here (ADR-0562). Checked against the closed-form Matern covariance as given in [REF-RASMUSSEN-WILLIAMS-2006] and against its Bessel form in multiprecision.
+
+### EQ-SUR-SSGP-002 — Matern kernel with half-integer smoothness as a state-space model
+
+For `nu = p + 1/2`, variance `sigma^2`, length scale `ell` and `lambda = sqrt(2 nu) / ell`, the state is the process and its first `p` derivatives, `h = e_1`, and `F` is the companion matrix of `(s + lambda)^(p + 1)`: ones on the superdiagonal and last row `F_(p+1, i+1) = -C(p + 1, i) lambda^(p + 1 - i)`, `i = 0, ..., p`. `N = F + lambda I` is nilpotent, so `exp(F d) = e^(-lambda d) sum_(k=0)^p (d^k / k!) N^k`.
+
+- Domain: `p = 0, ..., 6`, `sigma^2 > 0`, `ell > 0`, `d >= 0`.
+- Meaning: the transition matrix is a finite sum with no matrix exponential routine and no truncation. Its entries grow with `p` and `lambda`, and its absolute rounding error grows with them.
+- Code: `uq.surrogates.matern_kernel`, `uq.surrogates.StateSpaceKernel.state_space`, `uq.surrogates.StateSpaceKernel.transition`.
+- Source: the spectral density of the Matern process ([REF-RASMUSSEN-WILLIAMS-2006], not consulted for this record) is proportional to `(lambda^2 + omega^2)^-(p + 1)`, whose stable factor has the denominator `(lambda + i omega)^(p + 1)`; this gives the companion form, which is the one of [REF-HARTIKAINEN-SARKKA-2010], not read. The closed-form transition is derived here (ADR-0562) from the nilpotency of `N`. Checked against the Bessel form of the kernel in multiprecision and against [EQ-LINALG-LTI-001].
+
+### EQ-SUR-SSGP-003 — Stationary covariance of the Matern state
+
+`P_ij = Cov(f^(i-1), f^(j-1)) = (-1)^((i - j) / 2) m_(i + j - 2)` when `i + j` is even and `0` otherwise, with the spectral moments `m_(2s) = sigma^2 lambda^(2s) (1/2)_s / (nu - s)_s`, `(a)_s = a (a + 1) ... (a + s - 1)`, for `s = 0, ..., p`.
+
+- Domain: as for [EQ-SUR-SSGP-002]; the moments up to order `2p` are finite.
+- Meaning: the covariance of the derivatives of a stationary process in closed form, with no Lyapunov solve.
+- Code: `uq.surrogates.matern_kernel`, `uq.surrogates.StateSpaceKernel.state_space`.
+- Source: derived here (ADR-0562): `Cov(f^(a), f^(b)) = (-1)^b k^(a + b)(0)` for a stationary process, and `(-1)^s k^(2s)(0)` is the spectral moment of order `2s`, a Beta integral of the spectral density of [EQ-SUR-SSGP-002]. Checked by the residual of [EQ-LINALG-LTI-003] and against the Lyapunov solution.
+
+### EQ-SUR-SSGP-004 — Sums and products of kernels in state-space form
+
+Sum `k_1 + k_2`: `F = diag(F_1, F_2)`, `P = diag(P_1, P_2)`, `h = (h_1, h_2)`, and the transition is `diag(A_1, A_2)`. Product `k_1 k_2`: `F = F_1 (x) I + I (x) F_2`, `P = P_1 (x) P_2`, `h = h_1 (x) h_2`, and the transition is `A_1 (x) A_2`, with `(x)` the Kronecker product.
+
+- Domain: kernels with a state-space form; the state dimension is `r_1 + r_2` for a sum and `r_1 r_2` for a product.
+- Meaning: the sum is two independent processes added, the product is the product of two independent processes, whose covariance function is the product of the two. A product of two kernels with a variance parameter each identifies the product of the variances only.
+- Code: `uq.surrogates.sum_kernel`, `uq.surrogates.product_kernel`.
+- Source: derived here (ADR-0562) from [EQ-SUR-SSGP-001] with `exp(F_1 (x) I + I (x) F_2) = exp(F_1) (x) exp(F_2)`, which holds because the two terms commute. Checked against the dense covariance matrix.
+
+### EQ-SUR-SSGP-005 — Likelihood of a state-space Gaussian process by the Kalman filter
+
+With the times sorted, `m_0 = 0`, `C_0 = P` and, for a gap `d_k` with `A_k = exp(F d_k)`: prediction `m_k^- = A_k m_(k-1)`, `C_k^- = P + A_k (C_(k-1) - P) A_k'`; innovation `e_k = y_k - h' m_k^-`, `s_k = h' C_k^- h + sigma_n^2`; gain `K_k = C_k^- h / s_k`; update `m_k = m_k^- + K_k e_k`, `C_k = (I - K_k h') C_k^- (I - K_k h')' + sigma_n^2 K_k K_k'`. Then `log p(y) = -1/2 sum_k (log(2 pi s_k) + e_k^2 / s_k)`.
+
+- Domain: `sigma_n^2 >= 0`. Two observations at one time with `sigma_n^2 = 0` give a singular covariance matrix and are refused before the recursion starts; an innovation variance not above `(r^2 + 2) eps (sum_ij |h_i P_ij h_j| + sigma_n^2)`, the size of the rounding error of `C_k^-`, is refused as well. Nothing is regularized. A missing value skips the update. Equal times have `A = I` and no added process noise.
+- Meaning: `O(n r^3)` operations for `n` observations and a state of dimension `r`, against `O(n^3)` for the dense factorization, for the same number: the difference between the routes is rounding. The predicted covariance is written without the difference `P - A P A'`, which cancels for small gaps. The gradient with respect to the logarithms of the parameters is the derivative of this recursion by forward-mode differentiation.
+- Code: `uq.surrogates.state_space_gp_log_likelihood`, `uq.surrogates.state_space_gp_log_likelihood_gradient`.
+- Source: the filter is that of [REF-KALMAN-1960] and the prediction error decomposition of the likelihood is standard, see [REF-SARKKA-2013] (neither consulted for this record); the Joseph form of the update is standard. Application to Gaussian process regression: [REF-HARTIKAINEN-SARKKA-2010], not read. The form of the predicted covariance is derived here (ADR-0562) from `Q = P - A P A'`. Checked against the dense Gaussian log density in multiprecision.
+
+### EQ-SUR-SSGP-006 — Posterior of the latent process by the Rauch-Tung-Striebel smoother
+
+Backward from the last time: `G_k = C_k A_(k+1)' (C_(k+1)^-)^-1`, `m_k^s = m_k + G_k (m_(k+1)^s - m_(k+1)^-)`, `C_k^s = C_k + G_k (C_(k+1)^s - C_(k+1)^-) G_k'`. The posterior mean and variance of the latent process at time `t_k` are `h' m_k^s` and `h' C_k^s h`. Query times are merged with the observation times as instants without an observation.
+
+- Domain: as for [EQ-SUR-SSGP-005]; the predicted covariances are positive definite (a zero noise variance with a state of dimension above one can violate this, and is then refused).
+- Meaning: the same posterior as the dense formulas `k_*' (K + sigma_n^2 I)^-1 y` and `k_** - k_*' (K + sigma_n^2 I)^-1 k_*`, at every observation and query time, in `O((n + n_*) r^3)` operations. The variance is that of the latent process, without the observation noise.
+- Code: `uq.surrogates.state_space_gp_posterior`, `uq.surrogates.StateSpaceGPPosterior`.
+- Source: the smoother of [REF-RAUCH-TUNG-STRIEBEL-1965], as given in [REF-SARKKA-2013] (neither consulted for this record). Checked against the dense posterior formulas of Gaussian process regression ([REF-RASMUSSEN-WILLIAMS-2006]) in multiprecision.
+
+### EQ-SUR-SSGP-007 — Covariance matrix of a state-space kernel as a semiseparable matrix
+
+At sorted times `t_1 <= ... <= t_n`, by [EQ-SUR-SSGP-001] and the semigroup property of the exponential: `K_ij = h' A_(i-1) ... A_j P h` for `i > j` with `A_k = exp(F (t_(k+1) - t_k))`, and `K_ii = h' P h`. So `K + sigma_n^2 I` has the form [EQ-LINALG-SEMISEP-001] with `u_i = h`, `v_j = P h`, `T_k = A_k` and `a_i = h' P h + sigma_n^2`, and `log p(y) = -1/2 (y' (K + sigma_n^2 I)^-1 y + log det(K + sigma_n^2 I) + n log(2 pi))` follows from [EQ-LINALG-SEMISEP-003] and [EQ-LINALG-SEMISEP-004].
+
+- Domain: as for [EQ-SUR-SSGP-005], with every value present; the matrix is positive definite.
+- Meaning: a second route to the likelihood in `O(n r^2)` operations after the transitions, which shares no recursion with the filter. Agreement of the two is a check of both.
+- Code: `uq.surrogates.semiseparable_gp_covariance`, `uq.surrogates.semiseparable_gp_log_likelihood`.
+- Source: derived here (ADR-0562). The semiseparable structure of such covariance matrices is the basis of [REF-FOREMAN-MACKEY-2017], not read. Checked against the dense covariance matrix and against [EQ-SUR-SSGP-005].
+
+### EQ-OPT-SPD-001 — Reuse of a detected sparsity pattern across points
+
+If the evaluation of `f` on dependency tracers at one point meets no comparison and no read of the value of an operand, the sequence of operations is the same at every point of the domain, and the structural pattern detected there ([EQ-AD-SPARSITY-002], [EQ-AD-SPARSITY-003]) contains the pattern of the derivative at every point. The pattern and its coloring are then computed once, and each further point costs as many derivative sweeps as the coloring has colors ([EQ-AD-COMPRESS-001], [EQ-AD-COMPRESS-003]). If a comparison or a value read was met, the pattern is that of the branch taken and is detected again at every new point.
+
+- Domain: `f` written with arithmetic operators and the elementary functions of the library, evaluated inside its domain.
+- Meaning: the cost of detection is paid once for a function without data-dependent branches. With such branches the safe choice is taken and the saving is the compression only; a supplied pattern is checked at the first point and is the caller's statement afterwards.
+- Code: `numerics.optimize.SparseJacobianProvider`, `numerics.optimize.SparseHessianProvider`.
+- Source: derived here (ADR-0563) from the definition of a structural pattern in [EQ-AD-SPARSITY-001]; compressed differentiation is [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (see [EQ-AD-COMPRESS-001]).
+
+### EQ-OPT-SPD-002 — Jacobian products of a least-squares solver from the assembled sparse Jacobian
+
+With the Jacobian `J(x)` of the residual held in compressed row storage, the products the matrix-free Levenberg-Marquardt step [EQ-OPT-OLM-001] asks for are `J v = sum_j J_(.j) v_j` and `J' w = sum_i J_(i.)' w_i`, at a cost proportional to the number of stored entries and with no evaluation of the residual. One iterate costs `c` derivative sweeps for the assembly, `c` the number of colors, against one sweep per product for products taken by differentiation.
+
+- Domain: as for [EQ-OPT-SPD-001]; the solver and its stopping rules are those of [EQ-OPT-OLM-001] and [EQ-OPT-OLM-002].
+- Meaning: the iterates are those of the matrix-free route up to rounding. Assembling pays when the inner iteration takes more products at an iterate than there are colors; for a dense Jacobian `c` is the number of variables and it does not pay. Neither `J'J` nor a dense `J` is formed.
+- Code: `numerics.optimize.sparse_least_squares`, `numerics.optimize.SparseLeastSquaresResult`, `numerics.optimize.SparseJacobianProvider.jvp`, `numerics.optimize.SparseJacobianProvider.vjp`.
+- Source: derived here (ADR-0563); least squares with Jacobian products is treated in [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates with those of the products taken by differentiation.
+
+### EQ-OPT-SPD-003 — Weighted constraint Hessian and the derivatives of a sparse nonlinear program
+
+For rows `c_i` and weights `w_i`: `sum_i w_i grad^2 c_i(x) = grad^2 (w' c)(x)`, the Hessian of one scalar function, whose pattern is contained in the pattern of `grad^2 (1' c)` as detected structurally. The Hessian of the Lagrangian `L = f + lambda' c + nu' g` of [EQ-OPT-NLP-001] is `grad^2 f + sum_i lambda_i grad^2 c_i + sum_i nu_i grad^2 g_i`; its three parts, the gradient of `f` (one reverse sweep) and the Jacobians of `c` and `g` are all obtained from the functions.
+
+- Domain: as for [EQ-OPT-SPD-001]. Rows declared affine have a zero weighted Hessian, which is then not computed; the declaration is not checked.
+- Meaning: the sparse interior-point method [EQ-OPT-IPSPARSE-001] takes its derivatives from the functions that define the problem, with the patterns detected once. The union pattern is detected with unit weights, so that it does not depend on the weights of the first call by construction.
+- Code: `numerics.optimize.SparseWeightedHessianProvider`, `numerics.optimize.sparse_derivative_problem`, `numerics.optimize.SparseDerivativeProblem`.
+- Source: linearity of differentiation, derived here (ADR-0563); the Lagrangian Hessian of an interior-point method is standard, see [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates of the solver with those from derivatives written by hand.
