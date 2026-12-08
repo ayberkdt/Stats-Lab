@@ -353,6 +353,19 @@ class ScalarLineOriginTests(MatrixGainOriginBase):
                     rtol=1e-3 if b < -500 else RTOL,
                 )
 
+    def test_design_inverse_beyond_the_double_range_is_infinite(self) -> None:
+        """A design-inverse entry beyond the double range is ``inf``, the rest exact."""
+        a = -531
+        fit = matrix_gain_fit(
+            [math.ldexp(v, a) for v in self.x], [math.ldexp(v, a) for v in self.y]
+        )
+        self.assertEqual(fit.design_inverse[0][0], math.inf)
+        self.assertClose(
+            fit.design_inverse[0][1],
+            Fraction(2) ** (-a) * self.base.design_inverse[0][1],
+        )
+        self.assertClose(fit.design_inverse[1][1], self.base.design_inverse[1][1])
+
     def test_unit_scale_beyond_the_double_range_is_refused(self) -> None:
         """A unit that puts the variance beyond the double range is refused."""
         for a, b in ((531, 531), (664, 664), (-500, 500)):
