@@ -74,6 +74,37 @@ def _normal_quantile(probability: float) -> float:
     return NormalDist().inv_cdf(probability)
 
 
+def _common_unit_scaled(
+    xs: list[float], ys: list[float]
+) -> tuple[list[float], list[float]]:
+    """Return both samples divided by one power of two near their largest reading.
+
+    The concordance correlation is dimensionless, so a common exact power of
+    two changes none of its values, but it keeps every second moment formed
+    from the readings inside the double range.
+
+    Args:
+        xs: First sample.
+        ys: Second sample.
+
+    Returns:
+        The two samples with the largest absolute reading in ``[0.5, 1)``;
+        unchanged when every reading is zero.
+
+    References:
+        [REF-LIN-1989].
+
+    """
+    largest = max(max(abs(v) for v in xs), max(abs(v) for v in ys))
+    if largest == 0.0:
+        return xs, ys
+    exponent = math.frexp(largest)[1]
+    return (
+        [math.ldexp(v, -exponent) for v in xs],
+        [math.ldexp(v, -exponent) for v in ys],
+    )
+
+
 # ---------------------------------------------------------- Algorithm A
 
 
@@ -467,7 +498,10 @@ def concordance_interval(
     ``n - 2`` in the denominator and the interval is built on the Fisher
     ``z = atanh(ccc)`` scale. The formula is the form used by common
     software, recalled and checked here against the delta method and a
-    simulation; the corrections note was not read.
+    simulation; the corrections note was not read. The coefficient is
+    dimensionless: both samples are first divided by one power of two, which
+    is exact, so the result does not depend on the unit of the readings as
+    long as they are finite and not all zero.
 
     Args:
         a: First method.
@@ -497,6 +531,7 @@ def concordance_interval(
     if n < 3:
         raise ValueError("at least 3 pairs are required")
     conf = require_probability(level, name="level")
+    xs, ys = _common_unit_scaled(xs, ys)
     mx, my = math.fsum(xs) / n, math.fsum(ys) / n
     sxx = math.fsum((x - mx) ** 2 for x in xs) / n
     syy = math.fsum((y - my) ** 2 for y in ys) / n

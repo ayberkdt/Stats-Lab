@@ -218,7 +218,11 @@ def robust_location(
 ) -> RobustLocationResult:
     """Estimate location by a Huber or biweight M-estimator with MAD scale.
 
-    Starting from the median, IRLS iterates
+    The observations are first centred on one of them, which is exact for
+    data near that value, the iteration runs on the centred values and the
+    centre is added to the estimate at the end, so that the estimate, the
+    scale, the weights and the convergence flag do not depend on the origin
+    of the data. Starting from the median, IRLS iterates
     ``mu <- sum w_i x_i / sum w_i`` with ``w_i = w((x_i - mu)/s)`` and the
     scale ``s`` fixed at the normalized MAD (Huber's proposal with a
     high-breakdown auxiliary scale). For the Huber family the root is unique;
@@ -251,12 +255,14 @@ def robust_location(
         [REF-MARONNA-MARTIN-YOHAI-2006].
 
     """
-    sample = coerce_finite_sample(values, name="values")
-    n = len(sample)
+    raw = coerce_finite_sample(values, name="values")
+    n = len(raw)
     if n < 2:
         raise ValueError("at least two observations are required")
     family, c = _check_psi(psi, tuning)
     level = check_level(confidence, name="confidence")
+    origin = sorted(raw)[n // 2]
+    sample = [x - origin for x in raw]
     s = (
         median_absolute_deviation(sample)
         if scale is None
@@ -291,6 +297,7 @@ def robust_location(
     spread = math.fsum(_psi(value, family, c) ** 2 for value in u)
     standard_error = s * math.sqrt(n / (n - 1) * spread) / slope
     critical = t_critical(0.5 + 0.5 * level, n - 1)
+    mu += origin
     interval = ConfidenceInterval(
         mu - critical * standard_error,
         mu + critical * standard_error,

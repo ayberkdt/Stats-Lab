@@ -427,6 +427,89 @@ def _mean_and_scatter(
     return mean, cov
 
 
+def _exponent_of_largest(data: list[list[float]]) -> int:
+    """Return the binary exponent of the largest absolute entry, or 0 if all are 0.
+
+    Args:
+        data: Rectangular data matrix of finite values.
+
+    Returns:
+        ``e`` with ``2**(e-1) <= max |v| < 2**e``; ``0`` for an all-zero matrix.
+
+    References:
+        [EQ-MEAS-QC-102]. No mathematical equation is evaluated.
+
+    """
+    largest = max(abs(v) for row in data for v in row)
+    return math.frexp(largest)[1] if largest > 0.0 else 0
+
+
+def _shifted_mean_and_scatter(
+    data: list[list[float]],
+) -> tuple[list[float], list[float], tuple[tuple[float, ...], ...]]:
+    """Return a column shift, the column means about it and the covariance.
+
+    The first row is subtracted from every row, so that the means about it
+    and the covariance are formed from small numbers when the columns sit
+    far from zero; the mean of column ``j`` is ``shift[j] + offset[j]``,
+    kept in two parts so that differences of means stay exact.
+
+    Args:
+        data: Rectangular data matrix.
+
+    Returns:
+        ``(shift, offset, cov)`` with ``cov`` the matrix
+        ``(1/n) sum (x - mean)(x - mean)'``.
+
+    References:
+        [EQ-MEAS-QC-102]. The maximum-likelihood estimates of a normal
+        sample.
+
+    """
+    n = len(data)
+    p = len(data[0])
+    shift = list(data[0])
+    centred = [[row[j] - shift[j] for j in range(p)] for row in data]
+    offset = [math.fsum(row[j] for row in centred) / n for j in range(p)]
+    cov = tuple(
+        tuple(
+            math.fsum(
+                (row[i] - offset[i]) * (row[j] - offset[j]) for row in centred
+            )
+            / n
+            for j in range(p)
+        )
+        for i in range(p)
+    )
+    return shift, offset, cov
+
+
+def _unscaled(value: float, exponent: int, name: str) -> float:
+    """Return ``value * 2**exponent`` or refuse if it overflows.
+
+    Args:
+        value: Number in the scaled unit.
+        exponent: Binary exponent of the unit.
+        name: Label for the message.
+
+    Returns:
+        The number in the unit of the data.
+
+    Raises:
+        ValueError: If the product is not a finite double.
+
+    References:
+        [EQ-MEAS-QC-102]. No mathematical equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, exponent)
+    except OverflowError:
+        raise ValueError(
+            f"{name} is not a finite double in the unit of the data"
+        ) from None
+
+
 def _normal_max_loglik(n: int, p: int, log_det: float) -> float:
     """Return ``-n/2 (p log(2 pi) + log|S| + p)``, the maximised normal fit.
 
@@ -495,7 +578,10 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
     1)' S^-1 (x_bar - c 1))``, minimised at ``c = 1'S^-1 x_bar / 1'S^-1 1``
     (derived here; the same restricted estimates are printed in Appendix A.6
     of Chan and Meng). The likelihood-ratio statistic is ``n log(1 + q)``
-    with ``q`` the minimum of the quadratic form.
+    with ``q`` the minimum of the quadratic form. The data are divided by one
+    exact power of two and the moments are formed about the first row, so
+    the fit does not depend on the unit or the origin of the data wherever
+    the results are finite doubles.
 
     Args:
         rows: At least ``p + 1`` rows of ``p >= 2`` finite values with a
@@ -509,7 +595,8 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
             columns or no more rows than columns, or the sample covariance
             is singular: not positive definite, or with a smallest squared
             correlation pivot of at most ``1e-12`` (the one threshold of the
-            module, shared with :func:`impute_normal_rows`).
+            module, shared with :func:`impute_normal_rows`); or a covariance
+            is not a finite double in the unit of the data.
 
     References:
         [EQ-MEAS-QC-102]. Derived here and checked in the tests by a search
@@ -520,30 +607,46 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
     n, p = len(data), len(data[0])
     if p < 2 or n <= p:
         raise ValueError("need p >= 2 columns and more rows than columns")
-    mean, cov = _mean_and_scatter(data)
+    exponent = _exponent_of_largest(data)
+    scaled = [[math.ldexp(v, -exponent) for v in row] for row in data]
+    shift, offset, cov = _shifted_mean_and_scatter(scaled)
     _require_well_conditioned(cov, "sample covariance")
     precision = inverse_spd(cov)
     ones_p = [sum(precision[i][j] for j in range(p)) for i in range(p)]
     denominator = math.fsum(ones_p)
-    c = math.fsum(ones_p[i] * mean[i] for i in range(p)) / denominator
-    diff = [mean[i] - c for i in range(p)]
+    diff = [
+        math.fsum(
+            ones_p[j] * ((shift[i] - shift[j]) + (offset[i] - offset[j]))
+            for j in range(p)
+        )
+        / denominator
+        for i in range(p)
+    ]
+    c = (shift[0] + offset[0]) - diff[0]
     q = math.fsum(
         diff[i] * precision[i][j] * diff[j] for i in range(p) for j in range(p)
     )
     null_cov = tuple(
         tuple(cov[i][j] + diff[i] * diff[j] for j in range(p)) for i in range(p)
     )
-    log_det = log_det_spd(cov)
+    log_det = log_det_spd(cov) + 2.0 * p * exponent * math.log(2.0)
     loglik = _normal_max_loglik(n, p, log_det)
     null_loglik = _normal_max_loglik(n, p, log_det + math.log1p(q))
+    twice = 2 * exponent
     return CommonMeanFit(
         n,
         p,
-        tuple(mean),
-        cov,
+        tuple(math.ldexp(shift[j] + offset[j], exponent) for j in range(p)),
+        tuple(
+            tuple(_unscaled(v, twice, "the sample covariance") for v in row)
+            for row in cov
+        ),
         loglik,
-        c,
-        null_cov,
+        math.ldexp(c, exponent),
+        tuple(
+            tuple(_unscaled(v, twice, "the restricted covariance") for v in row)
+            for row in null_cov
+        ),
         null_loglik,
         n * math.log1p(q),
     )

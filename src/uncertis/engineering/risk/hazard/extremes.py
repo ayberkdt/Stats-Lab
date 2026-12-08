@@ -784,7 +784,11 @@ def sample_l_moments(values: Iterable[float]) -> tuple[float, float, float, floa
     ``b_r = n^-1 sum_j [C(j-1, r)/C(n-1, r)] x_(j)`` (unbiased probability-
     weighted moments) and ``l1 = b0``, ``l2 = 2b1 - b0``,
     ``l3 = 6b2 - 6b1 + b0``, ``l4 = 20b3 - 30b2 + 12b1 - b0``. The
-    L-skewness and L-kurtosis are ``l3/l2`` and ``l4/l2``.
+    L-skewness and L-kurtosis are ``l3/l2`` and ``l4/l2``. The weighted
+    moments are formed from deviations from the median observation, which
+    leaves ``l2``, ``l3`` and ``l4`` unchanged (they vanish on a
+    constant sample) and keeps them accurate when the data sit far from
+    the origin; ``l1`` is the mean of the observations.
 
     Args:
         values: At least four finite observations.
@@ -806,14 +810,17 @@ def sample_l_moments(values: Iterable[float]) -> tuple[float, float, float, floa
     n = len(ordered)
     if n < 4:
         raise ValueError("at least four observations are required")
+    centre = ordered[n // 2]
+    deviations = [x - centre for x in ordered]
     b = [0.0, 0.0, 0.0, 0.0]
     for order in range(4):
         weights = (
             math.comb(j, order) / math.comb(n - 1, order) for j in range(n)
         )
-        b[order] = math.fsum(w * x for w, x in zip(weights, ordered, strict=True)) / n
+        terms = (w * d for w, d in zip(weights, deviations, strict=True))
+        b[order] = math.fsum(terms) / n
     return (
-        b[0],
+        math.fsum(ordered) / n,
         2.0 * b[1] - b[0],
         6.0 * b[2] - 6.0 * b[1] + b[0],
         20.0 * b[3] - 30.0 * b[2] + 12.0 * b[1] - b[0],
@@ -1108,6 +1115,49 @@ def _default_thresholds(sample: Vector, minimum: int, count: int) -> Vector:
     return tuple(low + (high - low) * k / (count - 1) for k in range(count))
 
 
+def _mean_excess_point(
+    threshold: float, excess: Sequence[float], z: float
+) -> MeanResidualLifePoint:
+    """Return the mean excess and its limits, formed after a power-of-two scaling.
+
+    The excesses are divided by one exact power of two so that their squares
+    stay inside the double range; the three results are scaled back.
+
+    Args:
+        threshold: Threshold ``u``.
+        excess: Positive excesses ``x - u``, at least two.
+        z: Normal quantile of the interval.
+
+    Returns:
+        The point with ``mean +/- z s / sqrt(k)`` as limits.
+
+    Raises:
+        ValueError: If an excess or a limit is not a finite double.
+
+    References:
+        [REF-COLES-2001, Section 4.3]. No equation is evaluated.
+
+    """
+    if not all(math.isfinite(e) for e in excess):
+        raise ValueError("an excess x - u is not a finite double")
+    k = len(excess)
+    exponent = math.frexp(max(excess))[1]
+    scaled = [math.ldexp(e, -exponent) for e in excess]
+    mean = math.fsum(scaled) / k
+    spread = math.sqrt(math.fsum((e - mean) ** 2 for e in scaled) / (k - 1))
+    half = z * spread / math.sqrt(k)
+    try:
+        lower = math.ldexp(mean - half, exponent)
+        upper = math.ldexp(mean + half, exponent)
+    except OverflowError:
+        raise ValueError(
+            "a confidence limit of the mean excess is not a finite double"
+        ) from None
+    return MeanResidualLifePoint(
+        threshold, math.ldexp(mean, exponent), lower, upper, k
+    )
+
+
 def mean_residual_life(
     values: Iterable[float],
     thresholds: Iterable[float] | None = None,
@@ -1120,7 +1170,9 @@ def mean_residual_life(
     Above a threshold ``u0`` where the GPD holds with scale ``sigma_u0``,
     ``e(u) = (sigma_u0 + xi (u - u0))/(1 - xi)`` is linear in ``u``; the
     plot is read for the lowest ``u`` beyond which it is approximately
-    linear. Limits are ``e(u) +/- z s_u / sqrt(n_u)``.
+    linear. Limits are ``e(u) +/- z s_u / sqrt(n_u)``, formed after the
+    excesses are divided by an exact power of two, so they do not overflow or
+    underflow where the results are finite doubles.
 
     Args:
         values: Finite observations.
@@ -1133,7 +1185,8 @@ def mean_residual_life(
         Points in threshold order.
 
     Raises:
-        ValueError: If an argument is invalid.
+        ValueError: If an argument is invalid, or an excess ``x - u`` or a
+            confidence limit is not a finite double in the unit of the data.
 
     Equation:
         [EQ-EVA-MRL-001].
@@ -1157,13 +1210,9 @@ def mean_residual_life(
     points: list[MeanResidualLifePoint] = []
     for u in grid:
         excess = [x - u for x in sample if x > u]
-        k = len(excess)
-        if k < min_exceedances:
+        if len(excess) < min_exceedances:
             continue
-        mean = math.fsum(excess) / k
-        spread = math.sqrt(math.fsum((e - mean) ** 2 for e in excess) / (k - 1))
-        half = z * spread / math.sqrt(k)
-        points.append(MeanResidualLifePoint(u, mean, mean - half, mean + half, k))
+        points.append(_mean_excess_point(u, excess, z))
     return tuple(points)
 
 
