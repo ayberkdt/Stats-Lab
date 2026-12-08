@@ -91,6 +91,16 @@ _ORDINARY_SCALE_LOW = 1e-50
 _ORDINARY_SCALE_HIGH = 1e50
 _SMALLEST_NORMAL = 2.2250738585072014e-308
 _SLOPE_FLOOR = 1e-8
+_CANCELLATION_FLOOR = 2.0**-40
+
+
+class _CoefficientCancellation(ValueError):
+    """The coefficient terms of an inverse prediction cancel beyond resolution.
+
+    References:
+        [EQ-MEAS-CAL-004]. No mathematical equation is evaluated.
+
+    """
 
 
 def _power_of_two_exponent(values: Sequence[float]) -> int:
@@ -239,10 +249,26 @@ def _centred(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
         [REF-CANTRELL-2008]. No equation is evaluated.
 
     """
-    n = len(values)
     c, d = _offset_split(values)
-    m = math.fsum((*values, *([-c] * n))) / n
+    m = _mean_residue(values, c)
     return c, tuple(v - m for v in d)
+
+
+def _mean_residue(values: Sequence[float], c: float) -> float:
+    """Return the exact mean of ``values`` minus the rounded mean ``c``.
+
+    Args:
+        values: Real numbers.
+        c: The correctly rounded mean from :func:`_offset_split`.
+
+    Returns:
+        ``fsum(values - c) / n``, the amount by which ``c`` misses the exact mean.
+
+    References:
+        [REF-CANTRELL-2008]. No equation is evaluated.
+
+    """
+    return math.fsum((*values, *([-c] * len(values)))) / len(values)
 
 
 def _moments(
@@ -313,6 +339,16 @@ class StraightLineFit:
         iterations: Iterations used (zero for closed forms).
         converged: Whether the iteration met its tolerance.
         n: Number of points.
+        centre: An abscissa near the reference values (their rounded mean), or
+            ``None`` when the fit does not carry the centred description.
+        centred_intercept: Value of the fitted line at ``centre``, formed from
+            centred quantities; the line is
+            ``z = slope * (x - centre) + centred_intercept``.
+        centred_covariance: Covariance of ``(slope, centred_intercept)``, or
+            ``None`` when ``covariance`` is ``None``. Unlike ``covariance`` its
+            entries do not grow with the offset of the reference values; pass
+            it to :func:`inverse_prediction` with ``centre=fit.centre`` when
+            the references lie far from zero [EQ-MEAS-CAL-004].
 
     References:
         [REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004], [REF-CANTRELL-2008]. No mathematical
@@ -331,6 +367,9 @@ class StraightLineFit:
     iterations: int = 0
     converged: bool = True
     n: int = 0
+    centre: float | None = None
+    centred_intercept: float | None = None
+    centred_covariance: tuple[tuple[float, float], tuple[float, float]] | None = None
 
     @property
     def u_slope(self) -> float | None:
@@ -364,6 +403,72 @@ class StraightLineFit:
 
         """
         return self.objective / self.dof
+
+    def inverse_prediction(
+        self,
+        z: float,
+        u_z: float,
+        *,
+        monte_carlo_draws: int = 0,
+        seed: int | RandomStream | None = None,
+    ) -> InversePrediction:
+        """Return the reference value of a new indication from this fit.
+
+        The coefficients at zero are used while they resolve the answer; the
+        result is then that of :func:`inverse_prediction` with ``slope``,
+        ``intercept`` and ``covariance``. When their terms cancel, because
+        the reference values lie far from zero, the line about ``centre`` is
+        used instead (``centred_intercept`` and ``centred_covariance``), whose
+        result does not depend on the offset of the references
+        [EQ-MEAS-CAL-004].
+
+        Args:
+            z: New indication.
+            u_z: Non-negative standard uncertainty of ``z``.
+            monte_carlo_draws: Monte Carlo draws (0 or at least 1000).
+            seed: Seed, required with draws.
+
+        Returns:
+            The inverse prediction.
+
+        Raises:
+            ValueError: If the fit gives no covariance, an argument is
+                invalid, or the coefficients at zero cancel and the fit does
+                not carry the centred fields.
+
+        References:
+            [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Section 5.1.2].
+
+        """
+        if self.covariance is None:
+            raise ValueError("the fit gives no covariance; use ols_line or york_line")
+        try:
+            return inverse_prediction(
+                self.slope,
+                self.intercept,
+                self.covariance,
+                z,
+                u_z,
+                monte_carlo_draws=monte_carlo_draws,
+                seed=seed,
+            )
+        except _CoefficientCancellation:
+            if (
+                self.centre is None
+                or self.centred_intercept is None
+                or self.centred_covariance is None
+            ):
+                raise
+        return inverse_prediction(
+            self.slope,
+            self.centred_intercept,
+            self.centred_covariance,
+            z,
+            u_z,
+            centre=self.centre,
+            monte_carlo_draws=monte_carlo_draws,
+            seed=seed,
+        )
 
     def predict(self, x: float) -> float:
         """Return the fitted indication at a reference value.
@@ -416,8 +521,22 @@ def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
     va = s2 / sxx
     cov_ab = -mx * va
     vb = s2 / n + mx * mx * va
+    gap_x = _mean_residue(xs, mx)
+    centred_b = mz + _mean_residue(zs, mz) - a * gap_x
+    centred_cov_ab = -gap_x * va
+    centred_vb = s2 / n + gap_x * gap_x * va
     return StraightLineFit(
-        "ols", a, b, ((va, cov_ab), (cov_ab, vb)), "residual-scale", rss, n - 2, n=n
+        "ols",
+        a,
+        b,
+        ((va, cov_ab), (cov_ab, vb)),
+        "residual-scale",
+        rss,
+        n - 2,
+        n=n,
+        centre=mx,
+        centred_intercept=centred_b,
+        centred_covariance=((va, centred_cov_ab), (centred_cov_ab, centred_vb)),
     )
 
 
@@ -492,7 +611,19 @@ def deming_line(
     a = deming_slope(sxx, szz, sxz, variance_ratio)
     b = mz - a * mx
     rss = math.fsum((vi - a * ui) ** 2 for ui, vi in zip(u, v, strict=True))
-    return StraightLineFit("deming", a, b, None, "none", rss, len(xs) - 2, n=len(xs))
+    centred_b = mz + _mean_residue(zs, mz) - a * _mean_residue(xs, mx)
+    return StraightLineFit(
+        "deming",
+        a,
+        b,
+        None,
+        "none",
+        rss,
+        len(xs) - 2,
+        n=len(xs),
+        centre=mx,
+        centred_intercept=centred_b,
+    )
 
 
 def york_line(
@@ -666,6 +797,23 @@ def york_line(
         positive=True,
     )
     cab = _representable(-xm_total * var_slope, "covariance of slope and intercept")
+    xm_gap = _unscale(xm, ex, "weighted mean reference", location=True)
+    centred_b = _representable(
+        cz
+        + (
+            _unscale(zbar, ez, "weighted mean indication", location=True)
+            - slope * _unscale(xbar, ex, "weighted mean reference", location=True)
+        ),
+        "centred intercept",
+    )
+    centred_vb = _representable(
+        var_mean + xm_gap * xm_gap * var_slope,
+        "variance of the centred intercept",
+        positive=True,
+    )
+    centred_cab = _representable(
+        -xm_gap * var_slope, "covariance of slope and centred intercept"
+    )
     k = s / (n - 2)
     scaled = (
         (var_slope * k, cab * k),
@@ -687,6 +835,9 @@ def york_line(
         iterations=iterations,
         converged=converged,
         n=n,
+        centre=cx,
+        centred_intercept=centred_b,
+        centred_covariance=((var_slope, centred_cab), (centred_cab, centred_vb)),
     )
 
 
@@ -695,7 +846,7 @@ class InversePrediction:
     """Result of inverting a calibration line for a new indication.
 
     Args:
-        x: Point estimate ``(z - b) / a``.
+        x: Point estimate ``c + (z - b) / a`` (``c = 0`` unless ``centre`` is given).
         u_first_order: First-order standard uncertainty from the budget.
         gradient: ``(dx/dz, dx/db, dx/da) = (1/a, -1/a, -(z - b)/a^2)``.
         budget: The :class:`~uncertis.uq.UncertaintyBudget` with entries
@@ -735,8 +886,9 @@ def inverse_prediction(
     *,
     monte_carlo_draws: int = 0,
     seed: int | RandomStream | None = None,
+    centre: float = 0.0,
 ) -> InversePrediction:
-    """Invert ``z = a x + b`` for a new indication with first-order uncertainty.
+    """Invert ``z = a (x - c) + b`` for a new indication with first-order uncertainty.
 
     The new indication is taken as independent of the fitted coefficients.
     Its uncertainty, the coefficient variances and their covariance enter an
@@ -744,23 +896,43 @@ def inverse_prediction(
     ``1 / a`` makes the first-order result low when ``u(a) / a`` is not
     small; ``monte_carlo_draws > 0`` measures that gap.
 
+    With the default ``centre = 0`` the line is ``z = a x + b`` and
+    ``x = (z - b) / a`` [EQ-MEAS-CAL-004]. When the reference values lie far
+    from zero the intercept at zero and its covariance carry terms of the
+    size of the offset, and the propagated variance is a difference of large
+    numbers. Give the intercept and covariance at an abscissa ``c`` near the
+    references instead (the fields ``centred_intercept`` and
+    ``centred_covariance`` of the fit, with ``centre=fit.centre``): the
+    estimate is ``c + (z - b) / a`` and no digits are lost.
+
     Args:
         slope: Fitted slope ``a`` (non-zero).
-        intercept: Fitted intercept ``b``.
-        covariance: 2 by 2 covariance of ``(slope, intercept)``.
+        intercept: Fitted intercept ``b``: the value of the line at
+            ``centre``.
+        covariance: 2 by 2 covariance of ``(slope, intercept)``, the
+            intercept being the one at ``centre``.
         z: New indication.
         u_z: Non-negative standard uncertainty of ``z``.
         monte_carlo_draws: Number of Monte Carlo draws (0 for none; at
             least 1000 otherwise).
         seed: Seed of the Monte Carlo draws; required when draws are
             requested.
+        centre: Finite abscissa at which ``intercept`` and ``covariance``
+            are given; ``0.0`` for the line ``z = a x + b``.
 
     Returns:
-        The inverse prediction.
+        The inverse prediction. ``x`` is the estimate in the units of the
+        references; the Monte Carlo spread is formed about ``centre``, so it
+        does not depend on the offset.
 
     Raises:
         ValueError: If the slope is zero, the covariance is not a valid 2 by
-            2 covariance, or the Monte Carlo request is invalid.
+            2 covariance, the Monte Carlo request is invalid, or the
+            coefficient part of the variance (the terms ``g' C g`` over slope
+            and intercept) is not positive or is smaller than ``2**-40`` of
+            the sum of their magnitudes: the terms cancel so far that the
+            result cannot be resolved, and the intercept and covariance at a
+            centre near the references must be passed with ``centre``.
 
     References:
         [EQ-MEAS-CAL-004], [EQ-UQ-BUDGET-001], [REF-JCGM-100-2008, Section 5.1.2],
@@ -771,6 +943,7 @@ def inverse_prediction(
     b = require_finite_real(intercept, name="intercept")
     zz = require_finite_real(z, name="z")
     uz = require_finite_real(u_z, name="u_z")
+    c0 = require_finite_real(centre, name="centre")
     if a == 0.0:
         raise ValueError("a zero slope cannot be inverted")
     if uz < 0.0:
@@ -786,10 +959,28 @@ def inverse_prediction(
         raise ValueError("covariance must be symmetric with non-negative variances")
     if vab * vab > vaa * vbb * (1.0 + 1e-12):
         raise ValueError("covariance is not positive semidefinite")
-    x = (zz - b) / a
+    rel = (zz - b) / a
+    x = rel if c0 == 0.0 else c0 + rel
     grad = (1.0 / a, -1.0 / a, -(zz - b) / (a * a))
     ua, ub = math.sqrt(vaa), math.sqrt(vbb)
     rho = 0.0 if ua == 0.0 or ub == 0.0 else vab / (ua * ub)
+    # The test is on a ratio. The two contributions are divided by the
+    # larger one first, so that their squares stay in range whatever the
+    # unit of the references and of the indications.
+    slope_part, intercept_part = grad[2] * ua, grad[1] * ub
+    largest = max(abs(slope_part), abs(intercept_part))
+    if 0.0 < largest < math.inf:
+        p, q = slope_part / largest, intercept_part / largest
+        terms = (p * p, q * q, 2.0 * p * q * rho)
+        remaining = math.fsum(terms) / math.fsum(abs(t) for t in terms)
+        if not remaining > _CANCELLATION_FLOOR:
+            raise _CoefficientCancellation(
+                "the coefficient terms of the variance cancel to a fraction "
+                f"{remaining:.3g} of the sum of their magnitudes; the "
+                "result cannot be resolved. Pass the intercept and covariance at "
+                "an abscissa near the reference values and give it as centre "
+                "(the centred fields of the fit)"
+            )
     budget = UncertaintyBudget(
         (
             BudgetEntry("z", uz, grad[0], evaluation="A", source="new indication"),
