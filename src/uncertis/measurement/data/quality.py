@@ -385,6 +385,11 @@ def huber_location(
 ) -> HuberLocation:
     """Return the Huber M-estimate of location, iterated from the median.
 
+    The median, the scale and the iteration are formed from the values minus
+    one of the values (the low median), so that the weights, the scale, the
+    standard error and the number of iterations do not depend on the origin
+    of the values; only the estimate carries it.
+
     Args:
         values: Sample.
         k: Tuning constant; 1.5 is a common choice, not a property of the
@@ -397,7 +402,8 @@ def huber_location(
         The estimate, its asymptotic standard error and the weights.
 
     Raises:
-        ValueError: If the scale is zero (see ``robust_scale``).
+        ValueError: If the scale is zero (see ``robust_scale``) or the values
+            are further apart than the largest float.
 
     References:
         [EQ-MEAS-QC-004], [REF-HUBER-1964].
@@ -410,9 +416,13 @@ def huber_location(
     c = require_finite_real(k, name="k")
     if c <= 0.0:
         raise ValueError("k must be positive")
-    med = median(x)
+    reference = _low_median(x)
+    dev = [v - reference for v in x]
+    if not all(math.isfinite(d) for d in dev):
+        raise ValueError("the values are further apart than the largest float")
+    med = median(dev)
     s = (
-        _MAD_CONSTANT * median([abs(v - med) for v in x])
+        _MAD_CONSTANT * median([abs(d - med) for d in dev])
         if scale is None
         else require_finite_real(scale, name="scale")
     )
@@ -434,13 +444,13 @@ def huber_location(
     iterations = 0
     while iterations < max_iterations:
         iterations += 1
-        w = [weight((v - mu) / s) for v in x]
-        new = math.fsum(wi * v for wi, v in zip(w, x, strict=True)) / math.fsum(w)
+        w = [weight((d - mu) / s) for d in dev]
+        new = math.fsum(wi * d for wi, d in zip(w, dev, strict=True)) / math.fsum(w)
         converged = abs(new - mu) <= tolerance * s
         mu = new
         if converged:
             break
-    r = [(v - mu) / s for v in x]
+    r = [(d - mu) / s for d in dev]
     psi = [max(-c, min(c, ri)) for ri in r]
     dpsi = [1.0 if abs(ri) <= c else 0.0 for ri in r]
     mean_dpsi = math.fsum(dpsi) / n
@@ -449,6 +459,7 @@ def huber_location(
         if mean_dpsi > 0.0
         else math.inf
     )
+    mu += reference
     return HuberLocation(mu, se, s, c, tuple(weight(ri) for ri in r), iterations, n)
 
 
