@@ -15,7 +15,8 @@
   "ADR-0495": 6,
   "ADR-0496": 8,
   "ADR-0497": 11,
-  "ADR-0498": 20
+  "ADR-0498": 20,
+  "ADR-0510": 3
  },
  "findings": [
   {
@@ -2286,6 +2287,39 @@
     "tests/test_assurance_guard_plots.py",
     "tests/test_assurance_guard_ppl_padding.py",
     "tests/test_assurance_guard_richardson.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0510.1",
+   "record": "ADR-0510",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`dft` returned `inf` and `nan` for finite input",
+   "tests": [
+    "tests/test_assurance_fourier_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0510.2",
+   "record": "ADR-0510",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`idft` returned `inf` and `nan` where the result is a double",
+   "tests": [
+    "tests/test_assurance_fourier_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0510.3",
+   "record": "ADR-0510",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`rfft` returned a Nyquist bin with an imaginary part",
+   "tests": [
+    "tests/test_assurance_fourier_scale.py"
    ],
    "note": ""
   }

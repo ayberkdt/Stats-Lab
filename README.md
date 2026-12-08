@@ -48,8 +48,8 @@ one root seed, counted model evaluations, one report.
 `uncertis.core` holds the shared records and units, `uncertis.workflow` runs
 an analysis across the domains as one `UQStudy`, `uncertis.methodlab` is a
 laboratory for new estimators, and `uncertis.visualization` draws every
-figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-7-domains-36-package-areas-in-9-dependency-layers)
-below lists all 36 package areas.
+figure in light and dark. The [package map](https://github.com/ayberkdt/Stats-Lab/blob/main/README.md#whats-inside-7-domains-37-package-areas-in-9-dependency-layers)
+below lists all 37 package areas.
 
 ## Quick start
 
@@ -139,7 +139,7 @@ a new public function needs a docstring, an equation record, and a citation.
 | Check | Scale | Enforced by |
 |---|---|---|
 | Tests | 17,000+ test cases, run in CI on Python 3.11 to 3.13 with lint and strict type checks | [`tests/`](https://github.com/ayberkdt/Stats-Lab/tree/main/tests), [CI workflow](https://github.com/ayberkdt/Stats-Lab/blob/main/.github/workflows/ci.yml) |
-| Equations | 3,408 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
+| Equations | 3,417 entries in the [equation registry](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/equation-registry.md), each with symbols, assumptions, and a code location | every docstring cites an `EQ-` or `REF-` key that must exist |
 | Sources | 1,000+ primary sources in the [bibliography](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/references.md), each cited at least once | no unused or unknown reference key |
 | Decisions | 400+ decision records in [`docs/adr/`](https://github.com/ayberkdt/Stats-Lab/tree/main/docs/adr), each with its verification evidence | [contribution contract](https://github.com/ayberkdt/Stats-Lab/blob/main/CONTRIBUTING.md) |
 | Documentation | 60+ Markdown files whose Python examples run, with quoted values compared | [`tests/test_documentation_examples.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tests/test_documentation_examples.py) |
@@ -541,9 +541,9 @@ extrapolates outside the training range (nominal 0.9), and calibration without
 a discrepancy term covered the true parameter in 0 of 10 synthetic cases
 against 9 of 10 with it.
 
-## What's inside: 7 domains, 36 package areas in 9 dependency layers
+## What's inside: 7 domains, 37 package areas in 9 dependency layers
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; stats.inference, stats.multivariate, uq, stats.processes, stats.information; numerics.optimize, uq.sampling, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers-dark.png"><img alt="Package layer map, from top to bottom: visualization; workflow, stats.timeseries, methodlab, engineering.aerospace; engineering.risk, engineering.systems, engineering.cost, inverse.filtering, inverse.assimilation, stats.conformal; measurement.design, engineering.reliability, uq.sensitivity, uq.validation, measurement, uq.surrogates; uq.propagation, inverse; uq.monte_carlo, uq.modeling, stats.causal, stats.generative; stats.inference, stats.multivariate, uq, stats.processes, stats.information; numerics.optimize, uq.sampling, stats.probability, stats.descriptive, stats.distributions; core, numerics, numerics.linalg, numerics.transforms at the bottom." src="https://raw.githubusercontent.com/ayberkdt/Stats-Lab/main/docs/images/readme-package-layers.png"></picture>
 
 Each domain is a subpackage of `uncertis`, and each package area inside it
 re-exports its public names, so `from uncertis.stats.inference import
@@ -552,14 +552,14 @@ imports only from its own layer or a lower one, and the architecture test
 rejects every upward import and import cycle. The diagram is generated from
 that test's layer map by
 [`tools/build_readme_figures.py`](https://github.com/ayberkdt/Stats-Lab/blob/main/tools/build_readme_figures.py).
-36 package areas and 6,988 public names, all documented in the
+37 package areas and 7,003 public names, all documented in the
 [API reference](https://github.com/ayberkdt/Stats-Lab/blob/main/docs/api-reference.md).
 Blocks are coloured by domain; the orchestration packages share the hue of
 the foundations.
 
 | Domain | Package areas | Highlights |
 |---|---|---|
-| Core and computational mathematics | `core`, `numerics`, `numerics.linalg`, `numerics.optimize` | Units and scales as metadata, evidence records and one solver status vocabulary; dense, sparse and matrix-free linear algebra with Krylov solvers and an optional NumPy backend; optimizers with bounds, constraints and multi-start, stochastic and Riemannian methods, proximal solvers; forward- and reverse-mode automatic differentiation, adaptive quadrature, ODE adjoints; a multiple-precision reference backend and performance profiles |
+| Core and computational mathematics | `core`, `numerics`, `numerics.linalg`, `numerics.optimize`, `numerics.transforms` | Units and scales as metadata, evidence records and one solver status vocabulary; dense, sparse and matrix-free linear algebra with Krylov solvers and an optional NumPy backend; optimizers with bounds, constraints and multi-start, stochastic and Riemannian methods, proximal solvers; forward- and reverse-mode automatic differentiation, adaptive quadrature, ODE adjoints; a multiple-precision reference backend and performance profiles |
 | Probability and statistics | `stats.probability`, `stats.distributions`, `stats.descriptive`, `stats.multivariate`, `stats.processes`, `stats.information`, `stats.inference`, `stats.timeseries`, `stats.causal`, `stats.conformal`, `stats.generative` | 29 distribution families plus affine, truncated, mixture, and empirical wrappers and maximum-entropy laws built from moment constraints; Dirichlet, Wishart and LKJ laws with conjugate updates; tests and bootstrap, kernel density, contingency tables; regression and GLMs, regularization, hierarchical models, EM and mixtures, multiple imputation; transitional MCMC with model-class evidence, adaptive Metropolis, HMC/NUTS, ADVI and a probabilistic-programming interface; ARIMA, GARCH and VAR; survival models; back-door and front-door identification, IPW/AIPW, E-values; conformal prediction under shift; normalizing flows and score-based models; stochastic processes, entropy and optimal transport |
 | Uncertainty quantification | `uq`, `uq.modeling`, `uq.sampling`, `uq.monte_carlo`, `uq.propagation`, `uq.sensitivity`, `uq.surrogates`, `uq.validation` | Gaussian, Student-t, Clayton, Gumbel, and Frank copulas, C- and D-vine copulas, discrete and interval (epistemic) inputs, random fields; nested aleatory-epistemic propagation and p-boxes; Sobol (to 1,024 dimensions, Owen scrambling), Halton, maximin and Iman-Conover LHS; multifidelity Monte Carlo, control variates and control functionals; Sobol, Shapley, Morris, DGSM and HSIC indices; polynomial chaos, Gaussian processes with full Bayesian hyperparameters, PC-Kriging, deep ensembles, POD, DMD, SINDy, physics-informed networks; area metric, ASME V&V 20, CRPS, PIT and credibility scales |
 | Inverse problems | `inverse`, `inverse.filtering`, `inverse.assimilation` | Matrix-free inversion with Tikhonov, Krylov and hybrid regularization, TV and TGV, Gauss-Newton with adjoints; function-space, ensemble, SMC, Laplace, RTO, DILI and transport-map posteriors; the Aristoff-Bangerth benchmark and the inverse heat conduction problem; Kalman, particle and ensemble filters with covariance-realism tests; the `InverseStudy` report |

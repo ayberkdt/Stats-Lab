@@ -209,6 +209,23 @@ finite density at points where it returned `-inf`; `draw_dataset` counts
 a simulator `ValueError` as a failure. One field is new,
 `ImplicitPropagation.diagnostic`.
 
+## Discrete Fourier transform at the edge of the range (ADR-0510)
+
+The tests written for the transform of any length
+(`uncertis.numerics.transforms`) were also run against the transform that
+`measurement.signal` had. Three findings; each was reproduced on the
+previous code before any change (`tests/test_assurance_fourier_scale.py`:
+4 of 9 tests failed) and has a test that fails on it.
+
+| Record | Area | Findings (P0 / P1 / P2 / P3) | Tests | Status |
+|---|---|---|---|---|
+| ADR-0510 | `dft` and `idft` returning `inf` and `nan` for finite input near the top of the range, `rfft` returning a Nyquist bin with an imaginary part for an even length that is not a power of two | 2 / 0 / 0 / 1 | `tests/test_assurance_fourier_scale.py`, 10 passed | `fixed` |
+
+Both P0 findings need samples within a factor `N` of the largest double.
+The three functions keep their selectors and the messages of their
+refusals; 35 mutants of the new package and of the three wrappers are
+registered in `tools/mutation_check.py` (`adr0510_*`) and all are killed.
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the

@@ -22,8 +22,15 @@ GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     (
         "Core and numerics",
         "Seeds, validation and records; special functions, quadrature, "
-        "automatic differentiation, linear algebra, and optimizers.",
-        ("core", "numerics", "numerics.linalg", "numerics.optimize"),
+        "automatic differentiation, linear algebra, optimizers, and "
+        "discrete Fourier transforms.",
+        (
+            "core",
+            "numerics",
+            "numerics.linalg",
+            "numerics.optimize",
+            "numerics.transforms",
+        ),
     ),
     (
         "Probability and statistics",

@@ -4,7 +4,9 @@ Offline kernels for uniformly sampled records, standard library only:
 
 - the discrete Fourier transform with a stated convention, a radix-2 FFT
   and a direct reference, the inverse and the Parseval residual
-  [EQ-MEAS-SIG-001];
+  [EQ-MEAS-SIG-001]; the sums are computed by
+  :mod:`uncertis.numerics.transforms`, which has the transforms for other
+  lengths, other scale conventions and plans that are kept;
 - the periodic Hann window with its coherent gain and equivalent noise
   bandwidth [EQ-MEAS-SIG-002];
 - one-sided power spectral densities in quantity squared per hertz by the
@@ -43,7 +45,6 @@ References:
 
 from __future__ import annotations
 
-import cmath
 import math
 import sys
 from collections.abc import Sequence
@@ -51,6 +52,7 @@ from dataclasses import dataclass
 
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instruments import FirstOrderSensor
+from uncertis.numerics import transforms as _transforms
 from uncertis.numerics.optimize import minimize_nelder_mead
 
 __all__ = [
@@ -106,62 +108,69 @@ def _floats(values: Sequence[float], name: str) -> list[float]:
     return [require_finite_real(v, name=name) for v in values]
 
 
-def _fft_pow2(data: list[complex]) -> list[complex]:
-    """Return the radix-2 decimation-in-time transform of a power-of-two list.
+def _complex_samples(values: Sequence[complex], name: str) -> list[complex]:
+    """Return finite complex numbers from a non-empty sequence.
 
     Args:
-        data: Complex samples, length a power of two.
+        values: Input values, anything ``complex`` accepts.
+        name: Argument name for diagnostics.
 
     Returns:
-        ``X_k = sum_n x_n exp(-2 pi i k n / N)``.
+        A list of finite complex numbers.
+
+    Raises:
+        ValueError: If the sequence is empty or holds a non-finite value.
 
     References:
-        [EQ-MEAS-SIG-001], [REF-COOLEY-TUKEY-1965].
+        [REF-COOLEY-TUKEY-1965]. No mathematical equation is evaluated.
 
     """
-    n = len(data)
-    if n == 1:
-        return list(data)
-    bits = n.bit_length() - 1
-    out = [data[int(format(i, f"0{bits}b")[::-1], 2)] for i in range(n)]
-    half_table = [cmath.exp(-2j * math.pi * k / n) for k in range(n // 2)]
-    size = 2
-    while size <= n:
-        half = size // 2
-        step = n // size
-        for start in range(0, n, size):
-            for j in range(half):
-                u = out[start + j]
-                v = out[start + j + half] * half_table[j * step]
-                out[start + j] = u + v
-                out[start + j + half] = u - v
-        size *= 2
-    return out
+    data = [complex(v) for v in values]
+    if not data:
+        raise ValueError(f"{name} must be non-empty")
+    if any(not (math.isfinite(v.real) and math.isfinite(v.imag)) for v in data):
+        raise ValueError(f"{name} must be finite")
+    return data
 
 
-def _dft_direct(data: list[complex]) -> list[complex]:
-    """Return the O(N^2) transform with exact index reduction of the angle.
+def _transform_method(n: int, method: str) -> str:
+    """Return the method of ``uncertis.numerics.transforms`` for a selector.
+
+    The three selectors of this module keep their meaning: ``"fft"`` is the
+    radix-2 transform, ``"direct"`` the defining sum, and ``"auto"`` the
+    first for a power-of-two length and the second otherwise.
 
     Args:
-        data: Complex samples of any length.
+        n: Transform length, at least one.
+        method: ``"auto"``, ``"direct"`` or ``"fft"``.
 
     Returns:
-        ``X_k = sum_n x_n exp(-2 pi i k n / N)``.
+        ``"radix2"`` or ``"direct"``.
+
+    Raises:
+        ValueError: If the selector is unknown, or ``"fft"`` is requested
+            for a length that is not a power of two.
 
     References:
-        [EQ-MEAS-SIG-001].
+        [EQ-MEAS-SIG-001]. No mathematical equation is evaluated.
 
     """
-    n = len(data)
-    table = [cmath.exp(-2j * math.pi * r / n) for r in range(n)]
-    return [sum(data[j] * table[(k * j) % n] for j in range(n)) for k in range(n)]
+    if method not in ("auto", "direct", "fft"):
+        raise ValueError("method must be 'auto', 'direct' or 'fft'")
+    pow2 = n & (n - 1) == 0
+    if method == "fft" and not pow2:
+        raise ValueError("the radix-2 FFT needs a power-of-two length")
+    return "radix2" if method == "fft" or (method == "auto" and pow2) else "direct"
 
 
 def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the discrete Fourier transform ``X_k = sum_n x_n e^(-2 pi i k n / N)``.
 
     No scale factor is applied in the forward direction; the inverse
-    divides by ``N``.
+    divides by ``N``. The sums are computed by
+    :mod:`uncertis.numerics.transforms`, which also offers a fast transform
+    for lengths that are not powers of two; the selectors here keep their
+    meaning.
 
     Args:
         x: Samples, non-empty.
@@ -175,50 +184,47 @@ def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     Raises:
         ValueError: If ``x`` is empty or non-finite, the method is unknown,
             or ``"fft"`` is requested for a length that is not a power of two.
+        OverflowError: If a coefficient is larger than the largest binary64
+            number; ``inf`` and ``nan`` are never returned for finite input.
 
     Equation:
         [EQ-MEAS-SIG-001].
 
     References:
-        [EQ-MEAS-SIG-001], [REF-COOLEY-TUKEY-1965].
+        [EQ-MEAS-SIG-001], [EQ-NUM-FFT-007], [REF-COOLEY-TUKEY-1965].
 
     """
-    data = [complex(v) for v in x]
-    if not data:
-        raise ValueError("x must be non-empty")
-    if any(not (math.isfinite(v.real) and math.isfinite(v.imag)) for v in data):
-        raise ValueError("x must be finite")
-    n = len(data)
-    pow2 = n & (n - 1) == 0
-    if method not in ("auto", "direct", "fft"):
-        raise ValueError("method must be 'auto', 'direct' or 'fft'")
-    if method == "fft" and not pow2:
-        raise ValueError("the radix-2 FFT needs a power-of-two length")
-    if method == "fft" or (method == "auto" and pow2):
-        return tuple(_fft_pow2(data))
-    return tuple(_dft_direct(data))
+    data = _complex_samples(x, "x")
+    return _transforms.fft(data, method=_transform_method(len(data), method))
 
 
 def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the inverse transform ``x_n = (1/N) sum_k X_k e^(+2 pi i k n / N)``.
 
     Args:
-        spectrum: Coefficients ``X_k``.
+        spectrum: Coefficients ``X_k``, non-empty.
         method: As for :func:`dft`.
 
     Returns:
         The ``N`` complex samples.
 
+    Raises:
+        ValueError: As for :func:`dft`.
+        OverflowError: If a sample is larger than the largest binary64
+            number. A sample that is representable is returned even when the
+            sum before the division by ``N`` is not.
+
     Equation:
         [EQ-MEAS-SIG-001].
 
     References:
-        [EQ-MEAS-SIG-001].
+        [EQ-MEAS-SIG-001], [EQ-NUM-FFT-007].
 
     """
-    forward = dft([complex(v).conjugate() for v in spectrum], method=method)
-    n = len(forward)
-    return tuple(v.conjugate() / n for v in forward)
+    # The refusals keep the wording they had, which names the argument
+    # ``x`` of the forward transform.
+    data = _complex_samples(spectrum, "x")
+    return _transforms.ifft(data, method=_transform_method(len(data), method))
 
 
 def rfft(x: Sequence[float]) -> tuple[complex, ...]:
@@ -228,20 +234,27 @@ def rfft(x: Sequence[float]) -> tuple[complex, ...]:
     remaining bins are paired with their conjugates at ``N - k``.
 
     Args:
-        x: Real samples.
+        x: Real samples, non-empty.
 
     Returns:
         Coefficients ``X_0 .. X_(N//2)``.
+
+    Raises:
+        ValueError: If ``x`` is empty or non-finite.
+        OverflowError: If a coefficient is larger than the largest binary64
+            number.
 
     Equation:
         [EQ-MEAS-SIG-001].
 
     References:
-        [EQ-MEAS-SIG-001].
+        [EQ-MEAS-SIG-001], [EQ-NUM-FFT-006].
 
     """
-    full = dft(_floats(x, "x"))
-    return full[: len(full) // 2 + 1]
+    data = _floats(x, "x")
+    if not data:
+        raise ValueError("x must be non-empty")
+    return _transforms.rfft(data, method=_transform_method(len(data), "auto"))
 
 
 def _parseval_scaled(

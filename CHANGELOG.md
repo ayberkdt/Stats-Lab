@@ -14,6 +14,53 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (discrete Fourier transforms of any length, ADR-0510)
+
+- `numerics.transforms`, a new experimental package of the numerical
+  core: `fft`, `ifft`, `rfft` and `irfft` for a sequence of any length,
+  with the scale conventions `norm="backward"`, `"ortho"` and `"forward"`.
+  A length that factors into small primes runs a mixed-radix transform; a
+  length with a large prime factor runs as a convolution with a chirp.
+  Both cost `O(N log N)`; the transform returned is always the one of the
+  samples given, never of a padded signal. `method="direct"` evaluates the
+  defining sum with `math.fsum` and is the reference to compare with.
+- `plan_fft` and `plan_rfft` return a plan that names the method, the
+  radices and the convolution length it chose and transforms any number of
+  signals of its length; a forced method is used or refused, never
+  replaced. The function-style calls keep a bounded cache of plans
+  (`plan_cache_info`, `clear_plan_cache`).
+- Finite input gives a finite result or `OverflowError`: a coefficient that
+  is not a binary64 number is refused, and one that is representable is
+  returned even when a partial sum on the way is not.
+- `backend="numpy"` hands a transform to `numpy.fft` when NumPy is
+  installed and is never chosen silently. The default needs only the
+  standard library.
+- Guide `docs/prerequisites/fourier-transforms.md`; equations
+  `EQ-NUM-FFT-001` to `EQ-NUM-FFT-009`; an inventory of the functions of
+  the library that compute or could use a transform
+  (`docs/research/fourier-infrastructure-ledger.md`) and the literature read
+  for the algorithms (`docs/research/fourier-literature-review.md`).
+- No function of the library was moved to the new transforms beyond the
+  three below, and no timing is claimed: benchmarks were not run.
+
+### Fixed (transforms of `measurement.signal` at the edge of the range, ADR-0510)
+
+- `measurement.dft` returned `inf` and `nan` without an error when a
+  coefficient or a partial sum left the binary64 range
+  (`dft([1e308] * 4)`). It now raises `OverflowError` when a coefficient is
+  not representable and returns the spectrum otherwise.
+- `measurement.idft` returned `inf` and `nan` for a spectrum whose inverse
+  is representable (`idft([max, max])` is `(max, 0)`). It now returns the
+  inverse.
+- `measurement.rfft` returned a last bin with an imaginary part of the size
+  of rounding for an even length that is not a power of two, against its
+  documentation. The bin is now real.
+- The three functions call `numerics.transforms`. `method="auto"`,
+  `"direct"` and `"fft"` mean what they meant: a power of two runs the
+  radix-2 transform, any other length the defining sum, and `"fft"` refuses
+  a length that is not a power of two with the same message. Results of the
+  defining sum differ from the previous ones in the last digits.
+
 ### Added (numerical evidence record, ADR-0493)
 
 - `numerics.NumericalEvidence` and `PrecisionStep`: an immutable record of
