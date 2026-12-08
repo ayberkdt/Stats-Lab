@@ -72,8 +72,8 @@ code they check:
 | Python 3.13.14, Windows | 277 passed, 3941 subtests |
 | Python 3.11.18, Linux (`python:3.11-slim`, tree of commit `bca9e3c2` piped in by `git archive`) | 277 passed, 3941 subtests |
 
-Python 3.12.1 on Windows is the interpreter of the whole-suite run of
-section 9.
+On Python 3.12.1 on Windows the four files give 277 passed, 3941 subtests
+at the tip of the branch (commit `1adc7e3f`).
 
 Agreement with the dense routes on the shared cases, which the gate of this
 stage asks for:
@@ -290,8 +290,8 @@ traced memory. The dense route was not run above
 
 ## 6. Defects and negative findings
 
-Every defect below was found by a test or a probe of this stage before the
-code was committed. Severities follow ADR-0481.
+Every defect below except SB-12 was found by a test or a probe of this
+stage before the code was committed. Severities follow ADR-0481.
 
 | ID | Severity | Finding | State |
 |---|---|---|---|
@@ -306,8 +306,11 @@ code was committed. Severities follow ADR-0481.
 | SB-09 | negative result | The compressed Jacobian is slower in wall time than the dense forward mode below several hundred unknowns on a tridiagonal residual (section 5, B) | measured; the cost of one provider call was not profiled |
 | SB-10 | limitation | The step-halving estimate of the flow coefficients is an estimate. A mesh that resolves the reference trajectory can be outside the asymptotic range for coefficients of high degree | stated in ADR-0561; `FlowStepHalvingTests.test_estimate_is_within_a_factor_two_of_the_true_error` holds on its case only |
 | SB-11 | limitation | In rational arithmetic the size of the coefficients of a flow expansion grows fast with the number of steps on a nonlinear right-hand side; exact runs are for short meshes | stated in ADR-0561; the growth was not measured |
+| SB-12 | P3 | `tests/test_semiseparable.py` and `tests/test_state_space_gp.py` set the precision of `mpmath` at import only, so their references depended on the test modules that ran before them. The guard `test_assurance_reference_precision` was not among the guard files run for this stage and failed in the run of the whole suite | fixed in commit `1adc7e3f`: both modules repeat the assignment in `setUpModule` |
 
-No defect of severity P0 or P1 is open in the stage B code.
+SB-12 was found after the first six commits of the stage, by the run of
+the whole suite; every other defect was found before its code was
+committed. No defect of severity P0 or P1 is open in the stage B code.
 
 ## 7. Literature: read and not read
 
@@ -337,6 +340,8 @@ library.
 - The dense Gaussian process above 400 observations and the dense
   least-squares solver above 120 unknowns: `NOT_RUN` (cost in pure Python).
 - Times on an idle machine: `NOT_RUN`.
+- The whole test suite on this branch: stopped after 10690 of 20684 tests
+  (section 9).
 - The mutants and the guard files on Linux and on Python 3.11 and 3.13:
   `NOT_RUN` (the four new test files were run there).
 - Lean proofs (SP-10-01) and `NumericalEvidence` records on the new results
@@ -353,16 +358,39 @@ library.
 
 ## 9. Whole test suite and gate to stage C
 
-The whole test suite (`python tools/ci_test_report.py`, the command of
-the continuous integration, which is unittest discovery over `tests`) is
-run on the commit that holds this report. Its result cannot be part of
-that commit; the commit after it changes this paragraph only and records
-the result.
+**The whole test suite did not finish on this branch.** It was started
+on commit `05095e03` (`python tools/ci_test_report.py`, the command of
+the continuous integration, which is unittest discovery over `tests`;
+Python 3.12.1 on Windows) and stopped after 80 minutes, because the
+integration of the branch runs both whole suites on the merged tree and
+two such runs on one machine slow each other down. At that point 10690
+of the 20684 discovered tests had run: 10587 passed, 87 were skipped, 13
+were marked as unexpected successes and 1 as an expected failure (none
+of the four new test files carries such a mark), and 2 failed. The 9994
+tests of the 410 modules after `test_mcmc_diagnostics_autodiff` in
+discovery order were not run. A partial run is not a pass, and none is
+claimed.
+
+The two failures were one defect of this stage (SB-12 in section 6):
+`test_assurance_reference_precision` found that
+`tests/test_semiseparable.py` and `tests/test_state_space_gp.py` assigned
+the precision of `mpmath` at import only. Both now repeat the assignment
+in `setUpModule` (commit `1adc7e3f`, which changes these two test files
+and nothing else). Run after the repair: the guard and the two files,
+148 passed; and the five test files of the part that was not run which
+scan the tree and were not among the thirteen guard files
+(`test_measurement_fixture_coverage`, `test_packaging_metadata`,
+`test_prerequisite_guides`, `test_proof_matrix`,
+`test_release_evidence_m5`), 53 passed and 11 skipped. The statement that
+the whole suite passes with stage B has to come from the runs on the
+merged tree.
 
 The gate of `README.md` asks for independent references that pass, the
 listed mutants killed, lint and types clean, and agreement with the dense
 routes on the shared cases. Sections 2, 3 and 5 give each of them. No
-defect of severity P0 or P1 is open in the stage B code (section 6).
+defect of severity P0 or P1 is open in the stage B code (section 6). The
+run of the whole suite, which the stage was also asked for, is open as
+stated above.
 
 Follow-ups that do not block the gate:
 
