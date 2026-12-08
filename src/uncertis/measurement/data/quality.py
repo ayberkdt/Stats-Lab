@@ -37,6 +37,7 @@ from statistics import median
 from typing import Any
 
 from uncertis.core import require_finite_real
+from uncertis.measurement.comparison.agreement import _correlation
 from uncertis.numerics.linalg import symmetric_eigen
 
 __all__ = [
@@ -384,6 +385,11 @@ def huber_location(
 ) -> HuberLocation:
     """Return the Huber M-estimate of location, iterated from the median.
 
+    The median, the scale and the iteration are formed from the values minus
+    one of the values (the low median), so that the weights, the scale, the
+    standard error and the number of iterations do not depend on the origin
+    of the values; only the estimate carries it.
+
     Args:
         values: Sample.
         k: Tuning constant; 1.5 is a common choice, not a property of the
@@ -396,7 +402,8 @@ def huber_location(
         The estimate, its asymptotic standard error and the weights.
 
     Raises:
-        ValueError: If the scale is zero (see ``robust_scale``).
+        ValueError: If the scale is zero (see ``robust_scale``) or the values
+            are further apart than the largest float.
 
     References:
         [EQ-MEAS-QC-004], [REF-HUBER-1964].
@@ -409,9 +416,13 @@ def huber_location(
     c = require_finite_real(k, name="k")
     if c <= 0.0:
         raise ValueError("k must be positive")
-    med = median(x)
+    reference = _low_median(x)
+    dev = [v - reference for v in x]
+    if not all(math.isfinite(d) for d in dev):
+        raise ValueError("the values are further apart than the largest float")
+    med = median(dev)
     s = (
-        _MAD_CONSTANT * median([abs(v - med) for v in x])
+        _MAD_CONSTANT * median([abs(d - med) for d in dev])
         if scale is None
         else require_finite_real(scale, name="scale")
     )
@@ -433,13 +444,13 @@ def huber_location(
     iterations = 0
     while iterations < max_iterations:
         iterations += 1
-        w = [weight((v - mu) / s) for v in x]
-        new = math.fsum(wi * v for wi, v in zip(w, x, strict=True)) / math.fsum(w)
+        w = [weight((d - mu) / s) for d in dev]
+        new = math.fsum(wi * d for wi, d in zip(w, dev, strict=True)) / math.fsum(w)
         converged = abs(new - mu) <= tolerance * s
         mu = new
         if converged:
             break
-    r = [(v - mu) / s for v in x]
+    r = [(d - mu) / s for d in dev]
     psi = [max(-c, min(c, ri)) for ri in r]
     dpsi = [1.0 if abs(ri) <= c else 0.0 for ri in r]
     mean_dpsi = math.fsum(dpsi) / n
@@ -448,6 +459,7 @@ def huber_location(
         if mean_dpsi > 0.0
         else math.inf
     )
+    mu += reference
     return HuberLocation(mu, se, s, c, tuple(weight(ri) for ri in r), iterations, n)
 
 
@@ -477,7 +489,10 @@ def pairwise_correlation(rows: Sequence[Sequence[float | None]]) -> PairwiseCorr
 
     Returns:
         The correlation matrix and the pair counts. The matrix need not be
-        positive semidefinite; check it with :func:`check_covariance`.
+        positive semidefinite; check it with :func:`check_covariance`. An
+        entry is ``nan`` when fewer than two rows are complete for the pair
+        or one of the two columns is constant over them; a value does not
+        depend on the scale or the origin of either column.
 
     References:
         [EQ-MEAS-QC-005].
@@ -503,12 +518,8 @@ def pairwise_correlation(rows: Sequence[Sequence[float | None]]) -> PairwiseCorr
             if len(pairs) < 2:
                 mat[a][b] = math.nan
                 continue
-            ma = math.fsum(u for u, _ in pairs) / len(pairs)
-            mb = math.fsum(v for _, v in pairs) / len(pairs)
-            sab = math.fsum((u - ma) * (v - mb) for u, v in pairs)
-            saa = math.fsum((u - ma) ** 2 for u, _ in pairs)
-            sbb = math.fsum((v - mb) ** 2 for _, v in pairs)
-            mat[a][b] = sab / math.sqrt(saa * sbb) if saa > 0 and sbb > 0 else math.nan
+            value = _correlation([u for u, _ in pairs], [v for _, v in pairs])
+            mat[a][b] = math.nan if value is None else value
     return PairwiseCorrelation(
         tuple(tuple(r) for r in mat), tuple(tuple(r) for r in counts)
     )
