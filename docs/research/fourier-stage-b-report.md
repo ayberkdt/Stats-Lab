@@ -155,6 +155,24 @@ used as evidence.
 | `ruff check .` | no finding | `uvx --from "ruff>=0.6,<0.17" ruff check .` |
 | `mypy src/uncertis` | no issue in 1077 source files | `uvx mypy src/uncertis` |
 | Assurance ledger | 291 findings, consistent | `python tools/assurance_ledger.py` |
+| Proof-to-code matrix and oracle registry | current; no problem | `python tools/build_proof_matrix.py --check`, `python tools/generate_oracle_registry.py` |
+| Mutants of the three records and of the signal wrappers, on an exported copy of commit `f04a5466` | 48 of 48 killed (section 9) | `python tools/mutation_check.py --only adr0511`, `adr0512`, `adr0513`, `adr0510_signal` |
+| `tests/test_presentation.py` alone on that commit | 2 failed (the two below), 10 passed, 524 subtests | `python -m pytest tests/test_presentation.py` |
+| Whole test suite, Python 3.12.1, on that commit | **not completed; no result** (below) | `python -m pytest -q tests` |
+| The tests of this stage on Python 3.11 and 3.13 | **not run on this commit** | — |
+| Linux containers | **not run on this commit** | — |
+
+The whole suite was started on commit `f04a5466` and stopped before it
+ended. It has no result, and what it had printed is not evidence that the
+suite passes. The whole suite, the other interpreter versions and Linux
+are run on the commit that integrates this stage, not on this one. One
+observation from the stopped run is kept because it is not explained: of
+the 7069 results printed (of 20541 collected), two were failures. They
+cannot be named. An installed plugin (`pytest-randomly` 4.1.0) randomizes
+the order of the tests, and the quiet output does not print its seed.
+`tests/test_presentation.py` alone fails exactly two tests on this commit,
+for the reason given below; that the two marks were those two tests is
+likely and not established.
 
 The six failures of the contract and guard run:
 
@@ -388,6 +406,12 @@ builds an `n x n` array, the defining sums included.
 and `adr0513`: 44 mutants (18, 19 and 7), all killed, none survived, none
 invalid.
 
+The three commands, and a fourth with `adr0510_signal`, were run again on
+an exported copy of commit
+`f04a5466`, the tree of this stage: 18, 19 and 7 killed, and the 4 mutants
+`adr0510_signal` of the signal wrappers; the tool reports the source and
+test trees unchanged by each run.
+
 The first run of `adr0511` killed 16 of 18. Both survivors were errors of
 the mutants and not gaps of the tests. The mutant of the direct circular
 sum was an index change that returned the same list. The mutant of the
@@ -451,6 +475,10 @@ Limitations (also in the Consequences of the three records):
 
 Unresolved:
 
+- The whole test suite was not completed on the commit of this stage, and
+  the tests of the stage were not run on Python 3.11, on 3.13 or on Linux
+  (section 5). The stopped run showed two failures that could not be
+  named.
 - Every time in section 7 was taken on a loaded machine. The ratios far
   from one (ten and above) are larger than the spread of the load; the
   crossovers are not: they are known to within a factor of two in order.
