@@ -88,6 +88,8 @@ Stored JSON files that are not registered as oracles:
 - `benchmarks/results/case_b3_dynamic_calibration.json`: integrated case record (ADR-0435); the test checks its format and gates, not its numbers as expected values.
 - `benchmarks/results/case_b4_budgeted_design.json`: study record (ADR-0436); its test recomputes the closed forms and the scenario digests and checks quoted findings against the file; only one stored decision is compared as an expected value (a rerun of one replicate), so the file is not an oracle.
 - `benchmarks/results/dense_perf.json`: performance record; no test uses it as an expected value.
+- `benchmarks/results/fourier_structured.json`: performance record (ADR-0511 to ADR-0513); no test uses it as an expected value.
+- `benchmarks/results/fourier_structured_crossovers.json`: performance record (ADR-0511 to ADR-0513); no test uses it as an expected value.
 - `benchmarks/results/measurement-full-newer.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-full.json`: benchmark record; no test uses it as an expected value.
 - `benchmarks/results/measurement-quick.json`: benchmark record; no test uses it as an expected value.

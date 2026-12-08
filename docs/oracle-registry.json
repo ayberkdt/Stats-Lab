@@ -2106,6 +2106,8 @@
     "benchmarks/results/batch_gaussian.json": "performance record; no test uses it as an expected value",
     "benchmarks/results/case_b1_inverse_diffusion.json": "benchmark record (ADR-0433); the test checks its structure and internal consistency, not values as expected results",
     "benchmarks/results/dense_perf.json": "performance record; no test uses it as an expected value",
+    "benchmarks/results/fourier_structured.json": "performance record (ADR-0511 to ADR-0513); no test uses it as an expected value",
+    "benchmarks/results/fourier_structured_crossovers.json": "performance record (ADR-0511 to ADR-0513); no test uses it as an expected value",
     "benchmarks/results/measurement-full-newer.json": "benchmark record; no test uses it as an expected value",
     "benchmarks/results/measurement-full.json": "benchmark record; no test uses it as an expected value",
     "benchmarks/results/positive_cubature.json": "benchmark record (ADR-0394); no test uses it as an expected value",
