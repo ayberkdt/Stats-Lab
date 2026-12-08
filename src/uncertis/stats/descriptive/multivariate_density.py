@@ -225,7 +225,17 @@ class MultivariateKernelDensity:
     _lower: tuple[tuple[float, ...], ...]
     _whitened: tuple[tuple[float, ...], ...]
     _log_det: float
-    _shifts: tuple[int, ...]
+    _shifts: tuple[int, ...] = ()
+
+    def __post_init__(self) -> None:
+        """Read an empty tuple of exponents as no scaling of any coordinate.
+
+        References:
+            [EQ-STAT-KDE-006]. No new equation.
+
+        """
+        if not self._shifts:
+            object.__setattr__(self, "_shifts", (0,) * len(self.points[0]))
 
     @property
     def dimension(self) -> int:
