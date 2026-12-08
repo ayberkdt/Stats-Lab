@@ -14,6 +14,57 @@ evaluations of a model it does not own. Each records in its decision record whic
 sources were opened and which were confirmed bibliographically only, with
 the mathematics re-derived.
 
+### Added (truncated power series and sparse derivatives, ADR-0560)
+
+- `numerics.differential_algebra` (experimental): `TruncatedSeries`, a
+  truncated multivariate power series holding the Taylor coefficients of a
+  function near a point, on a `MonomialBasis` of total degree at most `p`
+  with an optional largest exponent per variable. Sums, products, quotients,
+  powers, the elementary functions of `admath` (`lgamma`, `digamma` and
+  `trigamma` are refused), termwise derivative and antiderivative,
+  gradient, Hessian and derivative tensors of any order within the
+  truncation, evaluation and substitution. A program written for dual
+  numbers runs on series unchanged and returns every mixed partial
+  derivative up to the order from one evaluation. Rational
+  (`fractions.Fraction`) and floating coefficients are separate kinds.
+  `taylor_coefficient` returns `d^alpha f / alpha!` and
+  `partial_derivative` returns `d^alpha f`. A basis above
+  `DEFAULT_MAX_COEFFICIENTS` is refused before allocation. The truncation
+  error is not estimated.
+- `numerics.differential_algebra.TaylorMap` and `taylor_expand`: a vector
+  function near a point as one series per component, with `jacobian`,
+  `derivative_tensor`, `evaluate`, `truncate` and `compose`. A composition is
+  refused unless the centre of the outer map is the image point of the inner
+  one.
+- `numerics.autodiff.sparse` (experimental): `SparsityPattern` with its
+  column intersection, row intersection and adjacency graphs;
+  `jacobian_sparsity` (forward or reverse dependency propagation) and
+  `hessian_sparsity` (second-order coupling), which keep an entry whose
+  derivative vanishes at the point, mark a pattern that followed a branch as
+  `value_dependent` and refuse a conversion that would hide a dependency.
+- Colorings `greedy_coloring`, `column_coloring`, `row_coloring`,
+  `star_coloring` and `acyclic_coloring` with five vertex orders, and the
+  validators `is_proper_coloring`, `is_column_partition`, `is_star_coloring`
+  and `is_acyclic_coloring`. The routines are greedy and claim no optimality.
+- `sparse_jacobian` and `sparse_hessian`: derivatives of a sparse pattern
+  from a number of sweeps that depends on the pattern, not on the size (3
+  tangents for a tridiagonal Jacobian; 3 sweeps for an arrowhead by a row
+  and column split; 3 tangents, or 2 by substitution, for the Hessian of a
+  chained function). The result is a `CSRMatrix` with every structural entry
+  stored and carries the plan, the counts of sweeps and evaluations and the
+  source of the pattern. A supplied pattern is checked against a detection
+  unless `check` says otherwise. Recovery by substitution loses small
+  entries next to large ones; direct recovery does not (measured in the
+  tests and stated in the docstrings).
+- `uncertis.numerics` re-exports the entry points (`TruncatedSeries`,
+  `MonomialBasis`, `monomial_basis`, `series_variables`, `TaylorMap`,
+  `taylor_expand`, `SparsityPattern`, `jacobian_sparsity`,
+  `hessian_sparsity`, `column_coloring`, `star_coloring`,
+  `acyclic_coloring`, `sparse_jacobian`, `sparse_hessian`), labelled
+  experimental; the rest of the vocabulary is in the two subpackages.
+- No wall-clock or memory measurement was made. Bounded remainders, star
+  bicoloring and consumers of the two packages are not part of this entry.
+
 ### Added (numerical evidence record, ADR-0493)
 
 - `numerics.NumericalEvidence` and `PrecisionStep`: an immutable record of

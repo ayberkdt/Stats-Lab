@@ -11934,6 +11934,529 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
     ),
     # --- end of the numerical assurance block ---
+    # --- structure-exploiting computation, stage A ---
+    # --- structure-exploiting computation, stage A: sparse derivatives ---
+    Mutant(
+        name="structure_sparse_product_drops_a_dependency",
+        path="uncertis/numerics/autodiff/sparse/detection.py",
+        old=(
+            "            self._primal_value * value, self._deps | deps, "
+            "self._own() + parents\n"
+        ),
+        new=(
+            "            self._primal_value * value, self._deps, "
+            "self._own() + parents\n"
+        ),
+        tests=(
+            "test_sparse_autodiff.DetectionTests.test_jacobian_patterns_equal_the_hand_patterns",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a product keeps the inputs of its left factor only, so a "
+            "structural nonzero is missing from the detected pattern"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_reverse_detection_follows_one_parent",
+        path="uncertis/numerics/autodiff/sparse/detection.py",
+        old="            for parent in parents[node]:\n",
+        new="            for parent in parents[node][:1]:\n",
+        tests=(
+            "test_sparse_autodiff.DetectionTests.test_jacobian_patterns_equal_the_hand_patterns",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the backward propagation of dependent outputs reaches the first "
+            "argument of an operation only"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_product_is_not_coupled",
+        path="uncertis/numerics/autodiff/sparse/detection.py",
+        old=(
+            "        self._trace.couple(self._deps, deps)\n"
+            "        return self._result(\n"
+            "            self._primal_value * value,"
+        ),
+        new=("        return self._result(\n            self._primal_value * value,"),
+        tests=(
+            "test_sparse_autodiff.DetectionTests.test_hessian_patterns_equal_the_hand_patterns",
+            "test_sparse_autodiff.DetectionTests.test_hessian_coupling_rules",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a product does not couple the inputs of its factors, so mixed "
+            "second derivatives are missing from the Hessian pattern"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_coupling_is_one_sided",
+        path="uncertis/numerics/autodiff/sparse/detection.py",
+        old="                interactions[i] = interactions.get(i, 0) | first\n",
+        new="                interactions[i] = interactions.get(i, 0)\n",
+        tests=(
+            "test_sparse_autodiff.DetectionTests.test_hessian_patterns_equal_the_hand_patterns",
+            "test_sparse_autodiff.DetectionTests.test_hessian_coupling_rules",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a coupled pair (i, j) is recorded without (j, i): the Hessian "
+            "pattern loses its symmetric entries"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_column_coloring_ignores_a_row",
+        path="uncertis/numerics/autodiff/sparse/coloring.py",
+        old="        for i in columns[j]:\n            mask |= used[i]\n",
+        new="        for i in columns[j][1:]:\n            mask |= used[i]\n",
+        tests=("test_sparse_autodiff.ColoringTests.test_column_and_row_partitions",),
+        origin="ADR-0560",
+        meaning=(
+            "the colors used in the first row of a column are not forbidden, "
+            "so two columns with a common row can share a direction"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_star_coloring_misses_end_paths",
+        path="uncertis/numerics/autodiff/sparse/coloring.py",
+        old=(
+            "                if x != vertex and colors[x] >= 0 and "
+            "counts[x].get(colors[w], 0) >= 2:\n"
+        ),
+        new=(
+            "                if x != vertex and colors[x] >= 0 and "
+            "counts[x].get(colors[w], 0) >= 3:\n"
+        ),
+        tests=(
+            "test_sparse_autodiff.ColoringTests.test_colorings_are_valid_for_every_order",
+            "test_sparse_autodiff.ColoringTests.test_known_graphs",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a path on four vertices that ends at the new vertex can get two "
+            "colors: the coloring is proper but not a star coloring"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_acyclic_coloring_skips_the_cycle_search",
+        path="uncertis/numerics/autodiff/sparse/coloring.py",
+        old=(
+            "        while color in by_color or any(\n"
+            "            _closes_cycle(graph, colors, group, color) "
+            "for group in repeated\n"
+            "        ):\n"
+        ),
+        new="        while color in by_color:\n",
+        tests=(
+            "test_sparse_autodiff.ColoringTests.test_colorings_are_valid_for_every_order",
+            "test_sparse_autodiff.ColoringTests.test_known_graphs",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a color that closes a cycle with two colors is accepted: the "
+            "coloring is proper but not acyclic"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_star_validator_accepts_proper_colorings",
+        path="uncertis/numerics/autodiff/sparse/coloring.py",
+        old="                    if x != v and x != a and colors[x] == colors[v]:\n",
+        new="                    if x != v and x != a and colors[x] == colors[a]:\n",
+        tests=(
+            "test_sparse_autodiff.ColoringTests.test_validators_agree_with_brute_force_on_every_coloring",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the validator compares the wrong pair of colors and accepts "
+            "every proper coloring as a star coloring"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_seed_matrix_is_cumulative",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old=(
+            "        rows.append(tuple(1.0 if c == color else 0.0 "
+            "for c in range(width)))\n"
+        ),
+        new=(
+            "        rows.append(tuple(1.0 if c <= color else 0.0 "
+            "for c in range(width)))\n"
+        ),
+        tests=(
+            "test_sparse_autodiff.RecoveryTests.test_seed_matrix_matches_the_definition",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a column of color c is seeded in every direction up to c "
+            "instead of in direction c alone"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_recovery_reads_the_first_column_color",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old=(
+            "                data.append(float(forward_product[i]"
+            "[plan.column_colors[j]]))\n"
+        ),
+        new=(
+            "                data.append(float(forward_product[i]"
+            "[plan.column_colors[row[0]]]))\n"
+        ),
+        tests=(
+            "test_sparse_autodiff.RecoveryTests.test_jacobian_recovery_from_exact_products",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "every entry of a row is read from the compressed column of the "
+            "first entry of that row"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_split_reads_the_wrong_product",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old="            return row in self._selected\n",
+        new="            return row not in self._selected\n",
+        tests=(
+            "test_sparse_autodiff.RecoveryTests.test_jacobian_recovery_from_exact_products",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "in a split by rows the rows swept in reverse are read from the "
+            "forward product and the others from the reverse product"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_direct_recovery_reads_a_sum",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old="            elif counts[i][colors[j]] == 1:\n",
+        new="            elif counts[i][colors[j]] >= 1:\n",
+        tests=(
+            "test_sparse_autodiff.RecoveryTests.test_hessian_recovery_from_exact_products",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "an entry is read from a compressed column that holds the sum of "
+            "several entries of its row"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_substitution_skips_the_subtraction",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old="        residual[other][back] -= value\n",
+        new="        residual[other][back] -= 0.0\n",
+        tests=(
+            "test_sparse_autodiff.RecoveryTests.test_hessian_recovery_from_exact_products",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a recovered entry is not removed from the compressed sum of its "
+            "neighbour, so the next entry of the tree is wrong"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_hessian_lower_triangle_is_dropped",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old=(
+            "        upper[(min(i, j), max(i, j))] "
+            "for i, row in enumerate(pattern.rows) for j in row\n"
+        ),
+        new=(
+            "        upper.get((i, j), 0.0) "
+            "for i, row in enumerate(pattern.rows) for j in row\n"
+        ),
+        tests=(
+            "test_sparse_autodiff.RecoveryTests.test_hessian_recovery_from_exact_products",
+            "test_sparse_autodiff.SparseHessianTests.test_both_methods_reproduce_the_analytic_hessian",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the entries below the diagonal of a recovered Hessian are stored as zeros"
+        ),
+    ),
+    Mutant(
+        name="structure_sparse_pattern_check_is_reversed",
+        path="uncertis/numerics/autodiff/sparse/compression.py",
+        old="    missing = detected.pattern.missing_from(pattern)\n",
+        new="    missing = pattern.missing_from(detected.pattern)\n",
+        tests=(
+            "test_sparse_autodiff.SparseJacobianTests.test_supplied_pattern_is_checked",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a supplied pattern that lacks a detected entry is accepted and "
+            "one that contains more entries is refused"
+        ),
+    ),
+    # --- structure-exploiting computation, stage A: truncated power series ---
+    Mutant(
+        name="structure_series_factorial_is_dropped",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="factor = math.prod(math.factorial(a) for a in exponents)",
+        new="factor = 1",
+        tests=(
+            "test_differential_algebra.TestNormalisation.test_partial_derivatives_match_mpmath",
+            "test_differential_algebra.TestNormalisation.test_partial_derivatives_carry_the_factorials",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a partial derivative is returned as the Taylor coefficient: the "
+            "factor alpha! between the two normalisations is missing"
+        ),
+    ),
+    Mutant(
+        name="structure_series_factorial_is_applied_twice",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="factor = math.prod(math.factorial(a) for a in exponents)",
+        new="factor = math.prod(math.factorial(a) ** 2 for a in exponents)",
+        tests=(
+            "test_differential_algebra.TestNormalisation.test_partial_derivatives_match_mpmath",
+            "test_differential_algebra.TestMomentsOfTaylorPolynomials.test_second_order_expansion_gives_the_delta_method",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a partial derivative carries alpha! squared, which is wrong for "
+            "every index with an exponent above one"
+        ),
+    ),
+    Mutant(
+        name="structure_series_tensor_factorial_is_dropped",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="tensor[key] = value * math.prod(math.factorial(a) for a in alpha)",
+        new="tensor[key] = value",
+        tests=(
+            "test_differential_algebra.TestMixedDerivatives.test_derivative_tensor_matches_the_oracle_and_hand_values",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the derivative tensor holds Taylor coefficients where it says "
+            "raw derivatives"
+        ),
+    ),
+    Mutant(
+        name="structure_series_directional_factorial_is_dropped",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="return total * math.factorial(order)",
+        new="return total",
+        tests=(
+            "test_differential_algebra.TestMixedDerivatives.test_directional_derivatives",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the directional derivative of order k is returned without its factor k!"
+        ),
+    ),
+    Mutant(
+        name="structure_series_product_skips_a_pair",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="cut = bisect_left(positions, len(row))\n            if boxed:",
+        new="cut = bisect_left(positions, len(row)) - 1\n            if boxed:",
+        tests=(
+            "test_differential_algebra.TestExactRing.test_products",
+            "test_differential_algebra.TestExactRing.test_powers_by_a_float_that_is_an_integer_or_a_fraction_without_denominator",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the product leaves out the last pair of multi-indices that "
+            "still lands inside the truncation"
+        ),
+    ),
+    Mutant(
+        name="structure_series_product_row_drops_the_top_degree",
+        path="uncertis/numerics/differential_algebra/monomials.py",
+        old="stop = self._offsets[self._order - self._degrees[position] + 1]",
+        new="stop = self._offsets[self._order - self._degrees[position]]",
+        tests=(
+            "test_differential_algebra.TestMonomialBasis.test_product_rows_give_the_position_of_the_product",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the table of products stops one degree early, so the terms of "
+            "the highest retained degree of a product are missing"
+        ),
+    ),
+    Mutant(
+        name="structure_series_product_lands_on_another_monomial",
+        path="uncertis/numerics/differential_algebra/monomials.py",
+        old=(
+            "lookup[tuple(map(int.__add__, alpha, exponents[j]))]\n"
+            "                    for j in range(stop)"
+        ),
+        new=(
+            "lookup[tuple(map(int.__add__, alpha, exponents[(j + 1) % stop]))]\n"
+            "                    for j in range(stop)"
+        ),
+        tests=(
+            "test_differential_algebra.TestMonomialBasis.test_product_rows_give_the_position_of_the_product",
+            "test_differential_algebra.TestNormalisation.test_factorial_relation_against_the_oracle_for_every_index",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the product of two monomials is stored at the position of "
+            "another multi-index"
+        ),
+    ),
+    Mutant(
+        name="structure_series_quotient_skips_a_term",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old=(
+            "for t in range(1, cut):\n"
+            "                k = row[positions[t]]\n"
+            "                if k >= 0:\n"
+            "                    remainder[k] -= q * values[t]"
+        ),
+        new=(
+            "for t in range(1, cut - 1):\n"
+            "                k = row[positions[t]]\n"
+            "                if k >= 0:\n"
+            "                    remainder[k] -= q * values[t]"
+        ),
+        tests=(
+            "test_differential_algebra.TestExactRing.test_quotients",
+            "test_differential_algebra.TestCalculus.test_integrate_equals_the_oracle_integral_and_keeps_the_order",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the forward substitution of a quotient leaves one term of the "
+            "divisor out of the remainder"
+        ),
+    ),
+    Mutant(
+        name="structure_series_derivative_keeps_the_order",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="target = monomial_basis(basis.dimension, basis.order - 1, caps)",
+        new="target = monomial_basis(basis.dimension, basis.order, caps)",
+        tests=(
+            "test_differential_algebra.TestCalculus.test_mixed_partials_commute_and_match_the_oracle",
+            "test_differential_algebra.TestCalculus.test_differentiate_equals_the_oracle_derivative_and_lowers_the_order",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a derivative claims the order of the series it came from, so "
+            "its top degree is reported as known and zero"
+        ),
+    ),
+    Mutant(
+        name="structure_series_truncation_keeps_one_degree_more",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="target = monomial_basis(self._basis.dimension, order, max_degrees)",
+        new=(
+            "target = monomial_basis(self._basis.dimension, order + 1, max_degrees)"
+            " if order < self._basis.order"
+            " else monomial_basis(self._basis.dimension, order, max_degrees)"
+        ),
+        tests=(
+            "test_differential_algebra.TestTaylorMaps.test_truncation_of_a_map",
+            "test_differential_algebra.TestEvaluationAndSubstitution.test_truncate_to_lower_orders_and_boxes",
+        ),
+        origin="ADR-0560",
+        meaning="truncation to order q keeps the terms of degree q + 1",
+    ),
+    Mutant(
+        name="structure_series_common_basis_takes_the_higher_order",
+        path="uncertis/numerics/differential_algebra/monomials.py",
+        old="order = min(self._order, other._order)",
+        new="order = max(self._order, other._order)",
+        tests=(
+            "test_differential_algebra.TestEvaluationAndSubstitution.test_truncate_to_lower_orders_and_boxes",
+            "test_differential_algebra.TestMonomialBasis.test_meet_lowered_equality_and_cache",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "two series of unequal order combine at the higher order, where "
+            "one of them knows nothing"
+        ),
+    ),
+    Mutant(
+        name="structure_series_hessian_misses_the_mixed_term",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old=("                alpha[i] += 1\n                alpha[j] += 1\n"),
+        new="                alpha[i] += 2\n",
+        tests=(
+            "test_differential_algebra.TestMixedDerivatives.test_hessian_equals_hand_derivatives_and_is_symmetric",
+            "test_differential_algebra.TestMixedDerivatives.test_mixed_derivatives_of_a_float_series_match_forward_autodiff",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "an off-diagonal entry of the Hessian reads a pure second "
+            "derivative: the mixed derivatives are missing"
+        ),
+    ),
+    Mutant(
+        name="structure_series_derivative_factor_is_dropped",
+        path="uncertis/numerics/differential_algebra/series.py",
+        old="values.append(value * alpha[i])",
+        new="values.append(value)",
+        tests=(
+            "test_differential_algebra.TestCalculus.test_mixed_partials_commute_and_match_the_oracle",
+            "test_differential_algebra.TestCalculus.test_derivatives_of_a_polynomial_by_hand",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "termwise differentiation shifts the multi-index without "
+            "multiplying by the exponent"
+        ),
+    ),
+    Mutant(
+        name="structure_map_composition_keeps_the_inner_constant",
+        path="uncertis/numerics/differential_algebra/maps.py",
+        old="arguments = [part._nilpotent() for part in inner.components]",
+        new="arguments = [part for part in inner.components]",
+        tests=(
+            "test_differential_algebra.TestTaylorMaps.test_composition_of_plane_maps_equals_the_oracle",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the outer map is evaluated at the inner map with its constant "
+            "term, although it is already expanded around that point"
+        ),
+    ),
+    Mutant(
+        name="structure_map_composition_reverses_the_arguments",
+        path="uncertis/numerics/differential_algebra/maps.py",
+        old="arguments = [part._nilpotent() for part in inner.components]",
+        new=("arguments = [part._nilpotent() for part in reversed(inner.components)]"),
+        tests=(
+            "test_differential_algebra.TestTaylorMaps.test_composition_is_associative",
+            "test_differential_algebra.TestTaylorMaps.test_composition_through_space_equals_the_oracle",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "the components of the inner map are substituted for the "
+            "variables of the outer map in reverse order"
+        ),
+    ),
+    Mutant(
+        name="structure_map_composition_takes_the_higher_order",
+        path="uncertis/numerics/differential_algebra/maps.py",
+        old="order = min(self.order, inner.order)",
+        new="order = max(self.order, inner.order)",
+        tests=(
+            "test_differential_algebra.TestTaylorMaps.test_composition_order_is_the_lower_of_the_two",
+        ),
+        origin="ADR-0560",
+        meaning=(
+            "a composition claims the higher of the two orders, beyond what "
+            "the lower-order map determines"
+        ),
+    ),
+    Mutant(
+        name="structure_map_jacobian_is_transposed",
+        path="uncertis/numerics/differential_algebra/maps.py",
+        old="return tuple(part.gradient() for part in self._components)",
+        new=(
+            "return tuple(\n"
+            "            zip(*(part.gradient() for part in self._components), "
+            "strict=True)\n"
+            "        )"
+        ),
+        tests=(
+            "test_differential_algebra.TestTaylorMaps.test_jacobian_and_derivative_tensors_are_raw_derivatives",
+            "test_differential_algebra.TestTaylorMaps.test_float_jacobian_and_hessian_match_forward_autodiff",
+        ),
+        origin="ADR-0560",
+        meaning="the Jacobian of a map is returned with rows and columns exchanged",
+    ),
+    # --- end of the structure-exploiting computation block ---
 )
 
 

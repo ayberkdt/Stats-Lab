@@ -83,6 +83,16 @@ Main entry points:
         scaling (multipliers and the stationarity residual) (experimental;
         ADR-0393).
 
+    ``TruncatedSeries``, ``taylor_expand``: Taylor coefficients of a
+        program to a chosen order in several variables, and ``TaylorMap``
+        for a vector function with checked composition; no bound on the
+        truncation error (experimental; ADR-0560). The whole vocabulary
+        is in ``uncertis.numerics.differential_algebra``.
+    ``sparse_jacobian``, ``sparse_hessian``: a sparse Jacobian or Hessian
+        from a detected or supplied ``SparsityPattern`` in as many
+        derivative sweeps as a coloring needs, with the counts in the
+        result (experimental; ADR-0560). The colorings, validators and
+        recovery routines are in ``uncertis.numerics.autodiff.sparse``.
 Assumptions:
     Integrands return finite real numbers wherever the rule places weight,
     and the reported error estimates assume a smooth (double-exponential:
@@ -176,6 +186,16 @@ from uncertis.numerics.autodiff.reverse import (
     reverse_value_gradient_and_hessian,
     vector_jacobian_product,
 )
+from uncertis.numerics.autodiff.sparse import (
+    SparsityPattern,
+    acyclic_coloring,
+    column_coloring,
+    hessian_sparsity,
+    jacobian_sparsity,
+    sparse_hessian,
+    sparse_jacobian,
+    star_coloring,
+)
 from uncertis.numerics.benchmark.profiles import (
     DataProfile,
     PerformanceProfile,
@@ -204,6 +224,14 @@ from uncertis.numerics.benchmark.reference import (
 from uncertis.numerics.checked import (
     CheckedLinearSolve,
     solve_linear_checked,
+)
+from uncertis.numerics.differential_algebra import (
+    MonomialBasis,
+    TaylorMap,
+    TruncatedSeries,
+    monomial_basis,
+    series_variables,
+    taylor_expand,
 )
 from uncertis.numerics.evidence import (
     ERROR_KINDS,
@@ -427,6 +455,20 @@ __all__ = [
     "value_and_vjp",
     "value_gradient_and_hessian",
     "vector_jacobian_product",
+    "MonomialBasis",
+    "SparsityPattern",
+    "TaylorMap",
+    "TruncatedSeries",
+    "acyclic_coloring",
+    "column_coloring",
+    "hessian_sparsity",
+    "jacobian_sparsity",
+    "monomial_basis",
+    "series_variables",
+    "sparse_hessian",
+    "sparse_jacobian",
+    "star_coloring",
+    "taylor_expand",
     "DataProfile",
     "PerformanceProfile",
     "ReferenceComparison",
