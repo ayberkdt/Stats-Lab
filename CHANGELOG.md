@@ -133,7 +133,10 @@ the mathematics re-derived.
   `converged=True`, for twelve references moved by `32` or more; it
   starts at the centre of the references, and `QuadraticGainFit` has
   three new fields with defaults that hold the model about that
-  centre.
+  centre. `ExperimentCampaign.infer` returned a standard uncertainty
+  of zero for reference levels moved by `2^30`; the calibrate event
+  stores the centre of its line, and the inference and the
+  validation of a campaign use it.
 - `uq`: the variance of the slope of `straight_line_posterior` was wrong
   in the fourth digit at an offset of `2^40`. `kendall_tau` was `0.0` for data multiplied
   by `2^-600`. `observed_order_of_accuracy` is finite when a difference

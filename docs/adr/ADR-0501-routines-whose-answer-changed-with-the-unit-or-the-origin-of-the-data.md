@@ -353,7 +353,16 @@ repaired.
     sample; the case was found by repeating the check of item 36 on the
     straight-line fit.
     `holdout_check` calls the function with the coefficients of its
-    fit. `multichannel_inverse_prediction` and
+    fit, and so does the inference of an `ExperimentCampaign`, whose
+    calibrate event stores the coefficients at zero and whose line is
+    rebuilt from them. For a campaign of twelve records at the levels
+    `1, 2, 3, 4`, with data that are exact doubles at every offset,
+    the inferred standard uncertainty was high by `9.0e-6` with the
+    levels moved by `2^20`, high by `3.4e-3` at `2^26`, exactly zero
+    at `2^30` for an indication known to `0.1`, and low by `2.9` per
+    cent at `2^40`; the validation of the held-out level was refused
+    at `2^30` because its combined uncertainty was zero.
+    `multichannel_inverse_prediction` and
     `correlated_standards_study` call it with coefficients at zero of
     their own: for two channels on the same references the first
     returned a standard uncertainty high by `5.6e-4` at `2^26`, and the
@@ -679,7 +688,24 @@ repaired.
     `StraightLineFit.inverse_prediction(z, u_z)` uses the coefficients
     at zero while they pass that test, so that its results near zero are
     those of the plain call bit for bit, and the centred fields when the
-    plain call is refused; `holdout_check` calls it.
+    plain call is refused; `holdout_check` calls it. The calibrate
+    event of a campaign stores `centre`, `centred_intercept` and
+    `centred_covariance` with the line, the line rebuilt from the
+    event holds them, and the inference of a campaign goes through
+    the method. The schema version of the record is unchanged: a
+    reader of the previous form ignores the three keys, and a record
+    without them is read as before, its inference far from zero
+    refused. For the campaign of the context the inferred value and
+    its uncertainty, and the prediction, uncertainty and normalized
+    error of the held-out level, are those of rational arithmetic to
+    a relative `1e-9` at every offset up to `2^30`. At `2^40` the
+    uncertainty is low by `2.7e-6`: the value of the line at the
+    centre is of the size of the indications and is rounded to their
+    spacing, `2^-11` there, which is a loss in proportion to the
+    offset and not to its square. Between the two forms of the
+    repair, with the plain call refused and the campaign unchanged,
+    the inference and the validation of the campaign were refused
+    from `2^20`.
     `multichannel_inverse_prediction` and `correlated_standards_study`
     hold no centred description: for the examples of the context they
     are refused from `2^26`, where they returned a wrong value, and the
@@ -766,8 +792,9 @@ was lost. Changes that a caller can see:
   cancel beyond forty bits; for references whose distance from zero is
   more than a few million times their spread it returned a wrong
   uncertainty before. Between the origin and that refusal it loses
-  digits in proportion to the offset, as before. `holdout_check` is
-  answered about the centre there; `multichannel_inverse_prediction`,
+  digits in proportion to the offset, as before. `holdout_check` and
+  the inference and validation of a campaign are answered about the
+  centre there; `multichannel_inverse_prediction`,
   `correlated_standards_study` and any caller that passes coefficients
   at zero are refused, and have to subtract a constant near the
   references before fitting.
@@ -815,9 +842,19 @@ Measured on the repaired code:
   separate-covariance modules convert to a `MatrixGainFit` carry no
   centre and take the previous path of the inverse prediction. They have
   not been examined with data far from zero.
-- The inference of a measurement campaign calls the plain inverse
-  prediction with the coefficients of its fit and was not examined
-  far from zero; the refusal of item 43 reaches it.
+- **Campaign records.** The `fit` mapping of a calibrate event has
+  three new keys, `centre`, `centred_intercept` and
+  `centred_covariance`, and the hash of an event that holds them
+  differs from the one the previous code would have written for the
+  same data. A saved campaign is verified against the hashes it
+  holds, so a record written before is read and resumed as before;
+  its line has no centre, and its inference far from zero is
+  refused until the calibration is repeated.
+- With the indications moved as well as the references, the value of
+  the line at the centre is rounded to the spacing of the
+  indications. The uncertainty of an inverse prediction then loses
+  digits in proportion to the offset: `2.7e-6` for indications near
+  `2^41`.
 - With the readings moved as well as the references, the variance of
   item 36 agrees with the unmoved one to a relative `5e-8` at `2^30` and
   `5e-5` at `2^40`, which is a loss in proportion to the offset.
@@ -878,6 +915,7 @@ repair of item 11 did not.
 | `tests/test_assurance_guard_ar1_origin.py` | 18 failed, 7 passed, 10 subtests | 7 passed, 28 subtests |
 | `tests/test_assurance_guard_bandwidth_scale.py` | 77 failed, 11 passed, 87 subtests | 17 passed, 158 subtests |
 | `tests/test_assurance_guard_bayesian_gp_inputs.py` | 8 failed, 5 passed, 5 subtests | 7 passed, 11 subtests |
+| `tests/test_assurance_guard_campaign_inverse_origin.py` | 21 failed, 4 passed, 2 subtests | 11 passed, 16 subtests |
 | `tests/test_assurance_guard_common_mean_scale.py` | 10 failed, 5 passed, 2 subtests | 6 passed, 11 subtests |
 | `tests/test_assurance_guard_concordance_scale.py` | 10 failed, 6 passed, 3 subtests | 8 passed, 11 subtests |
 | `tests/test_assurance_guard_confidence_sequence_origin.py` | 31 failed, 18 passed, 13 subtests | 21 passed, 41 subtests |
@@ -922,10 +960,10 @@ repair of item 11 did not.
 
 Further checks:
 
-- The 45 test files of the table and the tests of the screen, on Linux
-  under Python 3.11 and under Python 3.13: 514 passed and
-  6136 subtests passed under each.
-- 290 mutants of the repaired lines are registered in
+- The 46 test files of the table and the tests of the screen, on Linux
+  under Python 3.11 and under Python 3.13: 525 passed and
+  6152 subtests passed under each.
+- 302 mutants of the repaired lines are registered in
   `tools/mutation_check.py` under names that begin with `adr0501_`. Each
   was run against the tests named for it, and each is killed. Eleven
   further mutants are not registered; the progress document describes

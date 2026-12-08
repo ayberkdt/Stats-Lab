@@ -247,12 +247,12 @@ called 357 functions and reported 80. A report is a lead: each was
 reproduced, with a value derived independently, before it was recorded.
 Forty-four defects were repaired, each with a test that fails on the
 previous code; two more are recorded and open, one of them of the
-second rank. The 45 test files hold 487 tests with 6136
+second rank. The 46 test files hold 498 tests with 6152
 subtests.
 
 | Record | Area | Findings (P0 / P1 / P2 / P3) | Tests (passed, subtests) | Status |
 |---|---|---|---|---|
-| ADR-0501 | Distributions with a scale, quantile types, weighted and shape moments, dependence measures, bandwidths and kernel densities, robust means, diagnostics of Markov chains, the Laplace approximation, Gaussian-process surrogates, sparse distillation, the Bayesian straight line, the matrix gain fit, polygon area, the AR(1) baseline, agreement statistics, confidence sequences, linear models and variance inflation, kernel and spline smoothers, the normal fit of incomplete data, effect sizes, norms of inverse problems, the modal assurance criterion, the inverse prediction of the matrix gain fit, the concordance interval, the dispersion ellipse, L-moments and the mean residual life, robust location, the common-mean fit, the inverse prediction from a straight line and from the quadratic gain model, the cubic gain fit | 46 (21 / 3 / 21 / 1) | `test_assurance_guard_agreement_origin` 14, 46; `_guard_ar1_origin` 7, 28; `_guard_bandwidth_scale` 17, 158; `_guard_bayesian_gp_inputs` 7, 11; `_guard_common_mean_scale` 6, 11; `_guard_concordance_scale` 8, 11; `_guard_confidence_sequence_origin` 21, 41; `_guard_correlation_scale` 8, 126; `_guard_dispersion_ellipse_scale` 8, 11; `_guard_distance_correlation` 8, 47; `_guard_distribution_moments` 16, 665; `_guard_distribution_moments_bounded` 11, 159; `_guard_distribution_moments_discrete` 7, 45; `_guard_edmd_index` 4, 5; `_guard_effect_size_scale` 9, 47; `_guard_euclidean_norm` 14, 33; `_guard_extremes_scale` 9, 62; `_guard_gp_output_scale` 17, 35; `_guard_huber_origin` 6, 14; `_guard_incomplete_normal_origin` 10, 49; `_guard_kernel_regression_origin` 11, 100; `_guard_line_inverse_origin` 34, 69; `_guard_line_posterior` 6, 24; `_guard_matrix_gain_inverse_origin` 9, 33; `_guard_matrix_gain_origin` 11, 48; `_guard_mcmc_diagnostics` 27, 233; `_guard_modal_mac` 8, 38; `_guard_moment_refusals` 7, 92; `_guard_multivariate_kde_fields` 3, 4; `_guard_multivariate_kde_scale` 12, 55; `_guard_observed_order` 9, 27; `_guard_polygon_area_origin` 9, 328; `_guard_quadratic_gain_inverse_origin` 19, 44; `_guard_quantile_types` 6, 449; `_guard_rank_correlation` 9, 22; `_guard_reliability_variance` 15, 65; `_guard_robust_location_offset` 4, 7; `_guard_robust_mean_scale` 13, 46; `_guard_shape_moments_scale` 7, 43; `_guard_sparse_distillation` 11, 22; `_guard_spline_origin` 11, 45; `_guard_three_point_quantiles` 11, 996; `_guard_triangular_scale` 9, 1200; `_guard_vif_origin` 11, 519; `_guard_warped_gp_scale` 8, 23 | `fixed`; items 45 and 46 `open` |
+| ADR-0501 | Distributions with a scale, quantile types, weighted and shape moments, dependence measures, bandwidths and kernel densities, robust means, diagnostics of Markov chains, the Laplace approximation, Gaussian-process surrogates, sparse distillation, the Bayesian straight line, the matrix gain fit, polygon area, the AR(1) baseline, agreement statistics, confidence sequences, linear models and variance inflation, kernel and spline smoothers, the normal fit of incomplete data, effect sizes, norms of inverse problems, the modal assurance criterion, the inverse prediction of the matrix gain fit, the concordance interval, the dispersion ellipse, L-moments and the mean residual life, robust location, the common-mean fit, the inverse prediction from a straight line and from the quadratic gain model, the cubic gain fit | 46 (21 / 3 / 21 / 1) | `test_assurance_guard_agreement_origin` 14, 46; `_guard_ar1_origin` 7, 28; `_guard_bandwidth_scale` 17, 158; `_guard_bayesian_gp_inputs` 7, 11; `_guard_campaign_inverse_origin` 11, 16; `_guard_common_mean_scale` 6, 11; `_guard_concordance_scale` 8, 11; `_guard_confidence_sequence_origin` 21, 41; `_guard_correlation_scale` 8, 126; `_guard_dispersion_ellipse_scale` 8, 11; `_guard_distance_correlation` 8, 47; `_guard_distribution_moments` 16, 665; `_guard_distribution_moments_bounded` 11, 159; `_guard_distribution_moments_discrete` 7, 45; `_guard_edmd_index` 4, 5; `_guard_effect_size_scale` 9, 47; `_guard_euclidean_norm` 14, 33; `_guard_extremes_scale` 9, 62; `_guard_gp_output_scale` 17, 35; `_guard_huber_origin` 6, 14; `_guard_incomplete_normal_origin` 10, 49; `_guard_kernel_regression_origin` 11, 100; `_guard_line_inverse_origin` 34, 69; `_guard_line_posterior` 6, 24; `_guard_matrix_gain_inverse_origin` 9, 33; `_guard_matrix_gain_origin` 11, 48; `_guard_mcmc_diagnostics` 27, 233; `_guard_modal_mac` 8, 38; `_guard_moment_refusals` 7, 92; `_guard_multivariate_kde_fields` 3, 4; `_guard_multivariate_kde_scale` 12, 55; `_guard_observed_order` 9, 27; `_guard_polygon_area_origin` 9, 328; `_guard_quadratic_gain_inverse_origin` 19, 44; `_guard_quantile_types` 6, 449; `_guard_rank_correlation` 9, 22; `_guard_reliability_variance` 15, 65; `_guard_robust_location_offset` 4, 7; `_guard_robust_mean_scale` 13, 46; `_guard_shape_moments_scale` 7, 43; `_guard_sparse_distillation` 11, 22; `_guard_spline_origin` 11, 45; `_guard_three_point_quantiles` 11, 996; `_guard_triangular_scale` 9, 1200; `_guard_vif_origin` 11, 519; `_guard_warped_gp_scale` 8, 23 | `fixed`; items 45 and 46 `open` |
 | ADR-0502 | The screen as a tool of the repository, the file of functions it is expected to report, the declared range of sums of squares | none of its own | `test_assurance_metamorphic_screen` 27, 0 | tool and declared limits |
 
 Nine of the twenty-one findings of the first rank occur at ordinary
@@ -272,7 +272,7 @@ of magnitude `1e-81` and below or `1e100` and above. The cubic gain
 fit, of the second rank and open, refuses the same references moved by
 `2^10`.
 
-290 mutants of the repaired lines are registered in
+302 mutants of the repaired lines are registered in
 `tools/mutation_check.py` and all are killed. Eleven mutants written for
 these repairs are not registered, and the score does not count them.
 Five are claimed to be equivalent and have not been reviewed by a second
@@ -471,18 +471,18 @@ ADR-0498 to ADR-0502: it has not been measured on the code of those
 records. The campaign of 523 mutants was run on commit `b25e1e4e`,
 which holds the mutants of ADR-0498 to ADR-0500 and precedes ADR-0501;
 the mutants of ADR-0501 were each run against their own tests. The two
-whole-suite runs of the table were made on commit `8a5250c2`. The commit
-that holds this text adds the repairs of items 43 and 44 of ADR-0501
-with their tests; it reaches the main branch only after both suites have passed on
-it, and its totals are not in the table. None of this is a
-certification claim.
+whole-suite runs of the table were made on commit `8a5250c2`. The commits
+after it add the repairs of items 43 and 44 of ADR-0501 and the use of
+the centred line by a campaign, with their tests; each reaches the main
+branch only after both suites have passed on it, and their totals are
+not in the table. None of this is a certification claim.
 
 | Gate | Measured | Not met, or not measured |
 |---|---|---|
 | A, freeze and reproduce | Baseline, finding ledger, coverage map and wave plan of this document. `python tools/assurance_ledger.py --gate`: 287 findings, consistent | Nothing open in steps 1 to 4 of this document |
 | B, numerical core | The findings of the core audit (C01 to C28) and of the guard branches (ADR-0497) with their tests; the certified-reference results above | One P0 `partial` (C02, the rounding floor of the convex QP), one P1 `open` (ADR-0494, item 8: absolute stopping tests of four optimizers) and one P1 `partial` (ADR-0497, item 11: a zero difference gradient accepted at the start). The three block the ledger gate, as does the open P1 of gate C |
 | C, dynamics and scientific consumers | ADR-0481 to ADR-0496: 98 findings; ADR-0498 to ADR-0501: 143 findings; each reproduced, and all but two repaired | Declared restrictions (the open observations below). The screen of ADR-0502 could call 357 of 4,068 public functions; the others were not screened. One P1 `open` (ADR-0501, item 45: the cubic gain fit refuses references that lie away from zero); it blocks the ledger gate. No adaptive-step or stiff ODE oracle. Statistical validation and error budgets are covered in part only |
-| D, assurance expansion | Coverage, mutation and suite numbers in the table below | P0 and P1 are not all closed (gate B). The branch coverage of the whole package is below its target and was not measured on the code of ADR-0498 to ADR-0502. One mutant of the campaign survives; it is proposed as equivalent, and the programme lets one surviving mutant block the gate until a reviewer has classified it. The 290 mutants of ADR-0501 were each run against their own tests only; the campaign has not been run on a commit that holds them. Eleven mutants written for ADR-0501 are not listed: five claimed to be equivalent, two that remove a step that is redundant, and four that survive. The mutants are a list written by hand, not a generated mutation of the code base. The branches without a test carry reasons that have not been reviewed by a second person |
+| D, assurance expansion | Coverage, mutation and suite numbers in the table below | P0 and P1 are not all closed (gate B). The branch coverage of the whole package is below its target and was not measured on the code of ADR-0498 to ADR-0502. One mutant of the campaign survives; it is proposed as equivalent, and the programme lets one surviving mutant block the gate until a reviewer has classified it. The 302 mutants of ADR-0501 were each run against their own tests only; the campaign has not been run on a commit that holds them. Eleven mutants written for ADR-0501 are not listed: five claimed to be equivalent, two that remove a step that is redundant, and four that survive. The mutants are a list written by hand, not a generated mutation of the code base. The branches without a test carry reasons that have not been reviewed by a second person |
 | E, independent acceptance | Not run | All of it |
 
 | Quantity (gate D) | Value | Target | Command |
@@ -494,8 +494,8 @@ certification claim.
 | Mutants listed at the campaign | 523 | | `python tools/mutation_check.py --timeout 1500 --json <file>` in an untouched tree of commit `b25e1e4e` |
 | Killed, survived, invalid | 521, 1, 1 | all killed, not met | the same run; the source and test trees were byte-identical before and after |
 | Mutation score | 99.81 % | 90 % | killed / (killed + survived); no mutant timed out or failed to import. The invalid mutant named a line that a repair had changed on that commit; its text was corrected afterwards, and on `8a5250c2` it is killed |
-| Mutants listed now | 813 | | `python tools/mutation_check.py --list` |
-| Mutants added since the campaign | 290 (ADR-0501): each killed by the tests named for it | all killed | the same tool with `--only` or the same mutation applied to a copy of the tree, on the commit that registered each; not one run over the whole list |
+| Mutants listed now | 825 | | `python tools/mutation_check.py --list` |
+| Mutants added since the campaign | 302 (ADR-0501): each killed by the tests named for it | all killed | the same tool with `--only` or the same mutation applied to a copy of the tree, on the commit that registered each; not one run over the whole list |
 | Whole suite, Linux (Python 3.12) | 19,895 passed, 155 skipped, 68,182 subtests passed, no failure | all pass | `python -m pytest` on a copy of commit `8a5250c2` unpacked in a `python:3.12-slim` container, six shards |
 | Whole suite, Windows (Python 3.12) | 19,937 tests, 118 skipped, no failure | all pass | `python -m unittest` over the modules that `python tools/ci_test_report.py` discovers, in four processes, on commit `8a5250c2` |
 | Open P0 and P1 | 1 P0 `partial` (C02), 1 P1 `open` (ADR-0494.8), 1 P1 `open` (ADR-0501.45), 1 P1 `partial` (ADR-0497.11) | 0 | `python tools/assurance_ledger.py --gate` |
@@ -631,8 +631,11 @@ workflow.
   and `joint_inverse_prediction` loses digits in proportion to the
   offset (P2). `multichannel_inverse_prediction` and
   `correlated_standards_study` are refused far from zero, where they
-  returned wrong values; the inference of a measurement campaign was not
-  examined there.
+  returned wrong values. The inference of an `ExperimentCampaign`
+  returned a standard uncertainty of zero for reference levels moved
+  by `2^30`; its calibrate event now stores the centre of the line,
+  and the inference and the validation are those of the unmoved
+  levels.
 - **What the repairs of ADR-0501 leave, and what the screen of ADR-0502
   does not cover.** The record lists what was measured and not repaired
   (among others the entropy of a gamma law of shape `1e16` and the log
