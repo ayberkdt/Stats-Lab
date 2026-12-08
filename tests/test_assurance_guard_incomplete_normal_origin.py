@@ -208,7 +208,7 @@ class IncompleteNormalOriginTests(unittest.TestCase):
                     )
 
     def test_start_values_follow_the_data(self) -> None:
-        """A start ``(mu, Sigma)`` given in the shifted coordinates gives the same fit."""
+        """A start ``(mu, Sigma)`` in the shifted coordinates gives the same fit."""
         rows = sample_rows(20, 93, missing=True)
         base = fit_incomplete_multivariate_normal(rows)
         shift = (2.0**30, -(2.0**20))
