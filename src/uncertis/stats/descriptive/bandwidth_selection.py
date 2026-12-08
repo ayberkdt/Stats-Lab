@@ -42,6 +42,7 @@ from dataclasses import dataclass
 
 from uncertis.core import coerce_finite_sample
 from uncertis.numerics.optimize import brent_root
+from uncertis.stats.descriptive.descriptive import standard_deviation
 
 METHODS = ("likelihood", "ucv", "bcv")
 _SQRT_PI = math.sqrt(math.pi)
@@ -114,6 +115,64 @@ def _positive_bandwidth(bandwidth: float) -> float:
     if not (math.isfinite(h) and h > 0.0):
         raise ValueError("bandwidth must be positive and finite")
     return h
+
+
+def _unit_sample(sample: Sequence[float]) -> tuple[tuple[float, ...], int]:
+    """Return the sample multiplied by ``2**-k`` and the integer ``k``.
+
+    ``k`` is chosen so that the range of the scaled sample lies in
+    ``[0.5, 1)``. The scaling is exact, and every criterion below depends on
+    the data only through ``(x_i - x_j)/h``, so evaluating it on the scaled
+    sample with the scaled bandwidth can neither overflow nor underflow
+    however far the unit of the data is from one.
+
+    References:
+        [EQ-STAT-KDE-004]. No new equation.
+
+    """
+    half_range = 0.5 * max(sample) - 0.5 * min(sample)
+    shift = math.frexp(half_range)[1] + 1
+    return tuple(math.ldexp(v, -shift) for v in sample), shift
+
+
+def _to_unit(bandwidth: float, shift: int) -> float:
+    """Return ``bandwidth * 2**-shift``, which must be positive and finite.
+
+    Raises:
+        ValueError: If the bandwidth is too small or too large to be compared
+            with the spread of the sample in double precision.
+
+    References:
+        [EQ-STAT-KDE-004]. No new equation.
+
+    """
+    try:
+        scaled = math.ldexp(bandwidth, -shift)
+    except OverflowError:
+        scaled = math.inf
+    if not 0.0 < scaled < math.inf:
+        raise ValueError(
+            "the bandwidth is too small or too large relative to the spread "
+            "of the sample"
+        )
+    return scaled
+
+
+def _from_unit(value: float, shift: int, name: str) -> float:
+    """Return ``value * 2**shift``.
+
+    Raises:
+        ValueError: If the result exceeds the largest double; the message
+            names ``name``.
+
+    References:
+        [EQ-STAT-KDE-004]. No new equation.
+
+    """
+    try:
+        return math.ldexp(value, shift)
+    except OverflowError:
+        raise ValueError(f"the {name} exceeds the largest double") from None
 
 
 def _pair_squares(sample: Sequence[float]) -> tuple[float, ...]:
@@ -198,8 +257,10 @@ def kde_loo_log_likelihood(
         give large negative values computed without underflow).
 
     Raises:
-        ValueError: For fewer than two observations, a constant sample, or a
-            non-positive bandwidth.
+        ValueError: For fewer than two observations, a constant sample, a
+            non-positive bandwidth, or a bandwidth so small or so large
+            against the spread of the sample that it is zero or beyond the
+            double range in units of that spread.
 
     Equation:
         [EQ-STAT-KDE-004].
@@ -210,7 +271,12 @@ def kde_loo_log_likelihood(
     """
     sample = _sample(values)
     h = _positive_bandwidth(bandwidth)
-    return _loo_terms(_row_squares(sample), h, 1, leave_one_out=leave_one_out)[0]
+    unit, shift = _unit_sample(sample)
+    rows = _row_squares(unit)
+    value = _loo_terms(
+        rows, h=_to_unit(h, shift), dimension=1, leave_one_out=leave_one_out
+    )[0]
+    return value - len(sample) * shift * math.log(2.0)
 
 
 def _ucv_terms(squares: Sequence[float], n: int, h: float) -> tuple[float, float]:
@@ -283,8 +349,10 @@ def kde_ucv(values: Iterable[float], bandwidth: float) -> float:
         The score (lower is better).
 
     Raises:
-        ValueError: For fewer than two observations, a constant sample, or a
-            non-positive bandwidth.
+        ValueError: For fewer than two observations, a constant sample, a
+            non-positive bandwidth, or a bandwidth so small or so large
+            against the spread of the sample that it is zero or beyond the
+            double range in units of that spread.
 
     Equation:
         [EQ-STAT-KDE-005].
@@ -295,7 +363,9 @@ def kde_ucv(values: Iterable[float], bandwidth: float) -> float:
     """
     sample = _sample(values)
     h = _positive_bandwidth(bandwidth)
-    return _ucv_terms(_pair_squares(sample), len(sample), h)[0]
+    unit, shift = _unit_sample(sample)
+    score = _ucv_terms(_pair_squares(unit), len(sample), _to_unit(h, shift))[0]
+    return _from_unit(score, -shift, "score")
 
 
 def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
@@ -315,8 +385,10 @@ def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
         The score (lower is better).
 
     Raises:
-        ValueError: For fewer than two observations, a constant sample, or a
-            non-positive bandwidth.
+        ValueError: For fewer than two observations, a constant sample, a
+            non-positive bandwidth, or a bandwidth so small or so large
+            against the spread of the sample that it is zero or beyond the
+            double range in units of that spread.
 
     Equation:
         [EQ-STAT-KDE-005].
@@ -327,7 +399,9 @@ def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
     """
     sample = _sample(values)
     h = _positive_bandwidth(bandwidth)
-    return _bcv_terms(_pair_squares(sample), len(sample), h)[0]
+    unit, shift = _unit_sample(sample)
+    score = _bcv_terms(_pair_squares(unit), len(sample), _to_unit(h, shift))[0]
+    return _from_unit(score, -shift, "score")
 
 
 def oversmoothed_bandwidth(values: Iterable[float]) -> float:
@@ -340,7 +414,8 @@ def oversmoothed_bandwidth(values: Iterable[float]) -> float:
         The oversmoothed bandwidth with the ``n - 1`` standard deviation.
 
     Raises:
-        ValueError: For fewer than two observations or a constant sample.
+        ValueError: For fewer than two observations, a constant sample, or a
+            standard deviation above the largest double.
 
     Equation:
         [EQ-STAT-KDE-005].
@@ -350,10 +425,14 @@ def oversmoothed_bandwidth(values: Iterable[float]) -> float:
 
     """
     sample = _sample(values)
-    n = len(sample)
-    centre = math.fsum(sample) / n
-    sd = math.sqrt(math.fsum((v - centre) ** 2 for v in sample) / (n - 1))
-    return 1.144 * sd * math.pow(n, -0.2)
+    try:
+        sd = standard_deviation(sample, ddof=1)
+    except OverflowError:
+        raise ValueError(
+            "the standard deviation behind the oversmoothed bandwidth exceeds "
+            "the largest double"
+        ) from None
+    return 1.144 * math.pow(len(sample), -0.2) * sd
 
 
 def _maximize_log_bandwidth(
@@ -450,8 +529,16 @@ def select_kde_bandwidth(
     Returns:
         :class:`BandwidthSelection`.
 
+    The search is carried out on the sample multiplied by a power of two, so
+    the selected bandwidth and the interval ends are exactly the values for
+    data of unit scale times that scale, for every scale from ``2**-1000`` to
+    ``2**1000`` at which they are representable.
+
     Raises:
-        ValueError: For an invalid sample, method, interval, or grid size.
+        ValueError: For an invalid sample, method, interval, or grid size, an
+            interval end that is zero or beyond the double range once divided
+            by the spread of the sample, or a result above the largest
+            double.
 
     Warns:
         RuntimeWarning: When the optimum lies on an end of the interval, for
@@ -472,17 +559,21 @@ def select_kde_bandwidth(
         raise ValueError(f"method must be one of {METHODS}")
     if isinstance(grid_size, bool) or not isinstance(grid_size, int) or grid_size < 3:
         raise ValueError("grid_size must be an integer of at least 3")
-    reference = oversmoothed_bandwidth(sample)
-    low = 0.1 * reference if lower is None else _positive_bandwidth(lower)
+    n = len(sample)
+    unit, shift = _unit_sample(sample)
+    reference = oversmoothed_bandwidth(unit)
+    if lower is None:
+        low = 0.1 * reference
+    else:
+        low = _to_unit(_positive_bandwidth(lower), shift)
     if upper is None:
         high = (2.0 if method == "likelihood" else 1.0) * reference
     else:
-        high = _positive_bandwidth(upper)
+        high = _to_unit(_positive_bandwidth(upper), shift)
     if not low < high:
         raise ValueError("the search interval must satisfy lower < upper")
-    n = len(sample)
     if method == "likelihood":
-        rows = _row_squares(sample)
+        rows = _row_squares(unit)
 
         def criterion(h: float) -> tuple[float, float]:
             """Return the LOO log-likelihood and its ``log h`` derivative.
@@ -494,7 +585,7 @@ def select_kde_bandwidth(
             return _loo_terms(rows, h, 1, leave_one_out=True)
 
     else:
-        squares = _pair_squares(sample)
+        squares = _pair_squares(unit)
         terms = _ucv_terms if method == "ucv" else _bcv_terms
 
         def criterion(h: float) -> tuple[float, float]:
@@ -510,6 +601,13 @@ def select_kde_bandwidth(
     h, value, at_boundary, evaluations = _maximize_log_bandwidth(
         criterion, low, high, grid_size=grid_size, largest_local=method == "bcv"
     )
+    h = _from_unit(h, shift, "selected bandwidth")
+    low = _from_unit(low, shift, "lower end of the search interval")
+    high = _from_unit(high, shift, "upper end of the search interval")
+    if method == "likelihood":
+        criterion_value = value - n * shift * math.log(2.0)
+    else:
+        criterion_value = _from_unit(-value, -shift, "score")
     if at_boundary:
         warnings.warn(
             f"the {method} bandwidth optimum lies on an end of the search "
@@ -520,7 +618,7 @@ def select_kde_bandwidth(
     return BandwidthSelection(
         bandwidth=h,
         method=method,
-        criterion=value if method == "likelihood" else -value,
+        criterion=criterion_value,
         lower=low,
         upper=high,
         at_boundary=at_boundary,

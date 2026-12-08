@@ -168,16 +168,25 @@ def _observations(values: Iterable[object], *, name: str) -> list[tuple[float, .
     return points
 
 
-def _centred_distances(points: list[tuple[float, ...]]) -> list[list[float]]:
-    """Return the double-centred Euclidean distance matrix.
+def _centred_distances(
+    points: list[tuple[float, ...]],
+) -> tuple[list[list[float]], int]:
+    """Return the double-centred Euclidean distance matrix and its scale.
 
     ``A_kl = a_kl - abar_k. - abar_.l + abar_..`` with ``a_kl = |x_k - x_l|``.
+    The observations are first multiplied by a power of two that brings the
+    largest coordinate into ``[0.5, 1)``, and the distances by a second one
+    that brings the largest distance into ``[0.5, 1)``; both are exact, so
+    the matrix neither overflows nor underflows however large or small the
+    unit of the data is.
 
     Args:
         points: Observations of one common dimension.
 
     Returns:
-        The ``n x n`` matrix ``A``; its rows and columns sum to zero.
+        The ``n x n`` matrix ``A`` of the scaled distances, whose rows and
+        columns sum to zero, and the integer ``e`` such that the matrix of the
+        original distances is ``2**e`` times ``A``.
 
     Equation:
         [EQ-STAT-DEP-003].
@@ -187,21 +196,59 @@ def _centred_distances(points: list[tuple[float, ...]]) -> list[list[float]]:
 
     """
     n = len(points)
+    top = max(abs(component) for point in points for component in point)
+    shift = math.frexp(top)[1] if top > 0.0 else 0
+    unit = [tuple(math.ldexp(c, -shift) for c in point) for point in points]
     distance = [[0.0] * n for _ in range(n)]
     for k in range(n):
         for index in range(k + 1, n):
-            value = math.dist(points[k], points[index])
+            value = math.dist(unit[k], unit[index])
             distance[k][index] = value
             distance[index][k] = value
+    longest = max(max(row) for row in distance)
+    if longest > 0.0:
+        again = math.frexp(longest)[1]
+        shift += again
+        distance = [[math.ldexp(v, -again) for v in row] for row in distance]
     row_means = [math.fsum(row) / n for row in distance]
     grand = math.fsum(row_means) / n
-    return [
+    centred = [
         [
             distance[k][index] - row_means[k] - row_means[index] + grand
             for index in range(n)
         ]
         for k in range(n)
     ]
+    return centred, shift
+
+
+def _scaled_root(value: float, exponent: int, *, name: str) -> float:
+    """Return ``sqrt(value) * 2**(exponent / 2)`` without an intermediate overflow.
+
+    Args:
+        value: Non-negative square of the quantity at unit scale.
+        exponent: Integer ``e``; the quantity squared is ``2**e * value``.
+        name: Quantity name for the error message.
+
+    Returns:
+        The root, correctly rounded when it is subnormal or zero.
+
+    Raises:
+        ValueError: If the root exceeds the largest double.
+
+    References:
+        [REF-SZEKELY-RIZZO-BAKIROV-2007]. No equation is evaluated.
+
+    """
+    if value <= 0.0:
+        return 0.0
+    odd = exponent % 2
+    try:
+        return math.ldexp(math.sqrt(value * (1 << odd)), (exponent - odd) // 2)
+    except OverflowError:
+        raise ValueError(
+            f"the {name} exceeds the largest double: the data are too large"
+        ) from None
 
 
 @dataclass(frozen=True, slots=True)
@@ -265,6 +312,12 @@ def distance_correlation(
     ``1/(R + 1)``. Time and memory are ``O(n^2)`` (``O(R n^2)`` with the
     test).
 
+    The distance matrices are formed from observations scaled by powers of
+    two, so ``dCor_n`` and the p-value are the same for every positive scale
+    of either sample, however far from one, and ``dCov_n`` and ``dVar_n``
+    carry the scale of the data (``sqrt(s_x s_y)`` and ``s``). A result
+    below the smallest double is returned rounded (a subnormal or zero).
+
     Args:
         x: ``n`` scalars or vectors of one common dimension.
         y: ``n`` paired scalars or vectors (the dimension may differ from
@@ -278,8 +331,9 @@ def distance_correlation(
 
     Raises:
         ValueError: If inputs are invalid, the sample sizes differ, fewer
-            than two observations are given, or ``permutations`` is
-            negative.
+            than two observations are given, ``permutations`` is
+            negative, or a distance covariance or variance exceeds the
+            largest double (the message names it).
 
     Equation:
         [EQ-STAT-DEP-003], [EQ-STAT-DEP-004].
@@ -299,8 +353,8 @@ def distance_correlation(
         raise ValueError("permutations must be a non-negative integer")
     if permutations < 0:
         raise ValueError("permutations must be a non-negative integer")
-    a = _centred_distances(xs)
-    b = _centred_distances(ys)
+    a, shift_x = _centred_distances(xs)
+    b, shift_y = _centred_distances(ys)
     scale = float(n * n)
     cross = math.fsum(
         math.fsum(u * v for u, v in zip(a[k], b[k], strict=True)) for k in range(n)
@@ -310,6 +364,9 @@ def distance_correlation(
     dvar2_y = math.fsum(v * v for row in b for v in row) / scale
     product = dvar2_x * dvar2_y
     dcor = math.sqrt(dcov2 / math.sqrt(product)) if product > 0.0 else 0.0
+    dcov = _scaled_root(dcov2, shift_x + shift_y, name="distance covariance")
+    dvar_x = _scaled_root(dvar2_x, 2 * shift_x, name="distance variance of x")
+    dvar_y = _scaled_root(dvar2_y, 2 * shift_y, name="distance variance of y")
     p_value: float | None = None
     if permutations > 0:
         generator = resolve_stream(seed).child("distance-permutations").generator()
@@ -328,9 +385,9 @@ def distance_correlation(
         p_value = (1.0 + exceed) / (1.0 + permutations)
     return DistanceCorrelationResult(
         distance_correlation=min(dcor, 1.0),
-        distance_covariance=math.sqrt(dcov2),
-        distance_variance_x=math.sqrt(dvar2_x),
-        distance_variance_y=math.sqrt(dvar2_y),
+        distance_covariance=dcov,
+        distance_variance_x=dvar_x,
+        distance_variance_y=dvar_y,
         observations=n,
         permutations=permutations,
         p_value=p_value,

@@ -10,7 +10,11 @@ from uncertis.stats.descriptive._hyndman_fan import (
     _interpolate,
     hyndman_fan_quantile,
 )
-from uncertis.stats.descriptive.descriptive import _sample_mean
+from uncertis.stats.descriptive.descriptive import (
+    _refined_center,
+    _sample_mean,
+    _scaled_deviations,
+)
 
 
 def _sorted_sample(values: Iterable[float], *, minimum: int = 1) -> tuple[float, ...]:
@@ -311,6 +315,39 @@ def _shape_type(kind: int) -> int:
     return int(kind)
 
 
+def _unit_deviations(sample: tuple[float, ...], message: str) -> list[float]:
+    """Return the deviations from the mean, divided by a power of two.
+
+    The deviations ``d_i = x_i - m`` from the rounded mean ``m`` are divided
+    by a power of two that brings the largest into ``[0.5, 1)``, and their own
+    mean ``e`` is then removed, so they are the deviations from the exact
+    mean to within a rounding of each term. The rounded mean alone leaves an
+    error that enters the third central moment in first order. The moment
+    ratios do not depend on the power of two.
+
+    Args:
+        sample: Finite observations.
+        message: Text of the error raised for equal observations.
+
+    Returns:
+        The centred, scaled deviations, whose largest magnitude is about one.
+
+    Raises:
+        ValueError: With ``message`` if all observations are equal.
+
+    References:
+        [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-JOANES-GILL-1998]. No equation
+        is evaluated.
+
+    """
+    scaled, _ = _scaled_deviations(sample, _refined_center(sample))
+    shift = math.fsum(scaled) / len(scaled)
+    centred = [d - shift for d in scaled]
+    if not any(centred):
+        raise ValueError(message)
+    return centred
+
+
 def skewness(values: Iterable[float], *, type: int = 1) -> float:
     """Return the sample skewness under one of three Joanes-Gill conventions.
 
@@ -326,6 +363,11 @@ def skewness(values: Iterable[float], *, type: int = 1) -> float:
       standard deviation with divisor ``n - 1`` (MINITAB, BMDP; e1071's
       default type 3).
 
+    The moments are formed from deviations divided by a power of two and
+    corrected for the rounding of the mean, so the value is the same for every
+    positive scale of the data, however far from one, and for a common offset
+    large against the spread.
+
     Args:
         values: Finite sample with at least two distinct values (three for
             ``type=2``).
@@ -336,7 +378,7 @@ def skewness(values: Iterable[float], *, type: int = 1) -> float:
         Sample skewness.
 
     Raises:
-        ValueError: If the sample has zero variance, ``type`` is not 1, 2,
+        ValueError: If all values are equal (zero variance), ``type`` is not 1, 2,
             or 3, or ``type=2`` has fewer than three observations.
 
     Equation:
@@ -351,11 +393,9 @@ def skewness(values: Iterable[float], *, type: int = 1) -> float:
     n = len(sample)
     if kind == 2 and n < 3:
         raise ValueError("type 2 skewness needs at least three observations")
-    center = math.fsum(sample) / n
-    m2 = math.fsum((v - center) ** 2 for v in sample) / n
-    if m2 == 0.0:
-        raise ValueError("skewness is undefined for zero variance")
-    m3 = math.fsum((v - center) ** 3 for v in sample) / n
+    unit = _unit_deviations(sample, "skewness is undefined for zero variance")
+    m2 = math.fsum(d * d for d in unit) / n
+    m3 = math.fsum(d * d * d for d in unit) / n
     g1 = float(m3 / m2**1.5)
     if kind == 2:
         return g1 * math.sqrt(n * (n - 1)) / (n - 2)
@@ -379,6 +419,11 @@ def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
       the standard deviation with divisor ``n - 1`` (MINITAB, BMDP; e1071's
       default type 3).
 
+    The moments are formed from deviations divided by a power of two and
+    corrected for the rounding of the mean, so the value is the same for every
+    positive scale of the data, however far from one, and for a common offset
+    large against the spread.
+
     Args:
         values: Finite sample with at least two distinct values (four for
             ``type=2``).
@@ -389,7 +434,7 @@ def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
         Excess kurtosis (zero for a normal law in expectation, asymptotically).
 
     Raises:
-        ValueError: If the sample has zero variance, ``type`` is not 1, 2,
+        ValueError: If all values are equal (zero variance), ``type`` is not 1, 2,
             or 3, or ``type=2`` has fewer than four observations.
 
     Equation:
@@ -404,11 +449,9 @@ def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
     n = len(sample)
     if kind == 2 and n < 4:
         raise ValueError("type 2 kurtosis needs at least four observations")
-    center = math.fsum(sample) / n
-    m2 = math.fsum((v - center) ** 2 for v in sample) / n
-    if m2 == 0.0:
-        raise ValueError("kurtosis is undefined for zero variance")
-    m4 = math.fsum((v - center) ** 4 for v in sample) / n
+    unit = _unit_deviations(sample, "kurtosis is undefined for zero variance")
+    m2 = math.fsum(d * d for d in unit) / n
+    m4 = math.fsum(d**4 for d in unit) / n
     g2 = m4 / (m2 * m2) - 3.0
     if kind == 2:
         return ((n + 1) * g2 + 6.0) * (n - 1) / ((n - 2) * (n - 3))

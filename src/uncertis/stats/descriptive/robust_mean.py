@@ -27,6 +27,7 @@ from uncertis.core.validation import (
     require_finite_real,
 )
 from uncertis.numerics.optimize import brent_root
+from uncertis.stats.descriptive.descriptive import _sample_mean, variance
 
 _ASSIGNMENTS = ("random", "sequential")
 
@@ -222,14 +223,20 @@ def median_of_means(
     for block in range(k):
         size = base + (1 if block < extra else 0)
         members = order[start : start + size]
-        means.append(math.fsum(sample[index] for index in members) / size)
+        means.append(_sample_mean(tuple(sample[index] for index in members)))
         sizes.append(size)
         start += size
     ordered = sorted(means)
     middle = k // 2
-    estimate = (
-        ordered[middle] if k % 2 == 1 else 0.5 * (ordered[middle - 1] + ordered[middle])
-    )
+    if k % 2 == 1:
+        estimate = ordered[middle]
+    else:
+        total = ordered[middle - 1] + ordered[middle]
+        estimate = (
+            0.5 * total
+            if math.isfinite(total)
+            else 0.5 * ordered[middle - 1] + 0.5 * ordered[middle]
+        )
     return MedianOfMeansResult(
         estimate=estimate,
         block_means=tuple(means),
@@ -316,7 +323,8 @@ class CatoniMeanResult:
             when ``scale`` was given.
         variance_estimated: Whether that bound is the sample variance of the
             same data (a heuristic plug-in) rather than a supplied bound.
-        residual: ``sum_i psi(a (x_i - theta))`` at the estimate.
+        residual: ``sum_i psi(a (x_i - theta))`` at the root found, before
+            the estimate is rounded to a double.
         iterations: Root-finder iterations.
         evaluations: Evaluations of the estimating function.
         converged: Whether the root finder met its tolerance.
@@ -336,13 +344,61 @@ class CatoniMeanResult:
     converged: bool
 
 
+def _unit_offsets(
+    sample: tuple[float, ...], lower: float, upper: float
+) -> tuple[list[float], int, bool]:
+    """Return the offsets from ``lower`` divided by a power of two.
+
+    The offsets ``x_i - lower`` are divided by ``2**e`` with ``e`` chosen so
+    that the largest lies in ``[0.5, 1)``; both steps are exact. When the
+    range itself exceeds the largest double the offsets are formed from
+    halves and the flag is true, in which case ``x_i - lower = 2**(e + 1) d_i``.
+
+    Returns:
+        The scaled offsets ``d_i``, the exponent ``e`` and the half flag.
+
+    References:
+        [EQ-STAT-ROB-003]. No new equation.
+
+    """
+    halved = math.isinf(upper - lower)
+    if halved:
+        offsets = [0.5 * x - 0.5 * lower for x in sample]
+    else:
+        offsets = [x - lower for x in sample]
+    exponent = math.frexp(max(offsets))[1]
+    return [math.ldexp(v, -exponent) for v in offsets], exponent, halved
+
+
+def _scaled_or_refuse(value: float, exponent: int, name: str) -> float:
+    """Return ``value * 2**exponent``, which must be positive and finite.
+
+    Raises:
+        ValueError: With a message naming ``name`` when the product is zero or
+            beyond the largest double.
+
+    References:
+        [EQ-STAT-ROB-004]. No new equation.
+
+    """
+    try:
+        scaled = math.ldexp(value, exponent)
+    except OverflowError:
+        scaled = math.inf
+    if not 0.0 < scaled < math.inf:
+        raise ValueError(
+            f"the {name} leaves the double range once scaled to the range of the data"
+        )
+    return scaled
+
+
 def catoni_mean(
     values: Iterable[float],
     *,
     scale: float | None = None,
     variance_bound: float | None = None,
     delta: float = 0.05,
-    tolerance: float = 1e-12,
+    tolerance: float | None = None,
     max_iterations: int = 200,
 ) -> CatoniMeanResult:
     """Return Catoni's M-estimator of the mean.
@@ -354,8 +410,12 @@ def catoni_mean(
     sample minimum and non-positive at the sample maximum, so the root is
     unique and is bracketed by the sample range; Brent's method finds it. As
     ``a -> 0`` the estimate tends to the sample mean because
-    ``psi(x) = x + O(x^3)``. The estimator is translation equivariant but
-    not scale equivariant unless ``a`` is rescaled with the data.
+    ``psi(x) = x + O(x^3)``. The estimator is translation equivariant and is
+    scale equivariant when ``a`` is rescaled with the data: with the default
+    scale, multiplying the data by ``c > 0`` multiplies the estimate by ``c``
+    and the plug-in variance bound by ``c^2``, and a supplied
+    ``variance_bound`` or ``scale`` must be rescaled by ``c^2`` or ``1/c`` by
+    the caller.
 
     When ``scale`` is not given it is ``sqrt(2 log(1/delta) / (n v))``
     ([EQ-STAT-ROB-004]) with ``v = variance_bound``. If no bound is given
@@ -366,13 +426,23 @@ def catoni_mean(
     ``sqrt(v log(1/delta)/n)`` with probability ``1 - delta``; see the source
     for the constants.
 
+    The root is searched for the observations measured from the sample
+    minimum and divided by a power of two near the range, so the search does
+    not overflow or underflow and a large offset of the data costs no
+    accuracy beyond the rounding of the returned estimate to a double.
+    ``residual`` is the value of the estimating function at the root found,
+    before that final rounding. A plug-in variance bound below the smallest
+    double is returned rounded (a subnormal or ``0.0``) although the estimate
+    does not depend on that rounding.
+
     Args:
         values: Finite real observations.
         scale: Positive scale ``a`` in inverse data units.
         variance_bound: Positive bound on the variance, used for the default
             scale. Ignored when ``scale`` is given.
         delta: Failure probability in ``(0, 1)`` for the default scale.
-        tolerance: Absolute tolerance of the root search in data units.
+        tolerance: Positive absolute tolerance of the root search in data
+            units; by default ``1e-12`` times the sample range.
         max_iterations: Maximum root-finder iterations.
 
     Returns:
@@ -380,7 +450,10 @@ def catoni_mean(
 
     Raises:
         TypeError: If an observation is not real.
-        ValueError: If the sample is empty or an argument is out of range.
+        ValueError: If the sample is empty, an argument is out of range, or
+            the plug-in variance bound, the default scale, or a supplied
+            ``scale`` or ``variance_bound`` rescaled to the range of the data
+            leaves the double range (the message names the quantity).
 
     Equation:
         [EQ-STAT-ROB-003], [EQ-STAT-ROB-004], [EQ-OPT-BRENT-001].
@@ -391,9 +464,11 @@ def catoni_mean(
     """
     sample = coerce_finite_sample(values)
     n = len(sample)
-    stop = require_finite_real(tolerance, name="tolerance")
-    if not stop > 0.0:
-        raise ValueError("tolerance must be positive")
+    stop: float | None = None
+    if tolerance is not None:
+        stop = require_finite_real(tolerance, name="tolerance")
+        if not stop > 0.0:
+            raise ValueError("tolerance must be positive")
     if isinstance(max_iterations, bool) or not isinstance(max_iterations, int):
         raise ValueError("max_iterations must be a positive integer")
     if max_iterations < 1:
@@ -402,57 +477,80 @@ def catoni_mean(
     lower, upper = min(sample), max(sample)
     bound: float | None = None
     estimated = False
-    if scale is not None:
-        a = require_finite_real(scale, name="scale")
-        if not a > 0.0:
-            raise ValueError("scale must be positive")
-    elif lower == upper:
-        a = 1.0
-    else:
-        if variance_bound is None:
-            if n < 2:
-                raise ValueError("at least two observations are required")
-            centre = math.fsum(sample) / n
-            bound = math.fsum((x - centre) ** 2 for x in sample) / (n - 1)
-            estimated = True
-        else:
-            bound = require_finite_real(variance_bound, name="variance_bound")
-        a = catoni_scale(n, bound, level)
     if lower == upper:
+        if scale is not None:
+            a = require_finite_real(scale, name="scale")
+            if not a > 0.0:
+                raise ValueError("scale must be positive")
+        else:
+            a = 1.0
         return CatoniMeanResult(
             estimate=lower,
             scale=a,
-            variance_bound=bound,
-            variance_estimated=estimated,
+            variance_bound=None,
+            variance_estimated=False,
             residual=0.0,
             iterations=0,
             evaluations=0,
             converged=True,
         )
+    unit, exponent, halved = _unit_offsets(sample, lower, upper)
+    shift = exponent + 1 if halved else exponent
+    if scale is not None:
+        a = require_finite_real(scale, name="scale")
+        if not a > 0.0:
+            raise ValueError("scale must be positive")
+        unit_scale = _scaled_or_refuse(a, shift, "scale")
+    else:
+        if variance_bound is None:
+            if n < 2:
+                raise ValueError("at least two observations are required")
+            unit_bound = variance(unit, ddof=1)
+            unit_scale = catoni_scale(n, unit_bound, level)
+            try:
+                bound = math.ldexp(unit_bound, 2 * shift)
+            except OverflowError:
+                raise ValueError(
+                    "the sample variance used as the variance bound exceeds "
+                    "the largest double; give scale or variance_bound"
+                ) from None
+            estimated = True
+            a = _scaled_or_refuse(unit_scale, -shift, "default scale")
+        else:
+            bound = require_finite_real(variance_bound, name="variance_bound")
+            a = catoni_scale(n, bound, level)
+            unit_scale = _scaled_or_refuse(a, shift, "default scale")
 
     def estimating_function(theta: float) -> float:
-        """Return ``sum_i psi(a (x_i - theta))``.
+        """Return ``sum_i psi(a (d_i - theta))`` for the scaled offsets.
 
         References:
             [EQ-STAT-ROB-003], [REF-CATONI-2012].
 
         """
         total = []
-        for x in sample:
-            z = a * (x - theta)
+        for d in unit:
+            z = unit_scale * (d - theta)
             magnitude = abs(z)
             total.append(math.copysign(math.log1p(magnitude + 0.5 * z * z), z))
         return math.fsum(total)
 
+    unit_stop = 1e-12 * max(unit)
+    if stop is not None:
+        unit_stop = max(math.ldexp(stop, -shift), 5e-324)
     root = brent_root(
         estimating_function,
-        lower,
-        upper,
-        tolerance=stop,
+        0.0,
+        max(unit),
+        tolerance=unit_stop,
         max_iterations=max_iterations,
     )
+    if halved:
+        estimate = 2.0 * (0.5 * lower + math.ldexp(root.root, exponent))
+    else:
+        estimate = lower + math.ldexp(root.root, exponent)
     return CatoniMeanResult(
-        estimate=root.root,
+        estimate=estimate,
         scale=a,
         variance_bound=bound,
         variance_estimated=estimated,

@@ -34,6 +34,11 @@ from uncertis.stats.descriptive.bandwidth_selection import (
     _loo_terms,
     _maximize_log_bandwidth,
 )
+from uncertis.stats.descriptive.descriptive import (
+    _corrected_cross_sum,
+    _refined_center,
+    _sample_mean,
+)
 
 RULES = ("silverman", "scott", "likelihood")
 _LOG_2PI = math.log(2.0 * math.pi)
@@ -102,25 +107,94 @@ def _points(points: Iterable[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
     return rows
 
 
+def _unit_columns(
+    rows: Sequence[Sequence[float]],
+) -> tuple[tuple[tuple[float, ...], ...], tuple[int, ...]]:
+    """Return the points with each coordinate divided by a power of two.
+
+    The exponent ``k_j`` of coordinate ``j`` is chosen so that the range of
+    that coordinate lies in ``[0.5, 1)``; the scaling is exact. The whitened
+    points, the density's quadratic forms and the likelihood depend on the
+    data only through the correlation structure, so they are formed on the
+    scaled points and the scales are carried separately.
+
+    Returns:
+        The scaled points and the exponents ``k_j``.
+
+    References:
+        [EQ-STAT-KDE-006]. No new equation.
+
+    """
+    d = len(rows[0])
+    shifts = []
+    for j in range(d):
+        column = [row[j] for row in rows]
+        half_range = 0.5 * max(column) - 0.5 * min(column)
+        shifts.append(math.frexp(half_range)[1] + 1)
+    unit = tuple(
+        tuple(math.ldexp(row[j], -shifts[j]) for j in range(d)) for row in rows
+    )
+    return unit, tuple(shifts)
+
+
 def _covariance(
     rows: Sequence[Sequence[float]],
 ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
     """Return the sample mean and covariance (divisor ``N - 1``).
 
+    Each coordinate is centred on its refined mean and the cross products use
+    the corrected sums of Chan, Golub and LeVeque, so a large common offset of
+    a coordinate costs no accuracy.
+
     References:
-        [REF-MARDIA-KENT-BIBBY-1979, Chapter 1]. No new equation.
+        [REF-MARDIA-KENT-BIBBY-1979, Chapter 1], [REF-CHAN-GOLUB-LEVEQUE-1983].
+        No new equation.
 
     """
     n, d = len(rows), len(rows[0])
-    mean = tuple(math.fsum(row[k] for row in rows) / n for k in range(d))
+    columns = [tuple(row[k] for row in rows) for k in range(d)]
+    mean = tuple(_refined_center(column) for column in columns)
+    deviations = [[value - mean[k] for value in columns[k]] for k in range(d)]
     covariance = tuple(
         tuple(
-            math.fsum((row[i] - mean[i]) * (row[j] - mean[j]) for row in rows) / (n - 1)
+            _corrected_cross_sum(deviations[i], deviations[j]) / (n - 1)
             for j in range(d)
         )
         for i in range(d)
     )
     return mean, covariance
+
+
+def _restore_covariance(
+    covariance: Sequence[Sequence[float]], shifts: Sequence[int]
+) -> tuple[tuple[float, ...], ...]:
+    """Return the covariance of the original coordinates from the scaled one.
+
+    Entry ``(i, j)`` is multiplied by ``2**(k_i + k_j)``; an entry beyond the
+    largest double becomes ``inf`` and one below the smallest becomes a
+    subnormal or zero, as IEEE rounding gives.
+
+    References:
+        [EQ-STAT-KDE-006]. No new equation.
+
+    """
+
+    def restore(value: float, exponent: int) -> float:
+        """Return ``value * 2**exponent`` with IEEE overflow to infinity.
+
+        References:
+            [EQ-STAT-KDE-006]. No new equation.
+
+        """
+        try:
+            return math.ldexp(value, exponent)
+        except OverflowError:
+            return math.copysign(math.inf, value)
+
+    return tuple(
+        tuple(restore(value, shifts[i] + shifts[j]) for j, value in enumerate(row))
+        for i, row in enumerate(covariance)
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +206,10 @@ class MultivariateKernelDensity:
     Args:
         points: The sample, one tuple per observation.
         factor: Bandwidth factor ``h > 0``.
-        covariance: Sample covariance ``R`` (divisor ``N - 1``).
+        covariance: Sample covariance ``R`` (divisor ``N - 1``); an entry
+            beyond the largest double is ``inf`` and one below the smallest
+            is rounded to a subnormal or zero. The density is evaluated
+            from scaled coordinates and does not use these entries.
         selection: Cross-validation record when ``h`` was selected by the
             likelihood, else ``None``.
 
@@ -148,6 +225,7 @@ class MultivariateKernelDensity:
     _lower: tuple[tuple[float, ...], ...]
     _whitened: tuple[tuple[float, ...], ...]
     _log_det: float
+    _shifts: tuple[int, ...]
 
     @property
     def dimension(self) -> int:
@@ -180,7 +258,9 @@ class MultivariateKernelDensity:
             point: A ``d``-vector.
 
         Returns:
-            Log density.
+            Log density; ``-inf`` when the point is so far from every
+            observation, in units of the spread, that it lies below the
+            double range.
 
         Raises:
             ValueError: If the point has the wrong dimension or a non-finite
@@ -197,13 +277,19 @@ class MultivariateKernelDensity:
         d = self.dimension
         if len(x) != d:
             raise ValueError(f"point must have dimension {d}")
-        z = solve_lower(self._lower, x)
+        unit = tuple(
+            math.ldexp(value, -shift)
+            for value, shift in zip(x, self._shifts, strict=True)
+        )
+        z = solve_lower(self._lower, unit)
         inverse = 1.0 / (self.factor * self.factor)
         squares = [
-            math.fsum((a - b) ** 2 for a, b in zip(z, y, strict=True))
+            math.fsum((a - b) * (a - b) for a, b in zip(z, y, strict=True))
             for y in self._whitened
         ]
         nearest = min(squares)
+        if math.isinf(nearest):
+            return -math.inf
         mass = math.fsum(math.exp(-0.5 * (q - nearest) * inverse) for q in squares)
         normalizer = (
             0.5 * d * _LOG_2PI + d * math.log(self.factor) + 0.5 * self._log_det
@@ -213,6 +299,13 @@ class MultivariateKernelDensity:
     def pdf(self, point: Sequence[float]) -> float:
         """Return the density ``f_h(x)``.
 
+        Raises:
+            ValueError: If the point has the wrong dimension or a non-finite
+                coordinate.
+            OverflowError: If the density exceeds the largest double (use
+                :meth:`log_pdf`); a density below the smallest double is
+                returned rounded to a subnormal or zero.
+
         Equation:
             [EQ-STAT-KDE-006].
 
@@ -220,7 +313,13 @@ class MultivariateKernelDensity:
             [REF-SILVERMAN-1986, Chapter 4].
 
         """
-        return math.exp(self.log_pdf(point))
+        value = self.log_pdf(point)
+        try:
+            return math.exp(value)
+        except OverflowError:
+            raise OverflowError(
+                "the density exceeds the largest double; use log_pdf"
+            ) from None
 
     @property
     def mean(self) -> tuple[float, ...]:
@@ -233,9 +332,9 @@ class MultivariateKernelDensity:
             [REF-SILVERMAN-1986, Chapter 4].
 
         """
-        n = len(self.points)
         return tuple(
-            math.fsum(row[k] for row in self.points) / n for k in range(self.dimension)
+            _sample_mean(tuple(row[k] for row in self.points))
+            for k in range(self.dimension)
         )
 
     @property
@@ -285,7 +384,10 @@ class MultivariateKernelDensity:
                 tuple(
                     centre[i]
                     + self.factor
-                    * math.fsum(lower[i][k] * normal[k] for k in range(i + 1))
+                    * math.ldexp(
+                        math.fsum(lower[i][k] * normal[k] for k in range(i + 1)),
+                        self._shifts[i],
+                    )
                     for i in range(d)
                 )
             )
@@ -325,12 +427,13 @@ def multivariate_kde_loo_log_likelihood(
     h = require_finite_real(factor, name="factor")
     if not h > 0.0:
         raise ValueError("factor must be positive")
-    _, covariance = _covariance(rows)
+    unit, shifts = _unit_columns(rows)
+    _, covariance = _covariance(unit)
     lower = _cholesky(covariance)
-    whitened = tuple(solve_lower(lower, row) for row in rows)
+    whitened = tuple(solve_lower(lower, row) for row in unit)
     squares = _whitened_rows(whitened)
     value, _ = _loo_terms(squares, h, len(rows[0]), leave_one_out=leave_one_out)
-    return value - 0.5 * len(rows) * _log_det_lower(lower)
+    return value - 0.5 * len(rows) * _log_det(lower, shifts)
 
 
 def _cholesky(
@@ -354,14 +457,19 @@ def _cholesky(
         ) from None
 
 
-def _log_det_lower(lower: Sequence[Sequence[float]]) -> float:
-    """Return ``log det(L L') = 2 sum log L_ii``.
+def _log_det(lower: Sequence[Sequence[float]], shifts: Sequence[int]) -> float:
+    """Return ``log det R`` of the original covariance.
+
+    With ``L`` the Cholesky factor of the covariance of the points scaled by
+    ``2**-k_j``, the original covariance has the factor ``diag(2**k_j) L``, so
+    ``log det R = 2 sum log L_ii + 2 log(2) sum k_j``.
 
     References:
         [EQ-LINALG-001]. No new equation.
 
     """
-    return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
+    scaled = 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
+    return scaled + 2.0 * math.log(2.0) * sum(shifts)
 
 
 def _whitened_rows(
@@ -391,6 +499,13 @@ def gaussian_kde_multivariate(
     upper: float | None = None,
 ) -> MultivariateKernelDensity:
     """Return a Gaussian KDE whose kernel covariance is ``h^2 R``.
+
+    The estimate is equivariant under a positive scale of each coordinate
+    (``f_s(D t) prod(s_j) = f_1(t)``) and a shift: every coordinate is divided
+    by a power of two near its range before the covariance is formed, and the
+    scales are carried into the density and the covariance matrices. The
+    covariance entries are returned in data units, rounded as IEEE
+    arithmetic does when they leave the double range.
 
     Args:
         points: More than ``d`` finite ``d``-vectors with a non-singular
@@ -424,10 +539,12 @@ def gaussian_kde_multivariate(
     """
     rows = _points(points)
     n, d = len(rows), len(rows[0])
-    _, covariance = _covariance(rows)
-    factor_lower = _cholesky(covariance)
-    whitened = tuple(solve_lower(factor_lower, row) for row in rows)
-    log_det = _log_det_lower(factor_lower)
+    unit, shifts = _unit_columns(rows)
+    _, unit_covariance = _covariance(unit)
+    factor_lower = _cholesky(unit_covariance)
+    whitened = tuple(solve_lower(factor_lower, row) for row in unit)
+    log_det = _log_det(factor_lower, shifts)
+    covariance = _restore_covariance(unit_covariance, shifts)
     selection: BandwidthSelection | None = None
     if isinstance(bandwidth, str):
         if bandwidth not in RULES:
@@ -476,5 +593,5 @@ def gaussian_kde_multivariate(
         if not h > 0.0:
             raise ValueError("bandwidth must be positive")
     return MultivariateKernelDensity(
-        rows, h, covariance, selection, factor_lower, whitened, log_det
+        rows, h, covariance, selection, factor_lower, whitened, log_det, shifts
     )
