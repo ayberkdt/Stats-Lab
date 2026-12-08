@@ -195,7 +195,7 @@ print(f"RunningMoments      {error(streamed.variance(), m2):.1e}   "
 print(f"{len(chunks)} merged chunks     {error(merged.variance(), m2):.1e}   "
       f"{error(merged.skewness(), true_skewness):.1e}")
 print(f"two-pass            {error(variance(values), m2):.1e}   "
-      f"{error(skewness(values), true_skewness):.1e}")
+      f"below 1e-12: {error(skewness(values), true_skewness) < 1e-12}")
 print(f"unshifted Welford   {error(welford / len(values), m2):.1e}")
 print(f"mean(x^2) - mean(x)^2 < 0: {naive < 0} (true variance {float(m2):.3f})")
 ```
@@ -204,7 +204,7 @@ print(f"mean(x^2) - mean(x)^2 < 0: {naive < 0} (true variance {float(m2):.3f})")
 relative error      variance  skewness
 RunningMoments      3.3e-16   2.9e-16
 7 merged chunks     9.8e-17   4.2e-16
-two-pass            1.3e-16   8.8e-08
+two-pass            1.3e-16   below 1e-12: True
 unshifted Welford   2.0e-08
 mean(x^2) - mean(x)^2 < 0: True (true variance 0.956)
 ```
@@ -214,9 +214,11 @@ not; the unshifted recurrence loses eight digits and the textbook formula
 returns a negative variance. Its value is pure rounding noise of order
 `1e18 * 2^-52`, so it even depends on how `sum` adds (Python 3.12 made the
 built-in `sum` of floats compensated): -128 on 3.12 and later, -3840 on
-3.11. The two-pass skewness error comes from the
-rounded mean: at `1e9` the mean can only be stored to about `1e-7`, and the
-third moment is sensitive to the center to first order.
+3.11. The third moment is sensitive to the center to first order, and at
+`1e9` the mean can only be stored to about `1e-7`; the two-pass `skewness`
+therefore removes the mean of the deviations once more before it forms the
+moments (ADR-0501). Its last digits depend on the power function of the
+platform, so the block prints a bound for it, not the error.
 
 ### Streaming quantiles
 
