@@ -4418,7 +4418,7 @@ Physical measurement: calibration, inverse prediction and measurement records.
 | `inverse_gaussian_frailty_loglikelihood` | function | Return the marginal log-likelihood with a shared inverse Gaussian frailty. |
 | `inverse_gaussian_frailty_moment` | function | Return ``E[Z^k exp(-s Z)]`` for an inverse Gaussian ``Z``. |
 | `inverse_gaussian_frailty_scores` | function | Return the scores of the marginal log-likelihood in log parameters. |
-| `inverse_prediction` | function | Invert ``z = a x + b`` for a new indication with first-order uncertainty. |
+| `inverse_prediction` | function | Invert ``z = a (x - c) + b`` for a new indication with first-order uncertainty. |
 | `InverseEstimatorComparison` | class | The classical and the inverse estimate of an unknown reference value. |
 | `InverseGammaPrior` | class | Inverse-gamma prior ``IG(shape, scale)`` of a variance. |
 | `InverseGaussianFrailtyFit` | class | Maximum-likelihood Weibull fit with a shared inverse Gaussian frailty. |

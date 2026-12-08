@@ -11006,6 +11006,543 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "the robust location is shifted the wrong way by twice the centring point"
         ),
     ),
+    Mutant(
+        name="adr0501_line_inverse_estimate_without_centre",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="x = rel if c0 == 0.0 else c0 + rel",
+        new="x = rel",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction about a centre returns the distance "
+            "from the centre instead of the reference value"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_zero_centre_added",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="x = rel if c0 == 0.0 else c0 + rel",
+        new="x = c0 + rel",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a zero estimate from a negative slope loses its sign "
+            "because a centre of zero is added to it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ols_centred_covariance_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "centred_covariance=((va, centred_cov_ab), (centred_cov_ab, "
+            "centred_vb)),\n    )\n\n\ndef deming_slope"
+        ),
+        new=(
+            "centred_covariance=((va, cov_ab), (cov_ab, vb)),\n    "
+            ")\n\n\ndef deming_slope"
+        ),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the least-squares fit gives the covariance at zero as its "
+            "centred covariance, which cancels for reference values far "
+            "from zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ols_centred_cross_term_sign",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="centred_cov_ab = -gap_x * va",
+        new="centred_cov_ab = gap_x * va",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the covariance of the slope and of the centred intercept of "
+            "the least-squares fit has the wrong sign"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ols_centred_variance_without_gap",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="centred_vb = s2 / n + gap_x * gap_x * va",
+        new="centred_vb = s2 / n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the variance of the centred intercept of the least-squares "
+            "fit omits the distance between the centre and the mean of "
+            "the references"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ols_centred_intercept_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="centred_b = mz + _mean_residue(zs, mz) - a * gap_x",
+        new="centred_b = b",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the least-squares fit gives its intercept at zero as the "
+            "value of the line at the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ols_centred_intercept_at_the_mean",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="centred_b = mz + _mean_residue(zs, mz) - a * gap_x",
+        new="centred_b = mz + _mean_residue(zs, mz)",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the centred intercept of the least-squares fit is the value "
+            "of the line at the mean of the references, not at the "
+            "stated centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_deming_centred_intercept_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=("centred_b = mz + _mean_residue(zs, mz) - a * _mean_residue(xs, mx)"),
+        new="centred_b = b",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the Deming fit gives its intercept at zero as the value of "
+            "the line at the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_deming_centred_intercept_from_rounded_means",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=("centred_b = mz + _mean_residue(zs, mz) - a * _mean_residue(xs, mx)"),
+        new="centred_b = mz - a * mx",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the centred intercept of the Deming fit is formed from the "
+            "rounded means and loses its digits for reference values far "
+            "from zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_york_centred_intercept_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="centre=cx,\n        centred_intercept=centred_b,",
+        new="centre=cx,\n        centred_intercept=b,",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the weighted fit gives its intercept at zero as the value "
+            "of the line at the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_york_centred_covariance_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "centred_covariance=((var_slope, centred_cab), (centred_cab, centred_vb)),"
+        ),
+        new="centred_covariance=((var_slope, cab), (cab, vb)),",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the weighted fit gives the covariance at zero as its "
+            "centred covariance, which cancels for reference values far "
+            "from zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_york_centred_cross_term_at_the_mean",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=('-xm_gap * var_slope, "covariance of slope and centred intercept"'),
+        new=('-xm_total * var_slope, "covariance of slope and centred intercept"'),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the covariance of the slope and of the centred intercept of "
+            "the weighted fit is taken about zero instead of about the "
+            "centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_york_centred_variance_at_the_mean",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="var_mean + xm_gap * xm_gap * var_slope,",
+        new="var_mean + xm_total * xm_total * var_slope,",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the variance of the centred intercept of the weighted fit "
+            "is taken about zero instead of about the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_cancellation_floor_looser",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="_CANCELLATION_FLOOR = 2.0**-40",
+        new="_CANCELLATION_FLOOR = 2.0**-50",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "an inverse prediction whose coefficient terms cancel to "
+            "fifty bits is answered with a wrong uncertainty"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_cancellation_floor_stricter",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="_CANCELLATION_FLOOR = 2.0**-40",
+        new="_CANCELLATION_FLOOR = 2.0**-30",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "an inverse prediction that keeps seven digits is refused as unresolved"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_monte_carlo_draws_shifted",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="values.append((zz + uz * rng.gauss(0.0, 1.0) - bb) / aa)",
+        new=("values.append(c0 + (zz + uz * rng.gauss(0.0, 1.0) - bb) / aa)"),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the Monte Carlo spread of the inverse prediction is formed "
+            "from values of the size of the centre and loses its digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_gradient_subtracts_centre",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="grad = (1.0 / a, -1.0 / a, -(zz - b) / (a * a))",
+        new="grad = (1.0 / a, -1.0 / a, -(zz - b - c0) / (a * a))",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the sensitivity to the slope is wrong when a centre is "
+            "given because the centre is subtracted from the indication"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_cancellation_not_refused",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="        if not remaining > _CANCELLATION_FLOOR:\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction from coefficients at zero returns a "
+            "wrong uncertainty for reference values far from zero "
+            "without an error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_refuses_negative_only",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="        if not remaining > _CANCELLATION_FLOOR:\n",
+        new="        if remaining < -_CANCELLATION_FLOOR:\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "an inverse prediction whose coefficient terms cancel to a "
+            "small positive remainder is answered with a wrong "
+            "uncertainty"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_remainder_over_signed_sum",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=("remaining = math.fsum(terms) / math.fsum(abs(t) for t in terms)"),
+        new="remaining = math.fsum(terms) / math.fsum(terms)",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the cancellation of the coefficient terms is measured "
+            "against their signed sum, so it is never seen"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_contributions_not_scaled",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=("        p, q = slope_part / largest, intercept_part / largest\n"),
+        new="        p, q = slope_part, intercept_part\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the cancellation test fails with a division by zero for "
+            "coefficients in a very small unit because the squares "
+            "underflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_zero_covariance_divided",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="    if 0.0 < largest < math.inf:\n",
+        new="    if largest < math.inf:\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "exact coefficients, with a zero covariance, raise a "
+            "division by zero in the cancellation test"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_overflow_called_cancellation",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="    if 0.0 < largest < math.inf:\n",
+        new="    if 0.0 < largest:\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a sensitivity that is not a finite double is described as a "
+            "cancellation instead of a value that is not finite"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_test_without_cross_term",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="terms = (p * p, q * q, 2.0 * p * q * rho)",
+        new="terms = (p * p, q * q, 0.0)",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the cancellation test leaves out the covariance of slope "
+            "and intercept, so it never sees a cancellation"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_test_cross_term_sign",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="terms = (p * p, q * q, 2.0 * p * q * rho)",
+        new="terms = (p * p, q * q, -2.0 * p * q * rho)",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the cancellation test takes the covariance of slope and "
+            "intercept with the wrong sign and answers a call that "
+            "cancels"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_test_cross_term_once",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="terms = (p * p, q * q, 2.0 * p * q * rho)",
+        new="terms = (p * p, q * q, p * q * rho)",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the cancellation test counts the covariance of slope and "
+            "intercept once instead of twice and answers a call that "
+            "cancels"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_scaled_by_slope_part_alone",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="    largest = max(abs(slope_part), abs(intercept_part))\n",
+        new="    largest = abs(slope_part)\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "an indication next to the intercept is refused because the "
+            "contributions are divided by the slope part alone and "
+            "overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_does_not_use_centre",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "            if (\n                self.centre is "
+            "None\n                or self.centred_intercept is "
+            "None\n                or self.centred_covariance is "
+            "None\n            ):\n                raise\n"
+        ),
+        new="            raise\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of a fitted line is refused for "
+            "reference values far from zero although the fit holds the "
+            "centred description"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_centre_not_passed",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="            centre=self.centre,\n",
+        new="",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of a fitted line far from zero "
+            "returns the distance from the centre as the reference value"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_covariance_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="            self.centred_covariance,\n            z,\n",
+        new="            self.covariance,\n            z,\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of a fitted line pairs the centred "
+            "intercept with the covariance at zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_intercept_at_zero",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "            self.centred_intercept,\n            "
+            "self.centred_covariance,\n"
+        ),
+        new=("            self.intercept,\n            self.centred_covariance,\n"),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of a fitted line pairs the centred "
+            "covariance with the intercept at zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_missing_covariance_unnamed",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "        if self.covariance is None:\n            raise "
+            'ValueError("the fit gives no covariance; use ols_line or '
+            'york_line")\n        try:\n'
+        ),
+        new="        try:\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a fit without a covariance fails with an unrelated type "
+            "error instead of the message that the fit gives no "
+            "covariance"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_monte_carlo_dropped",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "            centre=self.centre,\n            "
+            "monte_carlo_draws=monte_carlo_draws,\n"
+        ),
+        new="            centre=self.centre,\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the Monte Carlo check is silently left out when the inverse "
+            "prediction is taken about the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_seed_dropped",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "            "
+            "monte_carlo_draws=monte_carlo_draws,\n            "
+            "seed=seed,\n        )\n\n    def predict"
+        ),
+        new=(
+            "            monte_carlo_draws=monte_carlo_draws,\n        "
+            ")\n\n    def predict"
+        ),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the seed is not passed on when the inverse prediction is "
+            "taken about the centre, so a seeded call is refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_hides_invalid_covariance",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="        except _CoefficientCancellation:\n",
+        new="        except ValueError:\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a fit whose covariance at zero is not a covariance is "
+            "answered from the centred fields instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_missing_centre_unnamed",
+        path="uncertis/measurement/calibration/calibration.py",
+        old=(
+            "                self.centre is None\n                or "
+            "self.centred_intercept is None\n"
+        ),
+        new=(
+            "                False\n                or self.centred_intercept is None\n"
+        ),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a fit without centred fields far from zero fails with an "
+            "unrelated type error instead of the refusal that names the "
+            "cancellation"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_inverse_refusal_not_recognised",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="            raise _CoefficientCancellation(\n",
+        new="            raise ValueError(\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of a fitted line is refused for "
+            "reference values far from zero because the cancellation is "
+            "not told apart from other refusals"
+        ),
+    ),
+    Mutant(
+        name="adr0501_holdout_check_coefficients_at_zero",
+        path="uncertis/measurement/calibration/holdout.py",
+        old=("    pred = fit.inverse_prediction(mean, uz / math.sqrt(len(values)))\n"),
+        new=(
+            "    from uncertis.measurement.calibration.calibration "
+            "import inverse_prediction\n\n    pred = "
+            "inverse_prediction(\n        fit.slope, fit.intercept, "
+            "fit.covariance, mean, uz / math.sqrt(len(values))\n    )\n"
+        ),
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the held-out check is refused for reference values far from "
+            "zero because it inverts with the coefficients at zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_missing_intercept_unnamed",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="                or self.centred_intercept is None\n",
+        new="                or False\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a fit without a centred intercept far from zero fails with "
+            "an unrelated type error instead of the refusal that names "
+            "the cancellation"
+        ),
+    ),
+    Mutant(
+        name="adr0501_line_fit_method_missing_covariance_field",
+        path="uncertis/measurement/calibration/calibration.py",
+        old="                or self.centred_covariance is None\n",
+        new="                or False\n",
+        tests=("test_assurance_guard_line_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a fit without a centred covariance far from zero fails with "
+            "an unrelated type error instead of the refusal that names "
+            "the cancellation"
+        ),
+    ),
     # --- end of the numerical assurance block ---
 )
 
