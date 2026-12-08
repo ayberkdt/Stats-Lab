@@ -29,6 +29,13 @@ from uncertis.core.validation import (
 )
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.descriptive import kde_bandwidth
+from uncertis.stats.inference.smoothing.splines import (
+    _centred,
+    _origin_centre,
+    _power_of_two_exponent,
+    _scaled_back,
+    _working_response,
+)
 
 __all__ = [
     "IsotonicBlock",
@@ -39,6 +46,24 @@ __all__ = [
     "kernel_regression",
     "loess",
 ]
+
+
+def _restore(value: float, centre: float, exponent: int) -> float:
+    """Return ``value * 2**exponent + centre`` for a value in working units.
+
+    Raises:
+        ValueError: If the result overflows the float range.
+
+    References:
+        [EQ-SMOOTH-012]. No further equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, exponent) + centre
+    except OverflowError:
+        raise ValueError(
+            "a fitted value is not representable in the units of the data"
+        ) from None
 
 
 def _pairs(x: Iterable[float], y: Iterable[float]) -> tuple[Vector, Vector]:
@@ -210,15 +235,18 @@ class LoessFit:
             [EQ-SMOOTH-009], [REF-CLEVELAND-1979].
 
         """
+        centre = _origin_centre(self.y)
+        work = _centred(self.y, centre)
         return tuple(
             _loess_at(
                 x0,
                 self.x,
-                self.y,
+                work,
                 self.robustness_weights,
                 self.degree,
                 self.neighbours,
             )
+            + centre
             for x0 in coerce_finite_sample(points, name="points")
         )
 
@@ -276,6 +304,12 @@ def loess(
     Cleveland recommends two iterations. A zero median absolute residual
     keeps weight one only for the exactly fitted points.
 
+    The fit is computed on responses centred on their mean when the origin is
+    farther from them than they are wide, so the fitted values are right to
+    the rounding of the fitted values at any offset of ``x`` or ``y``; the
+    residuals are ``y - fitted`` formed on the centred responses, so they do
+    not carry the rounding of the fitted values.
+
     Args:
         x: Predictor values.
         y: Responses.
@@ -314,16 +348,19 @@ def loess(
             "span is too small: each neighbourhood needs degree + 1 points"
         )
     robustness: Vector = (1.0,) * n
-    fitted = tuple(_loess_at(x0, xs, ys, robustness, d, q) for x0 in xs)
+    centre = _origin_centre(ys)
+    work = _centred(ys, centre)
+    local = tuple(_loess_at(x0, xs, work, robustness, d, q) for x0 in xs)
     for _ in range(iterations):
-        residuals = [yv - m for yv, m in zip(ys, fitted, strict=True)]
+        residuals = [yv - m for yv, m in zip(work, local, strict=True)]
         scale = 6.0 * _median([abs(e) for e in residuals])
-        tiny = 1e-12 * max(1.0, max(abs(v) for v in ys))
+        tiny = 1e-12 * max(1.0, max(abs(v) for v in work))
         if scale <= tiny:
             robustness = tuple(1.0 if abs(e) <= tiny else 0.0 for e in residuals)
         else:
             robustness = tuple(_bisquare(e / scale) for e in residuals)
-        fitted = tuple(_loess_at(x0, xs, ys, robustness, d, q) for x0 in xs)
+        local = tuple(_loess_at(x0, xs, work, robustness, d, q) for x0 in xs)
+    fitted = tuple(m + centre for m in local)
     return LoessFit(
         x=xs,
         y=ys,
@@ -331,7 +368,7 @@ def loess(
         degree=d,
         neighbours=q,
         fitted=fitted,
-        residuals=tuple(yv - m for yv, m in zip(ys, fitted, strict=True)),
+        residuals=tuple(yv - m for yv, m in zip(work, local, strict=True)),
         robustness_weights=robustness,
         iterations=iterations,
     )
@@ -585,12 +622,13 @@ class KernelRegressionFit:
 
         """
         kernel = _KERNELS[self.kernel]
+        centre, exponent, work = _working_response(self.y)
         out: list[float] = []
         for x0 in coerce_finite_sample(points, name="points"):
             value = _kernel_estimate(
-                x0, self.x, self.y, self.bandwidth, self.degree, kernel
+                x0, self.x, work, self.bandwidth, self.degree, kernel
             )
-            out.append(math.nan if value is None else value)
+            out.append(math.nan if value is None else _restore(value, centre, exponent))
         return tuple(out)
 
 
@@ -616,6 +654,51 @@ def _loo_score(
     return math.fsum(errors) / len(errors)
 
 
+def _unscale_score(score: float, exponent: int) -> float:
+    """Return a cross-validation score in the units of the data.
+
+    A score of ``inf`` (an undefined leave-one-out fit) is passed through.
+
+    Raises:
+        ValueError: If the score is not representable in the units of the data.
+
+    References:
+        [EQ-SMOOTH-013]. No further equation is evaluated.
+
+    """
+    if exponent == 0 or not math.isfinite(score):
+        return score
+    return _scaled_back(score, 2 * exponent, "the cross-validation score")
+
+
+def _rule_of_thumb_bandwidth(xs: Sequence[float]) -> float:
+    """Return the Silverman bandwidth of ``x``, free of its origin and unit.
+
+    The rule is evaluated on the data centred and, outside ``[2**-100,
+    2**100]``, scaled by a power of two, then scaled back, so that an offset
+    or a very large or small unit does not change it or make it vanish.
+
+    Raises:
+        ValueError: If ``x`` is constant, or the bandwidth is not
+            representable in the units of the data.
+
+    References:
+        [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 6.1]. Equation [EQ-SMOOTH-012].
+
+    """
+    centre = _origin_centre(xs)
+    work = _centred(xs, centre)
+    exponent = _power_of_two_exponent(max(abs(value) for value in work))
+    if exponent:
+        work = tuple(math.ldexp(value, -exponent) for value in work)
+    base = kde_bandwidth(work)
+    if not base > 0.0:
+        raise ValueError("x is constant; no bandwidth can be chosen")
+    if exponent:
+        return _scaled_back(base, exponent, "the rule-of-thumb bandwidth")
+    return base
+
+
 def kernel_regression(
     x: Iterable[float],
     y: Iterable[float],
@@ -635,6 +718,13 @@ def kernel_regression(
     candidates, by default 25 values ``h_rot 2^(k/4)``, ``k = -16..8``,
     around the Silverman rule-of-thumb bandwidth ``h_rot`` of ``x``.
 
+    The fit is computed on responses centred on their mean when the origin is
+    farther from them than they are wide, and on responses and predictors
+    scaled by a power of two when their magnitudes lie outside ``2**-100`` to
+    ``2**100``. The cross-validation scores, the selected bandwidth and the
+    fitted values therefore do not depend on the origin of ``x`` or ``y`` (to
+    the rounding of the fitted values) nor on the unit of either.
+
     Args:
         x: Predictor values.
         y: Responses.
@@ -650,7 +740,9 @@ def kernel_regression(
         ValueError: For mismatched lengths, invalid options, or (when the
             bandwidth is selected) no candidate with a finite score; a fixed
             bandwidth whose leave-one-out fits are undefined reports
-            ``cv_score = inf``.
+            ``cv_score = inf``. Also if a score, the rule-of-thumb bandwidth
+            or a fitted value is not representable in the units of the data
+            (for example squared errors beyond ``1.8e308``).
 
     Equation:
         [EQ-SMOOTH-012], [EQ-SMOOTH-013].
@@ -679,18 +771,20 @@ def kernel_regression(
         if any(v <= 0.0 for v in grid):
             raise ValueError("candidate bandwidths must be positive")
     else:
-        base = kde_bandwidth(xs)
-        if not base > 0.0:
-            raise ValueError("x is constant; no bandwidth can be chosen")
+        base = _rule_of_thumb_bandwidth(xs)
         grid = tuple(base * 2.0 ** (k / 4.0) for k in range(-16, 9))
-    curve = tuple((h, _loo_score(xs, ys, h, d, function)) for h in grid)
+    centre, exponent, work = _working_response(ys)
+    curve = tuple(
+        (h, _unscale_score(_loo_score(xs, work, h, d, function), exponent))
+        for h in grid
+    )
     best_h, best_score = min(curve, key=lambda item: item[1])
     if bandwidth is None and not math.isfinite(best_score):
         raise ValueError("no candidate bandwidth gives a defined leave-one-out fit")
     fitted: list[float] = []
     for x0 in xs:
-        value = _kernel_estimate(x0, xs, ys, best_h, d, function)
-        fitted.append(math.nan if value is None else value)
+        value = _kernel_estimate(x0, xs, work, best_h, d, function)
+        fitted.append(math.nan if value is None else _restore(value, centre, exponent))
     return KernelRegressionFit(
         x=xs,
         y=ys,

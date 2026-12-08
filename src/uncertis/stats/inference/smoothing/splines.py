@@ -381,7 +381,8 @@ class PSplineFit:
         edf: Effective degrees of freedom ``tr(H)``.
         scale: Residual variance ``phi = RSS / (n - edf)``.
         fitted: Fitted values at the data.
-        residuals: ``y - fitted``.
+        residuals: ``y - fitted``, formed on the centred responses so that they
+            do not carry the rounding of the fitted values at a large offset.
         covariance: Bayesian posterior covariance ``phi A^-1`` of ``beta``.
         profile: Grid profile ``(log lambda, criterion)`` of the search.
 
@@ -451,6 +452,62 @@ class PSplineFit:
         return _band(xs, estimate, errors, level)
 
 
+def _scaled_off_diagonal(value: float, exponent: int) -> float:
+    """Return ``value * 2**exponent`` for a covariance entry off the diagonal.
+
+    An entry that underflows to zero is negligible next to the variances and
+    is kept as zero; one that overflows is refused.
+
+    Raises:
+        ValueError: If the entry overflows the float range.
+
+    References:
+        [EQ-SMOOTH-006]. No further equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, exponent)
+    except OverflowError:
+        raise ValueError(
+            "a coefficient covariance is not representable in the units of the "
+            "data (it overflows the floating-point range)"
+        ) from None
+
+
+def _origin_free_design(
+    xs: Vector,
+    lower: float,
+    upper: float,
+    knots: tuple[float, ...],
+    segments: int,
+    degree: int,
+    p: int,
+) -> Matrix:
+    """Return the B-spline design matrix of ``xs``, formed on centred coordinates.
+
+    When the domain is farther from zero than it is wide, the points and the
+    knots are shifted by the middle of the domain before the basis is
+    evaluated, so that ``x - t`` carries the digits of the data and not of
+    the offset; the basis is translation invariant, so the matrix is the one
+    of the original coordinates to rounding of the data themselves. A point
+    outside ``[lower, upper]`` is reported in the original coordinates.
+
+    Raises:
+        ValueError: For a point outside the knot domain.
+
+    References:
+        [EQ-SMOOTH-001], [REF-DE-BOOR-1972]. No further equation is evaluated.
+
+    """
+    centre = _origin_centre((lower, upper))
+    if centre == 0.0:
+        return bspline_design_matrix(xs, knots, p)
+    if not all(lower <= v <= upper for v in xs):
+        return bspline_design_matrix(xs, knots, p)
+    shifted_knots = uniform_knots(lower - centre, upper - centre, segments, degree)
+    return bspline_design_matrix([v - centre for v in xs], shifted_knots, p)
+
+
 def fit_pspline(
     x: Iterable[float],
     y: Iterable[float],
@@ -472,6 +529,17 @@ def fit_pspline(
     ``log lambda`` (a 37-point grid of 36 natural-log units centred on the
     scale ``tr(B'WB)/tr(D'D)``, then golden-section refinement).
 
+    The basis is evaluated on coordinates centred on the middle of the domain
+    when the domain is farther from zero than it is wide, and the responses
+    are centred on their mean under the same condition (a constant added to
+    every coefficient leaves the penalty unchanged because the basis sums to
+    one) and scaled by a power of two when their magnitude lies outside
+    ``2**-100`` to ``2**100``. The fitted values, the effective degrees of
+    freedom and the selected ``lambda`` therefore do not depend on the origin
+    of ``x`` or ``y`` beyond the rounding of the data and the tolerance
+    ``1e-7`` in ``log lambda`` of the search, nor on the unit of ``y``
+    (``lambda`` is unit-free).
+
     Args:
         x: Predictor values.
         y: Responses.
@@ -490,7 +558,10 @@ def fit_pspline(
 
     Raises:
         ValueError: For mismatched lengths, invalid options, data outside
-            ``[lower, upper]``, or too few observations for ``edf``.
+            ``[lower, upper]``, or too few observations for ``edf``; also when
+            the criterion, the residual variance or a coefficient variance is
+            not representable in the units of the data (squares of responses
+            beyond ``1.8e308``).
 
     Equation:
         [EQ-SMOOTH-001], [EQ-SMOOTH-002], [EQ-SMOOTH-003], [EQ-SMOOTH-004],
@@ -509,10 +580,11 @@ def fit_pspline(
     p = require_non_negative_integer(degree, name="degree")
     count = len(knots) - p - 1
     penalty = difference_penalty(count, penalty_order)
-    design = bspline_design_matrix(xs, knots, p)
+    design = _origin_free_design(xs, a, b, knots, segments, degree, p)
+    centre, exponent, work = _working_response(ys)
     problem = PenalizedProblem(
         design=design,
-        response=ys,
+        response=work,
         weights=ws,
         penalties=(penalty,),
         ranks=(count - int(penalty_order),),
@@ -535,18 +607,57 @@ def fit_pspline(
         raise ValueError("the fit interpolates the data; increase smoothing or data")
     scale = solution.rss / (n - solution.edf)
     covariance = tuple(tuple(scale * v for v in row) for row in solution.inverse)
+    coefficients: Vector = solution.coefficients
+    fitted: Vector = solution.fitted
+    residuals = tuple(w - m for w, m in zip(work, fitted, strict=True))
+    if exponent:
+        null_dimension = int(penalty_order)
+
+        def in_data_units(criterion: float) -> float:
+            """Return the criterion of the rescaled fit in the units of the data.
+
+            References:
+                [EQ-SMOOTH-004], [EQ-SMOOTH-005]. No further equation is evaluated.
+
+            """
+            if not math.isfinite(criterion):
+                return criterion
+            if label == "reml":
+                return criterion + (n - null_dimension) * exponent * math.log(2.0)
+            return _scaled_back(criterion, 2 * exponent, "the criterion")
+
+        value = in_data_units(value)
+        profile = tuple((r, in_data_units(c)) for r, c in profile)
+        scale = _scaled_back(scale, 2 * exponent, "the residual variance")
+        covariance = tuple(
+            tuple(
+                _scaled_back(v, 2 * exponent, "a coefficient variance")
+                if i == j
+                else _scaled_off_diagonal(v, 2 * exponent)
+                for j, v in enumerate(row)
+            )
+            for i, row in enumerate(covariance)
+        )
+        coefficients = tuple(
+            _scaled_back(v, exponent, "a coefficient") for v in coefficients
+        )
+        fitted = tuple(_scaled_back(v, exponent, "a fitted value") for v in fitted)
+        residuals = tuple(_scaled_back(v, exponent, "a residual") for v in residuals)
+    if centre:
+        coefficients = tuple(v + centre for v in coefficients)
+        fitted = tuple(v + centre for v in fitted)
     return PSplineFit(
         knots=knots,
         degree=p,
         penalty_order=int(penalty_order),
-        coefficients=solution.coefficients,
+        coefficients=coefficients,
         smoothing=lambdas[0],
         method=label,
         criterion=value,
         edf=solution.edf,
         scale=scale,
-        fitted=solution.fitted,
-        residuals=tuple(yv - m for yv, m in zip(ys, solution.fitted, strict=True)),
+        fitted=fitted,
+        residuals=residuals,
         covariance=covariance,
         profile=profile,
     )
@@ -1050,6 +1161,25 @@ def _straight_line_fit(
 _SCALE_WINDOW = 100
 
 
+def _origin_centre(values: Sequence[float]) -> float:
+    """Return a centre to subtract from values far from zero, or ``0.0``.
+
+    The centre is the mean when its magnitude exceeds the range of the
+    values, that is when the origin is farther from the data than the data
+    are wide; then every difference ``value - centre`` is exact (Sterbenz) and
+    a fit on the differences does not see the offset. Otherwise ``0.0``, and
+    data near zero are used as given. The mean is formed from terms
+    ``value / n`` so that it cannot overflow.
+
+    References:
+        [EQ-SMOOTH-007]. No further equation is evaluated.
+
+    """
+    count = len(values)
+    mean = math.fsum(value / count for value in values)
+    return mean if abs(mean) > max(values) - min(values) else 0.0
+
+
 def _power_of_two_exponent(size: float) -> int:
     """Return the exponent ``e`` that brings ``size`` into ``[1/2, 1)``, or ``0``.
 
@@ -1085,6 +1215,38 @@ def _scaled_back(value: float, exponent: int, what: str) -> float:
     return result
 
 
+def _centred(values: Sequence[float], centre: float) -> Vector:
+    """Return ``values - centre`` (the values themselves when ``centre`` is zero).
+
+    References:
+        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
+
+    """
+    if centre == 0.0:
+        return tuple(values)
+    return tuple(value - centre for value in values)
+
+
+def _working_response(ys: Sequence[float]) -> tuple[float, int, Vector]:
+    """Return the centre, the binary exponent and the centred, scaled responses.
+
+    The responses are centred when the origin is farther from them than they
+    are wide (see :func:`_origin_centre`) and then scaled by an exact power of
+    two when their peak lies outside ``[2**-100, 2**100]``; ordinary data are
+    returned unchanged with centre ``0.0`` and exponent ``0``.
+
+    References:
+        [EQ-SMOOTH-007]. No further equation is evaluated.
+
+    """
+    centre = _origin_centre(ys)
+    work = _centred(ys, centre)
+    exponent = _power_of_two_exponent(max(abs(value) for value in work))
+    if exponent:
+        work = tuple(math.ldexp(value, -exponent) for value in work)
+    return centre, exponent, work
+
+
 def fit_smoothing_spline(
     x: Iterable[float],
     y: Iterable[float],
@@ -1113,6 +1275,12 @@ def fit_smoothing_spline(
     band. The test is invariant to scaling ``x`` and ``y`` and to shifting
     ``x``; a shift of ``y`` changes it only through the rounding of the stored
     responses (see ``_straight_line_fit``).
+
+    Otherwise the fit is computed on responses centred on their mean when the
+    origin is farther from them than they are wide (the spline reproduces a
+    constant and the penalty annihilates it), so the fitted values, the
+    effective degrees of freedom and the selected ``lambda`` do not depend on
+    an offset of ``y`` beyond the rounding of the fitted values.
 
     Args:
         x: Distinct predictor values (any order).
@@ -1159,17 +1327,16 @@ def fit_smoothing_spline(
     # unchanged; both factors are powers of two, so the rescaling is exact and
     # is the identity (exponent 0) for ordinary data.
     ex = _power_of_two_exponent(0.5 * xs[-1] - 0.5 * xs[0])
-    ey = _power_of_two_exponent(max(abs(v) for v in ys))
-    if ex or ey:
+    centre, ey, work = _working_response(ys)
+    if ex:
         sx = [math.ldexp(v, -ex) for v in xs]
-        sy = [math.ldexp(v, -ey) for v in ys]
         if any(b <= a for a, b in zip(sx, sx[1:], strict=False)):
             raise ValueError(
                 "the knot spacing is too small for the extent of x to be rescaled"
             )
-        system = _ReinschSystem(tuple(sx), tuple(sy), ws)
+        system = _ReinschSystem(tuple(sx), work, ws)
     else:
-        system = _ReinschSystem(xs, ys, ws)
+        system = _ReinschSystem(xs, work, ws)
     profile: tuple[tuple[float, float], ...] = ()
     if smoothing is None:
 
@@ -1228,6 +1395,8 @@ def fit_smoothing_spline(
             lam = _scaled_back(lam, 3 * ex, "the smoothing")
         else:
             lam = require_finite_real(smoothing, name="smoothing")
+    if centre:
+        values = tuple(v + centre for v in values)
     return SmoothingSplineFit(
         knots=xs,
         values=values,

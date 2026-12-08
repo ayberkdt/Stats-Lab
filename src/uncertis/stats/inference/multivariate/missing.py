@@ -38,7 +38,7 @@ import numbers
 import operator
 import random
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -286,6 +286,204 @@ def mean_impute(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
         tuple(means[j] if math.isnan(v) else v for j, v in enumerate(row))
         for row in data
     )
+
+
+_UNIT_WINDOW = 100
+
+
+class _Standardization:
+    """Per-variable centres and binary exponents that make data ordinary.
+
+    Each variable with observed values is centred on their mean when the mean
+    is larger in magnitude than their range (the origin is farther from the
+    data than the data are wide, so ``x - centre`` is exact to the digits of
+    the data) and scaled by ``2**-exponent`` when the centred peak lies
+    outside ``2**-100`` to ``2**100``. Variables of ordinary size keep centre
+    ``0.0`` and exponent ``0``, and data that need no change are used as
+    given.
+
+    References:
+        [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+    """
+
+    def __init__(self, data: _IncompleteRows) -> None:
+        """Compute the centres and exponents of every variable of ``data``.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        centres: list[float] = []
+        exponents: list[int] = []
+        for j in range(len(data[0])):
+            column = [row[j] for row in data if not math.isnan(row[j])]
+            if not column:
+                centres.append(0.0)
+                exponents.append(0)
+                continue
+            count = len(column)
+            mean = math.fsum(value / count for value in column)
+            centre = mean if abs(mean) > max(column) - min(column) else 0.0
+            peak = max(abs(value - centre) for value in column)
+            exponent = math.frexp(peak)[1] if peak > 0.0 else 0
+            centres.append(centre)
+            exponents.append(exponent if abs(exponent) > _UNIT_WINDOW else 0)
+        self.centres = tuple(centres)
+        self.exponents = tuple(exponents)
+
+    @property
+    def trivial(self) -> bool:
+        """Return whether no variable is centred or scaled.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        return not any(self.centres) and not any(self.exponents)
+
+    def forward(self, data: _IncompleteRows) -> _IncompleteRows:
+        """Return the data as ``(x - centre) 2**-exponent`` (missing stays ``nan``).
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        if self.trivial:
+            return data
+        return tuple(
+            tuple(
+                math.ldexp(value - centre, -exponent)
+                for value, centre, exponent in zip(
+                    row, self.centres, self.exponents, strict=True
+                )
+            )
+            for row in data
+        )
+
+    def forward_parameters(
+        self, mean: Vector, covariance: Matrix
+    ) -> tuple[Vector, Matrix]:
+        """Return ``(mu, Sigma)`` in the standardized coordinates.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        if self.trivial:
+            return mean, covariance
+        e = self.exponents
+        scaled_mean = tuple(
+            math.ldexp(m - c, -k) for m, c, k in zip(mean, self.centres, e, strict=True)
+        )
+        scaled_covariance = tuple(
+            tuple(math.ldexp(covariance[i][j], -(e[i] + e[j])) for j in range(len(e)))
+            for i in range(len(e))
+        )
+        return scaled_mean, scaled_covariance
+
+    def back_mean(self, mean: Vector) -> Vector:
+        """Return a mean from standardized coordinates in the units of the data.
+
+        Raises:
+            ValueError: If a value is not representable.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        if self.trivial:
+            return mean
+        return tuple(
+            _unscaled(m, k, "a mean", strict=False) + c
+            for m, c, k in zip(mean, self.centres, self.exponents, strict=True)
+        )
+
+    def back_matrix(self, matrix: Matrix, quantity: str) -> Matrix:
+        """Return a covariance-type matrix in the units of the data.
+
+        A diagonal entry that is not representable (zero from a nonzero value,
+        or beyond the float range) is refused; an off-diagonal entry may
+        underflow to zero.
+
+        Raises:
+            ValueError: If a diagonal entry is not representable.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        if self.trivial:
+            return matrix
+        e = self.exponents
+        size = len(e)
+        return tuple(
+            tuple(
+                _unscaled(matrix[i][j], e[i] + e[j], quantity, strict=i == j)
+                for j in range(size)
+            )
+            for i in range(size)
+        )
+
+    def back_vector(self, values: Vector, quantity: str) -> Vector:
+        """Return per-variable values that carry the unit of the variable.
+
+        Raises:
+            ValueError: If a value is not representable.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        if self.trivial:
+            return values
+        return tuple(
+            _unscaled(v, k, quantity)
+            for v, k in zip(values, self.exponents, strict=True)
+        )
+
+    def log_jacobian(self, data: _IncompleteRows) -> float:
+        """Return ``ln 2`` times the sum over observed entries of the exponents.
+
+        The log-likelihood in the units of the data is the standardized one
+        minus this number.
+
+        References:
+            [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+        """
+        if self.trivial:
+            return 0.0
+        total = sum(
+            exponent * sum(1 for row in data if not math.isnan(row[j]))
+            for j, exponent in enumerate(self.exponents)
+        )
+        return total * math.log(2.0)
+
+
+def _unscaled(value: float, exponent: int, quantity: str, strict: bool = True) -> float:
+    """Return ``value * 2**exponent`` or refuse a result the float range lacks.
+
+    With ``strict`` false a result that underflows to zero is kept.
+
+    Raises:
+        ValueError: If the result overflows, or underflows when ``strict``.
+
+    References:
+        [REF-LITTLE-RUBIN-2019]. No equation is evaluated.
+
+    """
+    try:
+        result = math.ldexp(value, exponent)
+    except OverflowError:
+        result = math.inf
+    if not math.isfinite(result) or (strict and value != 0.0 and result == 0.0):
+        raise ValueError(
+            f"{quantity} is not representable in the units of the data "
+            "(it overflows or underflows the floating-point range); rescale "
+            "the data and refit"
+        )
+    return result
 
 
 def _observed_means(data: _IncompleteRows) -> Vector:
@@ -684,6 +882,15 @@ def fit_incomplete_multivariate_normal(
     With no missing values the first M-step returns exactly
     :func:`~uncertis.stats.inference.fit_multivariate_normal_mle`'s estimate.
 
+    Each variable is centred on the mean of its observed values when the mean
+    is larger in magnitude than their range, and scaled by a power of two when
+    its magnitude lies outside ``2**-100`` to ``2**100``, before the EM
+    iteration and the information matrix; the results are mapped back to the
+    units of the data. The mean covariance and standard errors therefore do
+    not depend on an offset of a variable, and a variable of any unit is
+    fitted as one of unit size (the log-likelihood includes the Jacobian of
+    the scaling).
+
     Args:
         rows: Equal-length rows; ``None`` or ``nan`` marks a missing entry.
         initial: Optional ``(mu, Sigma)`` start; by default the available-case
@@ -701,7 +908,8 @@ def fit_incomplete_multivariate_normal(
         TypeError: If an entry is neither real nor missing.
         ValueError: If a variable has fewer than two observed values, is
             constant, or the data do not identify a positive-definite
-            ``Sigma``.
+            ``Sigma``; or if an estimate is not representable in the units of
+            the data (for example a variance beyond ``1.8e308``).
 
     Equation:
         [EQ-EM-001], [EQ-MISS-001], [EQ-MISS-002], [EQ-MISS-003].
@@ -712,12 +920,16 @@ def fit_incomplete_multivariate_normal(
 
     """
     data = _coerce_incomplete(rows)
-    groups = _group_patterns(data)
-    n, width = len(data), len(data[0])
+    standard = _Standardization(data)
+    work = standard.forward(data)
+    groups = _group_patterns(work)
+    n, width = len(work), len(work[0])
     if initial is None:
-        start = _initial_parameters(data)
+        start = _initial_parameters(work)
     else:
-        start = _checked_parameters(initial[0], initial[1], width)
+        start = standard.forward_parameters(
+            *_checked_parameters(initial[0], initial[1], width)
+        )
     step = require_finite_real(hessian_step, name="hessian_step")
     if step <= 0.0:
         raise ValueError("hessian_step must be positive")
@@ -745,6 +957,20 @@ def fit_incomplete_multivariate_normal(
         mean_covariance = _mean_information_covariance(groups, mean, covariance, step)
         if mean_covariance is not None:
             errors = tuple(math.sqrt(mean_covariance[j][j]) for j in range(width))
+            errors = standard.back_vector(errors, "a standard error of the mean")
+            mean_covariance = standard.back_matrix(
+                mean_covariance, "the covariance of the mean"
+            )
+    mean = standard.back_mean(mean)
+    covariance = standard.back_matrix(covariance, "the covariance")
+    if not standard.trivial:
+        jacobian = standard.log_jacobian(data)
+        result = replace(
+            result,
+            parameters=(mean, covariance),
+            log_likelihood=result.log_likelihood - jacobian,
+            trace=tuple(value - jacobian for value in result.trace),
+        )
     return IncompleteNormalFit(
         mean,
         covariance,
@@ -1155,6 +1381,12 @@ def impute_multivariate_normal(
     from their posterior, between-imputation variance reflects parameter
     uncertainty, as Rubin's rules require.
 
+    The EM start is fitted with the origin and unit handling of
+    :func:`fit_incomplete_multivariate_normal`, so an offset of a variable does
+    not change it. The data-augmentation chain itself runs in the units of the
+    data and is refused when a variable (after centring) is outside
+    ``2**-100`` to ``2**100`` in magnitude.
+
     Args:
         rows: Equal-length rows; ``None`` or ``nan`` marks a missing entry.
         imputations: Number ``m >= 1`` of completed data sets.
@@ -1167,7 +1399,9 @@ def impute_multivariate_normal(
         :class:`MultipleImputation`.
 
     Raises:
-        ValueError: For invalid settings or data EM cannot fit.
+        ValueError: For invalid settings or data EM cannot fit, or data whose
+            magnitude puts the chain's sums of squares outside the float
+            range.
 
     Equation:
         [EQ-MISS-002], [EQ-MISS-005], [EQ-MISS-006].
@@ -1178,6 +1412,13 @@ def impute_multivariate_normal(
 
     """
     data = _coerce_incomplete(rows)
+    if any(_Standardization(data).exponents):
+        raise ValueError(
+            "a variable is of magnitude outside 2^-100 to 2^100 (after centring); "
+            "its sums of squares are not representable, so the chain cannot run "
+            "in these units: rescale the data to unit magnitude, impute, and "
+            "scale the imputations back"
+        )
     groups = _group_patterns(data)
     n, width = len(data), len(data[0])
     count = require_non_negative_integer(imputations, name="imputations")

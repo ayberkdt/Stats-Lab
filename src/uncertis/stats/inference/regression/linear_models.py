@@ -540,6 +540,139 @@ def _offset_shift(values: Vector) -> float:
     return center
 
 
+def _predictor_centres(rows: Matrix, constant_index: int | None) -> Vector:
+    """Return per-column centres to subtract before factoring a design.
+
+    A non-constant column is centred on its mean when the design has a
+    constant column and the mean is larger in magnitude than the range of the
+    column (the origin is farther from the data than the data are wide); the
+    centre of every other column is ``0.0``. The fit is unchanged in exact
+    arithmetic because a multiple of the constant column absorbs the centre,
+    and every difference ``x - centre`` is exact by Sterbenz when the range is
+    at most the mean. Designs whose columns sit near zero get all-zero centres
+    and are factored exactly as given.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    width = len(rows[0])
+    if constant_index is None:
+        return (0.0,) * width
+    centres = [0.0] * width
+    for j in range(width):
+        column = [row[j] for row in rows]
+        low, high = min(column), max(column)
+        if j == constant_index or low == high:
+            continue
+        mean = math.fsum(column) / len(column)
+        if abs(mean) > high - low:
+            centres[j] = mean
+    return tuple(centres)
+
+
+def _subtract_centres(rows: Matrix, centres: Vector) -> Matrix:
+    """Return the rows with each column's centre subtracted (the rows if none).
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if not any(centres):
+        return rows
+    return tuple(
+        tuple(value - centre for value, centre in zip(row, centres, strict=True))
+        for row in rows
+    )
+
+
+def _uncentred_coefficients(
+    coefficients: Vector, centres: Vector, constant_index: int | None, rows: Matrix
+) -> Vector:
+    """Return the coefficients of the original columns from those of the centred ones.
+
+    With ``x_k = xc_k + m_k`` and the constant column ``a``, the fitted value
+    ``a b_0 + sum xc_k b_k`` equals ``a (b_0 - sum m_k b_k / a) + sum x_k b_k``,
+    so only the constant column's coefficient changes.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if constant_index is None or not any(centres):
+        return coefficients
+    a = rows[0][constant_index]
+    absorbed = math.fsum(c * b for c, b in zip(centres, coefficients, strict=True)) / a
+    out = list(coefficients)
+    out[constant_index] = coefficients[constant_index] - absorbed
+    return tuple(out)
+
+
+def _uncentred_gram_inverse(
+    inverse: Matrix, centres: Vector, constant_index: int | None, rows: Matrix
+) -> Matrix:
+    """Return ``(X'X)^-1`` of the original columns from that of the centred ones.
+
+    The coefficients are related by ``b = T b_c`` where ``T`` is the identity
+    except row ``constant_index``, which holds ``-m_k / a``; hence
+    ``(X'X)^-1 = T (Xc'Xc)^-1 T'``. Only the row and column of the constant
+    column change.
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    if constant_index is None or not any(centres):
+        return inverse
+    a = rows[0][constant_index]
+    size = len(inverse)
+    c = constant_index
+    t = [-m / a for m in centres]
+    row_c = [
+        math.fsum(
+            [inverse[c][j]] + [t[k] * inverse[k][j] for k in range(size) if k != c]
+        )
+        for j in range(size)
+    ]
+    corner = math.fsum([row_c[c]] + [t[k] * row_c[k] for k in range(size) if k != c])
+    out = [list(row) for row in inverse]
+    for j in range(size):
+        if j != c:
+            out[c][j] = out[j][c] = row_c[j]
+    out[c][c] = corner
+    return tuple(tuple(row) for row in out)
+
+
+def _centered_unit_column(values: Vector) -> Vector:
+    """Return the deviations of a non-constant column, scaled to a peak in ``[0.5, 1)``.
+
+    The column is first scaled by a power of two so that its largest magnitude
+    is below one (exact), then its mean is taken with ``math.fsum`` and
+    subtracted, and the mean of the remaining deviations is subtracted once
+    more as a correction. The result does not depend on the origin of the
+    column beyond the rounding of the data themselves, nor on its unit.
+
+    Raises:
+        ValueError: If every deviation is zero (a constant column).
+
+    References:
+        [REF-GOLUB-VANLOAN-2013, Section 5.3]. No equation is evaluated.
+
+    """
+    n = len(values)
+    exponent = math.frexp(max(abs(value) for value in values))[1]
+    scaled = tuple(math.ldexp(value, -exponent) for value in values)
+    mean = math.fsum(scaled) / n
+    deviations = [value - mean for value in scaled]
+    correction = math.fsum(deviations) / n
+    deviations = [value - correction for value in deviations]
+    peak = max(abs(value) for value in deviations)
+    if peak == 0.0:
+        raise ValueError("a column has no variation after centring")
+    shift = math.frexp(peak)[1]
+    return tuple(math.ldexp(value, -shift) for value in deviations)
+
+
 # ---------------------------------------------------------------------------
 # Linear-model results
 # ---------------------------------------------------------------------------
@@ -1059,16 +1192,21 @@ def fit_linear_model(
     exponent = _response_scale_exponent(y)
     y = _scale_response(y, exponent)
     root_w = tuple(math.sqrt(value) for value in w)
+    centres = _predictor_centres(rows, constant_index)
+    work_rows = _subtract_centres(rows, centres)
     weighted_rows = tuple(
-        tuple(r * value for value in row) for r, row in zip(root_w, rows, strict=True)
+        tuple(r * value for value in row)
+        for r, row in zip(root_w, work_rows, strict=True)
     )
     weighted_y = tuple(r * value for r, value in zip(root_w, y, strict=True))
     factor = _factorize(weighted_rows, names, rank_tolerance)
-    beta = factor.solve(weighted_y)
+    work_beta = factor.solve(weighted_y)
+    beta = _uncentred_coefficients(work_beta, centres, constant_index, rows)
     if not has_intercept:
         has_intercept = _spans_constant(factor, weighted_rows, root_w)
     fitted = tuple(
-        math.fsum(b * x for b, x in zip(beta, row, strict=True)) for row in rows
+        math.fsum(b * x for b, x in zip(work_beta, row, strict=True))
+        for row in work_rows
     )
     residuals = tuple(value - fit for value, fit in zip(y, fitted, strict=True))
     weighted_residuals = tuple(r * e for r, e in zip(root_w, residuals, strict=True))
@@ -1080,7 +1218,9 @@ def fit_linear_model(
         rss = 0.0
     df = n - p
     sigma2 = rss / df
-    gram_inverse = factor.gram_inverse()
+    gram_inverse = _uncentred_gram_inverse(
+        factor.gram_inverse(), centres, constant_index, rows
+    )
     covariance = tuple(tuple(sigma2 * value for value in row) for row in gram_inverse)
     errors = tuple(math.sqrt(max(covariance[j][j], 0.0)) for j in range(p))
     out_beta = _restore_vector(beta, exponent, "coefficients")
@@ -1214,6 +1354,14 @@ def variance_inflation_factors(
         design: :class:`DesignMatrix` or raw rows.
         column_names: Names for a raw design.
 
+    Every column is centred on its own mean and scaled by a power of two
+    before the regressions, so the factors do not depend on the origin or on
+    the unit of a column (a shift of ``2**40`` times the spread, or a factor
+    from ``2**-500`` to ``2**500``, leaves them unchanged to rounding). ``inf``
+    is returned only for a column that is, to the rank tolerance, a linear
+    combination of the other columns and a constant. A single non-constant
+    column has factor ``1``.
+
     Returns:
         Mapping from non-constant column name to its VIF.
 
@@ -1235,13 +1383,18 @@ def variance_inflation_factors(
         raise ValueError("design has no non-constant columns")
     if n <= len(predictors):
         raise ValueError("VIF needs more observations than predictors")
+    centered = {
+        j: _centered_unit_column(tuple(row[j] for row in rows)) for j in predictors
+    }
     result: dict[str, float] = {}
     for j in predictors:
-        target = tuple(row[j] for row in rows)
+        target = centered[j]
         others = [k for k in predictors if k != j]
-        regressors = tuple((1.0,) + tuple(row[k] for k in others) for row in rows)
-        mean = math.fsum(target) / n
-        tss = math.fsum((value - mean) ** 2 for value in target)
+        if not others:
+            result[names[j]] = 1.0
+            continue
+        regressors = tuple(tuple(centered[k][i] for k in others) for i in range(n))
+        tss = math.fsum(value * value for value in target)
         factor = householder_qr(regressors)
         if not factor.full_rank:
             result[names[j]] = math.inf

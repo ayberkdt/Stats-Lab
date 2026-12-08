@@ -37,6 +37,7 @@ from uncertis.stats.inference.testing.sampling_distributions import chi_square_s
 AnovaKind = Literal["I", "II", "III"]
 Coding = Literal["sum", "treatment"]
 _NESTING_TOLERANCE = 1e-8
+_SCALE_WINDOW = 100
 
 
 @dataclass(frozen=True)
@@ -590,6 +591,10 @@ def durbin_watson(residuals: LinearModelResult | Iterable[object]) -> float:
     Returns:
         The statistic ``d`` in ``[0, 4]``.
 
+    The statistic is a ratio of two sums of squares, so it does not depend on
+    the unit of the residuals: residuals whose magnitude lies outside
+    ``2**-100`` to ``2**100`` are scaled by an exact power of two first.
+
     Raises:
         ValueError: If fewer than two residuals are given or all are zero.
 
@@ -607,6 +612,10 @@ def durbin_watson(residuals: LinearModelResult | Iterable[object]) -> float:
     )
     if len(values) < 2:
         raise ValueError("at least two residuals are required")
+    peak = max(abs(e) for e in values)
+    exponent = math.frexp(peak)[1] if peak > 0.0 else 0
+    if abs(exponent) > _SCALE_WINDOW:
+        values = tuple(math.ldexp(e, -exponent) for e in values)
     total = math.fsum(e * e for e in values)
     if total == 0.0:
         raise ValueError("the residuals are all zero")
