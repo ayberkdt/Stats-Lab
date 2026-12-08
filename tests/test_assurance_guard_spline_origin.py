@@ -272,10 +272,17 @@ class PenalizedSplineOriginTests(unittest.TestCase):
                 self.assertAlmostEqual(fit.scale / base.scale, 1.0, delta=1e-4)
 
     def test_points_outside_the_domain_are_still_reported(self) -> None:
-        """A point beyond ``upper`` far from zero is refused with its own value."""
+        """A point beyond ``upper`` far from zero is refused with its own value.
+
+        The message must carry the coordinate of the data, not a centred one.
+        """
         x = [v + 2.0**30 for v in self.x]
-        with self.assertRaisesRegex(ValueError, "outside"):
-            fit_pspline(x, self.y, segments=self.segments, upper=x[-1] - 0.25)
+        upper = x[-1] - 0.25
+        bad = next(v for v in x if v > upper)
+        with self.assertRaises(ValueError) as caught:
+            fit_pspline(x, self.y, segments=self.segments, upper=upper)
+        self.assertIn("outside", str(caught.exception))
+        self.assertIn(repr(bad), str(caught.exception))
 
 
 class PenalizedSplineScaleTests(unittest.TestCase):
