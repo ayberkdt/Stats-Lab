@@ -21,14 +21,17 @@ from __future__ import annotations
 
 import math
 import unittest
+from dataclasses import replace
 from fractions import Fraction
 
 from uncertis.measurement.calibration.calibration import (
+    StraightLineFit,
     deming_line,
     inverse_prediction,
     ols_line,
     york_line,
 )
+from uncertis.measurement.calibration.holdout import holdout_check
 
 NUMERATORS = (325, 888, 1659, 2363, 3115, 3717, 4484, 5184, 5884, 6613, 7347, 8075)
 REFERENCES = tuple(float(i) for i in (*range(11), 12))
@@ -454,6 +457,230 @@ class OrdinaryMagnitudeTests(unittest.TestCase):
                     fit.slope, fit.intercept, fit.covariance, NEW_INDICATION, U_NEW
                 )
                 self.assertLess(abs(relative(result.u_first_order**2, variance)), 1e-9)
+
+
+class UnitOfTheDataTests(unittest.TestCase):
+    """The refusal compares ratios, so a change of unit does not trigger it."""
+
+    scalings = ((300, 0), (-300, 0), (0, 300), (0, -300), (480, 480), (-480, -480))
+
+    def test_plain_call_follows_the_unit(self) -> None:
+        """References and indications in units of powers of two are answered."""
+        line = exact_weighted_line(REFERENCES, INDICATIONS, (Fraction(1),) * 12, None)
+        value, va, cab, vf = exact_centred(line, 0.0)
+        estimate = exact_estimate(line[0], value, 0.0, NEW_INDICATION)
+        variance = exact_inverse_variance(
+            line[0], value, (va, cab, vf), NEW_INDICATION, U_NEW
+        )
+        for kx, kz in self.scalings:
+            with self.subTest(kx=kx, kz=kz):
+                sx, sz = 2.0**kx, 2.0**kz
+                fit = ols_line(
+                    tuple(v * sx for v in REFERENCES),
+                    tuple(v * sz for v in INDICATIONS),
+                )
+                result = inverse_prediction(
+                    fit.slope,
+                    fit.intercept,
+                    fit.covariance,
+                    NEW_INDICATION * sz,
+                    U_NEW * sz,
+                )
+                self.assertLess(abs(relative(result.x / sx, estimate)), 1e-12)
+                self.assertLess(
+                    abs(relative((result.u_first_order / sx) ** 2, variance)), 1e-9
+                )
+
+    def test_centred_call_follows_the_unit(self) -> None:
+        """The centred fields in units of powers of two give the same answer."""
+        line = exact_weighted_line(REFERENCES, INDICATIONS, (Fraction(1),) * 12, None)
+        value, va, cab, vf = exact_centred(line, 0.0)
+        estimate = exact_estimate(line[0], value, 0.0, NEW_INDICATION)
+        variance = exact_inverse_variance(
+            line[0], value, (va, cab, vf), NEW_INDICATION, U_NEW
+        )
+        for kx, kz in self.scalings:
+            with self.subTest(kx=kx, kz=kz):
+                sx, sz = 2.0**kx, 2.0**kz
+                fit = ols_line(
+                    tuple(v * sx for v in REFERENCES),
+                    tuple(v * sz for v in INDICATIONS),
+                )
+                result = inverse_prediction(
+                    fit.slope,
+                    fit.centred_intercept,
+                    fit.centred_covariance,
+                    NEW_INDICATION * sz,
+                    U_NEW * sz,
+                    centre=fit.centre,
+                )
+                self.assertLess(abs(relative(result.x / sx, estimate)), 1e-12)
+                self.assertLess(
+                    abs(relative((result.u_first_order / sx) ** 2, variance)), 1e-9
+                )
+
+    def test_refusal_does_not_depend_on_the_unit(self) -> None:
+        """References at ``2**30`` are refused in any unit, with the same ratio."""
+        messages = set()
+        for kx in (0, 300, -300):
+            sx = 2.0**kx
+            fit = ols_line(tuple(v * sx for v in moved(2.0**30)), INDICATIONS)
+            with self.assertRaisesRegex(ValueError, "cancel") as caught:
+                inverse_prediction(
+                    fit.slope, fit.intercept, fit.covariance, NEW_INDICATION, U_NEW
+                )
+            messages.add(str(caught.exception))
+        self.assertEqual(len(messages), 1)
+
+    def test_refusal_at_a_small_scale(self) -> None:
+        """Fully correlated coefficients are refused at ``1`` and at ``1e-100``."""
+        for size in (1.0, 1e-100):
+            with self.subTest(size=size):
+                v = size * size
+                tied = ((v, -v), (-v, v))
+                with self.assertRaisesRegex(ValueError, "cancel"):
+                    inverse_prediction(1.0 / size, 0.0, tied, 1.0 / size, 0.0)
+
+    def test_indication_next_to_the_intercept_is_answered(self) -> None:
+        """A slope contribution of ``1e-201`` beside an ordinary one is kept."""
+        covariance = ((0.01, -0.002), (-0.002, 0.04))
+        result = inverse_prediction(2.0, 0.0, covariance, 1e-200, 0.5)
+        variance = Fraction(0.25) * Fraction(0.25) + Fraction(0.25) * Fraction(0.04)
+        self.assertLess(abs(relative(result.u_first_order**2, variance)), 1e-14)
+
+    def test_gradient_out_of_range_is_not_called_a_cancellation(self) -> None:
+        """A slope of ``1e-160`` overflows the gradient: the error says so."""
+        unit = ((1.0, 0.5), (0.5, 1.0))
+        with self.assertRaisesRegex(ValueError, "finite") as caught:
+            inverse_prediction(1e-160, 0.0, unit, 1.0, 0.1)
+        self.assertNotIn("cancel", str(caught.exception))
+
+
+class FitMethodTests(unittest.TestCase):
+    """The method of the fit uses the description that resolves the answer."""
+
+    def test_ordinary_fit_gives_the_plain_result(self) -> None:
+        """Near zero the method returns what the plain call returns."""
+        for offset in (0.0, 2.0**10, 2.0**20):
+            with self.subTest(offset=offset):
+                fit = ols_line(moved(offset), INDICATIONS)
+                plain = inverse_prediction(
+                    fit.slope, fit.intercept, fit.covariance, NEW_INDICATION, U_NEW
+                )
+                found = fit.inverse_prediction(NEW_INDICATION, U_NEW)
+                self.assertEqual(found.x, plain.x)
+                self.assertEqual(found.u_first_order, plain.u_first_order)
+                self.assertEqual(found.gradient, plain.gradient)
+
+    def test_far_references_are_answered_about_the_centre(self) -> None:
+        """Beyond the refusal of the plain call the exact values are met."""
+        for offset in (2.0**22, 2.0**30, 2.0**40, -(2.0**40)):
+            with self.subTest(offset=offset):
+                xs = moved(offset)
+                fit = ols_line(xs, INDICATIONS)
+                line = exact_weighted_line(xs, INDICATIONS, (Fraction(1),) * 12, None)
+                value, va, cab, vf = exact_centred(line, fit.centre)
+                variance = exact_inverse_variance(
+                    line[0], value, (va, cab, vf), NEW_INDICATION, U_NEW
+                )
+                want = exact_estimate(line[0], value, fit.centre, NEW_INDICATION)
+                found = fit.inverse_prediction(NEW_INDICATION, U_NEW)
+                self.assertLessEqual(
+                    abs(Fraction(found.x) - want), Fraction(math.ulp(found.x))
+                )
+                self.assertLess(abs(relative(found.u_first_order**2, variance)), 1e-9)
+
+    def test_york_fit_far_from_zero(self) -> None:
+        """The weighted fit is answered about its centre as well."""
+        base = york_line(REFERENCES, INDICATIONS, [0.125] * 12, [0.25] * 12)
+        want = base.inverse_prediction(NEW_INDICATION, U_NEW)
+        fit = york_line(moved(2.0**30), INDICATIONS, [0.125] * 12, [0.25] * 12)
+        found = fit.inverse_prediction(NEW_INDICATION, U_NEW)
+        self.assertLess(abs(found.u_first_order / want.u_first_order - 1.0), 1e-9)
+        self.assertLess(abs((found.x - 2.0**30) - want.x), 4.0 * math.ulp(2.0**30))
+
+    def test_monte_carlo_check_follows_the_centre(self) -> None:
+        """The seeded Monte Carlo spread agrees with the first-order value."""
+        fit = ols_line(moved(2.0**30), INDICATIONS)
+        found = fit.inverse_prediction(
+            NEW_INDICATION, U_NEW, monte_carlo_draws=4000, seed=11
+        )
+        self.assertLess(abs(found.u_monte_carlo / found.u_first_order - 1.0), 0.05)
+
+    def test_fit_without_covariance_is_refused(self) -> None:
+        """A Deming fit has no covariance to propagate."""
+        fit = deming_line(REFERENCES, INDICATIONS, 1.0)
+        with self.assertRaisesRegex(ValueError, "no covariance"):
+            fit.inverse_prediction(NEW_INDICATION, U_NEW)
+
+    def test_fit_without_centred_fields_keeps_the_refusal(self) -> None:
+        """A fit built by hand far from zero is refused as the plain call is."""
+        fit = ols_line(moved(2.0**30), INDICATIONS)
+        bare = StraightLineFit(
+            fit.method,
+            fit.slope,
+            fit.intercept,
+            fit.covariance,
+            fit.standard_error_convention,
+            fit.objective,
+            fit.dof,
+        )
+        with self.assertRaisesRegex(ValueError, "cancel"):
+            bare.inverse_prediction(NEW_INDICATION, U_NEW)
+        for name in ("centre", "centred_intercept", "centred_covariance"):
+            with self.subTest(missing=name):
+                partial = replace(fit, **{name: None})
+                with self.assertRaisesRegex(ValueError, "cancel"):
+                    partial.inverse_prediction(NEW_INDICATION, U_NEW)
+
+    def test_invalid_covariance_is_not_retried(self) -> None:
+        """A covariance at zero that is not a covariance is reported as such."""
+        fit = ols_line(moved(2.0**30), INDICATIONS)
+        broken = replace(fit, covariance=((1.0, 2.0), (2.0, 1.0)))
+        with self.assertRaisesRegex(ValueError, "semidefinite"):
+            broken.inverse_prediction(NEW_INDICATION, U_NEW)
+
+    def test_invalid_argument_is_not_retried(self) -> None:
+        """A negative uncertainty is reported, not taken for a cancellation."""
+        fit = ols_line(moved(2.0**30), INDICATIONS)
+        with self.assertRaisesRegex(ValueError, "non-negative"):
+            fit.inverse_prediction(NEW_INDICATION, -1.0)
+
+
+class HeldOutCheckTests(unittest.TestCase):
+    """The held-out check inverts through the method of the fit."""
+
+    def test_check_far_from_zero_matches_exact_values(self) -> None:
+        """References at ``2**30``: the prediction and the error are exact."""
+        offset = 2.0**30
+        xs = moved(offset)
+        fit = ols_line(xs, INDICATIONS)
+        line = exact_weighted_line(xs, INDICATIONS, (Fraction(1),) * 12, None)
+        value, va, cab, vf = exact_centred(line, fit.centre)
+        variance = exact_inverse_variance(line[0], value, (va, cab, vf), 3.5, 0.05)
+        want = exact_estimate(line[0], value, fit.centre, 3.5)
+        check = holdout_check(
+            fit,
+            (3.25, 3.75, 3.5, 3.5),
+            offset + 4.0,
+            u_indication=0.1,
+            limit=2.0,
+        )
+        found = check.prediction
+        self.assertLessEqual(abs(Fraction(found.x) - want), Fraction(math.ulp(found.x)))
+        self.assertLess(abs(relative(found.u_first_order**2, variance)), 1e-9)
+        error = float((want - Fraction(offset + 4.0)) / 1) / math.sqrt(float(variance))
+        self.assertLess(abs(check.normalized_error - error), 1e-6)
+
+    def test_check_near_zero_is_the_plain_one(self) -> None:
+        """Near zero the check holds the plain inverse prediction."""
+        fit = ols_line(REFERENCES, INDICATIONS)
+        check = holdout_check(
+            fit, (3.25, 3.75, 3.5, 3.5), 4.0, u_indication=0.1, limit=2.0
+        )
+        plain = inverse_prediction(fit.slope, fit.intercept, fit.covariance, 3.5, 0.05)
+        self.assertEqual(check.prediction.x, plain.x)
+        self.assertEqual(check.prediction.u_first_order, plain.u_first_order)
 
 
 if __name__ == "__main__":

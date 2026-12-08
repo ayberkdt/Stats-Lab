@@ -94,6 +94,15 @@ _SLOPE_FLOOR = 1e-8
 _CANCELLATION_FLOOR = 2.0**-40
 
 
+class _CoefficientCancellation(ValueError):
+    """The coefficient terms of an inverse prediction cancel beyond resolution.
+
+    References:
+        [EQ-MEAS-CAL-004]. No mathematical equation is evaluated.
+
+    """
+
+
 def _power_of_two_exponent(values: Sequence[float]) -> int:
     """Return the binary exponent that brings the peak magnitude to ``[0.5, 1)``.
 
@@ -394,6 +403,72 @@ class StraightLineFit:
 
         """
         return self.objective / self.dof
+
+    def inverse_prediction(
+        self,
+        z: float,
+        u_z: float,
+        *,
+        monte_carlo_draws: int = 0,
+        seed: int | RandomStream | None = None,
+    ) -> InversePrediction:
+        """Return the reference value of a new indication from this fit.
+
+        The coefficients at zero are used while they resolve the answer; the
+        result is then that of :func:`inverse_prediction` with ``slope``,
+        ``intercept`` and ``covariance``. When their terms cancel, because
+        the reference values lie far from zero, the line about ``centre`` is
+        used instead (``centred_intercept`` and ``centred_covariance``), whose
+        result does not depend on the offset of the references
+        [EQ-MEAS-CAL-004].
+
+        Args:
+            z: New indication.
+            u_z: Non-negative standard uncertainty of ``z``.
+            monte_carlo_draws: Monte Carlo draws (0 or at least 1000).
+            seed: Seed, required with draws.
+
+        Returns:
+            The inverse prediction.
+
+        Raises:
+            ValueError: If the fit gives no covariance, an argument is
+                invalid, or the coefficients at zero cancel and the fit does
+                not carry the centred fields.
+
+        References:
+            [EQ-MEAS-CAL-004], [REF-JCGM-100-2008, Section 5.1.2].
+
+        """
+        if self.covariance is None:
+            raise ValueError("the fit gives no covariance; use ols_line or york_line")
+        try:
+            return inverse_prediction(
+                self.slope,
+                self.intercept,
+                self.covariance,
+                z,
+                u_z,
+                monte_carlo_draws=monte_carlo_draws,
+                seed=seed,
+            )
+        except _CoefficientCancellation:
+            if (
+                self.centre is None
+                or self.centred_intercept is None
+                or self.centred_covariance is None
+            ):
+                raise
+        return inverse_prediction(
+            self.slope,
+            self.centred_intercept,
+            self.centred_covariance,
+            z,
+            u_z,
+            centre=self.centre,
+            monte_carlo_draws=monte_carlo_draws,
+            seed=seed,
+        )
 
     def predict(self, x: float) -> float:
         """Return the fitted indication at a reference value.
@@ -887,23 +962,25 @@ def inverse_prediction(
     rel = (zz - b) / a
     x = rel if c0 == 0.0 else c0 + rel
     grad = (1.0 / a, -1.0 / a, -(zz - b) / (a * a))
-    terms = (
-        grad[2] * grad[2] * vaa,
-        grad[1] * grad[1] * vbb,
-        2.0 * grad[1] * grad[2] * vab,
-    )
-    scale = math.fsum(abs(t) for t in terms)
-    coefficient_part = math.fsum(terms)
-    if scale > 0.0 and not coefficient_part > scale * _CANCELLATION_FLOOR:
-        raise ValueError(
-            "the coefficient terms of the variance cancel to "
-            f"{coefficient_part:.3g} of a total magnitude {scale:.3g}; the "
-            "result cannot be resolved. Pass the intercept and covariance at "
-            "an abscissa near the reference values and give it as centre "
-            "(the centred fields of the fit)"
-        )
     ua, ub = math.sqrt(vaa), math.sqrt(vbb)
     rho = 0.0 if ua == 0.0 or ub == 0.0 else vab / (ua * ub)
+    # The test is on a ratio. The two contributions are divided by the
+    # larger one first, so that their squares stay in range whatever the
+    # unit of the references and of the indications.
+    slope_part, intercept_part = grad[2] * ua, grad[1] * ub
+    largest = max(abs(slope_part), abs(intercept_part))
+    if 0.0 < largest < math.inf:
+        p, q = slope_part / largest, intercept_part / largest
+        terms = (p * p, q * q, 2.0 * p * q * rho)
+        remaining = math.fsum(terms) / math.fsum(abs(t) for t in terms)
+        if not remaining > _CANCELLATION_FLOOR:
+            raise _CoefficientCancellation(
+                "the coefficient terms of the variance cancel to a fraction "
+                f"{remaining:.3g} of the sum of their magnitudes; the "
+                "result cannot be resolved. Pass the intercept and covariance at "
+                "an abscissa near the reference values and give it as centre "
+                "(the centred fields of the fit)"
+            )
     budget = UncertaintyBudget(
         (
             BudgetEntry("z", uz, grad[0], evaluation="A", source="new indication"),

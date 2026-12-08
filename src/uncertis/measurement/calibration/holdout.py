@@ -21,7 +21,6 @@ from uncertis.core import require_finite_real
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
     StraightLineFit,
-    inverse_prediction,
 )
 from uncertis.measurement.data.records import IndicationRecord, IndicationTable
 
@@ -154,9 +153,7 @@ def holdout_check(
         raise ValueError("uncertainties must be non-negative")
     ref = require_finite_real(reference, name="reference")
     mean = math.fsum(values) / len(values)
-    pred = inverse_prediction(
-        fit.slope, fit.intercept, fit.covariance, mean, uz / math.sqrt(len(values))
-    )
+    pred = fit.inverse_prediction(mean, uz / math.sqrt(len(values)))
     scale = math.hypot(pred.u_first_order, ur)
     if scale == 0.0:
         raise ValueError("the combined uncertainty is zero; the check is undefined")
