@@ -300,8 +300,35 @@ class RunTests(unittest.TestCase):
                 "expected, not flagged: uncertis.core._scalar.not_there", out.getvalue()
             )
 
+    def test_a_sample_does_not_depend_on_what_was_drawn_before(self) -> None:
+        """The sample of a parameter is the same in any order of first use."""
+        first = screen._Samples()
+        second = screen._Samples()
+        values = first.signed("values")
+        second.signed("x")
+        second.positive("values")
+        second.signed("readings")
+        self.assertEqual(second.signed("values"), values)
+        self.assertEqual(first.positive("weights"), second.positive("weights"))
+        self.assertNotEqual(first.signed("x"), values)
+        self.assertNotEqual(first.positive("values"), values)
+        self.assertTrue(all(value * 1024.0 == int(value * 1024.0) for value in values))
+
+    def test_a_skipped_function_is_not_called(self) -> None:
+        """A name in ``skip`` is counted and neither screened nor flagged."""
+        whole = screen.run(["uncertis.stats.descriptive.robust_mean"], kinds=("unit",))
+        name = "uncertis.stats.descriptive.robust_mean.catoni_mean"
+        self.assertIn(name, whole.flagged())
+        part = screen.run(
+            ["uncertis.stats.descriptive.robust_mean"], kinds=("unit",), skip={name}
+        )
+        self.assertEqual(part.skipped, [name])
+        self.assertNotIn(name, part.flagged())
+        self.assertEqual(part.candidates, whole.candidates)
+        self.assertEqual(part.screened, whole.screened - 1)
+
     def test_expected_file_separates_compared_and_uncompared_names(self) -> None:
-        """A name after ``?`` is read as not compared; comments are dropped."""
+        """A name after ``?`` is read as not called; comments are dropped."""
         import tempfile
 
         with tempfile.TemporaryDirectory() as folder:

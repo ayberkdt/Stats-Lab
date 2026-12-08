@@ -45,9 +45,9 @@ The exit status is 0 when the screen ran, whatever it found; with
 ``--expect FILE`` it is 1 when the set of flagged functions differs from the
 names listed in ``FILE`` (one qualified name per line, ``#`` comments), or
 when a call did not return within the limit. A name written after ``?`` is
-not compared: the function may be flagged, pass, or not return in time. This
-is for a fit whose duration is near the limit, so that the verdict would
-depend on the machine.
+not called and not compared. This is for a fit whose duration is near the
+limit, so that the verdict would depend on the machine: a call that is
+abandoned keeps computing beside the calls that follow.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ import random
 import sys
 import threading
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from typing import Any
 
 SAMPLE_NAMES = frozenset(
@@ -123,26 +123,33 @@ class Deviation:
 
 
 class _Samples:
-    """Fixed samples by parameter name: multiples of 1/1024 in ``[-4, 4]``."""
+    """Fixed samples by parameter name: multiples of 1/1024 in ``[-4, 4]``.
+
+    The sample of a parameter is drawn from a generator seeded with the name
+    of the parameter, so it is the same whichever functions were screened
+    before and whichever packages a run covers.
+    """
 
     def __init__(self, seed: int = 11) -> None:
-        self._random = random.Random(seed)
+        self._seed = seed
         self._signed: dict[str, list[float]] = {}
         self._positive: dict[str, list[float]] = {}
 
     def signed(self, name: str, size: int = SAMPLE_SIZE) -> list[float]:
         """Return the signed sample of a parameter, creating it on first use."""
         if name not in self._signed:
+            source = random.Random(f"{self._seed}/signed/{name}")
             self._signed[name] = [
-                self._random.randrange(-4096, 4097) / 1024.0 for _ in range(size)
+                source.randrange(-4096, 4097) / 1024.0 for _ in range(size)
             ]
         return self._signed[name]
 
     def positive(self, name: str, size: int = SAMPLE_SIZE) -> list[float]:
         """Return the positive sample of a parameter, creating it on first use."""
         if name not in self._positive:
+            source = random.Random(f"{self._seed}/positive/{name}")
             self._positive[name] = [
-                self._random.randrange(512, 4097) / 1024.0 for _ in range(size)
+                source.randrange(512, 4097) / 1024.0 for _ in range(size)
             ]
         return self._positive[name]
 
@@ -414,6 +421,7 @@ class ScreenReport:
         candidates: Public functions found in the modules.
         screened: Functions whose required parameters the screen supplied.
         abandoned: Functions whose calls did not return within the limit.
+        skipped: Functions that the caller asked not to call.
         deviations: Every deviation, in the order found.
 
     """
@@ -421,6 +429,7 @@ class ScreenReport:
     candidates: int = 0
     screened: int = 0
     abandoned: list[str] = dataclasses.field(default_factory=list)
+    skipped: list[str] = dataclasses.field(default_factory=list)
     deviations: list[Deviation] = dataclasses.field(default_factory=list)
 
     def flagged(self) -> list[str]:
@@ -445,12 +454,15 @@ def run(
     *,
     kinds: Sequence[str] = ("unit", "offset"),
     call_limit: float = CALL_LIMIT_SECONDS,
+    skip: Collection[str] = (),
 ) -> ScreenReport:
     """Screen every public function defined in the modules of ``packages``.
 
     Each function is screened in a thread that is abandoned after
     ``call_limit`` seconds; the run stops after ``MAX_ABANDONED`` of them,
-    because an abandoned thread keeps computing.
+    because an abandoned thread keeps computing, takes time from the calls
+    that follow and can change state that they share. A function whose
+    qualified name is in ``skip`` is not called.
     """
     report = ScreenReport()
     samples = _Samples()
@@ -471,6 +483,9 @@ def run(
                 if parameters is None:
                     continue
                 name = f"{module.__name__}.{attribute}"
+                if name in skip:
+                    report.skipped.append(name)
+                    continue
                 box: list[Deviation] = []
 
                 def work(
@@ -557,7 +572,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     options = parser.parse_args(argv)
     kinds = ("unit", "offset") if options.kind == "both" else (options.kind,)
     warnings.simplefilter("ignore")
-    report = run(options.packages, kinds=kinds, call_limit=options.limit)
+    expected: set[str] = set()
+    uncompared: set[str] = set()
+    if options.expect:
+        expected, uncompared = _expected(options.expect)
+    report = run(
+        options.packages, kinds=kinds, call_limit=options.limit, skip=uncompared
+    )
     by_function: dict[str, list[Deviation]] = {}
     for deviation in report.deviations:
         by_function.setdefault(deviation.function, []).append(deviation)
@@ -575,7 +596,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{name}: no result within {options.limit:g} s")
     print(
         f"functions {report.candidates}, screened {report.screened}, "
-        f"flagged {len(by_function)}, abandoned {len(report.abandoned)}"
+        f"flagged {len(by_function)}, abandoned {len(report.abandoned)}, "
+        f"not called {len(report.skipped)}"
     )
     if options.json_path:
         with open(options.json_path, "w", encoding="utf-8") as handle:
@@ -584,6 +606,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "candidates": report.candidates,
                     "screened": report.screened,
                     "abandoned": report.abandoned,
+                    "skipped": report.skipped,
                     "deviations": [dataclasses.asdict(d) for d in report.deviations],
                 },
                 handle,
@@ -591,7 +614,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
     status = 0
     if options.expect:
-        expected, uncompared = _expected(options.expect)
         differences = compare_with_expected(
             set(by_function), report.abandoned, expected, uncompared
         )
