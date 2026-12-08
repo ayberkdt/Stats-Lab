@@ -583,8 +583,8 @@ def default_hyper_prior(
         The prior.
 
     Raises:
-        ValueError: If an input coordinate is constant or a parameter is not
-            positive.
+        ValueError: If an input coordinate is constant, the spread of an
+            input exceeds the float range, or a parameter is not positive.
 
     Equation:
         [EQ-SUR-GPB-001].
@@ -605,6 +605,8 @@ def default_hyper_prior(
         span = max(column) - min(column)
         if span <= 0.0:
             raise ValueError("every input coordinate must vary")
+        if not math.isfinite(span):
+            raise ValueError("the spread of an input exceeds the float range")
         means.append(math.log(length_fraction * span))
     return GPHyperPrior(
         0.0,
@@ -946,6 +948,44 @@ class BayesianGPRegression:
         )
 
 
+def _require_start_in_box(
+    prior: GPHyperPrior, points: tuple[Vector, ...], *, default: bool
+) -> None:
+    """Refuse a prior mean outside the sampler's box ``|theta_j| <= 12``.
+
+    The sampler starts at the prior mean and gives zero posterior mass
+    outside the box, so a start outside it cannot move. With the default
+    prior the length-scale means follow the spread of the inputs, so the
+    cause is named as such.
+
+    Raises:
+        ValueError: Naming the input spread (default prior) or the prior mean
+            (given prior) and the supported range.
+
+    References:
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 5.2]. No equation is evaluated.
+
+    """
+    for index, value in enumerate(prior.mean_vector()):
+        if abs(value) <= _LOG_BOUND:
+            continue
+        axis = index - 1
+        if default and 0 <= axis < prior.dimension:
+            column = [point[axis] for point in points]
+            span = max(column) - min(column)
+            low, high = 4.0 * math.exp(-_LOG_BOUND), 4.0 * math.exp(_LOG_BOUND)
+            raise ValueError(
+                f"input {axis} has spread {span:.3g}, outside the "
+                f"[{low:.3g}, {high:.3g}] for which the default prior's length "
+                f"scale lies inside the sampler's box |log| <= {_LOG_BOUND:g}; "
+                "rescale the input to a spread of order one or pass a prior"
+            )
+        raise ValueError(
+            f"the prior mean of log parameter {index} is {value:.3g}, outside "
+            f"the sampler's box |log| <= {_LOG_BOUND:g}"
+        )
+
+
 def fit_bayesian_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -986,8 +1026,16 @@ def fit_bayesian_gp(
         The fitted Bayesian GP.
 
     Raises:
-        ValueError: For invalid data, kernel, prior dimension or nugget, or a
-            prior mean whose kernel matrix is not positive definite.
+        ValueError: For invalid data, kernel, prior dimension or nugget, a
+            prior mean whose kernel matrix is not positive definite, or a
+            prior mean outside the sampler's box ``|log parameter| <= 12``
+            (the sampler gives zero mass outside it). With the default
+            prior the length-scale means follow the input spreads, so an
+            input whose spread is outside about ``2.5e-5`` to ``6.5e5``
+            is refused before sampling, with its spread named; rescale it
+            or pass a prior. Outputs are standardized after an exact
+            rescaling and are refused only when their spread is outside
+            ``[1e-140, 1e140]``.
 
     Equation:
         [EQ-SUR-GPB-001], [EQ-SUR-GPB-002].
@@ -1004,6 +1052,7 @@ def fit_bayesian_gp(
     chosen = prior if prior is not None else default_hyper_prior(x)
     if chosen.dimension != len(x[0]):
         raise ValueError("prior dimension must match the input dimension")
+    _require_start_in_box(chosen, x, default=prior is None)
     target = _LogPosterior(kernel, x, targets, chosen, nugget)
     result = slice_sampler(
         target,
@@ -2652,8 +2701,16 @@ class WarpedGPRegression:
         gp: Gaussian process fitted to ``z = BC(y; lambda)``.
         values: Positive training outputs.
         log_likelihood: ``log p(y)`` including the Jacobian ``sum (lambda - 1)
-            log y_i`` [EQ-SUR-GPB-011].
+            log y_i`` [EQ-SUR-GPB-011], in the units of the given outputs: it
+            equals the value for the outputs divided by ``2**scale_exponent``
+            minus ``n scale_exponent log 2``, so multiplying the outputs by
+            ``s`` lowers it by ``n log s`` (the Jacobian of the scale).
         lambda_searched: Whether ``lambda`` was optimized (``False`` if given).
+        scale_exponent: The outputs are divided by ``2**scale_exponent``
+            (an exact power of two near their geometric mean) before the
+            warp, so that the fit does not depend on the unit of the outputs;
+            ``gp`` is fitted to ``BC(y / 2**scale_exponent)`` and
+            :meth:`predict_latent` is in those warped units.
 
     Equation:
         [EQ-SUR-GPB-011], [EQ-SUR-GPB-012].
@@ -2668,6 +2725,7 @@ class WarpedGPRegression:
     values: Vector
     log_likelihood: float
     lambda_searched: bool
+    scale_exponent: int = 0
 
     def predict_latent(
         self, x: Sequence[float], *, include_noise: bool = False
@@ -2679,7 +2737,9 @@ class WarpedGPRegression:
             include_noise: Predict a new noisy observation in warped space.
 
         Returns:
-            Mean and variance of the warped response.
+            Mean and variance of the warped response ``BC(y / 2**e)`` with
+            ``e = scale_exponent`` (the warp of the outputs in the unit in
+            which the fit was made).
 
         Equation:
             [EQ-SUR-GPB-012].
@@ -2707,9 +2767,10 @@ class WarpedGPRegression:
             The quantile of the positive response.
 
         Raises:
-            ValueError: If ``probability`` is not in ``(0, 1)`` or the warped
+            ValueError: If ``probability`` is not in ``(0, 1)``, the warped
                 quantile lies outside the image of the warp (see
-                :func:`inverse_box_cox`).
+                :func:`inverse_box_cox`), or the quantile is not representable
+                as a positive float in the units of the outputs.
 
         Equation:
             [EQ-SUR-GPB-012].
@@ -2722,7 +2783,17 @@ class WarpedGPRegression:
             raise ValueError("probability must be in (0, 1)")
         mean, variance = self.predict_latent(x, include_noise=include_noise)
         z = mean + math.sqrt(variance) * _NORMAL.quantile(probability)
-        return inverse_box_cox(z, self.warp_lambda)
+        unit = inverse_box_cox(z, self.warp_lambda)
+        try:
+            result = math.ldexp(unit, self.scale_exponent)
+        except OverflowError:
+            result = math.inf
+        if not 0.0 < result < math.inf:
+            raise ValueError(
+                "the quantile is not representable as a positive float in the "
+                "units of the outputs"
+            )
+        return result
 
     def median(self, x: Sequence[float]) -> float:
         """Return the predictive median ``BC^-1(mu)``.
@@ -2787,18 +2858,24 @@ class _WarpObjective:
         nugget: float,
         seed: int | RandomStream | None,
     ) -> None:
-        """Store the data.
+        """Store the data, divided by an exact power of two near their geometric mean.
+
+        The Box-Cox transform of ``s y`` is an affine map of that of ``y`` at a
+        fixed exponent, so the fit made on ``y / 2**e`` is that of ``y`` up to
+        the Jacobian ``n e log 2`` added in :meth:`total`.
 
         References:
             [EQ-SUR-GPB-011].
 
         """
         self.points = points
-        self.values = values
         self.kernel = kernel
         self.nugget = nugget
         self.seed = seed
-        self.log_sum = math.fsum(math.log(v) for v in values)
+        logs = [math.log(v) for v in values]
+        self.exponent = round(math.fsum(logs) / (len(logs) * math.log(2.0)))
+        self.values = tuple(math.ldexp(v, -self.exponent) for v in values)
+        self.log_sum = math.fsum(math.log(v) for v in self.values)
 
     def fit(self, warp_lambda: float) -> GaussianProcessRegression:
         """Fit the GP to the warped outputs at a fixed exponent.
@@ -2825,7 +2902,11 @@ class _WarpObjective:
             [EQ-SUR-GPB-011].
 
         """
-        return gp.log_marginal_likelihood + (warp_lambda - 1.0) * self.log_sum
+        return (
+            gp.log_marginal_likelihood
+            + (warp_lambda - 1.0) * self.log_sum
+            - len(self.values) * self.exponent * math.log(2.0)
+        )
 
     def __call__(self, warp_lambda: float) -> float:
         """Return the profile log-likelihood at ``warp_lambda``.
@@ -2856,6 +2937,15 @@ def fit_warped_gp(
     Without a given ``warp_lambda`` the exponent maximizes this profile by
     golden-section search on ``lambda_bounds`` (``search_iterations`` steps,
     assuming a unimodal profile), refitting the GP at each trial.
+
+    The outputs are first divided by the power of two nearest to their
+    geometric mean (``scale_exponent`` of the result). The Box-Cox transform
+    of a scaled output is an affine map of the original at a fixed exponent,
+    which the standardization of the Gaussian process removes, so the selected
+    exponent, the predictions in the units of the outputs and the fit do not
+    depend on the unit of the outputs from ``1e-300`` to ``1e300``. The
+    reported ``log_likelihood`` is the density of the given outputs, so it
+    changes by ``-n log s`` when the outputs are multiplied by ``s``.
 
     Args:
         points: Training inputs.
@@ -2897,4 +2987,11 @@ def fit_warped_gp(
         else float(warp_lambda)
     )
     gp = objective.fit(exponent)
-    return WarpedGPRegression(exponent, gp, y, objective.total(exponent, gp), searched)
+    return WarpedGPRegression(
+        exponent,
+        gp,
+        y,
+        objective.total(exponent, gp),
+        searched,
+        objective.exponent,
+    )
