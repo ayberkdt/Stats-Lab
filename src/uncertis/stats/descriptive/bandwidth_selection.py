@@ -415,7 +415,7 @@ def oversmoothed_bandwidth(values: Iterable[float]) -> float:
 
     Raises:
         ValueError: For fewer than two observations, a constant sample, or a
-            result above the largest double.
+            standard deviation above the largest double.
 
     Equation:
         [EQ-STAT-KDE-005].
@@ -425,10 +425,14 @@ def oversmoothed_bandwidth(values: Iterable[float]) -> float:
 
     """
     sample = _sample(values)
-    result = 1.144 * standard_deviation(sample, ddof=1) * math.pow(len(sample), -0.2)
-    if not math.isfinite(result):
-        raise ValueError("the oversmoothed bandwidth exceeds the largest double")
-    return result
+    try:
+        sd = standard_deviation(sample, ddof=1)
+    except OverflowError:
+        raise ValueError(
+            "the standard deviation behind the oversmoothed bandwidth exceeds "
+            "the largest double"
+        ) from None
+    return 1.144 * math.pow(len(sample), -0.2) * sd
 
 
 def _maximize_log_bandwidth(

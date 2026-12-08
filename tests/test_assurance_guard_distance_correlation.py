@@ -119,7 +119,16 @@ class DistanceCorrelationScaleTests(unittest.TestCase):
             math.sqrt(float(dvx2)),
             math.sqrt(float(dvy2)),
         )
-        for kx, ky in ((0, 0), (500, -500), (-531, 531), (-997, -997), (997, 997)):
+        for kx, ky in (
+            (0, 0),
+            (500, -500),
+            (-531, 531),
+            (-997, -997),
+            (997, 997),
+            (501, 0),
+            (-300, 201),
+            (-997, 996),
+        ):
             with self.subTest(kx=kx, ky=ky):
                 result = distance_correlation(
                     [math.ldexp(v, kx) for v in X], [math.ldexp(v, ky) for v in Y]
@@ -130,9 +139,7 @@ class DistanceCorrelationScaleTests(unittest.TestCase):
                 self.assertLess(
                     _relative(math.ldexp(result.distance_variance_y, -ky), dvy), 1e-12
                 )
-                got = math.ldexp(result.distance_covariance, -(kx + ky) // 2)
-                if (kx + ky) % 2:
-                    got /= math.sqrt(2.0)
+                got = result.distance_covariance * 2.0 ** (-(kx + ky) / 2)
                 self.assertLess(_relative(got, dcov), 1e-12)
 
     def test_permutation_test_is_unchanged_by_scale(self) -> None:

@@ -154,6 +154,14 @@ class CatoniScaleTests(unittest.TestCase):
             math.ldexp(result.estimate, -600), bisect_root(0.3), delta=1e-10
         )
 
+        """A supplied scale that is zero or infinite for these data is refused."""
+        small = [math.ldexp(v, -100) for v in X]
+        with self.assertRaisesRegex(ValueError, "scale leaves the double range"):
+            catoni_mean(small, scale=5e-324)
+        large = [math.ldexp(v, 900) for v in X]
+        with self.assertRaisesRegex(ValueError, "scale leaves the double range"):
+            catoni_mean(large, scale=1e300)
+
     def test_offset_costs_only_the_rounding_of_the_estimate(self) -> None:
         """At offsets up to ``2**40`` the estimate is the nearest double to the root."""
         theta = bisect_root(DEFAULT_SCALE)

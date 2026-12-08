@@ -18,6 +18,7 @@ References:
 from __future__ import annotations
 
 import math
+import sys
 import unittest
 from fractions import Fraction
 
@@ -82,6 +83,14 @@ class MomentScaleTests(unittest.TestCase):
                 data = [math.ldexp(v, k) for v in X]
                 got = standard_deviation(data)
                 self.assertLess(abs(got - math.ldexp(want_unit, k)), 1e-12 * got)
+
+    def test_standard_deviation_beyond_the_range_is_refused_by_name(self) -> None:
+        """A standard deviation above the largest double raises a named error."""
+        big = 0.95 * sys.float_info.max
+        with self.assertRaisesRegex(
+            OverflowError, "standard deviation exceeds the largest double"
+        ):
+            standard_deviation([-big, big], ddof=1)
 
     def test_sample_conventions_follow(self) -> None:
         """``ddof=1`` multiplies by ``n/(n-1)`` at any scale."""

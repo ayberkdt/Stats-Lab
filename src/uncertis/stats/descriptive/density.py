@@ -55,8 +55,8 @@ def kde_bandwidth(values: Iterable[float], *, rule: str = "silverman") -> float:
 
     Raises:
         ValueError: For fewer than two observations, an unknown rule, a
-            constant sample with a cross-validation rule, or a bandwidth
-            above the largest double.
+            constant sample with a cross-validation rule, or a standard
+            deviation above the largest double.
 
     Equation:
         [EQ-STAT-KDE-001], [EQ-STAT-KDE-003], [EQ-STAT-KDE-004],
@@ -77,17 +77,19 @@ def kde_bandwidth(values: Iterable[float], *, rule: str = "silverman") -> float:
         raise ValueError(
             "rule must be 'silverman', 'normal', 'nrd', 'likelihood', 'ucv', or 'bcv'"
         )
-    sd = standard_deviation(sample, ddof=1)
+    try:
+        sd = standard_deviation(sample, ddof=1)
+    except OverflowError:
+        raise ValueError(
+            "the standard deviation behind the bandwidth exceeds the largest double"
+        ) from None
     if rule == "normal":
         spread, factor = sd, 1.06
     else:
         iqr = quantile(sample, 0.75) - quantile(sample, 0.25)
         spread = min(sd, iqr / 1.34) if iqr > 0.0 else sd
         factor = 0.9 if rule == "silverman" else 1.06
-    result = factor * spread * math.pow(size, -0.2)
-    if not math.isfinite(result):
-        raise ValueError("the bandwidth exceeds the largest double")
-    return result
+    return factor * math.pow(size, -0.2) * spread
 
 
 @dataclass(frozen=True, slots=True)

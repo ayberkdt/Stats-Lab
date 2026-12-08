@@ -148,11 +148,56 @@ class RuleBandwidthScaleTests(unittest.TestCase):
                     gaussian_kde(spread, bandwidth="normal").bandwidth, 0.0
                 )
 
-    def test_result_beyond_the_largest_double_is_refused_by_name(self) -> None:
-        """A bandwidth above the largest double raises a ValueError."""
+    def test_intermediate_product_beyond_the_range_does_not_matter(self) -> None:
+        """A representable bandwidth is returned though ``1.144 sd`` overflows."""
         big = 0.9 * 1.7976931348623157e308
+        data = [-big, big, big, -big, 0.0]
+        sd = big  # four values of magnitude big and one zero: sum of squares 4 big^2
+        want = 1.144 * 5**-0.2 * sd
+        self.assertLess(want, 1.7976931348623157e308)
+        self.assertLess(_rel(oversmoothed_bandwidth(data), want), 1e-12)
+        self.assertLess(
+            _rel(kde_bandwidth(data, rule="normal"), 1.06 / 1.144 * want), 1e-12
+        )
+
+
+class RefusalTests(unittest.TestCase):
+    """Bandwidths and results outside the double range are refused by name."""
+
+    def test_bandwidth_outside_the_range_in_units_of_the_spread_is_refused(
+        self,
+    ) -> None:
+        """A bandwidth that is zero or infinite in units of the spread is refused."""
+        tiny = [math.ldexp(v, -900) for v in X]
+        for function in (kde_ucv, kde_bcv, kde_loo_log_likelihood):
+            with self.subTest(function=function.__name__):
+                with self.assertRaisesRegex(ValueError, "too small or too large"):
+                    function(X, 5e-324)
+                with self.assertRaisesRegex(ValueError, "too small or too large"):
+                    function(tiny, 1e300)
+
+    def test_search_interval_end_beyond_the_range_is_refused(self) -> None:
+        """An interval end below the double range in units of the spread is refused."""
+        with self.assertRaisesRegex(ValueError, "too small or too large"):
+            select_kde_bandwidth(X, method="ucv", lower=5e-324, upper=1.0)
+
+    def test_selected_interval_beyond_the_largest_double_is_refused(self) -> None:
+        """An interval end above the largest double raises a named ValueError."""
+        big = 0.9 * 1.7976931348623157e308
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            with self.assertRaisesRegex(ValueError, "largest double"):
+                select_kde_bandwidth([-big, big, big, -big, big], method="likelihood")
+
+    def test_standard_deviation_beyond_the_largest_double_is_refused(self) -> None:
+        """A bandwidth rule whose standard deviation overflows names the reason."""
+        big = 0.9 * 1.7976931348623157e308
+        for rule in ("normal", "silverman", "nrd"):
+            with self.subTest(rule=rule):
+                with self.assertRaisesRegex(ValueError, "largest double"):
+                    kde_bandwidth([-big, big], rule=rule)
         with self.assertRaisesRegex(ValueError, "largest double"):
-            oversmoothed_bandwidth([-big, big, big, -big, 0.0])
+            oversmoothed_bandwidth([-big, big])
 
 
 class CriterionScaleTests(unittest.TestCase):
@@ -243,6 +288,12 @@ class KernelDensityScaleTests(unittest.TestCase):
                 self.assertLess(
                     _rel(scaled.quantile(0.8), s * unit.quantile(0.8)), 1e-9
                 )
+
+    def test_density_far_from_the_data_is_zero(self) -> None:
+        """A point more than 1e154 bandwidths away has density zero, not an error."""
+        kde = gaussian_kde(X)
+        self.assertEqual(kde.pdf(1e300), 0.0)
+        self.assertEqual(kde.pdf(-1e300), 0.0)
 
     def test_moments_of_the_estimate_scale(self) -> None:
         """Mean scales like ``s`` and variance like ``s^2`` where representable."""

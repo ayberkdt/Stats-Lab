@@ -253,7 +253,9 @@ class MultivariateKernelDensity:
             point: A ``d``-vector.
 
         Returns:
-            Log density.
+            Log density; ``-inf`` when the point is so far from every
+            observation, in units of the spread, that it lies below the
+            double range.
 
         Raises:
             ValueError: If the point has the wrong dimension or a non-finite
@@ -277,10 +279,12 @@ class MultivariateKernelDensity:
         z = solve_lower(self._lower, unit)
         inverse = 1.0 / (self.factor * self.factor)
         squares = [
-            math.fsum((a - b) ** 2 for a, b in zip(z, y, strict=True))
+            math.fsum((a - b) * (a - b) for a, b in zip(z, y, strict=True))
             for y in self._whitened
         ]
         nearest = min(squares)
+        if math.isinf(nearest):
+            return -math.inf
         mass = math.fsum(math.exp(-0.5 * (q - nearest) * inverse) for q in squares)
         normalizer = (
             0.5 * d * _LOG_2PI + d * math.log(self.factor) + 0.5 * self._log_det

@@ -207,6 +207,24 @@ class MultivariateKdeScaleTests(unittest.TestCase):
                 ) * (k1 + k2) * math.log(2.0)
                 self.assertLess(abs(got - want), 1e-8)
 
+    def test_density_beyond_the_largest_double_is_refused_by_name(self) -> None:
+        """``pdf`` raises a named OverflowError where ``log_pdf`` is still finite."""
+        kde = gaussian_kde_multivariate(scaled(POINTS, -600, -600))
+        point = (math.ldexp(2.0, -600), math.ldexp(2.0, -600))
+        self.assertGreater(kde.log_pdf(point), 710.0)
+        with self.assertRaisesRegex(OverflowError, "largest double"):
+            kde.pdf(point)
+
+    def test_covariance_beyond_the_range_is_stored_as_infinity(self) -> None:
+        """Entries above the largest double are ``inf``, those far below are zero."""
+        kde = gaussian_kde_multivariate(scaled(POINTS, 600, -600))
+        self.assertEqual(kde.covariance[0][0], math.inf)
+        self.assertEqual(kde.covariance[1][1], 0.0)
+        self.assertTrue(math.isfinite(kde.covariance[0][1]))
+        self.assertEqual(kde.log_pdf((1.0, 1.0)), -math.inf)
+        inside = (math.ldexp(2.0, 600), math.ldexp(2.0, -600))
+        self.assertTrue(math.isfinite(kde.log_pdf(inside)))
+
     def test_truly_singular_points_are_still_refused(self) -> None:
         """Collinear or constant points are refused at any scale."""
         for k in (-900, 0, 900):
