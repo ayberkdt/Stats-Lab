@@ -12457,6 +12457,385 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning="the Jacobian of a map is returned with rows and columns exchanged",
     ),
     # --- end of the structure-exploiting computation block ---
+    Mutant(
+        name="adr0510_root_of_unity_sign",
+        path="uncertis/numerics/transforms/_roots.py",
+        old="    return complex(cosine + 0.0, 0.0 - sine)\n",
+        new="    return complex(cosine + 0.0, 0.0 + sine)\n",
+        tests=("test_numerics_transforms.UnitRootTests",),
+        origin="ADR-0510: twiddle-factor sign",
+        meaning="the roots of unity are exp(+2 pi i j / N), the inverse sign",
+    ),
+    Mutant(
+        name="adr0510_root_of_unity_odd_octant",
+        path="uncertis/numerics/transforms/_roots.py",
+        old="            cosine, sine = math.sin(angle), math.cos(angle)\n",
+        new="            cosine, sine = math.cos(angle), math.sin(angle)\n",
+        tests=("test_numerics_transforms.UnitRootTests",),
+        origin="ADR-0510: twiddle-factor accuracy",
+        meaning="the reflection of an odd octant is not applied",
+    ),
+    Mutant(
+        name="adr0510_root_of_unity_index_not_reduced",
+        path="uncertis/numerics/transforms/_roots.py",
+        old="    octant, rest = divmod(8 * (index % order), order)\n",
+        new="    octant, rest = divmod(8 * index, order)\n",
+        tests=("test_numerics_transforms.UnitRootTests",),
+        origin="ADR-0510: exact index reduction",
+        meaning="an index beyond one turn is not reduced modulo the order",
+    ),
+    Mutant(
+        name="adr0510_root_of_unity_quarter_turn",
+        path="uncertis/numerics/transforms/_roots.py",
+        old="        cosine, sine = -sine, cosine\n",
+        new="        cosine, sine = sine, -cosine\n",
+        tests=("test_numerics_transforms.UnitRootTests",),
+        origin="ADR-0510: twiddle-factor sign",
+        meaning="the second quarter turn rotates the wrong way",
+    ),
+    Mutant(
+        name="adr0510_direct_sum_index_shifted",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="            index = [i % n for i in range(0, k * n, k)]\n",
+        new="            index = [i % n for i in range(k, k * n + k, k)]\n",
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: off-by-one frequency index",
+        meaning="the direct sum pairs sample n with the root of n + 1",
+    ),
+    Mutant(
+        name="adr0510_direct_sum_real_path_plain_sum",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="                        math.fsum(map(mul, real, cos_row)),\n",
+        new=(
+            '                        __import__("functools").reduce(\n'
+            "                            float.__add__, map(mul, real, cos_row), 0.0\n"
+            "                        ),\n"
+        ),
+        tests=("test_numerics_transforms.ScaleTests",),
+        origin="ADR-0510: stable summation of the reference",
+        meaning=(
+            "the reference sums a real signal with a running sum (not the "
+            "built-in sum, which is compensated since Python 3.12)"
+        ),
+    ),
+    Mutant(
+        name="adr0510_direct_sum_zero_bin_plain_sum",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="                out.append(complex(math.fsum(real), math.fsum(imag)))\n",
+        new=(
+            '                _run = __import__("functools").reduce\n'
+            "                out.append(\n"
+            "                    complex(\n"
+            "                        _run(float.__add__, real, 0.0),\n"
+            "                        _run(float.__add__, imag, 0.0),\n"
+            "                    )\n"
+            "                )\n"
+        ),
+        tests=("test_numerics_transforms.ScaleTests",),
+        origin="ADR-0510: stable summation of the reference",
+        meaning="bin 0 of the reference is a running sum and loses a cancellation",
+    ),
+    Mutant(
+        name="adr0510_radix_four_rotation_sign",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old=(
+            "    odd_diff = [(b - d) * _MINUS_I for b, d in "
+            "zip(second, fourth, strict=True)]\n"
+        ),
+        new=(
+            "    odd_diff = [(d - b) * _MINUS_I for b, d in "
+            "zip(second, fourth, strict=True)]\n"
+        ),
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: twiddle-factor sign",
+        meaning="the radix-4 butterfly multiplies by +i instead of -i",
+    ),
+    Mutant(
+        name="adr0510_odd_butterfly_mirror_output",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old=(
+            "        out[radix - q] = [u - v for u, v in "
+            "zip(even, odd, strict=True)]\n"
+        ),
+        new=(
+            "        out[radix - q] = [u + v for u, v in "
+            "zip(even, odd, strict=True)]\n"
+        ),
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: missing conjugation",
+        meaning="output p - q of an odd butterfly repeats output q",
+    ),
+    Mutant(
+        name="adr0510_odd_butterfly_row_index",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old=(
+            "    picked = [roots[(output * j) % radix] "
+            "for j in range(1, radix // 2 + 1)]\n"
+        ),
+        new=(
+            "    picked = [roots[(output + j) % radix] "
+            "for j in range(1, radix // 2 + 1)]\n"
+        ),
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: off-by-one frequency index",
+        meaning="the butterfly of an odd prime takes the root q + j for q j",
+    ),
+    Mutant(
+        name="adr0510_stage_twiddle_step",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old=(
+            "        self.twiddles = [unit_roots(block, span, step=r) "
+            "for r in range(1, radix)]\n"
+        ),
+        new=(
+            "        self.twiddles = [unit_roots(block, span, step=r + 1) "
+            "for r in range(1, radix)]\n"
+        ),
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: off-by-one frequency index",
+        meaning="sub-transform r is twisted by the roots of r + 1",
+    ),
+    Mutant(
+        name="adr0510_bluestein_short_convolution_accepted",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        if size < 2 * length - 1:\n",
+        new="        if size < length:\n",
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: convolution padding",
+        meaning="a cyclic convolution shorter than 2 N - 1 is accepted and aliases",
+    ),
+    Mutant(
+        name="adr0510_bluestein_chirp_not_conjugated",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="            wrapped[j] = value.conjugate()\n",
+        new="            wrapped[j] = value\n",
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: missing conjugation",
+        meaning="the convolution kernel is the chirp instead of its conjugate",
+    ),
+    Mutant(
+        name="adr0510_bluestein_negative_lags_dropped",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="            wrapped[(size - j) % size] = value.conjugate()\n",
+        new="            wrapped[(size - j) % size] = wrapped[(size - j) % size]\n",
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: convolution padding",
+        meaning="the kernel has no entries at negative lags",
+    ),
+    Mutant(
+        name="adr0510_bluestein_inverse_not_reversed",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        convolution = [back[0]] + back[: size - n : -1]\n",
+        new="        convolution = back[:n]\n",
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: missing conjugation",
+        meaning="the inner inverse transform is read as a forward one",
+    ),
+    Mutant(
+        name="adr0510_bluestein_inner_scale",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        self._kernel = [value / size for value in inner.run(wrapped)]\n",
+        new="        self._kernel = list(inner.run(wrapped))\n",
+        tests=("test_numerics_transforms.KernelTests",),
+        origin="ADR-0510: normalization",
+        meaning="the inner inverse transform is not divided by its length",
+    ),
+    Mutant(
+        name="adr0510_real_transform_nyquist_bin",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        out.append(complex(zero.real - zero.imag, 0.0))\n",
+        new="        out.append(complex(zero.real + zero.imag, 0.0))\n",
+        tests=("test_numerics_transforms.RealTransformTests",),
+        origin="ADR-0510: Nyquist handling",
+        meaning="the Nyquist bin of an even real transform repeats bin 0",
+    ),
+    Mutant(
+        name="adr0510_real_transform_odd_part_sign",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        self._post = [complex(0.0, -0.5) * root for root in roots]\n",
+        new="        self._post = [complex(0.0, 0.5) * root for root in roots]\n",
+        tests=("test_numerics_transforms.RealTransformTests",),
+        origin="ADR-0510: twiddle-factor sign",
+        meaning="the transform of the odd samples enters with the wrong sign",
+    ),
+    Mutant(
+        name="adr0510_real_inverse_odd_samples_sign",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        out[1::2] = [-value.imag for value in transformed]\n",
+        new="        out[1::2] = [value.imag for value in transformed]\n",
+        tests=("test_numerics_transforms.RealTransformTests",),
+        origin="ADR-0510: missing conjugation",
+        meaning="the odd samples of an inverse real transform change sign",
+    ),
+    Mutant(
+        name="adr0510_real_inverse_spectrum_not_conjugated",
+        path="uncertis/numerics/transforms/_kernels.py",
+        old="        conjugated = [value.conjugate() for value in spectrum[:half]]\n",
+        new="        conjugated = list(spectrum[:half])\n",
+        tests=("test_numerics_transforms.RealTransformTests",),
+        origin="ADR-0510: missing conjugation",
+        meaning="the inverse real transform packs the spectrum unconjugated",
+    ),
+    Mutant(
+        name="adr0510_convolution_length_too_short",
+        path="uncertis/numerics/transforms/planning.py",
+        old="    minimum = max(2 * n - 1, 1)\n",
+        new="    minimum = max(2 * n - 2, 1)\n",
+        tests=("test_numerics_transforms.PlanTests",),
+        origin="ADR-0510: convolution padding",
+        meaning="the planner asks for a convolution of 2 N - 2 points",
+    ),
+    Mutant(
+        name="adr0510_norm_factor_on_the_wrong_direction",
+        path="uncertis/numerics/transforms/planning.py",
+        old='    if (norm == "backward") == inverse:\n',
+        new='    if (norm == "backward") != inverse:\n',
+        tests=("test_numerics_transforms.NormalisationTests",),
+        origin="ADR-0510: normalization",
+        meaning="the factor 1 / N is applied to the forward default transform",
+    ),
+    Mutant(
+        name="adr0510_norm_ortho_divides_by_n",
+        path="uncertis/numerics/transforms/planning.py",
+        old="        return math.sqrt(n)\n",
+        new="        return float(n)\n",
+        tests=("test_numerics_transforms.NormalisationTests",),
+        origin="ADR-0510: normalization",
+        meaning="the orthonormal convention divides by N instead of sqrt(N)",
+    ),
+    Mutant(
+        name="adr0510_inverse_input_not_conjugated",
+        path="uncertis/numerics/transforms/planning.py",
+        old=(
+            "        summed = self._kernel.run("
+            "[value.conjugate() for value in data])\n"
+        ),
+        new="        summed = self._kernel.run(list(data))\n",
+        tests=(
+            "test_numerics_transforms.CoefficientTests.test_lengths_one_to_sixty",
+        ),
+        origin="ADR-0510: missing conjugation",
+        meaning="the inverse transform returns the conjugate of the forward one",
+    ),
+    Mutant(
+        name="adr0510_irfft_imaginary_mean_dropped",
+        path="uncertis/numerics/transforms/planning.py",
+        old="        if data[0].imag != 0.0:\n",
+        new="        if False:\n",
+        tests=("test_numerics_transforms.RealTransformTests",),
+        origin="ADR-0510: misleading result",
+        meaning="an imaginary bin 0 of a real spectrum is dropped without a word",
+    ),
+    Mutant(
+        name="adr0510_irfft_imaginary_nyquist_dropped",
+        path="uncertis/numerics/transforms/planning.py",
+        old="        if n % 2 == 0 and data[-1].imag != 0.0:\n",
+        new="        if False:\n",
+        tests=("test_numerics_transforms.RealTransformTests",),
+        origin="ADR-0510: Nyquist handling",
+        meaning="an imaginary Nyquist bin of a real spectrum is dropped",
+    ),
+    Mutant(
+        name="adr0510_overflow_returned_as_infinity",
+        path="uncertis/numerics/transforms/planning.py",
+        old=(
+            "        raise OverflowError(\n"
+            '            "a value of the transform exceeds the largest '
+            'binary64 number"\n'
+            "        ) from None\n"
+        ),
+        new="        return math.inf\n",
+        tests=("test_numerics_transforms.ScaleTests",),
+        origin="ADR-0510: false success",
+        meaning="a coefficient beyond binary64 is returned as inf",
+    ),
+    Mutant(
+        name="adr0510_extreme_input_not_rescaled",
+        path="uncertis/numerics/transforms/planning.py",
+        old=(
+            "    if peak > 0.0 and (exponent + 2 * n.bit_length() + 4 > 1024 "
+            "or exponent < -900):\n"
+        ),
+        new="    if False:\n",
+        tests=("test_numerics_transforms.ScaleTests",),
+        origin="ADR-0510: false success",
+        meaning="input near the ends of the range is transformed unscaled",
+    ),
+    Mutant(
+        name="adr0510_plan_ignores_repeats",
+        path="uncertis/numerics/transforms/planning.py",
+        old='    if method == "auto" and mixed <= each + once / repeats:\n',
+        new='    if method == "auto" and mixed <= each:\n',
+        tests=("test_numerics_transforms.PlanTests",),
+        origin="ADR-0510: planner",
+        meaning="the one-off cost of the chirp kernel is not counted",
+    ),
+    Mutant(
+        name="adr0510_plan_cache_never_evicts",
+        path="uncertis/numerics/transforms/planning.py",
+        old=(
+            "                len(self._plans) > self._max_plans "
+            "or self._entries > self._max_entries\n"
+        ),
+        new="                False\n",
+        tests=("test_numerics_transforms.PlanTests",),
+        origin="ADR-0510: bounded caching",
+        meaning="the plan cache grows without limit",
+    ),
+    Mutant(
+        name="adr0510_plan_cache_keeps_oversized_plan",
+        path="uncertis/numerics/transforms/planning.py",
+        old="        if plan.table_entries > self._max_entries:\n",
+        new="        if False:\n",
+        tests=("test_numerics_transforms.PlanTests",),
+        origin="ADR-0510: bounded caching",
+        meaning="a plan larger than the bound empties the cache instead of passing",
+    ),
+    Mutant(
+        name="adr0510_signal_auto_selector_takes_radix_two",
+        path="uncertis/measurement/signal/signal.py",
+        old=(
+            '    return "radix2" if method == "fft" or '
+            '(method == "auto" and pow2) else "direct"\n'
+        ),
+        new='    return "radix2" if method != "direct" else "direct"\n',
+        tests=("test_assurance_fourier_scale.SelectorMeaningTests",),
+        origin="ADR-0510: compatibility of the selectors",
+        meaning='"auto" asks for the radix-2 transform at any length',
+    ),
+    Mutant(
+        name="adr0510_signal_fft_selector_message",
+        path="uncertis/measurement/signal/signal.py",
+        old='    if method == "fft" and not pow2:\n',
+        new="    if False:\n",
+        tests=("test_assurance_fourier_scale.SelectorMeaningTests",),
+        origin="ADR-0510: compatibility of the selectors",
+        meaning='the refusal of "fft" at another length changes its wording',
+    ),
+    Mutant(
+        name="adr0510_signal_idft_refusal_renamed",
+        path="uncertis/measurement/signal/signal.py",
+        old='    data = _complex_samples(spectrum, "x")\n',
+        new='    data = _complex_samples(spectrum, "spectrum")\n',
+        tests=("test_assurance_fourier_scale.SelectorMeaningTests",),
+        origin="ADR-0510: compatibility of the selectors",
+        meaning="a refusal of idft changes its wording",
+    ),
+    Mutant(
+        name="adr0510_signal_idft_takes_the_forward_transform",
+        path="uncertis/measurement/signal/signal.py",
+        old=(
+            "    return _transforms.ifft(data, "
+            "method=_transform_method(len(data), method))\n"
+        ),
+        new=(
+            "    return _transforms.fft(data, "
+            "method=_transform_method(len(data), method))\n"
+        ),
+        tests=("test_assurance_fourier_scale.SelectorMeaningTests",),
+        origin="ADR-0510: compatibility of the wrappers",
+        meaning="idft returns the forward sums, unscaled",
+    ),
 )
 
 

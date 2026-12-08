@@ -10,7 +10,8 @@
       "0": [
         "core",
         "numerics",
-        "numerics.linalg"
+        "numerics.linalg",
+        "numerics.transforms"
       ],
       "1": [
         "numerics.optimize",

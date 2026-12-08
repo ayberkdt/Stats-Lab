@@ -8518,6 +8518,81 @@ DOI:
 Cited for the radix-2 fast Fourier transform. Metadata matched against
 Crossref; only the abstract was consulted.
 
+## REF-SINGLETON-1969
+
+R. C. Singleton. "An algorithm for computing the mixed radix fast Fourier
+transform." *IEEE Transactions on Audio and Electroacoustics* 17(2), 93–103,
+1969. DOI: [10.1109/TAU.1969.1162042](https://doi.org/10.1109/TAU.1969.1162042).
+Cited for the attribution of the mixed-radix transform. Metadata matched
+against Crossref; the text was not read, and the identities used are derived
+in [EQ-NUM-FFT-003] and [EQ-NUM-FFT-004].
+
+## REF-TEMPERTON-1983
+
+C. Temperton. "Self-sorting mixed-radix fast Fourier transforms." *Journal of
+Computational Physics* 52(1), 1–23, 1983. DOI:
+[10.1016/0021-9991(83)90013-X](https://doi.org/10.1016/0021-9991(83)90013-X).
+Cited for the attribution of mixed-radix stage organisation. Metadata matched
+against Crossref; the text was not read. The implementation uses a separate
+reordering pass and is not the self-sorting scheme of the title.
+
+## REF-BLUESTEIN-1970
+
+L. I. Bluestein. "A linear filtering approach to the computation of discrete
+Fourier transform." *IEEE Transactions on Audio and Electroacoustics* 18(4),
+451–455, 1970. DOI:
+[10.1109/TAU.1970.1162132](https://doi.org/10.1109/TAU.1970.1162132).
+Cited for the attribution of the transform of any length as a convolution
+with a chirp. Metadata matched against Crossref; the text was not read, and
+the identity is derived in [EQ-NUM-FFT-005].
+
+## REF-RABINER-SCHAFER-RADER-1969
+
+L. R. Rabiner, R. W. Schafer, and C. M. Rader. "The chirp z-transform
+algorithm." *IEEE Transactions on Audio and Electroacoustics* 17(2), 86–92,
+1969. DOI: [10.1109/TAU.1969.1162034](https://doi.org/10.1109/TAU.1969.1162034).
+Cited for the attribution of the chirp construction on a general contour.
+Metadata matched against Crossref; the text was not read.
+
+## REF-FRIGO-JOHNSON-2005
+
+M. Frigo and S. G. Johnson. "The design and implementation of FFTW3."
+*Proceedings of the IEEE* 93(2), 216–231, 2005. DOI:
+[10.1109/JPROC.2004.840301](https://doi.org/10.1109/JPROC.2004.840301).
+Cited for the attribution of planning: choosing an algorithm for a length
+before transforming. Metadata matched against Crossref; the text was not
+read, and nothing about the FFTW planner is asserted. FFTW is not a
+dependency.
+
+## REF-SCHATZMAN-1996
+
+J. C. Schatzman. "Accuracy of the discrete Fourier transform and the fast
+Fourier transform." *SIAM Journal on Scientific Computing* 17(5), 1150–1166,
+1996. DOI:
+[10.1137/S1064827593247023](https://doi.org/10.1137/S1064827593247023).
+Cited for the statement of its abstract that the accuracy of a fast transform
+depends on the accuracy of its roots of unity and that common recurrences for
+them are unstable. Metadata and abstract from the Crossref record; the
+analysis was not read.
+
+## REF-POCKETFFT
+
+M. Reinecke. *PocketFFT*, C++ version, README.
+[https://github.com/mreineck/pocketfft](https://github.com/mreineck/pocketfft).
+BSD 3-clause licence. Cited for two design points described in its README:
+roots of unity from angles reduced to `[0, pi/4]`, and Bluestein's algorithm
+for lengths with large prime factors. The README was read as a text
+extraction of the page; no source code was consulted or copied.
+
+## REF-NUMPY-FFT
+
+NumPy Developers. "Discrete Fourier Transform (`numpy.fft`)." *NumPy
+reference*.
+[https://numpy.org/doc/stable/reference/routines.fft.html](https://numpy.org/doc/stable/reference/routines.fft.html).
+Cited for the names and meanings of the normalisation modes `backward`,
+`ortho` and `forward`, and as the optional backend. The page was read as a
+text extraction; see [REF-HARRIS-ETAL-2020] for the library.
+
 ## REF-HARRIS-1978
 
 F. J. Harris. "On the use of windows for harmonic analysis with the discrete

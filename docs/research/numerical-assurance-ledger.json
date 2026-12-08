@@ -18,7 +18,8 @@
   "ADR-0498": 20,
   "ADR-0499": 40,
   "ADR-0500": 37,
-  "ADR-0501": 46
+  "ADR-0501": 46,
+  "ADR-0510": 3
  },
  "findings": [
   {
@@ -6122,6 +6123,39 @@
    "title": "Joint inverse prediction from several channels far from zero",
    "tests": [],
    "note": "joint_inverse_prediction is high by 6.5e-6 at an offset of 2^23 and low by 1.9e-5 at 2^26, without an error. Not repaired."
+  },
+  {
+   "id": "ADR-0510.1",
+   "record": "ADR-0510",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`dft` returned `inf` and `nan` for finite input",
+   "tests": [
+    "tests/test_assurance_fourier_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0510.2",
+   "record": "ADR-0510",
+   "severity": "P0",
+   "status": "fixed",
+   "title": "`idft` returned `inf` and `nan` where the result is a double",
+   "tests": [
+    "tests/test_assurance_fourier_scale.py"
+   ],
+   "note": ""
+  },
+  {
+   "id": "ADR-0510.3",
+   "record": "ADR-0510",
+   "severity": "P3",
+   "status": "fixed",
+   "title": "`rfft` returned a Nyquist bin with an imaginary part",
+   "tests": [
+    "tests/test_assurance_fourier_scale.py"
+   ],
+   "note": ""
   }
  ]
 }

@@ -9,7 +9,7 @@ stability label in `core.stability.PACKAGE_STABILITY`:
 | Domain | Areas |
 |---|---|
 | `core` | validation, protocols, random streams, records, stability labels |
-| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize` |
+| `numerics` | special functions and quadrature (root); `numerics.linalg`, `numerics.optimize`, `numerics.transforms` |
 | `stats` | `probability`, `distributions`, `descriptive`, `multivariate`, `processes`, `information`, `inference`, `timeseries`, `causal`, `conformal`, `generative` |
 | `uq` | vocabulary, budgets and verification (root); `modeling`, `sampling`, `monte_carlo`, `propagation`, `sensitivity`, `surrogates`, `validation` |
 | `inverse` | calibration and identification (root); `inverse.filtering`, `inverse.assimilation` |
@@ -35,7 +35,7 @@ cycles.
 
 | Layer | Packages | Role |
 |---|---|---|
-| 0 | `core`, `numerics`, `numerics.linalg` | validation, protocols, random streams, quadrature, dense linear algebra |
+| 0 | `core`, `numerics`, `numerics.linalg`, `numerics.transforms` | validation, protocols, random streams, quadrature, dense linear algebra, discrete Fourier transforms |
 | 1 | `stats.probability`, `stats.descriptive`, `stats.distributions`, `numerics.optimize`, `uq.sampling` | probability rules, descriptive and order statistics, distribution families, solvers, space-filling designs |
 | 2 | `stats.inference`, `stats.multivariate`, `uq`, `stats.processes`, `stats.information` | estimation, regression, survival, Bayesian computation, multivariate laws, stochastic processes, information measures, UQ vocabulary and verification |
 | 3 | `uq.monte_carlo`, `uq.modeling`, `stats.causal`, `stats.generative` | estimators and work accounting; **the central `ProbabilisticModel`**; causal graphs and effect estimation; normalizing flows and energy-based models |
@@ -67,7 +67,7 @@ cycles.
    (1)  stats.probability · stats.descriptive · stats.distributions
         numerics.optimize · uq.sampling
          |
-   (0)  core · numerics · numerics.linalg
+   (0)  core · numerics · numerics.linalg · numerics.transforms
 ```
 
 The diagram lists every package once, on its layer; the arrows mean "may
@@ -108,6 +108,7 @@ Carlo, LHS, Halton, Sobol). See ADR-0014 and
 | `numerics` | Deterministic quadrature and numerical diagnostics | Probability models |
 | `numerics.linalg` | Dense Cholesky, triangular, LU, Jacobi eigen, log-determinants; the dense-backend boundary | Statistical meaning |
 | `numerics.optimize` | BFGS, Nelder-Mead, Levenberg-Marquardt, Brent, finite differences | Likelihoods or limit states |
+| `numerics.transforms` | Discrete Fourier transforms of any length, the real transform, plans and the optional NumPy backend | Windows, spectral densities, units of frequency |
 | `uq.sampling` | MC, Latin hypercube, Halton, Sobol designs on the unit cube | Marginal transformations |
 | `stats.probability` | Sets, counting, probability rules, random-variable algebra | Inference or plotting |
 | `stats.descriptive` | Descriptive, order, and rank statistics | Distribution implementations |
@@ -154,8 +155,8 @@ each other, and a decision record should say why when they do.
 A scan of the import statements finds these same-layer imports between
 packages (importer to imported):
 
-- layer 0: `numerics.linalg` and `numerics` import the validation helpers of
-  `core`;
+- layer 0: `numerics.linalg`, `numerics.transforms` and `numerics` import the
+  validation helpers of `core`;
 - layer 1: `stats.distributions` to `numerics.optimize`, `stats.probability` to
   `stats.distributions`, `uq.sampling` to `stats.distributions`, `stats.descriptive` to
   `stats.distributions` and to `numerics.optimize`;

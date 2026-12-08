@@ -5018,6 +5018,23 @@
    "verify_infeasibility_certificate": {"kind": "function", "signature": "(equality_jacobian, equality_rhs, inequality_jacobian, inequality_rhs, equality_y, inequality_y)", "stability": "experimental"},
    "verify_recession_direction": {"kind": "function", "signature": "(hessian, linear, equality_jacobian, inequality_jacobian, direction)", "stability": "experimental"}
   },
+  "uncertis.numerics.transforms": {
+   "ACCURACIES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "BACKENDS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "METHODS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "NORMS": {"kind": "constant", "stability": "experimental", "type": "tuple"},
+   "PlanCacheInfo": {"kind": "class", "signature": "(plans, table_entries, max_plans, max_table_entries)", "stability": "experimental"},
+   "RealTransformPlan": {"kind": "class", "signature": "(length, method, backend, complex_length, work, table_entries, _kernel)", "stability": "experimental"},
+   "TransformPlan": {"kind": "class", "signature": "(length, method, backend, radices, convolution_length, work, table_entries, _kernel)", "stability": "experimental"},
+   "clear_plan_cache": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "fft": {"kind": "function", "signature": "(x, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
+   "ifft": {"kind": "function", "signature": "(spectrum, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
+   "irfft": {"kind": "function", "signature": "(spectrum, n, *, method='auto', norm='backward', backend='python')", "stability": "experimental"},
+   "plan_cache_info": {"kind": "function", "signature": "()", "stability": "experimental"},
+   "plan_fft": {"kind": "function", "signature": "(n, *, method='auto', backend='python', repeats=1, accuracy='standard')", "stability": "experimental"},
+   "plan_rfft": {"kind": "function", "signature": "(n, *, method='auto', backend='python', repeats=1, accuracy='standard')", "stability": "experimental"},
+   "rfft": {"kind": "function", "signature": "(x, *, method='auto', norm='backward', backend='python')", "stability": "experimental"}
+  },
   "uncertis.stats.causal": {
    "AdjustmentComparison": {"kind": "class", "signature": "(outcome_value, naive_treated, naive_control, adjusted_treated, adjusted_control, naive_difference, adjusted_difference, reversal)", "stability": "experimental"},
    "AggregatedEffect": {"kind": "class", "signature": "(kind, exposure, estimate, standard_error, weights)", "stability": "experimental"},
@@ -7125,6 +7142,6 @@
    "source_inverse_problem": {"kind": "function", "signature": "(likelihood, graph, data, *, prior_mean, prior_sd, mean_model_id=None, data_transformation_id=None)", "stability": "provisional"}
   }
  },
- "public_names": 7044,
+ "public_names": 7059,
  "schema": 1
 }

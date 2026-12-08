@@ -318,6 +318,23 @@ exact for data between about `1.5e-154` and `1.3e154`, and a loss of
 digits in proportion to an offset, as distinct from its square, is
 accepted.
 
+## Discrete Fourier transform at the edge of the range (ADR-0510)
+
+The tests written for the transform of any length
+(`uncertis.numerics.transforms`) were also run against the transform that
+`measurement.signal` had. Three findings; each was reproduced on the
+previous code before any change (`tests/test_assurance_fourier_scale.py`:
+4 of 9 tests failed) and has a test that fails on it.
+
+| Record | Area | Findings (P0 / P1 / P2 / P3) | Tests | Status |
+|---|---|---|---|---|
+| ADR-0510 | `dft` and `idft` returning `inf` and `nan` for finite input near the top of the range, `rfft` returning a Nyquist bin with an imaginary part for an even length that is not a power of two | 2 / 0 / 0 / 1 | `tests/test_assurance_fourier_scale.py`, 10 passed | `fixed` |
+
+Both P0 findings need samples within a factor `N` of the largest double.
+The three functions keep their selectors and the messages of their
+refusals; 35 mutants of the new package and of the three wrappers are
+registered in `tools/mutation_check.py` (`adr0510_*`) and all are killed.
+
 ## Certified-reference results (new protocol, not the round's)
 
 These are a new run, with the procedure stated here, not a replay of the
@@ -479,7 +496,7 @@ not in the table. None of this is a certification claim.
 
 | Gate | Measured | Not met, or not measured |
 |---|---|---|
-| A, freeze and reproduce | Baseline, finding ledger, coverage map and wave plan of this document. `python tools/assurance_ledger.py --gate`: 287 findings, consistent | Nothing open in steps 1 to 4 of this document |
+| A, freeze and reproduce | Baseline, finding ledger, coverage map and wave plan of this document. `python tools/assurance_ledger.py --gate`: 290 findings, consistent | Nothing open in steps 1 to 4 of this document |
 | B, numerical core | The findings of the core audit (C01 to C28) and of the guard branches (ADR-0497) with their tests; the certified-reference results above | One P0 `partial` (C02, the rounding floor of the convex QP), one P1 `open` (ADR-0494, item 8: absolute stopping tests of four optimizers) and one P1 `partial` (ADR-0497, item 11: a zero difference gradient accepted at the start). The three block the ledger gate, as does the open P1 of gate C |
 | C, dynamics and scientific consumers | ADR-0481 to ADR-0496: 98 findings; ADR-0498 to ADR-0501: 143 findings; each reproduced, and all but two repaired | Declared restrictions (the open observations below). The screen of ADR-0502 could call 357 of 4,068 public functions; the others were not screened. One P1 `open` (ADR-0501, item 45: the cubic gain fit refuses references that lie away from zero); it blocks the ledger gate. No adaptive-step or stiff ODE oracle. Statistical validation and error budgets are covered in part only |
 | D, assurance expansion | Coverage, mutation and suite numbers in the table below | P0 and P1 are not all closed (gate B). The branch coverage of the whole package is below its target and was not measured on the code of ADR-0498 to ADR-0502. One mutant of the campaign survives; it is proposed as equivalent, and the programme lets one surviving mutant block the gate until a reviewer has classified it. The 302 mutants of ADR-0501 were each run against their own tests only; the campaign has not been run on a commit that holds them. Eleven mutants written for ADR-0501 are not listed: five claimed to be equivalent, two that remove a step that is redundant, and four that survive. The mutants are a list written by hand, not a generated mutation of the code base. The branches without a test carry reasons that have not been reviewed by a second person |
@@ -494,8 +511,8 @@ not in the table. None of this is a certification claim.
 | Mutants listed at the campaign | 523 | | `python tools/mutation_check.py --timeout 1500 --json <file>` in an untouched tree of commit `b25e1e4e` |
 | Killed, survived, invalid | 521, 1, 1 | all killed, not met | the same run; the source and test trees were byte-identical before and after |
 | Mutation score | 99.81 % | 90 % | killed / (killed + survived); no mutant timed out or failed to import. The invalid mutant named a line that a repair had changed on that commit; its text was corrected afterwards, and on `8a5250c2` it is killed |
-| Mutants listed now | 825 | | `python tools/mutation_check.py --list` |
-| Mutants added since the campaign | 302 (ADR-0501): each killed by the tests named for it | all killed | the same tool with `--only` or the same mutation applied to a copy of the tree, on the commit that registered each; not one run over the whole list |
+| Mutants listed now | 892 | | `python tools/mutation_check.py --list` |
+| Mutants added since the campaign | 302 (ADR-0501), 35 (ADR-0510) and 32 (ADR-0560): each killed by the tests named for it | all killed | the same tool with `--only` or the same mutation applied to a copy of the tree, on the commit that registered each; not one run over the whole list |
 | Whole suite, Linux (Python 3.12) | 19,895 passed, 155 skipped, 68,182 subtests passed, no failure | all pass | `python -m pytest` on a copy of commit `8a5250c2` unpacked in a `python:3.12-slim` container, six shards |
 | Whole suite, Windows (Python 3.12) | 19,937 tests, 118 skipped, no failure | all pass | `python -m unittest` over the modules that `python tools/ci_test_report.py` discovers, in four processes, on commit `8a5250c2` |
 | Open P0 and P1 | 1 P0 `partial` (C02), 1 P1 `open` (ADR-0494.8), 1 P1 `open` (ADR-0501.45), 1 P1 `partial` (ADR-0497.11) | 0 | `python tools/assurance_ledger.py --gate` |

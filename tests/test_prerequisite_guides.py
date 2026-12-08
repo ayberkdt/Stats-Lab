@@ -25,6 +25,7 @@ GUIDES = (
     "probability-and-statistics-refresher.md",
     "r-bridge.md",
     "numerical-integration.md",
+    "fourier-transforms.md",
 )
 
 

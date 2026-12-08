@@ -103,6 +103,18 @@ evaluation policy.
 - Lab: none; snippets run in [`tests/test_documentation_examples.py`](../tests/test_documentation_examples.py) and [`tests/test_adaptive_quadrature.py`](../tests/test_adaptive_quadrature.py)
 - Decision record: [ADR-0050](adr/ADR-0050-adaptive-quadrature.md)
 
+### M6 — Fourier transforms
+
+[Fourier transforms](prerequisites/fourier-transforms.md): the discrete
+Fourier transform of a sequence of any length with its sign and scale
+conventions, the plan that reports the algorithm that ran, the direct sum as
+the reference, the transform of a real signal, and behaviour at the ends of
+the floating-point range.
+
+- Requires: none
+- Lab: none; snippets run in [`tests/test_documentation_examples.py`](../tests/test_documentation_examples.py) and [`tests/test_numerics_transforms.py`](../tests/test_numerics_transforms.py)
+- Decision record: [ADR-0510](adr/ADR-0510-discrete-fourier-transforms-of-any-length.md)
+
 ## Track P — Probability
 
 From counting on finite spaces to measure theory, limit theorems, and
