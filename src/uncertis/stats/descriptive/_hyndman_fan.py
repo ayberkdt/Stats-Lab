@@ -79,6 +79,58 @@ def _order_statistic(ordered: Sequence[float], index: int) -> float:
     return ordered[min(max(index, 1), len(ordered)) - 1]
 
 
+def _interpolate(lower: float, upper: float, fraction: float) -> float:
+    """Return ``lower + fraction (upper - lower)`` without spurious overflow.
+
+    When ``upper - lower`` is finite this is the textbook expression. When it
+    overflows (the ends are huge and of opposite sign) the half-span is used
+    twice, ``(lower + f d) + f d`` with ``d = upper / 2 - lower / 2``, so every
+    intermediate stays inside the range of the two ends. The result is
+    ``lower`` exactly for ``fraction = 0``.
+
+    Args:
+        lower: Finite lower order statistic.
+        upper: Finite upper order statistic, at least ``lower``.
+        fraction: Weight in ``[0, 1]`` of the upper end.
+
+    Returns:
+        The interpolated value, finite for finite ends.
+
+    References:
+        [REF-HYNDMAN-FAN-1996]. This helper evaluates [EQ-STAT-QUANT-001].
+
+    """
+    span = upper - lower
+    if math.isfinite(span):
+        return lower + fraction * span
+    step = fraction * (0.5 * upper - 0.5 * lower)
+    return (lower + step) + step
+
+
+def _midpoint(lower: float, upper: float) -> float:
+    """Return ``(lower + upper) / 2`` without spurious overflow.
+
+    The textbook sum is used when it is finite, so every value that did not
+    overflow keeps its bits; otherwise each end is halved first.
+
+    Args:
+        lower: Finite order statistic.
+        upper: Finite order statistic.
+
+    Returns:
+        The average, finite for finite ends.
+
+    References:
+        [REF-HYNDMAN-FAN-1996]. This helper evaluates the type-2 average of
+        [EQ-STAT-QUANT-002].
+
+    """
+    total = lower + upper
+    if math.isfinite(total):
+        return 0.5 * total
+    return 0.5 * lower + 0.5 * upper
+
+
 def hyndman_fan_quantile(
     ordered: Sequence[float], probability: float, kind: int
 ) -> float:
@@ -123,7 +175,7 @@ def hyndman_fan_quantile(
         if kind == 1:
             return lower if on_step else upper
         if kind == 2:
-            return 0.5 * (lower + upper) if on_step else upper
+            return _midpoint(lower, upper) if on_step else upper
         return lower if on_step and j % 2 == 0 else upper
     if kind not in _CONTINUOUS:
         raise ValueError("method must be an integer from 1 to 9")
@@ -135,4 +187,4 @@ def hyndman_fan_quantile(
     upper = _order_statistic(ordered, j + 1)
     if fraction == 0.0 or lower == upper:
         return lower
-    return lower + fraction * (upper - lower)
+    return _interpolate(lower, upper, fraction)
