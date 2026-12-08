@@ -224,6 +224,34 @@ class IncompleteNormalOriginTests(unittest.TestCase):
                 fit.covariance[i][i] / base.covariance[i][i], 1.0, delta=1e-5
             )
 
+    def test_start_values_are_mapped_into_the_working_coordinates(self) -> None:
+        """One EM step from the converged start stays at the converged fit.
+
+        A start left in the original coordinates would sit ``2^30`` away from
+        the centred data, and one step could not return to the optimum.
+        """
+        rows = sample_rows(20, 93, missing=True)
+        base = fit_incomplete_multivariate_normal(rows)
+        shift = (2.0**30, -(2.0**20))
+        try:
+            fit = fit_incomplete_multivariate_normal(
+                moved(rows, shift, 0),
+                initial=(
+                    [base.mean[0] + shift[0], base.mean[1] + shift[1]],
+                    base.covariance,
+                ),
+                max_iterations=1,
+                standard_errors=False,
+            )
+        except ValueError:
+            self.fail("a mapped start must not need more iterations")
+        for i in range(2):
+            self.assertAlmostEqual(
+                fit.mean[i] - shift[i],
+                base.mean[i],
+                delta=1e-4 * abs(base.mean[i]) + 1e-4,
+            )
+
     def test_imputation_does_not_see_the_offset(self) -> None:
         """Multiple imputation of shifted data equals the shifted unshifted imputation.
 
