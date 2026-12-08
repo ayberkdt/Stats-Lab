@@ -77,7 +77,6 @@ from uncertis.measurement import (
     StraightLineFit,
     TraceabilityGraph,
     holdout_check,
-    inverse_prediction,
     ols_line,
     read_indications_csv,
     york_line,
@@ -646,6 +645,11 @@ class CampaignLedger:
 def _fit_from_dict(data: Mapping[str, Any]) -> StraightLineFit:
     """Rebuild a fit from its stored coefficients.
 
+    The centred description of the line (``centre``, ``centred_intercept``
+    and ``centred_covariance``) is read when the mapping holds it. A record
+    written before those keys existed gives a fit without them, whose
+    inverse prediction far from zero is refused as it was.
+
     Args:
         data: The ``fit`` mapping of a ``calibrate`` event.
 
@@ -680,17 +684,26 @@ def _fit_from_dict(data: Mapping[str, Any]) -> StraightLineFit:
         data["iterations"],
         data["converged"],
         data["n"],
+        data.get("centre"),
+        data.get("centred_intercept"),
+        matrix(data.get("centred_covariance")),
     )
 
 
 def _fit_to_dict(fit: StraightLineFit) -> dict[str, Any]:
     """Return a fit as a JSON-safe mapping at full precision.
 
+    The coefficients at zero alone do not determine the line to working
+    precision when the references lie far from zero, so the abscissa near
+    the references, the value of the line there and their covariance are
+    stored with them.
+
     Args:
         fit: Calibration line.
 
     Returns:
-        The coefficients, covariance and convention.
+        The coefficients, covariance and convention, and the centred
+        description of the line.
 
     References:
         [EQ-MEAS-CAL-001], [REF-JCGM-100-2008].
@@ -716,6 +729,13 @@ def _fit_to_dict(fit: StraightLineFit) -> dict[str, Any]:
         "n": fit.n,
         "u_slope": fit.u_slope,
         "u_intercept": fit.u_intercept,
+        "centre": fit.centre,
+        "centred_intercept": fit.centred_intercept,
+        "centred_covariance": (
+            None
+            if fit.centred_covariance is None
+            else [list(r) for r in fit.centred_covariance]
+        ),
     }
 
 
@@ -2067,7 +2087,9 @@ class ExperimentCampaign:
     ) -> dict[str, Any]:
         """Infer a reference value from a new indication with the primary fit.
 
-        The first-order uncertainty uses the fit covariance. The shared
+        The first-order uncertainty uses the fit covariance; where the
+        coefficients at zero cancel, because the references lie far from
+        zero, it is formed about the centre that the fit carries. The shared
         reference offset, which repeats cannot reduce, is added in quadrature.
         A result outside the calibrated range carries an extrapolation
         warning; it is not refused.
@@ -2101,10 +2123,7 @@ class ExperimentCampaign:
         seed_label = f"infer/{index}"
         seed = self.child_seed(seed_label)
         try:
-            found = inverse_prediction(
-                fit.slope,
-                fit.intercept,
-                fit.covariance,
+            found = fit.inverse_prediction(
                 indication,
                 u_indication,
                 monte_carlo_draws=monte_carlo_draws,
