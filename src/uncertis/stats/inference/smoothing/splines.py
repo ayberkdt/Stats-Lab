@@ -1050,6 +1050,25 @@ def _straight_line_fit(
 _SCALE_WINDOW = 100
 
 
+def _origin_centre(values: Sequence[float]) -> float:
+    """Return a centre to subtract from values far from zero, or ``0.0``.
+
+    The centre is the mean when its magnitude exceeds the range of the
+    values, that is when the origin is farther from the data than the data
+    are wide; then every difference ``value - centre`` is exact (Sterbenz) and
+    a fit on the differences does not see the offset. Otherwise ``0.0``, and
+    data near zero are used as given. The mean is formed from terms
+    ``value / n`` so that it cannot overflow.
+
+    References:
+        [EQ-SMOOTH-007]. No further equation is evaluated.
+
+    """
+    count = len(values)
+    mean = math.fsum(value / count for value in values)
+    return mean if abs(mean) > max(values) - min(values) else 0.0
+
+
 def _power_of_two_exponent(size: float) -> int:
     """Return the exponent ``e`` that brings ``size`` into ``[1/2, 1)``, or ``0``.
 
