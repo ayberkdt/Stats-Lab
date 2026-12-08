@@ -320,7 +320,9 @@ class LoessOriginTests(unittest.TestCase):
         change with a shift of ``y``; the exact shifts used here are exact in
         the data, so the weights must agree with the unshifted ones to ``1e-9``.
         """
-        x, y = dyadic(16, 45), dyadic(16, 46)
+        x = dyadic(16, 45)
+        noise = dyadic(16, 46)
+        y = [0.25 * v + round(e) / 128.0 for v, e in zip(x, noise, strict=True)]
         y[3] += 40.0
         base = loess(x, y, span=0.5, robustness_iterations=2)
         for shift in (2.0**30, -(2.0**40)):

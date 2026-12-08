@@ -30,9 +30,11 @@ from uncertis.core.validation import (
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.descriptive import kde_bandwidth
 from uncertis.stats.inference.smoothing.splines import (
+    _centred,
     _origin_centre,
     _power_of_two_exponent,
     _scaled_back,
+    _working_response,
 )
 
 __all__ = [
@@ -44,38 +46,6 @@ __all__ = [
     "kernel_regression",
     "loess",
 ]
-
-
-def _centred(values: Sequence[float], centre: float) -> Vector:
-    """Return ``values - centre`` (the values themselves when ``centre`` is zero).
-
-    References:
-        [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
-
-    """
-    if centre == 0.0:
-        return tuple(values)
-    return tuple(value - centre for value in values)
-
-
-def _working_response(ys: Sequence[float]) -> tuple[float, int, Vector]:
-    """Return the centre, the binary exponent and the centred, scaled responses.
-
-    The responses are centred when the origin is farther from them than they
-    are wide (see :func:`_origin_centre`) and then scaled by an exact power of
-    two when their peak lies outside ``[2**-100, 2**100]``; ordinary data are
-    returned unchanged with centre ``0.0`` and exponent ``0``.
-
-    References:
-        [EQ-SMOOTH-012]. No further equation is evaluated.
-
-    """
-    centre = _origin_centre(ys)
-    work = _centred(ys, centre)
-    exponent = _power_of_two_exponent(max(abs(value) for value in work))
-    if exponent:
-        work = tuple(math.ldexp(value, -exponent) for value in work)
-    return centre, exponent, work
 
 
 def _restore(value: float, centre: float, exponent: int) -> float:
