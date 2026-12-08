@@ -9260,8 +9260,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0501_matrix_gain_offset_variance_loses_one_over_n",
         path="uncertis/measurement/calibration/calibration_matrix_gain.py",
-        old="    unit_inv[q][q] = 1.0 / n + math.fsum",
-        new="    unit_inv[q][q] = math.fsum",
+        old="    out[q][q] = 1.0 / n + math.fsum",
+        new="    out[q][q] = math.fsum",
         tests=(
             "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_x_offset_keeps_gain_and_moves_offset",
         ),
@@ -9299,8 +9299,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0501_matrix_gain_cross_entry_sign",
         path="uncertis/measurement/calibration/calibration_matrix_gain.py",
-        old="unit_inv[a][q] = unit_inv[q][a] = -cm[a]",
-        new="unit_inv[a][q] = unit_inv[q][a] = cm[a]",
+        old="out[a][q] = out[q][a] = -cm[a]",
+        new="out[a][q] = out[q][a] = cm[a]",
         tests=(
             "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_x_offset_keeps_gain_and_moves_offset",
         ),
@@ -9962,6 +9962,716 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         meaning=(
             "the residuals of the line are formed from the intercept, "
             "so a large offset of the data spoils the posterior"
+        ),
+    ),
+    Mutant(
+        name="adr0501_vif_columns_not_centred",
+        path="uncertis/stats/inference/regression/linear_models.py",
+        old="    deviations = [value - mean for value in scaled]\n    correction",
+        new="    deviations = list(scaled)\n    correction",
+        tests=("test_assurance_guard_vif_origin.VarianceInflationOriginTests",),
+        origin="ADR-0501",
+        meaning=(
+            "the variance inflation factors are computed from uncentred "
+            "columns, so a large offset of a predictor changes them"
+        ),
+    ),
+    Mutant(
+        name="adr0501_vif_single_predictor_not_one",
+        path="uncertis/stats/inference/regression/linear_models.py",
+        old=(
+            "        if not others:\n            result[names[j]] = "
+            "1.0\n            continue"
+        ),
+        new="        if False:\n            continue",
+        tests=(
+            "test_assurance_guard_vif_origin.VarianceInflationOriginTests.test_single_predictor_is_one",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a model with a single predictor is not given the inflation "
+            "factor one by a shortcut and goes through the general "
+            "path"
+        ),
+    ),
+    Mutant(
+        name="adr0501_vif_columns_not_scaled_by_a_power_of_two",
+        path="uncertis/stats/inference/regression/linear_models.py",
+        old=(
+            "    exponent = math.frexp(max(abs(value) for value in "
+            "values))[1]\n    scaled"
+        ),
+        new="    exponent = 0\n    scaled",
+        tests=(
+            "test_assurance_guard_vif_origin.VarianceInflationOriginTests.test_columns_near_the_largest_double",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "predictor columns near the largest double are not scaled "
+            "before the inflation factors are formed, so they overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_regression_fit_never_centres_columns",
+        path="uncertis/stats/inference/regression/linear_models.py",
+        old="        if abs(mean) > high - low:\n            centres[j] = mean",
+        new="        if False:\n            centres[j] = mean",
+        tests=("test_assurance_guard_vif_origin.InterceptFitOriginTests",),
+        origin="ADR-0501",
+        meaning=(
+            "the least squares fit never centres a column with a large "
+            "offset, so the coefficients lose digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_regression_intercept_correction_sign",
+        path="uncertis/stats/inference/regression/linear_models.py",
+        old="out[constant_index] = coefficients[constant_index] - absorbed",
+        new="out[constant_index] = coefficients[constant_index] + absorbed",
+        tests=("test_assurance_guard_vif_origin.InterceptFitOriginTests",),
+        origin="ADR-0501",
+        meaning=(
+            "the intercept of a fit with centred columns is corrected "
+            "in the wrong direction"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gram_inverse_corner_term_dropped",
+        path="uncertis/stats/inference/regression/linear_models.py",
+        old=(
+            "    corner = math.fsum([row_c[c]] + [t[k] * row_c[k] for "
+            "k in range(size) if k != c])"
+        ),
+        new="    corner = row_c[c]",
+        tests=("test_assurance_guard_vif_origin.InterceptFitOriginTests",),
+        origin="ADR-0501",
+        meaning=(
+            "the corner entry of the inverse of the Gram matrix leaves "
+            "out the terms from the other columns, so the intercept "
+            "variance is wrong"
+        ),
+    ),
+    Mutant(
+        name="adr0501_kernel_score_not_scaled_back",
+        path="uncertis/stats/inference/smoothing/smoothing.py",
+        old="    if exponent == 0 or not math.isfinite(score):\n        return score",
+        new="    if True:\n        return score",
+        tests=(
+            "test_assurance_guard_kernel_regression_origin.KernelRegressionScaleTests",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the cross-validation score of kernel regression is returned "
+            "in the internal unit instead of the unit of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_kernel_fit_restore_drops_the_centre",
+        path="uncertis/stats/inference/smoothing/smoothing.py",
+        old="        return math.ldexp(value, exponent) + centre",
+        new="        return math.ldexp(value, exponent)",
+        tests=(
+            "test_assurance_guard_kernel_regression_origin.KernelRegressionOriginTests.test_fitted_values_follow_the_shift_of_y",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the fitted values of kernel regression are returned without "
+            "adding back the centre of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_loess_fitted_drops_the_centre",
+        path="uncertis/stats/inference/smoothing/smoothing.py",
+        old="    fitted = tuple(m + centre for m in local)",
+        new="    fitted = tuple(m for m in local)",
+        tests=(
+            "test_assurance_guard_kernel_regression_origin.LoessOriginTests.test_fitted_and_residuals_against_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the fitted values of a local regression are returned without "
+            "the centre of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_loess_prediction_drops_the_centre",
+        path="uncertis/stats/inference/smoothing/smoothing.py",
+        old=(
+            "            + centre\n            for x0 in coerce_finite_sample(points, "
+            'name="points")'
+        ),
+        new='            for x0 in coerce_finite_sample(points, name="points")',
+        tests=(
+            "test_assurance_guard_kernel_regression_origin.LoessOriginTests.test_predict_at_the_data_equals_the_fitted_values",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "predictions of a local regression are returned without "
+            "the centre of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_working_response_never_centred",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "    centre = _origin_centre(ys)\n    work = _centred(ys, "
+            "centre)\n    exponent = _power_of_two_exponent(max(abs(value) "
+            "for value in work))"
+        ),
+        new=(
+            "    centre = 0.0\n    work = _centred(ys, centre)\n   "
+            " exponent = _power_of_two_exponent(max(abs(value) for "
+            "value in work))"
+        ),
+        tests=(
+            "test_assurance_guard_kernel_regression_origin.KernelRegressionOriginTests.test_exact_score_at_every_origin",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the working response of the smoothers is never centred, "
+            "so a large offset of the responses spoils kernel and local "
+            "regression"
+        ),
+    ),
+    Mutant(
+        name="adr0501_loess_robustness_cutoff_on_uncentred_responses",
+        path="uncertis/stats/inference/smoothing/smoothing.py",
+        old="        tiny = 1e-12 * max(1.0, max(abs(v) for v in work))",
+        new="        tiny = 1e-12 * max(1.0, max(abs(v) for v in ys))",
+        tests=(
+            "test_assurance_guard_kernel_regression_origin.LoessOriginTests.test_robustness_iterations_do_not_see_the_offset",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the robustness cut-off of local regression is taken from "
+            "the uncentred responses, so an offset changes the robustness "
+            "iterations"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_basis_on_uncentred_x",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "    centre = _origin_centre((lower, upper))\n    if centre "
+            "== 0.0:\n        return bspline_design_matrix(xs, knots, "
+            "p)"
+        ),
+        new=(
+            "    centre = 0.0\n    if centre == 0.0:\n        return "
+            "bspline_design_matrix(xs, knots, p)"
+        ),
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineOriginTests.test_fixed_smoothing_matches_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the basis of a penalised spline is built on uncentred "
+            "abscissae, so a large offset of x spoils the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_response_uncentred",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "    centre, exponent, work = _working_response(ys)\n  "
+            "  problem = PenalizedProblem("
+        ),
+        new="    centre, exponent, work = 0.0, 0, ys\n    problem = PenalizedProblem(",
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineOriginTests.test_fixed_smoothing_matches_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the response of a penalised spline is not centred, so "
+            "a large offset of the responses spoils the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_coefficients_lose_the_centre",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old="        coefficients = tuple(v + centre for v in coefficients)",
+        new="        coefficients = tuple(v for v in coefficients)",
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineOriginTests.test_fixed_smoothing_matches_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the coefficients of a penalised spline are returned without "
+            "the centre of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_fitted_loses_the_centre",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old="        fitted = tuple(v + centre for v in fitted)",
+        new="        fitted = tuple(v for v in fitted)",
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineOriginTests.test_fixed_smoothing_matches_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the fitted values of a penalised spline are returned without "
+            "the centre of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_reml_criterion_not_shifted_back",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "                return criterion + (n - null_dimension) "
+            "* exponent * math.log(2.0)"
+        ),
+        new="                return criterion",
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineScaleTests.test_reml_criterion_shifts_by_the_log_unit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the REML criterion of a penalised spline does not include "
+            "the term for the change of unit, so it depends on the "
+            "unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_response_not_scaled",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "    exponent = _power_of_two_exponent(max(abs(value) for "
+            "value in work))\n    if exponent:\n        work = tuple(math.ldexp(value, "
+            "-exponent) for value in work)\n    return centre, exponent, "
+            "work"
+        ),
+        new="    exponent = 0\n    return centre, exponent, work",
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineScaleTests.test_selected_smoothing_is_unit_free",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the response of a penalised spline is not scaled by a "
+            "power of two, so the selected smoothing depends on the "
+            "unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_smoothing_spline_values_lose_the_centre",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "    if centre:\n        values = tuple(v + centre for "
+            "v in values)\n    return SmoothingSplineFit("
+        ),
+        new="    return SmoothingSplineFit(",
+        tests=(
+            "test_assurance_guard_spline_origin.SmoothingSplineOriginTests.test_fixed_smoothing_matches_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the fitted values of a smoothing spline are returned without "
+            "the centre of the responses"
+        ),
+    ),
+    Mutant(
+        name="adr0501_smoothing_spline_response_uncentred",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old="    centre, ey, work = _working_response(ys)\n    if ex:",
+        new="    centre, ey, work = 0.0, 0, ys\n    if ex:",
+        tests=(
+            "test_assurance_guard_spline_origin.SmoothingSplineOriginTests.test_fixed_smoothing_matches_the_exact_fit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a smoothing spline works on uncentred responses, so a "
+            "large offset spoils the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pspline_outside_domain_check_dropped",
+        path="uncertis/stats/inference/smoothing/splines.py",
+        old=(
+            "    if not all(lower <= v <= upper for v in xs):\n    "
+            "    return bspline_design_matrix(xs, knots, p)\n"
+        ),
+        new="",
+        tests=(
+            "test_assurance_guard_spline_origin.PenalizedSplineOriginTests.test_points_outside_the_domain_are_still_reported",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a point outside the domain of a penalised spline is no "
+            "longer named with its original coordinate"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_no_centring",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old=(
+            "            centre = mean if abs(mean) > max(column) - "
+            "min(column) else 0.0"
+        ),
+        new="            centre = 0.0",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalOriginTests.test_complete_data_match_the_exact_moments",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the normal fit to incomplete data does not centre a variable "
+            "with a large offset, so the estimates lose digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_no_power_of_two_scaling",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old=(
+            "            exponents.append(exponent if abs(exponent) "
+            "> _UNIT_WINDOW else 0)"
+        ),
+        new="            exponents.append(0)",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalScaleTests.test_tiny_unit_keeps_the_standard_errors",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the normal fit to incomplete data does not scale variables "
+            "by a power of two, so a tiny or huge unit spoils the standard "
+            "errors"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_mean_loses_the_centre",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old='            _unscaled(m, k, "a mean", strict=False) + c',
+        new='            _unscaled(m, k, "a mean", strict=False)',
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalOriginTests.test_complete_data_match_the_exact_moments",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the estimated means of the normal fit to incomplete data "
+            "are returned without adding back the centre"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_jacobian_sign",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old="            log_likelihood=result.log_likelihood - jacobian,",
+        new="            log_likelihood=result.log_likelihood + jacobian,",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalScaleTests.test_unit_scaling_of_every_estimate",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the log likelihood of the normal fit to incomplete data "
+            "is corrected for the change of unit with the wrong sign"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_errors_not_scaled_back",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old=(
+            '            errors = standard.back_vector(errors, "a '
+            'standard error of the mean")'
+        ),
+        new="            pass",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalScaleTests.test_unit_scaling_of_every_estimate",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard errors of the means are returned in the internal "
+            "unit instead of the unit of the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_underflow_not_refused",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old=(
+            "    if not math.isfinite(result) or (strict and value "
+            "!= 0.0 and result == 0.0):"
+        ),
+        new="    if not math.isfinite(result):",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalScaleTests.test_unrepresentable_estimates_are_refused_with_a_reason",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a variance that underflows to zero is returned instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_imputation_scale_not_refused",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old="    if any(_Standardization(data).exponents):",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalScaleTests.test_imputation_names_the_scale_instead_of_overflowing",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "imputation on data that needed rescaling overflows instead "
+            "of refusing with a message that names the scale"
+        ),
+    ),
+    Mutant(
+        name="adr0501_incomplete_normal_start_not_mapped",
+        path="uncertis/stats/inference/multivariate/missing.py",
+        old=(
+            "        start = standard.forward_parameters(\n        "
+            "    *_checked_parameters(initial[0], initial[1], width)\n"
+            "        )"
+        ),
+        new="        start = _checked_parameters(initial[0], initial[1], width)",
+        tests=(
+            "test_assurance_guard_incomplete_normal_origin.IncompleteNormalOriginTests.test_start_values_are_mapped_into_the_working_coordinates",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a starting value given by the user is not mapped into "
+            "the working coordinates, so the iteration starts from "
+            "the wrong point"
+        ),
+    ),
+    Mutant(
+        name="adr0501_effect_sizes_never_rescaled",
+        path="uncertis/stats/inference/testing/power.py",
+        old="    return exponent if abs(exponent) > _UNIT_WINDOW else 0",
+        new="    return 0",
+        tests=("test_assurance_guard_effect_size_scale.EffectSizeScaleTests",),
+        origin="ADR-0501",
+        meaning=(
+            "effect sizes are computed on the data as they are, so "
+            "data of extreme size overflow or underflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pooled_sd_not_scaled_back",
+        path="uncertis/stats/inference/testing/power.py",
+        old="        restored = math.ldexp(value, exponent)\n    except OverflowError:",
+        new="        restored = value\n    except OverflowError:",
+        tests=(
+            "test_assurance_guard_effect_size_scale.EffectSizeScaleTests.test_pooled_standard_deviation_carries_the_unit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the pooled standard deviation is returned in the internal "
+            "unit instead of the unit of the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pooled_sd_unrepresentable_not_refused",
+        path="uncertis/stats/inference/testing/power.py",
+        old="    if not math.isfinite(restored) or restored == 0.0:",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_effect_size_scale.EffectSizeScaleTests.test_unrepresentable_pooled_deviation_is_refused_with_a_reason",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a pooled standard deviation that is zero or infinite after "
+            "scaling back is returned instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_effect_size_null_value_not_scaled",
+        path="uncertis/stats/inference/testing/power.py",
+        old=(
+            "            centre = math.ldexp(reference, -exponent) "
+            "if exponent else reference"
+        ),
+        new="            centre = reference",
+        tests=(
+            "test_assurance_guard_effect_size_scale.EffectSizeScaleTests.test_one_sample_reference_value_is_in_the_unit_of_the_data",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the null value of a one-sample effect size is not brought "
+            "into the unit used for the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_effect_size_samples_not_scaled",
+        path="uncertis/stats/inference/testing/power.py",
+        old="    a, b = _in_unit(a, exponent), _in_unit(b, exponent)",
+        new="    pass",
+        tests=(
+            "test_assurance_guard_effect_size_scale.EffectSizeScaleTests.test_cohens_d_is_a_ratio",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the samples of a two-sample or paired effect size are "
+            "not scaled, so data of extreme size overflow or underflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_durbin_watson_not_rescaled",
+        path="uncertis/stats/inference/regression/model_comparison.py",
+        old="    if abs(exponent) > _SCALE_WINDOW:",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_effect_size_scale.DurbinWatsonScaleTests.test_ratio_is_the_same_at_every_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Durbin-Watson statistic of residuals of extreme size "
+            "is formed from unscaled squares and overflows or underflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mac_first_shape_not_scaled",
+        path="uncertis/inverse/identification/modal.py",
+        old="    a = _scaled_to_unit_magnitude(a)\n",
+        new="",
+        tests=("test_assurance_guard_modal_mac",),
+        origin="ADR-0501",
+        meaning=(
+            "the modal assurance criterion of a first mode shape of "
+            "extreme size overflows or underflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mac_second_shape_not_scaled",
+        path="uncertis/inverse/identification/modal.py",
+        old="    b = _scaled_to_unit_magnitude(b)\n",
+        new="",
+        tests=("test_assurance_guard_modal_mac",),
+        origin="ADR-0501",
+        meaning=(
+            "the modal assurance criterion of a second mode shape of "
+            "extreme size overflows or underflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mac_shapes_scaled_up_not_down",
+        path="uncertis/inverse/identification/modal.py",
+        old="    return tuple(math.ldexp(value, -exponent) for value in vector)\n",
+        new="    return tuple(math.ldexp(value, exponent) for value in vector)\n",
+        tests=("test_assurance_guard_modal_mac",),
+        origin="ADR-0501",
+        meaning=(
+            "mode shapes are scaled in the wrong direction, so a shape "
+            "of extreme size overflows or underflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mac_shapes_scaled_by_a_fixed_exponent",
+        path="uncertis/inverse/identification/modal.py",
+        old="    exponent = math.frexp(largest)[1]\n",
+        new="    exponent = 0\n",
+        tests=("test_assurance_guard_modal_mac",),
+        origin="ADR-0501",
+        meaning=(
+            "mode shapes are scaled by one fixed exponent instead of "
+            "their own, so shapes of very different size are mishandled"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_low_part_dropped",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="            (a - b) - e for a, b, e in",
+        new="            (a - b) for a, b, e in",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_both_offsets",
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_y",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the centred inverse prediction drops the low-order part "
+            "of a sum, so a large offset costs digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_centre_subtracted",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="        x = tuple(a + b for a, b in zip(x, fit.centre, strict=True))",
+        new="        x = tuple(a - b for a, b in zip(x, fit.centre, strict=True))",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_x",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the centred inverse prediction subtracts the centre of "
+            "the inputs where it should add it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_uncentred_covariance",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="        cov_b = fit.centred_covariance\n",
+        new="        cov_b = fit.covariance\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_x",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the uncertainty of the centred inverse prediction is taken "
+            "from the uncentred covariance, so it depends on the offset"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_centred_path_disabled",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="    centred = (\n        bool(fit.centred_covariance)\n",
+        new="    centred = (\n        False\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_x",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the matrix gain inverse prediction never uses the centred "
+            "computation, so a large offset spoils it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_offset_error_term_dropped",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="        hi, lo = _two_sum(ycols[j][3], delta)\n",
+        new="        hi, lo = ycols[j][3] + delta, 0.0\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_both_offsets",
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_y",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the centred offset is stored without its rounding error "
+            "term, so a large offset costs digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_covariance_from_uncentred_mean",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="centred_cov = stacked(_augmented_inverse(c_inv, lag_x, n))",
+        new="centred_cov = stacked(_augmented_inverse(c_inv, tuple(xmean), n))",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_x",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the covariance of the centred inverse prediction is built "
+            "from the uncentred mean, so it depends on the offset"
+        ),
+    ),
+    Mutant(
+        name="adr0501_inverse_prediction_lag_correction_sign",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="[lag_y] + [-coef[j][a] * lag_x[a] for a in range(q)]",
+        new="[lag_y] + [coef[j][a] * lag_x[a] for a in range(q)]",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_offsets_of_x",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the lag correction of the centred offset is applied with the wrong sign"
+        ),
+    ),
+    Mutant(
+        name="adr0501_old_style_fit_wrong_covariance",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="        cov_b = fit.covariance\n",
+        new="        cov_b = fit.design_inverse\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_inverse_origin.ScalarInverseTests.test_old_style_fit_keeps_its_value",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a fit made the old way keeps its value but is given a wrong covariance"
         ),
     ),
     # --- end of the numerical assurance block ---
