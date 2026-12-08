@@ -1,0 +1,97 @@
+# Functions that tools/metamorphic_screen.py reports on the present code,
+# each with the reason (ADR-0502). Read by
+#
+#     python tools/metamorphic_screen.py <packages> --expect <this file>
+#
+# which exits with status one when the set of reported functions differs
+# from the names below. A function that is repaired is removed here in the
+# same change; a function that appears is examined before it is added.
+# One qualified name per line; the text after '#' is the reason.
+
+# A refusal that names its reason.
+# Outside the range of its result the function raises an error that says
+# which quantity is not a double. Nothing else deviates unless the line
+# says so.
+uncertis.measurement.calibration.calibration_matrix_gain.matrix_gain_fit  # the error covariance. At an offset two fields of the centred form differ: the rounding error of the centred offset and its covariance with the gain, both of rounding size
+uncertis.measurement.calibration.calibration_models.polygon_area  # the area
+uncertis.measurement.design.universal_inference.normal_mean.predictable_normal_estimates  # the sums of squares of the readings; could scale
+uncertis.measurement.design.universal_inference.normal_mean.universal_t_confidence_sequence  # the sums of squares of the readings; could scale
+uncertis.measurement.inference.imputation_stacked_lr.fit_common_mean  # from 2^531 'the sample covariance is not a finite double in the unit of the data'
+uncertis.measurement.quality_control.monitor_baseline_ar1.fit_ar1  # a standard error
+uncertis.stats.descriptive.descriptive.covariance  # the covariance exceeds the largest double
+uncertis.stats.descriptive.descriptive.variance  # the variance exceeds the largest double
+uncertis.stats.descriptive.robust_mean.catoni_mean  # the sample variance used as the variance bound
+uncertis.stats.inference.multivariate.missing.fit_incomplete_multivariate_normal  # the covariance of the mean
+uncertis.stats.inference.multivariate.missing.impute_multivariate_normal  # a variable of magnitude outside 2^-100 to 2^100, from 2^332; could scale
+uncertis.stats.inference.smoothing.smoothing.kernel_regression  # the cross-validation score
+uncertis.stats.inference.smoothing.splines.fit_pspline  # the residual variance
+uncertis.stats.inference.smoothing.splines.fit_smoothing_spline  # the smoothing, from 2^500; the residual variance
+uncertis.uq.propagation.tolerance.normal_tolerance_bound  # the variance; at 2^-531 the bound loses digits
+uncertis.uq.propagation.tolerance.normal_tolerance_interval  # the variance; at 2^-531 the limits lose digits
+uncertis.uq.propagation.tolerance.normality_price  # the variance; at 2^-531 the bound loses digits
+
+# The declared range of sums of squares.
+# Sums of squares are formed from the data as given, which is exact for
+# data between about 1.5e-154 and 1.3e154. Outside it the function raises
+# a bare arithmetic error, returns nan, or loses digits. First seen at
+# 2^531 or 2^-531 unless the line says otherwise.
+uncertis.core._dense.dot  # ValueError '-inf + inf in fsum'
+uncertis.core._dense.dot_unchecked  # ValueError '-inf + inf in fsum'
+uncertis.inverse.nonlinear._shared.sample_variance  # OverflowError
+uncertis.inverse.nonlinear.multifidelity.extrapolation_report  # OverflowError; digits lost at 2^-531
+uncertis.measurement.comparison.proficiency.robust_algorithm_a  # OverflowError; digits lost at 2^-531
+uncertis.measurement.data.laboratories.weibull_strength_summary  # ArithmeticError; nan in a standard uncertainty at 2^-531
+uncertis.measurement.inference.posterior_sensitivity.weighted_moments  # ValueError '-inf + inf in fsum'; digits lost at 2^-531
+uncertis.measurement.signal.signal.arma_mean_fit  # OverflowError; digits lost at 2^-531; at 2^500 the fitted values agree to 1e-7, which a search leaves
+uncertis.stats.inference.estimation.continuous_mle.fit_multivariate_normal_mle  # ValueError '-inf + inf in fsum'; digits lost at 2^-531
+uncertis.stats.inference.estimation.continuous_mle.fit_normal_mle  # OverflowError; digits lost at 2^-531
+uncertis.stats.inference.smoothing.smoothing.isotonic_regression  # OverflowError
+uncertis.stats.inference.testing.normality.normality_tests  # OverflowError; digits lost at 2^-531
+uncertis.uq._shared.fsum_product  # ValueError '-inf + inf in fsum'
+uncertis.uq.bayesian.output.summarize_draws  # OverflowError; digits lost at 2^-531
+uncertis.uq.bayesian.type_a.bayesian_standard_uncertainty  # OverflowError; digits lost at 2^-531
+uncertis.uq.bayesian.type_a.bayesian_type_a  # OverflowError; digits lost at 2^-531
+uncertis.uq.gum.budget.average_standard_deviation  # OverflowError; digits lost at 2^-531
+uncertis.uq.gum.propagation.complex_quotient  # nan at 2^531; ZeroDivisionError at 2^-664
+uncertis.uq.gum.propagation.type_a_evaluation  # OverflowError; digits lost at 2^-531
+uncertis.uq.gum.propagation.type_a_vector_evaluation  # ValueError '-inf + inf in fsum'
+uncertis.uq.monte_carlo.estimation.estimate_mean  # OverflowError; digits lost at 2^-531
+uncertis.uq.monte_carlo.stein.median_heuristic_length_scale  # OverflowError; digits lost at 2^-531
+uncertis.uq.validation.metrics.silverman_bandwidth  # OverflowError; digits lost at 2^-531
+uncertis.uq.validation.shift.mmd_squared  # OverflowError; digits lost at 2^-531; ZeroDivisionError at 2^-664
+uncertis.uq.validation.shift.mmd_test  # OverflowError; digits lost at 2^-531; ZeroDivisionError at 2^-664
+
+# A narrower range.
+# A product of two sums of squares is formed, or a determinant of a
+# covariance, so the function fails inside the declared range. Not
+# repaired.
+uncertis.uq.bayesian.correlated.straight_line_posterior  # from 2^500 'covariance must be finite'; a covariance of 0.0 at 2^-500
+
+# A count, or a value left by a search.
+# The number of iterations changes with the data, or a fitted value agrees
+# across units and origins only to the tolerance at which a search stops.
+uncertis.stats.inference.multivariate.mixtures.select_gaussian_mixture  # iterations of an EM fit at an offset of 2^40; OverflowError at 2^531 and 'E-step objective must be finite' at 2^-531
+uncertis.uq.surrogates.pc_kriging.fit_universal_kriging  # at 2^-500 the search ends at another length scale; entries of an internal factor at 2^500; OverflowError at 2^531
+
+# An argument that is not a sample.
+# The screen supplies a sample where the function takes an exponent or a
+# count; multiplying or moving it asks a different question.
+uncertis.numerics.special._double_double.dd_exp  # the argument is an exponent
+uncertis.stats.inference.estimation.estimator_properties.poisson_zero_rao_blackwell  # the arguments are counts
+
+# A loss in proportion to the offset.
+# At an offset of 2^40 (2^30 where the line says so) a value that does not
+# depend on the origin differs by the relative amount given. This is the
+# size of the rounding of a mean of the data to a double; a loss in
+# proportion to the square of the offset would be a defect. Not repaired.
+uncertis.engineering.risk.hazard.extremes.mean_residual_life  # the default thresholds are a grid from the smallest observation, which is rounded at the offset; the mean excess at each returned threshold is exact
+uncertis.measurement.comparison.proficiency.concordance_interval  # the coefficient by 1e-6
+uncertis.measurement.signal.signal.dft  # a bin away from zero frequency by 1e-6 at 2^30 and by 1e-3 at 2^40: the offset times the rounding of the roots of unity
+uncertis.measurement.signal.signal.rfft  # as dft
+uncertis.stats.inference.testing.ksample.shapiro_wilk_test  # the statistic by 4e-6
+
+# Not compared. The duration of the call is near the limit of 25 s, so the
+# function may be reported, pass, or not return, depending on the machine.
+? uncertis.stats.inference.estimation.fitting.select_distribution  # many fits in one call
+? uncertis.uq.surrogates.ensemble.fit_deep_ensemble  # trains several networks
+? uncertis.uq.surrogates.gp_bayes.fit_bayesian_gp  # a Markov chain over the hyperparameters

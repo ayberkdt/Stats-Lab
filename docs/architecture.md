@@ -249,6 +249,33 @@ pure-Python kernels under the reference backend. Other packages call
 `numerics.linalg.dense` directly. Selection is process-wide state owned by
 `numerics.linalg`; no other package stores or switches it.
 
+## Magnitude of the data
+
+A statistic has a definite behaviour when the unit of its data changes and
+when a constant is added to them. The library is held to that behaviour
+within stated limits (ADR-0502).
+
+- **Unit.** A routine that forms a sum of squares of its data as given is
+  exact in magnitude while the squares are normal doubles, that is for data
+  between about `1.5e-154` and `1.3e154`. Outside that range it may raise,
+  return `inf`, `nan` or zero, or lose digits. The routines of ADR-0479,
+  ADR-0494, ADR-0499 and ADR-0501 scale their data by a power of two first
+  and work wherever the result is a double; where it is not, they raise an
+  error that names the quantity. `core._dense.euclidean_norm` is the scaled
+  norm for new code. A few routines multiply two sums of squares and have a
+  narrower range; `docs/research/metamorphic-screen-expected.txt` names
+  them.
+- **Origin.** A quantity that does not depend on the origin of the data is
+  computed from centred data. A loss in proportion to the square of the
+  offset over the spread is a defect. A loss in proportion to the offset
+  itself, which is the rounding of a mean of the data to a double, is
+  accepted and listed in the same file.
+- **Check.** `tools/metamorphic_screen.py` calls every public function whose
+  arguments it can supply, with the data multiplied and moved by powers of
+  two, and with `--expect` compares the functions it reports with that
+  file. It is run by hand when a statistic is added or changed; it is not
+  part of the test suite.
+
 ## Enforcement
 
 `tests/test_architecture.py` builds the module import graph from Python's AST

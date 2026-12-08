@@ -70,6 +70,96 @@ the mathematics re-derived.
   `tests/test_assurance_reference_precision.py` requires that of every
   test module that sets it at import. No library code changes.
 
+### Fixed (routines whose answer changed with the unit or the origin of the data, ADR-0501)
+
+- `stats.distributions`: `Triangular` no longer forms the product of two
+  widths (`Triangular(w, 2w, 4w).cdf(3w)` raised at `w = 1e-200` and
+  `1e200`; it is `5/6`). Every family with a location, a scale or a rate
+  has a closed form of `std`, so that `Normal(0, 1e160).std` is `1e160`
+  where it raised `OverflowError`. A finite variance beyond the largest
+  double raises `OverflowError` with "<Family> variance exceeds float
+  range"; `inf` means that the variance does not exist.
+  `Uniform(1e308, 1.5e308).mean` is `1.25e308` (was `inf`).
+- `stats.descriptive`: quantile types 2 and 4 to 9 are finite for finite
+  data. The reliability variance of `WeightedRunningMoments` no longer
+  cancels when one weight dominates (`0.49999996` for `0.5`). `skewness`
+  and `excess_kurtosis` do not depend on the unit and keep their digits at
+  an offset (`1.34243` for `1.34259` at `2^40`). `distance_correlation`
+  returned `0.0` for dependent samples multiplied by `1e-200`. The
+  bandwidth rules returned `0.0` or raised at `1e-200` and `1e200`, and
+  `gaussian_kde_multivariate` refused points at extreme units as
+  degenerate. `variance` and `covariance` name the quantity when the
+  result is out of range.
+- `stats.descriptive.catoni_mean` returned a wrong estimate for data
+  smaller than its absolute tolerance (`0.156e-20` for `1.156e-20`).
+  **Changed:** the default of `tolerance` is `None`, which means `1e-12`
+  times the sample range; a number is used as before.
+- `stats.inference.mcmc`: `split_rhat`, the effective sample sizes and
+  `monte_carlo_standard_error` were `nan` or raised for draws multiplied
+  by `1e-170` or `1e160`. `laplace_approximation` reported
+  `converged=True` at a point that was not the mode (for a Gaussian of
+  standard deviation `1e8`, `0.6` deviations away); it now finishes with
+  damped Newton steps and reports convergence by the Newton decrement.
+- `stats.inference` regression and smoothing:
+  `variance_inflation_factors` was `inf` and `fit_linear_model` refused a
+  design as rank deficient when two independent columns were moved by
+  `2^40`, and both lost digits before that. `kernel_regression`, `loess`,
+  `fit_pspline`, `fit_smoothing_spline`,
+  `fit_incomplete_multivariate_normal`, the effect sizes and
+  `durbin_watson` no longer depend on the origin or the unit of the data.
+- `measurement`: `matrix_gain_fit` returned a gain of `0.75` and then
+  `0.0` for a gain of `0.7510` as both variables were moved by `2^26` and
+  `2^30`. `polygon_area` returned `0.0` for a rectangle moved by `2^30`.
+  `gaussian_t_confidence_sequence` returned an interval of zero width at
+  the wrong place for readings moved by `2^30`.
+  `matrix_gain_inverse_prediction` returned a variance of `225` for
+  `0.0357` when the reference values of the fit were moved by `2^30`;
+  `MatrixGainFit` has four new fields with defaults that hold the fit
+  relative to the centre of the references. `fit_ar1`,
+  `pearson_correlation`, `pairwise_correlation`,
+  `concordance_correlation`, `bland_altman` and `huber_location` no longer
+  depend on the origin or the unit. `concordance_interval` raised for
+  readings multiplied by `2^332` or `2^-332`, and `fit_common_mean`
+  refused such data as not positive definite and lost six digits of a
+  covariance at an offset of `2^40`.
+- `uq`: the variance of the slope of `straight_line_posterior` was wrong
+  in the fourth digit at an offset of `2^40`. `kendall_tau` was `0.0` for data multiplied
+  by `2^-600`. `observed_order_of_accuracy` is finite when a difference
+  overflows. `distill_sparse_regression`, `fit_gaussian_process` and
+  `fit_warped_gp` follow the unit of the outputs;
+  `predict_with_standard_deviation` is new, and `predict_with_variance`
+  returns `inf` where the variance is not a double. `fit_bayesian_gp` and
+  `fit_gaussian_process` name the input and the supported interval when
+  the spread of an input is outside it. `EDMDResult.eigenfunction` refuses
+  a negative index.
+- `engineering`: `mean_residual_life` returned a confidence limit of
+  `5.03e-200` for `3.95e-200` when the data were multiplied by `2^-664`
+  and raised at `2^531`. `sample_l_moments` lost four digits at an
+  offset of `2^40`. `dispersion_ellipse` raised or reported a singular
+  covariance from `2^332` and `2^-332`.
+- `stats.inference.regression.robust_location` reported
+  `converged=False` after 500 iterations for data moved by `2^20`, with
+  a correct estimate, and stopped early at larger offsets; it iterates on
+  the data relative to one observation.
+- `inverse`: the Euclidean norms of `assimilation.fourdvar`,
+  `gaussian.goal_oriented` and `linear.regularization` are finite for
+  finite vectors. `identification.modal.mac` returned `0.6667` for a
+  criterion of `0.6173` when both shapes were multiplied by `2^-270`, and
+  `1.0` at `2^531`; at `2^256` and at `2^-332` it raised. It no longer
+  depends on the unit of a shape.
+
+### Added (metamorphic screen for the unit and the origin of data, ADR-0502)
+
+- `tools/metamorphic_screen.py` calls every public function whose
+  arguments are samples with the data multiplied and moved by powers of
+  two and reports each number of the result that does not follow. A flag
+  is a lead: the record lists the kinds of lead that were not defects.
+  `docs/research/metamorphic-screen-expected.txt` holds the functions
+  that are flagged on the present code, each with its reason.
+- `docs/architecture.md` states the range of magnitudes in which a sum of
+  squares of the data as given is exact, and which loss at an offset is a
+  defect.
+
 ### Fixed (surrogate and statistics routines whose answer changed with the unit of the data, ADR-0499)
 
 - `uq.surrogates.gp_bayes`: the predictive quantile of `fit_bayesian_gp`

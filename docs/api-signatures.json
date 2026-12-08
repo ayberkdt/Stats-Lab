@@ -2343,7 +2343,7 @@
    "MISSING_POLICIES": {"kind": "constant", "stability": "experimental", "type": "tuple"},
    "ManifestVerificationError": {"kind": "class", "signature": "(problems)", "stability": "experimental"},
    "MatrixGainCoverageStudy": {"kind": "class", "signature": "(coverage, mcse, level, replications, mean_predicted_covariance, empirical_covariance, error_known)", "stability": "experimental"},
-   "MatrixGainFit": {"kind": "class", "signature": "(gain, offset, covariance, error_covariance, error_known, design_inverse, n, dof)", "stability": "experimental"},
+   "MatrixGainFit": {"kind": "class", "signature": "(gain, offset, covariance, error_covariance, error_known, design_inverse, n, dof, centre=(), centred_offset=(), centred_offset_error=(), centred_covariance=())", "stability": "experimental"},
    "MatrixGainInverse": {"kind": "class", "signature": "(x, covariance, parameter_jacobian, reading_jacobian, residual, weights, error_known, dof)", "stability": "experimental"},
    "McDonaldOmega": {"kind": "class", "signature": "(omega, common_variance, error_variance, items)", "stability": "experimental"},
    "MeanBand": {"kind": "class", "signature": "(grid, mean, standard_error, lower, upper, critical_value, pointwise_value, bonferroni_value, level, n_curves, varying_points, draws, method, multiplier, seed, notes)", "stability": "experimental"},
