@@ -58,6 +58,7 @@ from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
 from uncertis.measurement.design.sequential.betting import (
     BettingSequence,
+    _scaled_deviations,
     gaussian_t_confidence_sequence,
     gaussian_t_log_e_process,
 )
@@ -149,6 +150,56 @@ def _readings(observations: Sequence[float]) -> list[float]:
     return values
 
 
+def _centred_estimates(
+    values: Sequence[float], prior: _Prior
+) -> list[tuple[float, float]]:
+    """Return ``(m_{i-1} - mu_p, s2_{i-1})`` before each reading.
+
+    The mean is kept as its distance from the prior mean,
+    ``sum (X_j - mu_p) / (w + k)``, and the sum of squares is updated from
+    the deviations about the first reading, so that neither depends on the
+    origin of the readings except through their distance from the prior
+    mean.
+
+    Args:
+        values: Readings.
+        prior: The declared prior.
+
+    Returns:
+        One pair per reading, computed from the earlier readings only.
+
+    Raises:
+        ValueError: If a deviation or a sum of squares is not representable.
+
+    References:
+        [EQ-MEAS-PLAN-082].
+
+    """
+    out: list[tuple[float, float]] = []
+    distance = 0.0
+    reference = values[0]
+    mean = 0.0
+    ss = 0.0
+    for k, x in enumerate(values):
+        out.append(
+            (
+                distance / (prior.weight + k),
+                (prior.df * prior.scale**2 + ss) / (prior.df + k),
+            )
+        )
+        distance += x - prior.mean
+        dev = x - reference
+        delta = dev - mean
+        mean += delta / (k + 1)
+        ss += delta * (dev - mean)
+        if not (math.isfinite(distance) and math.isfinite(ss)):
+            raise ValueError(
+                "the readings are too large for their sums of squares to be "
+                "represented; express them in a smaller unit"
+            )
+    return out
+
+
 def _estimates(values: Sequence[float], prior: _Prior) -> list[tuple[float, float]]:
     """Return ``(m_{i-1}, s2_{i-1})`` before each reading.
 
@@ -159,23 +210,14 @@ def _estimates(values: Sequence[float], prior: _Prior) -> list[tuple[float, floa
     Returns:
         One pair per reading, computed from the earlier readings only.
 
+    Raises:
+        ValueError: If a deviation or a sum of squares is not representable.
+
     References:
         [EQ-MEAS-PLAN-082].
 
     """
-    out: list[tuple[float, float]] = []
-    total = 0.0
-    mean = 0.0
-    ss = 0.0
-    for k, x in enumerate(values):
-        m = (prior.weight * prior.mean + total) / (prior.weight + k)
-        s2 = (prior.df * prior.scale**2 + ss) / (prior.df + k)
-        out.append((m, s2))
-        total += x
-        delta = x - mean
-        mean += delta / (k + 1)
-        ss += delta * (x - mean)
-    return out
+    return [(prior.mean + shift, s2) for shift, s2 in _centred_estimates(values, prior)]
 
 
 def predictable_normal_estimates(
@@ -203,7 +245,8 @@ def predictable_normal_estimates(
         One ``(mean, variance)`` pair per reading.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or a sum of
+            squares of the readings is not representable as a float.
 
     References:
         [EQ-MEAS-PLAN-082].
@@ -222,7 +265,12 @@ def _log_numerators(values: Sequence[float], prior: _Prior) -> list[float]:
         prior: The declared prior.
 
     Returns:
-        ``A_1, ..., A_n`` with ``A_n = sum_i log N(X_i; m_{i-1}, s2_{i-1})``.
+        ``A_1, ..., A_n`` with ``A_n = sum_i log N(X_i; m_{i-1}, s2_{i-1})``;
+        the residual ``X_i - m_{i-1}`` is formed from deviations, not from
+        the rounded ``m_{i-1}``.
+
+    Raises:
+        ValueError: If a sum is not representable as a float.
 
     References:
         [EQ-MEAS-PLAN-082].
@@ -230,8 +278,14 @@ def _log_numerators(values: Sequence[float], prior: _Prior) -> list[float]:
     """
     out: list[float] = []
     acc = 0.0
-    for x, (m, s2) in zip(values, _estimates(values, prior), strict=True):
-        acc += -0.5 * (_LOG_2PI + math.log(s2)) - (x - m) ** 2 / (2.0 * s2)
+    for x, (shift, s2) in zip(values, _centred_estimates(values, prior), strict=True):
+        residual = (x - prior.mean) - shift
+        acc += -0.5 * (_LOG_2PI + math.log(s2)) - residual * residual / (2.0 * s2)
+        if not math.isfinite(acc):
+            raise ValueError(
+                "the log-likelihood of a reading is not representable; express "
+                "the readings and the prior in a smaller unit"
+            )
         out.append(acc)
     return out
 
@@ -300,7 +354,9 @@ def universal_t_log_e_process(
         ``log E_1, ..., log E_n``.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or a deviation,
+            a sum of squares or a log-likelihood is not representable as a
+            float (readings of magnitude beyond about ``1e150``).
 
     References:
         [EQ-MEAS-PLAN-082].
@@ -309,16 +365,25 @@ def universal_t_log_e_process(
     values = _readings(observations)
     centre = require_finite_real(mu0, name="mu0")
     prior = _prior(prior_mean, prior_scale, prior_weight, prior_df)
+    scaled, exponent = _scaled_deviations(values, centre)
+    shift_log = 2.0 * exponent * math.log(2.0)
     out: list[float] = []
     v = 0.0
-    for n, (x, a) in enumerate(
-        zip(values, _log_numerators(values, prior), strict=True), start=1
+    differs = False
+    for n, (x, d, a) in enumerate(
+        zip(values, scaled, _log_numerators(values, prior), strict=True), start=1
     ):
-        v += (x - centre) ** 2
-        if v <= 0.0:
+        v += d * d
+        differs = differs or x != centre
+        if not differs:
             out.append(-math.inf)
+        elif v <= 0.0:
+            raise ValueError(
+                "the readings before the first deviation from mu0 are too small "
+                "compared with the later ones to be scaled together with them"
+            )
         else:
-            out.append(a + 0.5 * n * (_LOG_2PIE + math.log(v / n)))
+            out.append(a + 0.5 * n * (_LOG_2PIE + math.log(v / n) + shift_log))
     return tuple(out)
 
 
@@ -428,7 +493,10 @@ def universal_t_confidence_sequence(
     A_n)) / (2 pi e)`` (derived here, [EQ-MEAS-PLAN-083]). It covers the mean
     at all times with probability at least ``1 - alpha`` for any unknown
     variance. The result is a :class:`BettingSequence` so that it can be
-    compared with :func:`gaussian_t_confidence_sequence`.
+    compared with :func:`gaussian_t_confidence_sequence`. The mean and the
+    sum of squares are updated from deviations about the first reading, so
+    the bounds follow an offset of the readings (with the prior mean moved
+    by the same amount) to the rounding of the bounds themselves.
 
     Args:
         observations: Readings in time order, at least one.
@@ -443,7 +511,9 @@ def universal_t_confidence_sequence(
         The confidence sequence.
 
     Raises:
-        ValueError: If an argument is outside its domain.
+        ValueError: If an argument is outside its domain, or a deviation,
+            a sum of squares or a log-likelihood is not representable as a
+            float (readings of magnitude beyond about ``1e150``).
 
     References:
         [EQ-MEAS-PLAN-083].
@@ -457,14 +527,15 @@ def universal_t_confidence_sequence(
     ups: list[float] = []
     lo_run = -math.inf
     up_run = math.inf
-    total = 0.0
-    mean = 0.0
+    reference = values[0]
+    mean_dev = 0.0
     ss = 0.0
     for n, (x, a) in enumerate(zip(values, log_a, strict=True), start=1):
-        total += x
-        delta = x - mean
-        mean += delta / n
-        ss += delta * (x - mean)
+        dev = x - reference
+        delta = dev - mean_dev
+        mean_dev += delta / n
+        ss += delta * (dev - mean_dev)
+        mean = reference + mean_dev
         log_b = math.log(n) - _LOG_2PIE + (2.0 / n) * (math.log(1.0 / level) - a)
         radius = math.inf
         if log_b < 700.0:
