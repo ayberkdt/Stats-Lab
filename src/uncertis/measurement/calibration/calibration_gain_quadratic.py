@@ -1597,6 +1597,9 @@ class QuadraticGainFit:
         design_inverse: ``(X'X)^-1`` for the augmented design.
         n: Number of reference standards.
         dof: ``n - q - m - 1``.
+        centre: The mid-range of every reference quantity that the fit used as
+            the centre of its frame, in the units of the data; empty when the
+            fit was not built by :func:`quadratic_gain_fit`.
 
     References:
         [EQ-MEAS-CAL-083].
@@ -1613,6 +1616,7 @@ class QuadraticGainFit:
     design_inverse: Matrix
     n: int
     dof: int
+    centre: Vector = ()
 
     @property
     def n_channels(self) -> int:
@@ -1977,6 +1981,7 @@ def quadratic_gain_fit(
         design_inverse=c_inv,
         n=n,
         dof=dof,
+        centre=centre,
     )
 
 
@@ -2049,6 +2054,48 @@ def _model_terms(
     return mean, jac, tuple(hess)
 
 
+def _centre_start(fit: QuadraticGainFit, y0: Vector, w: Matrix) -> Vector:
+    """Return the point from which the inverse iteration starts.
+
+    With the centre ``m`` of the references known, one Gauss-Newton step of the
+    model taken at ``m``, ``m + (J'WJ)^-1 J'W (y0 - f(m))``. Otherwise, or if
+    ``J'WJ`` at the centre is not positive definite, the linear inverse of
+    ``G`` and ``b``.
+
+    Args:
+        fit: The calibration fit.
+        y0: The new reading.
+        w: The weight matrix.
+
+    Returns:
+        The starting reference vector.
+
+    Raises:
+        ValueError: If the gain matrix has less than full column rank.
+
+    References:
+        [EQ-MEAS-CAL-084].
+
+    """
+    if len(fit.centre) == fit.n_inputs:
+        mean, jac, _ = _model_terms(fit, fit.centre)
+        jw = matmul(transpose(jac), w)
+        r = tuple(a - b for a, b in zip(y0, mean, strict=True))
+        try:
+            step = matvec(inverse_spd(matmul(jw, jac)), matvec(jw, r))
+        except ValueError:
+            pass
+        else:
+            return tuple(a + s for a, s in zip(fit.centre, step, strict=True))
+    gw0 = matmul(transpose(fit.gain), w)
+    try:
+        a0 = inverse_spd(matmul(gw0, fit.gain))
+    except ValueError as exc:
+        raise ValueError("the gain matrix must have full column rank") from exc
+    s0 = tuple(a - b for a, b in zip(y0, fit.offset, strict=True))
+    return matvec(a0, matvec(gw0, s0))
+
+
 def quadratic_gain_inverse_prediction(
     fit: QuadraticGainFit,
     y_new: Sequence[float],
@@ -2083,8 +2130,15 @@ def quadratic_gain_inverse_prediction(
     stationary point of the objective with a larger residual (a reading
     outside the range of the calibration, where ``J`` vanishes) returns
     ``converged=False`` with a ``reason``; for ``p > q`` a residual is the
-    expected least-squares misfit and is not tested. The iteration starts from
-    the linear inverse of ``G`` and ``b``. By the implicit-function theorem, with
+    expected least-squares misfit and is not tested. An explicit ``start`` is
+    used as given. Without one, a fit that carries the centre ``m`` of its
+    references starts from one Gauss-Newton step taken at the centre,
+    ``m + (J'WJ)^-1 J'W (y0 - f(m))`` with ``J`` and ``f`` of the model at
+    ``m``, which lies among the references whatever their offset (the tangent
+    at ``x = 0`` points away from them when the vertex of the parabola lies
+    between zero and the references); when ``J'WJ`` at the centre is not
+    positive definite, and for a fit without a centre, the start is the linear
+    inverse of ``G`` and ``b``. By the implicit-function theorem, with
     ``A = J'WJ - sum_a (W r)_a H_a``,
     ``dx/d theta_(j, t) = A^-1 ((d phi_t / d x) (W r)_j - J'W_{.j} phi_t)``
     and ``dx/dy0 = A^-1 J'W``, and
@@ -2133,13 +2187,7 @@ def quadratic_gain_inverse_prediction(
                 "weights are given"
             ) from exc
     if start is None:
-        gw0 = matmul(transpose(fit.gain), w)
-        try:
-            a0 = inverse_spd(matmul(gw0, fit.gain))
-        except ValueError as exc:
-            raise ValueError("the gain matrix must have full column rank") from exc
-        s0 = tuple(a - b for a, b in zip(y0, fit.offset, strict=True))
-        x = matvec(a0, matvec(gw0, s0))
+        x = _centre_start(fit, y0, w)
     else:
         x = _vector(start, "start")
         if len(x) != q:
