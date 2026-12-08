@@ -15,6 +15,7 @@ assurance capabilities.
 | [dependency-graph.md](dependency-graph.md) | Which infrastructure serves which existing consumer, and what each infrastructure needs first |
 | [programme-ledger.md](programme-ledger.md) | Objectives, tasks, verification and benchmark requirements, acceptance criteria and open research questions, one row per item |
 | [literature-review.md](literature-review.md) | Sources with their identifiers, whether each was read, and which problems are established and which are open |
+| [stage-a-report.md](stage-a-report.md) | What stage A implemented, verified, did not run and found, with the file or command behind each statement |
 
 ## Stages and gates
 
