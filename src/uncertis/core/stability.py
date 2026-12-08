@@ -135,6 +135,15 @@ MODULE_STABILITY: Mapping[str, Stability] = MappingProxyType(
         "stats.descriptive.model_calls": "experimental",
         "uq.sources.linear_model": "experimental",
         "workflow.campaign_data": "experimental",
+        "numerics.differential_algebra": "experimental",
+        "numerics.autodiff.sparse": "experimental",
+        "numerics.differential_algebra.monomials": "experimental",
+        "numerics.differential_algebra.series": "experimental",
+        "numerics.differential_algebra.maps": "experimental",
+        "numerics.autodiff.sparse.pattern": "experimental",
+        "numerics.autodiff.sparse.detection": "experimental",
+        "numerics.autodiff.sparse.coloring": "experimental",
+        "numerics.autodiff.sparse.compression": "experimental",
     }
 )
 """Labels of single modules that are newer than their package.

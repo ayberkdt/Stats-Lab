@@ -43310,3 +43310,174 @@ When the filter line search finds no acceptable step of length at least `a_min` 
 - Meaning: for the single row `c = x1 + x2 - 1` from `(3, 3)` (`theta_k = 5`, `psi = 25/2`, `d = 1e-3`, `|J|^2 = 2`) one step gives `|c| = 5 (1e-3)/(2 + 1e-3) is about 2.5e-3, at most 0.9 theta_k`, so with an empty filter the phase exits after that one step (an exit test of `|c| <= 1e-6`, as in the unit test, needs a second step); for `c = x^2 + 1` the phase stops at `x = 0` with `psi = 1/2`.
 - Code: `numerics.optimize.constrained.filter_line_search.restore_feasibility`, `numerics.optimize.constrained.filter_line_search.RestorationOutcome`, `numerics.optimize.constrained.interior_point.minimize_interior_point`.
 - Source: the exit rule is a design choice made here and the step is the classical damped least-squares step (ADR-0445); a restoration phase is part of the filter methods of the literature (Waechter and Biegler 2006), classical, not read in this work; nothing here claims to reproduce theirs.
+
+### EQ-DA-BASIS-001 — Graded monomial basis of a truncated power series
+
+The monomials `dx^alpha = prod_i dx_i^alpha_i` of a series in `d` variables truncated at order `p` are those with `|alpha| = sum_i alpha_i <= p`, optionally also `alpha_i <= p_i`. Their number without a box is `C(d + p, p)`. They are ordered by total degree and, inside one degree, with the exponent of the first variable decreasing; position 0 is the constant term.
+
+- Domain: `d >= 1`, `p >= 0`, `0 <= p_i`. The index set is a lower set: with `alpha` it holds every `beta <= alpha` componentwise. A basis above the admissible number of coefficients is refused before any table is built.
+- Meaning: for `d = 2`, `p = 2` the order is `1, dx_0, dx_1, dx_0^2, dx_0 dx_1, dx_1^2`; for `d = 6`, `p = 8` there are `C(14, 8) = 3003` coefficients.
+- Code: `numerics.differential_algebra.MonomialBasis`, `numerics.differential_algebra.monomial_basis`, `numerics.differential_algebra.coefficient_count`.
+- Source: classical (stars and bars for the count); derived here (ADR-0560) and checked against an independent enumeration and against `uq.surrogates.multi_indices`. The differential-algebra literature [REF-BERZ-1999] was not consulted for this entry.
+
+### EQ-DA-PRODUCT-001 — Truncated product in the quotient ring
+
+`(a b)_gamma = sum_(alpha + beta = gamma) a_alpha b_beta` for every `gamma` of the basis; pairs with `alpha + beta` outside the basis are discarded. A full product of two series without a box multiplies `C(2 d + p, p)` pairs of coefficients.
+
+- Domain: both factors in one basis [EQ-DA-BASIS-001]. Because the index set is a lower set, the monomials outside it span an ideal, so the truncated product is the product in the quotient ring: it is associative, commutative and distributive, and truncating before or after a product gives the same result.
+- Meaning: with `p = 2` and one variable, `(1 + 2 dx + 3 dx^2)(4 + 5 dx + 6 dx^2) = 4 + 13 dx + 28 dx^2`; the terms `27 dx^3` and `18 dx^4` are dropped.
+- Code: `numerics.differential_algebra.TruncatedSeries.__mul__`, `numerics.differential_algebra.MonomialBasis.product_row`, `numerics.differential_algebra.product_term_count`.
+- Source: classical (Cauchy product; quotient of a polynomial ring by a monomial ideal); derived here (ADR-0560) and checked against exact rational polynomial arithmetic written without this code. [REF-BERZ-1999] was not consulted.
+
+### EQ-DA-SERIES-001 — Taylor coefficients and raw partial derivatives
+
+`f(x0 + dx) = sum_(alpha in basis) c_alpha dx^alpha + R(dx)` with `c_alpha = (1 / alpha!) d^alpha f(x0)`, `alpha! = prod_i alpha_i!`. The raw partial derivative is `d^alpha f(x0) = alpha! c_alpha`. The variable `x_i` is the series `x0_i + dx_i`.
+
+- Domain: `f` has continuous partial derivatives up to the order at `x0` along the branch the program takes. `R` is not estimated: the series is the Taylor polynomial, not a bound.
+- Meaning: for `f = x^2 y` at `(x0, y0)` the coefficient of `dx^2 dy` is `1` while the derivative `d^3 f / dx^2 dy` is `2`; the coefficient of `dx^2` is `y0` and the second derivative is `2 y0`.
+- Code: `numerics.differential_algebra.TruncatedSeries`, `numerics.differential_algebra.series_variables`, `numerics.differential_algebra.TruncatedSeries.taylor_coefficient`, `numerics.differential_algebra.TruncatedSeries.partial_derivative`.
+- Source: classical (multivariate Taylor formula); the convention is fixed here (ADR-0560). [REF-BERZ-1999] and [REF-GRIEWANK-WALTHER-2008] were not consulted for this entry.
+
+### EQ-DA-QUOTIENT-001 — Quotient of two series by forward substitution in the degree
+
+For `q = a / b` with `b_0 != 0`: `q_gamma = (a_gamma - sum_(beta != 0, beta <= gamma) q_(gamma - beta) b_beta) / b_0`, the monomials taken in the order of [EQ-DA-BASIS-001].
+
+- Domain: the constant term of the denominator is nonzero (otherwise the quotient is not a power series and `ZeroDivisionError` is raised). Every `q_(gamma - beta)` on the right has a lower degree than `gamma`, so the recurrence is explicit.
+- Meaning: `1 / (1 - dx) = 1 + dx + dx^2 + ...` and, in two variables, `1 / (1 - a dx - b dy) = sum_(i, j) C(i + j, i) a^i b^j dx^i dy^j`.
+- Code: `numerics.differential_algebra.TruncatedSeries.__truediv__`.
+- Source: derived here from `q b = a` and [EQ-DA-PRODUCT-001] (ADR-0560); checked against an exact rational inverse written without this code. Classical; [REF-GRIEWANK-WALTHER-2008] and [REF-NEIDINGER-2013] were not consulted.
+
+### EQ-DA-FUNCTION-001 — Elementary function of a series by a finite sum in its nilpotent part
+
+Write `f = f_0 + n` with `n` without constant term. Then `n^k = 0` in the quotient ring for `k > p`, and `g(f) = sum_(k = 0..p) g^(k)(f_0) n^k / k!` exactly, evaluated by Horner's rule. Used with `g^(k)(f_0)/k!` equal to `e^(f_0)/k!` (`exp`), `(-1)^(k+1) / (k f_0^k)` for `k >= 1` (`log`), `C(a, k) f_0^(a-k)` (`f^a`), and the cycles `(sin f_0, cos f_0, -sin f_0, -cos f_0)/k!`, `(cosh f_0, sinh f_0)/k!`.
+
+- Domain: `g` analytic at `f_0` (`f_0 > 0` for `log`, `sqrt` and a non-integer power; `f_0 > -1` for `log1p`). At `f_0 = 0` the functions `sqrt` and `abs` have no expansion and raise for every order above 0. Float coefficients only: an exact rational series is refused. `tan = sin / cos` and `tanh f = e/(e + 2)` with `e = expm1(2 f)` (for `f_0 <= 0`, by oddness otherwise) use [EQ-DA-QUOTIENT-001].
+- Meaning: the sum is finite and has no truncation error beyond the truncation of the series itself; `exp(w . dx)` has the coefficients `prod_i w_i^alpha_i / alpha_i!`.
+- Code: `numerics.differential_algebra.TruncatedSeries` under `numerics.admath` (`exp`, `expm1`, `log`, `log1p`, `log2`, `log10`, `sqrt`, `sin`, `cos`, `tan`, `sinh`, `cosh`, `tanh`) and `**`.
+- Source: derived here (ADR-0560) from the Taylor formula of `g` and the nilpotency of `n`; checked against mixed partial derivatives computed at 40 digits. Classical; [REF-BERZ-1999] was not consulted.
+
+### EQ-DA-RADIAL-001 — Function of a series from the series of its derivative
+
+The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m`, and `E g(f) = g'(f) E f`. Hence the terms of degree `m >= 1` of `g(f)` are the terms of degree `m` of `g'(f) E f` divided by `m`, and the constant term is `g(f_0)`.
+
+- Domain: `g'(f)` is itself a series obtainable by ring operations and [EQ-DA-FUNCTION-001]: `1/(1 + f^2)` (`atan`), `1/sqrt((1 - f)(1 + f))` (`asin`, with the opposite sign for `acos`; refused at `f_0 = +-1`), `(2/sqrt(pi)) exp(-f^2)` (`erf`, opposite sign for `erfc`); `atan2(y, x)` uses `(x E y - y E x)/(x^2 + y^2)`.
+- Meaning: one product and one division of each term by its degree replace a separate recurrence for every function; `atan(dx) = dx - dx^3/3 + dx^5/5 - ...`.
+- Code: `numerics.differential_algebra.TruncatedSeries` under `numerics.admath` (`atan`, `atan2`, `asin`, `acos`, `erf`, `erfc`).
+- Source: derived here (ADR-0560): `E` is a derivation and acts on a homogeneous term by its degree (Euler's theorem on homogeneous functions); checked against mixed partial derivatives computed at 40 digits. Recurrences of this kind are classical; [REF-NEIDINGER-2013] and [REF-GRIEWANK-WALTHER-2008] were not consulted. The derivative of the error function is [REF-NIST-DLMF, Section 7.10], as for [EQ-AD-DUAL-001].
+
+### EQ-DA-DERIVATIVE-001 — Derivative, antiderivative and derivative tensors of a series
+
+`(d f / d x_i)_alpha = (alpha_i + 1) c_(alpha + e_i)` for `|alpha| <= p - 1`; the antiderivative that vanishes at `dx_i = 0` has `(int f)_(alpha + e_i) = c_alpha / (alpha_i + 1)`. The entry `(i_1, ..., i_k)` of the derivative tensor of order `k` is `alpha! c_alpha` with `alpha` the count of each index.
+
+- Domain: a derivative of a series of order `p` is known to order `p - 1` only and is returned in that basis; an antiderivative is returned in the same basis, its terms of degree `p + 1` discarded. Order 0 has no derivative.
+- Meaning: gradient entries are `c_(e_i)`, Hessian entries `2 c_(2 e_i)` on the diagonal and `c_(e_i + e_j)` off it; differentiating the antiderivative returns the series truncated at `p - 1`.
+- Code: `numerics.differential_algebra.TruncatedSeries.differentiate`, `numerics.differential_algebra.TruncatedSeries.integrate`, `numerics.differential_algebra.TruncatedSeries.gradient`, `numerics.differential_algebra.TruncatedSeries.hessian`, `numerics.differential_algebra.TruncatedSeries.derivative_tensor`, `numerics.differential_algebra.TaylorMap.jacobian`.
+- Source: termwise differentiation of a polynomial, classical; derived here (ADR-0560) and checked against exact rational polynomial arithmetic. [REF-BERZ-1999] was not consulted.
+
+### EQ-DA-COMPOSE-001 — Composition of truncated maps
+
+Let `P` be the Taylor polynomial of `F` at `x0` and `Q` that of `G` at `y0`, both to order `p`. If `y0 = F(x0)` then the Taylor polynomial of `G o F` at `x0` to order `p` is `Q(P(dx) - P(0))` truncated at order `p`.
+
+- Domain: the centre of the outer map equals the image point of the inner map; `compose` refuses anything else unless a tolerance is given, and a tolerance admits an error that is not reported. With two orders the result is known to the lower one. `substitute` is plain polynomial evaluation and makes no such check.
+- Meaning: the argument of `Q` has no constant term, so its `k`-th power has no term below degree `k` and the terms of `Q` above order `p` cannot contribute; composing truncations therefore equals truncating the composition. For `F = (x + y, x y)` at `(1, 2)` and `G = (u v, u - v)` at `(3, 2)` the first component of `G o F` is `6 + 8 dx + 5 dy + 2 dx^2 + 6 dx dy + dy^2` to order 2.
+- Code: `numerics.differential_algebra.TaylorMap.compose`, `numerics.differential_algebra.TruncatedSeries.substitute`.
+- Source: derived here (ADR-0560) from [EQ-DA-PRODUCT-001]; checked against exact rational polynomial composition written without this code. Classical; [REF-BERZ-1999] was not consulted.
+
+### EQ-DA-MAP-001 — Taylor map of a program
+
+`F(x0 + dx) = P(dx) + R(dx)`, `P = (P_1, ..., P_m)` with each `P_k` a series of [EQ-DA-SERIES-001], obtained by evaluating the program once on the variables `x0_i + dx_i` with the operations of [EQ-DA-PRODUCT-001], [EQ-DA-QUOTIENT-001], [EQ-DA-FUNCTION-001] and [EQ-DA-RADIAL-001].
+
+- Domain: the program is a composition of operations that accept series and is smooth at `x0` along the branch taken. A comparison reads the constant term, so the map is that of one piece of a piecewise function. Nothing is stated about `R`.
+- Meaning: one evaluation returns every mixed partial derivative up to order `p` of every component; the cost of a product is that of [EQ-DA-PRODUCT-001], which grows as `C(2 d + p, p)`.
+- Code: `numerics.differential_algebra.taylor_expand`, `numerics.differential_algebra.TaylorMap`.
+- Source: follows from each operation commuting with truncation and from [EQ-DA-COMPOSE-001]; derived here (ADR-0560). Classical; [REF-BERZ-1999] and [REF-GRIEWANK-WALTHER-2008] were not consulted.
+
+### EQ-AD-SPARSITY-001 — Structural sparsity pattern and its graphs
+
+A pattern of an `m x n` matrix is a set `S` of positions `(i, j)` such that every entry outside `S` is zero for all admissible inputs. The column intersection graph joins columns `j != k` when some row holds both; the row intersection graph is that of the transpose; the adjacency graph of a symmetric pattern joins `i != j` when `(i, j)` is in `S`.
+
+- Domain: membership is a statement about the program or the storage, never about a value: an entry that is zero at one point stays in the pattern. A larger pattern is always admissible; a smaller one is wrong.
+- Meaning: a tridiagonal pattern of size `n` has `3n - 2` entries and a column intersection graph in which `j` and `k` are joined when `0 < |j - k| <= 2`.
+- Code: `numerics.autodiff.sparse.SparsityPattern`.
+- Source: definitions of [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part); the graphs are checked against a pairwise construction written without this code.
+
+### EQ-AD-SPARSITY-002 — Dependency propagation for the Jacobian pattern
+
+Each intermediate value `v` carries the set `D(v)` of inputs it was computed from: `D(x_j) = {j}`, `D(constant) = {}`, and `D(phi(a, b, ...)) = D(a) u D(b) u ...` for every operation. The pattern of the Jacobian is `{(k, j) : j in D(y_k)}`. The reverse form carries the set of outputs that depend on each recorded node from the outputs back to the inputs and yields the same set.
+
+- Domain: the operations executed at the evaluation point. A comparison or a read of a value selects a branch from that point; the result is then marked value dependent. Conversion of an operand to a plain number is refused. The set is conservative: `x - x` depends on `x`.
+- Meaning: `d y_k / d x_j` can be nonzero only if `j in D(y_k)`, by the chain rule applied to the executed operations; nothing is concluded from a derivative value.
+- Code: `numerics.autodiff.sparse.jacobian_sparsity`, `numerics.autodiff.sparse.DependencyTracer`.
+- Source: derived here from the chain rule (ADR-0560); checked against hand-derived patterns. Propagation of index sets is classical [REF-GRIEWANK-WALTHER-2008] (not consulted for this entry).
+
+### EQ-AD-SPARSITY-003 — Second-order coupling for the Hessian pattern
+
+Next to `D(v)` one shared set `C` of unordered pairs of inputs is kept. A sum, a difference and a product by a constant add nothing. A product `a b` adds `D(a) x D(b)`. A nonlinear function `phi(a)` adds `D(a) x D(a)`; a quotient `a / b` adds `D(a) x D(b)` and `D(b) x D(b)`; a power `a^b` with both operands variable adds `(D(a) u D(b))^2`. At the end `C` contains every pair `(i, j)` for which a second derivative of any output can be nonzero.
+
+- Domain: as for [EQ-AD-SPARSITY-002]. `C` is collected over the whole evaluation, so it also holds the couplings of intermediate values that do not reach an output: it can be larger than the Hessian pattern and is never smaller.
+- Meaning: by `d^2 (a b) = a d^2 b + b d^2 a + da db' + db da'` and `d^2 phi(a) = phi' d^2 a + phi'' da da'`, the pairs of the result are those already recorded for the arguments plus the stated products; induction over the operations gives the claim. `x_0 / x_1` yields `{(0, 1), (1, 1)}` and not `(0, 0)`.
+- Code: `numerics.autodiff.sparse.hessian_sparsity`.
+- Source: derived here (ADR-0560); checked against hand-derived Hessian patterns and dense second derivatives. Related detection schemes exist in the literature; none was followed.
+
+### EQ-AD-COLOR-001 — Structurally orthogonal column partition as a proper coloring
+
+Columns `j` and `k` are structurally orthogonal when no row holds both. A partition of the columns into groups of pairwise structurally orthogonal columns is a proper coloring of the column intersection graph of [EQ-AD-SPARSITY-001], and conversely. A greedy coloring that gives each vertex the smallest color absent from its colored neighbours uses at most `Delta + 1` colors, `Delta` the largest degree; no fewer than the largest number of entries in a row are possible.
+
+- Domain: any pattern. Finding the fewest groups is NP-hard; the routines are greedy in a chosen vertex order and claim no optimality.
+- Meaning: a band with `l` sub- and `u` superdiagonals needs `l + u + 1` groups whatever the size; a pattern with one full row needs `n`.
+- Code: `numerics.autodiff.sparse.column_coloring`, `numerics.autodiff.sparse.row_coloring`, `numerics.autodiff.sparse.greedy_coloring`, `numerics.autodiff.sparse.is_column_partition`, `numerics.autodiff.sparse.is_proper_coloring`.
+- Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: the definition of a structurally orthogonal partition and its equivalence with a distance-1 coloring of the column intersection graph). The greedy bound is elementary. Results are checked by validators written without this code.
+
+### EQ-AD-COLOR-002 — Star coloring
+
+A star coloring is a proper coloring in which every path on four vertices uses at least three colors; equivalently, the subgraph of any two colors is a union of stars.
+
+- Domain: the adjacency graph of a symmetric pattern. The greedy routine colors the vertices in a static order and refuses a color that would complete a two-colored path on four colored vertices; the result is valid by construction and is not claimed to be minimal.
+- Meaning: a path on at least four vertices needs three colors; in a star coloring every edge `{i, j}` has an end `i` at which `j` is the only neighbour of its color, which is what [EQ-AD-COMPRESS-003] reads.
+- Code: `numerics.autodiff.sparse.star_coloring`, `numerics.autodiff.sparse.is_star_coloring`.
+- Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: the definition). The greedy rule is derived here (ADR-0560) and checked by a validator that enumerates the paths, written without this code.
+
+### EQ-AD-COLOR-003 — Acyclic coloring
+
+An acyclic coloring is a proper coloring in which every cycle uses at least three colors; equivalently, the subgraph of any two colors is a forest. Every star coloring is acyclic.
+
+- Domain: the adjacency graph of a symmetric pattern. The greedy routine refuses a color that would close a cycle with two colors, found by a search of the two-colored component; its cost grows with the size of those components.
+- Meaning: a path needs two colors and a cycle three; a cycle on four vertices has a proper coloring with two colors that is not acyclic.
+- Code: `numerics.autodiff.sparse.acyclic_coloring`, `numerics.autodiff.sparse.is_acyclic_coloring`.
+- Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: the definition). The greedy rule is derived here (ADR-0560) and checked by a validator written without this code.
+
+### EQ-AD-COMPRESS-001 — Compressed Jacobian and direct recovery
+
+For a column partition with `p` groups let `S` be the `n x p` matrix with `S_jc = 1` when column `j` is in group `c` and `0` otherwise. Then `B = J S` has `B_ic = sum_(j in group c) J_ij`, and if the groups are structurally orthogonal each sum has at most one structural term: `J_ij = B_(i, c(j))` for every `(i, j)` of the pattern. With a row partition and `W` built in the same way, `C = W' J` gives `J_ij = C_(c(i), j)`.
+
+- Domain: the pattern contains every entry that can be nonzero and the partition is valid for it. `B` costs one forward evaluation with `p` tangents; `C` costs one recording and one reverse sweep per row group.
+- Meaning: recovery copies derivative values and adds no rounding error. A tridiagonal Jacobian needs 3 tangents at every size, against `n` for the dense Jacobian.
+- Code: `numerics.autodiff.sparse.seed_matrix`, `numerics.autodiff.sparse.plan_jacobian`, `numerics.autodiff.sparse.recover_jacobian`, `numerics.autodiff.sparse.sparse_jacobian`.
+- Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: direct determination from a structurally orthogonal partition). The statement follows in one line from the definition and is checked with exactly computed products.
+
+### EQ-AD-COMPRESS-002 — Row and column split
+
+Choose a set `R` of rows. The entries of the rows in `R` are recovered from `C = W' J` with `W` a row partition of the pattern restricted to `R`; the other entries are recovered from `B = J S` with `S` a column partition of the pattern with the rows of `R` emptied. The same holds with a set of columns and the roles exchanged. The number of sweeps is the number of column groups plus the number of row groups.
+
+- Domain: as for [EQ-AD-COMPRESS-001]. The routine tries the `k = 1, ..., 8` rows with the most entries, and likewise columns, and keeps the best; it does not search the star bicolorings of the bipartite graph, which can need fewer sweeps.
+- Meaning: an arrowhead pattern (one full row, one full column, the diagonal) needs `n` sweeps in either pure mode and 3 with the full row taken out: 1 reverse sweep and 2 tangents.
+- Code: `numerics.autodiff.sparse.plan_jacobian`, `numerics.autodiff.sparse.CompressionPlan`, `numerics.autodiff.sparse.sparse_jacobian`.
+- Source: derived here (ADR-0560) as a restriction of [EQ-AD-COMPRESS-001] to two disjoint parts of the pattern. Bidirectional compression in general is treated in the literature (Coleman and Verma 1998), not read.
+
+### EQ-AD-COMPRESS-003 — Direct Hessian recovery from a star coloring
+
+Let `H` be symmetric, `c` a star coloring of its adjacency graph and `B = H S` with the seed matrix of `c`. Then `H_ii = B_(i, c(i))`, and for an edge `{i, j}`: if `j` is the only neighbour of `i` with color `c(j)` then `H_ij = B_(i, c(j))`, otherwise `i` is the only neighbour of `j` with color `c(i)` and `H_ij = B_(j, c(i))`.
+
+- Domain: the pattern is symmetric and contains every entry that can be nonzero. `B` and the gradient come from one reverse sweep over dual numbers with `p` tangents.
+- Meaning: `B_(i, c)` sums `H_ik` over the vertices `k` of color `c` that are `i` itself or its neighbours; no neighbour of `i` has color `c(i)`, which gives the diagonal. If neither alternative held, `i` would have a second neighbour `k` of color `c(j)` and `j` a second neighbour `l` of color `c(i)`, and `k - i - j - l` would be a path on four vertices with two colors. Values are copied: no rounding error is added.
+- Code: `numerics.autodiff.sparse.recover_hessian_direct`, `numerics.autodiff.sparse.sparse_hessian`.
+- Source: the proof above is written here (ADR-0560); the result is that of the star-coloring literature [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part). Checked with exactly computed products.
+
+### EQ-AD-COMPRESS-004 — Hessian recovery by substitution from an acyclic coloring
+
+With an acyclic coloring `c` and `B = H S`, for a vertex `i` and a color `b != c(i)`: `B_(i, b) = sum_(k ~ i, c(k) = b) H_ik`. The edges between two colors form a forest. A vertex with one unresolved neighbour of a color gives that entry directly; the entry is subtracted from the sum held at the neighbour for the color of `i`, and the step repeats until every edge is resolved. The diagonal is `H_ii = B_(i, c(i))`.
+
+- Domain: as for [EQ-AD-COMPRESS-003], with an acyclic coloring. A forest always has a leaf, so the process ends; with a coloring that is not acyclic it stalls and is refused.
+- Meaning: fewer colors than a star coloring in general (2 against 3 on a chain). Each subtraction adds rounding error of the size of the larger term, and the error is carried along the tree: on a chain whose couplings fall from `1e8` to `1e-8` the entries of size `1e-8` are returned with a relative error of order one, while the absolute error stays near the rounding of the largest entry. Direct recovery [EQ-AD-COMPRESS-003] does not have this loss.
+- Code: `numerics.autodiff.sparse.recover_hessian_substitution`, `numerics.autodiff.sparse.sparse_hessian`.
+- Source: derived here (ADR-0560) from the forest property; substitution methods are classical (Powell and Toint 1979; Gebremedhin, Tarafdar, Pothen and Walther 2009), the first not read, the second read in part. The error statement is a measurement of this implementation, recorded in a test.

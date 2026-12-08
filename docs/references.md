@@ -9416,3 +9416,42 @@ step and reading the error from the change between successive values.
 Metadata checked against Crossref (2026-12-06). The article itself was not
 consulted: [EQ-OPT-FD-005] is derived from the `h^2` error expansion of
 [EQ-OPT-FD-001], and its acceptance checks are this library's own.
+
+## REF-GEBREMEDHIN-MANNE-POTHEN-2005
+
+Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is
+Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review*
+47(4), 629-705, 2005.
+DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711).
+Cited for the definitions of a structurally orthogonal partition, of the
+column intersection graph, and of star and acyclic colorings, and for direct
+determination of the entries from a compressed matrix. Metadata checked
+against Crossref (2026-12-08). Read in part only (the definitions and the
+statements named above); the greedy rules, the proofs written in
+[EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are
+this library's own.
+
+## REF-BERZ-1999
+
+Martin Berz. *Modern Map Methods in Particle Beam Physics*. Advances in
+Imaging and Electron Physics, volume 108. Academic Press, 1999.
+DOI: [10.1016/S1076-5670(08)X7018-1](https://doi.org/10.1016/S1076-5670(08)X7018-1).
+Cited as the standard account of the differential algebra of truncated power
+series, for attribution of the subject. DOI, title, year and series checked
+against Crossref (2026-12-08); the Crossref record names neither an author nor
+a volume, which are given here as the book is generally cited. The book itself
+was not consulted: [EQ-DA-BASIS-001] to [EQ-DA-MAP-001] are derived in the
+equation registry and their acceptance checks are this library's own.
+
+## REF-NEIDINGER-2013
+
+Richard D. Neidinger. "Efficient recurrence relations for univariate and
+multivariate Taylor series coefficients." *Conference Publications* (AIMS
+Press), 2013.
+DOI: [10.3934/proc.2013.2013.587](https://doi.org/10.3934/proc.2013.2013.587).
+Cited for attribution of recurrences for functions of multivariate Taylor
+series. DOI, title, year and container checked against Crossref (2026-12-08);
+the Crossref record names no author, which is given here as the article is
+generally cited. The article itself was not consulted: [EQ-DA-QUOTIENT-001]
+and [EQ-DA-RADIAL-001] are derived in the equation registry and their
+acceptance checks are this library's own.
