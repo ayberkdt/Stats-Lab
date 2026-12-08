@@ -205,7 +205,10 @@ def screenable(function: Callable[..., object]) -> tuple[str, ...] | None:
 
     At least one of them must be a sample or a point cloud, at most three
     may be, and every other one must be a dimensionless parameter known by
-    name. ``None`` means the function is not screened.
+    name. ``None`` means the function is not screened. A parameter named
+    ``seed`` is supplied even when it has a default: a default that draws
+    from the operating system makes two calls on the same data differ, and
+    the verdict would then change from one run to the next.
     """
     try:
         signature = inspect.signature(function)
@@ -227,6 +230,8 @@ def screenable(function: Callable[..., object]) -> tuple[str, ...] | None:
         for name in required
     ):
         return None
+    if "seed" in signature.parameters and "seed" not in required:
+        return (*required, "seed")
     return required
 
 

@@ -2453,7 +2453,7 @@
    "ProvenanceGraph": {"kind": "class", "signature": "(nodes=())", "stability": "experimental"},
    "ProvenanceNode": {"kind": "class", "signature": "(node_id, kind, payload_digest='', transform='', config=<_HAS_DEFAULT_FACTORY_CLASS>, parents=())", "stability": "experimental"},
    "QuadraticGainCoverageStudy": {"kind": "class", "signature": "(coverage, linear_coverage, mcse, linear_mcse, level, replications, bias, linear_bias, bias_mcse, linear_bias_mcse, mean_predicted_covariance, empirical_covariance, not_converged, error_known)", "stability": "experimental"},
-   "QuadraticGainFit": {"kind": "class", "signature": "(gain, quadratic, offset, terms, covariance, error_covariance, error_known, design_inverse, n, dof)", "stability": "experimental"},
+   "QuadraticGainFit": {"kind": "class", "signature": "(gain, quadratic, offset, terms, covariance, error_covariance, error_known, design_inverse, n, dof, centre=(), centred=None, centred_source=None)", "stability": "experimental"},
    "QuadraticGainInverse": {"kind": "class", "signature": "(x, covariance, parameter_jacobian, reading_jacobian, residual, weights, error_known, dof, iterations, step_size, converged, reason='')", "stability": "experimental"},
    "QuadratureFrailtyFit": {"kind": "class", "signature": "(eta, beta, theta, loglik, covariance, loglik_no_frailty, at_boundary, theta_held, n_groups, n_records, gradient_norm, converged, order, quadrature_error, n_starts, n_agree, boundary_slope, notes)", "stability": "experimental"},
    "QuadratureLikelihood": {"kind": "class", "signature": "(loglik, error_estimate, order, n_groups, n_records)", "stability": "experimental"},

@@ -11543,6 +11543,237 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "the cancellation"
         ),
     ),
+    Mutant(
+        name="adr0501_quadratic_inverse_start_at_zero",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("x = _centre_start(model, (0.0,) * q if centred else fit.centre, y0, w)"),
+        new="x = _centre_start(model, (), y0, w)",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of the quadratic gain model starts "
+            "at the tangent at zero and returns the root outside the "
+            "range of the references for references that do not lie "
+            "around zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_inverse_centre_not_added_back",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("        x = tuple(a + b for a, b in zip(x, shift, strict=True))"),
+        new="        pass",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of the quadratic gain model returns "
+            "the distance from the centre instead of the reference value"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_inverse_covariance_at_zero",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("cov_theta = matmul(matmul(pjac, model.covariance), transpose(pjac))"),
+        new=("cov_theta = matmul(matmul(pjac, fit.covariance), transpose(pjac))"),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the covariance of the estimate is formed from the "
+            "coefficient covariance about zero, which cancels for "
+            "references far from zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_centred_coefficients_not_scaled",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=(
+            "coef = tuple(tuple(c[t] / factor[t] for t in range(width)) "
+            "for c in coef_ref)"
+        ),
+        new=("coef = tuple(tuple(c[t] for t in range(width)) for c in coef_ref)"),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the centred model of the quadratic gain fit holds the "
+            "coefficients of the scaled frame, so it is a different "
+            "model unless the half-range is one"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_centred_design_inverse_not_scaled",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("tuple(c_ref[a][b] / (factor[a] * factor[b]) for b in range(width))"),
+        new="tuple(c_ref[a][b] for b in range(width))",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the centred covariance of the quadratic gain fit is that of "
+            "the scaled frame, so the covariance of an estimate is wrong "
+            "unless the half-range is one"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_inverse_given_start_not_centred",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old="x = tuple(a - b for a, b in zip(given, shift, strict=True))",
+        new="x = given",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a start given in the units of the references is taken as a "
+            "distance from the centre, so the iteration starts far from "
+            "the point that was asked for"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_inverse_jacobian_at_centred_point",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=(
+            "phi = _features(tuple(a + b for a, b in zip(x, shift, "
+            "strict=True)), fit.terms)"
+        ),
+        new="phi = _features(x, fit.terms)",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the sensitivity to the coefficients about zero is evaluated "
+            "at the distance from the centre instead of at the estimate"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_inverse_start_step_reversed",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("return tuple(a + s for a, s in zip(centre, step, strict=True))"),
+        new=("return tuple(a - s for a, s in zip(centre, step, strict=True))"),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the starting step at the centre is taken in the wrong "
+            "direction, so the iteration can reach the root on the other "
+            "side of the references"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_fit_centre_not_recorded",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old="        centre=centre,",
+        new="        centre=(),",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the quadratic gain fit does not record the centre of its "
+            "references, so the inverse prediction falls back to the "
+            "start at zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_fit_centred_model_not_recorded",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old="        centred=centred,",
+        new="        centred=None,",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the quadratic gain fit does not record its model about the "
+            "centre, so the inverse prediction far from zero cancels as "
+            "before"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_inverse_centred_model_unused",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old="    model = _centred_model(fit)",
+        new="    model = fit",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the inverse prediction of the quadratic gain model ignores "
+            "the model about the centre and fails or is wrong far from "
+            "zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_centred_model_always_used",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=(
+            "    if fit.centred_source is None or held != "
+            "fit.centred_source:\n        return fit\n    return model\n"
+        ),
+        new="    return model\n",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a quadratic gain fit whose coefficients were replaced is "
+            "inverted with the coefficients it was built with"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_replaced_covariance_ignored",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("    if fit.centred_source is None or held != fit.centred_source:\n"),
+        new=(
+            "    if fit.centred_source is None or held[:3] != fit.centred_source[:3]:\n"
+        ),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a quadratic gain fit whose covariance was replaced is "
+            "propagated with the covariance it was built with"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_replaced_offset_ignored",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("    if fit.centred_source is None or held != fit.centred_source:\n"),
+        new=(
+            "    if fit.centred_source is None or held[:2] + held[3:] != "
+            "(\n        fit.centred_source[:2] + "
+            "fit.centred_source[3:]\n    ):\n"
+        ),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a quadratic gain fit whose offset was replaced is inverted "
+            "with the offset it was built with"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_replaced_gain_ignored",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("    if fit.centred_source is None or held != fit.centred_source:\n"),
+        new=(
+            "    if fit.centred_source is None or held[1:] != fit.centred_source[1:]:\n"
+        ),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a quadratic gain fit whose gain was replaced is inverted "
+            "with the gain it was built with"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_fit_source_not_recorded",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old="        centred_source=(gain, quadratic, offset, cov),\n",
+        new="",
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "the quadratic gain fit does not record what its centred "
+            "model was built from, so the centred model is never used"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quadratic_centred_model_without_source",
+        path="uncertis/measurement/calibration/calibration_gain_quadratic.py",
+        old=("    if fit.centred_source is None or held != fit.centred_source:\n"),
+        new=("    if fit.centred_source is not None and held != fit.centred_source:\n"),
+        tests=("test_assurance_guard_quadratic_gain_inverse_origin",),
+        origin="ADR-0501",
+        meaning=(
+            "a centred model with no record of the coefficients it "
+            "belongs to is used for a fit that holds other coefficients"
+        ),
+    ),
     # --- end of the numerical assurance block ---
 )
 

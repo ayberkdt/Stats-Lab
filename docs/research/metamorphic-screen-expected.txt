@@ -89,6 +89,7 @@ uncertis.measurement.comparison.proficiency.concordance_interval  # the coeffici
 uncertis.measurement.signal.signal.dft  # a bin away from zero frequency by 1e-6 at 2^30 and by 1e-3 at 2^40: the offset times the rounding of the roots of unity
 uncertis.measurement.signal.signal.rfft  # as dft
 uncertis.stats.inference.testing.ksample.shapiro_wilk_test  # the statistic by 4e-6
+uncertis.stats.inference.testing.resampling.permutation_test  # the p-value by 4e-3 (0.8971 and 0.9009): relabelings within 16 eps max|x| of the observed statistic count as ties, as the function states, and that band is 0.004 at 2^40
 
 # Not compared. The duration of the call is near the limit of 25 s, so the
 # function may be reported, pass, or not return, depending on the machine.

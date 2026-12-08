@@ -14,6 +14,7 @@ from __future__ import annotations
 import dataclasses
 import importlib.util
 import math
+import random
 import sys
 import unittest
 from collections.abc import Sequence
@@ -156,6 +157,24 @@ class ScreenableTests(unittest.TestCase):
         self.assertIsNone(screen.screenable(needs_bandwidth))
         self.assertIsNone(screen.screenable(no_sample))
 
+    def test_a_seed_with_a_default_is_supplied(self) -> None:
+        """A default seed may draw from the operating system; the screen fixes it."""
+
+        def restarts(values: Sequence[float], *, seed: int | None = None) -> float:
+            """Return a number."""
+            return 0.0
+
+        self.assertEqual(screen.screenable(restarts), ("values", "seed"))
+
+    def test_a_required_seed_is_named_once(self) -> None:
+        """A seed without a default is already among the required parameters."""
+
+        def draws(values: Sequence[float], seed: int) -> float:
+            """Return a number."""
+            return 0.0
+
+        self.assertEqual(screen.screenable(draws), ("values", "seed"))
+
 
 class UnitScreenTests(unittest.TestCase):
     """A change of the unit by a power of two is exact: a deviation is the routine's."""
@@ -252,6 +271,27 @@ class OffsetScreenTests(unittest.TestCase):
     def test_location_moves_with_the_offset_and_spread_does_not(self) -> None:
         """The mean is equivariant, the range invariant, the count invariant."""
         found = screen.offset_screen(_summary, "summary", ("values",), self.samples)
+        self.assertEqual(found, [])
+
+    def test_a_function_that_draws_is_compared_under_one_seed(self) -> None:
+        """Without a seed two calls on the same data differ; with one they agree.
+
+        The range of exactly shifted data is exact, so the only difference
+        between two calls is the draw.
+        """
+
+        def jittered_range(
+            values: Sequence[float], *, seed: int | None = None
+        ) -> float:
+            """Return the range of the data plus one draw from the seed."""
+            return max(values) - min(values) + random.Random(seed).random()
+
+        self.assertNotEqual(jittered_range([0.0, 1.0]), jittered_range([0.0, 1.0]))
+        parameters = screen.screenable(jittered_range)
+        self.assertEqual(parameters, ("values", "seed"))
+        found = screen.offset_screen(
+            jittered_range, "jittered_range", parameters, self.samples
+        )
         self.assertEqual(found, [])
 
 
