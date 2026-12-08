@@ -3660,10 +3660,10 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         name="adr0494_running_moments_mean_of_extremes_overflows",
         path="uncertis/stats/descriptive/streaming.py",
         old=(
-            "            return 2.0 * (0.5 * self._shift + _rescale(self._mean, "
+            "                value = 2.0 * (0.5 * self._shift + _rescale(self._mean, "
             "self._sexp - 1))\n"
         ),
-        new="            return self._shift + _rescale(self._mean, self._sexp)\n",
+        new="                value = self._shift + _rescale(self._mean, self._sexp)\n",
         tests=("test_assurance_core_remainder", "test_streaming_state"),
         origin="defect 4 of ADR-0494",
         meaning=(
