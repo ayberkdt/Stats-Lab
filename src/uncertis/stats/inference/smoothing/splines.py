@@ -381,7 +381,8 @@ class PSplineFit:
         edf: Effective degrees of freedom ``tr(H)``.
         scale: Residual variance ``phi = RSS / (n - edf)``.
         fitted: Fitted values at the data.
-        residuals: ``y - fitted``.
+        residuals: ``y - fitted``, formed on the centred responses so that they
+            do not carry the rounding of the fitted values at a large offset.
         covariance: Bayesian posterior covariance ``phi A^-1`` of ``beta``.
         profile: Grid profile ``(log lambda, criterion)`` of the search.
 
@@ -608,6 +609,7 @@ def fit_pspline(
     covariance = tuple(tuple(scale * v for v in row) for row in solution.inverse)
     coefficients: Vector = solution.coefficients
     fitted: Vector = solution.fitted
+    residuals = tuple(w - m for w, m in zip(work, fitted, strict=True))
     if exponent:
         null_dimension = int(penalty_order)
 
@@ -640,6 +642,7 @@ def fit_pspline(
             _scaled_back(v, exponent, "a coefficient") for v in coefficients
         )
         fitted = tuple(_scaled_back(v, exponent, "a fitted value") for v in fitted)
+        residuals = tuple(_scaled_back(v, exponent, "a residual") for v in residuals)
     if centre:
         coefficients = tuple(v + centre for v in coefficients)
         fitted = tuple(v + centre for v in fitted)
@@ -654,7 +657,7 @@ def fit_pspline(
         edf=solution.edf,
         scale=scale,
         fitted=fitted,
-        residuals=tuple(yv - m for yv, m in zip(ys, fitted, strict=True)),
+        residuals=residuals,
         covariance=covariance,
         profile=profile,
     )

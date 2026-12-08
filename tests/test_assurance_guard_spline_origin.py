@@ -230,6 +230,9 @@ class PenalizedSplineOriginTests(unittest.TestCase):
                     allowed = 2.0 * math.ulp(got) + 1e-11
                     self.assertLessEqual(abs(got - (float(want) + sy)), allowed)
                 self.assertAlmostEqual(fit.edf / float(self.edf), 1.0, delta=1e-9)
+                for i, got in enumerate(fit.residuals):
+                    want = float(Fraction(self.y[i]) - self.fitted[i])
+                    self.assertLessEqual(abs(got - want), 1e-11, msg=f"residual {i}")
 
     def test_selected_smoothing_does_not_depend_on_the_offset(self) -> None:
         """``lambda``, edf and fitted values selected by REML and GCV.

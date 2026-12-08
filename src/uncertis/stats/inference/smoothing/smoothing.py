@@ -307,7 +307,8 @@ def loess(
     The fit is computed on responses centred on their mean when the origin is
     farther from them than they are wide, so the fitted values are right to
     the rounding of the fitted values at any offset of ``x`` or ``y``; the
-    residuals are ``y - fitted`` with the rounded fitted values.
+    residuals are ``y - fitted`` formed on the centred responses, so they do
+    not carry the rounding of the fitted values.
 
     Args:
         x: Predictor values.
@@ -367,7 +368,7 @@ def loess(
         degree=d,
         neighbours=q,
         fitted=fitted,
-        residuals=tuple(yv - m for yv, m in zip(ys, fitted, strict=True)),
+        residuals=tuple(yv - m for yv, m in zip(work, local, strict=True)),
         robustness_weights=robustness,
         iterations=iterations,
     )

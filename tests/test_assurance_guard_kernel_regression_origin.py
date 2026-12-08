@@ -277,8 +277,8 @@ class LoessOriginTests(unittest.TestCase):
         The exact fit is rational. A fitted value is a double of the size of
         the shift, so it can be right to half a unit in its last place; the
         test allows one unit (``math.ulp``) plus ``1e-12`` for the part that
-        does not grow with the shift. The residual ``y - fitted`` inherits the
-        rounding of the fitted value, so it gets the same allowance.
+        does not grow with the shift. The residual is formed on the centred
+        responses, so it does not inherit that rounding and gets ``1e-12``.
         """
         x, y = dyadic(16, 41), dyadic(16, 42)
         span = 0.5
@@ -299,7 +299,7 @@ class LoessOriginTests(unittest.TestCase):
                         residual = y[i] - float(want)
                         self.assertLessEqual(
                             abs(fit.residuals[i] - residual),
-                            allowed,
+                            1e-12,
                             msg=f"residual {i}",
                         )
 
