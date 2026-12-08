@@ -582,6 +582,68 @@ def ar1_observed_information(
     return [[0.5 * (cols[j][i] + cols[i][j]) for j in range(3)] for i in range(3)]
 
 
+def _standardise(x: Sequence[float]) -> tuple[float, int, list[float]]:
+    """Return a record as ``centre + 2^e z`` with ``z`` of order one.
+
+    The record is first scaled by an exact power of two so that its sum
+    cannot overflow, the centre is the compensated mean corrected by the mean
+    of the deviations, and the deviations are divided by an exact power of
+    two that brings the largest to ``[0.5, 1)``. A common offset or a unit of
+    any size therefore does not reach the arithmetic of the fit.
+
+    Args:
+        x: Validated readings.
+
+    Returns:
+        The centre, the exponent ``e`` and the scaled deviations ``z``.
+
+    References:
+        [EQ-MEAS-QC-074]. No mathematical equation is evaluated.
+
+    """
+    n = len(x)
+    top = math.frexp(max(abs(v) for v in x))[1] if any(x) else 0
+    unit = [math.ldexp(v, -top) for v in x]
+    mean = math.fsum(unit) / n
+    dev = [v - mean for v in unit]
+    shift = math.fsum(dev) / n
+    mean += shift
+    dev = [d - shift for d in dev]
+    big = max(abs(d) for d in dev)
+    low = math.frexp(big)[1] if big > 0.0 else 0
+    return math.ldexp(mean, top), top + low, [math.ldexp(d, -low) for d in dev]
+
+
+def _in_units(value: float, power: int, what: str) -> float:
+    """Return ``value * 2^power`` or refuse when it is not a usable double.
+
+    Args:
+        value: Positive number computed in standardised units.
+        power: Exponent that restores the unit of the data.
+        what: Name of the quantity for the message.
+
+    Returns:
+        The product.
+
+    Raises:
+        ValueError: If the product is infinite or underflows to zero.
+
+    References:
+        [EQ-MEAS-QC-074]. No mathematical equation is evaluated.
+
+    """
+    try:
+        out = math.ldexp(value, power)
+    except OverflowError:
+        out = math.inf
+    if not math.isfinite(out) or (out == 0.0 and value != 0.0):
+        raise ValueError(
+            f"{what} is not representable as a positive finite double "
+            "in the units of the data"
+        )
+    return out
+
+
 def fit_ar1(x: Sequence[float], *, errors: bool = True) -> Ar1Fit:
     """Estimate the mean, marginal variance and AR(1) coefficient jointly.
 
@@ -589,7 +651,15 @@ def fit_ar1(x: Sequence[float], *, errors: bool = True) -> Ar1Fit:
     and variance have closed forms, and the root of the analytic profile
     score in ``phi`` is found by a bracketed Illinois search started at the
     sample lag-one autocorrelation. The profile score is evaluated in constant
-    time from five sums of the record.
+    time from five sums of the record. The search and the observed
+    information work on the record centred at its mean and divided by a power
+    of two, and the results are brought back to the units of the data, so a
+    common offset of the readings does not reach the digits of the
+    coefficient, the variance or the standard errors, and a unit of any size
+    is handled as long as the results are representable. A shift ``c`` of the
+    record moves ``mean`` by ``c``; a factor ``s`` multiplies ``mean`` and its
+    standard error by ``s``, ``variance`` and its standard error by ``s^2``
+    and subtracts ``n ln s`` from the log-likelihood.
 
     Args:
         x: The Phase I readings, at least four.
@@ -600,32 +670,38 @@ def fit_ar1(x: Sequence[float], *, errors: bool = True) -> Ar1Fit:
 
     Raises:
         ValueError: If the record is too short, constant, or the likelihood
-            has no maximum with ``|phi| < 0.999``.
+            has no maximum with ``|phi| < 0.999``; or if the variance or a
+            standard error is not representable as a positive finite double
+            in the units of the data.
 
     References:
         [EQ-MEAS-QC-073], [EQ-MEAS-QC-074].
 
     """
     xs = _check_series(x, 4)
-    core = _fit_core(xs)
+    centre, power, z = _standardise(xs)
+    core = _fit_core(z)
     if core is None:
         raise ValueError("the likelihood has no maximum with |phi| < 0.999")
-    mu, v, phi = core
+    mu_z, v_z, phi = core
     se: tuple[float, float, float] | None = None
     if errors:
-        info = ar1_observed_information(xs, mu, v, phi)
+        info = ar1_observed_information(z, mu_z, v_z, phi)
         cov = inverse_spd(tuple(map(tuple, info)))
         se = (
-            math.sqrt(cov[0][0]),
-            math.sqrt(cov[1][1]),
+            _in_units(math.sqrt(cov[0][0]), power, "a standard error"),
+            _in_units(math.sqrt(cov[1][1]), 2 * power, "a standard error"),
             math.sqrt(cov[2][2]),
         )
+    n = len(xs)
+    variance = _in_units(v_z, 2 * power, "the variance")
+    log_likelihood = ar1_log_likelihood(z, mu_z, v_z, phi) - n * power * math.log(2.0)
     return Ar1Fit(
-        mean=mu,
-        variance=v,
+        mean=centre + math.ldexp(mu_z, power),
+        variance=variance,
         phi=phi,
-        log_likelihood=ar1_log_likelihood(xs, mu, v, phi),
-        n=len(xs),
+        log_likelihood=log_likelihood,
+        n=n,
         std_errors=se,
     )
 
