@@ -5242,8 +5242,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0499_inverse_box_cox_result_check_removed",
         path="uncertis/uq/surrogates/gp_bayes.py",
-        old="    if not 0.0 < result < math.inf:\n",
-        new="    if False:\n",
+        old="        result = math.inf\n    if not 0.0 < result < math.inf:\n",
+        new="        result = math.inf\n    if False:\n",
         tests=("test_assurance_guard_gp_bayes.BoxCoxTests",),
         origin="defect 6 of ADR-0499",
         meaning=(
@@ -5556,8 +5556,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0499_hybrid_physics_finite_check_off",
         path="uncertis/uq/surrogates/physics_informed.py",
-        old="        if not math.isfinite(value):\n",
-        new="        if False:\n",
+        old=(
+            "        if not math.isfinite(value):\n"
+            '            raise ValueError(f"physics must return'
+        ),
+        new=('        if False:\n            raise ValueError(f"physics must return'),
         tests=("test_assurance_guard_physics_informed.HybridInputTests",),
         origin="defect 19 of ADR-0499",
         meaning=(
@@ -7710,6 +7713,2256 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         ),
         origin="defect 6 of ADR-0500",
         meaning="a window with negative integers has its axis labelled as a count",
+    ),
+    Mutant(
+        name="adr0501_mcmc_chains_not_rescaled_before_squaring",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="shift = _binary_exponent(max(abs(v) for chain in chains for v in chain))",
+        new="shift = 0",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.StandardErrorCarriesTheUnit.test_error_is_returned_when_only_the_deviation_overflows",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "chains whose deviations are huge are squared without a "
+            "binary rescaling, so the diagnostic overflows instead "
+            "of returning the exact result or a clear error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_pooled_mean_rescaled_by_a_product",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    return math.ldexp(total / len(values), shift)",
+        new="    return total / len(values) * 2.0**shift",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.SummariesCarryTheUnit.test_result_mean_survives_values_near_the_double_limit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the pooled mean of values near the largest double is scaled "
+            "back by a multiplication that overflows although the mean "
+            "itself is representable"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_pooled_mean_not_prescaled",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    shift = _binary_exponent(max(abs(v) for v in values))\n    total",
+        new="    shift = 0\n    total",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.SummariesCarryTheUnit.test_result_mean_survives_values_near_the_double_limit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the pooled mean of values near the largest double is summed "
+            "without first shrinking them, so the sum overflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_scale_back_overflow_not_named",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old=(
+            "    except OverflowError as error:\n        raise ValueError(\n"
+            '            "the result overflows'
+        ),
+        new=(
+            "    except ZeroDivisionError as error:\n        raise "
+            'ValueError(\n            "the result overflows'
+        ),
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.StandardErrorCarriesTheUnit.test_scale_back_names_the_overflow",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a result that is too large to scale back escapes as a "
+            "bare overflow error instead of a message saying which "
+            "result is not representable"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_error_underflowing_to_zero_accepted",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    if result == 0.0 and value != 0.0 and not allow_underflow:",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.StandardErrorCarriesTheUnit.test_error_below_the_smallest_double_is_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a standard error that is smaller than the smallest double "
+            "is returned as exactly zero instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_covariance_variance_may_underflow",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="allow_underflow=i != j",
+        new="allow_underflow=True",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.SummariesCarryTheUnit.test_result_covariance_refuses_what_it_cannot_represent",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a variance on the diagonal of the sample covariance that "
+            "underflows to zero is returned as zero instead of being "
+            "refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_between_chain_term_dropped_from_rhat",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    between = n * math.fsum(o**2 for o in offsets) / (m - 1)",
+        new="    between = 0.0",
+        tests=("test_assurance_guard_mcmc_diagnostics.RatioDiagnosticsAreScaleFree",),
+        origin="ADR-0501",
+        meaning=(
+            "the potential scale reduction ignores the differences "
+            "between the chain means, so chains that disagree look "
+            "converged"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_between_chain_term_dropped_from_ess",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="        pooled += math.fsum(o**2 for o in offsets) / (m - 1)",
+        new="        pooled += 0.0",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.RatioDiagnosticsAreScaleFree.test_reference_values_at_unit_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the effective sample size ignores the differences between "
+            "the chain means, so it is too large for chains that disagree"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_standard_error_scale_not_restored",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    return _restore_scale(math.sqrt(variance / ess), exponent)",
+        new="    return math.sqrt(variance / ess)",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.StandardErrorCarriesTheUnit.test_error_is_proportional_to_the_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Monte Carlo standard error is returned in the internal "
+            "unit and does not follow the scale of the draws"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_summary_deviation_rescaled_by_a_product",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    deviation = _restore_scale(math.sqrt(variance), exponent)",
+        new="    deviation = math.sqrt(variance) * 2.0**exponent",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.SummariesCarryTheUnit.test_summary_refuses_a_deviation_that_overflows",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a posterior summary whose deviation does not fit in a "
+            "double returns infinity instead of a refusal"
+        ),
+    ),
+    Mutant(
+        name="adr0501_laplace_stationarity_test_always_true",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    return gradient_norm * math.sqrt(trace) <= math.sqrt(_MODE_DECREMENT)",
+        new="    return True",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.LaplaceModeIsFoundAtAnyScale.test_gaussian_mode_is_found_for_every_derivative_method",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Laplace approximation accepts any point as a mode, "
+            "whatever the size of the gradient there"
+        ),
+    ),
+    Mutant(
+        name="adr0501_laplace_never_marks_the_mode_as_found",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="                converged = True\n                break",
+        new="                converged = False\n                break",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.LaplaceModeIsFoundAtAnyScale.test_gaussian_mode_is_found_for_every_derivative_method",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Laplace approximation never recognises that the Newton "
+            "iteration has converged and so always fails or keeps iterating"
+        ),
+    ),
+    Mutant(
+        name="adr0501_damped_step_accepts_a_worse_objective",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="        if math.isfinite(trial_value) and trial_value <= value:",
+        new="        if math.isfinite(trial_value):",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.DampedNewtonStep.test_overshooting_step_is_halved_until_the_objective_drops",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the damped Newton step is accepted when it overshoots "
+            "and raises the objective, so the search can leave the "
+            "mode"
+        ),
+    ),
+    Mutant(
+        name="adr0501_laplace_gradient_check_skipped",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    if converged and not _stationary_by_gradient_norm(",
+        new="    if False and not _stationary_by_gradient_norm(",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.LaplaceModeIsFoundAtAnyScale.test_gaussian_mode_is_found_for_every_derivative_method",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Laplace approximation does not check the gradient "
+            "at the point where the iteration stopped, so a point that "
+            "is not a mode is accepted"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_covariance_divided_by_count",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old=(
+            "            raw = math.fsum(map(operator.mul, columns[i], "
+            "columns[j])) / (count - 1)"
+        ),
+        new=(
+            "            raw = math.fsum(map(operator.mul, columns[i], "
+            "columns[j])) / count"
+        ),
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.SummariesCarryTheUnit.test_result_mean_and_covariance_follow_the_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the sample covariance of the draws is divided by the number "
+            "of draws instead of by one less, so it is too small"
+        ),
+    ),
+    Mutant(
+        name="adr0501_mcmc_covariance_returned_as_zeros",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old="    return tuple(tuple(row) for row in entries)",
+        new="    return tuple(tuple(0.0 for _ in row) for row in entries)",
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.SummariesCarryTheUnit.test_result_mean_and_covariance_follow_the_scale",
+        ),
+        origin="ADR-0501",
+        meaning="the sample covariance of the draws is returned as a matrix of zeros",
+    ),
+    Mutant(
+        name="adr0501_mcmc_chain_variance_divided_by_length",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old=(
+            "    variances = [math.fsum(v**2 for v in chain) / (n - "
+            "1) for chain in deviations]"
+        ),
+        new=(
+            "    variances = [math.fsum(v**2 for v in chain) / n for "
+            "chain in deviations]"
+        ),
+        tests=(
+            "test_assurance_guard_mcmc_diagnostics.RatioDiagnosticsAreScaleFree.test_reference_values_at_unit_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the within-chain variance is divided by the chain length "
+            "instead of by one less, so the potential scale reduction "
+            "is wrong"
+        ),
+    ),
+    Mutant(
+        name="adr0501_laplace_failed_newton_step_not_noticed",
+        path="uncertis/stats/inference/mcmc/core.py",
+        old=(
+            "            if trial is None:\n                break\n"
+            "            mode, objective = trial, trial_value\n"
+        ),
+        new="            mode, objective = trial, trial_value\n",
+        tests=("test_assurance_guard_mcmc_diagnostics.NewtonPointOutsideTheSupport",),
+        origin="ADR-0501",
+        meaning=(
+            "when no Newton step can be taken inside the support the "
+            "Laplace approximation keeps going with the old point instead "
+            "of stopping"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quantile_interpolation_not_overflow_safe",
+        path="uncertis/stats/descriptive/_hyndman_fan.py",
+        old="    return _interpolate(lower, upper, fraction)",
+        new="    return lower + fraction * (upper - lower)",
+        tests=("test_assurance_guard_quantile_types",),
+        origin="ADR-0501",
+        meaning=(
+            "a quantile between two values near the largest double "
+            "is computed with a difference that overflows and is returned "
+            "as infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quantile_midpoint_sum_overflows",
+        path="uncertis/stats/descriptive/_hyndman_fan.py",
+        old=(
+            "    if math.isfinite(total):\n        return 0.5 * total\n"
+            "    return 0.5 * lower + 0.5 * upper"
+        ),
+        new="    return 0.5 * total",
+        tests=("test_assurance_guard_quantile_types.AveragingTypeOverflowTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the quantile that averages two neighbouring values overflows "
+            "to infinity when their sum is out of range"
+        ),
+    ),
+    Mutant(
+        name="adr0501_quantile_span_overflow_unchecked",
+        path="uncertis/stats/descriptive/_hyndman_fan.py",
+        old="    if math.isfinite(span):\n        return lower + fraction * span",
+        new="    if True:\n        return lower + fraction * span",
+        tests=("test_assurance_guard_quantile_types.InterpolatingTypesOverflowTest",),
+        origin="ADR-0501",
+        meaning=(
+            "an interpolated quantile whose two neighbours are further "
+            "apart than the double range is built from an infinite "
+            "span"
+        ),
+    ),
+    Mutant(
+        name="adr0501_reliability_variance_loses_digits",
+        path="uncertis/stats/descriptive/streaming.py",
+        old="            denominator = 2.0 * self._pairs / self._weight",
+        new="            denominator = self._weight - self._weight_sq / self._weight",
+        tests=("test_assurance_guard_reliability_variance.ReliabilityVarianceTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the variance with reliability weights is computed from "
+            "a difference that cancels when the weights are nearly "
+            "equal, so it loses its digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_reliability_pair_sum_not_accumulated",
+        path="uncertis/stats/descriptive/streaming.py",
+        old="        self._pairs += w * old_weight\n",
+        new="        self._pairs += 0.0\n",
+        tests=("test_assurance_guard_reliability_variance.ReliabilityVarianceTest",),
+        origin="ADR-0501",
+        meaning=(
+            "the running sum of the products of weights is not updated "
+            "when a value arrives, so the reliability variance is wrong"
+        ),
+    ),
+    Mutant(
+        name="adr0501_reliability_pair_sum_lost_in_merge",
+        path="uncertis/stats/descriptive/streaming.py",
+        old="            + w_a * w_b\n        )\n        result._mean = shifted_mean",
+        new="        )\n        result._mean = shifted_mean",
+        tests=(
+            "test_assurance_guard_reliability_variance.ReliabilityVarianceTest.test_merge_agrees_with_one_accumulator",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "merging two accumulators drops the cross products of their "
+            "weights, so the merged variance differs from the one of "
+            "a single accumulator"
+        ),
+    ),
+    Mutant(
+        name="adr0501_reliability_pair_sum_not_rescaled",
+        path="uncertis/stats/descriptive/streaming.py",
+        old="        self._pairs = _rescale(self._pairs, 2 * shift)\n",
+        new="",
+        tests=(
+            "test_assurance_guard_reliability_variance.ReliabilityVarianceTest.test_weights_across_the_rescaling_limit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "when the weights are rescaled the sum of weight products "
+            "keeps its old scale, so the variance is wrong after the "
+            "rescaling"
+        ),
+    ),
+    Mutant(
+        name="adr0501_restored_state_pair_sum_is_zero",
+        path="uncertis/stats/descriptive/streaming.py",
+        old=(
+            "            self._pairs = _pair_weight_from_sums(self._weight, "
+            "self._weight_sq)"
+        ),
+        new="            self._pairs = 0.0",
+        tests=(
+            "test_assurance_guard_reliability_variance.ReliabilityVarianceTest.test_pickle_state_without_the_pair_sum_is_restored",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "an accumulator restored from a saved state that has no "
+            "sum of weight products takes that sum as zero"
+        ),
+    ),
+    Mutant(
+        name="adr0501_saved_state_without_pair_sum",
+        path="uncertis/stats/descriptive/streaming.py",
+        old='            state["scaled_pair_weight"] = encode_float(self._pairs)\n',
+        new="            pass\n",
+        tests=("test_assurance_guard_reliability_variance",),
+        origin="ADR-0501",
+        meaning=(
+            "an accumulator whose weights are very unequal does not "
+            "save its sum of weight products, so a restored copy gives "
+            "another variance"
+        ),
+    ),
+    Mutant(
+        name="adr0501_normal_std_squared_then_rooted",
+        path="uncertis/stats/distributions/location_scale/normal.py",
+        old="        return self.sigma\n",
+        new="        return math.sqrt(self.sigma * self.sigma)\n",
+        tests=(
+            "test_assurance_guard_distribution_moments.StandardDeviationFromParametersTests.test_std_matches_the_closed_form_at_every_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a normal law is recomputed through "
+            "a square and a root, so it overflows or underflows for "
+            "an extreme scale"
+        ),
+    ),
+    Mutant(
+        name="adr0501_moment_beyond_range_returned_as_infinity",
+        path="uncertis/stats/distributions/_base.py",
+        old=(
+            '    if not math.isfinite(value):\n        raise OverflowError(f"{family} '
+            '{quantity} exceeds float range")\n    return value'
+        ),
+        new="    return value",
+        tests=(
+            "test_assurance_guard_distribution_moments.VarianceRangeRuleTests.test_variance_is_the_closed_form_or_names_the_overflow",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a variance that exceeds the double range is returned as "
+            "infinity instead of raising an overflow error that names "
+            "it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_standardised_moment_powers_taken_apart",
+        path="uncertis/stats/distributions/_base.py",
+        old="lambda x: ((x - mean) / std) ** order, 1.0)",
+        new="lambda x: (x - mean) ** order / std**order, 1.0)",
+        tests=(
+            "test_assurance_guard_distribution_moments.ShapeMomentsAtFarScalesTests.test_shape_moments_match_the_unit_scale_closed_forms",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "skewness and kurtosis of a law with an extreme scale are "
+            "computed from separate powers that overflow or underflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_triangular_quantile_product_inside_root",
+        path="uncertis/stats/distributions/bounded/triangular.py",
+        old="a + width * math.sqrt(lower * split), b)",
+        new="a + math.sqrt(lower * width * (c - a)), b)",
+        tests=(
+            "test_assurance_guard_triangular_scale.TriangularScaleRelationTests.test_power_of_two_scales_relate_exactly",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the quantile of a triangular law multiplies width and "
+            "split inside the root, so it no longer scales exactly "
+            "with the width"
+        ),
+    ),
+    Mutant(
+        name="adr0501_triangular_cdf_squared_numerator",
+        path="uncertis/stats/distributions/bounded/triangular.py",
+        old="return ((point - a) / self._width) * ((point - a) / (c - a))",
+        new="return (point - a) ** 2 / (self._width * (c - a))",
+        tests=(
+            "test_assurance_guard_triangular_scale.TriangularAgainstExactFormulasTests.test_cdf_sf_pdf_match_exact_rationals",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the distribution function of a triangular law squares "
+            "the distance first, which overflows or underflows for "
+            "extreme scales"
+        ),
+    ),
+    Mutant(
+        name="adr0501_triangular_pdf_product_in_denominator",
+        path="uncertis/stats/distributions/bounded/triangular.py",
+        old="return 2.0 * ((point - a) / (c - a)) / self._width",
+        new="return 2.0 * (point - a) / (self._width * (c - a))",
+        tests=(
+            "test_assurance_guard_triangular_scale.TriangularAgainstExactFormulasTests.test_cdf_sf_pdf_match_exact_rationals",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the density of a triangular law multiplies two widths "
+            "in the denominator, which overflows or underflows for "
+            "extreme scales"
+        ),
+    ),
+    Mutant(
+        name="adr0501_triangular_std_from_the_variance",
+        path="uncertis/stats/distributions/bounded/triangular.py",
+        old="return self._width * math.sqrt(self._variance_unit())",
+        new="return math.sqrt(self.variance)",
+        tests=(
+            "test_assurance_guard_distribution_moments_bounded.TriangularMomentsTests",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a triangular law is the root "
+            "of its variance, so it fails when the variance is out "
+            "of range but the deviation is not"
+        ),
+    ),
+    Mutant(
+        name="adr0501_exponential_variance_from_squared_rate",
+        path="uncertis/stats/distributions/positive/exponential.py",
+        old=(
+            "        mean = 1.0 / self.rate\n        return finite_or_overflow(mean "
+            '* mean, "Exponential", "variance")'
+        ),
+        new="        return 1.0 / (self.rate * self.rate)",
+        tests=(
+            "test_assurance_guard_distribution_moments.VarianceRangeRuleTests.test_exponential_with_tiny_rate_does_not_divide_by_zero",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the variance of an exponential law with a tiny rate divides "
+            "by the square of the rate, which underflows to zero and "
+            "raises a division error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gamma_std_from_the_variance_ratio",
+        path="uncertis/stats/distributions/positive/gamma.py",
+        old='math.sqrt(self.shape) / self.rate, "Gamma", "standard deviation"',
+        new=(
+            'math.sqrt(self.shape / self.rate / self.rate), "Gamma", '
+            '"standard deviation"'
+        ),
+        tests=(
+            "test_assurance_guard_distribution_moments.StandardDeviationFromParametersTests.test_std_matches_the_closed_form_at_every_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a gamma law divides by the square "
+            "of the rate, which overflows or underflows for an extreme "
+            "rate"
+        ),
+    ),
+    Mutant(
+        name="adr0501_weibull_std_from_the_variance",
+        path="uncertis/stats/distributions/positive/weibull.py",
+        old="self.scale * math.sqrt(self._variance_factor()),",
+        new="math.sqrt(self.variance),",
+        tests=(
+            "test_assurance_guard_distribution_moments.StandardDeviationFromParametersTests.test_std_matches_the_closed_form_at_every_scale",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a Weibull law is the root of "
+            "its variance, which overflows for a large scale although "
+            "the deviation fits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_lognormal_range_through_expm1",
+        path="uncertis/stats/distributions/positive/lognormal.py",
+        old="log_expm1 = squared_scale + math.log1p(-math.exp(-squared_scale))",
+        new="log_expm1 = math.log(math.expm1(squared_scale))",
+        tests=(
+            "test_assurance_guard_distribution_moments.VarianceRangeRuleTests.test_log_normal_ranges_are_judged_on_the_quantity_itself",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the variance range of a log-normal law is judged through "
+            "an exponential that overflows for a large spread, which "
+            "gives a wrong refusal"
+        ),
+    ),
+    Mutant(
+        name="adr0501_uniform_mean_from_the_overflowing_sum",
+        path="uncertis/stats/distributions/bounded/uniform.py",
+        old=(
+            "        if not math.isfinite(total):\n            return "
+            "0.5 * self.lower + 0.5 * self.upper\n"
+        ),
+        new="",
+        tests=(
+            "test_assurance_guard_distribution_moments_bounded.UniformMomentsTests.test_mean_of_endpoints_that_sum_beyond_the_range",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the mean of a uniform law with endpoints whose sum is "
+            "out of range is returned as infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_uniform_std_from_the_overflowing_width",
+        path="uncertis/stats/distributions/bounded/uniform.py",
+        old=(
+            "        if not math.isfinite(width):\n            return "
+            "self.upper / root - self.lower / root\n"
+        ),
+        new="",
+        tests=(
+            "test_assurance_guard_distribution_moments_bounded.UniformMomentsTests.test_std_when_the_width_itself_overflows",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a uniform law whose width is "
+            "out of range is returned as infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_affine_std_from_the_variance",
+        path="uncertis/stats/distributions/derived/affine.py",
+        old='abs(self.scale) * base, "Affine", "standard deviation"',
+        new='math.sqrt(self.variance), "Affine", "standard deviation"',
+        tests=(
+            "test_assurance_guard_distribution_moments.DerivedAndDefaultTests.test_affine_std_is_scale_times_base_std",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of an affine transform is taken "
+            "from its variance instead of from the scale times the "
+            "base deviation"
+        ),
+    ),
+    Mutant(
+        name="adr0501_truncated_normal_std_from_the_variance",
+        path="uncertis/stats/distributions/bounded/truncated_normal.py",
+        old="self.sigma * math.sqrt(self._variance_bracket()),",
+        new="math.sqrt(self.variance),",
+        tests=(
+            "test_assurance_guard_distribution_moments_bounded.TruncatedNormalMomentsTests",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a truncated normal law is the "
+            "root of its variance, so it fails for an extreme sigma"
+        ),
+    ),
+    Mutant(
+        name="adr0501_geometric_std_from_the_variance_ratio",
+        path="uncertis/stats/distributions/discrete/geometric.py",
+        old='math.sqrt(1.0 - self.p) / self.p, "Geometric", "standard deviation"',
+        new=(
+            'math.sqrt((1.0 - self.p) / self.p / self.p), "Geometric", '
+            '"standard deviation"'
+        ),
+        tests=(
+            "test_assurance_guard_distribution_moments_discrete.GeometricFamilyTests",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a geometric law divides by the "
+            "square of the success probability, which overflows for "
+            "a tiny probability"
+        ),
+    ),
+    Mutant(
+        name="adr0501_discrete_uniform_huge_count_in_floats",
+        path="uncertis/stats/distributions/discrete/discrete_uniform.py",
+        old="        if squared.bit_length() < 1000:\n",
+        new="        if True:\n",
+        tests=(
+            "test_assurance_guard_distribution_moments_discrete.DiscreteUniformTests.test_std_and_variance_for_huge_counts",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the variance of a discrete uniform law with a huge number "
+            "of values is computed in floats and overflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pareto_variance_infinite_only_below_one",
+        path="uncertis/stats/distributions/positive/pareto.py",
+        old="        if a <= 2.0:\n            return math.inf\n        unit =",
+        new="        if a <= 1.0:\n            return math.inf\n        unit =",
+        tests=(
+            "test_assurance_guard_distribution_moments.VarianceRangeRuleTests.test_true_infinite_variance_stays_infinite",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a Pareto law with tail index between one and two is given "
+            "a finite variance although it is infinite"
+        ),
+    ),
+    Mutant(
+        name="adr0501_fisher_variance_quotient_overflows",
+        path="uncertis/stats/distributions/positive/fisher_f.py",
+        old=(
+            "spread = (self.nu1 + self.nu2 - 2.0) / self.nu1 / (self.nu2 "
+            "- 4.0)\n        return finite_or_overflow(2.0 * ratio "
+            "* ratio * spread"
+        ),
+        new=(
+            "spread = (self.nu1 + self.nu2 - 2.0) / (self.nu1 * (self.nu2 "
+            "- 4.0))\n        return finite_or_overflow(2.0 * ratio "
+            "* ratio * spread"
+        ),
+        tests=(
+            "test_assurance_guard_distribution_moments.VarianceRangeRuleTests.test_fisher_f_with_huge_degrees_of_freedom",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the variance of an F law with huge degrees of freedom "
+            "is built from a product that overflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_chi_square_std_root_of_the_product",
+        path="uncertis/stats/distributions/positive/chi_square.py",
+        old="return math.sqrt(2.0) * math.sqrt(self.nu)",
+        new="return math.sqrt(2.0 * self.nu)",
+        tests=(
+            "test_assurance_guard_distribution_moments.VarianceRangeRuleTests.test_chi_square_with_huge_degrees_of_freedom",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the standard deviation of a chi-square law with huge degrees "
+            "of freedom takes the root of a product that overflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_observed_order_coarse_difference_not_checked",
+        path="uncertis/uq/verification/solution.py",
+        old="if math.isfinite(coarse_difference) and math.isfinite(fine_difference):",
+        new="if True and math.isfinite(fine_difference):",
+        tests=("test_assurance_guard_observed_order",),
+        origin="ADR-0501",
+        meaning=(
+            "an observed convergence order is computed from a coarse "
+            "difference that has overflowed to infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_observed_order_fine_difference_not_checked",
+        path="uncertis/uq/verification/solution.py",
+        old="if math.isfinite(coarse_difference) and math.isfinite(fine_difference):",
+        new="if math.isfinite(coarse_difference) and True:",
+        tests=("test_assurance_guard_observed_order",),
+        origin="ADR-0501",
+        meaning=(
+            "an observed convergence order is computed from a fine "
+            "difference that has overflowed to infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_observed_order_quotient_not_checked",
+        path="uncertis/uq/verification/solution.py",
+        old="    if 0.0 < quotient < math.inf:\n",
+        new="    if True:\n",
+        tests=("test_assurance_guard_observed_order",),
+        origin="ADR-0501",
+        meaning=(
+            "the ratio of two grid differences is used as it stands "
+            "even when it is zero or infinite, so the observed order "
+            "is infinite or undefined"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distillation_responses_not_prescaled",
+        path="uncertis/uq/surrogates/physics_informed.py",
+        old="    y_unit = tuple(math.ldexp(v, shift) for v in y)\n",
+        new="    y_unit = tuple(y)\n",
+        tests=("test_assurance_guard_sparse_distillation",),
+        origin="ADR-0501",
+        meaning=(
+            "the responses used to fit a sparse polynomial are not "
+            "brought to a unit scale, so a huge response overflows "
+            "the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distillation_overflowing_cut_becomes_zero",
+        path="uncertis/uq/surrogates/physics_informed.py",
+        old="        cut_unit = math.inf\n    cut_unit = max(",
+        new="        cut_unit = 0.0\n    cut_unit = max(",
+        tests=("test_assurance_guard_sparse_distillation",),
+        origin="ADR-0501",
+        meaning=(
+            "a coefficient threshold that overflows after scaling is "
+            "replaced by zero, so no term is ever dropped"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polynomial_term_overflow_not_noticed",
+        path="uncertis/uq/surrogates/physics_informed.py",
+        old="        value = math.inf\n    if not math.isfinite(value):\n",
+        new="        value = math.inf\n    if False:\n",
+        tests=("test_assurance_guard_sparse_distillation",),
+        origin="ADR-0501",
+        meaning=(
+            "a monomial of a polynomial term that overflows is used "
+            "as it stands instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polynomial_power_overflow_becomes_zero",
+        path="uncertis/uq/surrogates/physics_informed.py",
+        old="    except OverflowError:\n        value = math.inf\n",
+        new="    except OverflowError:\n        value = 0.0\n",
+        tests=(
+            "test_assurance_guard_sparse_distillation.InputScaleRefusals.test_overflowing_power_with_a_small_second_input",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a power that overflows is replaced by zero, so a term "
+            "that should be huge vanishes"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distillation_fit_with_infinite_coefficient",
+        path="uncertis/uq/surrogates/physics_informed.py",
+        old="        if not all(math.isfinite(c) for c in solution):\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_sparse_distillation",),
+        origin="ADR-0501",
+        meaning=(
+            "a fitted coefficient that is not finite is accepted instead "
+            "of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polynomial_value_overflow_not_refused",
+        path="uncertis/uq/surrogates/physics_informed.py",
+        old=(
+            "        if not math.isfinite(value):\n            raise "
+            'ValueError("the polynomial overflows at this point")\n'
+        ),
+        new=(
+            '        if False:\n            raise ValueError("the '
+            'polynomial overflows at this point")\n'
+        ),
+        tests=(
+            "test_assurance_guard_sparse_distillation.InputScaleRefusals.test_evaluate_term_overflow_is_a_value_error",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a polynomial value that overflows at a point is returned "
+            "as infinity instead of raising an error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gp_outputs_not_prescaled",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old="shift = -math.frexp(max(abs(v) for v in y))[1]",
+        new="shift = 0",
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the outputs of a Gaussian process are not brought to a "
+            "unit scale, so huge outputs overflow in the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gp_length_scale_start_not_checked",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old="        _require_length_scale_start(ranges)",
+        new="        pass",
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a starting length scale that lies outside the allowed range is accepted"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gp_length_scale_range_not_checked",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old="if not low <= width <= high:",
+        new="if False:",
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning="a fitted length scale outside the allowed range is accepted",
+    ),
+    Mutant(
+        name="adr0501_gp_variance_squares_the_output_scale",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old="self.output_scale * self.output_scale * variance,",
+        new="self.output_scale**2 * variance,",
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the predictive variance squares the output scale with "
+            "a power that overflows for a huge scale"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gp_residuals_squared_before_scaling",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old="math.fsum(math.ldexp(r, shift) ** 2 for r in residuals)",
+        new="math.fsum(r**2 for r in residuals)",
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the residuals of a Gaussian process fit are squared without "
+            "scaling first, so they overflow for huge outputs"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gp_std_taken_through_the_squared_scale",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old="self.output_scale * math.sqrt(variance),",
+        new="math.sqrt(self.output_scale * self.output_scale * variance),",
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the predictive standard deviation squares the output scale "
+            "first, so it overflows for a huge scale although it fits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gp_scale_back_overflow_not_named",
+        path="uncertis/uq/surrogates/gaussian_process.py",
+        old=(
+            "    except OverflowError:\n        raise ValueError(\n"
+            '            f"{what} exceeds the largest'
+        ),
+        new=(
+            "    except ZeroDivisionError:\n        raise ValueError(\n"
+            '            f"{what} exceeds the largest'
+        ),
+        tests=("test_assurance_guard_gp_output_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a prediction too large to scale back escapes as a bare "
+            "overflow error instead of a message saying so"
+        ),
+    ),
+    Mutant(
+        name="adr0501_warped_gp_exponent_always_zero",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old="self.exponent = round(math.fsum(logs) / (len(logs) * math.log(2.0)))",
+        new="self.exponent = 0",
+        tests=("test_assurance_guard_warped_gp_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the warped Gaussian process never rescales its data by "
+            "a power of two, so data of extreme size overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_warped_gp_jacobian_of_scale_dropped",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old="            - len(self.values) * self.exponent * math.log(2.0)\n",
+        new="\n",
+        tests=("test_assurance_guard_warped_gp_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the likelihood of the warped Gaussian process omits the "
+            "term for the change of unit, so it depends on the unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_warped_gp_quantile_not_scaled_back",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old="result = math.ldexp(unit, self.scale_exponent)",
+        new="result = unit",
+        tests=("test_assurance_guard_warped_gp_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a quantile of the warped Gaussian process is returned "
+            "in the internal unit instead of the unit of the data"
+        ),
+    ),
+    Mutant(
+        name="adr0501_warped_gp_quantile_range_not_checked",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old=(
+            "if not 0.0 < result < math.inf:\n            raise ValueError(\n"
+            '                "the quantile'
+        ),
+        new='if False:\n            raise ValueError(\n                "the quantile',
+        tests=("test_assurance_guard_warped_gp_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a quantile that is zero or infinite is returned instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bayesian_gp_start_outside_box_accepted",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old="    _require_start_in_box(chosen, x, default=prior is None)",
+        new="    pass",
+        tests=("test_assurance_guard_bayesian_gp_inputs",),
+        origin="ADR-0501",
+        meaning=(
+            "a starting point outside the search box is accepted by "
+            "the Bayesian Gaussian process"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bayesian_gp_log_bound_doubled",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old="        if abs(value) <= _LOG_BOUND:\n            continue",
+        new="        if abs(value) <= 2 * _LOG_BOUND:\n            continue",
+        tests=("test_assurance_guard_bayesian_gp_inputs",),
+        origin="ADR-0501",
+        meaning="values whose logarithm is larger than the stated bound are accepted",
+    ),
+    Mutant(
+        name="adr0501_bayesian_gp_infinite_span_accepted",
+        path="uncertis/uq/surrogates/gp_bayes.py",
+        old="if not math.isfinite(span):",
+        new="if False:",
+        tests=("test_assurance_guard_bayesian_gp_inputs",),
+        origin="ADR-0501",
+        meaning=(
+            "a search range whose span overflows is accepted instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_edmd_negative_index_accepted",
+        path="uncertis/uq/surrogates/reduced_order.py",
+        old="if not 0 <= index < len(self.eigenvectors):",
+        new="if not index < len(self.eigenvectors):",
+        tests=("test_assurance_guard_edmd_index",),
+        origin="ADR-0501",
+        meaning=(
+            "a negative mode index is accepted and silently selects "
+            "a mode counted from the end"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distance_correlation_not_prescaled",
+        path="uncertis/stats/descriptive/dependence.py",
+        old="    shift = math.frexp(top)[1] if top > 0.0 else 0\n",
+        new="    shift = 0\n",
+        tests=("test_assurance_guard_distance_correlation",),
+        origin="ADR-0501",
+        meaning=(
+            "the distance correlation of data of extreme size is computed "
+            "without a power-of-two scaling and overflows or underflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distance_correlation_second_pass_dropped",
+        path="uncertis/stats/descriptive/dependence.py",
+        old="        shift += again\n",
+        new="        shift += 0\n",
+        tests=("test_assurance_guard_distance_correlation",),
+        origin="ADR-0501",
+        meaning=(
+            "the second rescaling of the distance matrices is dropped, "
+            "so data whose distances still overflow give a wrong result"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distance_correlation_overflow_not_named",
+        path="uncertis/stats/descriptive/dependence.py",
+        old=(
+            "    except OverflowError:\n        raise ValueError(\n"
+            '            f"the {name} exceeds'
+        ),
+        new=(
+            "    except ZeroDivisionError:\n        raise ValueError(\n"
+            '            f"the {name} exceeds'
+        ),
+        tests=("test_assurance_guard_distance_correlation",),
+        origin="ADR-0501",
+        meaning=(
+            "an overflow while scaling back escapes as a bare error "
+            "instead of a message naming the quantity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_distance_correlation_odd_exponent_ignored",
+        path="uncertis/stats/descriptive/dependence.py",
+        old="    odd = exponent % 2\n",
+        new="    odd = 0\n",
+        tests=("test_assurance_guard_distance_correlation",),
+        origin="ADR-0501",
+        meaning=(
+            "an odd binary exponent is not handled when a square root "
+            "is scaled back, so the result is off by a factor of the "
+            "root of two"
+        ),
+    ),
+    Mutant(
+        name="adr0501_shape_moments_mean_correction_dropped",
+        path="uncertis/stats/descriptive/order.py",
+        old="    shift = math.fsum(scaled) / len(scaled)\n",
+        new="    shift = 0.0\n",
+        tests=("test_assurance_guard_shape_moments_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the skewness and kurtosis do not correct the deviations "
+            "by their own mean, so a large offset spoils them"
+        ),
+    ),
+    Mutant(
+        name="adr0501_shape_moments_constant_sample_accepted",
+        path="uncertis/stats/descriptive/order.py",
+        old="    if not any(centred):\n        raise ValueError(message)\n",
+        new="    if False:\n        raise ValueError(message)\n",
+        tests=("test_assurance_guard_shape_moments_scale",),
+        origin="ADR-0501",
+        meaning="a sample with no spread is not refused by the shape moments",
+    ),
+    Mutant(
+        name="adr0501_shape_moments_deviations_not_scaled",
+        path="uncertis/stats/descriptive/order.py",
+        old="    scaled, _ = _scaled_deviations(sample, _refined_center(sample))\n",
+        new=(
+            "    centre = _refined_center(sample)\n    scaled = [v "
+            "- centre for v in sample]\n"
+        ),
+        tests=("test_assurance_guard_shape_moments_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the deviations behind the shape moments are not scaled "
+            "by a power of two, so data of extreme size overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bandwidth_not_prescaled",
+        path="uncertis/stats/descriptive/bandwidth_selection.py",
+        old="    shift = math.frexp(half_range)[1] + 1\n",
+        new="    shift = 0\n",
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a kernel bandwidth rule for data of extreme size works "
+            "on the unscaled values and overflows or underflows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bandwidth_scaled_value_not_checked",
+        path="uncertis/stats/descriptive/bandwidth_selection.py",
+        old="    if not 0.0 < scaled < math.inf:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a scaled spread that is zero or infinite is accepted, "
+            "so a nonsense bandwidth is returned"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bandwidth_overflow_not_named",
+        path="uncertis/stats/descriptive/bandwidth_selection.py",
+        old=(
+            '    except OverflowError:\n        raise ValueError(f"the '
+            '{name} exceeds the largest double") from None\n'
+        ),
+        new=(
+            '    except ZeroDivisionError:\n        raise ValueError(f"the '
+            '{name} exceeds the largest double") from None\n'
+        ),
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a bandwidth that exceeds the double range escapes as a "
+            "bare overflow error instead of a message"
+        ),
+    ),
+    Mutant(
+        name="adr0501_oversmoothed_overflow_not_named",
+        path="uncertis/stats/descriptive/bandwidth_selection.py",
+        old=(
+            "    except OverflowError:\n        raise ValueError(\n"
+            '            "the standard deviation behind the oversmoothed'
+        ),
+        new=(
+            "    except ZeroDivisionError:\n        raise ValueError(\n"
+            '            "the standard deviation behind the oversmoothed'
+        ),
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "an overflow in the standard deviation behind the oversmoothed "
+            "bandwidth escapes as a bare error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_density_tolerance_ignores_bandwidth",
+        path="uncertis/stats/descriptive/density.py",
+        old="        tolerance = 1e-13 * max(h, abs(low), abs(high))\n",
+        new="        tolerance = 1e-13 * max(1.0, abs(low))\n",
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the tolerance used to place the density does not grow "
+            "with the bandwidth, so a wide bandwidth is judged wrongly"
+        ),
+    ),
+    Mutant(
+        name="adr0501_density_std_overflow_not_caught",
+        path="uncertis/stats/descriptive/density.py",
+        old=(
+            "        sd = standard_deviation(sample, ddof=1)\n    except OverflowError:"
+        ),
+        new=(
+            "        sd = standard_deviation(sample, ddof=1)\n    except "
+            "ZeroDivisionError:"
+        ),
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "an overflow in the standard deviation used for the default "
+            "bandwidth of the density is not turned into the intended "
+            "error"
+        ),
+    ),
+    Mutant(
+        name="adr0501_density_scores_squared_by_power",
+        path="uncertis/stats/descriptive/density.py",
+        old=(
+            "        scores = [(x - v) / h for v in self.sample]\n "
+            "       terms = (math.exp(-0.5 * z * z) for z in scores)\n"
+        ),
+        new=(
+            "        scores = [(x - v) / h for v in self.sample]\n "
+            "       terms = (math.exp(-0.5 * z**2) for z in scores)\n"
+        ),
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the density squares the scaled distance with a power that "
+            "behaves differently at the extremes"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bandwidth_factor_order_changed",
+        path="uncertis/stats/descriptive/bandwidth_selection.py",
+        old="    return 1.144 * math.pow(len(sample), -0.2) * sd\n",
+        new="    return 1.144 * sd * math.pow(len(sample), -0.2)\n",
+        tests=("test_assurance_guard_bandwidth_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the rule-of-thumb bandwidth multiplies in another order, "
+            "so the product overflows for a huge spread"
+        ),
+    ),
+    Mutant(
+        name="adr0501_multivariate_kde_not_prescaled",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old="        shifts.append(math.frexp(half_range)[1] + 1)\n",
+        new="        shifts.append(0)\n",
+        tests=("test_assurance_guard_multivariate_kde_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the multivariate kernel density is evaluated on unscaled "
+            "columns, so extreme sizes overflow or underflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_multivariate_kde_log_scale_term_dropped",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old="    return scaled + 2.0 * math.log(2.0) * sum(shifts)\n",
+        new="    return scaled\n",
+        tests=("test_assurance_guard_multivariate_kde_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the log density of the multivariate kernel estimate omits "
+            "the term for the change of unit, so it depends on the "
+            "unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_multivariate_kde_overflow_not_named",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old=(
+            "        except OverflowError:\n            raise OverflowError(\n"
+            '                "the density exceeds'
+        ),
+        new=(
+            "        except ZeroDivisionError:\n            raise OverflowError(\n"
+            '                "the density exceeds'
+        ),
+        tests=("test_assurance_guard_multivariate_kde_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "an overflow of the density escapes as a bare error instead "
+            "of the message that the density exceeds the range"
+        ),
+    ),
+    Mutant(
+        name="adr0501_multivariate_kde_infinite_sign_lost",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old="            return math.copysign(math.inf, value)\n",
+        new="            return value\n",
+        tests=("test_assurance_guard_multivariate_kde_scale",),
+        origin="ADR-0501",
+        meaning="an infinite value is returned without its sign",
+    ),
+    Mutant(
+        name="adr0501_multivariate_kde_far_point_not_minus_infinity",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old="        if math.isinf(nearest):\n            return -math.inf\n",
+        new="",
+        tests=("test_assurance_guard_multivariate_kde_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a point infinitely far from every sample point does not "
+            "get a log density of minus infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_covariance_overflow_message_lost",
+        path="uncertis/stats/descriptive/descriptive.py",
+        old=(
+            '        raise ValueError("the covariance exceeds the '
+            'largest double") from None'
+        ),
+        new='        raise ValueError("covariance") from None',
+        tests=("test_assurance_guard_moment_refusals",),
+        origin="ADR-0501",
+        meaning=(
+            "the refusal for a covariance beyond the double range does "
+            "not say what exceeded it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_variance_overflow_not_caught",
+        path="uncertis/stats/descriptive/descriptive.py",
+        old=(
+            "    try:\n        return math.ldexp(total / (len(sample) "
+            "- ddof), 2 * exponent)\n    except OverflowError:"
+        ),
+        new=(
+            "    try:\n        return math.ldexp(total / (len(sample) "
+            "- ddof), 2 * exponent)\n    except ZeroDivisionError:"
+        ),
+        tests=("test_assurance_guard_moment_refusals",),
+        origin="ADR-0501",
+        meaning=(
+            "a variance beyond the double range escapes as a bare overflow "
+            "error instead of a refusal"
+        ),
+    ),
+    Mutant(
+        name="adr0501_std_overflow_not_caught",
+        path="uncertis/stats/descriptive/descriptive.py",
+        old=(
+            "        return math.ldexp(math.sqrt(total / (len(sample) "
+            "- ddof)), exponent)\n    except OverflowError:"
+        ),
+        new=(
+            "        return math.ldexp(math.sqrt(total / (len(sample) "
+            "- ddof)), exponent)\n    except ZeroDivisionError:"
+        ),
+        tests=("test_assurance_guard_moment_refusals",),
+        origin="ADR-0501",
+        meaning=(
+            "a standard deviation beyond the double range escapes as "
+            "a bare overflow error instead of a refusal"
+        ),
+    ),
+    Mutant(
+        name="adr0501_covariance_scale_of_second_variable_lost",
+        path="uncertis/stats/descriptive/descriptive.py",
+        old="        return math.ldexp(unit, x_exponent + y_exponent)\n",
+        new="        return math.ldexp(unit, x_exponent)\n",
+        tests=("test_assurance_guard_moment_refusals",),
+        origin="ADR-0501",
+        meaning=(
+            "the covariance of two variables is scaled back with the "
+            "exponent of one variable only"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_mean_half_range_test_dropped",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old="    halved = math.isinf(upper - lower)\n",
+        new="    halved = False\n",
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a range whose width overflows is not halved before the "
+            "robust mean is searched, so the search fails"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_mean_stop_not_floored",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old="        unit_stop = max(math.ldexp(stop, -shift), 5e-324)\n",
+        new="        unit_stop = stop\n",
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the stopping tolerance of the robust mean is not kept "
+            "above the smallest double, so the search can stop too "
+            "early or never"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_mean_bound_not_scaled_back",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old="                bound = math.ldexp(unit_bound, 2 * shift)\n",
+        new="                bound = unit_bound\n",
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning="the bound used by the robust mean is left in the internal unit",
+    ),
+    Mutant(
+        name="adr0501_robust_mean_reference_not_added_back",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old="        estimate = lower + math.ldexp(root.root, exponent)\n",
+        new="        estimate = math.ldexp(root.root, exponent)\n",
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the robust mean forgets to add back the reference point "
+            "it was computed about"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_mean_median_sum_overflows",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old=(
+            "            0.5 * total\n            if math.isfinite(total)\n"
+            "            else 0.5 * ordered[middle - 1] + 0.5 * ordered[middle]\n"
+        ),
+        new="            0.5 * total\n",
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the median of two middle values is formed from their sum, "
+            "which overflows near the largest double"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_mean_subsample_means_plain_sum",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old=(
+            "        means.append(_sample_mean(tuple(sample[index] "
+            "for index in members)))\n"
+        ),
+        new=(
+            "        means.append(math.fsum(sample[index] for index "
+            "in members) / size)\n"
+        ),
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "the means of the subsamples are formed with a plain sum "
+            "that overflows or loses digits"
+        ),
+    ),
+    Mutant(
+        name="adr0501_robust_mean_scaled_value_not_checked",
+        path="uncertis/stats/descriptive/robust_mean.py",
+        old="    if not 0.0 < scaled < math.inf:\n",
+        new="    if False:\n",
+        tests=("test_assurance_guard_robust_mean_scale",),
+        origin="ADR-0501",
+        meaning=(
+            "a scaled quantity that is zero or infinite is accepted by the robust mean"
+        ),
+    ),
+    Mutant(
+        name="adr0501_kde_exponents_default_to_one_not_zero",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old=(
+            '            object.__setattr__(self, "_shifts", (0,) '
+            "* len(self.points[0]))\n"
+        ),
+        new=(
+            '            object.__setattr__(self, "_shifts", (1,) '
+            "* len(self.points[0]))\n"
+        ),
+        tests=("test_assurance_guard_multivariate_kde_fields",),
+        origin="ADR-0501",
+        meaning=(
+            "a density rebuilt from its seven fields starts with the "
+            "wrong binary exponents and so evaluates differently"
+        ),
+    ),
+    Mutant(
+        name="adr0501_kde_empty_exponents_left_empty",
+        path="uncertis/stats/descriptive/multivariate_density.py",
+        old="        if not self._shifts:\n",
+        new="        if False:\n",
+        tests=("test_assurance_guard_multivariate_kde_fields",),
+        origin="ADR-0501",
+        meaning=(
+            "a density rebuilt from its fields without exponents keeps "
+            "them empty, so it cannot be evaluated"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_mean_correction_dropped",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old=(
+            "    shift = math.fsum(dev) / n\n    mean += shift\n   "
+            " dev = [d - shift for d in dev]\n"
+        ),
+        new="    shift = 0.0\n    mean += shift\n    dev = [d - shift for d in dev]\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_x_offset_keeps_gain_and_moves_offset",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the matrix gain fit does not correct the column mean by "
+            "the mean of the deviations, so a large offset of the inputs "
+            "spoils the offset estimate"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_columns_not_centred",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="    mean = math.fsum(unit) / n\n",
+        new="    mean = 0.0\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_x_offset_keeps_gain_and_moves_offset",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the columns of the matrix gain fit are not centred, so "
+            "a large offset of the inputs spoils the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_unit_scale_not_refused",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old=(
+            "    if not math.isfinite(out):\n        raise ValueError(\n"
+            '            f"{what} is not representable'
+        ),
+        new=(
+            "    if False:\n        raise ValueError(\n            "
+            'f"{what} is not representable'
+        ),
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_unit_scale_beyond_the_double_range_is_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a unit scale beyond the double range is accepted by the "
+            "matrix gain fit instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_inverse_not_saturated",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="        return math.copysign(math.inf, value)",
+        new="        return 0.0",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_design_inverse_beyond_the_double_range_is_infinite",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a design inverse entry beyond the double range is returned "
+            "as zero instead of as an infinity of the right sign"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_offset_variance_loses_one_over_n",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="    unit_inv[q][q] = 1.0 / n + math.fsum",
+        new="    unit_inv[q][q] = math.fsum",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_x_offset_keeps_gain_and_moves_offset",
+        ),
+        origin="ADR-0501",
+        meaning="the variance of the fitted offset omits the one-over-n term",
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_error_unit_dropped",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="                        power += ey[j] + ey[m]\n",
+        new="                        power += 0\n",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.TwoChannelOriginTests.test_unit_scales_per_column",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the unit of the columns is left out of the error covariance, "
+            "so the errors do not follow a change of unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_no_power_of_two_scaling",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="    return math.frexp(top)[1] if top > 0.0 else 0\n\n\ndef _centre_scale",
+        new="    return 0\n\n\ndef _centre_scale",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_unit_scales",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the columns of the matrix gain fit are not scaled by a "
+            "power of two, so data of extreme size overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_matrix_gain_cross_entry_sign",
+        path="uncertis/measurement/calibration/calibration_matrix_gain.py",
+        old="unit_inv[a][q] = unit_inv[q][a] = -cm[a]",
+        new="unit_inv[a][q] = unit_inv[q][a] = cm[a]",
+        tests=(
+            "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_x_offset_keeps_gain_and_moves_offset",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the cross entries of the design inverse between the offset "
+            "and a gain have the wrong sign"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polygon_area_no_reference_vertex",
+        path="uncertis/measurement/calibration/calibration_models.py",
+        old="    x0, y0 = pts[0]\n",
+        new="    x0, y0 = 0.0, 0.0\n",
+        tests=(
+            "test_assurance_guard_polygon_area_origin.PolygonAreaOriginTests.test_offsets_in_each_coordinate_and_both",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the area of a polygon is computed from the raw coordinates, "
+            "so a large common offset spoils it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polygon_area_span_not_checked",
+        path="uncertis/measurement/calibration/calibration_models.py",
+        old="    if not all(math.isfinite(v) for v in dx + dy):",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_polygon_area_origin.PolygonAreaOriginTests.test_coordinate_span_beyond_the_double_range_is_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a polygon whose coordinates span more than the double "
+            "range is accepted instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polygon_area_overflow_returned_as_infinity",
+        path="uncertis/measurement/calibration/calibration_models.py",
+        old=(
+            '        raise ValueError("the area is not representable '
+            'as a finite double") from None'
+        ),
+        new="        return _orient(math.inf)",
+        tests=(
+            "test_assurance_guard_polygon_area_origin.PolygonAreaOriginTests.test_area_beyond_the_double_range_is_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "an area beyond the double range is returned as an infinity "
+            "instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polygon_area_no_power_of_two_scaling",
+        path="uncertis/measurement/calibration/calibration_models.py",
+        old="    ex, ey = _binary_exponent(dx), _binary_exponent(dy)\n",
+        new="    ex, ey = 0, 0\n",
+        tests=(
+            "test_assurance_guard_polygon_area_origin.PolygonAreaOriginTests.test_long_thin_triangle_whose_coordinate_products_overflow",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the area of a long thin polygon is computed without a "
+            "power-of-two scaling, so the products of coordinates overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_polygon_area_second_product_sign",
+        path="uncertis/measurement/calibration/calibration_models.py",
+        old="        terms.append(-(u[j] * w[i]))",
+        new="        terms.append(u[j] * w[i])",
+        tests=(
+            "test_assurance_guard_polygon_area_origin.PolygonAreaOriginTests.test_offsets_in_each_coordinate_and_both",
+        ),
+        origin="ADR-0501",
+        meaning="the second product of each term of the area has the wrong sign",
+    ),
+    Mutant(
+        name="adr0501_ar1_baseline_not_centred",
+        path="uncertis/measurement/quality_control/monitor_baseline_ar1.py",
+        old=(
+            "    mean = math.fsum(unit) / n\n    dev = [v - mean for "
+            "v in unit]\n    big"
+        ),
+        new="    mean = 0.0\n    dev = [v - mean for v in unit]\n    big",
+        tests=("test_assurance_guard_ar1_origin.Ar1OriginTests.test_offsets",),
+        origin="ADR-0501",
+        meaning=(
+            "the AR(1) baseline fit does not remove the mean, so a "
+            "large offset of the series spoils the fit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ar1_unit_scale_not_refused",
+        path="uncertis/measurement/quality_control/monitor_baseline_ar1.py",
+        old="    if not math.isfinite(out) or (out == 0.0 and value != 0.0):",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_ar1_origin.Ar1OriginTests.test_unit_beyond_the_double_range_is_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a unit beyond the double range is accepted by the AR(1) "
+            "fit instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ar1_likelihood_unit_term_dropped",
+        path="uncertis/measurement/quality_control/monitor_baseline_ar1.py",
+        old=" - n * power * math.log(2.0)",
+        new="",
+        tests=("test_assurance_guard_ar1_origin.Ar1OriginTests.test_unit_scales",),
+        origin="ADR-0501",
+        meaning=(
+            "the log likelihood of the AR(1) fit omits the term for "
+            "the change of unit, so it depends on the unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ar1_variance_error_unit_halved",
+        path="uncertis/measurement/quality_control/monitor_baseline_ar1.py",
+        old="_in_units(math.sqrt(cov[1][1]), 2 * power,",
+        new="_in_units(math.sqrt(cov[1][1]), power,",
+        tests=("test_assurance_guard_ar1_origin.Ar1OriginTests.test_unit_scales",),
+        origin="ADR-0501",
+        meaning=(
+            "the error of the variance estimate is scaled back with "
+            "the unit instead of its square"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ar1_no_standardisation",
+        path="uncertis/measurement/quality_control/monitor_baseline_ar1.py",
+        old="    centre, power, z = _standardise(xs)\n",
+        new="    centre, power, z = 0.0, 0, xs\n",
+        tests=("test_assurance_guard_ar1_origin.Ar1OriginTests.test_offsets",),
+        origin="ADR-0501",
+        meaning=(
+            "the AR(1) fit works on the raw series, so a large offset "
+            "or an extreme unit spoils it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_ar1_underflow_to_zero_accepted",
+        path="uncertis/measurement/quality_control/monitor_baseline_ar1.py",
+        old="or (out == 0.0 and value != 0.0)",
+        new="",
+        tests=(
+            "test_assurance_guard_ar1_origin.Ar1OriginTests.test_unit_beyond_the_double_range_is_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a value that underflows to zero when scaled is accepted "
+            "instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_correlation_zero_total_not_refused",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="    if x_total == 0.0 or y_total == 0.0:\n",
+        new="    if False:\n",
+        tests=(
+            "test_assurance_guard_correlation_scale.PairwiseCorrelationScaleTests.test_missing_values_and_constant_column",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a column with no spread is not recognised in a pairwise "
+            "correlation and a division by zero follows"
+        ),
+    ),
+    Mutant(
+        name="adr0501_pearson_constant_sample_accepted",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="    if value is None:\n",
+        new="    if False:\n",
+        tests=(
+            "test_assurance_guard_correlation_scale.PearsonScaleTests.test_constant_sample_is_still_refused",
+        ),
+        origin="ADR-0501",
+        meaning="a constant sample is not refused by the Pearson correlation",
+    ),
+    Mutant(
+        name="adr0501_pairwise_undefined_entry_shown_as_zero",
+        path="uncertis/measurement/data/quality.py",
+        old="math.nan if value is None else value",
+        new="0.0 if value is None else value",
+        tests=(
+            "test_assurance_guard_correlation_scale.PairwiseCorrelationScaleTests.test_missing_values_and_constant_column",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a correlation that is undefined because a column is constant "
+            "appears as zero in the matrix instead of as not-a-number"
+        ),
+    ),
+    Mutant(
+        name="adr0501_correlation_cross_sum_not_corrected",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="    cross = _corrected_cross_sum(x_scaled, y_scaled)\n",
+        new=(
+            "    cross = math.fsum(p * q for p, q in zip(x_scaled, "
+            "y_scaled, strict=True))\n"
+        ),
+        tests=(
+            "test_assurance_guard_correlation_scale.PairwiseCorrelationScaleTests.test_offset_up_to_2_pow_40",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the cross sum of the correlation is a plain sum, so a "
+            "large offset of the data spoils the value"
+        ),
+    ),
+    Mutant(
+        name="adr0501_correlation_no_centring_or_scaling",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="    x_scaled, x_total, _ = _scaled_moments(tuple(xs))\n",
+        new="    x_scaled, x_total, _ = (tuple(xs), math.fsum(v * v for v in xs), 0)\n",
+        tests=(
+            "test_assurance_guard_correlation_scale.PairwiseCorrelationScaleTests.test_missing_values_and_constant_column",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the correlation works on raw values with a plain sum of "
+            "squares, so extreme sizes or offsets give a wrong value"
+        ),
+    ),
+    Mutant(
+        name="adr0501_concordance_mean_difference_from_plain_means",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="delta = _refined_center(tuple(_differences(xs, ys)))",
+        new="delta = math.fsum(xs) / n - math.fsum(ys) / n",
+        tests=(
+            "test_assurance_guard_agreement_origin.ConcordanceOriginTests.test_common_offset",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the concordance correlation takes the difference of the "
+            "means from plain sums, so a large common offset spoils "
+            "it"
+        ),
+    ),
+    Mutant(
+        name="adr0501_concordance_joint_scale_not_used",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="top = max(exponents)",
+        new="top = 0",
+        tests=(
+            "test_assurance_guard_agreement_origin.ConcordanceOriginTests.test_identical_readings_give_one",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the concordance correlation does not scale the three sums "
+            "by one common power of two, so identical readings no longer "
+            "give exactly one"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bland_altman_equal_levels_accepted",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="    if saa == 0.0:",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_agreement_origin.BlandAltmanOriginTests.test_equal_levels_are_still_refused",
+        ),
+        origin="ADR-0501",
+        meaning="a Bland-Altman trend is fitted although every level is equal",
+    ),
+    Mutant(
+        name="adr0501_bland_altman_zero_spread_taken_as_spread",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="    if d_total > 0.0:",
+        new="    if d_total >= 0.0:",
+        tests=(
+            "test_assurance_guard_agreement_origin.BlandAltmanOriginTests.test_constant_difference_at_a_large_offset",
+        ),
+        origin="ADR-0501",
+        meaning="a constant difference at a large offset is treated as having spread",
+    ),
+    Mutant(
+        name="adr0501_bland_altman_slope_not_rescaled",
+        path="uncertis/measurement/comparison/agreement.py",
+        old='beta = _ldexp(slope, d_exp - u_exp, "the trend slope")',
+        new="beta = slope",
+        tests=(
+            "test_assurance_guard_agreement_origin.BlandAltmanOriginTests.test_scale_of_the_unit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the trend slope of a Bland-Altman analysis is returned "
+            "in the internal unit instead of following the unit of "
+            "the readings"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bland_altman_overflowing_difference_accepted",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="if not all(math.isfinite(v) for v in diffs):",
+        new="if False:",
+        tests=(
+            "test_assurance_guard_agreement_origin.BlandAltmanOriginTests.test_overflowing_difference_is_refused_with_a_reason",
+        ),
+        origin="ADR-0501",
+        meaning="a paired difference that overflows is not refused with a reason",
+    ),
+    Mutant(
+        name="adr0501_bland_altman_residual_without_slope",
+        path="uncertis/measurement/comparison/agreement.py",
+        old="residual = [v - slope * u for u, v in zip(u_dev, d_dev, strict=True)]",
+        new="residual = [v for u, v in zip(u_dev, d_dev, strict=True)]",
+        tests=(
+            "test_assurance_guard_agreement_origin.BlandAltmanOriginTests.test_common_offset_of_either_sign",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the residuals of the Bland-Altman trend are formed without "
+            "subtracting the fitted slope, so the standard error is "
+            "wrong"
+        ),
+    ),
+    Mutant(
+        name="adr0501_bland_altman_levels_not_centred",
+        path="uncertis/measurement/comparison/agreement.py",
+        old=(
+            "level_dev = [0.5 * (x - cx) + 0.5 * (y - cy) for x, y "
+            "in zip(xs, ys, strict=True)]"
+        ),
+        new="level_dev = [0.5 * (x + y) for x, y in zip(xs, ys, strict=True)]",
+        tests=(
+            "test_assurance_guard_agreement_origin.BlandAltmanOriginTests.test_common_offset_of_either_sign",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the levels of the Bland-Altman trend are formed from the "
+            "raw readings, so a large common offset spoils them"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gaussian_sequence_mean_not_scaled_back",
+        path="uncertis/measurement/design/sequential/betting.py",
+        old="mean = reference + math.ldexp(mean_dev, exponent)",
+        new="mean = reference + mean_dev",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.GaussianSequenceTests.test_unshifted_bounds_are_the_exact_ones",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the bounds of a Gaussian confidence sequence lose the "
+            "power-of-two scale of the mean deviation"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gaussian_log_e_deviations_not_scaled",
+        path="uncertis/measurement/design/sequential/betting.py",
+        old="scaled, _ = _scaled_deviations(values, mu0)",
+        new="scaled = [v - mu0 for v in values]",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.GaussianLogEProcessTests.test_scale_of_the_unit",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the log e-process of a Gaussian sequence forms its deviations "
+            "without a power-of-two scale, so extreme units overflow"
+        ),
+    ),
+    Mutant(
+        name="adr0501_gaussian_first_reading_equal_to_null_accepted",
+        path="uncertis/measurement/design/sequential/betting.py",
+        old="    if values[0] == mu0:",
+        new="    if False:",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.GaussianLogEProcessTests.test_first_reading_equal_to_the_null_is_still_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "a first reading equal to the null mean is not refused "
+            "with the intended message"
+        ),
+    ),
+    Mutant(
+        name="adr0501_universal_sequence_prior_shift_misplaced",
+        path="uncertis/measurement/design/universal_inference/normal_mean.py",
+        old="residual = (x - prior.mean) - shift",
+        new="residual = x - (prior.mean + shift)",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.UniversalSequenceTests.test_confidence_sequence_follows_an_offset",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the residual of the universal confidence sequence is formed "
+            "in another order, so an offset of the data and the prior "
+            "is not followed exactly"
+        ),
+    ),
+    Mutant(
+        name="adr0501_universal_estimates_reference_zero",
+        path="uncertis/measurement/design/universal_inference/normal_mean.py",
+        old="    distance = 0.0\n    reference = values[0]",
+        new="    distance = 0.0\n    reference = 0.0",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.UniversalSequenceTests.test_estimates_follow_an_offset_of_data_and_prior",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the estimates of the universal sequence are formed about "
+            "zero instead of the first reading, so an offset spoils "
+            "them"
+        ),
+    ),
+    Mutant(
+        name="adr0501_universal_overflowing_squares_accepted",
+        path="uncertis/measurement/design/universal_inference/normal_mean.py",
+        old="if not (math.isfinite(distance) and math.isfinite(ss)):",
+        new="if False:",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.UniversalSequenceTests.test_overflowing_squares_are_refused_with_a_reason",
+        ),
+        origin="ADR-0501",
+        meaning="sums of squares that overflow are not refused with a reason",
+    ),
+    Mutant(
+        name="adr0501_universal_leading_readings_always_differ",
+        path="uncertis/measurement/design/universal_inference/normal_mean.py",
+        old="differs = differs or x != centre",
+        new="differs = True",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.UniversalLogEProcessTests.test_leading_readings_equal_to_the_null_give_minus_infinity",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "leading readings that equal the null mean are counted "
+            "as different, so the log e-process does not start at minus "
+            "infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_universal_log_e_shift_term_dropped",
+        path="uncertis/measurement/design/universal_inference/normal_mean.py",
+        old="out.append(a + 0.5 * n * (_LOG_2PIE + math.log(v / n) + shift_log))",
+        new="out.append(a + 0.5 * n * (_LOG_2PIE + math.log(v / n)))",
+        tests=(
+            "test_assurance_guard_confidence_sequence_origin.UniversalLogEProcessTests.test_shift_of_readings_null_mean_and_prior",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the log e-process of the universal sequence omits the "
+            "term of the unit shift, so it depends on the unit"
+        ),
+    ),
+    Mutant(
+        name="adr0501_huber_no_reference_value",
+        path="uncertis/measurement/data/quality.py",
+        old="    reference = _low_median(x)",
+        new="    reference = 0.0",
+        tests=(
+            "test_assurance_guard_huber_origin.HuberOriginTests.test_offsets_move_the_estimate_and_nothing_else",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Huber location estimate works on the raw values, so "
+            "a large offset changes its weights, scale and iterations"
+        ),
+    ),
+    Mutant(
+        name="adr0501_huber_reference_not_added_back",
+        path="uncertis/measurement/data/quality.py",
+        old="    mu += reference",
+        new="    mu += 0.0",
+        tests=(
+            "test_assurance_guard_huber_origin.HuberOriginTests.test_offsets_move_the_estimate_and_nothing_else",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the Huber location estimate does not add back the reference "
+            "value it was computed about"
+        ),
+    ),
+    Mutant(
+        name="adr0501_huber_scale_about_zero",
+        path="uncertis/measurement/data/quality.py",
+        old="median([abs(d - med) for d in dev])",
+        new="median([abs(d) for d in dev])",
+        tests=(
+            "test_assurance_guard_huber_origin.HuberOriginTests.test_unshifted_estimate_is_the_exact_root",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "the median absolute deviation inside the Huber estimate "
+            "is taken about zero instead of the median"
+        ),
+    ),
+    Mutant(
+        name="adr0501_huber_far_apart_values_accepted",
+        path="uncertis/measurement/data/quality.py",
+        old="if not all(math.isfinite(d) for d in dev):",
+        new="if False:",
+        tests=(
+            "test_assurance_guard_huber_origin.HuberOriginTests.test_values_further_apart_than_the_float_range_are_refused",
+        ),
+        origin="ADR-0501",
+        meaning=(
+            "values that are further apart than the double range are "
+            "accepted by the Huber estimate instead of being refused"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_small_sum_of_squares_not_rescaled",
+        path="uncertis/core/_dense.py",
+        old="    if _SQUARES_REPRESENTABLE <= total < math.inf:\n",
+        new="    if 0.0 <= total < math.inf:\n",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "the Euclidean norm of a vector of tiny entries uses the "
+            "underflowed sum of squares instead of rescaling first"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_overflowed_sum_of_squares_used",
+        path="uncertis/core/_dense.py",
+        old="    if _SQUARES_REPRESENTABLE <= total < math.inf:\n",
+        new="    if _SQUARES_REPRESENTABLE <= total:\n",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "the Euclidean norm of a vector of huge entries uses the "
+            "overflowed sum of squares instead of rescaling first"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_summation_overflow_not_caught",
+        path="uncertis/core/_dense.py",
+        old="    except OverflowError:\n        total = math.inf\n",
+        new="    except OverflowError:\n        raise\n",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "an overflow while summing the squares escapes as an error "
+            "instead of triggering the rescaled computation"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_undefined_component_not_noticed",
+        path="uncertis/core/_dense.py",
+        old="        if v != v:\n            return math.nan\n",
+        new="",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "the norm of a vector with an undefined entry is not-a-number "
+            "only by accident instead of by a check"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_infinite_component_scaled",
+        path="uncertis/core/_dense.py",
+        old="    if math.isinf(largest):\n        return math.inf\n",
+        new="",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "the norm of a vector with an infinite entry goes through "
+            "the rescaling and returns not-a-number instead of infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_beyond_range_raised",
+        path="uncertis/core/_dense.py",
+        old="    except OverflowError:\n        return math.inf\n",
+        new="    except OverflowError:\n        raise\n",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "a norm that exceeds the double range raises an overflow "
+            "error instead of being infinity"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_entries_multiplied_by_the_scale",
+        path="uncertis/core/_dense.py",
+        old="math.ldexp(v, -exponent) ** 2",
+        new="math.ldexp(v, exponent) ** 2",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "the entries are multiplied by the scale instead of divided, "
+            "so the norm is wrong for large or tiny vectors"
+        ),
+    ),
+    Mutant(
+        name="adr0501_norm_scale_not_restored",
+        path="uncertis/core/_dense.py",
+        old="        return math.ldexp(math.sqrt(total), exponent)\n",
+        new="        return math.sqrt(total)\n",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning="the norm of a rescaled vector is returned without restoring the scale",
+    ),
+    Mutant(
+        name="adr0501_norm_square_threshold_too_low",
+        path="uncertis/core/_dense.py",
+        old="_SQUARES_REPRESENTABLE = 2.0**-960\n",
+        new="_SQUARES_REPRESENTABLE = 2.0**-1070\n",
+        tests=("test_assurance_guard_euclidean_norm",),
+        origin="ADR-0501",
+        meaning=(
+            "a sum of squares that has already lost digits to underflow "
+            "is accepted as it stands"
+        ),
+    ),
+    Mutant(
+        name="adr0501_rank_correlation_pair_from_product",
+        path="uncertis/uq/modeling/fitting.py",
+        old=(
+            "            if da == 0.0 or db == 0.0:\n              "
+            "  continue\n            if (da > 0.0) == (db > 0.0):\n"
+        ),
+        new=(
+            "            if da * db == 0.0:\n                continue\n"
+            "            if da * db > 0.0:\n"
+        ),
+        tests=("test_assurance_guard_rank_correlation",),
+        origin="ADR-0501",
+        meaning=(
+            "a pair of observations is classified as concordant or "
+            "discordant from the product of differences, which underflows "
+            "to zero for tiny differences"
+        ),
+    ),
+    Mutant(
+        name="adr0501_rank_correlation_concordance_inverted",
+        path="uncertis/uq/modeling/fitting.py",
+        old="            if (da > 0.0) == (db > 0.0):\n",
+        new="            if (da > 0.0) != (db > 0.0):\n",
+        tests=("test_assurance_guard_rank_correlation",),
+        origin="ADR-0501",
+        meaning=(
+            "concordant and discordant pairs are swapped, so the rank "
+            "correlation has the wrong sign"
+        ),
+    ),
+    Mutant(
+        name="adr0501_rank_correlation_one_sided_tie_counted",
+        path="uncertis/uq/modeling/fitting.py",
+        old="            if da == 0.0 or db == 0.0:\n                continue\n",
+        new="            if da == 0.0 and db == 0.0:\n                continue\n",
+        tests=("test_assurance_guard_rank_correlation",),
+        origin="ADR-0501",
+        meaning="a pair tied in one sample only is counted as concordant or discordant",
+    ),
+    Mutant(
+        name="adr0501_line_posterior_residuals_from_intercept",
+        path="uncertis/uq/bayesian/correlated.py",
+        old="            ((v - ybar) - slope * (u - xbar)) ** 2\n",
+        new="            (v - intercept - slope * u) ** 2\n",
+        tests=("test_assurance_guard_line_posterior",),
+        origin="ADR-0501",
+        meaning=(
+            "the residuals of the line are formed from the intercept, "
+            "so a large offset of the data spoils the posterior"
+        ),
     ),
     # --- end of the numerical assurance block ---
 )
