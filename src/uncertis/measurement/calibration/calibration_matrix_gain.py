@@ -236,6 +236,108 @@ class MatrixGainFit:
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
 
+def _exponent(values: Sequence[float]) -> int:
+    """Return ``e`` such that the largest magnitude lies in ``[2^(e-1), 2^e)``.
+
+    Args:
+        values: Finite numbers.
+
+    Returns:
+        The binary exponent of the largest magnitude, ``0`` when every value
+        is zero.
+
+    References:
+        [EQ-MEAS-CAL-060]. No mathematical equation is evaluated.
+
+    """
+    top = max(abs(v) for v in values)
+    return math.frexp(top)[1] if top > 0.0 else 0
+
+
+def _centre_scale(values: Sequence[float]) -> tuple[list[float], float, int]:
+    """Return the deviations of a column from its mean in units of a power of two.
+
+    The values are first scaled by an exact power of two so that the sum
+    cannot overflow, the mean is the compensated sum divided by ``n`` and then
+    corrected by the mean of the deviations, which removes the rounding of the
+    first mean. The deviations are finally divided by an exact power of two so
+    that the largest has magnitude in ``[0.5, 1)``. A common offset of the
+    values therefore does not reach the deviations: the difference of a value
+    and a mean close to it is exact or nearly so.
+
+    Args:
+        values: Finite numbers.
+
+    Returns:
+        The scaled deviations ``u``, the mean in units of the deviation scale
+        (``mean / 2^e``), and the exponent ``e`` with
+        ``value = mean + 2^e u``.
+
+    References:
+        [EQ-MEAS-CAL-060]. No mathematical equation is evaluated.
+
+    """
+    n = len(values)
+    top = _exponent(values)
+    unit = [math.ldexp(v, -top) for v in values]
+    mean = math.fsum(unit) / n
+    dev = [v - mean for v in unit]
+    shift = math.fsum(dev) / n
+    mean += shift
+    dev = [d - shift for d in dev]
+    low = _exponent(dev)
+    return [math.ldexp(d, -low) for d in dev], math.ldexp(mean, -low), top + low
+
+
+def _scaled(value: float, power: int, what: str) -> float:
+    """Return ``value * 2^power`` or refuse when it is not a finite double.
+
+    Args:
+        value: Number computed in scaled units.
+        power: Exponent that restores the unit of the data.
+        what: Name of the quantity for the message.
+
+    Returns:
+        The product, exact up to the rounding of a subnormal result.
+
+    Raises:
+        ValueError: If the product exceeds the double range.
+
+    References:
+        [EQ-MEAS-CAL-060]. No mathematical equation is evaluated.
+
+    """
+    try:
+        out = math.ldexp(value, power)
+    except OverflowError:
+        out = math.inf
+    if not math.isfinite(out):
+        raise ValueError(
+            f"{what} is not representable as a finite double in the units of the data"
+        )
+    return out
+
+
+def _inverse_entry(value: float, power: int) -> float:
+    """Return ``value * 2^power``, saturating at infinity beyond the double range.
+
+    Args:
+        value: Entry of ``(X'X)^-1`` in scaled units.
+        power: Exponent that restores the unit of the data.
+
+    Returns:
+        The product; ``+-inf`` when the true entry exceeds the largest double.
+
+    References:
+        [EQ-MEAS-CAL-060]. No mathematical equation is evaluated.
+
+    """
+    try:
+        return math.ldexp(value, power)
+    except OverflowError:
+        return math.copysign(math.inf, value)
+
+
 def _split_standards(x: Sequence[object], y: Sequence[object]) -> tuple[Matrix, Matrix]:
     """Validate the reference vectors and the readings.
 
@@ -274,7 +376,14 @@ def matrix_gain_fit(
     solution for a common design) and
     ``cov(vec B) = Sigma_e kron (X'X)^-1``. Without a stated ``Sigma_e`` it
     is estimated by ``R'R / (n - q - 1)`` from the residual matrix ``R``
-    [EQ-MEAS-CAL-060].
+    [EQ-MEAS-CAL-060]. The fit is computed on the deviations of every column
+    of ``x`` and ``y`` from its mean, each divided by a power of two, and the
+    results are brought back to the units of the data, so a common offset of
+    a column does not reach the digits of the gain, of the residuals or of
+    the gain block of the covariance, and a unit of any size is handled as
+    long as the results are representable. A shift ``c`` of ``x`` changes the
+    offset by ``-G c`` and the entries of ``covariance`` and ``design_inverse``
+    that involve the offset; a shift of ``y`` changes only the offset.
 
     Args:
         x: ``n`` exact reference vectors of ``q`` values (scalars allowed
@@ -285,11 +394,15 @@ def matrix_gain_fit(
             ``n >= q + 2``).
 
     Returns:
-        The fit.
+        The fit. An entry of ``design_inverse`` beyond the double range
+        (reference values below about ``1e-154``) is returned as ``inf``
+        with its sign.
 
     Raises:
         ValueError: If the data are invalid, too few, or the design is
-            singular.
+            singular; or if the gain, the offset, the error covariance or
+            the covariance is not representable as a finite double in the
+            units of the data.
 
     References:
         [EQ-MEAS-CAL-060].
@@ -300,41 +413,99 @@ def matrix_gain_fit(
     need = q + 1 if error_covariance is not None else q + 2
     if n < need:
         raise ValueError(f"at least {need} reference standards are required")
-    design = tuple(tuple(row) + (1.0,) for row in xs)
-    dt = transpose(design)
-    gram = matmul(dt, design)
+    xcols = [_centre_scale(col) for col in transpose(xs)]
+    ycols = [_centre_scale(col) for col in transpose(ys)]
+    ex = [e for _, _, e in xcols] + [0]
+    ey = [e for _, _, e in ycols]
+    xmean = [m for _, m, _ in xcols]
+    u = tuple(tuple(xcols[k][0][i] for k in range(q)) for i in range(n))
+    gram = tuple(
+        tuple(math.fsum(u[i][a] * u[i][b] for i in range(n)) for b in range(q))
+        for a in range(q)
+    )
     try:
         c_inv = inverse_spd(gram)
     except ValueError as exc:
         raise ValueError("the reference vectors do not span the design") from exc
-    ycols = transpose(ys)
-    coef = tuple(matvec(c_inv, matvec(dt, col)) for col in ycols)
-    fitted = tuple(matvec(design, c) for c in coef)
-    resid = tuple(tuple(ycols[j][i] - fitted[j][i] for i in range(n)) for j in range(p))
+    coef = tuple(
+        matvec(
+            c_inv,
+            tuple(math.fsum(u[i][a] * w[i] for i in range(n)) for a in range(q)),
+        )
+        for w, _, _ in ycols
+    )
+    resid = tuple(
+        tuple(
+            w[i] - math.fsum(coef[j][a] * u[i][a] for a in range(q)) for i in range(n)
+        )
+        for j, (w, _, _) in enumerate(ycols)
+    )
     dof = n - q - 1
     if error_covariance is None:
-        sigma = tuple(
+        sigma_unit = tuple(
             tuple(
                 math.fsum(resid[j][i] * resid[m][i] for i in range(n)) / dof
                 for m in range(p)
             )
             for j in range(p)
         )
+        sigma = tuple(
+            tuple(
+                _scaled(sigma_unit[j][m], ey[j] + ey[m], "the error covariance")
+                for m in range(p)
+            )
+            for j in range(p)
+        )
     else:
+        sigma_unit = ()
         sigma = _covariance(error_covariance, p, "error_covariance")
     width = q + 1
-    cov = tuple(
-        tuple(sigma[j][m] * c_inv[k][s] for m in range(p) for s in range(width))
+    # (X'X)^-1 of the design (x, 1) in units where column k of x is its own
+    # deviation scale: the gain block is the inverse of the centred Gram
+    # matrix, the offset row carries the mean.
+    cm = matvec(c_inv, tuple(xmean))
+    unit_inv = [
+        [c_inv[a][b] if a < q and b < q else 0.0 for b in range(width)]
+        for a in range(width)
+    ]
+    for a in range(q):
+        unit_inv[a][q] = unit_inv[q][a] = -cm[a]
+    unit_inv[q][q] = 1.0 / n + math.fsum(xmean[a] * cm[a] for a in range(q))
+    c_orig = tuple(
+        tuple(_inverse_entry(unit_inv[a][b], -(ex[a] + ex[b])) for b in range(width))
+        for a in range(width)
+    )
+    offset = []
+    for j, (_, ymean, _) in enumerate(ycols):
+        terms = [ymean] + [-coef[j][a] * xmean[a] for a in range(q)]
+        offset.append(_scaled(math.fsum(terms), ey[j], "an offset"))
+    cov_rows = []
+    for j in range(p):
+        for k in range(width):
+            row = []
+            for m in range(p):
+                for s in range(width):
+                    power = -(ex[k] + ex[s])
+                    if error_covariance is None:
+                        power += ey[j] + ey[m]
+                        unit_sigma = sigma_unit[j][m]
+                    else:
+                        unit_sigma = sigma[j][m]
+                    row.append(
+                        _scaled(unit_sigma * unit_inv[k][s], power, "a covariance")
+                    )
+            cov_rows.append(tuple(row))
+    gain = tuple(
+        tuple(_scaled(coef[j][k], ey[j] - ex[k], "a gain") for k in range(q))
         for j in range(p)
-        for k in range(width)
     )
     return MatrixGainFit(
-        gain=tuple(tuple(c[:q]) for c in coef),
-        offset=tuple(c[q] for c in coef),
-        covariance=cov,
+        gain=gain,
+        offset=tuple(offset),
+        covariance=tuple(cov_rows),
         error_covariance=sigma,
         error_known=error_covariance is not None,
-        design_inverse=c_inv,
+        design_inverse=c_orig,
         n=n,
         dof=dof,
     )

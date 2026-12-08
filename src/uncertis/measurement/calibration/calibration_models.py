@@ -273,8 +273,31 @@ def _orient(signed: float) -> ClosedCurveArea:
     return ClosedCurveArea(signed, abs(signed), name)
 
 
+def _binary_exponent(values: Sequence[float]) -> int:
+    """Return ``e`` such that the largest magnitude lies in ``[2^(e-1), 2^e)``.
+
+    Args:
+        values: Finite numbers.
+
+    Returns:
+        The binary exponent of the largest magnitude; ``0`` when every value
+        is zero.
+
+    References:
+        [EQ-MEAS-CAL-007]. No mathematical equation is evaluated.
+
+    """
+    top = max(abs(v) for v in values)
+    return math.frexp(top)[1] if top > 0.0 else 0
+
+
 def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
     """Return the shoelace area of a closed polygon with its orientation.
+
+    The shoelace sum is evaluated on the vertices relative to the first one,
+    each coordinate divided by an exact power of two, so that the area does
+    not depend on where the polygon lies and the products can neither lose
+    the digits of a large common offset nor overflow or underflow.
 
     Args:
         points: At least three vertices; the polygon is closed implicitly.
@@ -284,7 +307,9 @@ def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
         vertices run counterclockwise.
 
     Raises:
-        ValueError: If fewer than three vertices are given.
+        ValueError: If fewer than three vertices are given, if two vertices
+            are farther apart than the largest double in one coordinate, or
+            if the area itself exceeds the largest double.
 
     References:
         [EQ-MEAS-CAL-007].
@@ -296,11 +321,26 @@ def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
     ]
     if len(pts) < 3:
         raise ValueError("at least three vertices are required")
-    shifted = pts[1:] + pts[:1]
-    total = math.fsum(
-        a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, shifted, strict=True)
-    )
-    return _orient(0.5 * total)
+    x0, y0 = pts[0]
+    dx = [a - x0 for a, _ in pts]
+    dy = [b - y0 for _, b in pts]
+    if not all(math.isfinite(v) for v in dx + dy):
+        raise ValueError(
+            "the distance between two vertices is not representable as a finite double"
+        )
+    ex, ey = _binary_exponent(dx), _binary_exponent(dy)
+    u = [math.ldexp(v, -ex) for v in dx]
+    w = [math.ldexp(v, -ey) for v in dy]
+    terms: list[float] = []
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        terms.append(u[i] * w[j])
+        terms.append(-(u[j] * w[i]))
+    try:
+        signed = math.ldexp(0.5 * math.fsum(terms), ex + ey)
+    except OverflowError:
+        raise ValueError("the area is not representable as a finite double") from None
+    return _orient(signed)
 
 
 def fourier_curve_area(
