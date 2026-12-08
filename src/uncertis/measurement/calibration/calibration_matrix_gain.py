@@ -178,6 +178,18 @@ class MatrixGainFit:
         design_inverse: ``(X'X)^-1`` for the augmented design ``(x, 1)``.
         n: Number of reference standards.
         dof: ``n - q - 1``.
+        centre: The centre ``m`` of the reference values that the fit used,
+            in the units of the data; empty when the fit was not built about
+            a centre.
+        centred_offset: The offsets at the centre, ``b_c = b + G m``, nearest
+            double; empty when absent.
+        centred_offset_error: ``b_c`` minus ``centred_offset``, so that the
+            pair holds ``b_c`` to better than a double (the reading minus
+            ``b_c`` can then be formed without cancellation); empty means
+            zero.
+        centred_covariance: Covariance of the stacked ``(G, b_c)``, laid out
+            like ``covariance``, ``Sigma_e kron (X_c'X_c)^-1`` for the design
+            ``(x - m, 1)``; empty when absent.
 
     References:
         [EQ-MEAS-CAL-060].
@@ -192,6 +204,10 @@ class MatrixGainFit:
     design_inverse: Matrix
     n: int
     dof: int
+    centre: Vector = ()
+    centred_offset: Vector = ()
+    centred_offset_error: Vector = ()
+    centred_covariance: Matrix = ()
 
     @property
     def n_channels(self) -> int:
@@ -254,7 +270,9 @@ def _exponent(values: Sequence[float]) -> int:
     return math.frexp(top)[1] if top > 0.0 else 0
 
 
-def _centre_scale(values: Sequence[float]) -> tuple[list[float], float, int]:
+def _centre_scale(
+    values: Sequence[float],
+) -> tuple[list[float], float, int, float, float]:
     """Return the deviations of a column from its mean in units of a power of two.
 
     The values are first scaled by an exact power of two so that the sum
@@ -270,8 +288,10 @@ def _centre_scale(values: Sequence[float]) -> tuple[list[float], float, int]:
 
     Returns:
         The scaled deviations ``u``, the mean in units of the deviation scale
-        (``mean / 2^e``), and the exponent ``e`` with
-        ``value = mean + 2^e u``.
+        (``mean / 2^e``), the exponent ``e`` with ``value = mean + 2^e u``,
+        the anchor (the first mean, a double in the units of the data) and
+        the lag (the correction to it in units of ``2^e``), so that the mean
+        is ``anchor + 2^e lag`` with no rounding.
 
     References:
         [EQ-MEAS-CAL-060]. No mathematical equation is evaluated.
@@ -281,12 +301,19 @@ def _centre_scale(values: Sequence[float]) -> tuple[list[float], float, int]:
     top = _exponent(values)
     unit = [math.ldexp(v, -top) for v in values]
     mean = math.fsum(unit) / n
+    anchor = mean
     dev = [v - mean for v in unit]
     shift = math.fsum(dev) / n
     mean += shift
     dev = [d - shift for d in dev]
     low = _exponent(dev)
-    return [math.ldexp(d, -low) for d in dev], math.ldexp(mean, -low), top + low
+    return (
+        [math.ldexp(d, -low) for d in dev],
+        math.ldexp(mean, -low),
+        top + low,
+        math.ldexp(anchor, top),
+        math.ldexp(shift, -low),
+    )
 
 
 def _scaled(value: float, power: int, what: str) -> float:
@@ -336,6 +363,57 @@ def _inverse_entry(value: float, power: int) -> float:
         return math.ldexp(value, power)
     except OverflowError:
         return math.copysign(math.inf, value)
+
+
+def _two_sum(a: float, b: float) -> tuple[float, float]:
+    """Return ``(s, e)`` with ``s = fl(a + b)`` and ``a + b = s + e`` exactly.
+
+    Args:
+        a: First number.
+        b: Second number.
+
+    Returns:
+        The rounded sum and its rounding error.
+
+    References:
+        [EQ-MEAS-CAL-061]. No mathematical equation is evaluated.
+
+    """
+    total = a + b
+    bb = total - a
+    return total, (a - (total - bb)) + (b - bb)
+
+
+def _augmented_inverse(c_inv: Matrix, mean: Vector, n: int) -> list[list[float]]:
+    """Return ``(X'X)^-1`` of the design ``(x, 1)`` from the centred Gram inverse.
+
+    With ``x = m + u`` and ``u`` of zero mean, ``X'X`` is block diagonal in
+    ``(u, 1)`` and the design ``(x, 1)`` is ``(u, 1)`` times a unit lower
+    triangular matrix that carries ``m``; the inverse is
+    ``[[C^-1, -C^-1 m], [-m' C^-1, 1/n + m' C^-1 m]]`` with ``C = U'U``.
+
+    Args:
+        c_inv: Inverse of the centred Gram matrix ``U'U``.
+        mean: The mean ``m`` in the units of the deviations.
+        n: Number of standards.
+
+    Returns:
+        The ``(q + 1)`` by ``(q + 1)`` matrix in the same units.
+
+    References:
+        [EQ-MEAS-CAL-060]. No other equation is evaluated.
+
+    """
+    q = len(c_inv)
+    cm = matvec(c_inv, mean)
+    out = [
+        [c_inv[a][b] if a < q and b < q else 0.0 for b in range(q + 1)]
+        for a in range(q + 1)
+    ]
+    for a in range(q):
+        out[a][q] = out[q][a] = -cm[a]
+    out[q][q] = 1.0 / n + math.fsum(mean[a] * cm[a] for a in range(q))
+    return out
 
 
 def _split_standards(x: Sequence[object], y: Sequence[object]) -> tuple[Matrix, Matrix]:
@@ -415,9 +493,9 @@ def matrix_gain_fit(
         raise ValueError(f"at least {need} reference standards are required")
     xcols = [_centre_scale(col) for col in transpose(xs)]
     ycols = [_centre_scale(col) for col in transpose(ys)]
-    ex = [e for _, _, e in xcols] + [0]
-    ey = [e for _, _, e in ycols]
-    xmean = [m for _, m, _ in xcols]
+    ex = [c[2] for c in xcols] + [0]
+    ey = [c[2] for c in ycols]
+    xmean = [c[1] for c in xcols]
     u = tuple(tuple(xcols[k][0][i] for k in range(q)) for i in range(n))
     gram = tuple(
         tuple(math.fsum(u[i][a] * u[i][b] for i in range(n)) for b in range(q))
@@ -432,13 +510,13 @@ def matrix_gain_fit(
             c_inv,
             tuple(math.fsum(u[i][a] * w[i] for i in range(n)) for a in range(q)),
         )
-        for w, _, _ in ycols
+        for w, *_ in ycols
     )
     resid = tuple(
         tuple(
             w[i] - math.fsum(coef[j][a] * u[i][a] for a in range(q)) for i in range(n)
         )
-        for j, (w, _, _) in enumerate(ycols)
+        for j, (w, *_) in enumerate(ycols)
     )
     dof = n - q - 1
     if error_covariance is None:
@@ -463,38 +541,61 @@ def matrix_gain_fit(
     # (X'X)^-1 of the design (x, 1) in units where column k of x is its own
     # deviation scale: the gain block is the inverse of the centred Gram
     # matrix, the offset row carries the mean.
-    cm = matvec(c_inv, tuple(xmean))
-    unit_inv = [
-        [c_inv[a][b] if a < q and b < q else 0.0 for b in range(width)]
-        for a in range(width)
-    ]
-    for a in range(q):
-        unit_inv[a][q] = unit_inv[q][a] = -cm[a]
-    unit_inv[q][q] = 1.0 / n + math.fsum(xmean[a] * cm[a] for a in range(q))
+    unit_inv = _augmented_inverse(c_inv, tuple(xmean), n)
     c_orig = tuple(
         tuple(_inverse_entry(unit_inv[a][b], -(ex[a] + ex[b])) for b in range(width))
         for a in range(width)
     )
     offset = []
-    for j, (_, ymean, _) in enumerate(ycols):
+    for j, (_, ymean, *_) in enumerate(ycols):
         terms = [ymean] + [-coef[j][a] * xmean[a] for a in range(q)]
         offset.append(_scaled(math.fsum(terms), ey[j], "an offset"))
-    cov_rows = []
+
+    def stacked(inv_unit: list[list[float]]) -> tuple[Vector, ...]:
+        """Return ``Sigma_e kron (X'X)^-1`` in the units of the data.
+
+        Args:
+            inv_unit: ``(X'X)^-1`` in units of the deviations.
+
+        Returns:
+            The stacked covariance.
+
+        References:
+            [EQ-MEAS-CAL-060].
+
+        """
+        rows = []
+        for j in range(p):
+            for k in range(width):
+                row = []
+                for m in range(p):
+                    for s in range(width):
+                        power = -(ex[k] + ex[s])
+                        if error_covariance is None:
+                            power += ey[j] + ey[m]
+                            unit_sigma = sigma_unit[j][m]
+                        else:
+                            unit_sigma = sigma[j][m]
+                        row.append(
+                            _scaled(unit_sigma * inv_unit[k][s], power, "a covariance")
+                        )
+                rows.append(tuple(row))
+        return tuple(rows)
+
+    cov_rows = stacked(unit_inv)
+    lag_x = tuple(c[4] for c in xcols)
+    centred_cov = stacked(_augmented_inverse(c_inv, lag_x, n))
+    centred_hi, centred_lo = [], []
     for j in range(p):
-        for k in range(width):
-            row = []
-            for m in range(p):
-                for s in range(width):
-                    power = -(ex[k] + ex[s])
-                    if error_covariance is None:
-                        power += ey[j] + ey[m]
-                        unit_sigma = sigma_unit[j][m]
-                    else:
-                        unit_sigma = sigma[j][m]
-                    row.append(
-                        _scaled(unit_sigma * unit_inv[k][s], power, "a covariance")
-                    )
-            cov_rows.append(tuple(row))
+        lag_y = ycols[j][4]
+        delta = _scaled(
+            math.fsum([lag_y] + [-coef[j][a] * lag_x[a] for a in range(q)]),
+            ey[j],
+            "a centred offset",
+        )
+        hi, lo = _two_sum(ycols[j][3], delta)
+        centred_hi.append(hi)
+        centred_lo.append(lo)
     gain = tuple(
         tuple(_scaled(coef[j][k], ey[j] - ex[k], "a gain") for k in range(q))
         for j in range(p)
@@ -502,12 +603,16 @@ def matrix_gain_fit(
     return MatrixGainFit(
         gain=gain,
         offset=tuple(offset),
-        covariance=tuple(cov_rows),
+        covariance=cov_rows,
         error_covariance=sigma,
         error_known=error_covariance is not None,
         design_inverse=c_orig,
         n=n,
         dof=dof,
+        centre=tuple(c[3] for c in xcols),
+        centred_offset=tuple(centred_hi),
+        centred_offset_error=tuple(centred_lo),
+        centred_covariance=centred_cov,
     )
 
 
@@ -640,7 +745,16 @@ def matrix_gain_inverse_prediction(
     ``cov(x) = J cov(vec B) J' + M Sigma_0 M'`` with ``M = A^-1 G'W``
     [EQ-MEAS-CAL-061]. For ``p = q`` the weights do not matter and ``r = 0``.
     The default weight is the identity for ``p = q`` and ``Sigma_0^-1``
-    otherwise.
+    otherwise. When the fit carries the centre ``m`` of its reference values
+    (every fit of :func:`matrix_gain_fit` does), the estimate is computed
+    about it: ``s = y0 - b_c`` with ``b_c = b + G m`` the offset at the centre
+    (formed as a pair of doubles, so that ``y0 - b_c`` has no cancellation),
+    ``x - m = A^-1 G'W s``, and the covariance uses ``xt = (x - m, 1)`` and
+    the covariance of ``(G, b_c)``. The centre is a function of the exact
+    reference values, so the covariance of ``x`` is that of ``x - m``, and a
+    common offset of the reference values or of the readings does not reach
+    its digits. ``parameter_jacobian`` is reported with respect to ``(G, b)``
+    in either case. A fit without these fields is handled as before.
 
     Args:
         fit: The calibration fit.
@@ -684,7 +798,20 @@ def matrix_gain_inverse_prediction(
         a_inv = inverse_spd(matmul(gw, g))
     except ValueError as exc:
         raise ValueError("the gain matrix must have full column rank") from exc
-    s = tuple(a - b for a, b in zip(y0, fit.offset, strict=True))
+    centred = (
+        bool(fit.centred_covariance)
+        and len(fit.centre) == q
+        and len(fit.centred_offset) == p
+    )
+    if centred:
+        low = fit.centred_offset_error or (0.0,) * p
+        s = tuple(
+            (a - b) - e for a, b, e in zip(y0, fit.centred_offset, low, strict=True)
+        )
+        cov_b = fit.centred_covariance
+    else:
+        s = tuple(a - b for a, b in zip(y0, fit.offset, strict=True))
+        cov_b = fit.covariance
     x = matvec(a_inv, matvec(gw, s))
     gx = matvec(g, x)
     resid = tuple(a - b for a, b in zip(s, gx, strict=True))
@@ -700,7 +827,14 @@ def matrix_gain_inverse_prediction(
                 v[k] += wr[j]
             cols.append(matvec(a_inv, tuple(v)))
     jac = transpose(tuple(cols))
-    cov_theta = matmul(matmul(jac, fit.covariance), transpose(jac))
+    cov_theta = matmul(matmul(jac, cov_b), transpose(jac))
+    if centred:
+        jac_gb = [list(row) for row in jac]
+        for j in range(p):
+            for k in range(q):
+                for row in jac_gb:
+                    row[j * width + k] += row[j * width + q] * fit.centre[k]
+        jac = tuple(tuple(row) for row in jac_gb)
     cov_y = matmul(matmul(m, sigma0), transpose(m))
     cov = tuple(
         tuple(
@@ -709,6 +843,8 @@ def matrix_gain_inverse_prediction(
         )
         for i in range(q)
     )
+    if centred:
+        x = tuple(a + b for a, b in zip(x, fit.centre, strict=True))
     return MatrixGainInverse(
         x=x,
         covariance=cov,
