@@ -9,6 +9,11 @@ from collections.abc import Sequence
 Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]
 
+#: Smallest sum of squares that is taken as it stands. A sum this large has
+#: its largest square above ``2**-960 / n``, so the squares that are subnormal
+#: or underflow are below its rounding.
+_SQUARES_REPRESENTABLE = 2.0**-960
+
 
 def dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the inner product of two equally long vectors.
@@ -55,13 +60,53 @@ def euclidean_norm(values: Sequence[float]) -> float:
         values: Vector.
 
     Returns:
-        ``||values||_2``.
+        ``||values||_2``. Where the squares of the components are
+        representable this is the root of their correctly rounded sum.
+        Where they are not (components above about ``1.3e154``, or a sum
+        of squares below ``2**-960``) the vector is first divided by a
+        power of two, which is exact, so the norm is finite whenever it
+        is representable and keeps its digits for small vectors. A norm
+        beyond the largest double is ``inf``; an undefined component
+        gives ``nan``.
 
     References:
         [EQ-INV-PDE2-005].
 
     """
-    return math.sqrt(math.fsum(v * v for v in values))
+    try:
+        total = math.fsum(v * v for v in values)
+    except OverflowError:
+        total = math.inf
+    if _SQUARES_REPRESENTABLE <= total < math.inf:
+        return math.sqrt(total)
+    return _scaled_euclidean_norm(values)
+
+
+def _scaled_euclidean_norm(values: Sequence[float]) -> float:
+    """Return the Euclidean norm of a vector divided by a power of two first.
+
+    The largest magnitude is brought into ``[0.5, 1)``, so no square
+    overflows and the squares that underflow are below the rounding of
+    the sum. The division and the final multiplication are exact unless
+    the norm itself is subnormal or beyond the largest double.
+
+    References:
+        [EQ-INV-PDE2-005]. No new equation is introduced.
+
+    """
+    largest = 0.0
+    for v in values:
+        if v != v:
+            return math.nan
+        largest = max(largest, abs(v))
+    if math.isinf(largest):
+        return math.inf
+    exponent = math.frexp(largest)[1]
+    total = math.fsum(math.ldexp(v, -exponent) ** 2 for v in values)
+    try:
+        return math.ldexp(math.sqrt(total), exponent)
+    except OverflowError:
+        return math.inf
 
 
 def hypot_norm(vector: Sequence[float]) -> float:

@@ -18,6 +18,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     HouseholderQR,
@@ -51,7 +52,7 @@ def _norm(vector: Sequence[float]) -> float:
         [REF-GOLUB-VANLOAN-2013, Section 2.2]. No named equation is needed.
 
     """
-    return math.sqrt(math.fsum(value * value for value in vector))
+    return _euclidean_norm(vector)
 
 
 @dataclass(frozen=True, slots=True)
