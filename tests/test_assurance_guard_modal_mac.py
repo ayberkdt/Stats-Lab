@@ -2,9 +2,10 @@
 
 ``MAC = (a' b)^2 / ((a' a)(b' b))`` is a ratio of fourth-degree quantities.
 Formed from the shapes as given, the products overflow for components above
-about ``1e77`` and vanish below about ``1e-77``, and a quotient of two
-infinities was returned as ``1.0``. The expected values here are exact
-rational numbers.
+about ``1e77`` and lose their bits below about ``1e-77``: the pair of these
+tests, whose criterion is ``121/196``, gave ``0.6667`` at ``2^-270`` and
+``1.0`` at ``2^531``, where a quotient of two infinities is not a number.
+The expected values here are exact rational numbers.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ FIRST = (1.0, 2.0, 3.0)
 SECOND = (3.0, 1.0, 2.0)
 # (3 + 2 + 6)^2 / (14 * 14)
 EXPECTED = 121.0 / 196.0
-EXPONENTS = (-1000, -664, -531, -332, 0, 332, 531, 664, 997)
+EXPONENTS = (-1000, -664, -531, -332, -270, 0, 256, 332, 531, 664, 997)
 
 
 def scaled(vector: tuple[float, ...], exponent: int) -> tuple[float, ...]:
@@ -53,7 +54,7 @@ class TestModalAssuranceCriterionUnit(unittest.TestCase):
                     self.assertAlmostEqual(value, EXPECTED, places=15)
 
     def test_orthogonal_shapes_stay_orthogonal(self) -> None:
-        """Orthogonal shapes give zero, where infinity over infinity gave one."""
+        """Orthogonal shapes give zero at every unit."""
         for exponent in (-531, 332, 531, 997):
             with self.subTest(exponent=exponent):
                 first = scaled((1.0, 1.0, 0.0), exponent)
