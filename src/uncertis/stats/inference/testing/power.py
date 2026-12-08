@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
@@ -69,6 +69,38 @@ def _check_design(design: object) -> Design:
     raise ValueError("design must be 'one-sample', 'two-sample', or 'paired'")
 
 
+_UNIT_WINDOW = 100
+
+
+def _unit_exponent(*samples: Sequence[float]) -> int:
+    """Return the binary exponent that brings the samples' peak into ``[1/2, 1)``.
+
+    ``0`` is returned for an all-zero input and when the peak already lies
+    within ``2**-100`` to ``2**100``, so ordinary data are not rescaled.
+
+    References:
+        [REF-COHEN-1988, Chapter 2]. No equation is evaluated.
+
+    """
+    peak = max(abs(value) for sample in samples for value in sample)
+    if not peak > 0.0:
+        return 0
+    exponent = math.frexp(peak)[1]
+    return exponent if abs(exponent) > _UNIT_WINDOW else 0
+
+
+def _in_unit(sample: Sequence[float], exponent: int) -> tuple[float, ...]:
+    """Return the sample multiplied by ``2**-exponent`` (exact).
+
+    References:
+        [REF-COHEN-1988, Chapter 2]. No equation is evaluated.
+
+    """
+    if exponent == 0:
+        return tuple(sample)
+    return tuple(math.ldexp(value, -exponent) for value in sample)
+
+
 def _sample_with_variation(values: Iterable[object], name: str) -> tuple[float, ...]:
     """Materialize a sample of at least two values with positive variance.
 
@@ -106,10 +138,15 @@ def pooled_standard_deviation(
     Returns:
         ``s_p = sqrt(((n1-1) s1^2 + (n2-1) s2^2) / (n1 + n2 - 2))``.
 
+    The statistic carries the unit of the data. Samples whose magnitude lies
+    outside ``2**-100`` to ``2**100`` are scaled by an exact power of two for
+    the computation and the result is scaled back.
+
     Raises:
         TypeError: If observations are not real.
         ValueError: If a sample has fewer than two values or both samples are
-            constant.
+            constant, or the result is not representable in the units of the
+            data.
 
     Equation:
         [EQ-INF-T-002].
@@ -122,6 +159,31 @@ def pooled_standard_deviation(
     b = coerce_finite_sample(second, name="second")
     if len(a) < 2 or len(b) < 2:
         raise ValueError("each sample must contain at least two observations")
+    exponent = _unit_exponent(a, b)
+    value = _pooled_deviation(_in_unit(a, exponent), _in_unit(b, exponent))
+    if exponent == 0:
+        return value
+    try:
+        restored = math.ldexp(value, exponent)
+    except OverflowError:
+        restored = math.inf
+    if not math.isfinite(restored) or restored == 0.0:
+        raise ValueError(
+            "pooled standard deviation is not representable in the units of the data"
+        )
+    return restored
+
+
+def _pooled_deviation(a: Sequence[float], b: Sequence[float]) -> float:
+    """Return the pooled standard deviation of two samples in their own unit.
+
+    Raises:
+        ValueError: If the pooled variance is zero.
+
+    References:
+        [REF-CASELLA-BERGER-2002, Chapter 11]. Equation [EQ-INF-T-002].
+
+    """
     pooled_variance = (
         (len(a) - 1) * statistics.variance(a) + (len(b) - 1) * statistics.variance(b)
     ) / (len(a) + len(b) - 2)
@@ -151,10 +213,15 @@ def cohens_d(
         One-sample ``(x_bar - mu_0) / s``, two-sample
         ``(x_bar_1 - x_bar_2) / s_p``, or paired ``d_bar / s_d``.
 
+    The effect size is a ratio, so it does not depend on the unit of the
+    data: samples (and ``null_value``) whose magnitude lies outside
+    ``2**-100`` to ``2**100`` are scaled by an exact power of two first.
+
     Raises:
         TypeError: If observations are not real.
         ValueError: If sample sizes or variation are insufficient, or paired
-            samples have unequal lengths.
+            samples have unequal lengths, or ``null_value`` is too large to
+            be compared with the scaled sample.
 
     Equation:
         [EQ-INF-ES-001].
@@ -167,10 +234,20 @@ def cohens_d(
     if second is None:
         if paired:
             raise ValueError("paired effect size requires a second sample")
-        sample = _sample_with_variation(first, "first")
-        return (statistics.fmean(sample) - reference) / statistics.stdev(sample)
+        raw = coerce_finite_sample(first, name="first")
+        exponent = _unit_exponent(raw)
+        sample = _sample_with_variation(_in_unit(raw, exponent), "first")
+        try:
+            centre = math.ldexp(reference, -exponent) if exponent else reference
+        except OverflowError:
+            raise ValueError(
+                "null_value is too large to be compared with a sample of this scale"
+            ) from None
+        return (statistics.fmean(sample) - centre) / statistics.stdev(sample)
     a = coerce_finite_sample(first, name="first")
     b = coerce_finite_sample(second, name="second")
+    exponent = _unit_exponent(a, b)
+    a, b = _in_unit(a, exponent), _in_unit(b, exponent)
     if paired:
         if len(a) != len(b):
             raise ValueError("paired samples must have equal lengths")
@@ -178,7 +255,7 @@ def cohens_d(
             [x - y for x, y in zip(a, b, strict=True)], "differences"
         )
         return statistics.fmean(differences) / statistics.stdev(differences)
-    return (statistics.fmean(a) - statistics.fmean(b)) / pooled_standard_deviation(a, b)
+    return (statistics.fmean(a) - statistics.fmean(b)) / _pooled_deviation(a, b)
 
 
 def hedges_correction(degrees_of_freedom: float) -> float:
