@@ -63,6 +63,12 @@ Main entry points:
         singular matrix; ``structural_rank``; and the optional SciPy
         interoperability ``to_scipy_csr``, ``from_scipy_sparse`` and
         ``scipy_splu_solve`` (lazy import, a comparator only).
+    ``SymmetricSemiseparable`` (experimental): semiseparable-plus-diagonal
+        matrices in generator form with ``O(n r^2)`` product, ``L D L'``
+        factorization, solve and log-determinant.
+    ``matrix_exponential``, ``discretize_linear_sde``,
+        ``stationary_covariance`` (experimental): linear time-invariant
+        stochastic systems of small state dimension.
 
 Assumptions:
     Matrices are finite, dense, and small enough for ``O(n^3)`` pure-Python
@@ -247,6 +253,13 @@ from uncertis.numerics.linalg.krylov import (
     power_iteration,
     randomized_svd,
 )
+from uncertis.numerics.linalg.lyapunov import (
+    discretize_linear_sde,
+    lyapunov_residual,
+    matrix_exponential,
+    solve_continuous_lyapunov,
+    stationary_covariance,
+)
 from uncertis.numerics.linalg.minres import check_operator_symmetry, minres
 from uncertis.numerics.linalg.minres_qlp import MinresQlpResult, minres_qlp
 from uncertis.numerics.linalg.operators import (
@@ -293,6 +306,10 @@ from uncertis.numerics.linalg.qr import (
     DEFAULT_RANK_TOLERANCE,
     HouseholderQR,
     householder_qr,
+)
+from uncertis.numerics.linalg.semiseparable import (
+    SemiseparableLDL,
+    SymmetricSemiseparable,
 )
 from uncertis.numerics.linalg.sparse import (
     BarStiffness,
@@ -350,6 +367,13 @@ from uncertis.numerics.linalg.svd import (
 )
 
 __all__ = [
+    "SemiseparableLDL",
+    "SymmetricSemiseparable",
+    "discretize_linear_sde",
+    "lyapunov_residual",
+    "matrix_exponential",
+    "solve_continuous_lyapunov",
+    "stationary_covariance",
     "AdjointTestResult",
     "BackwardErrorEstimate",
     "BlockDiagonalCovariance",

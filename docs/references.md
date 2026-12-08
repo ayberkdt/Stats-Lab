@@ -6729,7 +6729,9 @@ DOI: [10.1137/1.9780898717570](https://doi.org/10.1137/1.9780898717570).
 Charles M. Stein. "Estimation of the Mean of a Multivariate Normal
 Distribution." *The Annals of Statistics* 9(6), 1135-1151, 1981. Cited for
 Stein's unbiased risk estimate, `||r||^2 + 2 sigma^2 df - m sigma^2` for a
-linear smoother. Metadata checked against Crossref (2026-11-26).
+linear smoother, and for attribution of the identity `E[x h(x)] = sigma^2
+E[h'(x)]` behind [EQ-DA-MOMENT-001], which is derived in the equation
+registry. Metadata checked against Crossref (2026-11-26).
 DOI: [10.1214/aos/1176345632](https://doi.org/10.1214/aos/1176345632).
 
 ## REF-MALLOWS-1973
@@ -9530,3 +9532,75 @@ the Crossref record names no author, which is given here as the article is
 generally cited. The article itself was not consulted: [EQ-DA-QUOTIENT-001]
 and [EQ-DA-RADIAL-001] are derived in the equation registry and their
 acceptance checks are this library's own.
+
+## REF-PARK-SCHEERES-2006
+
+Ryan S. Park and Daniel J. Scheeres. "Nonlinear Mapping of Gaussian
+Statistics: Theory and Applications to Spacecraft Trajectory Design."
+*Journal of Guidance, Control, and Dynamics* 29(6), 1367-1375, 2006.
+DOI: [10.2514/1.20177](https://doi.org/10.2514/1.20177).
+Cited for attribution of state transition tensors and of the propagation of
+Gaussian statistics through a Taylor expansion of a flow. Metadata checked
+against Crossref (2026-12-08). The article itself was not consulted:
+[EQ-DA-FLOW-001], [EQ-DA-STT-001], [EQ-DA-MOMENT-001] and
+[EQ-DA-MOMENT-002] are derived in the equation registry and their acceptance
+checks are this library's own.
+
+## REF-ISSERLIS-1918
+
+L. Isserlis. "On a Formula for the Product-Moment Coefficient of any Order
+of a Normal Frequency Distribution in any Number of Variables." *Biometrika*
+12(1-2), 134-139, 1918.
+DOI: [10.1093/biomet/12.1-2.134](https://doi.org/10.1093/biomet/12.1-2.134).
+Cited for attribution of the pairing formula for the moments of a centred
+Gaussian vector. Metadata checked against Crossref (2026-12-08). The article
+itself was not consulted: [EQ-DA-MOMENT-001] is derived in the equation
+registry, and the pairing sum is computed independently in a test.
+
+## REF-EIDELMAN-GOHBERG-1999
+
+Y. Eidelman and I. Gohberg. "On a New Class of Structured Matrices."
+*Integral Equations and Operator Theory* 34(3), 293-324, 1999.
+DOI: [10.1007/BF01300581](https://doi.org/10.1007/BF01300581).
+Cited for attribution of matrices given by generators with transitions
+(quasiseparable matrices) and of linear-time algorithms on the generators.
+Metadata checked against Crossref (2026-12-08). The article itself was not
+consulted: [EQ-LINALG-SEMISEP-001] to [EQ-LINALG-SEMISEP-005] are derived in
+the equation registry for the symmetric case and checked in rational
+arithmetic.
+
+## REF-FOREMAN-MACKEY-2017
+
+Daniel Foreman-Mackey, Eric Agol, Sivaram Ambikasaran, and Ruth Angus. "Fast
+and Scalable Gaussian Process Modeling with Applications to Astronomical
+Time Series." *The Astronomical Journal* 154(6), 220, 2017.
+DOI: [10.3847/1538-3881/aa9332](https://doi.org/10.3847/1538-3881/aa9332).
+Cited for attribution of Gaussian process likelihoods in linear time from the
+semiseparable structure of the covariance matrix. Metadata checked against
+Crossref (2026-12-08). The article itself was not consulted:
+[EQ-LINALG-SEMISEP-003] and [EQ-SUR-SSGP-007] are derived in the equation
+registry and no code of the software described there was used or read.
+
+## REF-VAN-LOAN-1978
+
+C. Van Loan. "Computing Integrals Involving the Matrix Exponential." *IEEE
+Transactions on Automatic Control* 23(3), 395-404, 1978.
+DOI: [10.1109/TAC.1978.1101743](https://doi.org/10.1109/TAC.1978.1101743).
+Cited for attribution of the block-matrix exponential that gives the
+transition matrix and the accumulated noise covariance of a linear stochastic
+differential equation together. Metadata checked against Crossref
+(2026-12-08). The article itself was not consulted: [EQ-LINALG-LTI-002] is
+verified in the equation registry and checked in rational arithmetic.
+
+## REF-HARTIKAINEN-SARKKA-2010
+
+Jouni Hartikainen and Simo Särkkä. "Kalman Filtering and Smoothing Solutions
+to Temporal Gaussian Process Regression Models." *2010 IEEE International
+Workshop on Machine Learning for Signal Processing*, 379-384, 2010.
+DOI: [10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113).
+Cited for attribution of Gaussian process regression on a line by a Kalman
+filter and smoother on a state-space form of the kernel, and of the
+state-space form of the Matern family. Metadata checked against Crossref
+(2026-12-08; the record spells the second author "Sarkka"). The article
+itself was not consulted: [EQ-SUR-SSGP-001] to [EQ-SUR-SSGP-006] are derived
+in the equation registry and checked against the dense formulas.

@@ -20,6 +20,10 @@ Main entry points:
         proximal maps (experimental, 0.28): non-smooth convex optimization
         on matrix-free operators; ``trust_region_newton_cg`` with
         ``steihaug_cg`` for Hessian-action Newton steps.
+    ``sparse_least_squares``, ``sparse_derivative_problem`` and the
+        sparse derivative providers (experimental): compressed sparse
+        Jacobians and Hessians for the matrix-free least-squares solver
+        and the sparse interior-point method.
 
 Assumptions:
     The minimizers find a local minimum near the start; nothing certifies a
@@ -238,6 +242,15 @@ from uncertis.numerics.optimize.results import (
     RootResult,
 )
 from uncertis.numerics.optimize.root_finding import brent_root
+from uncertis.numerics.optimize.sparse_derivatives import (
+    SparseDerivativeProblem,
+    SparseHessianProvider,
+    SparseJacobianProvider,
+    SparseLeastSquaresResult,
+    SparseWeightedHessianProvider,
+    sparse_derivative_problem,
+    sparse_least_squares,
+)
 from uncertis.numerics.optimize.stochastic.adam import AdamResult, adam_minimize
 from uncertis.numerics.optimize.stochastic.sample_average import (
     SAAResult,
@@ -295,6 +308,13 @@ from uncertis.numerics.optimize.unconstrained.trust_region import (
 )
 
 __all__ = [
+    "SparseDerivativeProblem",
+    "SparseHessianProvider",
+    "SparseJacobianProvider",
+    "SparseLeastSquaresResult",
+    "SparseWeightedHessianProvider",
+    "sparse_derivative_problem",
+    "sparse_least_squares",
     "OperatorLMIteration",
     "OperatorLeastSquaresResult",
     "derivative_product_callbacks",

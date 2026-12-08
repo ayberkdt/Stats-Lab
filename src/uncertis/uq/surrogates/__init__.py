@@ -56,6 +56,11 @@ Main entry points:
         mean-and-variance interface and the refit hook that active-learning
         reliability methods accept (``GaussianProcessFactory`` implements the
         hook for a GP).
+    ``state_space_gp_log_likelihood``, ``state_space_gp_posterior``
+        (experimental): Gaussian process regression on a line in linear
+        time for kernels with a state-space form (``matern_kernel``,
+        ``sum_kernel``, ``product_kernel``), with
+        ``semiseparable_gp_log_likelihood`` as a second route.
 
 Assumptions:
     The response is a smooth deterministic function of the inputs (a GP with
@@ -343,6 +348,19 @@ from uncertis.uq.surrogates.sparse_chaos import (
     least_angle_regression,
     sparse_polynomial_chaos_from_samples,
 )
+from uncertis.uq.surrogates.state_space_gp import (
+    StateSpaceGPPosterior,
+    StateSpaceKernel,
+    StateSpaceModel,
+    matern_kernel,
+    product_kernel,
+    semiseparable_gp_covariance,
+    semiseparable_gp_log_likelihood,
+    state_space_gp_log_likelihood,
+    state_space_gp_log_likelihood_gradient,
+    state_space_gp_posterior,
+    sum_kernel,
+)
 from uncertis.uq.surrogates.stochastic_kriging import (
     StochasticKriging,
     fit_stochastic_kriging,
@@ -350,6 +368,17 @@ from uncertis.uq.surrogates.stochastic_kriging import (
 )
 
 __all__ = [
+    "StateSpaceGPPosterior",
+    "StateSpaceKernel",
+    "StateSpaceModel",
+    "matern_kernel",
+    "product_kernel",
+    "semiseparable_gp_covariance",
+    "semiseparable_gp_log_likelihood",
+    "state_space_gp_log_likelihood",
+    "state_space_gp_log_likelihood_gradient",
+    "state_space_gp_posterior",
+    "sum_kernel",
     "ChannelSpec",
     "SyntheticChannel",
     "simulate_telemetry",
