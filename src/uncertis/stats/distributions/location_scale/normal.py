@@ -13,7 +13,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import (
     density_from_log,
     log_standard_normal_cdf,
@@ -282,6 +285,11 @@ class Normal(ContinuousDistribution):
     def variance(self) -> float:
         """Return variance ``Var(X)``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-NORM-004].
 
@@ -289,7 +297,20 @@ class Normal(ContinuousDistribution):
             [REF-CASELLA-BERGER-2002, Section 3.3].
 
         """
-        return self.sigma**2
+        return finite_or_overflow(self.sigma * self.sigma, "Normal", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sigma``, read from the parameter.
+
+        Equation:
+            [EQ-DIST-NORM-004].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Section 3.3].
+
+        """
+        return self.sigma
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

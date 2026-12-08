@@ -379,6 +379,19 @@ class Mixture(ContinuousDistribution):
             terms.append(weight * value)
         return math.fsum(terms)
 
+    def _standardized_moment(self, order: int) -> float:
+        """Return ``E[(X - mu)^order] / sigma^order`` from the central moment.
+
+        A mixture has no closed form of its standard deviation that avoids the
+        variance, so the standardization divides by ``variance^(order/2)``.
+
+        References:
+            [EQ-DIST-MIXTURE-002], [REF-MCLACHLAN-PEEL-2000, Chapter 1].
+
+        """
+        variance = float(self.variance)
+        return self._central_moment(order) / math.pow(variance, 0.5 * order)
+
     @property
     def entropy(self) -> float:
         """Return ``-int f log f`` by adaptive quadrature in ``x``.

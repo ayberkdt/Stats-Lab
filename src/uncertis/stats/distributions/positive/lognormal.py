@@ -13,7 +13,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log
 from uncertis.stats.distributions.constraints import FINITE_REAL, POSITIVE_FINITE
 from uncertis.stats.distributions.location_scale.normal import Normal
@@ -317,8 +320,15 @@ class LogNormal(ContinuousDistribution):
     def variance(self) -> float:
         """Return the lognormal variance.
 
+        The variance is ``exp(2 log std)``, with the logarithm of the
+        standard deviation formed first, so ``exp(2 mu + sigma^2)`` and
+        ``expm1(sigma^2)`` are never formed separately (either of them can
+        leave the float range while their product stays in it).
+
         Raises:
             OverflowError: If the mathematical variance exceeds float range.
+                A variance below the smallest double is returned rounded, as
+                ``0.0`` or a subnormal; ``std`` is still returned.
 
         Equation:
             [EQ-DIST-LN-004].
@@ -327,14 +337,55 @@ class LogNormal(ContinuousDistribution):
             [REF-NIST-DISTRIBUTIONS, Lognormal Distribution].
 
         """
-        squared_scale = self.sigma**2
         try:
-            result = math.expm1(squared_scale) * math.exp(2.0 * self.mu + squared_scale)
+            result = math.exp(2.0 * self._log_std())
         except OverflowError as error:
             raise OverflowError("lognormal variance exceeds float range") from error
-        if not math.isfinite(result):
-            raise OverflowError("lognormal variance exceeds float range")
-        return result
+        return finite_or_overflow(result, "lognormal", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``exp(mu + sigma^2 / 2) sqrt(expm1(sigma^2))``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-LN-004].
+
+        References:
+            [REF-NIST-DISTRIBUTIONS, Lognormal Distribution].
+
+        """
+        try:
+            result = math.exp(self._log_std())
+        except OverflowError as error:
+            raise OverflowError(
+                "lognormal standard deviation exceeds float range"
+            ) from error
+        return finite_or_overflow(result, "lognormal", "standard deviation")
+
+    def _log_std(self) -> float:
+        """Return ``mu + sigma^2 / 2 + log(expm1(sigma^2)) / 2``.
+
+        ``log(expm1(x))`` is ``x + log1p(-exp(-x))`` for ``x`` above 0.7 and
+        ``log(x) + log(expm1(x) / x)`` below, so it neither overflows for
+        large ``x`` nor loses the logarithm when ``sigma^2`` underflows.
+
+        Equation:
+            [EQ-DIST-LN-004].
+
+        References:
+            [REF-NIST-DISTRIBUTIONS, Lognormal Distribution].
+
+        """
+        squared_scale = self.sigma * self.sigma
+        if squared_scale > 0.7:
+            log_expm1 = squared_scale + math.log1p(-math.exp(-squared_scale))
+        else:
+            ratio = math.expm1(squared_scale) / squared_scale if squared_scale else 1.0
+            log_expm1 = 2.0 * math.log(self.sigma) + math.log(ratio)
+        return self.mu + 0.5 * squared_scale + 0.5 * log_expm1
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

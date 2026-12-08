@@ -12,7 +12,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -328,6 +331,47 @@ class Weibull(ContinuousDistribution):
 
         Raises:
             OverflowError: If the mathematical variance exceeds float range.
+                A variance below the smallest double is returned rounded, as
+                ``0.0`` or a subnormal; ``std`` is still returned.
+
+        Equation:
+            [EQ-DIST-WEIB-005].
+
+        References:
+            [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
+
+        """
+        factor = self._variance_factor()
+        return finite_or_overflow(
+            self.scale * (self.scale * factor), "Weibull", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``scale sqrt(g2 - g1^2)``.
+
+        Raises:
+            OverflowError: If the standard deviation (or the variance factor)
+                exceeds float range.
+
+        Equation:
+            [EQ-DIST-WEIB-005].
+
+        References:
+            [REF-NIST-DISTRIBUTIONS, Weibull Distribution].
+
+        """
+        return finite_or_overflow(
+            self.scale * math.sqrt(self._variance_factor()),
+            "Weibull",
+            "standard deviation",
+        )
+
+    def _variance_factor(self) -> float:
+        """Return ``Gamma(1 + 2/k) - Gamma(1 + 1/k)^2``, the variance over ``scale^2``.
+
+        Raises:
+            OverflowError: If a gamma factor exceeds float range.
 
         Equation:
             [EQ-DIST-WEIB-005].
@@ -339,7 +383,7 @@ class Weibull(ContinuousDistribution):
         try:
             first = math.gamma(1.0 + 1.0 / self.shape)
             second = math.gamma(1.0 + 2.0 / self.shape)
-            result = self.scale**2 * (second - first**2)
+            result = second - first**2
         except (OverflowError, ValueError) as error:
             raise OverflowError("Weibull variance exceeds float range") from error
         if not math.isfinite(result):

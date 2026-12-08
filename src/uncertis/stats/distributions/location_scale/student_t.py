@@ -19,7 +19,10 @@ from uncertis.stats.distributions._autodiff import (
     real_argument,
     with_value,
 )
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import (
     SINH_LIMIT,
     density_from_log,
@@ -497,6 +500,11 @@ class StudentT(ContinuousDistribution):
             Variance, ``inf`` for ``1 < nu <= 2``, and ``nan`` for ``nu <= 1``
             (a central moment about an undefined mean).
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-STT-003].
 
@@ -508,7 +516,32 @@ class StudentT(ContinuousDistribution):
             return math.nan
         if self.nu <= 2.0:
             return math.inf
-        return self.sigma * self.sigma * self.nu / (self.nu - 2.0)
+        return finite_or_overflow(
+            self.sigma * (self.sigma * (self.nu / (self.nu - 2.0))),
+            "StudentT",
+            "variance",
+        )
+
+    @property
+    def std(self) -> float:
+        """Return ``sigma sqrt(nu / (nu - 2))`` for ``nu > 2``.
+
+        Returns:
+            Standard deviation, ``inf`` for ``1 < nu <= 2``, and ``nan`` for
+            ``nu <= 1``.
+
+        Equation:
+            [EQ-DIST-STT-003].
+
+        References:
+            [REF-JKB-1995, Chapter 28].
+
+        """
+        if self.nu <= 1.0:
+            return math.nan
+        if self.nu <= 2.0:
+            return math.inf
+        return self.sigma * math.sqrt(self.nu / (self.nu - 2.0))
 
     @property
     def skewness(self) -> float:

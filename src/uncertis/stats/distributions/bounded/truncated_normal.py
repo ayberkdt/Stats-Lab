@@ -18,7 +18,10 @@ from uncertis.stats.distributions._autodiff import (
     real_argument,
     with_value,
 )
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import (
     LOG_MAX,
     LOG_MIN,
@@ -570,8 +573,8 @@ class TruncatedNormal(ContinuousDistribution):
             return 0.0
         return math.exp(-0.5 * z * z - _LOG_SQRT_TWO_PI - self._log_mass)
 
-    def _short_moments(self) -> tuple[float, float] | None:
-        """Return ``(mean, variance)`` by the short-interval series, if it applies.
+    def _short_moments(self) -> tuple[float, float, float] | None:
+        """Return ``(mean, variance, std)`` by the short-interval series, if it applies.
 
         For two finite ends with ``w (|alpha| + w) <= 1/2`` (``w`` the
         standardized width) the closed forms below subtract nearly equal
@@ -580,7 +583,10 @@ class TruncatedNormal(ContinuousDistribution):
         the series about the interval midpoint, in physical units.
 
         Returns:
-            Mean and variance, or ``None`` when the closed forms are used.
+            Mean, variance and standard deviation, or ``None`` when the closed
+            forms are used. The standard deviation is ``half_width sqrt(second)``
+            so that it does not pass through the (possibly out-of-range)
+            variance.
 
         Equation:
             [EQ-DIST-TN-006].
@@ -598,7 +604,11 @@ class TruncatedNormal(ContinuousDistribution):
         midpoint = self.lower + half_physical
         centre = (midpoint - self.mu) / self.sigma
         first, second = _short_interval_moments(centre, half_physical / self.sigma)
-        return midpoint + half_physical * first, half_physical * half_physical * second
+        return (
+            midpoint + half_physical * first,
+            half_physical * half_physical * second,
+            half_physical * math.sqrt(second),
+        )
 
     @property
     def mean(self) -> float:
@@ -625,6 +635,8 @@ class TruncatedNormal(ContinuousDistribution):
         """Return ``sigma^2 [1 + (alpha phi(alpha) - beta phi(beta))/Z - m^2]``.
 
         ``m = (phi(alpha) - phi(beta))/Z``; infinite endpoints contribute zero.
+        Raises ``OverflowError`` where the variance is beyond float range; a
+        variance below the smallest double is returned rounded.
         The bracket loses relative accuracy as a finite end moves far into a
         normal tail (roughly ``alpha^4`` units of roundoff). Short two-sided
         intervals (``w (|alpha| + w) <= 1/2``) use the cancellation-free
@@ -639,14 +651,57 @@ class TruncatedNormal(ContinuousDistribution):
         """
         short = self._short_moments()
         if short is not None:
-            return short[1]
+            return finite_or_overflow(short[1], "TruncatedNormal", "variance")
+        return finite_or_overflow(
+            self.sigma * (self.sigma * self._variance_bracket()),
+            "TruncatedNormal",
+            "variance",
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sigma sqrt(bracket)``.
+
+        The bracket of :attr:`variance` is taken to the square root before it
+        meets ``sigma``, so the standard deviation is right where ``sigma^2``
+        is out of float range.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-TN-003], [EQ-DIST-TN-006].
+
+        References:
+            [REF-JKB-1994, Chapter 13].
+
+        """
+        short = self._short_moments()
+        if short is not None:
+            return finite_or_overflow(short[2], "TruncatedNormal", "standard deviation")
+        return finite_or_overflow(
+            self.sigma * math.sqrt(self._variance_bracket()),
+            "TruncatedNormal",
+            "standard deviation",
+        )
+
+    def _variance_bracket(self) -> float:
+        """Return the variance in units of ``sigma^2`` from the closed forms.
+
+        Equation:
+            [EQ-DIST-TN-003].
+
+        References:
+            [REF-JKB-1994, Chapter 13].
+
+        """
         ratio_alpha = self._density_ratio(self._alpha)
         ratio_beta = self._density_ratio(self._beta)
         weighted_alpha = self._alpha * ratio_alpha if ratio_alpha > 0.0 else 0.0
         weighted_beta = self._beta * ratio_beta if ratio_beta > 0.0 else 0.0
         shift = ratio_alpha - ratio_beta
         bracket = 1.0 + weighted_alpha - weighted_beta - shift * shift
-        return self.sigma * self.sigma * max(bracket, 0.0)
+        return max(bracket, 0.0)
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

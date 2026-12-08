@@ -16,7 +16,10 @@ from dataclasses import dataclass
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.special.polygamma import digamma
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._special import log_beta_function
 from uncertis.stats.distributions.bounded.beta import Beta
 from uncertis.stats.distributions.constraints import FINITE_REAL, POSITIVE_FINITE
@@ -233,6 +236,40 @@ class PERT(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``(mean - low)(high - mean) / (lam + 3)``.
 
+        Raises:
+            OverflowError: If the variance exceeds float range; ``std`` is
+                still returned. A variance below the smallest double is
+                returned rounded, as ``0.0`` or a subnormal.
+
+        Equation:
+            [EQ-DIST-PERT-002].
+
+        References:
+            [REF-VOSE-2008].
+
+        """
+        below, above = self._mean_distances()
+        return finite_or_overflow(
+            below * (above / (self.lam + 3.0)), "PERT", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return ``sqrt(mean - low) sqrt(high - mean) / sqrt(lam + 3)``.
+
+        Equation:
+            [EQ-DIST-PERT-002].
+
+        References:
+            [REF-VOSE-2008].
+
+        """
+        below, above = self._mean_distances()
+        return math.sqrt(below) * math.sqrt(above) / math.sqrt(self.lam + 3.0)
+
+    def _mean_distances(self) -> tuple[float, float]:
+        """Return ``(mean - low, high - mean)``, each clamped at zero.
+
         Equation:
             [EQ-DIST-PERT-002].
 
@@ -241,7 +278,7 @@ class PERT(ContinuousDistribution):
 
         """
         mean = self.mean
-        return (mean - self.low) * (self.high - mean) / (self.lam + 3.0)
+        return max(mean - self.low, 0.0), max(self.high - mean, 0.0)
 
     @property
     def skewness(self) -> float:

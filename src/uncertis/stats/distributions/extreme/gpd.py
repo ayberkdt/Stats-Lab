@@ -17,7 +17,10 @@ from uncertis.stats.distributions._autodiff import (
     primal,
     real_argument,
 )
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log, open_unit
 from uncertis.stats.distributions.constraints import FINITE_REAL, POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -459,6 +462,11 @@ class GeneralizedPareto(ContinuousDistribution):
         Returns:
             Variance, or ``inf`` for ``xi >= 1/2``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-GPD-003].
 
@@ -468,8 +476,32 @@ class GeneralizedPareto(ContinuousDistribution):
         """
         if self.xi >= 0.5:
             return math.inf
-        one_minus = 1.0 - self.xi
-        return self.sigma * self.sigma / (one_minus * one_minus * (1.0 - 2.0 * self.xi))
+        unit = self.sigma / (1.0 - self.xi)
+        return finite_or_overflow(
+            unit * (unit / (1.0 - 2.0 * self.xi)), "GeneralizedPareto", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return ``sigma / ((1 - xi) sqrt(1 - 2 xi))``, ``inf`` for ``xi >= 1/2``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-GPD-003].
+
+        References:
+            [REF-HOSKING-WALLIS-1987].
+
+        """
+        if self.xi >= 0.5:
+            return math.inf
+        return finite_or_overflow(
+            self.sigma / (1.0 - self.xi) / math.sqrt(1.0 - 2.0 * self.xi),
+            "GeneralizedPareto",
+            "standard deviation",
+        )
 
     @property
     def entropy(self) -> float:

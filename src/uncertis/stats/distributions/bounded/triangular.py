@@ -12,7 +12,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions.constraints import FINITE_REAL
 from uncertis.stats.distributions.support import RealSupport
 
@@ -111,8 +114,8 @@ class Triangular(ContinuousDistribution):
         if point == c:
             return 2.0 / self._width
         if point < c:
-            return 2.0 * (point - a) / (self._width * (c - a))
-        return 2.0 * (b - point) / (self._width * (b - c))
+            return 2.0 * ((point - a) / (c - a)) / self._width
+        return 2.0 * ((b - point) / (b - c)) / self._width
 
     def log_pdf(self, x: float) -> float:
         """Evaluate the triangular log-density.
@@ -165,8 +168,8 @@ class Triangular(ContinuousDistribution):
         if point >= b:
             return 1.0
         if point <= c:
-            return (point - a) ** 2 / (self._width * (c - a))
-        return 1.0 - (b - point) ** 2 / (self._width * (b - c))
+            return ((point - a) / self._width) * ((point - a) / (c - a))
+        return 1.0 - ((b - point) / self._width) * ((b - point) / (b - c))
 
     def sf(self, x: float) -> float:
         """Evaluate the direct triangular survival function.
@@ -195,8 +198,8 @@ class Triangular(ContinuousDistribution):
         if point >= b:
             return 0.0
         if point >= c:
-            return (b - point) ** 2 / (self._width * (b - c))
-        return 1.0 - (point - a) ** 2 / (self._width * (c - a))
+            return ((b - point) / self._width) * ((b - point) / (b - c))
+        return 1.0 - ((point - a) / self._width) * ((point - a) / (c - a))
 
     def _from_tails(self, lower: float, upper: float) -> float:
         """Invert using whichever of ``p`` and ``q = 1 - p`` lies in its branch.
@@ -207,7 +210,10 @@ class Triangular(ContinuousDistribution):
 
         Returns:
             ``a + sqrt(p (b-a)(c-a))`` when ``p <= (c-a)/(b-a)``, otherwise
-            ``b - sqrt(q (b-a)(b-c))``.
+            ``b - sqrt(q (b-a)(b-c))``. The root is taken as
+            ``(b-a) sqrt(p (c-a)/(b-a))`` so that no product of two widths
+            is formed, which would underflow or overflow although the
+            quantile is an ordinary double.
 
         Equation:
             [EQ-DIST-TRI-003].
@@ -217,10 +223,11 @@ class Triangular(ContinuousDistribution):
 
         """
         a, c, b = self.lower, self.mode, self.upper
-        split = (c - a) / self._width
+        width = self._width
+        split = (c - a) / width
         if lower <= split:
-            return min(a + math.sqrt(lower * self._width * (c - a)), b)
-        return max(b - math.sqrt(upper * self._width * (b - c)), a)
+            return min(a + width * math.sqrt(lower * split), b)
+        return max(b - width * math.sqrt(upper * ((b - c) / width)), a)
 
     def quantile(self, probability: float) -> float:
         """Return the closed-form triangular quantile.
@@ -285,8 +292,14 @@ class Triangular(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``(a^2 + b^2 + c^2 - ab - ac - bc) / 18``.
 
-        Evaluated as ``((b-a)^2 - (c-a)(b-c)) / 18`` to avoid cancellation for
-        intervals far from the origin.
+        Evaluated as ``(b-a)^2 (1 - u v) / 18`` with ``u = (c-a)/(b-a)`` and
+        ``v = (b-c)/(b-a)``, which avoids cancellation for intervals far from
+        the origin and never forms a product of two widths on its own.
+
+        Raises:
+            OverflowError: If the variance exceeds float range; ``std`` is
+                still returned. A variance below the smallest double is
+                returned rounded, as ``0.0`` or a subnormal.
 
         Equation:
             [EQ-DIST-TRI-004].
@@ -295,15 +308,47 @@ class Triangular(ContinuousDistribution):
             [REF-KOTZ-VANDORP-2004, Chapter 1].
 
         """
-        a, c, b = self.lower, self.mode, self.upper
-        return (self._width**2 - (c - a) * (b - c)) / 18.0
+        width = self._width
+        return finite_or_overflow(
+            width * (width * self._variance_unit()), "Triangular", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``(b-a) sqrt((1 - u v) / 18)``.
+
+        Equation:
+            [EQ-DIST-TRI-004].
+
+        References:
+            [REF-KOTZ-VANDORP-2004, Chapter 1].
+
+        """
+        return self._width * math.sqrt(self._variance_unit())
+
+    def _variance_unit(self) -> float:
+        """Return the variance in units of ``(b-a)^2``, ``(1 - u v) / 18``.
+
+        Equation:
+            [EQ-DIST-TRI-004].
+
+        References:
+            [REF-KOTZ-VANDORP-2004, Chapter 1].
+
+        """
+        width = self._width
+        left = (self.mode - self.lower) / width
+        right = (self.upper - self.mode) / width
+        return (1.0 - left * right) / 18.0
 
     @property
     def skewness(self) -> float:
         """Return ``sqrt 2 (a+b-2c)(2a-b-c)(a-2b+c) / (5 (18 Var)^(3/2))``.
 
         Here ``a`` is the lower bound, ``b`` the upper bound and ``c`` the
-        mode.
+        mode. Evaluated on the fractions ``u = (c-a)/(b-a)`` and
+        ``v = (b-c)/(b-a)`` as ``sqrt 2 (v-u)(1+u)(1+v) / (5 (1-uv)^(3/2))``,
+        which does not depend on the width.
 
         Equation:
             [EQ-DIST-TRI-005].
@@ -312,9 +357,11 @@ class Triangular(ContinuousDistribution):
             [REF-KOTZ-VANDORP-2004, Chapter 1].
 
         """
-        a, c, b = self.lower, self.mode, self.upper
-        spread = 18.0 * self.variance
-        product = (a + b - 2.0 * c) * (2.0 * a - b - c) * (a - 2.0 * b + c)
+        width = self._width
+        left = (self.mode - self.lower) / width
+        right = (self.upper - self.mode) / width
+        product = (right - left) * (1.0 + left) * (1.0 + right)
+        spread = 1.0 - left * right
         return math.sqrt(2.0) * product / (5.0 * math.pow(spread, 1.5))
 
     @property
