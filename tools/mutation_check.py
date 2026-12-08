@@ -5242,8 +5242,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0499_inverse_box_cox_result_check_removed",
         path="uncertis/uq/surrogates/gp_bayes.py",
-        old="    if not 0.0 < result < math.inf:\n",
-        new="    if False:\n",
+        old="        result = math.inf\n    if not 0.0 < result < math.inf:\n",
+        new="        result = math.inf\n    if False:\n",
         tests=("test_assurance_guard_gp_bayes.BoxCoxTests",),
         origin="defect 6 of ADR-0499",
         meaning=(
@@ -5556,8 +5556,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0499_hybrid_physics_finite_check_off",
         path="uncertis/uq/surrogates/physics_informed.py",
-        old="        if not math.isfinite(value):\n",
-        new="        if False:\n",
+        old=(
+            "        if not math.isfinite(value):\n"
+            '            raise ValueError(f"physics must return'
+        ),
+        new=('        if False:\n            raise ValueError(f"physics must return'),
         tests=("test_assurance_guard_physics_informed.HybridInputTests",),
         origin="defect 19 of ADR-0499",
         meaning=(
