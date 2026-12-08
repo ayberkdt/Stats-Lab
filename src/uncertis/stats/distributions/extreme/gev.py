@@ -12,7 +12,10 @@ from uncertis.core.validation import (
 )
 from uncertis.numerics.special.polygamma import EULER_GAMMA
 from uncertis.stats.distributions._autodiff import admath, is_variable, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log, open_unit
 from uncertis.stats.distributions.constraints import FINITE_REAL, POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -529,9 +532,14 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         cancellation-free log-gamma series for ``|xi| < 0.01``.
 
         Returns:
-            Variance, or ``inf`` for ``xi >= 1/2``.
+            Variance, or ``inf`` for ``xi >= 1/2`` (a diverging moment).
 
-        A variance beyond the float range is returned as ``inf``.
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (a very negative ``xi``, or a large ``sigma``); ``std`` is
+                still returned where it is representable. A variance below
+                the smallest double is returned rounded, as ``0.0`` or a
+                subnormal.
 
         Equation:
             [EQ-DIST-GEV-003].
@@ -542,6 +550,49 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         """
         if self.xi >= 0.5:
             return math.inf
+        factor = self._variance_factor()
+        return finite_or_overflow(
+            self.sigma * (self.sigma * factor), "GeneralizedExtremeValue", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return ``sigma sqrt((Gamma(1-2 xi) - Gamma(1-xi)^2) / xi^2)``.
+
+        Returns:
+            Standard deviation, or ``inf`` for ``xi >= 1/2``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-GEV-003].
+
+        References:
+            [REF-COLES-2001, Section 3.1], [REF-NIST-DLMF-GAMMA, Section 5.7].
+
+        """
+        if self.xi >= 0.5:
+            return math.inf
+        return finite_or_overflow(
+            self.sigma * math.sqrt(self._variance_factor()),
+            "GeneralizedExtremeValue",
+            "standard deviation",
+        )
+
+    def _variance_factor(self) -> float:
+        """Return the variance in units of ``sigma^2`` for ``xi < 1/2``.
+
+        Raises:
+            OverflowError: If the factor exceeds float range.
+
+        Equation:
+            [EQ-DIST-GEV-003].
+
+        References:
+            [REF-COLES-2001, Section 3.1], [REF-NIST-DLMF-GAMMA, Section 5.7].
+
+        """
         if abs(self.xi) < _SERIES_THRESHOLD:
             ratio = _variance_ratio_series(self.xi)
             difference = ratio * self.xi * self.xi
@@ -553,12 +604,13 @@ class GeneralizedExtremeValue(ContinuousDistribution):
                 first = math.gamma(1.0 - self.xi)
                 second = math.gamma(1.0 - 2.0 * self.xi)
                 factor = (second - first * first) / (self.xi * self.xi)
-            except OverflowError:
-                return math.inf
-        result = self.sigma * self.sigma * factor
-        if not math.isfinite(result):
-            return math.inf
-        return max(result, 0.0)
+            except OverflowError as error:
+                raise OverflowError(
+                    "GeneralizedExtremeValue variance exceeds float range"
+                ) from error
+        return max(
+            finite_or_overflow(factor, "GeneralizedExtremeValue", "variance"), 0.0
+        )
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

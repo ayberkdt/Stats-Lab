@@ -75,6 +75,36 @@ def _number(instance: object, name: str) -> float:
     return float(_member(instance, name))
 
 
+def finite_or_overflow(value: float, family: str, quantity: str) -> float:
+    """Return ``value``, or raise when it is the overflow of a finite quantity.
+
+    A moment that is finite in exact arithmetic but larger than the largest
+    double must not be reported as ``inf`` (which means a diverging moment)
+    nor as a bare ``OverflowError`` from the arithmetic: it raises an
+    ``OverflowError`` that names the family and the quantity.
+
+    Args:
+        value: Computed moment; ``inf`` or ``nan`` here means the arithmetic
+            overflowed, because the callers return a genuinely infinite or
+            undefined moment before they compute.
+        family: Name of the family, for the message.
+        quantity: Name of the quantity, for example ``"variance"``.
+
+    Returns:
+        ``value`` unchanged when it is finite.
+
+    Raises:
+        OverflowError: If ``value`` is not finite.
+
+    References:
+        Project validation policy [REF-UNCERTIS-VALIDATION]. No equation is evaluated.
+
+    """
+    if not math.isfinite(value):
+        raise OverflowError(f"{family} {quantity} exceeds float range")
+    return value
+
+
 def _method(instance: object, name: str) -> Callable[[float], float]:
     """Return a one-argument method (such as ``quantile``) of the family.
 
@@ -427,6 +457,23 @@ class ContinuousDistribution:
     def std(self) -> float:
         """Return the standard deviation (``inf`` or ``nan`` with the variance).
 
+        The default is ``sqrt(variance)``, so it inherits the range rule of
+        ``variance``: a truly infinite variance (Pareto with a shape of two
+        or less, Student t with two or fewer degrees of freedom) gives
+        ``inf``; an undefined one gives ``nan``; a variance that is finite
+        but beyond the largest double raises ``OverflowError`` naming the
+        family and the quantity (never ``inf`` and never a bare errno
+        message); a variance below the smallest double is returned rounded
+        (``0.0`` or a subnormal) and the default cannot recover the standard
+        deviation from it. Every family with a location, scale or rate
+        parameter therefore overrides this property with a closed form of the
+        standard deviation that does not pass through the square. Laws
+        without such a form (mixture, empirical, truncated, maximum-entropy)
+        keep this default.
+
+        Raises:
+            OverflowError: If the variance exceeds float range.
+
         References:
             [REF-CASELLA-BERGER-2002, Chapter 2].
 
@@ -465,6 +512,23 @@ class ContinuousDistribution:
         scale = variance ** (0.5 * order) if math.isfinite(variance) else 1.0
         return _quantile_integral(self, lambda x: (x - mean) ** order, scale)
 
+    def _standardized_moment(self, order: int) -> float:
+        """Return ``E[((X - mu) / sigma)^order]`` numerically, ``nan`` if undefined.
+
+        The integrand is formed from the standardized point, so no power of
+        the scale (``sigma^3``, ``sigma^4``) is ever formed and the value is
+        the same at every scale.
+
+        References:
+            [EQ-DIST-BASE-001], [REF-CASELLA-BERGER-2002, Chapter 2].
+
+        """
+        mean = _number(self, "mean")
+        std = _number(self, "std")
+        if not (math.isfinite(mean) and math.isfinite(std) and std > 0.0):
+            return math.nan
+        return _quantile_integral(self, lambda x: ((x - mean) / std) ** order, 1.0)
+
     @property
     def skewness(self) -> float:
         """Return the skewness ``E[(X - mu)^3] / sigma^3``.
@@ -479,10 +543,10 @@ class ContinuousDistribution:
             [REF-JKB-1994, Chapter 1].
 
         """
-        variance = _number(self, "variance")
-        if not (math.isfinite(variance) and variance > 0.0):
+        std = _number(self, "std")
+        if not (math.isfinite(std) and std > 0.0):
             return math.nan
-        return self._central_moment(3) / math.pow(variance, 1.5)
+        return self._standardized_moment(3)
 
     @property
     def kurtosis(self) -> float:
@@ -499,10 +563,10 @@ class ContinuousDistribution:
             [REF-JKB-1994, Chapter 1].
 
         """
-        variance = _number(self, "variance")
-        if not (math.isfinite(variance) and variance > 0.0):
+        std = _number(self, "std")
+        if not (math.isfinite(std) and std > 0.0):
             return math.nan
-        return self._central_moment(4) / (variance * variance) - 3.0
+        return self._standardized_moment(4) - 3.0
 
 
 class DiscreteDistribution:
@@ -701,7 +765,12 @@ class DiscreteDistribution:
 
     @property
     def std(self) -> float:
-        """Return the standard deviation.
+        """Return the standard deviation, ``sqrt(variance)``.
+
+        The range rule of the continuous mixin applies: ``inf`` and ``nan``
+        pass through, a variance beyond the largest double raises
+        ``OverflowError`` naming the family, and a family whose standard
+        deviation is a closed form overrides this property.
 
         References:
             [REF-CASELLA-BERGER-2002, Chapter 2].

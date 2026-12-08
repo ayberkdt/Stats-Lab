@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from uncertis.core.random_streams import RandomStream
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE
 from uncertis.stats.distributions.positive.gamma import Gamma
 from uncertis.stats.distributions.support import RealSupport
@@ -248,6 +252,11 @@ class ChiSquare(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``Var(X) = 2 nu``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-CHI2-002].
 
@@ -255,7 +264,20 @@ class ChiSquare(ContinuousDistribution):
             [REF-JKB-1994, Chapter 18].
 
         """
-        return 2.0 * self.nu
+        return finite_or_overflow(2.0 * self.nu, "ChiSquare", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sqrt(2) sqrt(nu)``.
+
+        Equation:
+            [EQ-DIST-CHI2-002].
+
+        References:
+            [REF-JKB-1994, Chapter 18].
+
+        """
+        return math.sqrt(2.0) * math.sqrt(self.nu)
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

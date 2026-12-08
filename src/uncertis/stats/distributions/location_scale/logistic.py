@@ -11,7 +11,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log, expit, open_unit
 from uncertis.stats.distributions.constraints import FINITE_REAL, POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -290,6 +293,11 @@ class Logistic(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``Var(X) = s^2 pi^2 / 3``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-LOGIS-004].
 
@@ -297,7 +305,22 @@ class Logistic(ContinuousDistribution):
             [REF-JKB-1995, Chapter 23].
 
         """
-        return self.s * self.s * math.pi * math.pi / 3.0
+        return finite_or_overflow(
+            math.pi * math.pi / 3.0 * self.s * self.s, "Logistic", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``pi s / sqrt(3)``, read from the scale.
+
+        Equation:
+            [EQ-DIST-LOGIS-004].
+
+        References:
+            [REF-JKB-1995, Chapter 23].
+
+        """
+        return math.pi / math.sqrt(3.0) * self.s
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

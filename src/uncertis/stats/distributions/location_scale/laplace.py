@@ -21,7 +21,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log, open_unit
 from uncertis.stats.distributions.constraints import FINITE_REAL, POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -215,6 +218,11 @@ class Laplace(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``2 b^2``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-LAPLACE-001].
 
@@ -222,7 +230,20 @@ class Laplace(ContinuousDistribution):
             [REF-JKB-1995, Chapter 24].
 
         """
-        return 2.0 * self.scale * self.scale
+        return finite_or_overflow(2.0 * self.scale * self.scale, "Laplace", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sqrt(2) b``, read from the scale.
+
+        Equation:
+            [EQ-DIST-LAPLACE-001].
+
+        References:
+            [REF-JKB-1995, Chapter 24].
+
+        """
+        return math.sqrt(2.0) * self.scale
 
     @property
     def skewness(self) -> float:

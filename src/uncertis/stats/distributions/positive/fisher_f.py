@@ -20,7 +20,10 @@ from uncertis.stats.distributions._autodiff import (
     real_argument,
     transfer_derivatives,
 )
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import (
     LOG_MAX,
     LOG_MIN,
@@ -601,6 +604,11 @@ class FisherF(ContinuousDistribution):
         Returns:
             Variance, or ``inf`` when ``nu2 <= 4``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-F-003].
 
@@ -610,13 +618,33 @@ class FisherF(ContinuousDistribution):
         """
         if self.nu2 <= 4.0:
             return math.inf
-        shifted = self.nu2 - 2.0
-        return (
-            2.0
-            * self.nu2
-            * self.nu2
-            * (self.nu1 + self.nu2 - 2.0)
-            / (self.nu1 * shifted * shifted * (self.nu2 - 4.0))
+        ratio = self.nu2 / (self.nu2 - 2.0)
+        spread = (self.nu1 + self.nu2 - 2.0) / self.nu1 / (self.nu2 - 4.0)
+        return finite_or_overflow(2.0 * ratio * ratio * spread, "FisherF", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation, ``inf`` when ``nu2 <= 4``.
+
+        The square of ``nu2 / (nu2 - 2)`` and the product ``nu1 (nu2 - 4)``
+        are never formed, so huge degrees of freedom stay in range.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-F-003].
+
+        References:
+            [REF-JKB-1995, Chapter 27].
+
+        """
+        if self.nu2 <= 4.0:
+            return math.inf
+        ratio = self.nu2 / (self.nu2 - 2.0)
+        spread = (self.nu1 + self.nu2 - 2.0) / self.nu1 / (self.nu2 - 4.0)
+        return finite_or_overflow(
+            ratio * math.sqrt(2.0 * spread), "FisherF", "standard deviation"
         )
 
     def sample(

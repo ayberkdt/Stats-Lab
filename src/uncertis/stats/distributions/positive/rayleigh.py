@@ -22,7 +22,10 @@ from uncertis.core.validation import (
 )
 from uncertis.numerics.special.polygamma import EULER_GAMMA
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log, open_unit
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -222,6 +225,11 @@ class Rayleigh(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``(4 - pi) s^2 / 2``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-RAYLEIGH-001].
 
@@ -229,7 +237,22 @@ class Rayleigh(ContinuousDistribution):
             [REF-JKB-1994, Chapter 18].
 
         """
-        return 0.5 * (4.0 - math.pi) * self.scale * self.scale
+        return finite_or_overflow(
+            0.5 * (4.0 - math.pi) * self.scale * self.scale, "Rayleigh", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``s sqrt((4 - pi) / 2)``.
+
+        Equation:
+            [EQ-DIST-RAYLEIGH-001].
+
+        References:
+            [REF-JKB-1994, Chapter 18].
+
+        """
+        return math.sqrt(0.5 * (4.0 - math.pi)) * self.scale
 
     @property
     def skewness(self) -> float:

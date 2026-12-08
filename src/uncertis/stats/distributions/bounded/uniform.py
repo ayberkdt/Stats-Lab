@@ -12,7 +12,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import density_from_log
 from uncertis.stats.distributions.constraints import FINITE_REAL
 from uncertis.stats.distributions.support import RealSupport
@@ -275,11 +278,19 @@ class Uniform(ContinuousDistribution):
             [REF-CASELLA-BERGER-2002, Section 3.3].
 
         """
-        return 0.5 * (self.lower + self.upper)
+        total = self.lower + self.upper
+        if not math.isfinite(total):
+            return 0.5 * self.lower + 0.5 * self.upper
+        return 0.5 * total
 
     @property
     def variance(self) -> float:
         """Return variance ``width^2/12``.
+
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
 
         Equation:
             [EQ-DIST-UNIF-004].
@@ -288,7 +299,26 @@ class Uniform(ContinuousDistribution):
             [REF-CASELLA-BERGER-2002, Section 3.3].
 
         """
-        return self.width * self.width / 12.0
+        return finite_or_overflow(
+            self.width * (self.width / 12.0), "Uniform", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``width / sqrt(12)``.
+
+        Equation:
+            [EQ-DIST-UNIF-004].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Section 3.3].
+
+        """
+        root = math.sqrt(12.0)
+        width = self.width
+        if not math.isfinite(width):
+            return self.upper / root - self.lower / root
+        return width / root
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

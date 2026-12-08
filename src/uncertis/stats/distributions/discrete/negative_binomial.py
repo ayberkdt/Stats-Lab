@@ -18,7 +18,10 @@ from uncertis.stats.distributions._autodiff import (
     primal,
     transfer_derivatives,
 )
-from uncertis.stats.distributions._base import DiscreteDistribution
+from uncertis.stats.distributions._base import (
+    DiscreteDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import safe_log
 from uncertis.stats.distributions._log_tails import (
     guarded_log_tail,
@@ -343,6 +346,11 @@ class NegativeBinomial(DiscreteDistribution):
     def variance(self) -> float:
         """Return failure-count variance ``r(1-p)/p^2``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned where it is representable). A
+                variance below the smallest double is returned rounded.
+
         Equation:
             [EQ-DIST-NBIN-004].
 
@@ -350,7 +358,29 @@ class NegativeBinomial(DiscreteDistribution):
             [REF-ROSS-2019, Section 4.5].
 
         """
-        return self.r * (1.0 - self.p) / (self.p * self.p)
+        return finite_or_overflow(
+            self.r * (1.0 - self.p) / self.p / self.p, "NegativeBinomial", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sqrt(r (1-p)) / p``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-NBIN-004].
+
+        References:
+            [REF-ROSS-2019, Section 4.5].
+
+        """
+        return finite_or_overflow(
+            math.sqrt(self.r * (1.0 - self.p)) / self.p,
+            "NegativeBinomial",
+            "standard deviation",
+        )
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

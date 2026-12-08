@@ -12,7 +12,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath
-from uncertis.stats.distributions._base import DiscreteDistribution
+from uncertis.stats.distributions._base import (
+    DiscreteDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import safe_log
 from uncertis.stats.distributions._log_tails import log_one_minus_exp_neg
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE
@@ -275,6 +278,11 @@ class Geometric(DiscreteDistribution):
     def variance(self) -> float:
         """Return failure-count variance ``(1-p)/p^2``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned where it is representable). A
+                variance below the smallest double is returned rounded.
+
         Equation:
             [EQ-DIST-GEOM-004].
 
@@ -282,7 +290,27 @@ class Geometric(DiscreteDistribution):
             [REF-ROSS-2019, Section 4.5].
 
         """
-        return (1.0 - self.p) / (self.p * self.p)
+        return finite_or_overflow(
+            (1.0 - self.p) / self.p / self.p, "Geometric", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sqrt(1-p) / p``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-GEOM-004].
+
+        References:
+            [REF-ROSS-2019, Section 4.5].
+
+        """
+        return finite_or_overflow(
+            math.sqrt(1.0 - self.p) / self.p, "Geometric", "standard deviation"
+        )
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

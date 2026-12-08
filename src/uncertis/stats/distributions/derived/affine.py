@@ -16,7 +16,10 @@ from uncertis.core.validation import (
     require_finite_real,
     require_probability,
 )
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions.derived._wrapped import (
     _base_sample,
     _check_law,
@@ -191,7 +194,16 @@ class Affine(ContinuousDistribution):
 
     @property
     def variance(self) -> float:
-        """Return ``scale^2 Var Y``.
+        """Return ``scale^2 Var Y``, formed as ``(|scale| std Y)^2``.
+
+        The square of the base standard deviation is never formed on its own,
+        so a base law whose variance is beyond float range can still carry a
+        small ``scale``. ``inf`` and ``nan`` of the base pass through.
+
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range;
+                ``std`` is still returned where it is representable. A
+                variance below the smallest double is returned rounded.
 
         Equation:
             [EQ-DIST-AFFINE-001].
@@ -200,7 +212,32 @@ class Affine(ContinuousDistribution):
             [REF-CASELLA-BERGER-2002, Section 2.3].
 
         """
-        return self.scale * self.scale * float(self.base.variance)
+        base = float(self.base.std)
+        if not math.isfinite(base):
+            return base * base
+        spread = abs(self.scale) * base
+        return finite_or_overflow(spread * spread, "Affine", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return ``|scale| std Y``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-AFFINE-001].
+
+        References:
+            [REF-CASELLA-BERGER-2002, Section 2.3].
+
+        """
+        base = float(self.base.std)
+        if not math.isfinite(base):
+            return base
+        return finite_or_overflow(
+            abs(self.scale) * base, "Affine", "standard deviation"
+        )
 
     @property
     def skewness(self) -> float:

@@ -18,7 +18,10 @@ from uncertis.stats.distributions._autodiff import (
     real_argument,
     with_value,
 )
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import (
     LOG_MAX,
     LOG_MIN,
@@ -425,6 +428,11 @@ class Gamma(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``Var(X) = k / lambda^2``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-GAM-004].
 
@@ -432,7 +440,27 @@ class Gamma(ContinuousDistribution):
             [REF-JKB-1994, Chapter 17].
 
         """
-        return self.shape / (self.rate * self.rate)
+        return finite_or_overflow(
+            self.shape / self.rate / self.rate, "Gamma", "variance"
+        )
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sqrt(k) / lambda``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-GAM-004].
+
+        References:
+            [REF-JKB-1994, Chapter 17].
+
+        """
+        return finite_or_overflow(
+            math.sqrt(self.shape) / self.rate, "Gamma", "standard deviation"
+        )
 
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None

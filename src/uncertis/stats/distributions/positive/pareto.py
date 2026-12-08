@@ -21,7 +21,10 @@ from uncertis.core.validation import (
     require_probability,
 )
 from uncertis.stats.distributions._autodiff import admath, real_argument
-from uncertis.stats.distributions._base import ContinuousDistribution
+from uncertis.stats.distributions._base import (
+    ContinuousDistribution,
+    finite_or_overflow,
+)
 from uncertis.stats.distributions._continuous import open_unit
 from uncertis.stats.distributions.constraints import POSITIVE_FINITE
 from uncertis.stats.distributions.support import RealSupport
@@ -267,6 +270,11 @@ class Pareto(ContinuousDistribution):
     def variance(self) -> float:
         """Return ``x_m^2 alpha / ((alpha - 1)^2 (alpha - 2))`` or ``inf``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned). A variance below the smallest
+                double is returned rounded, as ``0.0`` or a subnormal.
+
         Equation:
             [EQ-DIST-PARETO-002].
 
@@ -277,7 +285,31 @@ class Pareto(ContinuousDistribution):
         a = self.shape
         if a <= 2.0:
             return math.inf
-        return self.scale * self.scale * a / ((a - 1.0) ** 2 * (a - 2.0))
+        unit = self.scale / (a - 1.0)
+        return finite_or_overflow(unit * unit * (a / (a - 2.0)), "Pareto", "variance")
+
+    @property
+    def std(self) -> float:
+        """Return ``x_m sqrt(alpha / (alpha - 2)) / (alpha - 1)`` or ``inf``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-PARETO-002].
+
+        References:
+            [REF-JKB-1994, Chapter 20].
+
+        """
+        a = self.shape
+        if a <= 2.0:
+            return math.inf
+        return finite_or_overflow(
+            self.scale / (a - 1.0) * math.sqrt(a / (a - 2.0)),
+            "Pareto",
+            "standard deviation",
+        )
 
     @property
     def skewness(self) -> float:

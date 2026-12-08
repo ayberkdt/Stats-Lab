@@ -179,6 +179,11 @@ class DiscreteUniform(DiscreteDistribution):
     def variance(self) -> float:
         """Return ``(n^2 - 1) / 12``.
 
+        Raises:
+            OverflowError: If the variance is finite but exceeds float range
+                (``std`` is still returned where it is representable). A
+                variance below the smallest double is returned rounded.
+
         Equation:
             [EQ-DIST-DUNIF-001].
 
@@ -186,7 +191,37 @@ class DiscreteUniform(DiscreteDistribution):
             [REF-JKB-2005, Chapter 6].
 
         """
-        return (self.count * self.count - 1) / 12.0
+        try:
+            return (self.count * self.count - 1) / 12
+        except OverflowError as error:
+            raise OverflowError(
+                "DiscreteUniform variance exceeds float range"
+            ) from error
+
+    @property
+    def std(self) -> float:
+        """Return the standard deviation ``sqrt((n^2 - 1) / 12)``.
+
+        Raises:
+            OverflowError: If the standard deviation exceeds float range.
+
+        Equation:
+            [EQ-DIST-DUNIF-001].
+
+        References:
+            [REF-JKB-2005, Chapter 6].
+
+        """
+        squared = self.count * self.count - 1
+        if squared.bit_length() < 1000:
+            return math.sqrt(squared / 12.0)
+        try:
+            scaled = float(self.count)
+        except OverflowError as error:
+            raise OverflowError(
+                "DiscreteUniform standard deviation exceeds float range"
+            ) from error
+        return scaled * math.sqrt(1.0 / 12.0)
 
     @property
     def skewness(self) -> float:
