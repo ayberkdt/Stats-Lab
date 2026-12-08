@@ -194,7 +194,9 @@ def mac(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the modal assurance criterion of two shape vectors.
 
     ``MAC = (a' b)^2 / ((a' a)(b' b))`` lies in ``[0, 1]`` and is one exactly
-    when the vectors are parallel (any scale and sign).
+    when the vectors are parallel (any scale and sign). Each vector is first
+    divided by the power of two next above its largest component, which is
+    exact, so the value does not depend on the unit of either shape.
 
     Args:
         first: Shape vector.
@@ -218,11 +220,27 @@ def mac(first: Sequence[float], second: Sequence[float]) -> float:
     b = as_vector(second, name="second")
     if len(a) != len(b) or not a:
         raise ValueError("shape vectors must be non-empty and of equal length")
+    a = _scaled_to_unit_magnitude(a)
+    b = _scaled_to_unit_magnitude(b)
     aa = dot(a, a)
     bb = dot(b, b)
     if aa <= 0.0 or bb <= 0.0:
         raise ValueError("shape vectors must be nonzero")
     return min(1.0, dot(a, b) ** 2 / (aa * bb))
+
+
+def _scaled_to_unit_magnitude(vector: tuple[float, ...]) -> tuple[float, ...]:
+    """Return the vector divided by the power of two above its largest component.
+
+    References:
+        [EQ-INV-MODAL-003]. No new equation.
+
+    """
+    largest = max(abs(value) for value in vector)
+    if largest == 0.0:
+        return vector
+    exponent = math.frexp(largest)[1]
+    return tuple(math.ldexp(value, -exponent) for value in vector)
 
 
 @dataclass(frozen=True, slots=True)
